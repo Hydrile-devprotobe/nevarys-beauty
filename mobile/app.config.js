@@ -1,5 +1,7 @@
 const media = './assets/';
 const isRelease = process.env.NEVARYS_RELEASE === '1';
+// Profil EAS « recette » : API de recette (clés de test côté serveur), installable à côté de l'app de production.
+const isRecette = process.env.NEVARYS_PROFILE === 'recette';
 
 function officialUrl(value) {
   if (!value) return false;
@@ -13,6 +15,14 @@ function officialUrl(value) {
   }
 }
 
+if ((isRelease || isRecette) && process.env.EXPO_PUBLIC_RECETTE_WEB) {
+  throw new Error('EXPO_PUBLIC_RECETTE_WEB est réservé aux tests automatisés dans un navigateur.');
+}
+
+if (isRecette && (!officialUrl(process.env.EXPO_PUBLIC_API_URL) || !process.env.EXPO_PUBLIC_PAYMENT_HOSTS?.trim())) {
+  throw new Error('Recette NÉVARYS : renseignez EXPO_PUBLIC_API_URL (API HTTPS de recette) et EXPO_PUBLIC_PAYMENT_HOSTS.');
+}
+
 if (isRelease && (
   !officialUrl(process.env.EXPO_PUBLIC_API_URL) ||
   !officialUrl(process.env.EXPO_PUBLIC_PRIVACY_URL) ||
@@ -24,10 +34,11 @@ if (isRelease && (
   throw new Error('Production NÉVARYS : configurez le projet Expo, l’identifiant, l’API, les hôtes de paiement et la politique de confidentialité.');
 }
 
-const appId = process.env.EXPO_PUBLIC_APP_ID || 'com.nevarys.beauty.preview';
+const baseId = process.env.EXPO_PUBLIC_APP_ID || (isRecette ? 'com.nevarys.beauty' : 'com.nevarys.beauty.preview');
+const appId = isRecette ? `${baseId}.recette` : baseId;
 
 module.exports = {
-  name: 'NÉVARYS BEAUTY',
+  name: isRecette ? 'NÉVARYS Recette' : 'NÉVARYS BEAUTY',
   slug: 'nevarys-beauty',
   owner: process.env.EXPO_OWNER || undefined,
   version: '1.0.0',

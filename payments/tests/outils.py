@@ -63,6 +63,7 @@ def corps_api(
             "country": "CM",
             "currency": "XAF",
             "zoneId": "douala-pilote",
+            "acceptedTerms": True,
             "operator": operateur,
             "expectedAmount": montant * quantite + frais,
             "customer": {

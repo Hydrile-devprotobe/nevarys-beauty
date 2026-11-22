@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    paths-ignore: ["mobile/**", "design/**", "identite/**", "*.md"]
+    paths-ignore: ["design/**", "identite/**", "*.md", "mobile/*.md"]
   pull_request:
-    paths-ignore: ["mobile/**", "design/**", "identite/**", "*.md"]
+    paths-ignore: ["design/**", "identite/**", "*.md", "mobile/*.md"]
 
 permissions:
   contents: read
@@ -18,6 +18,23 @@ env:
   PYTHON_VERSION: "3.13"
 
 jobs:
+  mobile:
+    name: Client mobile (types et tests unitaires)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
   tests:
     name: Tests (PostgreSQL 17)
     runs-on: ubuntu-24.04
@@ -106,6 +123,19 @@ jobs:
           docker inspect -f 'Santé : {{.State.Health.Status}}' web
       - name: Recette HTTP (hôtes, sondes, HTTPS, cookies, catalogue, achat, campagnes)
         run: python3 scripts/verifier_http.py --production --catalogue --achat --campagnes --beauty boutique.ci.nevarys.cm --workshop atelier.ci.nevarys.cm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Recette du client mobile contre l'image (GET /catalog, POST et GET /checkouts)
+        working-directory: mobile
+        env:
+          NEVARYS_RECETTE_API: https://boutique.ci.nevarys.cm/api
+          NEVARYS_RECETTE_MANAGE: docker exec web python manage.py
+        run: |
+          npm ci
+          npm run test:recette
       - name: Journaux du conteneur
         if: always()
         run: docker logs web 2>&1 | tail -50 || true

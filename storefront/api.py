@@ -43,6 +43,15 @@ def representation(commande):
         corps["paymentUrl"] = t.url_paiement
     if livraison := LIVRAISON_PUBLIQUE.get(commande.statut_logistique):
         corps["fulfillment"] = livraison
+    # Information de livraison de cette seule commande (jamais de nom ni de téléphone).
+    corps["delivery"] = {
+        "zone": commande.zone_libelle,
+        "area": commande.quartier,
+        "fee": commande.frais_livraison,
+        **({"delay": commande.zone.delai} if commande.zone.delai else {}),
+        **({"carrier": commande.transporteur} if commande.transporteur else {}),
+        **({"trackingNumber": commande.numero_suivi} if commande.numero_suivi else {}),
+    }
     return corps
 
 
@@ -77,6 +86,8 @@ def creer(request):
         demandes, coordonnees, total_attendu = _lire(corps)
     except (ValueError, KeyError, TypeError):
         return _erreur(422, "invalid_body")
+    if corps.get("acceptedTerms") is not True:  # même exigence que la case CGV du web
+        return _erreur(422, "terms_required", message="Acceptez les conditions de vente.", fields=["acceptedTerms"])
     marche = marche_actif()
     if marche is None or corps.get("country") != marche.code or corps.get("currency") != marche.devise:
         return _erreur(422, "market_unavailable")
@@ -94,7 +105,7 @@ def creer(request):
                 total_attendu=total_attendu,
                 cle_idempotence=cle,
                 empreinte_requete=empreinte,
-                cgv=bool(corps.get("acceptedTerms", True)),
+                cgv=True,
             )
         except commandes.CommandeRefusee as refus:
             code = 409 if refus.code in ("prix", "stock") else 422

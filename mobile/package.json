@@ -6,9 +6,13 @@
   "scripts": {
     "start": "expo start",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
+    "test": "node --experimental-strip-types --test tests/api.unit.test.ts",
+    "test:recette": "node --experimental-strip-types --test --test-concurrency=1 tests/api.recette.test.ts"
   },
-  "engines": { "node": ">=22.13.0" },
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "dependencies": {
     "@expo/metro-runtime": "~57.0.18",
     "@react-native-async-storage/async-storage": "2.2.0",

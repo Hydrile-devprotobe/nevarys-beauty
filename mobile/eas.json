@@ -1,21 +1,58 @@
 {
-  "cli": { "appVersionSource": "remote" },
+  "cli": {
+    "appVersionSource": "remote"
+  },
   "build": {
     "preview": {
       "distribution": "internal",
       "environment": "preview",
-      "android": { "buildType": "apk", "image": "sdk-57" },
-      "ios": { "image": "sdk-57" }
+      "android": {
+        "buildType": "apk",
+        "image": "sdk-57"
+      },
+      "ios": {
+        "image": "sdk-57"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "",
+        "EXPO_PUBLIC_PAYMENT_HOSTS": ""
+      }
+    },
+    "recette": {
+      "distribution": "internal",
+      "environment": "preview",
+      "env": {
+        "NEVARYS_PROFILE": "recette"
+      },
+      "android": {
+        "buildType": "apk",
+        "image": "sdk-57"
+      },
+      "ios": {
+        "image": "sdk-57"
+      }
     },
     "production": {
       "environment": "production",
       "autoIncrement": true,
-      "env": { "NEVARYS_RELEASE": "1" },
-      "android": { "buildType": "app-bundle", "image": "sdk-57" },
-      "ios": { "image": "sdk-57" }
+      "env": {
+        "NEVARYS_RELEASE": "1"
+      },
+      "android": {
+        "buildType": "app-bundle",
+        "image": "sdk-57"
+      },
+      "ios": {
+        "image": "sdk-57"
+      }
     }
   },
   "submit": {
-    "production": { "android": { "track": "internal", "releaseStatus": "draft" } }
+    "production": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      }
+    }
   }
 }

@@ -5,6 +5,7 @@
 <div class="vide" role="status">
   <div class="rond">{% include "includes/icone.html" with nom="horloge" taille="l" %}</div>
   <h1 class="titre-edito t-l">{% translate "Vérification enregistrée" %}</h1>
+  {% if application %}<p><strong>{% translate "Revenez dans l’application NÉVARYS BEAUTY : fermez cette page, le statut de votre commande s’y met à jour." %}</strong></p>{% endif %}
   <p>{% translate "Le statut de votre paiement est vérifié auprès de l’opérateur, jamais déduit de cette page. Ouvrez le lien privé reçu par e-mail ou retrouvez votre commande avec sa référence et votre téléphone." %}</p>
   <a class="btn" href="{% url 'retrouver' %}">{% translate "Retrouver ma commande" %}</a>
 </div>

@@ -29,6 +29,7 @@
       </form>
       {% if statut == "pending" %}<p class="tres-petit texte-sourdine" data-derniere-verification>{% translate "Vérification automatique pendant quelques minutes. Vous pouvez fermer cette page et revenir avec le lien privé." %}</p>{% endif %}
     </div>
+    {% if commande.canal == "app" %}<p class="avis avis--info petit">{% include "includes/icone.html" with nom="telephone" %}<span>{% translate "Commande passée depuis l’application NÉVARYS BEAUTY : fermez cette page pour y revenir, le statut s’y met à jour." %}</span></p>{% endif %}
     <div class="lien-prive">{% include "includes/icone.html" with nom="lien" %}<span>{% translate "Lien privé de suivi (envoyé avec le reçu) :" %}</span><code>{{ lien }}</code></div>
     <p class="tres-petit texte-sourdine">{% translate "Ce lien donne accès à cette seule commande. Ne le partagez pas." %}</p>
     {% if commande.transporteur %}<section class="carte"><h2 class="titre-edito t-m">{% translate "Livraison" %}</h2><p>{{ commande.transporteur }}{% if commande.numero_suivi %} · {% translate "suivi" %} <span class="num">{{ commande.numero_suivi }}</span>{% endif %}</p></section>{% endif %}

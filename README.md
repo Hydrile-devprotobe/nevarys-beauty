@@ -169,6 +169,19 @@ Détail, procédure Cloud Storage, invalidation et recette : [`docs/MEDIAS-CAMPA
   - `nevarys_medias_rattraper` : publie, une fois après mise à jour, les visuels documentés déjà en ligne.
 - La démo (`nevarys_seed_demo`) crée une campagne d'accueil « Rituel Éclat » en cours pendant 14 jours, étiquetée démonstration.
 
+## Application mobile branchée (lot 5)
+
+Le client Expo de [`mobile/`](mobile/) utilise l’API commune : `GET /api/catalog`, `POST /api/checkouts` et `GET /api/checkouts/{id}`. Catalogue, réservations de stock et état du paiement sont ceux du web, et les commandes apparaissent dans WORKSHOP avec le canal « Application mobile ».
+
+Côté serveur, ce lot ajoute :
+
+- `acceptedTerms` est obligatoire (même exigence que la case CGV du web) ;
+- le bloc `delivery` (zone, quartier, frais, délai, transporteur) dans le suivi ;
+- `featured` dans le catalogue (même ouverture que l’accueil) ;
+- un message « revenez dans l’application » sur la page web de retour du prestataire.
+
+Profils EAS, recette, état des essais et soumission aux stores : [`mobile/README.md`](mobile/README.md). La CI vérifie les types et les tests unitaires du client, puis rejoue ses scénarios d’achat contre l’image de production (`npm run test:recette`).
+
 ## Architecture du socle
 
 - **Une application, deux interfaces.** [`nevarys/hosts.py`](nevarys/hosts.py) valide l’hôte (ALLOWED_HOSTS), puis choisit l’URLconf : [`urls_beauty.py`](nevarys/urls_beauty.py) ou [`urls_workshop.py`](nevarys/urls_workshop.py). Un hôte inconnu reçoit 400 avant toute route. Les routes staff (`/admin/`, `/comptes/…`, sections WORKSHOP) n’existent que dans l’URLconf WORKSHOP.

@@ -18,3 +18,10 @@ htmlcov/
 prod.env
 ci.env
 var/
+
+# Recette web du client mobile (export et certificat auto-signé locaux)
+mobile/dist-recette/
+mobile/dist/
+mobile/tls.key
+mobile/tls.crt
+mobile/.expo/

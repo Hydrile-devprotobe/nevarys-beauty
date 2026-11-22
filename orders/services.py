@@ -21,6 +21,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from catalog.models import ClasseFiscale, Prix, Statut, Variante, ZoneLivraison
+from catalog.templatetags.catalogue import fcfa
 from inventory.models import MouvementStock, TypeMouvement
 
 from .models import (
@@ -259,7 +260,7 @@ def creer_commande(
             raise CommandeRefusee("stock", _("%(p)s n'est plus en vente.") % {"p": produit.nom})
         if demande.prix_attendu is not None and demande.prix_attendu != prix[v.pk]:
             raise CommandeRefusee(
-                "prix", _("Le prix de %(p)s a changé : %(n)d FCFA.") % {"p": produit.nom, "n": prix[v.pk]}
+                "prix", _("Le prix de %(p)s a changé : %(n)s.") % {"p": produit.nom, "n": fcfa(prix[v.pk])}
             )
         if v.disponible < demande.quantite:
             raise CommandeRefusee(
@@ -280,7 +281,7 @@ def creer_commande(
         lignes_commande.append((v, demande.quantite, prix[v.pk], taux_pb, taxe, total_ligne))
     total = sous_total + zone.frais
     if total_attendu is not None and total_attendu != total:
-        raise CommandeRefusee("prix", _("Le total a changé : %(t)d FCFA.") % {"t": total})
+        raise CommandeRefusee("prix", _("Le total a changé : %(t)s.") % {"t": fcfa(total)})
 
     commande = Commande(
         reference=_nouvelle_reference(),

@@ -150,3 +150,45 @@ class CommandesWorkshopTests(TestCase):
         self.assertNotIn("@", self.tentative.reference_marchande)
         commande = Commande.objects.get(pk=self.commande.pk)
         self.assertRegex(commande.reference, r"^NV-[2-9A-Z]{6}$")
+
+
+class CommandeMobileTests(TestCase):
+    """Une commande de l'application suit les mêmes statuts et règles de stock qu'une commande web."""
+
+    def test_commande_mobile_payee_visible_avec_les_memes_regles(self):
+        from accounts.tests.outils import client_beauty
+        from payments.models import TentativePaiement
+        from payments.tests.outils import corps_api
+
+        marche, _z, variante = catalogue(stock=2)
+        web, tentative_web = passer_commande(marche)
+        prestataire_repond(tentative_web, "complete")
+        donnees = (
+            client_beauty()
+            .post(
+                "/api/checkouts", corps_api(), content_type="application/json", HTTP_IDEMPOTENCY_KEY="cle-mobile-ws-1"
+            )
+            .json()
+        )
+        mobile = Commande.objects.get(pk=donnees["id"])
+        variante.refresh_from_db()
+        self.assertEqual((variante.stock_physique, variante.stock_reserve), (1, 1))  # vente web + réservation app
+        prestataire_repond(TentativePaiement.objects.get(commande=mobile), "complete", notifier=False)
+        client_beauty().get(f"/api/checkouts/{mobile.pk}", HTTP_AUTHORIZATION=f"Bearer {donnees['token']}")
+        mobile.refresh_from_db()
+        web.refresh_from_db()
+        variante.refresh_from_db()
+        self.assertEqual(
+            (mobile.statut_paiement, mobile.statut_logistique), (web.statut_paiement, web.statut_logistique)
+        )
+        self.assertEqual((variante.stock_physique, variante.stock_reserve), (0, 0))
+        self.assertEqual(MouvementStock.objects.filter(variante=variante, type=TypeMouvement.VENTE).count(), 2)
+        client = client_workshop()
+        connecter(client, creer_compte(email="l@nevarys.test", role=LOGISTIQUE))
+        liste = client.get("/commandes/?file=apreparer")
+        self.assertContains(liste, mobile.reference)
+        self.assertContains(liste, "Application mobile")
+        self.assertContains(liste, "Boutique web")
+        detail = client.get(f"/commandes/{mobile.reference}/")
+        self.assertContains(detail, "Paiement confirmé")
+        self.assertContains(detail, "Application mobile")

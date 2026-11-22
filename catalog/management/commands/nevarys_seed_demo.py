@@ -148,6 +148,14 @@ COLLECTION = {
 }
 
 
+def _police(taille):
+    """Inter (locale, accents français) ; police par défaut de Pillow en repli."""
+    try:
+        return ImageFont.truetype(str(settings.BASE_DIR / "static" / "fonts" / "inter-latin-wght.woff2"), taille)
+    except OSError:
+        return ImageFont.load_default(size=taille)
+
+
 def visuel_provisoire(titre):
     """Image identifiée « Visuel provisoire », générée aux couleurs Prune & Or."""
     image = Image.new("RGB", (800, 1000), "#24072E")
@@ -156,8 +164,7 @@ def visuel_provisoire(titre):
         teinte = int(46 + (520 - rayon) / 520 * 28)
         dessin.ellipse((240 - rayon, 200 - rayon, 240 + rayon, 200 + rayon), fill=(teinte, 12, teinte + 12))
     dessin.polygon([(400, 290), (530, 420), (400, 550), (270, 420)], outline="#E8B74E", width=8)
-    police = ImageFont.load_default(size=38)
-    petite = ImageFont.load_default(size=30)
+    police, petite = _police(38), _police(30)
     dessin.text((400, 660), "VISUEL PROVISOIRE", fill="#E8B74E", font=police, anchor="mm")
     dessin.text((400, 715), titre, fill="#FFF8EC", font=petite, anchor="mm")
     dessin.text((400, 760), "démonstration", fill="#D8C6D4", font=petite, anchor="mm")

@@ -164,6 +164,8 @@ class ApiMobileTests(TestCase):
         prestataire_repond(tentative, "complete", notifier=False)  # paiement sans notification
         lecture = self.client.get(url, HTTP_AUTHORIZATION=f"Bearer {donnees['token']}").json()
         self.assertEqual((lecture["status"], lecture["fulfillment"]), ("paid", "preparing"))
+        self.assertEqual((lecture["delivery"]["area"], lecture["delivery"]["fee"]), ("Akwa", 1500))
+        self.assertNotIn("+237", str(lecture))  # ni téléphone ni nom
         self.assertNotIn("paymentUrl", lecture)
 
     def test_409_et_422_selon_le_contrat(self):
@@ -173,6 +175,9 @@ class ApiMobileTests(TestCase):
         self.assertEqual(self._post(corps_api(telephone="123"), cle="cle-idempotence-0004").status_code, 422)
         self.assertEqual(self._post(corps_api(area="Kribi"), cle="cle-idempotence-0005").status_code, 422)
         self.assertEqual(self._post("{pas du json", cle="cle-idempotence-0006").status_code, 422)
+        sans_cgv = corps_api().replace('"acceptedTerms": true', '"acceptedTerms": false')
+        refus = self._post(sans_cgv, cle="cle-idempotence-0007")
+        self.assertEqual((refus.status_code, refus.json()["error"]), (422, "terms_required"))
         self.assertFalse(TentativePaiement.objects.exists())
 
     def test_rejeu_apres_timeout_retrouve_le_resultat(self):
@@ -182,3 +187,16 @@ class ApiMobileTests(TestCase):
         rejeu = self._post(corps_api(telephone="699000003"))
         self.assertEqual(rejeu.json()["id"], reponse.json()["id"])
         self.assertEqual(PaiementSimule.objects.count(), 1)  # aucun second paiement créé
+
+
+class RetourApplicationTests(TestCase):
+    def test_retour_du_prestataire_pour_une_commande_mobile(self):
+        marche, _z, _v = catalogue(stock=2)
+        client = client_beauty()
+        donnees = client.post(
+            "/api/checkouts", corps_api(), content_type="application/json", HTTP_IDEMPOTENCY_KEY="cle-retour-app-01"
+        ).json()
+        tentative = TentativePaiement.objects.get(commande_id=donnees["id"])
+        page = client_beauty().get(f"/commande/retour/?reference={tentative.reference_marchande}")
+        self.assertContains(page, "Revenez dans l’application")
+        self.assertNotContains(page, donnees["token"])  # le jeton ne transite jamais par cette page

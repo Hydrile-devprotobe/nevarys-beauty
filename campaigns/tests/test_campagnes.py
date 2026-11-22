@@ -373,3 +373,24 @@ class DroitsCampagnesTests(TestCase):
             sorted(evenements.values_list("action", flat=True)),
             sorted(["campagne_programmee", "campagne_modifiee", "campagne_publiee", "campagne_retiree"]),
         )
+
+
+class MiseEnAvantMobileTests(TestCase):
+    """L'application reçoit la même ouverture que l'accueil web (GET /catalog → featured)."""
+
+    def test_campagne_puis_repli_dans_le_catalogue_mobile(self):
+        zone(marche_cm())
+        collection = collection_publiee()
+        c = campagne(collection, douala(2026, 12, 1), douala(2026, 12, 31))
+        with a(douala(2026, 11, 22)):
+            services.programmer(c, None)
+            self.assertNotIn("featured", client_beauty().get("/api/catalog").json())  # rien de mis en avant
+        with a(douala(2026, 12, 2)):
+            ouverture = client_beauty().get("/api/catalog").json()["featured"]
+            self.assertEqual(
+                (ouverture["title"], ouverture["collectionId"]), ("La beauté, en signature.", "rituel-eclat")
+            )
+            self.assertIn(f"/medias/{c.visuel.cle}/", ouverture["imageUrl"])
+            collection.statut = Statut.BROUILLON
+            collection.save()
+            self.assertNotIn("featured", client_beauty().get("/api/catalog").json())  # repli

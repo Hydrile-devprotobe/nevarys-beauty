@@ -9,7 +9,7 @@
   <caption class="sr-only">{% translate "Commandes" %}</caption>
   <thead><tr><th scope="col">{% translate "Référence" %}</th><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Client" %}</th><th scope="col">{% translate "Zone" %}</th><th scope="col">{% translate "Opérateur" %}</th><th scope="col" class="nombre">{% translate "Total" %}</th><th scope="col">{% translate "Statuts" %}</th></tr></thead>
   <tbody>{% for c in commandes %}<tr>
-    <td data-libelle="{% translate 'Référence' %}"><a href="{% url 'workshop:commande' c.reference %}">{{ c.reference }}</a>{% if c.anomalie %} <span class="statut statut--verif">{% include "includes/icone.html" with nom="alerte" %}{% translate "anomalie" %}</span>{% endif %}</td>
+    <td data-libelle="{% translate 'Référence' %}"><a href="{% url 'workshop:commande' c.reference %}">{{ c.reference }}</a> <span class="tres-petit texte-sourdine">{{ c.get_canal_display }}</span>{% if c.anomalie %} <span class="statut statut--verif">{% include "includes/icone.html" with nom="alerte" %}{% translate "anomalie" %}</span>{% endif %}</td>
     <td data-libelle="{% translate 'Date' %}" class="num">{{ c.cree_le|date:"j M Y, H:i" }}</td>
     <td data-libelle="{% translate 'Client' %}">{% if voir_coordonnees %}{{ c.nom }}{% else %}<span class="masque">{% translate "Masqué" %}</span>{% endif %}</td>
     <td data-libelle="{% translate 'Zone' %}">{{ c.zone_libelle }} · {{ c.quartier }}</td>

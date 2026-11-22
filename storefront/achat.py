@@ -249,7 +249,10 @@ def retour_paiement(request):
         paiements.verifier(tentative)  # relit le statut ; le paramètre d'URL n'est jamais cru
         if str(tentative.commande_id) in request.session.get("commandes", []):
             return redirect("suivi", jeton=commandes.jeton_de(tentative.commande))
-    return render(request, "storefront/achat/retour.html", {**_contexte(request), "noindex": True})
+    application = tentative is not None and tentative.commande.canal == "app"
+    return render(
+        request, "storefront/achat/retour.html", {**_contexte(request), "noindex": True, "application": application}
+    )
 
 
 # --- Suivi invité -------------------------------------------------------------

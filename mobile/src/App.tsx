@@ -10,8 +10,8 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import {
-  CheckoutRejected, createCheckout, demo, loadCatalog, paymentUrl, phoneNumber, price,
-  privacyUrl, refreshOrder, selectedLines, type Cart, type Catalog, type CheckoutInput,
+  CheckoutRejected, createCheckout, deliverableZones, demo, loadCatalog, paymentUrl, phoneNumber, price,
+  privacyUrl, refreshOrder, selectedLines, termsUrl, webRecette, type Cart, type Catalog, type CheckoutInput,
   type Operator, type Order, type Product,
 } from './commerce';
 import { readCheckout, writeCheckout, type CheckoutRecord } from './checkoutStorage';
@@ -40,6 +40,15 @@ const labels = {
   expired: 'Paiement expiré', review: 'Paiement en cours de vérification',
 };
 const shipmentLabels = { preparing: 'En préparation', shipped: 'Expédiée', delivered: 'Livrée' };
+const statusHelp = {
+  pending: 'Validez la demande sur votre téléphone. Vos articles restent réservés pendant la vérification.',
+  paid: 'Le paiement a été vérifié par NÉVARYS. Un reçu est envoyé par e-mail.',
+  failed: 'L’opérateur n’a pas validé le paiement. Vos articles ne sont plus réservés.',
+  expired: 'Le délai de validation est dépassé. Aucun paiement n’a été confirmé.',
+  review: 'Notre équipe vérifie ce paiement avec le prestataire. Ne refaites pas de paiement.',
+};
+const pollDelay = 10000;
+const pollMax = 12;
 
 function SectionTitle({ title, children }: { title: string; children?: ReactNode }) {
   return <View style={styles.sectionTitle}><Text accessibilityRole="header" style={styles.heading}>{title}</Text>{children}</View>;
@@ -49,7 +58,8 @@ function ProductGrid({ products, open }: { products: Product[]; open: (p: Produc
   return <View style={styles.grid}>{products.map(product => (
     <Pressable key={product.id} accessibilityRole="button" accessibilityLabel={`Voir ${product.name}`}
       onPress={() => open(product)} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      <View style={styles.cardPhoto}><Image source={product.image} style={styles.fillPhoto} resizeMode="cover" /></View>
+      <View style={styles.cardPhoto}><Image source={product.image} style={styles.fillPhoto} resizeMode="cover" />
+        {product.demo && !demo && <Text style={styles.demoTag}>Démonstration</Text>}</View>
       <Text style={styles.cardCategory}>{product.category}</Text>
       <Text style={styles.cardTitle}>{product.name}</Text>
       <Text style={styles.cardAmount}>{product.variants.length > 1 ? 'Dès ' : ''}{price(Math.min(...product.variants.map(v => v.amount)))}</Text>
@@ -79,10 +89,12 @@ function Shop() {
   const [form, setForm] = useState<Form>(emptyForm);
   const [zoneId, setZoneId] = useState('');
   const [operator, setOperator] = useState<Operator>('mtn');
+  const [terms, setTerms] = useState(false);
   const [order, setOrder] = useState<Order>();
   const [attempt, setAttempt] = useState<Extract<CheckoutRecord, { input: CheckoutInput }>>();
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [restored, setRestored] = useState<CheckoutRecord>();
   const locked = useRef(false);
   const orderRef = useRef<Order | undefined>(undefined);
   orderRef.current = order;
@@ -96,7 +108,7 @@ function Shop() {
   useEffect(() => { void openCatalog(); }, [openCatalog]);
   useEffect(() => {
     let mounted = true;
-    void Promise.all([AsyncStorage.getItem(cartKey), demo || Platform.OS !== 'web' ? readCheckout() : Promise.resolve(undefined)])
+    void Promise.all([AsyncStorage.getItem(cartKey), demo || webRecette || Platform.OS !== 'web' ? readCheckout() : Promise.resolve(undefined)])
       .then(([cachedCart, record]) => {
         if (!mounted) return;
         const restored: StoredCart = cachedCart ? JSON.parse(cachedCart) : { items: {} };
@@ -111,6 +123,7 @@ function Shop() {
         if (record && 'input' in record) { setAttempt(record); setPage('order'); }
         setStoredCart(restored);
         setReady(true);
+        setRestored(record);
       }).catch(() => { if (mounted) setNotice('Le panier local est indisponible. Fermez puis rouvrez l’application.'); });
     return () => { mounted = false; };
   }, []);
@@ -126,16 +139,40 @@ function Shop() {
     orderRef.current = next;
   }, []);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (silent = false) => {
     const current = orderRef.current;
     if (demo || locked.current || !current) return;
     locked.current = true;
-    setBusy(true);
-    setNotice('');
+    if (!silent) { setBusy(true); setNotice(''); }
     try { await saveOrder(await refreshOrder(current)); }
-    catch { setNotice('Impossible de vérifier le statut. Réessayez dans quelques instants.'); }
+    catch (error) {
+      if (!silent) setNotice(error instanceof Error && error.message.startsWith('Commande introuvable')
+        ? error.message : 'Impossible de vérifier le statut. Réessayez dans quelques instants.');
+    }
     finally { locked.current = false; setBusy(false); }
   }, [saveOrder]);
+
+  // Redémarrage pendant un paiement : statut relu auprès du serveur, ou tentative
+  // rejouée avec la même clé (le serveur renvoie la même commande, sans second paiement).
+  useEffect(() => {
+    if (!restored) return;
+    setRestored(undefined);
+    if ('input' in restored) void sendCheckout(restored, { reprise: true });
+    else if (['pending', 'review'].includes(restored.order.status)) void refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restored]);
+
+  // Pendant l'attente, vérification périodique bornée (comme le suivi web).
+  useEffect(() => {
+    if (demo || page !== 'order' || order?.status !== 'pending') return;
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      if (tries > pollMax) { clearInterval(timer); return; }
+      void refresh(true);
+    }, pollDelay);
+    return () => clearInterval(timer);
+  }, [page, order?.status, refresh]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', state => {
@@ -164,7 +201,8 @@ function Shop() {
   const count = lines.reduce((total, line) => total + line.quantity, 0);
   const missingItems = Boolean(catalog && Object.keys(cart).some(key => !lines.some(line => line.variant.sku === key)));
   const subtotal = lines.reduce((total, line) => total + line.quantity * line.variant.amount, 0);
-  const zone = catalog?.zones.find(item => item.id === zoneId);
+  const zones = deliverableZones(catalog?.zones ?? [], lines.map(line => line.product));
+  const zone = zones.find(item => item.id === zoneId);
   const cartBusy = Boolean(attempt || order?.status === 'pending' || order?.status === 'review');
 
   function openProduct(item: Product) {
@@ -193,8 +231,8 @@ function Shop() {
     void refresh();
   }
 
-  async function sendCheckout(record: Extract<CheckoutRecord, { input: CheckoutInput }>) {
-    if (locked.current || !ready) return;
+  async function sendCheckout(record: Extract<CheckoutRecord, { input: CheckoutInput }>, options: { reprise?: boolean } = {}) {
+    if (locked.current || (!ready && !options.reprise)) return;
     locked.current = true;
     setBusy(true);
     setNotice('');
@@ -206,6 +244,7 @@ function Shop() {
       orderRef.current = undefined;
       const created = await createCheckout(record.input, record.key);
       await saveOrder(created);
+      setTerms(false); // acceptation redemandée à chaque commande
       next = created;
       setPage('order');
     } catch (error) {
@@ -214,12 +253,13 @@ function Shop() {
           await writeCheckout();
           setAttempt(undefined);
           setOrder(undefined);
-          go('bag');
-          void openCatalog();
+          // Prix ou stock changé : retour au panier avec le catalogue à jour ; coordonnées : correction sur place.
+          if (error.kind === 'changed') { go('bag'); void openCatalog(); } else go('checkout');
         } catch { /* Conserver la tentative si son effacement a échoué. */ }
         setNotice(error.message);
       } else {
         setNotice('Nous ne pouvons pas confirmer le démarrage du paiement. Vérifiez la tentative avant de réessayer.');
+        setPage('order'); // la tentative conservée se reprend depuis le suivi, avec la même clé
       }
     } finally { locked.current = false; setBusy(false); }
     if (next?.status === 'pending' && !demo) await resumePayment(next);
@@ -235,12 +275,13 @@ function Shop() {
       setNotice('Renseignez une ville, votre nom, un téléphone camerounais, votre quartier et un e-mail valide.');
       return;
     }
+    if (!terms) { setNotice('Acceptez les conditions de vente et de retour pour continuer.'); return; }
     if (!lines.length || missingItems || lines.some(line => !line.variant.available)) {
       setNotice('Vérifiez la disponibilité des articles dans votre panier.');
       return;
     }
     void sendCheckout({ key: randomUUID(), input: {
-      country: 'CM', currency: 'XAF', operator, zoneId: zone.id, expectedAmount: subtotal + zone.fee,
+      country: 'CM', currency: 'XAF', operator, acceptedTerms: true, zoneId: zone.id, expectedAmount: subtotal + zone.fee,
       customer: { name, phone, area, email, landmark: form.landmark.trim() },
       lines: lines.map(({ variant, quantity }) => ({ sku: variant.sku, expectedUnitAmount: variant.amount, quantity })),
     } });
@@ -280,7 +321,9 @@ function Shop() {
 
         {page === 'home' && <>
           <View style={styles.hero}>
-            <Image source={demo ? require('../assets/hero.jpg') : products[0]?.image} style={styles.fillPhoto} resizeMode="cover" />
+            {/* Même ouverture que l'accueil web : campagne en cours ou collection mise en avant. */}
+            <Image source={demo ? require('../assets/hero.jpg') : catalog?.featured?.image ?? require('../assets/brand.png')}
+              style={catalog?.featured?.image || demo ? styles.fillPhoto : styles.heroBrand} resizeMode={catalog?.featured?.image || demo ? 'cover' : 'contain'} />
             <View style={StyleSheet.absoluteFill} pointerEvents="none">
               <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
                 <Defs><LinearGradient id="hero-shade" x1="0%" y1="100%" x2="55%" y2="0%">
@@ -289,11 +332,13 @@ function Shop() {
               </Svg>
             </View>
             <View style={styles.heroCopy}>
-              <Text accessibilityRole="header" style={styles.heroTitle}>La beauté,{ '\n'}en signature.</Text>
+              {!!catalog?.featured?.eyebrow && <Text style={styles.heroEyebrow}>{catalog.featured.eyebrow}</Text>}
+              <Text accessibilityRole="header" style={styles.heroTitle}>{catalog?.featured?.title || 'La beauté,\nen signature.'}</Text>
               <Pressable style={styles.heroAction} onPress={() => go('catalog')} accessibilityRole="button">
                 <Text style={styles.heroActionText}>Découvrir la boutique</Text><Icon name="arrow" size={18} />
               </Pressable>
             </View>
+            {!demo && catalog?.featured?.demo && <Text style={styles.heroDemo}>Visuel de démonstration</Text>}
           </View>
           <View style={styles.content}>
             <SectionTitle title="La sélection"><Pressable accessibilityRole="button" onPress={() => go('catalog')}><Text style={styles.link}>Tout voir</Text></Pressable></SectionTitle>
@@ -358,10 +403,23 @@ function Shop() {
         {page === 'checkout' && <View style={styles.content}>
           <SectionTitle title="Livraison et paiement" />
           <Text style={styles.formLabel}>Ville de livraison</Text>
-          <View style={styles.chips}>{catalog?.zones.map(item => <Pressable key={item.id} accessibilityRole="button"
-            accessibilityState={{ selected: item.id === zoneId }} onPress={() => setZoneId(item.id)} style={[styles.chip, item.id === zoneId && styles.selected]}>
+          <View style={styles.chips}>{zones.map(item => <Pressable key={item.id} accessibilityRole="button"
+            accessibilityState={{ selected: item.id === zoneId }} onPress={() => { setZoneId(item.id); setForm(current => ({ ...current, area: '' })); }}
+            style={[styles.chip, item.id === zoneId && styles.selected]}>
             <Text style={[styles.chipText, item.id === zoneId && styles.selectedText]}>{item.label} · {price(item.fee)}</Text></Pressable>)}</View>
-          {formFields.map(field => <View key={field.key} style={styles.field}>
+          {!!catalog && zones.length < catalog.zones.length && <Notice>{zones.length
+            ? 'Certains articles de votre panier ne sont livrables que dans les villes proposées.'
+            : 'Aucune ville ne peut recevoir tout le panier. Retirez l’article concerné ou contactez-nous.'}</Notice>}
+          {zone && <Text style={styles.body}>Livraison {zone.label} : {price(zone.fee)}{zone.delay ? `, délai ${zone.delay}` : ''}. Paiement à la commande, aucun paiement à la livraison.</Text>}
+          {zone && zone.areas.length > 0 && <>
+            <Text style={styles.formLabel}>Quartier desservi</Text>
+            <View style={styles.chips}>{zone.areas.map(item => <Pressable key={item} accessibilityRole="button"
+              accessibilityState={{ selected: form.area === item }} onPress={() => setForm(current => ({ ...current, area: item }))}
+              style={[styles.chip, form.area === item && styles.selected]}>
+              <Text style={[styles.chipText, form.area === item && styles.selectedText]}>{item}</Text></Pressable>)}</View>
+            <Text style={styles.body}>Votre quartier n’apparaît pas ? Nous ne le livrons pas encore.</Text>
+          </>}
+          {formFields.filter(field => field.key !== 'area' || !zone?.areas.length).map(field => <View key={field.key} style={styles.field}>
             <Text style={styles.formLabel}>{field.label}{field.optional ? ' (facultatif)' : ''}</Text>
             <TextInput accessibilityLabel={field.label} style={styles.input} maxLength={field.key === 'phone' ? 21 : 96}
               value={form[field.key]} placeholder={field.placeholder} placeholderTextColor={colors.muted}
@@ -373,9 +431,15 @@ function Shop() {
           <View style={styles.chips}>{(['mtn', 'orange'] as const).map(id => <Pressable key={id} accessibilityRole="button"
             accessibilityState={{ selected: operator === id }} style={[styles.chip, operator === id && styles.selected]} onPress={() => setOperator(id)}>
             <Text style={[styles.chipText, operator === id && styles.selectedText]}>{id === 'mtn' ? 'MTN MoMo' : 'Orange Money'}</Text></Pressable>)}</View>
+          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: terms }} onPress={() => setTerms(value => !value)} style={styles.check}>
+            <View style={[styles.box, terms && styles.boxOn]}>{terms && <Icon name="check" size={16} color={colors.ivory} />}</View>
+            <Text style={[styles.body, styles.checkText]}>J’accepte les conditions de vente, de retour et de rétractation.</Text>
+          </Pressable>
+          {termsUrl && <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(termsUrl as string).catch(() => setNotice('Impossible d’ouvrir les conditions.'))}>
+            <Text style={styles.link}>Lire les conditions</Text></Pressable>}
           {demo && <Notice>Utilisez des coordonnées fictives. Aucun montant ne sera débité.</Notice>}
           <View style={styles.total}><Text style={styles.body}>{zone ? 'Total livraison incluse' : 'Sous-total'}</Text><Text style={styles.amount}>{price(subtotal + (zone?.fee ?? 0))}</Text></View>
-          <Action onPress={startCheckout} busy={busy} disabled={!ready || cartBusy || !zone}>{demo ? 'Simuler le paiement' : 'Payer par Mobile Money'}</Action>
+          <Action onPress={startCheckout} busy={busy} disabled={!ready || cartBusy || !zone || !terms}>{demo ? 'Simuler le paiement' : 'Payer par Mobile Money'}</Action>
         </View>}
 
         {page === 'order' && <View style={styles.content}>
@@ -389,7 +453,12 @@ function Shop() {
               <Text accessibilityRole="header" style={styles.cardTitle}>{labels[order.status]}</Text>
               <Text style={styles.body}>Commande {order.reference}</Text>
               <Text style={styles.amount}>{price(order.amount)}</Text>
-              {order.fulfillment && <Text style={styles.body}>{shipmentLabels[order.fulfillment]}</Text>}
+              <Text style={styles.body}>{statusHelp[order.status]}</Text>
+              {order.fulfillment && <Text style={styles.formLabel}>{shipmentLabels[order.fulfillment]}</Text>}
+              {order.delivery && <Text style={styles.body}>
+                Livraison {order.delivery.zone}, {order.delivery.area} · {price(order.delivery.fee)}{order.delivery.delay ? ` · ${order.delivery.delay}` : ''}
+                {order.delivery.carrier ? `\nTransporteur : ${order.delivery.carrier}${order.delivery.trackingNumber ? ` · suivi ${order.delivery.trackingNumber}` : ''}` : ''}
+              </Text>}
             </View>
             {order.status === 'pending' && (demo ? <>
               <Action onPress={() => void simulate('paid')}>Simuler la confirmation</Action>
@@ -434,6 +503,8 @@ const styles = StyleSheet.create({
   hero: { minHeight: 332, marginHorizontal: 16, marginTop: 16, justifyContent: 'flex-end', backgroundColor: colors.plum, overflow: 'hidden', borderRadius: 5 },
   fillPhoto: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   heroCopy: { padding: 23, alignItems: 'flex-start', gap: 18 },
+  heroBrand: { position: 'absolute', top: 40, alignSelf: 'center', width: 220, height: 64, opacity: 0.35 },
+  heroEyebrow: { color: colors.gold, fontSize: 12, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase' },
   heroTitle: { fontFamily: serif, fontSize: 39, lineHeight: 42, color: colors.ivory, letterSpacing: -0.9 },
   heroAction: { paddingHorizontal: 13, minHeight: 43, flexDirection: 'row', gap: 9, alignItems: 'center', borderRadius: 3, backgroundColor: colors.gold },
   heroActionText: { color: colors.plum, fontWeight: '700', fontSize: 12 },
@@ -476,4 +547,10 @@ const styles = StyleSheet.create({
   tabLabel: { color: colors.muted, fontSize: 11 },
   activeLabel: { color: colors.plum, fontWeight: '700' },
   privacy: { marginHorizontal: 20, marginTop: 18, alignSelf: 'flex-start' },
+  demoTag: { position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(36,7,46,0.82)', color: colors.ivory, fontSize: 10, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 3 },
+  check: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
+  box: { width: 24, height: 24, borderRadius: 4, borderWidth: 1.5, borderColor: colors.purple, alignItems: 'center', justifyContent: 'center' },
+  boxOn: { backgroundColor: colors.purple },
+  checkText: { flex: 1 },
+  heroDemo: { position: 'absolute', right: 8, bottom: 8, backgroundColor: 'rgba(36,7,46,0.82)', color: colors.ivory, fontSize: 10, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 3 },
 });

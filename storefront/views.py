@@ -148,6 +148,33 @@ def robots(request):
     return HttpResponse("\n".join(lignes), content_type="text/plain; charset=utf-8")
 
 
+def _mise_en_avant(request):
+    """Même ouverture que l'accueil web : campagne en cours, sinon collection mise en avant."""
+    campagne = campagne_affichee()
+    if campagne is not None:
+        visuel, titre = campagne.visuel, campagne.titre
+        sur = campagne.collection.nom if campagne.collection_id else campagne.produit.nom
+        cible = (
+            {"collectionId": campagne.collection.slug}
+            if campagne.collection_id
+            else {"productId": campagne.produit.slug}
+        )
+    else:
+        collection = vitrine.collections_publiees().filter(mise_en_avant=True).first()
+        if collection is None:
+            return {}
+        visuel, titre, sur, cible = collection.visuel, "", collection.nom, {"collectionId": collection.slug}
+    return {
+        "featured": {
+            "title": titre,
+            "eyebrow": sur,
+            "imageUrl": request.build_absolute_uri(url_derive(visuel, 640)) if _diffusable(visuel) else None,
+            "demo": bool(visuel and visuel.est_demo),
+            **cible,
+        }
+    }
+
+
 @require_GET
 @cache_control(public=True, max_age=60)
 def api_catalogue(request):
@@ -177,6 +204,7 @@ def api_catalogue(request):
         produits.append(entree)
     reponse = JsonResponse(
         {
+            **_mise_en_avant(request),
             "country": marche.code,
             "currency": marche.devise,
             "products": produits,
