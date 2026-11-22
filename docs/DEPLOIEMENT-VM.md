@@ -43,6 +43,7 @@ Dépôt GitHub › *Settings › Secrets and variables › Actions*.
 | Secret (facultatif) | `VM_SSH_KNOWN_HOSTS` | sortie de `ssh-keyscan 34.163.44.179` |
 | Variable | `VM_HOTE` | `34.163.44.179` |
 | Variable | `VM_UTILISATEUR` | `mbiakophydrile02` |
+| Variable (facultative) | `NEVARYS_MFA_OBLIGATOIRE` | `1` pour exiger le second facteur sur WORKSHOP. Par défaut `0` en recette : le mot de passe suffit. La production l'exige toujours |
 | Variable (facultative) | `NEVARYS_ACME_EMAIL` | adresse recevant les avis d'expiration de Let's Encrypt. Le certificat public est émis même sans elle |
 
 ## 4. Lancer le déploiement
@@ -56,7 +57,9 @@ Le workflow :
 3. se connecte à la VM et, la première fois seulement, installe Docker, Compose, l'échange et les timers de sauvegarde (`installer-vm.sh`) ;
 4. génère **sur la VM** la configuration de recette, avec des secrets tirés au hasard qui ne quittent jamais la machine (`initialiser-recette.sh`) ;
 5. déploie avec sauvegarde préalable et retour automatique en cas d'échec (`deployer.sh`) ;
-6. charge les données fictives si le catalogue est vide ;
+6. charge les données fictives si le catalogue est vide, puis importe le **catalogue réel de départ** (`nevarys_catalogue_initial`) :
+   - les fiches de démonstration sont archivées ;
+   - une fiche déjà présente n'est jamais modifiée, donc les prix et stocks saisis dans WORKSHOP sont conservés ;
 7. vérifie depuis Internet la boutique, l'API, le blocage des sondes et l'atelier.
 
 Les adresses s'affichent dans le résumé du workflow. Le premier certificat HTTPS peut prendre une minute.

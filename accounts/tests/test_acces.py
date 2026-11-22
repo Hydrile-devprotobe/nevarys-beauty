@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from django_otp.plugins.otp_static.models import StaticDevice, StaticToken
 from django_otp.plugins.otp_totp.models import TOTPDevice
@@ -327,3 +327,36 @@ class GestionMfaTests(TestCase):
         reponse = client.post("/comptes/mfa/", {"jeton": f"{code_totp(appareil):06d}"})
         self.assertEqual(len(reponse.context["codes"]), 10)
         self.assertTrue(AuditEvent.objects.filter(action="codes_secours_regeneres").exists())
+
+
+@override_settings(NEVARYS_MFA_OBLIGATOIRE=False)
+class MfaFacultatifTests(TestCase):
+    """Recette seulement : NEVARYS_MFA_OBLIGATOIRE=0, le mot de passe suffit."""
+
+    def test_mot_de_passe_seul_ouvre_workshop_et_administration(self):
+        user = creer_compte(role=DIRECTION, mfa=False)
+        client = client_workshop()
+        reponse = client.post("/comptes/connexion/", {"username": user.email, "password": MOT_DE_PASSE})
+        self.assertRedirects(reponse, "/", fetch_redirect_response=False)
+        self.assertContains(client.get("/"), "Bonjour Awa")
+        self.assertEqual(client.get("/admin/").status_code, 200)
+        self.assertTrue(AuditEvent.objects.filter(action="connexion", acteur=user).exists())
+
+    def test_anonyme_et_compte_hors_equipe_toujours_refuses(self):
+        client = client_workshop()
+        self.assertTrue(client.get("/catalogue/")["Location"].startswith("/comptes/connexion/"))
+        user = creer_compte(email="client@nevarys.test", staff=False, mfa=False)
+        client.post("/comptes/connexion/", {"username": user.email, "password": MOT_DE_PASSE})
+        self.assertTrue(client.get("/catalogue/")["Location"].startswith("/comptes/connexion/"))
+
+    def test_la_production_refuse_de_demarrer_sans_second_facteur(self):
+        import os
+        import subprocess
+        import sys
+
+        env = {**os.environ, "DJANGO_SETTINGS_MODULE": "nevarys.settings.production", "NEVARYS_MFA_OBLIGATOIRE": "0"}
+        resultat = subprocess.run(
+            [sys.executable, "-c", "import django; django.setup()"], env=env, capture_output=True, text=True
+        )
+        self.assertNotEqual(resultat.returncode, 0)
+        self.assertIn("NEVARYS_MFA_OBLIGATOIRE", resultat.stderr)

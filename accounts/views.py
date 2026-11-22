@@ -1,5 +1,6 @@
 """Connexion WORKSHOP en deux étapes : mot de passe puis TOTP."""
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
@@ -38,6 +39,9 @@ def _destination(request):
 
 
 def _etape_mfa(request):
+    if not settings.NEVARYS_MFA_OBLIGATOIRE:  # recette : le mot de passe suffit
+        journaliser(AuditEvent.Action.CONNEXION, acteur=request.user, motif="sans second facteur (recette)")
+        return redirect(_destination(request))
     return redirect("comptes:verification" if mfa.a_mfa_actif(request.user) else "comptes:enrolement")
 
 

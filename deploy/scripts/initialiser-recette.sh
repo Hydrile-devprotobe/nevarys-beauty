@@ -3,13 +3,15 @@
 # Les secrets (clé Django, mot de passe PostgreSQL, jeton de contrôle) sont
 # tirés au hasard ici et ne quittent jamais la VM. Fichiers existants conservés.
 #
-#   sudo initialiser-recette.sh <hôte BEAUTY> <hôte WORKSHOP> <acme | internal | e-mail ACME>
+#   sudo initialiser-recette.sh <hôte BEAUTY> <hôte WORKSHOP> <acme | internal | e-mail ACME> [mfa 1|0]
+#   (mfa 0 : mot de passe seul sur WORKSHOP, recette uniquement)
 #
 # Recette : prestataire de paiement SIMULÉ, médias sur disque, données fictives.
 # Passage en production : RUNBOOK.md § 3 (clés Notch Pay réelles, buckets, SMTP).
 set -Eeuo pipefail
 [[ $EUID -eq 0 ]] || { echo "à lancer en root" >&2; exit 1; }
-BEAUTY="${1:?hôte BEAUTY}"; WORKSHOP="${2:?hôte WORKSHOP}"; TLS="${3:-acme}"
+BEAUTY="${1:?hôte BEAUTY}"; WORKSHOP="${2:?hôte WORKSHOP}"; TLS="${3:-acme}"; MFA="${4:-1}"
+[[ "$MFA" == 0 ]] || MFA=1
 case "$TLS" in
   internal) MODE=internal; COURRIEL="" ;;
   *@*) MODE=courriel; COURRIEL="$TLS" ;;
@@ -63,5 +65,6 @@ for fichier in "$CONFIG/compose.env" "$CONFIG/web.env"; do
   fixer "$fichier" NEVARYS_BEAUTY_HOST "$BEAUTY"
   fixer "$fichier" NEVARYS_WORKSHOP_HOST "$WORKSHOP"
 done
-echo "hôtes : $BEAUTY, $WORKSHOP ; TLS : $MODE"
+fixer "$CONFIG/web.env" NEVARYS_MFA_OBLIGATOIRE "$MFA"
+echo "hôtes : $BEAUTY, $WORKSHOP ; TLS : $MODE ; second facteur WORKSHOP : $([[ $MFA == 1 ]] && echo exigé || echo désactivé)"
 chmod 600 "$CONFIG"/*.env

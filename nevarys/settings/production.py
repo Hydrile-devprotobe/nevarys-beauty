@@ -66,6 +66,9 @@ if NEVARYS_PAIEMENT_ADAPTATEUR == "notchpay":
     if NEVARYS_ENV == "production" and _test:
         _erreurs.append("La production refuse les clés Notch Pay de test.")
 
+if NEVARYS_ENV == "production" and not NEVARYS_MFA_OBLIGATOIRE:  # noqa: F405
+    _erreurs.append("Le second facteur WORKSHOP est obligatoire en production (NEVARYS_MFA_OBLIGATOIRE=1).")
+
 # Médias : Cloud Storage obligatoire en production (médias durables hors VM),
 # deux buckets distincts ; dossiers locaux admis en recette.
 if NEVARYS_MEDIA_STOCKAGE == "media.stockage.StockageGCS":  # noqa: F405

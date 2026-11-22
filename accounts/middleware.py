@@ -8,6 +8,7 @@ from django.contrib.auth import logout
 from django.contrib.auth.views import redirect_to_login
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.functional import SimpleLazyObject
 
 from .roles import a_acces_workshop
 
@@ -51,4 +52,25 @@ class StaffAccessMiddleware:
             return redirect(reverse("comptes:verification", urlconf=URLCONF))
         if not a_acces_workshop(user):
             return render(request, "workshop/sans_role.html", status=403)
+        return self.get_response(request)
+
+
+class MfaFacultatifMiddleware:
+    """Recette seulement (NEVARYS_MFA_OBLIGATOIRE=0, refusé en production) :
+    le mot de passe suffit, un compte connecté est tenu pour vérifié.
+    Placé juste après OTPMiddleware ; aucun effet si le MFA est obligatoire."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if not settings.NEVARYS_MFA_OBLIGATOIRE and getattr(request, "user", None) is not None:
+            utilisateur = request.user
+
+            def verifie():
+                if utilisateur.is_authenticated:
+                    utilisateur.is_verified = lambda: True
+                return utilisateur
+
+            request.user = SimpleLazyObject(verifie)
         return self.get_response(request)

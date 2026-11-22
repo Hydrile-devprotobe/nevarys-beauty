@@ -153,3 +153,27 @@ class DonneesDemoTests(TestCase):
         with self.assertRaisesMessage(CommandError, "refusées en production"):
             call_command("nevarys_seed_demo", stdout=io.StringIO())
         self.assertFalse(Produit.objects.exists())
+
+
+class CatalogueInitialTests(TestCase):
+    def test_import_recette_idempotent_et_sans_ecrasement(self):
+        call_command("nevarys_seed_demo", stdout=io.StringIO())
+        call_command("nevarys_catalogue_initial", "--publier", "--remplacer-demo", stdout=io.StringIO())
+        reels = Produit.objects.filter(est_demo=False)
+        self.assertGreater(reels.filter(statut=Statut.PUBLIE).count(), 30)
+        self.assertFalse(Produit.objects.filter(est_demo=True).exclude(statut=Statut.ARCHIVE).exists())
+        # Produits de grandes marques ou emballages à marque tierce : jamais publiés.
+        for slug in ("smart-collection", "dior-poison", "valentino-born-in-roma"):
+            self.assertEqual(Produit.objects.get(slug=slug).statut, Statut.BROUILLON)
+        prix = Prix.objects.get(variante__sku="LAT-HAYAATI-100")
+        prix.montant = 23500
+        prix.save()
+        compte = (Produit.objects.count(), MouvementStock.objects.count())
+        call_command("nevarys_catalogue_initial", "--publier", "--remplacer-demo", stdout=io.StringIO())
+        self.assertEqual(compte, (Produit.objects.count(), MouvementStock.objects.count()))
+        self.assertEqual(Prix.objects.get(variante__sku="LAT-HAYAATI-100").montant, 23500)
+
+    @override_settings(NEVARYS_ENV="production")
+    def test_publication_refusee_en_production(self):
+        with self.assertRaisesMessage(CommandError, "réservé à la recette"):
+            call_command("nevarys_catalogue_initial", "--publier", stdout=io.StringIO())

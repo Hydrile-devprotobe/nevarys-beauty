@@ -4,13 +4,13 @@
 # Le jeton GHCR arrive sur l'entrée standard (première ligne), puis l'entrée
 # est détachée pour que docker compose ne lise rien d'autre.
 set -Eeuo pipefail
-IMAGE="$1"; BEAUTY="$2"; WORKSHOP="$3"; TLS="$4"; DEMO="$5"; GHCR_UTILISATEUR="$6"; BUCKET="${7:-}"
+IMAGE="$1"; BEAUTY="$2"; WORKSHOP="$3"; TLS="$4"; DEMO="$5"; GHCR_UTILISATEUR="$6"; BUCKET="${7:-}"; MFA="${8:-1}"
 read -r GHCR_TOKEN
 exec </dev/null
 DEPOT="$(cd "$(dirname "$0")" && pwd)"
 
 command -v docker >/dev/null || "$DEPOT/deploy/scripts/installer-vm.sh" ghcr.io
-"$DEPOT/deploy/scripts/initialiser-recette.sh" "$BEAUTY" "$WORKSHOP" "$TLS"
+"$DEPOT/deploy/scripts/initialiser-recette.sh" "$BEAUTY" "$WORKSHOP" "$TLS" "$MFA"
 mkdir -p /opt/nevarys /var/lib/nevarys/application && cp -r "$DEPOT/deploy" /opt/nevarys/
 
 # Mémoire d'échange de 1 Gio (amortit un pic, ne masque pas un dépassement durable).
@@ -61,6 +61,11 @@ if [[ "$DEMO" == "true" ]]; then
     echo "catalogue déjà présent : données fictives non rechargées"
   fi
 fi
+# Catalogue réel de départ (photos de la direction) : création seulement, une
+# fiche déjà présente n'est jamais modifiée (prix et stock saisis dans WORKSHOP
+# conservés) ; les fiches de démonstration sont archivées.
+compose exec -T web python manage.py nevarys_catalogue_initial --publier --remplacer-demo ||
+  echo "catalogue initial non importé (marché ou zones à configurer)"
 
 # Contrôles complets (catalogue compris) après chargement éventuel.
 # shellcheck disable=SC1091

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from django.utils.translation import gettext_lazy as _
 
-from .env import env, env_int, env_list
+from .env import env, env_bool, env_int, env_list
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
@@ -64,6 +64,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django_otp.middleware.OTPMiddleware",
+    "accounts.middleware.MfaFacultatifMiddleware",
     "accounts.middleware.StaffAccessMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -114,6 +115,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # après création ou réinitialisation contrôlée.
 NEVARYS_MFA_FENETRE_ENROLEMENT_HEURES = env_int("NEVARYS_MFA_FENETRE_ENROLEMENT_HEURES", 24)
 NEVARYS_MFA_CODES_SECOURS = 10
+# Second facteur exigé sur WORKSHOP. Désactivable en recette seulement
+# (NEVARYS_MFA_OBLIGATOIRE=0) ; la production refuse de démarrer sans lui.
+NEVARYS_MFA_OBLIGATOIRE = env_bool("NEVARYS_MFA_OBLIGATOIRE", True)
 OTP_TOTP_ISSUER = "NÉVARYS WORKSHOP"
 OTP_TOTP_THROTTLE_FACTOR = 1  # 1 s, 2 s, 4 s… après chaque échec
 
