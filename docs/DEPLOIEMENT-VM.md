@@ -1,0 +1,108 @@
+# Déployer la recette sur la VM GCP et publier l'application Android
+
+Guide pas à pas pour la VM `34.163.44.179` (utilisateur `mbiakophydrile02`). Le déploiement passe **uniquement par GitHub Actions** : aucun secret ne transite par une conversation ni par le dépôt.
+
+**Ce que vous obtenez.** Un environnement de **recette** : paiement **simulé** (aucun débit réel), données fictives, HTTPS automatique sur des noms gratuits `sslip.io` :
+
+- boutique : `https://boutique.34-163-44-179.sslip.io/`
+- atelier (WORKSHOP) : `https://atelier.34-163-44-179.sslip.io/`
+- API de l'application : `https://boutique.34-163-44-179.sslip.io/api`
+
+Le passage en production (vrai domaine, clés Notch Pay réelles, Cloud Storage, SMTP) suit [`RUNBOOK.md`](../RUNBOOK.md) § 3 et § 14.
+
+## 1. Préparer la VM dans la console GCP
+
+1. **Type de VM** : au moins `e2-medium` (2 vCPU, 4 Go) ; Debian 12 ou Ubuntu 22.04/24.04 ; disque de 30 Go.
+2. **Pare-feu** : dans *Compute Engine › Instances de VM › nevarys › Modifier*, cocher **« Autoriser le trafic HTTP »** et **« Autoriser le trafic HTTPS »** (ports 80 et 443). Le port 22 doit être ouvert pour GitHub Actions ; c'est le cas de la règle `default-allow-ssh` du réseau par défaut.
+3. **IP** : vérifier qu'elle est **statique** (*Réseau VPC › Adresses IP › Réserver*). Sinon elle change au redémarrage, et les noms `sslip.io` avec elle.
+
+## 2. Clé SSH dédiée au déploiement
+
+Sur votre ordinateur, pas sur la VM :
+
+```bash
+ssh-keygen -t ed25519 -C "mbiakophydrile02" -f nevarys-deploiement -N ""
+```
+
+- **Clé publique** (`nevarys-deploiement.pub`) : console GCP › VM › *Modifier* › *Sécurité et accès › Clés SSH* › *Ajouter un élément*, puis coller le contenu du fichier. La ligne se termine par `mbiakophydrile02`. Enregistrer. GCP accorde `sudo` sans mot de passe à cet utilisateur.
+- **Clé privée** (`nevarys-deploiement`) : GitHub, étape suivante. Ne l'envoyez à personne.
+
+Facultatif, mais recommandé : relever l'empreinte réelle de la VM pour éviter toute usurpation au premier contact.
+
+```bash
+ssh-keyscan 34.163.44.179
+```
+
+## 3. Paramètres GitHub
+
+Dépôt GitHub › *Settings › Secrets and variables › Actions*.
+
+| Type | Nom | Valeur |
+|---|---|---|
+| Secret | `VM_SSH_KEY` | contenu complet de `nevarys-deploiement` (clé privée) |
+| Secret (facultatif) | `VM_SSH_KNOWN_HOSTS` | sortie de `ssh-keyscan 34.163.44.179` |
+| Variable | `VM_HOTE` | `34.163.44.179` |
+| Variable | `VM_UTILISATEUR` | `mbiakophydrile02` |
+| Variable | `NEVARYS_ACME_EMAIL` | une adresse d'exploitation (avis de Let's Encrypt) ; sans elle, le certificat n'est pas reconnu par les navigateurs ni par l'application |
+
+## 4. Lancer le déploiement
+
+GitHub › *Actions* › **« Déploiement sur la VM (recette) »** › *Run workflow* (laisser « données fictives » coché).
+
+Le workflow :
+
+1. rejoue toute la CI (tests, image, recette HTTP et mobile) ;
+2. publie l'image sur GHCR (registre GitHub), par digest ;
+3. se connecte à la VM et, la première fois seulement, installe Docker, Compose, l'échange et les timers de sauvegarde (`installer-vm.sh`) ;
+4. génère **sur la VM** la configuration de recette, avec des secrets tirés au hasard qui ne quittent jamais la machine (`initialiser-recette.sh`) ;
+5. déploie avec sauvegarde préalable et retour automatique en cas d'échec (`deployer.sh`) ;
+6. charge les données fictives si le catalogue est vide ;
+7. vérifie depuis Internet la boutique, l'API, le blocage des sondes et l'atelier.
+
+Les adresses s'affichent dans le résumé du workflow. Le premier certificat HTTPS peut prendre une minute.
+
+### Après le premier déploiement
+
+Créer votre compte Direction (MFA obligatoire) depuis la VM :
+
+```bash
+gcloud compute ssh mbiakophydrile02@nevarys --zone <zone>
+```
+
+```bash
+sudo docker compose -p nevarys -f /opt/nevarys/deploy/compose.prod.yml --env-file /etc/nevarys/compose.env exec web python manage.py nevarys_bootstrap_direction
+```
+
+Ensuite, chaque nouveau déploiement se relance depuis *Actions* ; état de la VM : `sudo /opt/nevarys/deploy/scripts/etat-vm.sh`.
+
+## 5. Application Android
+
+### APK de recette (installation directe)
+
+GitHub › *Actions* › **« Android (APK et Play Store, recette) »** › *Run workflow*. L'API proposée par défaut est celle de la VM. À la fin, télécharger l'artefact `nevarys-recette-<n>-apk` et l'installer sur un téléphone Android, après avoir autorisé les sources inconnues.
+
+L'application s'appelle « NÉVARYS Recette » (`com.nevarys.beauty.recette`) et s'installe à côté d'une future version de production. Elle ne fonctionne que si la recette de la VM est en ligne.
+
+### Play Store, piste de test interne
+
+Google n'accepte que des fichiers signés par **votre** compte développeur. Ces étapes ne peuvent donc être faites que par vous, une fois.
+
+1. **Compte** : [Google Play Console](https://play.google.com/console), compte **organisation** au nom de NÉVARYS (25 USD une fois, vérification d'identité de quelques jours).
+2. **Application** : *Créer une application*, nommée « NÉVARYS Recette », par défaut en français ; application gratuite.
+3. **Clé d'importation**, sur votre ordinateur. Conservez le fichier et les mots de passe dans un coffre-fort : sans eux, plus aucune mise à jour possible.
+
+   ```bash
+   keytool -genkeypair -v -keystore nevarys-import.keystore -alias nevarys -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+4. **Secrets GitHub** :
+   - `ANDROID_KEYSTORE_BASE64` : sortie de `base64 -w0 nevarys-import.keystore` ;
+   - `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`nevarys`), `ANDROID_KEY_PASSWORD`.
+5. **Premier AAB, à la main** : relancer le workflow Android. Télécharger l'artefact `…-aab`. Dans Play Console › *Tests › Tests internes › Créer une release*, accepter **Play App Signing** et importer le fichier `.aab`. Ajouter les testeurs (adresses Gmail) et publier la release interne.
+6. **Envois automatiques suivants** :
+   - Google Cloud › *IAM › Comptes de service* › créer `play-publication` et une clé JSON ;
+   - Play Console › *Utilisateurs et autorisations* › inviter l'adresse du compte de service avec le droit « Publier sur les pistes de test » ;
+   - mettre le JSON dans le secret `PLAY_SERVICE_ACCOUNT_JSON` ;
+   - relancer le workflow Android en cochant **« Envoyer l'AAB signé sur la piste interne »**.
+
+La **publication publique** (fiche, captures avec le vrai catalogue, questionnaires, revue Google) concerne l'application de **production**, pointée sur l'API réelle avec paiements réels : [`mobile/STORES.md`](../mobile/STORES.md). Une application branchée sur un paiement simulé ne doit pas être publiée en production.

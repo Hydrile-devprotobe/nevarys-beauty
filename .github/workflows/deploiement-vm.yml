@@ -1,0 +1,153 @@
+name: Déploiement sur la VM (recette)
+
+# CI complète → image publiée sur GHCR par digest → SSH vers la VM →
+# installation (une fois), configuration de recette générée sur la VM,
+# release avec sauvegarde préalable et retour automatique (deploy/scripts).
+#
+# À configurer une fois (Settings → Secrets and variables → Actions) :
+#   Secret   VM_SSH_KEY          clé privée SSH (ed25519) de l'utilisateur de la VM
+#   Secret   VM_SSH_KNOWN_HOSTS  facultatif : ligne known_hosts de la VM (sinon ssh-keyscan)
+#   Variable VM_HOTE             IP ou nom de la VM (ex. 34.163.44.179)
+#   Variable VM_UTILISATEUR      utilisateur SSH (sudo sans mot de passe)
+#   Variable NEVARYS_ACME_EMAIL  e-mail pour Let's Encrypt (sinon « internal » : certificat non reconnu)
+#   Variables facultatives NEVARYS_BEAUTY_HOST / NEVARYS_WORKSHOP_HOST
+#     (par défaut : boutique.<ip-en-tirets>.sslip.io et atelier.<…>.sslip.io)
+
+on:
+  workflow_dispatch:
+    inputs:
+      donnees_demo:
+        description: "Charger les données fictives de recette si le catalogue est vide"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploiement-vm
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  image:
+    name: Image publiée par digest (GHCR)
+    needs: ci
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.nom.outputs.image }}@${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: nom
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v3
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          push: true
+          tags: ${{ steps.nom.outputs.image }}:${{ github.sha }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+
+  deployer:
+    name: Release sur la VM
+    needs: image
+    runs-on: ubuntu-24.04
+    environment: recette
+    permissions:
+      contents: read
+      packages: read
+    env:
+      VM_HOTE: ${{ vars.VM_HOTE }}
+      VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR }}
+      IMAGE: ${{ needs.image.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Paramètres
+        id: p
+        run: |
+          [ -n "$VM_HOTE" ] && [ -n "$VM_UTILISATEUR" ] || { echo "::error::Variables VM_HOTE et VM_UTILISATEUR à définir."; exit 1; }
+          tirets="${VM_HOTE//./-}"
+          echo "beauty=${{ vars.NEVARYS_BEAUTY_HOST }}" >> "$GITHUB_OUTPUT"
+          echo "workshop=${{ vars.NEVARYS_WORKSHOP_HOST }}" >> "$GITHUB_OUTPUT"
+          [ -n "${{ vars.NEVARYS_BEAUTY_HOST }}" ] || echo "beauty=boutique.${tirets}.sslip.io" >> "$GITHUB_OUTPUT"
+          [ -n "${{ vars.NEVARYS_WORKSHOP_HOST }}" ] || echo "workshop=atelier.${tirets}.sslip.io" >> "$GITHUB_OUTPUT"
+          echo "tls=${{ vars.NEVARYS_ACME_EMAIL || 'internal' }}" >> "$GITHUB_OUTPUT"
+      - name: Clé SSH
+        env:
+          CLE: ${{ secrets.VM_SSH_KEY }}
+          CONNUS: ${{ secrets.VM_SSH_KNOWN_HOSTS }}
+        run: |
+          [ -n "$CLE" ] || { echo "::error::Secret VM_SSH_KEY manquant."; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$CLE" > ~/.ssh/id_vm && chmod 600 ~/.ssh/id_vm
+          if [ -n "$CONNUS" ]; then printf '%s\n' "$CONNUS" > ~/.ssh/known_hosts; else ssh-keyscan -T 15 "$VM_HOTE" > ~/.ssh/known_hosts; fi
+          printf 'Host vm\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_vm\n  ServerAliveInterval 30\n' "$VM_HOTE" "$VM_UTILISATEUR" > ~/.ssh/config
+      - name: Copie des fichiers de déploiement
+        run: |
+          ssh vm 'mkdir -p ~/nevarys'
+          tar czf - deploy scripts/verifier_http.py | ssh vm 'tar xzf - -C ~/nevarys'
+      - name: Installation, configuration et release
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_UTILISATEUR: ${{ github.actor }}
+          BEAUTY: ${{ steps.p.outputs.beauty }}
+          WORKSHOP: ${{ steps.p.outputs.workshop }}
+          TLS: ${{ steps.p.outputs.tls }}
+          DEMO: ${{ inputs.donnees_demo }}
+        run: |
+          # Le jeton GHCR (valable pendant ce job seulement) passe par l'entrée standard.
+          ssh vm "sudo bash -s" <<SCRIPT
+          set -Eeuo pipefail
+          DEPOT=\$(getent passwd "$VM_UTILISATEUR" | cut -d: -f6)/nevarys
+          command -v docker >/dev/null || "\$DEPOT/deploy/scripts/installer-vm.sh" ghcr.io
+          "\$DEPOT/deploy/scripts/initialiser-recette.sh" "$BEAUTY" "$WORKSHOP" "$TLS"
+          mkdir -p /opt/nevarys && cp -r "\$DEPOT/deploy" /opt/nevarys/
+          cp /opt/nevarys/deploy/systemd/*.service /opt/nevarys/deploy/systemd/*.timer /etc/systemd/system/
+          systemctl daemon-reload
+          systemctl enable --now nevarys-sauvegarde.timer nevarys-verif-sauvegarde.timer nevarys-etat.timer
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_UTILISATEUR" --password-stdin >/dev/null
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+          premiere=0; [ -s /etc/nevarys/releases/courante ] || premiere=1
+          NEVARYS_CONTROLE_CATALOGUE=\$([ \$premiere = 1 ] && echo 0 || echo 1) \
+            /opt/nevarys/deploy/scripts/deployer.sh "$IMAGE" --sauvegarde
+          compose() { docker compose -p nevarys -f /opt/nevarys/deploy/compose.prod.yml --env-file /etc/nevarys/compose.env "\$@"; }
+          if [ "$DEMO" = "true" ]; then
+            vide=\$(compose exec -T web python manage.py shell -c "from catalog.models import Produit; print(Produit.objects.count() == 0)" | tail -1)
+            [ "\$vide" = "True" ] && compose exec -T web python manage.py nevarys_seed_demo || echo "catalogue déjà présent : données fictives non rechargées"
+          fi
+          /opt/nevarys/deploy/scripts/etat-vm.sh | head -20
+          SCRIPT
+      - name: Contrôles depuis Internet
+        env:
+          BEAUTY: ${{ steps.p.outputs.beauty }}
+          WORKSHOP: ${{ steps.p.outputs.workshop }}
+        run: |
+          options="-s -o /dev/null -w %{http_code} --max-time 20"
+          [ "${{ steps.p.outputs.tls }}" = "internal" ] && options="$options -k"
+          for essai in 1 2 3 4 5 6; do
+            code=$(curl $options "https://$BEAUTY/") && [ "$code" = 200 ] && break
+            echo "BEAUTY : $code (certificat en cours d'émission ?) ; nouvel essai dans 20 s"; sleep 20
+          done
+          test "$(curl $options "https://$BEAUTY/")" = 200
+          test "$(curl $options "https://$BEAUTY/api/catalog")" = 200
+          test "$(curl $options "https://$BEAUTY/healthz")" = 404
+          test "$(curl $options "https://$WORKSHOP/comptes/connexion/")" = 200
+          {
+            echo "### Recette déployée"
+            echo "- BEAUTY : https://$BEAUTY/"
+            echo "- WORKSHOP : https://$WORKSHOP/"
+            echo "- API mobile : https://$BEAUTY/api"
+            echo "- Image : \`$IMAGE\`"
+          } >> "$GITHUB_STEP_SUMMARY"

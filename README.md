@@ -272,7 +272,7 @@ Aucune image n’est publiée.
 
 ## Déploiement et exploitation (lot 6)
 
-Mode opératoire complet : [`RUNBOOK.md`](RUNBOOK.md). Résultats de recette : [`docs/RECETTE-EXPLOITATION.md`](docs/RECETTE-EXPLOITATION.md).
+Mode opératoire complet : [`RUNBOOK.md`](RUNBOOK.md). Déploiement de la recette sur la VM par GitHub Actions et APK Android : [`docs/DEPLOIEMENT-VM.md`](docs/DEPLOIEMENT-VM.md). Résultats de recette : [`docs/RECETTE-EXPLOITATION.md`](docs/RECETTE-EXPLOITATION.md).
 
 - **Pile de production** ([`deploy/compose.prod.yml`](deploy/compose.prod.yml)) : Caddy, Gunicorn (2 workers), processus de tâches et PostgreSQL 17.
   - Réseaux privés ; seul Caddy publie 80 et 443.

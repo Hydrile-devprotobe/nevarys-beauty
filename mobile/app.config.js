@@ -52,6 +52,8 @@ module.exports = {
   },
   android: {
     package: appId,
+    // Builds Gradle de la CI : numéro croissant (run GitHub). EAS : version distante.
+    versionCode: process.env.NEVARYS_VERSION_CODE ? Number(process.env.NEVARYS_VERSION_CODE) : undefined,
     adaptiveIcon: {
       foregroundImage: `${media}android-foreground.png`,
       monochromeImage: `${media}android-monochrome.png`,

@@ -1,0 +1,101 @@
+name: Android (APK et Play Store, recette)
+
+# Construit l'application Expo « NÉVARYS Recette » (com.nevarys.beauty.recette)
+# branchée sur l'API de recette, sans compte Expo : prebuild + Gradle.
+#   - APK installable directement (signé avec la clé de test du gabarit) : artefact ;
+#   - AAB signé avec la clé d'importation NÉVARYS, puis piste de test INTERNE
+#     de Google Play, seulement si les secrets ci-dessous existent.
+#
+# Secrets facultatifs (Settings → Secrets and variables → Actions) :
+#   ANDROID_KEYSTORE_BASE64   keystore d'importation (base64), ANDROID_KEYSTORE_PASSWORD,
+#   ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+#   PLAY_SERVICE_ACCOUNT_JSON compte de service autorisé dans Play Console
+# Le premier AAB d'une nouvelle application s'importe à la main dans Play Console.
+
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: "API de recette (https://<hôte BEAUTY>/api)"
+        default: "https://boutique.34-163-44-179.sslip.io/api"
+        required: true
+      play:
+        description: "Envoyer l'AAB signé sur la piste interne Google Play"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Build Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      NEVARYS_PROFILE: recette
+      NEVARYS_VERSION_CODE: ${{ github.run_number }}
+      EXPO_PUBLIC_API_URL: ${{ inputs.api }}
+      CI: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hôte de paiement approuvé (page simulée de la recette)
+        run: |
+          hote="$(echo "$EXPO_PUBLIC_API_URL" | sed -E 's#^https://([^/]+)/.*#\1#')"
+          echo "EXPO_PUBLIC_PAYMENT_HOSTS=$hote,pay.notchpay.co" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npm run typecheck && npm test
+      - name: Projet natif (expo prebuild)
+        run: npx expo prebuild --platform android --no-install --clean
+      - name: APK de recette
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nevarys-recette-${{ github.run_number }}-apk
+          path: mobile/android/app/build/outputs/apk/release/*.apk
+          retention-days: 30
+      - name: AAB signé (clé d'importation NÉVARYS)
+        id: aab
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then echo "Pas de keystore d'importation : AAB non produit."; exit 0; fi
+          (cd android && ./gradlew bundleRelease --no-daemon)
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+          aab=android/app/build/outputs/bundle/release/app-release.aab
+          jarsigner -keystore "$RUNNER_TEMP/upload.keystore" -storepass "$KS_PASS" -keypass "$KEY_PASS" \
+            -sigalg SHA256withRSA -digestalg SHA-256 "$aab" "$KEY_ALIAS"
+          jarsigner -verify "$aab" >/dev/null
+          echo "chemin=mobile/$aab" >> "$GITHUB_OUTPUT"
+      - if: steps.aab.outputs.chemin != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: nevarys-recette-${{ github.run_number }}-aab
+          path: ${{ steps.aab.outputs.chemin }}
+          retention-days: 30
+      - name: Piste interne Google Play
+        if: inputs.play && steps.aab.outputs.chemin != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.nevarys.beauty.recette
+          releaseFiles: ${{ steps.aab.outputs.chemin }}
+          track: internal
+          status: completed

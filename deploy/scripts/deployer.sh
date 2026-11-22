@@ -32,7 +32,13 @@ if [[ "${NEVARYS_AUTORISER_TAG:-0}" != "1" ]]; then docker pull -q "$NOUVELLE" >
 journal "plan de migration :"
 IMAGE="$NOUVELLE" compose run --rm -T web python manage.py migrate --plan | tee "$RELEASES/plan-$(date -u +%Y%m%dT%H%M%SZ).txt" >&2
 
-[[ "$SAUVEGARDE" == 1 ]] && "$DEPLOY_DIR/scripts/sauvegarder.sh"
+if [[ "$SAUVEGARDE" == 1 ]]; then
+  if [[ -n "$(compose ps -q --status running db 2>/dev/null)" ]]; then
+    "$DEPLOY_DIR/scripts/sauvegarder.sh"
+  else
+    journal "pas de base en service (première installation) : sauvegarde préalable sans objet"
+  fi
+fi
 [[ "$MAINTENANCE" == 1 ]] && "$DEPLOY_DIR/scripts/maintenance.sh" on
 
 # 2. Migrations : une seule fois, avant la bascule (code compatible requis, RUNBOOK.md).
