@@ -41,12 +41,20 @@ remplacer_image() { # remplacer_image IMAGE : met à jour compose.env de façon 
 }
 
 # Contrôle HTTPS à travers Caddy, depuis la VM (résolution forcée vers 127.0.0.1).
+# Certificat non vérifié ici (on joint 127.0.0.1) : la validité publique est
+# contrôlée depuis Internet par la CI. Essais répétés pendant l'émission ACME.
 controle_https() { # controle_https HÔTE CHEMIN CODE_ATTENDU
-  local code
-  code="$(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 15 ${NEVARYS_CURL_OPTS:-} \
-    -H "X-Nevarys-Controle: $(valeur NEVARYS_JETON_CONTROLE "$COMPOSE_ENV")" \
-    --resolve "$1:443:127.0.0.1" "https://$1$2" || true)"
-  [[ "$code" == "$3" ]] || { journal "contrôle https://$1$2 : $code (attendu $3)"; return 1; }
+  local code essai
+  for essai in $(seq 1 "${NEVARYS_CONTROLE_ESSAIS:-12}"); do
+    code="$(curl --noproxy '*' -s -k -o /dev/null -w '%{http_code}' --max-time 15 ${NEVARYS_CURL_OPTS:-} \
+      -H "X-Nevarys-Controle: $(valeur NEVARYS_JETON_CONTROLE "$COMPOSE_ENV")" \
+      --resolve "$1:443:127.0.0.1" "https://$1$2" || true)"
+    [[ "$code" == "$3" ]] && return 0
+    [[ "$code" == "000" ]] || break  # réponse obtenue mais inattendue : inutile d'insister
+    sleep 5
+  done
+  journal "contrôle https://$1$2 : $code (attendu $3, essai $essai)"
+  return 1
 }
 
 controles_fonctionnels() {
