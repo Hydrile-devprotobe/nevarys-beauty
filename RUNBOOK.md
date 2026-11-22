@@ -113,7 +113,7 @@ Toute image est publiée par la CI (`publication.yml` : tests verts obligatoires
 
    Ajouter `--maintenance` pour un changement incompatible. Le script :
    - lit le plan avec la nouvelle image ;
-   - sauvegarde (option) et active la maintenance (option) ;
+   - sauvegarde (option) et active la maintenance (option ; le public voit la page 503 et les contrôles du script passent avec l'en-tête secret `NEVARYS_JETON_CONTROLE`) ;
    - applique `migrate` une seule fois ;
    - bascule web et tâches, attend les healthchecks, contrôle les deux hôtes en HTTPS ;
    - en cas d'échec, revient automatiquement au digest précédent ;
@@ -157,7 +157,7 @@ Le script compare les migrations appliquées en base à celles connues de l'imag
 sudo /opt/nevarys/deploy/scripts/restaurer.sh gs://<sauvegardes>/postgres/nevarys-AAAAMMJJTHHMMSSZ.dump
 ```
 
-Le script crée une base neuve sur un réseau Docker interne (sans accès extérieur). Il vérifie l'empreinte, restaure, contrôle les migrations avec l'image courante et affiche les comptages : commandes, dernière commande, tentatives non terminées, stock réservé, journal d'audit. **Aucun processus de tâches** n'est lancé : ni e-mail ni appel au prestataire ne peut partir. L'environnement reste en place pour inspection ; le script affiche ensuite les commandes d'effacement.
+Le script crée une base neuve, nommée `nevarys-restauration-<horodatage>`, sur un réseau Docker interne sans accès extérieur. Il vérifie l'empreinte, restaure, contrôle les migrations avec l'image courante et affiche les comptages : commandes, dernière commande, tentatives non terminées, stock réservé, journal d'audit. **Aucun processus de tâches** n'est lancé : ni e-mail ni appel au prestataire ne peut partir. L'environnement reste en place pour inspection ; le script affiche ensuite les commandes d'effacement.
 
 ### Sinistre (VM perdue ou base corrompue)
 
@@ -185,12 +185,23 @@ Après une restauration, la base ignore tout ce qui s'est passé entre l'heure d
 1. **Exporter les transactions du prestataire** depuis l'heure de l'export : tableau de bord Notch Pay, export CSV des paiements et des versements.
 2. **Rejouer les notifications** de la période depuis le tableau de bord du prestataire. Le webhook est idempotent (déduplication par identifiant d'événement) et relit le statut par l'API : un rejeu ne déstocke ni ne confirme deux fois.
 3. **Rapprocher les références** :
-   - transactions dont la référence marchande `NV-XXXXXX-Pn` **existe** en base : `manage.py nevarys_taches --une-fois` relit chaque statut auprès du prestataire et met à jour commande et stock ;
+   - transactions dont la référence marchande `NV-XXXXXX-Pn` **existe** en base : **après le contrôle de la file de messages (étape 6)**, `manage.py nevarys_taches --une-fois` relit chaque statut auprès du prestataire et met à jour commande et stock ;
    - transactions **payées dont la commande n'existe plus** (créée après l'export) : anomalie à traiter une par une. Recontacter le client (téléphone et e-mail figurent chez le prestataire), puis soit recréer la commande dans WORKSHOP avec le paiement rapproché, soit rembourser selon la procédure validée. Tracer le motif et la preuve ;
    - commandes **en attente** en base mais absentes ou échouées chez le prestataire : elles expireront au rapprochement suivant, et la réservation sera libérée.
 4. **Importer les versements** de la période (WORKSHOP › Rapprochement › Importer) et vérifier que l'encaissé, les commissions et le versé correspondent au relevé.
 5. **Contrôler le stock** : réservations actives correspondant à des commandes en attente, aucune variante avec un réservé supérieur au physique.
-6. **Contrôler la file de messages** : les reçus des commandes recréées partent une seule fois (clé de déduplication).
+6. **Contrôler la file de messages avant tout passage de tâches, y compris celui de l'étape 3** : un message resté « en attente » dans l'export a pu être envoyé entre l'export et l'incident. Comparer la liste des messages en attente avec le journal d'envoi du fournisseur. Marquer « envoyé » ceux déjà partis pour éviter un doublon :
+
+   ```bash
+   docker compose -p nevarys -f /opt/nevarys/deploy/compose.prod.yml --env-file /etc/nevarys/compose.env run --rm web \
+     python manage.py shell -c "from operations.models import OutboxMessage as M; [print(m.pk, m.type, m.cle_dedup, m.cree_le) for m in M.objects.filter(statut='en_attente')]"
+   ```
+
+   ```bash
+   docker compose … run --rm web python manage.py shell -c "from operations.models import OutboxMessage as M; M.objects.filter(pk__in=[<identifiants déjà envoyés>]).update(statut='envoye')"
+   ```
+
+   Les reçus des commandes recréées partent une seule fois (clé de déduplication).
 7. **Rouvrir** : `maintenance.sh off`, puis un achat de contrôle avec une petite somme si la production est concernée.
 
 ## 11. Supervision et alertes
@@ -255,7 +266,14 @@ Environnement : conteneur de développement (pas une VM équivalente). Pile `dep
 | Alerte d'âge | sauvegarde de 30 h → échec et message d'alerte |
 | Restauration isolée vérifiée (petite base fictive) | 6 s |
 
-Les résultats de charge, de dernier SKU, de recette navigateur, de webhooks et mobile sont consignés dans [`docs/RECETTE-EXPLOITATION.md`](docs/RECETTE-EXPLOITATION.md).
+| Charge, 20 utilisateurs pendant 15 min (indicatif) | p95 catalogue 60 ms ; 0 % de 5xx ; 270 Mio au plus pour l'ensemble des conteneurs |
+| Dernier SKU, 20 acheteurs simultanés | 1 accepté, 19 refusés (409), aucune anomalie de stock |
+| Recette navigateur à travers Caddy | 15 contrôles sur 15 (achat, axe, clavier, WORKSHOP) |
+| Webhooks à travers Caddy | signé 200, rejoué sans effet, falsifié 403 |
+| Client mobile contre la pile | 6 scénarios sur 6 |
+| Exercice de reprise sur VM existante | 19 s ; perte limitée aux écritures postérieures à l'export |
+
+Détail : [`docs/RECETTE-EXPLOITATION.md`](docs/RECETTE-EXPLOITATION.md).
 
 ## 14. Liste de validation de mise en service
 

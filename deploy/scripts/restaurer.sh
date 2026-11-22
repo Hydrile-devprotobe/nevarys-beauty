@@ -24,9 +24,8 @@ while (( $# )); do
 done
 [[ -n "$SOURCE" ]] || echec "usage : $0 <export .dump | gs://…> [--image IMAGE]"
 [[ -n "$IMAGE_VERIF" ]] || echec "image de vérification inconnue (--image)."
-PROJET="nevarys-restauration"
-docker inspect "${PROJET}-db" >/dev/null 2>&1 &&
-  echec "un environnement isolé « ${PROJET} » existe déjà : l'inspecter puis l'effacer (commandes en fin de journal précédent)."
+# Environnement neuf à chaque essai (nom unique) : jamais de restauration dans une base existante.
+PROJET="nevarys-restauration-$(date -u +%Y%m%d%H%M%S)"
 TRAVAIL="$(mktemp -d)"
 debut=$(date +%s)
 etape() { journal "[$(( $(date +%s) - debut )) s] $*"; }
@@ -47,6 +46,7 @@ fi
 
 # 2. Base isolée.
 docker network create --internal "${PROJET}_isole" >/dev/null 2>&1 || true
+docker volume inspect "${PROJET}_pgdata" >/dev/null 2>&1 && echec "volume ${PROJET}_pgdata déjà présent"
 docker volume create "${PROJET}_pgdata" >/dev/null
 MDP="$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
 docker run -d --name "${PROJET}-db" --network "${PROJET}_isole" -v "${PROJET}_pgdata:/var/lib/postgresql/data" \

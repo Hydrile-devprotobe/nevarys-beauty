@@ -41,6 +41,7 @@ services:
       NEVARYS_BEAUTY_HOST: ${NEVARYS_BEAUTY_HOST:?}
       NEVARYS_WORKSHOP_HOST: ${NEVARYS_WORKSHOP_HOST:?}
       NEVARYS_TLS: ${NEVARYS_TLS:?adresse ACME ou internal}
+      NEVARYS_JETON_CONTROLE: ${NEVARYS_JETON_CONTROLE:?openssl rand -hex 24}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./caddy:/srv/pages:ro

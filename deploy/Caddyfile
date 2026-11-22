@@ -6,6 +6,7 @@
 #   NEVARYS_TLS                                 adresse ACME (production) ou « internal »
 #                                               (recette locale, autorité Caddy)
 #   NEVARYS_AMONT                               web:8000 par défaut
+#   NEVARYS_JETON_CONTROLE                      secret des contrôles pendant la maintenance
 {
 	admin 127.0.0.1:2019
 	servers {
@@ -37,9 +38,13 @@
 
 		# Maintenance (release à risque, restauration) : deploy/scripts/maintenance.sh
 		# crée le fichier ; le site répond 503 avec une page en français.
-		@maintenance file {
-			root /srv/etat
-			try_files /maintenance
+		# Les contrôles de l'exploitant (deployer.sh) passent avec l'en-tête secret.
+		@maintenance {
+			file {
+				root /srv/etat
+				try_files /maintenance
+			}
+			not header X-Nevarys-Controle {$NEVARYS_JETON_CONTROLE}
 		}
 		handle @maintenance {
 			header Retry-After 600

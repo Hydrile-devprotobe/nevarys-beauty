@@ -13,7 +13,7 @@ const note = (ok, texte) => { bilan.push(ok); console.log(`${ok ? 'OK   ' : 'ÉC
 
 (async () => {
   const b = await chromium.launch({ args: [`--host-resolver-rules=MAP ${HOTE} 127.0.0.1, MAP ${ATELIER} 127.0.0.1`, '--no-proxy-server'] });
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, ignoreHTTPSErrors: true, locale: 'fr-FR' });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, ignoreHTTPSErrors: true, locale: 'fr-FR', bypassCSP: true }); // injection d'axe seulement
   const p = await ctx.newPage();
   const erreurs = [];
   p.on('pageerror', e => erreurs.push(e.message));
@@ -37,8 +37,7 @@ const note = (ok, texte) => { bilan.push(ok); console.log(`${ok ? 'OK   ' : 'ÉC
   let essais = 0;
   while (essais++ < 60 && !(await ajout.evaluate(el => el === document.activeElement).catch(() => false))) await p.keyboard.press('Tab');
   note(essais < 60, `clavier : « Ajouter au panier » atteint en ${essais} tabulations`);
-  await p.keyboard.press('Enter');
-  await p.waitForLoadState();
+  await Promise.all([p.waitForNavigation(), p.keyboard.press('Enter')]); // ajout au panier au clavier
 
   // Achat invité complet, prestataire simulé.
   await p.goto(`https://${HOTE}/panier/`); await audit('panier');
