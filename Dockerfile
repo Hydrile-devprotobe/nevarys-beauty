@@ -23,7 +23,7 @@ RUN --mount=type=secret,id=ca_bundle,required=false --mount=type=cache,target=/r
 FROM deps AS build
 COPY . .
 RUN DJANGO_SETTINGS_MODULE=nevarys.settings.build /opt/venv/bin/python manage.py collectstatic --noinput \
-    && /opt/venv/bin/python -m compileall -q accounts catalog core inventory media nevarys operations orders payments storefront workshop \
+    && /opt/venv/bin/python -m compileall -q accounts campaigns catalog core inventory media nevarys operations orders payments storefront workshop \
     && chmod -R a+rX,go-w /app
 
 # --- Développement local -------------------------------------------------
@@ -40,10 +40,11 @@ FROM ${PYTHON_IMAGE} AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH=/opt/venv/bin:$PATH \
     DJANGO_SETTINGS_MODULE=nevarys.settings.production
 RUN groupadd --system --gid 10001 nevarys && useradd --system --uid 10001 --gid nevarys --home-dir /app nevarys \
-    && mkdir -p /data/medias && chown nevarys:nevarys /data/medias
-# Médias privés (adaptateur local) : volume persistant ; Cloud Storage au lot 4.
-ENV NEVARYS_MEDIA_ROOT=/data/medias
-VOLUME ["/data/medias"]
+    && mkdir -p /data/medias /data/medias-public && chown nevarys:nevarys /data/medias /data/medias-public
+# Adaptateur local (recette) : espaces privé et public sur deux volumes.
+# En production : Cloud Storage (NEVARYS_MEDIA_STOCKAGE=media.stockage.StockageGCS).
+ENV NEVARYS_MEDIA_ROOT=/data/medias NEVARYS_MEDIA_PUBLIC_ROOT=/data/medias-public
+VOLUME ["/data/medias", "/data/medias-public"]
 WORKDIR /app
 COPY --from=deps /opt/venv /opt/venv
 COPY --from=build --chown=root:root /app /app

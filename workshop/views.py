@@ -1,6 +1,10 @@
+from datetime import timedelta
+
 from django.core.exceptions import PermissionDenied
+from django.db.models import F, Min
 from django.http import Http404
 from django.shortcuts import render
+from django.utils import timezone
 from django.views.decorators.http import require_GET
 
 from accounts import mfa
@@ -8,10 +12,57 @@ from accounts import mfa
 from .sections import PAR_CLE
 
 
+def _indicateurs(user, maintenant):
+    """Tuiles du tableau de bord, selon les droits de chacun (aucune donnée client)."""
+    tuiles = {}
+    if user.has_perm("accounts.voir_commandes"):
+        from orders.models import Commande, StatutLogistique, StatutPaiement
+
+        a_preparer = Commande.objects.filter(
+            statut_paiement=StatutPaiement.PAYE,
+            statut_logistique__in=[StatutLogistique.A_PREPARER, StatutLogistique.EN_PREPARATION],
+        )
+        jour = timezone.localtime(maintenant).replace(hour=0, minute=0, second=0, microsecond=0)
+        payees = Commande.objects.filter(statut_paiement=StatutPaiement.PAYE)
+        tuiles["a_preparer"] = {
+            "nombre": a_preparer.count(),
+            "plus_ancienne": a_preparer.aggregate(m=Min("paye_le"))["m"],
+        }
+        tuiles["payees"] = {
+            "semaine": payees.filter(paye_le__gte=jour - timedelta(days=6)).count(),
+            "aujourdhui": payees.filter(paye_le__gte=jour).count(),
+        }
+    if user.has_perm("accounts.voir_stock"):
+        from catalog.models import Statut, Variante
+
+        ruptures = Variante.objects.filter(
+            actif=True, produit__statut=Statut.PUBLIE, stock_physique__lte=F("stock_reserve")
+        ).order_by("sku")
+        tuiles["ruptures"] = {"nombre": ruptures.count(), "skus": list(ruptures.values_list("sku", flat=True)[:4])}
+    if user.has_perm("accounts.gerer_campagnes"):
+        from campaigns.models import Campagne, StatutCampagne
+        from campaigns.services import campagne_affichee, campagne_en_periode
+
+        tuiles["campagne"] = {
+            "affichee": campagne_affichee(maintenant),
+            "en_periode": campagne_en_periode(maintenant),
+            "prochaine": Campagne.objects.filter(statut=StatutCampagne.PROGRAMMEE, debut__gt=maintenant)
+            .order_by("debut")
+            .first(),
+        }
+    return tuiles
+
+
 @require_GET
 def tableau(request):
     return render(
-        request, "workshop/tableau.html", {"actif": "tableau", "codes_restants": mfa.codes_restants(request.user)}
+        request,
+        "workshop/tableau.html",
+        {
+            "actif": "tableau",
+            "codes_restants": mfa.codes_restants(request.user),
+            "tuiles": _indicateurs(request.user, timezone.now()),
+        },
     )
 
 

@@ -1,12 +1,24 @@
 """Formulaires WORKSHOP du catalogue et du stock."""
 
 from django import forms
+from django.core.validators import RegexValidator
 from django.forms import BaseInlineFormSet, inlineformset_factory
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
-from catalog.models import Collection, CollectionProduit, Famille, Prix, Produit, Variante, ZoneLivraison
+from campaigns.models import Campagne
+from catalog.models import (
+    Collection,
+    CollectionProduit,
+    Famille,
+    Prix,
+    Produit,
+    Statut,
+    Variante,
+    ZoneLivraison,
+)
 from inventory.models import TypeMouvement
+from media.models import Media
 
 
 class SaisieMixin:
@@ -190,12 +202,14 @@ class VisuelForm(SaisieMixin, forms.Form):
         max_length=200,
         help_text=_("Décrit le produit tel qu’il apparaît, sans allégation."),
     )
-    droits = forms.CharField(label=_("Source et titulaire des droits"), max_length=200)
+    source = forms.CharField(label=_("Auteur ou source"), max_length=200)
+    droits = forms.CharField(label=_("Titulaire et conditions des droits"), max_length=200)
     est_demo = forms.BooleanField(label=_("Visuel de démonstration"), required=False)
 
 
 class DocumentationVisuelForm(SaisieMixin, forms.Form):
     alt = forms.CharField(label=_("Texte alternatif"), max_length=200, required=False)
+    source = forms.CharField(label=_("Auteur ou source"), max_length=200, required=False)
     droits = forms.CharField(label=_("Droits"), max_length=200, required=False)
 
 
@@ -237,3 +251,115 @@ CollectionProduitsFormSet = inlineformset_factory(
     can_delete=True,
     widgets={"produit": forms.Select(attrs={"class": "saisie"}), "ordre": forms.NumberInput(attrs={"class": "saisie"})},
 )
+
+
+# --- Médiathèque et campagnes (lot 4) -----------------------------------------
+
+
+class DateLocale(forms.DateInput):
+    input_type = "date"
+
+
+class MediaDocumentationForm(SaisieMixin, forms.ModelForm):
+    """Documentation exigée avant publication : alt, source, droits, usages."""
+
+    class Meta:
+        model = Media
+        fields = ["alt", "source", "droits", "droits_fin", "usage_site", "usage_campagnes"]
+        widgets = {"droits_fin": DateLocale(format="%Y-%m-%d"), "alt": forms.Textarea(attrs={"rows": 2})}
+        help_texts = {
+            "alt": _("Décrit l’image telle qu’elle apparaît, sans allégation."),
+            "source": _("Photographe, agence, fournisseur ou « visuel généré »."),
+            "droits": _("Titulaire, licence ou contrat, conditions d’usage."),
+            "droits_fin": _("Vide si les droits ne sont pas limités dans le temps."),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for nom in ("alt", "source", "droits"):
+            self.fields[nom].exige_publication = True
+
+
+class MediaDepotForm(MediaDocumentationForm):
+    fichier = forms.ImageField(
+        label=_("Image (JPEG, PNG ou WebP, 10 Mo et 6000 px max.)"),
+        widget=forms.ClearableFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
+    )
+    est_demo = forms.BooleanField(label=_("Visuel de démonstration (provisoire)"), required=False)
+
+    class Meta(MediaDocumentationForm.Meta):
+        fields = ["fichier", *MediaDocumentationForm.Meta.fields, "est_demo"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for nom in ("alt", "source", "droits"):
+            self.fields[nom].required = False  # on peut documenter après le dépôt
+
+
+class DateHeureDouala(forms.DateTimeInput):
+    input_type = "datetime-local"
+
+    def __init__(self, **kwargs):
+        super().__init__(format="%Y-%m-%dT%H:%M", **kwargs)
+
+
+class CampagneForm(SaisieMixin, forms.ModelForm):
+    """Saisie en heure de Douala (fuseau actif) ; stockage en UTC."""
+
+    class Meta:
+        model = Campagne
+        fields = [
+            "nom",
+            "titre",
+            "accroche",
+            "collection",
+            "produit",
+            "visuel",
+            "debut",
+            "fin",
+            "canal",
+            "angle",
+            "utm_source",
+            "utm_medium",
+            "utm_campaign",
+            "utm_content",
+        ]
+        widgets = {"debut": DateHeureDouala(), "fin": DateHeureDouala()}
+        labels = {
+            "utm_source": _("Source UTM (utm_source)"),
+            "utm_medium": _("Support UTM (utm_medium)"),
+            "utm_campaign": _("Nom UTM (utm_campaign)"),
+            "utm_content": _("Contenu UTM (utm_content)"),
+        }
+        help_texts = {
+            "titre": _("Instrument Serif sur BEAUTY. 40 caractères conseillés, 60 au plus."),
+            "visuel": _("Seuls les visuels documentés et autorisés en campagne sont proposés."),
+            "fin": _("À cette heure, l’accueil revient au contenu permanent."),
+            "utm_source": _("Vide : le canal prévu."),
+            "utm_medium": _("Vide : social, messaging ou print selon le canal."),
+            "utm_campaign": _("Vide : dérivé du nom interne."),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["collection"].queryset = Collection.objects.filter(statut=Statut.PUBLIE)
+        self.fields["produit"].queryset = Produit.objects.filter(statut=Statut.PUBLIE)
+        self.fields["collection"].help_text = _("Collection publiée, ou bien un produit ci-dessous.")
+        documentes = [m.pk for m in Media.objects.filter(usage_campagnes=True, usage_site=True) if m.publiable]
+        if self.instance.visuel_id:
+            documentes.append(self.instance.visuel_id)
+        self.fields["visuel"].queryset = Media.objects.filter(pk__in=documentes)
+        for nom in ("utm_source", "utm_medium", "utm_campaign", "utm_content"):
+            self.fields[nom].validators.append(
+                RegexValidator(r"^[a-z0-9][a-z0-9_.-]*$", _("Minuscules, chiffres, « - », « _ » ou « . » uniquement."))
+            )
+
+    def clean(self):
+        donnees = super().clean()
+        collection, produit = donnees.get("collection"), donnees.get("produit")
+        if bool(collection) == bool(produit):
+            raise forms.ValidationError(_("Choisissez une destination : une collection ou un produit."))
+        debut, fin = donnees.get("debut"), donnees.get("fin")
+        if debut and fin and fin <= debut:
+            self.add_error("fin", _("La fin doit être après le début."))
+        return donnees

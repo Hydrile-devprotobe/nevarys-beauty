@@ -1,0 +1,14 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Aperçu" %} — {{ campagne.nom }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:campagnes' %}">{% translate "Campagnes" %}</a> › <a href="{% url 'workshop:campagne' campagne.pk %}">{{ campagne.nom }}</a> › {% translate "Aperçu" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre">
+  <div><h1>{% translate "Aperçu de l’accueil BEAUTY" %}</h1><p class="petit texte-sourdine">{% translate "Rendu privé de l’accueil pendant la campagne : jamais indexé, invisible sur BEAUTY avant la date de début." %}</p></div>
+  <div class="actions"><a class="btn btn--discret" href="{% url 'workshop:campagne' campagne.pk %}">{% include "includes/icone.html" with nom="retour" %}{% translate "Retour à la campagne" %}</a></div>
+</div>
+{% if not eligible %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Destination non éligible : sur BEAUTY, l’accueil afficherait le contenu permanent." %}</div></div>{% endif %}
+<div class="cadre-apercu large">
+  <p class="bandeau-apercu">{% blocktranslate with d=campagne.debut|date:"j M Y, H:i" f=campagne.fin|date:"j M Y, H:i" %}APERÇU — du {{ d }} au {{ f }} (Douala){% endblocktranslate %}</p>
+  <div class="beauty apercu-beauty"><div class="b-principal">{{ contenu|safe }}</div></div>
+</div>
+{% endblock %}

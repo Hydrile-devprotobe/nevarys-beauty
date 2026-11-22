@@ -16,7 +16,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from catalog import publication, vitrine
 from catalog.models import Categorie, Collection, ImageProduit, Prix, Produit, Statut, marche_actif
 from catalog.vitrine import variantes_vendues_qs
-from media.models import Media
+from media.services import publier_si_documente
 from media.traitement import importer
 from operations.models import AuditEvent, journaliser
 
@@ -227,6 +227,7 @@ def ajouter_visuel(request, pk):
                 fichier.read(),
                 fichier.name,
                 alt=form.cleaned_data["alt"],
+                source=form.cleaned_data["source"],
                 droits=form.cleaned_data["droits"],
                 est_demo=form.cleaned_data["est_demo"],
                 auteur=request.user,
@@ -237,6 +238,8 @@ def ajouter_visuel(request, pk):
             ordre = (produit.images.aggregate(m=Min("ordre"))["m"] or 0) + produit.images.count()
             ImageProduit.objects.create(produit=produit, media=media, ordre=ordre)
             journaliser(AuditEvent.Action.MEDIA_AJOUTE, acteur=request.user, cible=produit, media=str(media.cle))
+            if produit.statut == Statut.PUBLIE:
+                publier_si_documente(media, request.user)
             messages.success(request, _("Visuel ajouté. Dérivés générés au format 4:5."))
     else:
         messages.error(request, " ".join(e for erreurs in form.errors.values() for e in erreurs))
@@ -266,10 +269,14 @@ def modifier_visuel(request, pk, image_pk):
         if form.is_valid():
             media = image.media
             media.alt, media.droits = form.cleaned_data["alt"], form.cleaned_data["droits"]
+            media.source = form.cleaned_data["source"] or media.source
             if produit.statut == Statut.PUBLIE and not media.publiable:
                 messages.error(request, _("Un visuel d’une fiche publiée garde son texte alternatif et ses droits."))
             else:
-                media.save(update_fields=["alt", "droits"])
+                media.save(update_fields=["alt", "droits", "source"])
+                journaliser(AuditEvent.Action.MEDIA_MODIFIE, acteur=request.user, cible=media)
+                if produit.statut == Statut.PUBLIE:
+                    publier_si_documente(media, request.user)
                 messages.success(request, _("Visuel documenté."))
     return redirect(reverse("workshop:produit", args=[produit.pk]) + "#visuels")
 
@@ -373,9 +380,12 @@ def collection(request, pk):
         if action in Statut.values and action != obj.statut:
             if not request.user.has_perm("accounts.publier_catalogue"):
                 raise PermissionDenied
-            obj.statut = action
-            obj.save(update_fields=["statut", "modifie_le"])
-            journaliser(AuditEvent.Action.COLLECTION_MODIFIEE, acteur=request.user, cible=obj, statut=action)
+            with transaction.atomic():
+                obj.statut = action
+                obj.save(update_fields=["statut", "modifie_le"])
+                if action == Statut.PUBLIE:
+                    publier_si_documente(obj.visuel, request.user)
+                journaliser(AuditEvent.Action.COLLECTION_MODIFIEE, acteur=request.user, cible=obj, statut=action)
             messages.success(request, _("Statut de la collection : %(s)s.") % {"s": obj.get_statut_display()})
             return redirect("workshop:collection", pk=obj.pk)
         if form.is_valid() and formset.is_valid():
@@ -402,20 +412,4 @@ def collection(request, pk):
             "formset": formset,
             "peut_publier": request.user.has_perm("accounts.publier_catalogue"),
         },
-    )
-
-
-# --- Médiathèque ----------------------------------------------------------
-
-
-@require_GET
-@permission("accounts.gerer_medias")
-def medias(request):
-    liste = Media.objects.annotate(usages=Count("images_produit", distinct=True) + Count("collections", distinct=True))
-    if request.GET.get("filtre") == "incomplet":
-        liste = [m for m in liste if not m.publiable]
-    return render(
-        request,
-        "workshop/catalogue/medias.html",
-        {"actif": "medias", "medias": liste, "filtre": request.GET.get("filtre", "")},
     )

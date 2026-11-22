@@ -5,9 +5,15 @@ from django.shortcuts import render
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
+from campaigns.services import campagne_affichee
 from catalog import vitrine
 from catalog.models import marche_actif
 from media.templatetags.medias import url_derive
+
+
+def _diffusable(media):
+    return bool(media and media.derives and media.est_publie and media.publiable)
+
 
 TRIS = {"selection": "Sélection NÉVARYS", "prix-asc": "Prix croissant", "prix-desc": "Prix décroissant"}
 
@@ -32,10 +38,16 @@ def _contexte(request, **extra):
 
 @require_GET
 def accueil(request):
+    """Ouverture pilotée par la campagne en cours ; sinon contenu permanent
+    (collection mise en avant, ou ouverture sobre)."""
     contexte = _contexte(request)
     marche = contexte["marche"]
+    campagne = campagne_affichee()
     collection = contexte["collection_nav"]
-    if collection is not None:
+    selection = []
+    if campagne is not None and campagne.collection_id:
+        _obj, selection = vitrine.collection(marche, campagne.collection.slug)
+    elif campagne is None and collection is not None:
         _obj, selection = vitrine.collection(marche, collection.slug)
     else:
         selection = list(vitrine.produits(marche)[:4])
@@ -43,7 +55,9 @@ def accueil(request):
         deja = {p.pk for p in selection}
         selection += [p for p in vitrine.produits(marche) if p.pk not in deja][: 4 - len(selection)]
     return render(
-        request, "storefront/accueil.html", {**contexte, "collection": collection, "selection": selection[:6]}
+        request,
+        "storefront/accueil.html",
+        {**contexte, "campagne": campagne, "collection": collection, "selection": selection[:6]},
     )
 
 
@@ -150,7 +164,7 @@ def api_catalogue(request):
             "name": p.nom,
             "category": p.categorie.nom,
             "description": p.accroche,
-            "imageUrl": request.build_absolute_uri(url_derive(media, 640)) if media and media.derives else None,
+            "imageUrl": request.build_absolute_uri(url_derive(media, 640)) if _diffusable(media) else None,
             "variants": [
                 {"sku": v.sku, "label": v.libelle, "amount": v.montant, "available": v.disponible > 0}
                 for v in p.variantes_vendues

@@ -16,3 +16,27 @@ const rendreDefilablesAccessibles = () => {
 };
 document.addEventListener("DOMContentLoaded", rendreDefilablesAccessibles);
 window.addEventListener("resize", rendreDefilablesAccessibles);
+
+// Frise des campagnes : positions calculées côté serveur (CSP sans style en ligne).
+const placerFrise = () => {
+  document.querySelectorAll(".frise [data-gauche]").forEach((el) => {
+    el.style.left = `${el.dataset.gauche}%`;
+    if (el.dataset.largeur) el.style.width = `${el.dataset.largeur}%`;
+  });
+};
+document.addEventListener("DOMContentLoaded", placerFrise);
+
+// Copie du lien UTM, avec annonce du résultat.
+document.addEventListener("click", async (evenement) => {
+  const bouton = evenement.target.closest("[data-copier]");
+  if (!bouton) return;
+  const champ = document.querySelector(bouton.dataset.copier);
+  const statut = bouton.parentElement.querySelector("[data-copier-statut]");
+  try {
+    await navigator.clipboard.writeText(champ.value);
+    if (statut) statut.textContent = "Lien copié.";
+  } catch {
+    champ.select();
+    if (statut) statut.textContent = "Sélectionné : copiez avec Ctrl+C.";
+  }
+});

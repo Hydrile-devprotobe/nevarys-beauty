@@ -1,0 +1,41 @@
+{% extends "workshop/base.html" %}{% load i18n medias %}
+{% block titre %}{{ media.nom_origine }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:medias' %}">{% translate "Médias" %}</a> › {{ media.nom_origine }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><p class="ligne envelopper">{% include "workshop/medias/_badges.html" with m=media %}</p><h1 class="marge-haut">{{ media.nom_origine }}</h1>
+  <p class="petit texte-sourdine">{{ media.largeur }} × {{ media.hauteur }} px · {% translate "format d’origine" %} {{ media.type_origine }} · {% translate "importé le" %} {{ media.cree_le|date:"j M Y, H:i" }}{% if media.cree_par %} · {{ media.cree_par.get_username }}{% endif %}</p></div>
+  {% if not media.est_publie %}<form method="post" action="{% url 'workshop:publier_media' media.cle %}">{% csrf_token %}<button class="btn" type="submit"{% if manques %} aria-disabled="true" aria-describedby="manques-media"{% endif %}>{% translate "Publier les dérivés" %}</button></form>{% endif %}
+</div>
+<div class="disposition-edition">
+  <div class="pile">
+    <form method="post" class="panneau" novalidate aria-labelledby="t-doc">{% csrf_token %}
+      <header><h2 id="t-doc">{% translate "Documentation et droits" %}</h2></header>
+      <div class="corps">
+        {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+        {% if manques %}<p id="manques-media" class="erreur-champ" role="status">{% include "includes/icone.html" with nom="alerte" taille="s" %}{% blocktranslate with m=manques|join:", " %}Avant publication, renseignez : {{ m }}.{% endblocktranslate %}</p>{% endif %}
+        <div class="grille-champs deux">{% for champ in form %}{% include "workshop/catalogue/_champ.html" %}{% endfor %}</div>
+        <button class="btn" name="action" value="documenter">{% translate "Enregistrer" %}</button>
+      </div>
+    </form>
+    <section class="panneau" aria-labelledby="t-usages"><header><h2 id="t-usages">{% translate "Usages" %}</h2></header>
+      <div class="corps">{% if usages %}<ul class="petit pile-s">{% for type, nom, public in usages %}<li>{% if type == "produit" %}{% translate "Fiche produit" %}{% elif type == "collection" %}{% translate "Collection" %}{% else %}{% translate "Campagne" %}{% endif %} · <strong>{{ nom }}</strong> · {% if public %}<span class="statut statut--ok">{% translate "en ligne" %}</span>{% else %}<span class="statut statut--neutre">{% translate "hors ligne" %}</span>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="texte-sourdine petit">{% translate "Aucun contenu n’utilise ce visuel." %}</p>{% endif %}</div>
+    </section>
+    {% if media.est_publie %}
+    <form method="post" action="{% url 'workshop:retirer_media' media.cle %}" class="panneau" aria-labelledby="t-retrait">{% csrf_token %}
+      <header><h2 id="t-retrait">{% translate "Retirer la publication" %}</h2></header>
+      <div class="corps pile-s">
+        <p class="petit">{% translate "Supprime les dérivés de l’espace public et invalide leur adresse versionnée. L’original reste privé dans la médiathèque." %}</p>
+        <div class="champ"><label for="motif-retrait">{% translate "Motif" %}</label><input id="motif-retrait" name="motif" class="saisie" maxlength="300" required></div>
+        {% if peut_forcer %}<label class="case"><input type="checkbox" name="exceptionnel" value="1"> <span>{% translate "Retrait exceptionnel même si le visuel est en ligne (demande de droits, erreur grave)" %}</span></label>{% endif %}
+        <button class="btn btn--discret" type="submit">{% translate "Retirer" %}</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+  <aside class="pile">
+    <section class="panneau" aria-labelledby="t-apercu"><header><h2 id="t-apercu">{% translate "Aperçu (privé)" %}</h2></header>
+      <div class="corps">{% image_media media tailles="340px" %}<p class="tres-petit texte-sourdine marge-haut">{% blocktranslate with t=media.tailles|join:", " %}Dérivés WebP 4:5 : {{ t }} px.{% endblocktranslate %}{% if media.est_publie %} {% translate "Version publiée" %} <code>{{ media.empreinte }}</code>.{% endif %}</p></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

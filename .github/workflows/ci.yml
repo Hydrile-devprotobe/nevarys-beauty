@@ -97,15 +97,15 @@ jobs:
         run: |
           docker run --rm --network host --env-file ci.env nevarys:ci python manage.py check --deploy --fail-level WARNING
           docker run --rm --network host --env-file ci.env nevarys:ci python manage.py migrate --noinput
-          docker run --rm --network host --env-file ci.env -v medias-ci:/data/medias nevarys:ci python manage.py nevarys_seed_demo
-          docker run -d --name web --network host --env-file ci.env -v medias-ci:/data/medias nevarys:ci
+          docker run --rm --network host --env-file ci.env -v medias-ci:/data/medias -v medias-public-ci:/data/medias-public nevarys:ci python manage.py nevarys_seed_demo
+          docker run -d --name web --network host --env-file ci.env -v medias-ci:/data/medias -v medias-public-ci:/data/medias-public nevarys:ci
           for i in $(seq 1 30); do
             [ "$(docker inspect -f '{{.State.Health.Status}}' web)" = healthy ] && break
             sleep 2
           done
           docker inspect -f 'Santé : {{.State.Health.Status}}' web
-      - name: Recette HTTP (hôtes, sondes, HTTPS, cookies, catalogue, achat)
-        run: python3 scripts/verifier_http.py --production --catalogue --achat --beauty boutique.ci.nevarys.cm --workshop atelier.ci.nevarys.cm
+      - name: Recette HTTP (hôtes, sondes, HTTPS, cookies, catalogue, achat, campagnes)
+        run: python3 scripts/verifier_http.py --production --catalogue --achat --campagnes --beauty boutique.ci.nevarys.cm --workshop atelier.ci.nevarys.cm
       - name: Journaux du conteneur
         if: always()
         run: docker logs web 2>&1 | tail -50 || true

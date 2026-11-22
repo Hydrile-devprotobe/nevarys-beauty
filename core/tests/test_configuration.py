@@ -26,6 +26,9 @@ PROD_VALIDE = {
     "DATABASE_URL": "postgres://nevarys:mot-de-passe@db:5432/nevarys",
     "NOTCHPAY_PUBLIC_KEY": "pk_fictive_production",
     "NOTCHPAY_HASH_KEY": "hsk_fictive_production",
+    "NEVARYS_MEDIA_STOCKAGE": "media.stockage.StockageGCS",
+    "NEVARYS_GCS_BUCKET_PRIVE": "nevarys-fictif-medias-prives",
+    "NEVARYS_GCS_BUCKET_PUBLIC": "nevarys-fictif-medias-publies",
 }
 
 
@@ -58,6 +61,9 @@ class ProductionTests(SimpleTestCase):
             "clé Notch Pay de test en production": {"NOTCHPAY_PUBLIC_KEY": "pk_test_abc"},
             "clé de hachage absente": {"NOTCHPAY_HASH_KEY": ""},
             "clé de production en recette": {"NEVARYS_ENV": "recette", "NEVARYS_PAIEMENT_ADAPTATEUR": "notchpay"},
+            "médias locaux en production": {"NEVARYS_MEDIA_STOCKAGE": "media.stockage.StockageLocal"},
+            "bucket public absent": {"NEVARYS_GCS_BUCKET_PUBLIC": ""},
+            "bucket unique": {"NEVARYS_GCS_BUCKET_PUBLIC": "nevarys-fictif-medias-prives"},
         }
         for nom, surcharge in cas.items():
             with self.subTest(nom):

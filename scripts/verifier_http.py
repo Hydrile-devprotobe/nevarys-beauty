@@ -43,6 +43,7 @@ def main():
     parser.add_argument("--production", action="store_true", help="HTTPS attendu derrière Caddy.")
     parser.add_argument("--catalogue", action="store_true", help="Données de démonstration chargées (lot 2).")
     parser.add_argument("--achat", action="store_true", help="Routes d'achat invité (lot 3), sans paiement.")
+    parser.add_argument("--campagnes", action="store_true", help="Campagne de démonstration en cours (lot 4).")
     args = parser.parse_args()
     https = args.production
     echecs = 0
@@ -131,6 +132,30 @@ def main():
             extra=json_api,
         )
         verifier("WORKSHOP : commandes protégées", args.workshop, "/commandes/", 302, location="/comptes/connexion/")
+    if args.campagnes:
+        import re
+
+        _c, _e, _k, accueil = requete(args.base, args.beauty, "/", https=https)
+        visuel = re.search(r'data-campagne="\d+">\s*<img src="(/medias/[^"]+)"', accueil)
+        verifier("accueil piloté par la campagne en cours", args.beauty, "/", 200, contient="data-campagne=")
+        if visuel:
+            verifier(
+                "visuel de campagne publié, URL versionnée cacheable",
+                args.beauty,
+                visuel.group(1),
+                200,
+                controle=lambda e, c, _: (
+                    "immutable" in e.get("cache-control", "") and e.get("content-type") == "image/webp"
+                ),
+            )
+            faux = re.sub(r"/medias/([^/]+)/[^/]+/", r"/medias/\1/version-inconnue/", visuel.group(1))
+            verifier("ancienne version d'un visuel refusée", args.beauty, faux, 404)
+        else:
+            echecs += 1
+            print("ÉCHEC  —  visuel de campagne introuvable sur l'accueil")
+        verifier("aucune route campagne sur BEAUTY", args.beauty, "/campagnes/", 404)
+        verifier("WORKSHOP : campagnes protégées", args.workshop, "/campagnes/", 302, location="/comptes/connexion/")
+        verifier("WORKSHOP : médiathèque protégée", args.workshop, "/medias/", 302, location="/comptes/connexion/")
     if args.production:
         verifier(
             "cookie CSRF __Host- et Secure",

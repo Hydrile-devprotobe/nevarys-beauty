@@ -1,0 +1,3 @@
+{% load i18n %}{% if m.publiable %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% translate "Documenté" %}</span>{% else %}<span class="statut statut--erreur">{% include "includes/icone.html" with nom="alerte" %}{% translate "À documenter" %}</span>{% endif %}
+{% if m.est_publie %}<span class="statut statut--ok">{% translate "Publié" %}</span>{% else %}<span class="statut statut--neutre">{% translate "Privé" %}</span>{% endif %}
+{% if m.est_demo %}<span class="badge-role">{% translate "Visuel de démonstration" %}</span>{% endif %}

@@ -104,6 +104,10 @@ def _publier(produit, auteur):
     produit.statut = Statut.PUBLIE
     produit.publie_le = timezone.now()
     produit.save(update_fields=["statut", "publie_le", "modifie_le"])
+    from media.services import publier_si_documente
+
+    for image in produit.images.select_related("media"):
+        publier_si_documente(image.media, auteur)  # dérivés copiés dans l'espace public
     journaliser(
         AuditEvent.Action.PRODUIT_PUBLIE,
         acteur=auteur,

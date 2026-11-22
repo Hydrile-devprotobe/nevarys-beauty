@@ -106,7 +106,7 @@ Cette commande charge la collection de démonstration « Rituel Éclat » : 6 fi
   - à l’import : décodage puis réencodage, métadonnées retirées, recadrage 4:5, dérivés WebP de 320, 640 et 1200 px ;
   - adaptateur local (`NEVARYS_MEDIA_ROOT`, volume `/data/medias` dans l’image) : rien n’est servi directement ;
   - BEAUTY ne sert un visuel que s’il illustre un produit vendu ou une collection publiée, ce qui garde les brouillons protégés y compris en local ; WORKSHOP le sert à l’équipe catalogue sans cache ;
-  - Cloud Storage arrive au lot 4.
+  - Cloud Storage et l'espace public versionné : voir le lot 4.
 - **BEAUTY** :
   - pages : accueil (collection en ouverture), collection, boutique filtrable (catégorie, recherche, disponibilité, tri ; paramètres d’URL, sans JavaScript requis), fiche avec choix de variante, état indisponible et livraison par zone autorisée ;
   - titre et métadescription propres à chaque page ; `noindex` sur les filtres et les variantes ;
@@ -142,12 +142,39 @@ Parcours BEAUTY : **panier → coordonnées → page de paiement hébergée (MTN
   - Rapprochement : encaissé, commissions, versé, remboursé ; import du relevé et export CSV.
 - **API mobile** : `POST /api/checkouts` (en-tête `Idempotency-Key`, 201 puis 200 au rejeu, 409 prix ou stock, 422 coordonnées) et `GET /api/checkouts/{id}` (`Authorization: Bearer <token>`), selon [`mobile/README.md`](mobile/README.md).
 
+## Médias et campagnes (lot 4)
+
+Détail, procédure Cloud Storage, invalidation et recette : [`docs/MEDIAS-CAMPAGNES.md`](docs/MEDIAS-CAMPAGNES.md).
+
+- **Médiathèque WORKSHOP** (`/medias/`) :
+  - liste paginée avec aperçus, filtres (à documenter, publiés, privés, démonstration) et dépôt ;
+  - le fichier est réellement décodé puis réencodé, sans métadonnées. Formats actifs ou animés refusés, une conversion à la fois (verrou PostgreSQL) ;
+  - détail : texte alternatif, auteur ou source, droits, fin des droits, usages autorisés ;
+  - publication des dérivés et retrait motivé, tracés. Le retrait exceptionnel d'un visuel en ligne est réservé à la Direction.
+- **Deux espaces de stockage** :
+  - privé : originaux et aperçus, servis seulement sur WORKSHOP ;
+  - public : dérivés publiés seulement, sous une clé `derives/<uuid>/<version>/…` non prévisible et versionnée.
+  - Adaptateur local en recette. Adaptateur Cloud Storage (`media.stockage.StockageGCS`) obligatoire en production : deux buckets, jeton du compte de service de la VM, aucune clé JSON.
+  - BEAUTY sert les dérivés par une route dédiée et cacheable, limitée aux visuels publiés et rattachés à un contenu en ligne.
+- **Campagnes d'accueil** (`/campagnes/`) :
+  - brouillon, programmation, aperçu privé de l'accueil, publication immédiate, déprogrammation et retrait motivé ;
+  - visuel approuvé, titre court, collection ou produit éligible, canal prévu, angle et lien UTM copiable pour une diffusion manuelle ;
+  - chevauchements refusés, y compris en concurrence (contrainte d'exclusion PostgreSQL) ;
+  - saisie et affichage en Africa/Douala, stockage UTC ;
+  - repli sur le contenu permanent à la fin prévue ou si la destination n'est plus éligible ;
+  - aucun cache serveur, donc une bascule à l'heure exacte.
+- **Tableau de bord** : commandes à préparer, commandes payées (7 jours), SKU en rupture et campagne active, selon le rôle et sans donnée client.
+- **Commandes d'exploitation** :
+  - `nevarys_medias_orphelins` : rapport par défaut ; suppression seulement d'objets nommés et encore orphelins (`--espace … --supprimer …`) ;
+  - `nevarys_medias_rattraper` : publie, une fois après mise à jour, les visuels documentés déjà en ligne.
+- La démo (`nevarys_seed_demo`) crée une campagne d'accueil « Rituel Éclat » en cours pendant 14 jours, étiquetée démonstration.
+
 ## Architecture du socle
 
 - **Une application, deux interfaces.** [`nevarys/hosts.py`](nevarys/hosts.py) valide l’hôte (ALLOWED_HOSTS), puis choisit l’URLconf : [`urls_beauty.py`](nevarys/urls_beauty.py) ou [`urls_workshop.py`](nevarys/urls_workshop.py). Un hôte inconnu reçoit 400 avant toute route. Les routes staff (`/admin/`, `/comptes/…`, sections WORKSHOP) n’existent que dans l’URLconf WORKSHOP.
 - **Sondes.** `/healthz` (le processus répond) et `/readyz` (la base répond à `SELECT 1`, sinon 503) renvoient un texte court, sans version, hôte ni détail d’erreur. Les hôtes de sonde (`NEVARYS_PROBE_HOSTS`, par défaut `localhost` et `127.0.0.1`) ne servent que ces deux URL. Caddy les bloque sur les domaines publics. Elles restent joignables en HTTP sur le réseau privé.
 - **Sessions propres à l’hôte.** Aucun attribut `Domain` ; en recette et en production, cookies `__Host-` en `Secure`, `HttpOnly`, `SameSite=Lax`, CSRF sur toutes les écritures, HSTS, redirection HTTPS, CSP stricte (`'self'`, sans script ni style en ligne).
-- **Modules.** `core` (routage, sondes, erreurs, en-têtes), `accounts` (utilisateur nominatif par e-mail, rôles, MFA), `operations` (journal d’audit), `storefront` et `workshop` (vues séparées). `catalog`, `inventory`, `media` (lot 2), `orders` et `payments` (lot 3) ; `campaigns` arrive ensuite.
+- **Modules.** `core` (routage, sondes, erreurs, en-têtes), `accounts` (utilisateur nominatif par e-mail, rôles, MFA), `operations` (journal d’audit), `storefront` et `workshop` (vues séparées). `catalog`, `inventory`, `media` (lot 2), `orders` et `payments` (lot 3), `campaigns` (lot 4).
 - **Statiques.** [`static/`](static/) reprend la charte Prune & Or du lot 0 (variables CSS, Inter et Instrument Serif en local). Ils sont collectés pendant la construction de l’image et servis par WhiteNoise avec empreinte et compression. Aucune construction ne se fait sur la VM.
 - **Dates** stockées en UTC, affichées dans le fuseau `Africa/Douala`. Chaînes en `gettext` (français, anglais préparé). Produire les catalogues de traduction demande `gettext` sur le poste : `manage.py makemessages -l en`.
 
@@ -190,7 +217,7 @@ Recette HTTP de l’accès local (serveur lancé) :
 python3 scripts/verifier_http.py
 ```
 
-Avec les données de démonstration, ajouter `--catalogue` : le script vérifie alors le contrat `GET /catalog`, la collection, une fiche publiée, le brouillon invisible et la famille masquée. `--achat` contrôle le panier, le suivi, le refus d'un jeton inconnu, l'exigence d'`Idempotency-Key`, le refus d'une notification non signée et la protection des commandes WORKSHOP, sans créer de paiement.
+Avec les données de démonstration, ajouter `--catalogue` : le script vérifie alors le contrat `GET /catalog`, la collection, une fiche publiée, le brouillon invisible et la famille masquée. `--campagnes` contrôle l'accueil piloté par la campagne de démonstration, son visuel versionné et la protection des écrans WORKSHOP. `--achat` contrôle le panier, le suivi, le refus d'un jeton inconnu, l'exigence d'`Idempotency-Key`, le refus d'une notification non signée et la protection des commandes WORKSHOP, sans créer de paiement.
 
 Accès de production vérifié indépendamment, sur l’image réelle :
 

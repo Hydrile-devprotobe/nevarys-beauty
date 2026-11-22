@@ -53,6 +53,7 @@
             {% csrf_token %}
             {% if forloop.first %}<span class="statut statut--ok">{% translate "Principal" %}</span>{% endif %}{% if i.media.est_demo %} <span class="badge-role">{% translate "démo" %}</span>{% endif %}
             <div class="champ"><label for="alt-{{ i.pk }}">{% translate "Texte alternatif" %}</label><input id="alt-{{ i.pk }}" name="alt" class="saisie" maxlength="200" value="{{ i.media.alt }}"></div>
+            <div class="champ"><label for="source-{{ i.pk }}">{% translate "Auteur ou source" %}</label><input id="source-{{ i.pk }}" name="source" class="saisie" maxlength="200" value="{{ i.media.source }}"></div>
             <div class="champ"><label for="droits-{{ i.pk }}">{% translate "Droits" %}</label><input id="droits-{{ i.pk }}" name="droits" class="saisie" maxlength="200" value="{{ i.media.droits }}"></div>
             <div class="ligne envelopper"><button class="btn btn--compact btn--discret" name="action" value="documenter">{% translate "Enregistrer" %}</button>{% if not forloop.first %}<button class="btn btn--compact btn--discret" name="action" value="principal">{% translate "Mettre en principal" %}</button>{% endif %}<button class="btn btn--compact btn--discret" name="action" value="retirer">{% translate "Retirer" %}</button></div>
           </form>

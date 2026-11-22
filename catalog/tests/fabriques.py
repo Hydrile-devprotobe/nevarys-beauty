@@ -48,7 +48,7 @@ def categorie(famille=Famille.COSMETIQUE):
 
 
 def visuel(alt="Flacon prune sur pierre", droits="Photographe test, cession NÉVARYS"):
-    return importer(image_jpeg(), "test.jpg", alt=alt, droits=droits)
+    return importer(image_jpeg(), "test.jpg", alt=alt, source=droits, droits=droits)
 
 
 def produit_complet(

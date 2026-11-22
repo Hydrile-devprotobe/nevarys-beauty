@@ -1,0 +1,28 @@
+{% extends "workshop/base.html" %}{% load i18n medias %}
+{% block titre %}{% translate "Médiathèque" %}{% endblock %}
+{% block fil %}{% translate "Médias" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Médiathèque" %}</h1><p class="petit texte-sourdine">{% blocktranslate count n=total %}{{ n }} visuel{% plural %}{{ n }} visuels{% endblocktranslate %} · {% translate "originaux privés, dérivés publiés" %}</p></div></div>
+<form method="post" enctype="multipart/form-data" class="depot pile-s" novalidate aria-labelledby="t-depot">
+  {% csrf_token %}
+  <h2 id="t-depot" class="t-m">{% include "includes/icone.html" with nom="televerser" taille="l" %} {% translate "Déposer une image" %}</h2>
+  <p class="tres-petit texte-sourdine">{% translate "JPEG, PNG ou WebP fixe · 10 Mo et 6000 px maximum · fichier décodé puis réencodé, métadonnées retirées, dérivés 4:5 générés. Une conversion à la fois." %}</p>
+  {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="grille-champs deux texte-gauche">{% for champ in form %}{% include "workshop/catalogue/_champ.html" %}{% endfor %}</div>
+  <button class="btn" type="submit">{% include "includes/icone.html" with nom="televerser" %}{% translate "Importer" %}</button>
+</form>
+<nav class="onglets marge-haut" aria-label="{% translate 'Afficher' %}">{% for cle, libelle in filtres.items %}<a href="?{% if cle %}filtre={{ cle }}{% endif %}"{% if filtre == cle %} aria-current="page"{% endif %}>{{ libelle }}</a>{% endfor %}</nav>
+<ul class="grille-medias">{% for m in page %}<li class="media">
+  <a class="lien-carte" href="{% url 'workshop:media' m.cle %}"><div class="visuel">{% image_media m tailles="200px" alt="" %}</div>
+  <div class="infos"><strong>{{ m.nom_origine }}</strong>
+    {% include "workshop/medias/_badges.html" %}
+    <span class="texte-sourdine">{{ m.largeur }} × {{ m.hauteur }} px · {% blocktranslate count n=m.nb_produits|add:m.nb_collections|add:m.nb_campagnes %}{{ n }} usage{% plural %}{{ n }} usages{% endblocktranslate %}</span>
+  </div></a>
+</li>{% empty %}<li class="etat-vide">{% translate "Aucun visuel pour ce filtre." %}</li>{% endfor %}</ul>
+{% if page.paginator.num_pages > 1 %}<nav class="pagination ligne envelopper marge-haut" aria-label="{% translate 'Pages' %}">
+  {% if page.has_previous %}<a class="btn btn--discret btn--compact" href="?{% if filtre %}filtre={{ filtre }}&amp;{% endif %}page={{ page.previous_page_number }}">{% translate "Précédente" %}</a>{% endif %}
+  <span class="petit">{% blocktranslate with n=page.number t=page.paginator.num_pages %}Page {{ n }} sur {{ t }}{% endblocktranslate %}</span>
+  {% if page.has_next %}<a class="btn btn--discret btn--compact" href="?{% if filtre %}filtre={{ filtre }}&amp;{% endif %}page={{ page.next_page_number }}">{% translate "Suivante" %}</a>{% endif %}
+</nav>{% endif %}
+<div class="note-conception marge-haut"><strong>{% translate "Médiathèque" %}</strong><p>{% translate "Un visuel ne peut être publié qu’avec texte alternatif, source et droits consignés. Les visuels générés de démonstration sont étiquetés comme tels et ne doivent pas servir aux vraies fiches." %}</p></div>
+{% endblock %}

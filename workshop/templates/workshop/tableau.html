@@ -5,8 +5,32 @@
   <p class="petit texte-sourdine">{% now "l j F Y" %} · {% translate "heure de Douala" %} · {% translate "Marché actif : Cameroun (CM)" %}</p>
 </div></div>
 {% if codes_restants < 3 %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% blocktranslate count n=codes_restants %}Il vous reste {{ n }} code de secours.{% plural %}Il vous reste {{ n }} codes de secours.{% endblocktranslate %}</strong><p><a href="{% url 'comptes:gestion_mfa' %}">{% translate "Régénérer mes codes" %}</a></p></div></div>{% endif %}
-<section aria-labelledby="t-modules">
-  <h2 id="t-modules" class="sr-only">{% translate "Modules accessibles" %}</h2>
+{% if tuiles %}<section aria-labelledby="t-traiter">
+  <h2 id="t-traiter" class="sr-only">{% translate "À traiter" %}</h2>
+  <div class="indicateurs">
+    {% if tuiles.a_preparer %}<a class="indicateur{% if tuiles.a_preparer.nombre %} attention{% endif %}" href="{% url 'workshop:commandes' %}?file=apreparer">
+      <span class="valeur">{{ tuiles.a_preparer.nombre }}</span>
+      <span class="libelle">{% blocktranslate count n=tuiles.a_preparer.nombre %}Commande à préparer{% plural %}Commandes à préparer{% endblocktranslate %}</span>
+      <span class="detail">{% if tuiles.a_preparer.plus_ancienne %}{% blocktranslate with d=tuiles.a_preparer.plus_ancienne|date:"j M, H:i" %}Payée, plus ancienne : {{ d }}{% endblocktranslate %}{% else %}{% translate "Aucune en file" %}{% endif %}</span>
+    </a>{% endif %}
+    {% if tuiles.payees %}<a class="indicateur" href="{% url 'workshop:commandes' %}?file=payees">
+      <span class="valeur">{{ tuiles.payees.semaine }}</span>
+      <span class="libelle">{% translate "Commandes payées (7 jours)" %}</span>
+      <span class="detail">{% blocktranslate count n=tuiles.payees.aujourdhui %}{{ n }} aujourd’hui (heure de Douala){% plural %}{{ n }} aujourd’hui (heure de Douala){% endblocktranslate %}</span>
+    </a>{% endif %}
+    {% if tuiles.ruptures %}<a class="indicateur{% if tuiles.ruptures.nombre %} alerte{% endif %}" href="{% url 'workshop:stock' %}?filtre=rupture">
+      <span class="valeur">{{ tuiles.ruptures.nombre }}</span>
+      <span class="libelle">{% blocktranslate count n=tuiles.ruptures.nombre %}SKU en rupture{% plural %}SKU en rupture{% endblocktranslate %}</span>
+      <span class="detail liste-courte">{% if tuiles.ruptures.skus %}{{ tuiles.ruptures.skus|join:", " }}{% if tuiles.ruptures.nombre > 4 %}…{% endif %}{% else %}{% translate "Aucune fiche publiée en rupture" %}{% endif %}</span>
+    </a>{% endif %}
+    {% if tuiles.campagne %}<a class="indicateur" href="{% if tuiles.campagne.affichee %}{% url 'workshop:campagne' tuiles.campagne.affichee.pk %}{% else %}{% url 'workshop:campagnes' %}{% endif %}">
+      {% if tuiles.campagne.affichee %}<span class="valeur">{% translate "En cours" %}</span><span class="libelle">{{ tuiles.campagne.affichee.nom }}</span><span class="detail">{% blocktranslate with f=tuiles.campagne.affichee.fin|date:"j M, H:i" %}Jusqu’au {{ f }}{% endblocktranslate %}</span>
+      {% else %}<span class="valeur">{% translate "Aucune" %}</span><span class="libelle">{% translate "Campagne active" %}</span><span class="detail">{% if tuiles.campagne.en_periode %}{% translate "Campagne en période mais destination ou visuel non éligible : contenu permanent affiché." %}{% elif tuiles.campagne.prochaine %}{% blocktranslate with n=tuiles.campagne.prochaine.nom d=tuiles.campagne.prochaine.debut|date:"j M, H:i" %}Prochaine : {{ n }}, le {{ d }}{% endblocktranslate %}{% else %}{% translate "Accueil : contenu permanent" %}{% endif %}</span>{% endif %}
+    </a>{% endif %}
+  </div>
+</section>{% endif %}
+<section aria-labelledby="t-modules" class="marge-haut">
+  <h2 id="t-modules" class="t-m">{% translate "Modules accessibles" %}</h2>
   <div class="indicateurs">
     {% for s in sections %}<a class="indicateur lien-carte" href="{{ s.url }}">
       {% include "includes/icone.html" with nom=s.icone taille="l" %}

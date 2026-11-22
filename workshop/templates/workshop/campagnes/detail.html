@@ -1,0 +1,56 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% if campagne %}{{ campagne.nom }}{% else %}{% translate "Nouvelle campagne" %}{% endif %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:campagnes' %}">{% translate "Campagnes" %}</a> › {% if campagne %}{{ campagne.nom }}{% else %}{% translate "Nouvelle campagne" %}{% endif %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div>{% if campagne %}<p>{% include "workshop/campagnes/_etat.html" %}</p>{% endif %}<h1 class="marge-haut">{% if campagne %}{{ campagne.nom }}{% else %}{% translate "Nouvelle campagne" %}{% endif %}</h1></div>
+  {% if campagne %}<div class="actions"><a class="btn btn--discret" href="{% url 'workshop:apercu_campagne' campagne.pk %}">{% include "includes/icone.html" with nom="oeil" %}{% translate "Aperçu de l’accueil" %}</a></div>{% endif %}
+</div>
+{% include "workshop/campagnes/_frise.html" %}
+{% if campagne and controles %}<div class="avis avis--attente marge-haut" role="status">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "Programmation impossible pour l’instant :" %}</strong><ul>{% for r in controles %}<li>{{ r }}</li>{% endfor %}</ul></div></div>{% endif %}
+{% if campagne and campagne.statut == "retiree" %}<div class="avis avis--info marge-haut">{% include "includes/icone.html" with nom="info" %}<div>{% blocktranslate with d=campagne.retiree_le|date:"j M Y, H:i" m=campagne.motif_retrait %}Retirée le {{ d }} : {{ m }}{% endblocktranslate %}</div></div>{% endif %}
+<div class="disposition-edition marge-haut">
+  <form method="post" class="pile" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    <fieldset class="panneau"{% if campagne and not campagne.modifiable %} disabled{% endif %}><legend class="sr-only">{% translate "Contenu" %}</legend><header><h2>{% translate "Contenu" %}</h2></header>
+      <div class="corps grille-champs deux">{% include "workshop/catalogue/_champ.html" with champ=form.nom %}{% include "workshop/catalogue/_champ.html" with champ=form.titre %}{% include "workshop/catalogue/_champ.html" with champ=form.accroche %}{% include "workshop/catalogue/_champ.html" with champ=form.visuel %}{% include "workshop/catalogue/_champ.html" with champ=form.collection %}{% include "workshop/catalogue/_champ.html" with champ=form.produit %}</div>
+    </fieldset>
+    <fieldset class="panneau"{% if campagne and not campagne.modifiable %} disabled{% endif %}><legend class="sr-only">{% translate "Période" %}</legend><header><h2>{% translate "Période" %}</h2><span class="petit texte-sourdine">{% translate "Fuseau Africa/Douala (UTC+1)" %}</span></header>
+      <div class="corps"><div class="grille-champs deux">{% include "workshop/catalogue/_champ.html" with champ=form.debut %}{% include "workshop/catalogue/_champ.html" with champ=form.fin %}</div>
+      <p class="petit marge-haut">{% blocktranslate %}À la fin : <strong>retour au contenu permanent</strong> et retrait du visuel de l’accueil.{% endblocktranslate %}</p></div>
+    </fieldset>
+    <fieldset class="panneau"{% if campagne and not campagne.modifiable %} disabled{% endif %}><legend class="sr-only">{% translate "Diffusion prévue" %}</legend><header><h2>{% translate "Diffusion prévue (lancement manuel)" %}</h2></header>
+      <div class="corps grille-champs deux">{% include "workshop/catalogue/_champ.html" with champ=form.angle %}{% include "workshop/catalogue/_champ.html" with champ=form.canal %}{% include "workshop/catalogue/_champ.html" with champ=form.utm_source %}{% include "workshop/catalogue/_champ.html" with champ=form.utm_medium %}{% include "workshop/catalogue/_champ.html" with champ=form.utm_campaign %}{% include "workshop/catalogue/_champ.html" with champ=form.utm_content %}</div>
+    </fieldset>
+    {% if not campagne or campagne.modifiable %}<div><button class="btn" type="submit">{% translate "Enregistrer le brouillon" %}</button></div>{% endif %}
+  </form>
+  {% if campagne %}<aside class="pile">
+    <section class="panneau" aria-labelledby="t-actions"><header><h2 id="t-actions">{% translate "Publication" %}</h2></header>
+      <div class="corps pile-s">
+        <p class="petit num">{{ campagne.debut|date:"j M Y, H:i" }} → {{ campagne.fin|date:"j M Y, H:i" }}</p>
+        {% if campagne.statut == "brouillon" %}
+        <form method="post" action="{% url 'workshop:action_campagne' campagne.pk %}" class="pile-s">{% csrf_token %}
+          <button class="btn btn--bloc" name="action" value="programmer"{% if controles %} aria-disabled="true"{% endif %}>{% translate "Programmer" %}</button>
+          <button class="btn btn--bloc btn--discret" name="action" value="publier"{% if controles %} aria-disabled="true"{% endif %}>{% translate "Publier maintenant" %}</button>
+        </form>
+        {% elif etat == "a_venir" or etat == "en_cours" %}
+        {% if etat == "a_venir" %}<form method="post" action="{% url 'workshop:action_campagne' campagne.pk %}">{% csrf_token %}<button class="btn btn--bloc btn--discret" name="action" value="deprogrammer">{% translate "Déprogrammer pour modifier" %}</button></form>{% endif %}
+        <form method="post" action="{% url 'workshop:action_campagne' campagne.pk %}" class="pile-s">{% csrf_token %}
+          <div class="champ"><label for="motif">{% translate "Motif du retrait" %}</label><input id="motif" name="motif" class="saisie" maxlength="300" required></div>
+          <button class="btn btn--bloc btn--discret" name="action" value="retirer">{% translate "Retirer la campagne" %}</button>
+        </form>
+        {% endif %}
+        <p class="tres-petit texte-sourdine">{% translate "Programmation, publication et retrait sont tracés dans le journal." %}</p>
+      </div>
+    </section>
+    <section class="panneau" aria-labelledby="t-lien"><header><h2 id="t-lien">{% translate "Lien de campagne UTM" %}</h2></header>
+      <div class="corps pile-s"><label class="sr-only" for="lien-utm">{% translate "Lien de campagne UTM" %}</label><input id="lien-utm" class="saisie num" readonly value="{{ campagne.lien_campagne }}">
+        <button class="btn btn--discret btn--compact" type="button" data-copier="#lien-utm">{% include "includes/icone.html" with nom="copier" %}{% translate "Copier" %}</button>
+        <p class="tres-petit texte-sourdine" data-copier-statut role="status">{% translate "Généré à partir du canal et du nom. À coller dans la publication manuelle." %}</p></div>
+    </section>
+    <section class="panneau" aria-labelledby="t-ouv"><header><h2 id="t-ouv">{% translate "Aperçu accueil (390 px)" %}</h2></header>
+      <div class="corps"><div class="cadre-apercu"><div class="beauty apercu-beauty">{{ ouverture|safe }}</div></div></div>
+    </section>
+  </aside>{% endif %}
+</div>
+<div class="note-conception marge-haut"><strong>{% translate "Campagne planifiée" %}</strong><p>{% translate "WORKSHOP garde l’angle, le canal prévu et le lien UTM ; aucun appel aux régies. Programmer demande une période valide sans chevauchement, un visuel conforme et une destination éligible." %}</p></div>
+{% endblock %}

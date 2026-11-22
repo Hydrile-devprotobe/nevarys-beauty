@@ -28,6 +28,7 @@ from .catalogue import permission
 FILES = {
     "apreparer": Q(statut_logistique__in=[StatutLogistique.A_PREPARER, StatutLogistique.EN_PREPARATION]),
     "attente": Q(statut_paiement=StatutPaiement.EN_ATTENTE),
+    "payees": Q(statut_paiement=StatutPaiement.PAYE),
     "averifier": Q(statut_paiement=StatutPaiement.A_VERIFIER),
     "expediees": Q(statut_logistique__in=[StatutLogistique.EXPEDIEE, StatutLogistique.LIVREE]),
     "nonpayees": Q(statut_paiement__in=[StatutPaiement.ECHOUE, StatutPaiement.EXPIRE]),
@@ -36,6 +37,7 @@ FILES = {
 LIBELLES_FILES = {
     "apreparer": _("À préparer"),
     "attente": _("En attente de paiement"),
+    "payees": _("Payées"),
     "averifier": _("À vérifier"),
     "expediees": _("Expédiées"),
     "nonpayees": _("Non payées"),

@@ -1,8 +1,14 @@
 """Contrôle et transformation des images téléversées.
 
-Seuls JPEG, PNG et WebP sont acceptés. L'image est décodée puis réencodée :
-métadonnées (EXIF, GPS, profils) retirées, orientation appliquée. Les dérivés
-sont recadrés au ratio 4:5 des fiches produit, en WebP.
+Seuls JPEG, PNG et WebP fixes sont acceptés : le fichier est réellement
+décodé (l'extension et le type annoncé ne comptent pas), puis réencodé.
+Métadonnées (EXIF, GPS, XMP, profils) retirées, orientation appliquée. Les
+formats actifs ou animés (SVG, HTML, GIF, PNG/WebP animés) sont refusés.
+Les dérivés sont recadrés au ratio 4:5 des fiches produit, en WebP.
+
+Une seule conversion à la fois sur toute l'application : verrou consultatif
+PostgreSQL partagé entre les workers Gunicorn et le processus de tâches,
+pour ne pas saturer les 2 vCPU de la VM.
 """
 
 import hashlib
@@ -10,7 +16,7 @@ import io
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import OperationalError, connection, transaction
 from django.utils.translation import gettext as _
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -22,6 +28,25 @@ RATIO = (4, 5)
 LARGEURS = (320, 640, 1200)
 QUALITE = 80
 Image.MAX_IMAGE_PIXELS = 40_000_000  # protection contre les bombes de décompression
+VERROU_CONVERSION = 4_741_001  # identifiant du verrou consultatif PostgreSQL
+
+
+class ConversionOccupee(ValidationError):
+    pass
+
+
+def _verrouiller_conversion():
+    """Verrou de transaction : relâché au commit. Attente bornée, puis refus."""
+    if connection.vendor != "postgresql":
+        return
+    delai = int(settings.NEVARYS_MEDIA_VERROU_SECONDES * 1000)
+    try:
+        with connection.cursor() as curseur:
+            curseur.execute("SET LOCAL lock_timeout = %s", [f"{delai}ms"])
+            curseur.execute("SELECT pg_advisory_xact_lock(%s)", [VERROU_CONVERSION])
+            curseur.execute("SET LOCAL lock_timeout = DEFAULT")
+    except OperationalError as exc:
+        raise ConversionOccupee(_("Une autre image est en cours de conversion. Réessayez dans un instant.")) from exc
 
 
 def _ouvrir(contenu):
@@ -37,6 +62,8 @@ def _ouvrir(contenu):
         raise ValidationError(_("Fichier illisible : utilisez une image JPEG, PNG ou WebP.")) from exc
     if fmt not in FORMATS:
         raise ValidationError(_("Format refusé : JPEG, PNG ou WebP uniquement."))
+    if getattr(image, "is_animated", False) or getattr(image, "n_frames", 1) > 1:
+        raise ValidationError(_("Format refusé : les images animées ne sont pas acceptées."))
     if max(image.size) > settings.NEVARYS_MEDIA_COTE_MAX:
         raise ValidationError(_("Image trop grande (6000 px de côté maximum)."))
     if min(image.size) < 320:
@@ -65,7 +92,21 @@ def _webp(image):
 
 
 @transaction.atomic
-def importer(contenu, nom_origine, *, alt="", droits="", est_demo=False, auteur=None):
+def importer(
+    contenu,
+    nom_origine,
+    *,
+    alt="",
+    source="",
+    droits="",
+    usage_site=True,
+    usage_campagnes=False,
+    est_demo=False,
+    auteur=None,
+):
+    if len(contenu) > settings.NEVARYS_MEDIA_POIDS_MAX:
+        raise ValidationError(_("Image trop lourde (10 Mo maximum)."))
+    _verrouiller_conversion()  # décodage et réencodage : une conversion à la fois
     image, fmt = _ouvrir(contenu)
     media = Media(
         nom_origine=nom_origine[:200],
@@ -73,7 +114,10 @@ def importer(contenu, nom_origine, *, alt="", droits="", est_demo=False, auteur=
         largeur=image.width,
         hauteur=image.height,
         alt=alt,
+        source=source,
         droits=droits,
+        usage_site=usage_site,
+        usage_campagnes=usage_campagnes,
         est_demo=est_demo,
         cree_par=auteur,
         empreinte=hashlib.sha256(contenu).hexdigest()[:12],
@@ -94,7 +138,7 @@ def importer(contenu, nom_origine, *, alt="", droits="", est_demo=False, auteur=
         hauteur = round(cible * RATIO[1] / RATIO[0])
         derive = recadree.resize((cible, hauteur), Image.Resampling.LANCZOS)
         donnees = _webp(derive)
-        s.enregistrer(f"derives/{media.cle}/{largeur}.webp", donnees)
+        s.enregistrer(f"derives/{media.cle}/{largeur}.webp", donnees, "image/webp")
         derives[str(largeur)] = {"l": cible, "h": hauteur, "octets": len(donnees)}
     media.derives = derives
     media.save()
@@ -102,6 +146,7 @@ def importer(contenu, nom_origine, *, alt="", droits="", est_demo=False, auteur=
 
 
 def lire_derive(media, largeur):
+    """Dérivé privé (aperçu WORKSHOP, tests)."""
     if str(largeur) not in media.derives:
         return None
     return stockage().lire(f"derives/{media.cle}/{largeur}.webp")

@@ -81,7 +81,8 @@ class ParcoursTests(TestCase):
         self.assertEqual(client_beauty().get("/produit/lait-corps-karite/").status_code, 404)
         fichier = SimpleUploadedFile("lait.jpg", image_jpeg(), content_type="image/jpeg")
         self.client.post(
-            f"{url}visuels/", {"fichier": fichier, "alt": "Flacon de lait corps", "droits": "Photo NÉVARYS"}
+            f"{url}visuels/",
+            {"fichier": fichier, "alt": "Flacon de lait corps", "source": "Studio NÉVARYS", "droits": "Photo NÉVARYS"},
         )
         self.assertEqual(produit.images.count(), 1)
         apercu = self.client.get(f"{url}apercu/")

@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "catalog",
     "inventory",
     "media",
+    "campaigns",
     "orders",
     "payments",
     "storefront",
@@ -171,6 +172,16 @@ WHITENOISE_MAX_AGE = 3600
 # contrôlée (brouillons protégés). Le lot 4 ajoutera Cloud Storage.
 NEVARYS_MEDIA_STOCKAGE = env("NEVARYS_MEDIA_STOCKAGE", "media.stockage.StockageLocal")
 NEVARYS_MEDIA_ROOT = Path(env("NEVARYS_MEDIA_ROOT", str(BASE_DIR / "var" / "media")))
+# Espace public : seulement les dérivés des visuels publiés (jamais d'original).
+NEVARYS_MEDIA_PUBLIC_ROOT = Path(env("NEVARYS_MEDIA_PUBLIC_ROOT", str(BASE_DIR / "var" / "media-public")))
+NEVARYS_GCS_BUCKET_PRIVE = env("NEVARYS_GCS_BUCKET_PRIVE", "")
+NEVARYS_GCS_BUCKET_PUBLIC = env("NEVARYS_GCS_BUCKET_PUBLIC", "")
+NEVARYS_GCS_DELAI_SECONDES = env_int("NEVARYS_GCS_DELAI_SECONDES", 10)
+# Cache navigateur des dérivés publiés (URL versionnées) : borne la durée de
+# vie d'une copie après un retrait exceptionnel.
+NEVARYS_MEDIA_CACHE_SECONDES = env_int("NEVARYS_MEDIA_CACHE_SECONDES", 7 * 24 * 3600)
+# Attente maximale du verrou de conversion (une seule conversion à la fois).
+NEVARYS_MEDIA_VERROU_SECONDES = env_int("NEVARYS_MEDIA_VERROU_SECONDES", 15)
 NEVARYS_MEDIA_POIDS_MAX = 10 * 1024 * 1024
 NEVARYS_MEDIA_COTE_MAX = 6000
 DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024

@@ -64,7 +64,7 @@ SECTIONS = (
         "campagne",
         "accounts.gerer_campagnes",
         _("Mise en avant planifiée de l’accueil et liens UTM."),
-        lot="4",
+        vue="workshop:campagnes",
     ),
     Section(
         "commandes",

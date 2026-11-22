@@ -34,6 +34,7 @@ from media.traitement import importer
 from operations.models import AuditEvent, journaliser
 
 DOSSIER = Path(__file__).resolve().parents[2] / "demo"
+SOURCE = "Visuel généré pour la démonstration NÉVARYS"
 DROITS = "Visuel généré — démonstration uniquement, à remplacer par les photos réelles"
 
 CATEGORIES = [
@@ -176,8 +177,10 @@ class Command(BaseCommand):
             zones = self._zones(marche)
             categories = self._categories()
             produits = {d["slug"]: self._produit(d, marche, categories, zones) for d in PRODUITS}
-            self._collection(produits)
+            collection = self._collection(produits)
+            self._publier_visuels(produits, collection)
             self._politiques(marche)
+            self._campagne(collection)
             journaliser(
                 AuditEvent.Action.DONNEES_DEMO, acteur_libelle="ligne de commande (seed)", produits=len(produits)
             )
@@ -284,7 +287,13 @@ class Command(BaseCommand):
             else:
                 contenu, alt = visuel_provisoire(d["nom"]), f"Visuel provisoire de démonstration — {d['nom']}"
             media = importer(
-                contenu, d["photo"] or f"provisoire-{d['slug']}.png", alt=alt, droits=DROITS, est_demo=True
+                contenu,
+                d["photo"] or f"provisoire-{d['slug']}.png",
+                alt=alt,
+                source=SOURCE,
+                droits=DROITS,
+                usage_campagnes=True,
+                est_demo=True,
             )
             ImageProduit.objects.create(produit=produit, media=media, ordre=0)
         cible = d.get("statut", Statut.PUBLIE)
@@ -310,13 +319,55 @@ class Command(BaseCommand):
                 "hero.jpg",
                 est_demo=True,
                 alt="Flacon de sérum et pot de crème sur une pierre, fleurs prune",
+                source=SOURCE,
                 droits=DROITS,
+                usage_campagnes=True,
             )
             collection.save(update_fields=["visuel"])
         for ordre, slug in enumerate(COLLECTION["produits"]):
             CollectionProduit.objects.update_or_create(
                 collection=collection, produit=produits[slug], defaults={"ordre": ordre}
             )
+        return collection
+
+    def _publier_visuels(self, produits, collection):
+        """Copie les dérivés des contenus publiés dans l'espace public (idempotent)."""
+        from media.services import publier_si_documente
+
+        for produit in produits.values():
+            if produit.statut == Statut.PUBLIE:
+                for image in produit.images.select_related("media"):
+                    publier_si_documente(image.media)
+        publier_si_documente(collection.visuel)
+
+    def _campagne(self, collection):
+        """Campagne d'accueil de démonstration en cours (14 jours), si l'emplacement est libre."""
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from campaigns.models import Campagne
+        from campaigns.services import CampagneRefusee, programmer
+
+        if Campagne.objects.filter(est_demo=True).exists():
+            return
+        debut = timezone.now().replace(second=0, microsecond=0)
+        campagne = Campagne.objects.create(
+            nom="Rituel Éclat — ouverture accueil (démo)",
+            titre="La beauté, en signature.",
+            accroche=COLLECTION["accroche"],
+            visuel=collection.visuel,
+            collection=collection,
+            canal="instagram",
+            angle="Routine du soir, gestes simples",
+            debut=debut,
+            fin=debut + timedelta(days=14),
+            est_demo=True,
+        )
+        try:
+            programmer(campagne, None)
+        except CampagneRefusee:
+            pass  # emplacement occupé : la campagne reste en brouillon
 
     def _politiques(self, marche):
         from orders.models import Politique

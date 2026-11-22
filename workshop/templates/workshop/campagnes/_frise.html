@@ -1,0 +1,10 @@
+{% load i18n %}<section class="panneau" aria-labelledby="t-frise"><header><h2 id="t-frise">{% translate "Planning de l’emplacement « Accueil BEAUTY — ouverture »" %}</h2><span class="petit texte-sourdine">{{ frise.debut|date:"j M" }} → {{ frise.fin|date:"j M Y" }}</span></header>
+  <div class="corps">
+    <div class="frise" role="img" aria-label="{% translate 'Frise des campagnes : détail dans la liste ci-dessous' %}">
+      {% for s in frise.segments %}<div class="seg campagne{% if s.courante %} courante{% endif %}{% if s.brouillon %} brouillon{% endif %}" data-gauche="{{ s.gauche|stringformat:'s' }}" data-largeur="{{ s.largeur|stringformat:'s' }}" title="{{ s.campagne.nom }}">{{ s.campagne.nom }}</div>{% endfor %}
+      <div class="maintenant" data-gauche="{{ frise.maintenant|stringformat:'s' }}"></div>
+    </div>
+    <ul class="sr-only">{% for s in frise.segments %}<li>{{ s.campagne.nom }} : {{ s.campagne.debut|date:"j M Y, H:i" }} → {{ s.campagne.fin|date:"j M Y, H:i" }}{% if s.brouillon %} ({% translate "brouillon" %}){% endif %}</li>{% empty %}<li>{% translate "Aucune campagne programmée sur la période : contenu permanent." %}</li>{% endfor %}</ul>
+    <p class="tres-petit texte-sourdine marge-haut">{% translate "Fond sable : contenu permanent. Prune : campagnes. Trait rouge : maintenant. Hors période, l’accueil revient automatiquement au contenu permanent. Deux campagnes ne peuvent pas se chevaucher sur le même emplacement." %}</p>
+  </div>
+</section>

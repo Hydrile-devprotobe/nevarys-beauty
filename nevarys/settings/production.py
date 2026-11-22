@@ -66,6 +66,18 @@ if NEVARYS_PAIEMENT_ADAPTATEUR == "notchpay":
     if NEVARYS_ENV == "production" and _test:
         _erreurs.append("La production refuse les clés Notch Pay de test.")
 
+# Médias : Cloud Storage obligatoire en production (médias durables hors VM),
+# deux buckets distincts ; dossiers locaux admis en recette.
+if NEVARYS_MEDIA_STOCKAGE == "media.stockage.StockageGCS":  # noqa: F405
+    if not (NEVARYS_GCS_BUCKET_PRIVE and NEVARYS_GCS_BUCKET_PUBLIC):  # noqa: F405
+        _erreurs.append("NEVARYS_GCS_BUCKET_PRIVE et NEVARYS_GCS_BUCKET_PUBLIC sont requis avec Cloud Storage.")
+    elif NEVARYS_GCS_BUCKET_PRIVE == NEVARYS_GCS_BUCKET_PUBLIC:  # noqa: F405
+        _erreurs.append("Originaux privés et dérivés publiés doivent être dans deux buckets distincts.")
+elif NEVARYS_ENV == "production":
+    _erreurs.append("La production stocke les médias sur Cloud Storage (NEVARYS_MEDIA_STOCKAGE=…StockageGCS).")
+if NEVARYS_MEDIA_ROOT.resolve() == NEVARYS_MEDIA_PUBLIC_ROOT.resolve():  # noqa: F405
+    _erreurs.append("NEVARYS_MEDIA_ROOT et NEVARYS_MEDIA_PUBLIC_ROOT doivent être distincts.")
+
 if _erreurs:
     raise ImproperlyConfigured("Configuration de production invalide :\n- " + "\n- ".join(_erreurs))
 

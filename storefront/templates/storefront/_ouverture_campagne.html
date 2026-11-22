@@ -1,0 +1,10 @@
+{% load i18n medias %}<section class="ouverture" aria-labelledby="titre-ouverture" data-campagne="{{ campagne.pk }}">
+  {% image_media campagne.visuel tailles="(min-width: 1240px) 1192px, 100vw" prioritaire=True alt="" %}
+  {% if campagne.visuel.est_demo %}<span class="etiquette-demo">{% translate "Visuel de démonstration" %}</span>{% endif %}
+  <div class="copie">
+    <p class="surtitre">{% if campagne.collection_id %}{{ campagne.collection.surtitre }} {{ campagne.collection.nom }}{% else %}{{ campagne.produit.categorie.nom }}{% endif %}</p>
+    <h1 id="titre-ouverture" class="titre-edito t-xxl">{{ campagne.titre }}</h1>
+    {% if campagne.accroche %}<p>{{ campagne.accroche }}</p>{% endif %}
+    <div class="ligne envelopper"><a class="btn btn--or" href="{{ campagne.chemin_destination }}">{% if campagne.collection_id %}{% translate "Découvrir la collection" %}{% else %}{% translate "Découvrir le produit" %}{% endif %} {% include "includes/icone.html" with nom="fleche" %}</a><a class="btn btn--lien lien-ivoire" href="{% url 'boutique' %}">{% translate "Toute la boutique" %}</a></div>
+  </div>
+</section>

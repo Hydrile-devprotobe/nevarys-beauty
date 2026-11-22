@@ -591,3 +591,22 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus, section[tabindex="-1"]:focus
 .prestataire details button { width: 100%; margin-top: 8px; }
 .prestataire .tres-petit { font-size: 13px; color: #4A5160; }
 .carte-statut form { margin: 0; }
+
+/* --- Lot 4 : médiathèque, campagnes, tableau de bord ----------------------- */
+.note-conception { border: 1px dashed var(--bordure-forte); border-radius: 8px; padding: 14px 16px; background: var(--blanc); font-size: 14px; }
+.note-conception strong { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--pourpre); margin-bottom: 4px; }
+.depot .texte-gauche { justify-self: stretch; text-align: left; }
+.depot h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.frise .seg.courante { outline: 3px solid var(--or); outline-offset: -3px; z-index: 1; }
+.frise .seg.brouillon { background: repeating-linear-gradient(135deg, var(--pourpre), var(--pourpre) 8px, var(--prune-nuit) 8px, var(--prune-nuit) 16px); }
+.pagination { align-items: center; }
+.indicateur .liste-courte { font-size: 13px; color: var(--sourdine); overflow-wrap: anywhere; }
+.frise .maintenant { z-index: 2; }
+/* Aperçu 390 px dans WORKSHOP : tailles mobiles quelle que soit la fenêtre. */
+.cadre-apercu:not(.large) .ouverture { min-height: 420px; margin-top: 0; border-radius: 0; }
+.cadre-apercu:not(.large) .ouverture .copie { padding: 28px 22px; gap: 14px; }
+.cadre-apercu:not(.large) .ouverture .t-xxl { font-size: 40px; line-height: 1.02; }
+.cadre-apercu:not(.large) .ouverture p { font-size: 15px; }
+.grille-champs.deux { align-items: start; }
+.champ { align-content: start; }
+.cadre-apercu:not(.large) .apercu-beauty { min-height: 0; padding: 0; }

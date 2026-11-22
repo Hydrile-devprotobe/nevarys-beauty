@@ -14,9 +14,16 @@ def url_derive(media, largeur, urlconf=None):
     )
 
 
-@register.simple_tag
-def image_media(media, tailles="(min-width: 1024px) 40vw, 100vw", classe="", prioritaire=False, alt=None):
-    if media is None or not media.derives:
+def _masque(context, media):
+    """Sur BEAUTY, un visuel non publié n'est jamais référencé (repli sans image)."""
+    requete = context.get("request")
+    surface = getattr(requete, "surface", None) if requete is not None else None
+    return surface != "workshop" and not context.get("apercu") and not (media.est_publie and media.publiable)
+
+
+@register.simple_tag(takes_context=True)
+def image_media(context, media, tailles="(min-width: 1024px) 40vw, 100vw", classe="", prioritaire=False, alt=None):
+    if media is None or not media.derives or _masque(context, media):
         return ""
     largeurs = media.tailles()
     srcset = ", ".join(f"{url_derive(media, lg)} {media.derives[str(lg)]['l']}w" for lg in largeurs)
@@ -36,8 +43,8 @@ def image_media(media, tailles="(min-width: 1024px) 40vw, 100vw", classe="", pri
     )
 
 
-@register.simple_tag
-def url_media(media, largeur=640):
-    if media is None or str(largeur) not in media.derives:
+@register.simple_tag(takes_context=True)
+def url_media(context, media, largeur=640):
+    if media is None or str(largeur) not in media.derives or _masque(context, media):
         return ""
     return url_derive(media, largeur)

@@ -13,7 +13,7 @@ from media.traitement import importer, lire_derive
 
 class TraitementTests(TestCase):
     def test_derives_webp_au_ratio_4_5(self):
-        media = importer(image_jpeg(900, 700), "paysage.jpg", alt="Test", droits="Test")
+        media = importer(image_jpeg(900, 700), "paysage.jpg", alt="Test", source="Test", droits="Test")
         self.assertEqual(media.tailles(), [320, 640])
         for largeur in media.tailles():
             image = Image.open(io.BytesIO(lire_derive(media, largeur)))

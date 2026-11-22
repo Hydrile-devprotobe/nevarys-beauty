@@ -24,3 +24,4 @@ LOGGING["loggers"]["django.security.DisallowedHost"]["level"] = "CRITICAL"  # no
 import tempfile  # noqa: E402
 
 NEVARYS_MEDIA_ROOT = Path(tempfile.mkdtemp(prefix="nevarys-medias-test-"))  # noqa: F405
+NEVARYS_MEDIA_PUBLIC_ROOT = Path(tempfile.mkdtemp(prefix="nevarys-medias-public-test-"))  # noqa: F405

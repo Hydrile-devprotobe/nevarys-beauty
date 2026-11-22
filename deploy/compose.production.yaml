@@ -29,6 +29,7 @@ services:
     expose: ["8000"]
     volumes:
       - medias:/data/medias
+      - medias_public:/data/medias-public
     depends_on:
       db: {condition: service_healthy}
     mem_limit: 850m
@@ -40,6 +41,7 @@ services:
     env_file: /etc/nevarys/web.env
     volumes:
       - medias:/data/medias
+      - medias_public:/data/medias-public
     depends_on:
       db: {condition: service_healthy}
     mem_limit: 350m
@@ -62,3 +64,4 @@ volumes:
   caddy_data:
   pgdata:
   medias:
+  medias_public:

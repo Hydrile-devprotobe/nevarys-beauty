@@ -31,6 +31,15 @@ class AuditEvent(models.Model):
         REMBOURSEMENT = "remboursement", _("Remboursement")
         VERSEMENT_IMPORTE = "versement_importe", _("Versement importé")
         SAV_MODIFIE = "sav_modifie", _("Demande SAV traitée")
+        MEDIA_MODIFIE = "media_modifie", _("Visuel documenté")
+        MEDIA_PUBLIE = "media_publie", _("Visuel publié")
+        MEDIA_RETIRE = "media_retire", _("Visuel retiré")
+        MEDIA_NETTOYE = "media_nettoye", _("Objets média orphelins supprimés")
+        CAMPAGNE_CREEE = "campagne_creee", _("Campagne créée")
+        CAMPAGNE_MODIFIEE = "campagne_modifiee", _("Campagne modifiée")
+        CAMPAGNE_PROGRAMMEE = "campagne_programmee", _("Campagne programmée")
+        CAMPAGNE_PUBLIEE = "campagne_publiee", _("Campagne publiée")
+        CAMPAGNE_RETIREE = "campagne_retiree", _("Campagne retirée")
 
     cree_le = models.DateTimeField(_("horodatage"), auto_now_add=True, db_index=True)
     acteur = models.ForeignKey(
