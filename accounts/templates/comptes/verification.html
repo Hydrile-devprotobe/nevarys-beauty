@@ -1,0 +1,12 @@
+{% extends "comptes/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Vérification en deux étapes" %}{% endblock %}
+{% block carte %}
+<div><h1>{% translate "Vérification en deux étapes" %}</h1><p class="petit texte-sourdine">{% translate "Saisissez le code à 6 chiffres affiché par votre application d’authentification." %}</p></div>
+<form method="post" class="liste-champs" novalidate>
+  {% csrf_token %}
+  {% include "comptes/_champ.html" with champ=form.jeton %}
+  <button class="btn btn--bloc" type="submit">{% translate "Vérifier" %}</button>
+</form>
+<p class="tres-petit texte-sourdine">{% translate "Téléphone perdu : utilisez un code de secours. Sans code de secours, la Direction réinitialise votre second facteur après vérification de votre identité." %}</p>
+<form method="post" action="{% url 'comptes:deconnexion' %}">{% csrf_token %}<button class="btn btn--lien" type="submit">{% translate "Annuler et se déconnecter" %}</button></form>
+{% endblock %}

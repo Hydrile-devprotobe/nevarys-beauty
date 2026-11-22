@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    paths-ignore: ["mobile/**", "design/**", "identite/**", "*.md"]
+  pull_request:
+    paths-ignore: ["mobile/**", "design/**", "identite/**", "*.md"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.32"
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  tests:
+    name: Tests (PostgreSQL 17)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: nevarys
+          POSTGRES_USER: nevarys
+          POSTGRES_PASSWORD: nevarys-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nevarys -d nevarys"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://nevarys:nevarys-ci@localhost:5432/nevarys
+      DJANGO_SETTINGS_MODULE: nevarys.settings.test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Dépendances (lockfile figé)
+        run: uv sync --frozen
+      - name: Lint et format
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Vérifications Django
+        run: uv run python manage.py check --fail-level WARNING
+      - name: Migrations à jour
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Migrations applicables
+        run: uv run python manage.py migrate --noinput
+      - name: Tests
+        run: |
+          uv run coverage run manage.py test --noinput
+          uv run coverage report --skip-covered --fail-under=85
+
+  image:
+    name: Image et recette HTTP de production
+    needs: tests
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: nevarys
+          POSTGRES_USER: nevarys
+          POSTGRES_PASSWORD: nevarys-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nevarys -d nevarys"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construction de l'image runtime
+        run: docker build --target runtime --tag nevarys:ci .
+      - name: Démarrage refusé sans configuration
+        run: |
+          if docker run --rm nevarys:ci python manage.py check; then
+            echo "La production a démarré sans secrets ni hôtes." && exit 1
+          fi
+      - name: Configuration de recette éphémère
+        run: |
+          {
+            echo "DJANGO_SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(64))')"
+            echo "NEVARYS_ENV=recette"
+            echo "NEVARYS_BEAUTY_HOST=boutique.ci.nevarys.cm"
+            echo "NEVARYS_WORKSHOP_HOST=atelier.ci.nevarys.cm"
+            echo "DATABASE_URL=postgres://nevarys:nevarys-ci@127.0.0.1:5432/nevarys"
+          } > ci.env
+      - name: check --deploy, migrations puis Gunicorn
+        run: |
+          docker run --rm --network host --env-file ci.env nevarys:ci python manage.py check --deploy --fail-level WARNING
+          docker run --rm --network host --env-file ci.env nevarys:ci python manage.py migrate --noinput
+          docker run -d --name web --network host --env-file ci.env nevarys:ci
+          for i in $(seq 1 30); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' web)" = healthy ] && break
+            sleep 2
+          done
+          docker inspect -f 'Santé : {{.State.Health.Status}}' web
+      - name: Recette HTTP (hôtes, sondes, HTTPS, cookies)
+        run: python3 scripts/verifier_http.py --production --beauty boutique.ci.nevarys.cm --workshop atelier.ci.nevarys.cm
+      - name: Journaux du conteneur
+        if: always()
+        run: docker logs web 2>&1 | tail -50 || true
+      - name: Taille de l'image
+        run: docker image inspect nevarys:ci --format 'Image : {{.Size}} octets'

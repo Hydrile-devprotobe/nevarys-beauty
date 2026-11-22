@@ -1,0 +1,3 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Requête invalide" %}{% endblock %}
+{% block contenu %}<div class="erreur-page"><p class="surtitre">400</p><h1 class="titre-edito t-xl">{% translate "Requête invalide" %}</h1><a class="btn" href="/">{% translate "Revenir à l’accueil" %}</a></div>{% endblock %}

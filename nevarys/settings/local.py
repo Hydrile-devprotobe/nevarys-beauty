@@ -1,0 +1,19 @@
+"""Développement local : beauty.localhost et workshop.localhost."""
+
+from .base import *  # noqa: F403
+from .env import database_from_env, env, env_int
+
+NEVARYS_ENV = "local"
+DEBUG = True
+# Clé locale uniquement : production refuse toute clé « django-insecure ».
+SECRET_KEY = env("DJANGO_SECRET_KEY", "django-insecure-locale-nevarys-ne-pas-utiliser-ailleurs-0123456789")
+
+DATABASES = {"default": database_from_env("postgres://nevarys:nevarys-local@localhost:5432/nevarys")}
+
+# Mail local : Mailpit si EMAIL_HOST est défini (Compose), sinon console.
+if env("EMAIL_HOST"):
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = env("EMAIL_HOST")
+    EMAIL_PORT = env_int("EMAIL_PORT", 1025)
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

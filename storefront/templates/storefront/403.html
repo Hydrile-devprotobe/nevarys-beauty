@@ -1,0 +1,3 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Accès refusé" %}{% endblock %}
+{% block contenu %}<div class="erreur-page"><p class="surtitre">403</p><h1 class="titre-edito t-xl">{% translate "Action impossible" %}</h1><p>{% translate "La page a peut-être expiré. Rechargez-la puis réessayez." %}</p><a class="btn" href="/">{% translate "Revenir à l’accueil" %}</a></div>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "comptes/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Connexion suspendue" %}{% endblock %}
+{% block carte %}
+<h1>{% translate "Connexion suspendue" %}</h1>
+<div class="avis avis--attente" role="alert">{% include "includes/icone.html" with nom="horloge" %}<div>{% translate "Trop de tentatives échouées. Réessayez dans 15 minutes ou contactez la Direction." %}</div></div>
+{% endblock %}

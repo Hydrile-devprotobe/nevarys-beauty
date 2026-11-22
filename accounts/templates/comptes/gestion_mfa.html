@@ -1,0 +1,13 @@
+{% extends "comptes/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Mon second facteur" %}{% endblock %}
+{% block carte %}
+<div><h1>{% translate "Mon second facteur" %}</h1>
+<p class="petit">{% blocktranslate count n=restants %}{{ n }} code de secours restant.{% plural %}{{ n }} codes de secours restants.{% endblocktranslate %}</p></div>
+<form method="post" class="liste-champs" novalidate>
+  {% csrf_token %}
+  <p class="petit texte-sourdine">{% translate "Régénérer invalide les anciens codes. Confirmez avec le code actuel de votre application." %}</p>
+  {% include "comptes/_champ.html" with champ=form.jeton %}
+  <button class="btn btn--bloc" type="submit">{% translate "Régénérer mes codes de secours" %}</button>
+</form>
+<a class="btn btn--bloc btn--discret" href="{% url 'workshop:tableau' %}">{% translate "Revenir au tableau de bord" %}</a>
+{% endblock %}

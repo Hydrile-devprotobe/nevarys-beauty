@@ -1,0 +1,181 @@
+"""Réglages communs à tous les environnements NÉVARYS.
+
+Chaque environnement a son module : local, test, production (production et
+recette) et build (collecte des statiques pendant la construction de l'image).
+"""
+
+from pathlib import Path
+
+from django.utils.translation import gettext_lazy as _
+
+from .env import env, env_int, env_list
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+NEVARYS_ENV = env("NEVARYS_ENV", "local")  # local, test, recette, production
+DEBUG = False
+
+# --- Hôtes ---------------------------------------------------------------
+# Deux interfaces, une application : l'hôte validé choisit l'URLconf
+# (nevarys.hosts.HostRoutingMiddleware). Les hôtes de sonde ne servent que
+# /healthz et /readyz.
+NEVARYS_BEAUTY_HOST = env("NEVARYS_BEAUTY_HOST", "beauty.localhost").lower()
+NEVARYS_WORKSHOP_HOST = env("NEVARYS_WORKSHOP_HOST", "workshop.localhost").lower()
+NEVARYS_PROBE_HOSTS = env_list("NEVARYS_PROBE_HOSTS", ["localhost", "127.0.0.1"])
+ALLOWED_HOSTS = [NEVARYS_BEAUTY_HOST, NEVARYS_WORKSHOP_HOST, *NEVARYS_PROBE_HOSTS]
+
+# --- Marché --------------------------------------------------------------
+# Seul le Cameroun est actif au MVP. Les profils de marché (devise,
+# opérateurs, fiscalité, catalogue éligible) seront des données au lot 2.
+NEVARYS_MARCHES_ACTIFS = env_list("NEVARYS_MARCHES_ACTIFS", ["cm"])
+
+# --- Applications --------------------------------------------------------
+INSTALLED_APPS = [
+    "nevarys.apps.NevarysAdminConfig",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
+    "axes",
+    "core",
+    "accounts",
+    "operations",
+    "storefront",
+    "workshop",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "nevarys.hosts.HostRoutingMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "core.middleware.SecurityHeadersMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
+    "accounts.middleware.StaffAccessMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "axes.middleware.AxesMiddleware",
+]
+
+# URLconf de repli : utilisée seulement si aucun hôte n'a été reconnu
+# (réponse 400). Les URLconfs réelles sont choisies par hôte.
+ROOT_URLCONF = "nevarys.urls_racine"
+WSGI_APPLICATION = "nevarys.wsgi.application"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "core.context_processors.nevarys",
+            ],
+        },
+    },
+]
+
+# --- Base de données -----------------------------------------------------
+DATABASES = {}  # défini par chaque environnement
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# --- Authentification ----------------------------------------------------
+AUTH_USER_MODEL = "accounts.User"
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+LOGIN_URL = "comptes:connexion"
+LOGIN_REDIRECT_URL = "workshop:tableau"
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+# Fenêtre pendant laquelle un compte peut enrôler son application TOTP
+# après création ou réinitialisation contrôlée.
+NEVARYS_MFA_FENETRE_ENROLEMENT_HEURES = env_int("NEVARYS_MFA_FENETRE_ENROLEMENT_HEURES", 24)
+NEVARYS_MFA_CODES_SECOURS = 10
+OTP_TOTP_ISSUER = "NÉVARYS WORKSHOP"
+OTP_TOTP_THROTTLE_FACTOR = 1  # 1 s, 2 s, 4 s… après chaque échec
+
+# Limitation des tentatives de connexion (django-axes, stockage en base).
+AXES_ENABLED = True
+AXES_FAILURE_LIMIT = env_int("NEVARYS_CONNEXION_ECHECS_MAX", 5)
+AXES_COOLOFF_TIME = env_int("NEVARYS_CONNEXION_TEMPORISATION_MIN", 15) / 60  # en heures
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_USERNAME_FORM_FIELD = "username"
+AXES_RESET_ON_SUCCESS = True
+AXES_LOCKOUT_TEMPLATE = "comptes/verrouille.html"
+AXES_HTTP_RESPONSE_CODE = 429
+AXES_CLIENT_IP_CALLABLE = "core.reseau.ip_client"
+AXES_SENSITIVE_PARAMETERS = ["password", "jeton"]
+NEVARYS_PROXY_COUNT = env_int("NEVARYS_PROXY_COUNT", 0)  # 1 derrière Caddy
+
+# --- Sessions et cookies -------------------------------------------------
+# Cookies propres à l'hôte (pas d'attribut Domain) : une session WORKSHOP
+# n'est jamais envoyée à BEAUTY, et réciproquement.
+SESSION_COOKIE_DOMAIN = None
+CSRF_COOKIE_DOMAIN = None
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_HTTPONLY = True
+SESSION_COOKIE_AGE = env_int("NEVARYS_SESSION_SECONDES", 10 * 3600)
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
+CSRF_FAILURE_VIEW = "core.views.echec_csrf"
+X_FRAME_OPTIONS = "DENY"
+SECURE_REFERRER_POLICY = "same-origin"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+# Les sondes répondent aussi en HTTP direct (réseau privé, sans Caddy).
+SECURE_REDIRECT_EXEMPT = [r"^healthz$", r"^readyz$"]
+
+# --- Internationalisation ------------------------------------------------
+LANGUAGE_CODE = "fr"
+LANGUAGES = [("fr", _("Français")), ("en", _("Anglais"))]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+USE_I18N = True
+TIME_ZONE = "Africa/Douala"  # affichage ; stockage en UTC (USE_TZ)
+USE_TZ = True
+
+# --- Statiques -----------------------------------------------------------
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+WHITENOISE_MAX_AGE = 3600
+
+# --- Courriel ------------------------------------------------------------
+DEFAULT_FROM_EMAIL = env("NEVARYS_EMAIL_EXPEDITEUR", "NÉVARYS <ne-pas-repondre@example.com>")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+EMAIL_TIMEOUT = 10
+
+# --- Journalisation ------------------------------------------------------
+# Une ligne par événement, sans corps de requête ni donnée client.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"ligne": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "ligne"}},
+    "root": {"handlers": ["console"], "level": "INFO"},
+    "loggers": {
+        "django.request": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+        "django.security.DisallowedHost": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+        "axes": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+    },
+}

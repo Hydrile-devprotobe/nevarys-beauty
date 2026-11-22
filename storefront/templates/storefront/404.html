@@ -1,0 +1,3 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Page introuvable" %}{% endblock %}
+{% block contenu %}<div class="erreur-page"><p class="surtitre">404</p><h1 class="titre-edito t-xl">{% translate "Cette page n’existe pas" %}</h1><p>{% translate "Elle a pu être déplacée ou retirée." %}</p><a class="btn" href="/">{% translate "Revenir à l’accueil" %}</a></div>{% endblock %}

@@ -1,0 +1,22 @@
+"""Tests automatisés : PostgreSQL obligatoire (transactions et verrous)."""
+
+from .base import *  # noqa: F403
+from .env import database_from_env, env
+
+NEVARYS_ENV = "test"
+DEBUG = False
+SECRET_KEY = "test-uniquement-" + "x" * 50  # noqa: S105
+DATABASES = {"default": database_from_env("postgres://nevarys:nevarys-local@localhost:5432/nevarys")}
+DATABASES["default"]["CONN_MAX_AGE"] = 0
+DATABASES["default"]["TEST"] = {"NAME": env("NEVARYS_TEST_DB", "test_nevarys")}
+
+NEVARYS_BEAUTY_HOST = "beauty.localhost"
+NEVARYS_WORKSHOP_HOST = "workshop.localhost"
+NEVARYS_PROBE_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = [NEVARYS_BEAUTY_HOST, NEVARYS_WORKSHOP_HOST, *NEVARYS_PROBE_HOSTS]
+
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]  # vitesse des tests
+EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+LOGGING["root"]["level"] = "ERROR"  # noqa: F405
+LOGGING["loggers"]["django.request"]["level"] = "ERROR"  # noqa: F405
+LOGGING["loggers"]["django.security.DisallowedHost"]["level"] = "CRITICAL"  # noqa: F405

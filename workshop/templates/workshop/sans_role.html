@@ -1,0 +1,7 @@
+{% extends "comptes/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Aucun rôle attribué" %}{% endblock %}
+{% block carte %}
+<h1>{% translate "Aucun rôle attribué" %}</h1>
+<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="cadenas" %}<div>{% translate "Votre compte est vérifié mais n’a aucun rôle WORKSHOP. Demandez à la Direction de vous attribuer Direction, Catalogue et Communication ou Logistique." %}</div></div>
+<form method="post" action="{% url 'comptes:deconnexion' %}">{% csrf_token %}<button class="btn btn--bloc btn--discret" type="submit">{% translate "Se déconnecter" %}</button></form>
+{% endblock %}

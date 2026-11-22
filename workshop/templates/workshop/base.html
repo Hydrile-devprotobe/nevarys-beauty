@@ -1,0 +1,38 @@
+{% load static i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'fr' }}">
+<head>
+  {% include "includes/tete.html" %}
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block titre %}{% translate "Tableau de bord" %}{% endblock %} · NÉVARYS WORKSHOP</title>
+</head>
+<body class="workshop">
+  {% include "includes/icones.html" %}
+  <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>
+  <div class="w-cadre">
+    <nav class="w-lateral sur-prune" aria-label="{% translate 'Navigation WORKSHOP' %}">
+      <a class="w-logo" href="{% url 'workshop:tableau' %}"><img src="{% static 'img/nevarys-workshop-ivoire.svg' %}" alt="{% translate 'NÉVARYS WORKSHOP — tableau de bord' %}" width="190" height="52"></a>
+      <div class="w-menu"><ul>
+        <li><a href="{% url 'workshop:tableau' %}"{% if actif == "tableau" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="tableau" %}{% translate "Tableau de bord" %}</a></li>
+        {% for s in sections %}<li><a href="{% url 'workshop:section' s.cle %}"{% if actif == s.cle %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom=s.icone %}{{ s.titre }}</a></li>{% endfor %}
+        {% if peut_gerer_equipe %}<li><a href="{% url 'admin:index' %}">{% include "includes/icone.html" with nom="cadenas" %}{% translate "Équipe et journal" %}</a></li>{% endif %}
+      </ul></div>
+      {% if bandeau_environnement %}<p class="w-env"><strong>{{ bandeau_environnement }}</strong><br>{% translate "Données fictives · aucun service réel" %}</p>{% endif %}
+    </nav>
+    <div class="w-principal">
+      <header class="w-haut">
+        <nav class="fil" aria-label="{% translate 'Fil d’Ariane' %}">{% block fil %}{% translate "Tableau de bord" %}{% endblock %}</nav>
+        <div class="w-utilisateur">
+          <span class="initiales" aria-hidden="true">{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}</span>
+          <span>{{ user.get_full_name }}<br>{% for r in roles %}<span class="badge-role">{{ r }}</span> {% endfor %}</span>
+          <a class="btn-icone" href="{% url 'comptes:gestion_mfa' %}">{% include "includes/icone.html" with nom="bouclier" %}<span class="sr-only">{% translate "Mon second facteur" %}</span></a>
+          <form method="post" action="{% url 'comptes:deconnexion' %}">{% csrf_token %}<button class="btn-icone" type="submit">{% include "includes/icone.html" with nom="sortie" %}<span class="sr-only">{% translate "Se déconnecter" %}</span></button></form>
+        </div>
+      </header>
+      <main id="contenu" class="w-contenu" tabindex="-1">
+        {% include "includes/messages.html" %}
+        {% block contenu %}{% endblock %}
+      </main>
+    </div>
+  </div>
+</body>
+</html>

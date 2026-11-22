@@ -1,0 +1,88 @@
+"""Production et recette (NEVARYS_ENV=recette) derrière Caddy en HTTPS.
+
+Le démarrage échoue si un secret ou un hôte requis manque ou est invalide.
+Les messages citent les noms des variables, jamais leurs valeurs.
+"""
+
+import re
+
+from django.core.exceptions import ImproperlyConfigured
+
+from .base import *  # noqa: F403
+from .env import database_from_env, env, env_bool, env_int, env_list
+
+NEVARYS_ENV = env("NEVARYS_ENV", "production")
+DEBUG = False
+
+_erreurs = []
+
+if NEVARYS_ENV not in {"production", "recette"}:
+    _erreurs.append("NEVARYS_ENV doit valoir production ou recette.")
+
+SECRET_KEY = env("DJANGO_SECRET_KEY", "")
+if len(SECRET_KEY) < 50 or SECRET_KEY.startswith("django-insecure") or len(set(SECRET_KEY)) < 10:
+    _erreurs.append("DJANGO_SECRET_KEY manquante ou trop faible (50 caractères aléatoires minimum).")
+
+_HOTE_INTERDIT = re.compile(r"(^|\.)(localhost|local|example\.(com|net|org))$|^\d+\.\d+\.\d+\.\d+$|^\[")
+NEVARYS_BEAUTY_HOST = env("NEVARYS_BEAUTY_HOST", "").lower()
+NEVARYS_WORKSHOP_HOST = env("NEVARYS_WORKSHOP_HOST", "").lower()
+for _nom, _hote in (("NEVARYS_BEAUTY_HOST", NEVARYS_BEAUTY_HOST), ("NEVARYS_WORKSHOP_HOST", NEVARYS_WORKSHOP_HOST)):
+    if not _hote:
+        _erreurs.append(f"{_nom} manquant.")
+    elif _HOTE_INTERDIT.search(_hote) or "." not in _hote or ":" in _hote:
+        _erreurs.append(f"{_nom} doit être un nom de domaine public, sans port (localhost et example.* refusés).")
+if NEVARYS_BEAUTY_HOST and NEVARYS_BEAUTY_HOST == NEVARYS_WORKSHOP_HOST:
+    _erreurs.append("NEVARYS_BEAUTY_HOST et NEVARYS_WORKSHOP_HOST doivent être différents.")
+
+# Sondes : adresse locale du conteneur (HEALTHCHECK Docker) et nom de
+# service interne joint par Caddy.
+NEVARYS_PROBE_HOSTS = env_list("NEVARYS_PROBE_HOSTS", ["localhost", "127.0.0.1"])
+if set(NEVARYS_PROBE_HOSTS) & {NEVARYS_BEAUTY_HOST, NEVARYS_WORKSHOP_HOST}:
+    _erreurs.append("NEVARYS_PROBE_HOSTS ne doit pas contenir les hôtes publics.")
+ALLOWED_HOSTS = [NEVARYS_BEAUTY_HOST, NEVARYS_WORKSHOP_HOST, *NEVARYS_PROBE_HOSTS]
+
+DATABASES = {"default": database_from_env()}
+_db = DATABASES["default"]
+if not (_db["NAME"] and _db["USER"] and _db["PASSWORD"] and _db["HOST"]):
+    _erreurs.append(
+        "Base de données incomplète : DATABASE_URL ou POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD et POSTGRES_HOST."
+    )
+
+if _erreurs:
+    raise ImproperlyConfigured("Configuration de production invalide :\n- " + "\n- ".join(_erreurs))
+
+# --- HTTPS, cookies et en-têtes -----------------------------------------
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+# Préfixe __Host- : cookie Secure, Path=/, sans Domain, donc propre à l'hôte.
+SESSION_COOKIE_NAME = "__Host-nevarys-session"
+CSRF_COOKIE_NAME = "__Host-nevarys-csrf"
+CSRF_TRUSTED_ORIGINS = [f"https://{NEVARYS_BEAUTY_HOST}", f"https://{NEVARYS_WORKSHOP_HOST}"]
+SECURE_HSTS_SECONDS = env_int("NEVARYS_HSTS_SECONDES", 31536000 if NEVARYS_ENV == "production" else 3600)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False  # BEAUTY et WORKSHOP sont deux hôtes distincts
+SECURE_HSTS_PRELOAD = False
+# Choix assumés tant que les domaines ne sont pas arrêtés : HSTS sur chaque
+# hôte, sans imposer les sous-domaines ni la liste de préchargement.
+SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
+NEVARYS_PROXY_COUNT = env_int("NEVARYS_PROXY_COUNT", 1)
+
+# --- Statiques -----------------------------------------------------------
+STORAGES = {
+    **STORAGES,  # noqa: F405
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+WHITENOISE_MAX_AGE = 31536000
+
+# --- Courriel ------------------------------------------------------------
+# Aucun service réel au lot 1 : console par défaut, SMTP si configuré.
+if env("EMAIL_HOST"):
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = env("EMAIL_HOST")
+    EMAIL_PORT = env_int("EMAIL_PORT", 587)
+    EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

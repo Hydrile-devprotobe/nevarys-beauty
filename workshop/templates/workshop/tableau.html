@@ -1,0 +1,26 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block contenu %}
+<div class="w-titre"><div>
+  <h1>{% blocktranslate with prenom=user.first_name %}Bonjour {{ prenom }}{% endblocktranslate %}</h1>
+  <p class="petit texte-sourdine">{% now "l j F Y" %} · {% translate "heure de Douala" %} · {% translate "Marché actif : Cameroun (CM)" %}</p>
+</div></div>
+{% if codes_restants < 3 %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% blocktranslate count n=codes_restants %}Il vous reste {{ n }} code de secours.{% plural %}Il vous reste {{ n }} codes de secours.{% endblocktranslate %}</strong><p><a href="{% url 'comptes:gestion_mfa' %}">{% translate "Régénérer mes codes" %}</a></p></div></div>{% endif %}
+<section aria-labelledby="t-modules">
+  <h2 id="t-modules" class="sr-only">{% translate "Modules accessibles" %}</h2>
+  <div class="indicateurs">
+    {% for s in sections %}<a class="indicateur lien-carte" href="{% url 'workshop:section' s.cle %}">
+      {% include "includes/icone.html" with nom=s.icone taille="l" %}
+      <span class="libelle">{{ s.titre }}</span>
+      <span class="detail">{{ s.description }}</span>
+      <span class="statut statut--neutre">{% blocktranslate with lot=s.lot %}Arrive au lot {{ lot }}{% endblocktranslate %}</span>
+    </a>{% endfor %}
+  </div>
+</section>
+<section class="panneau" aria-labelledby="t-acces"><header><h2 id="t-acces">{% translate "Votre accès" %}</h2></header>
+  <div class="corps petit">
+    <p>{% translate "Rôles" %} : <strong>{{ roles|join:", " }}</strong></p>
+    <p>{% translate "Second facteur" %} : <span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% translate "vérifié pour cette session" %}</span> · {% blocktranslate count n=codes_restants %}{{ n }} code de secours restant{% plural %}{{ n }} codes de secours restants{% endblocktranslate %}</p>
+    <p class="texte-sourdine">{% translate "Les modules absents de la navigation ne sont pas accessibles à votre rôle ; leur adresse directe répond 403." %}</p>
+  </div>
+</section>
+{% endblock %}

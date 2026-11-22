@@ -1,0 +1,12 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{{ section.titre }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:tableau' %}">{% translate "Tableau de bord" %}</a> › {{ section.titre }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><h1>{{ section.titre }}</h1></div>
+<div class="etat-vide">
+  <div class="rond">{% include "includes/icone.html" with nom=section.icone taille="l" %}</div>
+  <h2>{% blocktranslate with lot=section.lot %}Ce module arrive au lot {{ lot }}{% endblocktranslate %}</h2>
+  <p>{{ section.description }}</p>
+  <a class="btn btn--discret" href="{% url 'workshop:tableau' %}">{% translate "Revenir au tableau de bord" %}</a>
+</div>
+{% endblock %}

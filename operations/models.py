@@ -1,0 +1,53 @@
+from django.conf import settings
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+
+class AuditEvent(models.Model):
+    """Événement tracé : qui, quoi, sur quoi, quand (UTC)."""
+
+    class Action(models.TextChoices):
+        COMPTE_CREE = "compte_cree", _("Compte créé")
+        CONNEXION = "connexion", _("Connexion avec MFA")
+        DECONNEXION = "deconnexion", _("Déconnexion")
+        MFA_ACTIVE = "mfa_active", _("MFA activé")
+        CODE_SECOURS_UTILISE = "code_secours_utilise", _("Code de secours utilisé")
+        CODES_SECOURS_REGENERES = "codes_secours_regeneres", _("Codes de secours régénérés")
+        MFA_REINITIALISE = "mfa_reinitialise", _("MFA réinitialisé")
+        ROLES_MODIFIES = "roles_modifies", _("Rôles modifiés")
+
+    cree_le = models.DateTimeField(_("horodatage"), auto_now_add=True, db_index=True)
+    acteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("acteur"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    acteur_libelle = models.CharField(_("acteur (libellé)"), max_length=254, blank=True)
+    action = models.CharField(_("action"), max_length=40, choices=Action.choices, db_index=True)
+    cible_type = models.CharField(_("type de cible"), max_length=60, blank=True)
+    cible_id = models.CharField(_("identifiant de cible"), max_length=64, blank=True)
+    details = models.JSONField(_("détails"), default=dict, blank=True)
+
+    class Meta:
+        verbose_name = _("événement d'audit")
+        verbose_name_plural = _("journal d'audit")
+        ordering = ["-cree_le"]
+        default_permissions = ("view",)
+
+    def __str__(self):
+        return f"{self.cree_le:%Y-%m-%d %H:%M} {self.get_action_display()} — {self.acteur_libelle}"
+
+
+def journaliser(action, acteur=None, cible=None, acteur_libelle="", **details):
+    """Ajoute un événement. Ne jamais passer de secret, mot de passe ou code."""
+    return AuditEvent.objects.create(
+        action=action,
+        acteur=acteur if getattr(acteur, "pk", None) else None,
+        acteur_libelle=acteur_libelle or (acteur.get_username() if getattr(acteur, "pk", None) else ""),
+        cible_type=cible._meta.label if cible is not None else "",
+        cible_id=str(cible.pk) if cible is not None else "",
+        details=details,
+    )

@@ -1,0 +1,20 @@
+{% extends "storefront/base.html" %}{% load static i18n %}
+{% block contenu %}
+<section class="ouverture ouverture--sobre" aria-labelledby="titre-ouverture">
+  <img class="monogramme" src="{% static 'img/monogramme-nevarys-or.svg' %}" alt="">
+  <div class="copie">
+    <p class="surtitre">NÉVARYS BEAUTY</p>
+    <h1 id="titre-ouverture" class="titre-edito t-xxl">{% translate "La beauté," %}<br>{% translate "en signature." %}</h1>
+    <p>{% translate "Soins, parfums et vestiaire sélectionnés avec soin. La boutique ouvre bientôt au Cameroun." %}</p>
+  </div>
+</section>
+<section class="b-section" aria-labelledby="titre-promesses">
+  <h2 id="titre-promesses" class="titre-edito t-l">{% translate "Ce qui vous attend" %}</h2>
+  <ul class="grille-produits">
+    <li class="pile-s">{% include "includes/icone.html" with nom="boutique" taille="l" %}<strong>{% translate "Une sélection courte" %}</strong><span class="petit texte-sourdine">{% translate "Des fiches complètes : usage, ingrédients, précautions." %}</span></li>
+    <li class="pile-s">{% include "includes/icone.html" with nom="telephone" taille="l" %}<strong>{% translate "Mobile Money" %}</strong><span class="petit texte-sourdine">{% translate "MTN MoMo ou Orange Money, validé sur votre téléphone." %}</span></li>
+    <li class="pile-s">{% include "includes/icone.html" with nom="camion" taille="l" %}<strong>{% translate "Livraison par zone" %}</strong><span class="petit texte-sourdine">{% translate "Frais et délai affichés avant paiement." %}</span></li>
+    <li class="pile-s">{% include "includes/icone.html" with nom="suivi" taille="l" %}<strong>{% translate "Suivi sans compte" %}</strong><span class="petit texte-sourdine">{% translate "Un lien privé pour retrouver votre commande." %}</span></li>
+  </ul>
+</section>
+{% endblock %}

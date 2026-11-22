@@ -1,0 +1,28 @@
+{% load static i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'fr' }}">
+<head>
+  {% include "includes/tete.html" %}
+  <title>{% block titre %}{% translate "Accueil" %}{% endblock %} · NÉVARYS BEAUTY</title>
+  <meta name="description" content="{% translate 'Soins, parfums et vestiaire NÉVARYS au Cameroun. Paiement MTN MoMo et Orange Money.' %}">
+  {% if bandeau_environnement %}<meta name="robots" content="noindex">{% endif %}
+</head>
+<body class="beauty">
+  {% include "includes/icones.html" %}
+  <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>
+  <header class="b-entete">
+    {% if bandeau_environnement %}<p class="bandeau-env">{{ bandeau_environnement }} · {% translate "données fictives" %}</p>{% endif %}
+    <div class="interieur">
+      <a class="b-logo" href="/"><img src="{% static 'img/nevarys-beauty.svg' %}" alt="{% translate 'NÉVARYS BEAUTY — accueil' %}" width="168" height="46"></a>
+    </div>
+  </header>
+  <main id="contenu" class="b-principal" tabindex="-1">{% block contenu %}{% endblock %}</main>
+  <footer class="b-pied sur-prune">
+    <div class="interieur">
+      <div class="pile-s">
+        <img src="{% static 'img/nevarys-beauty-ivoire.svg' %}" alt="NÉVARYS BEAUTY" width="160" height="44">
+        <p class="petit">{% translate "Prix en FCFA. Paiement MTN MoMo et Orange Money." %}</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

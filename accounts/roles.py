@@ -1,0 +1,98 @@
+"""Rôles WORKSHOP : source unique des groupes et de leurs permissions.
+
+Les groupes sont recréés à l'identique après chaque migrate. Toute
+modification passe par ce fichier, revu en code, puis par
+`manage.py nevarys_synchroniser_roles`.
+"""
+
+from django.utils.translation import gettext_lazy as _
+
+DIRECTION = "Direction"
+CATALOGUE = "Catalogue et Communication"
+LOGISTIQUE = "Logistique"
+NOMS = (DIRECTION, CATALOGUE, LOGISTIQUE)
+
+# Permissions métier portées par le modèle non géré accounts.Habilitation.
+PERMISSIONS = [
+    ("acces_workshop", _("Accéder à WORKSHOP")),
+    ("gerer_catalogue", _("Créer et modifier les fiches produit")),
+    ("publier_catalogue", _("Publier et dépublier les fiches")),
+    ("modifier_prix", _("Modifier les prix")),
+    ("gerer_medias", _("Gérer la médiathèque")),
+    ("gerer_campagnes", _("Gérer les campagnes éditoriales")),
+    ("voir_stock", _("Voir le stock")),
+    ("ajuster_stock", _("Enregistrer des mouvements de stock")),
+    ("voir_commandes", _("Voir les commandes")),
+    ("voir_coordonnees_clients", _("Voir les coordonnées des clients")),
+    ("traiter_expeditions", _("Préparer, expédier et traiter les retours")),
+    ("rapprocher_paiements", _("Rapprocher les paiements")),
+    ("rembourser", _("Lancer un remboursement")),
+    ("gerer_reglages", _("Gérer les réglages (marchés, zones)")),
+    ("gerer_equipe", _("Gérer l'équipe, les rôles et le MFA")),
+]
+_TOUTES = [("accounts", code) for code, _libelle in PERMISSIONS]
+
+ROLES = {
+    DIRECTION: _TOUTES
+    + [
+        ("accounts", "view_user"),
+        ("accounts", "add_user"),
+        ("accounts", "change_user"),
+        ("auth", "view_group"),
+        ("operations", "view_auditevent"),
+    ],
+    CATALOGUE: [
+        ("accounts", c)
+        for c in (
+            "acces_workshop",
+            "gerer_catalogue",
+            "publier_catalogue",
+            "gerer_medias",
+            "gerer_campagnes",
+        )
+    ],
+    LOGISTIQUE: [
+        ("accounts", c)
+        for c in (
+            "acces_workshop",
+            "voir_stock",
+            "ajuster_stock",
+            "voir_commandes",
+            "voir_coordonnees_clients",
+            "traiter_expeditions",
+        )
+    ],
+}
+
+
+def synchroniser_roles(using="default"):
+    from django.contrib.auth.models import Group, Permission
+
+    for nom, codes in ROLES.items():
+        groupe, _cree = Group.objects.using(using).get_or_create(name=nom)
+        permissions = [
+            p
+            for app, code in codes
+            for p in Permission.objects.using(using).filter(content_type__app_label=app, codename=code)
+        ]
+        groupe.permissions.set(permissions)
+
+
+def roles_de(user):
+    if not getattr(user, "is_authenticated", False):
+        return set()
+    return set(user.groups.filter(name__in=NOMS).values_list("name", flat=True))
+
+
+def a_acces_workshop(user):
+    """Compte actif, staff, membre d'un rôle et autorisé à WORKSHOP.
+
+    Un superutilisateur sans rôle n'a pas accès : le rôle est obligatoire.
+    """
+    return bool(
+        getattr(user, "is_authenticated", False)
+        and user.is_active
+        and user.is_staff
+        and roles_de(user)
+        and user.has_perm("accounts.acces_workshop")
+    )

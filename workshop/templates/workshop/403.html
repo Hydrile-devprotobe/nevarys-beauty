@@ -1,0 +1,3 @@
+{% extends "comptes/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Accès refusé" %}{% endblock %}
+{% block carte %}<p class="surtitre">403</p><h1>{% translate "Accès refusé" %}</h1><p>{% translate "Votre rôle ne permet pas cette action, ou la page a expiré." %}</p><a class="btn btn--bloc" href="{% url 'workshop:tableau' %}">{% translate "Revenir au tableau de bord" %}</a>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "comptes/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Codes de secours" %}{% endblock %}
+{% block carte %}
+<div><h1>{% translate "Vos codes de secours" %}</h1>
+<p class="petit">{% translate "Chaque code fonctionne une seule fois si vous n’avez plus votre téléphone. Ils ne seront plus affichés : notez-les et rangez-les hors de votre téléphone." %}</p></div>
+{% if premier %}<div class="avis avis--ok" role="status">{% include "includes/icone.html" with nom="ok" %}<div>{% translate "Second facteur activé." %}</div></div>{% endif %}
+<ul class="codes-secours" aria-label="{% translate 'Codes de secours' %}">{% for c in codes %}<li>{{ c }}</li>{% endfor %}</ul>
+<a class="btn btn--bloc" href="{% url 'workshop:tableau' %}">{% translate "J’ai conservé mes codes" %}</a>
+{% endblock %}

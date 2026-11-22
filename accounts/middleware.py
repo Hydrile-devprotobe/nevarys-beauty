@@ -1,0 +1,54 @@
+"""Garde d'accès WORKSHOP : toute vue staff exige authentification,
+second facteur vérifié et rôle. Aucune exception, administration comprise."""
+
+from functools import cache
+
+from django.conf import settings
+from django.contrib.auth import logout
+from django.contrib.auth.views import redirect_to_login
+from django.shortcuts import redirect, render
+from django.urls import reverse
+
+from .roles import a_acces_workshop
+
+URLCONF = "nevarys.urls_workshop"
+VUES_LIBRES = (
+    "comptes:connexion",
+    "comptes:verification",
+    "comptes:enrolement",
+    "comptes:deconnexion",
+    "healthz",
+    "readyz",
+)
+
+
+@cache
+def chemins_libres():
+    return frozenset(reverse(nom, urlconf=URLCONF) for nom in VUES_LIBRES)
+
+
+class StaffAccessMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if getattr(request, "surface", None) != "workshop":
+            return self.get_response(request)
+        chemin = request.path_info
+        if chemin in chemins_libres() or chemin.startswith(settings.STATIC_URL):
+            return self.get_response(request)
+
+        user = request.user
+        connexion = reverse("comptes:connexion", urlconf=URLCONF)
+        if not user.is_authenticated:
+            return redirect_to_login(request.get_full_path(), connexion)
+        if not (user.is_active and user.is_staff):
+            logout(request)
+            return redirect_to_login(request.get_full_path(), connexion)
+        if not user.is_verified():
+            if request.method == "GET":
+                request.session["nevarys_suivant"] = request.get_full_path()
+            return redirect(reverse("comptes:verification", urlconf=URLCONF))
+        if not a_acces_workshop(user):
+            return render(request, "workshop/sans_role.html", status=403)
+        return self.get_response(request)

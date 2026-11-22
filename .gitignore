@@ -10,3 +10,10 @@ web-build/
 __pycache__/
 *.pyc
 .DS_Store
+.venv/
+staticfiles/
+.coverage
+htmlcov/
+.ruff_cache/
+prod.env
+ci.env

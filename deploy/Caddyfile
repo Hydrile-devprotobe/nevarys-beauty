@@ -1,0 +1,25 @@
+# Caddy devant Django (modèle, non déployé). HTTPS automatique pour les deux
+# hôtes publics ; aucun autre hôte n'est transmis à Django.
+{
+	email {$NEVARYS_ACME_EMAIL}
+}
+
+(commun) {
+	encode zstd gzip
+	header -Server
+	# Les sondes restent internes : Docker et la supervision les appellent
+	# directement sur web:8000 avec l'hôte « web ».
+	@sondes path /healthz /readyz
+	respond @sondes 404
+	reverse_proxy web:8000 {
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
+
+{$NEVARYS_BEAUTY_HOST} {
+	import commun
+}
+
+{$NEVARYS_WORKSHOP_HOST} {
+	import commun
+}

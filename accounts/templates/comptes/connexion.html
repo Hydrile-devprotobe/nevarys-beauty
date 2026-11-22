@@ -1,0 +1,13 @@
+{% extends "comptes/base.html" %}{% load i18n %}
+{% block carte %}
+<div><h1>{% translate "Connexion" %}</h1><p class="petit texte-sourdine">{% translate "Accès réservé à l’équipe NÉVARYS. Deuxième étape : code de votre application d’authentification." %}</p></div>
+<form method="post" class="liste-champs" novalidate>
+  {% csrf_token %}
+  {% include "comptes/_erreurs.html" %}
+  {% include "comptes/_champ.html" with champ=form.username %}
+  {% include "comptes/_champ.html" with champ=form.password %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn--bloc" type="submit">{% translate "Continuer" %}</button>
+</form>
+<p class="tres-petit texte-sourdine">{% translate "Après 5 échecs, la connexion est suspendue 15 minutes. Mot de passe oublié : demandez une réinitialisation à la Direction." %}</p>
+{% endblock %}
