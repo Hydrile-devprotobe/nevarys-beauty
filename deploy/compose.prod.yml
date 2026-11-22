@@ -47,6 +47,7 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./caddy:/srv/pages:ro
       - ${NEVARYS_ETAT:-/var/lib/nevarys/etat}:/srv/etat:ro
+      - ${NEVARYS_APPLICATION:-/var/lib/nevarys/application}:/srv/application:ro
       - caddy_data:/data
       - caddy_config:/config
     read_only: true

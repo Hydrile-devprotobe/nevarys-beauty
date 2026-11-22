@@ -32,7 +32,7 @@
         <img src="{% static 'img/nevarys-beauty-ivoire.svg' %}" alt="NÉVARYS BEAUTY" width="160" height="44">
         <p class="petit">{% translate "Prix en FCFA, taxes incluses. Paiement MTN MoMo et Orange Money." %}</p>
       </div>
-      <div><h2 class="surtitre">{% translate "Commande" %}</h2><ul><li><a href="{% url 'retrouver' %}">{% translate "Suivre une commande" %}</a></li><li><a href="{% url 'aide' %}">{% translate "Livraison, retours et conditions" %}</a></li></ul></div>
+      <div><h2 class="surtitre">{% translate "Commande" %}</h2><ul><li><a href="{% url 'retrouver' %}">{% translate "Suivre une commande" %}</a></li><li><a href="{% url 'aide' %}">{% translate "Livraison, retours et conditions" %}</a></li><li><a href="/application/">{% translate "Application Android" %}</a></li></ul></div>
       {% if categories_nav %}<div><h2 class="surtitre">{% translate "Boutique" %}</h2><ul>{% for c in categories_nav %}<li><a href="{% url 'boutique' %}?cat={{ c.slug }}">{{ c.nom }}</a></li>{% endfor %}</ul></div>{% endif %}
     </div>
   </footer>

@@ -1,17 +1,43 @@
 #!/usr/bin/env bash
 # Exécuté sur la VM par .github/workflows/deploiement-vm.yml (root via sudo).
-#   release-ci.sh IMAGE HOTE_BEAUTY HOTE_WORKSHOP TLS DONNEES_DEMO UTILISATEUR_GHCR
+#   release-ci.sh IMAGE HOTE_BEAUTY HOTE_WORKSHOP TLS DONNEES_DEMO UTILISATEUR_GHCR [gs://bucket/postgres]
 # Le jeton GHCR arrive sur l'entrée standard (première ligne), puis l'entrée
 # est détachée pour que docker compose ne lise rien d'autre.
 set -Eeuo pipefail
-IMAGE="$1"; BEAUTY="$2"; WORKSHOP="$3"; TLS="$4"; DEMO="$5"; GHCR_UTILISATEUR="$6"
+IMAGE="$1"; BEAUTY="$2"; WORKSHOP="$3"; TLS="$4"; DEMO="$5"; GHCR_UTILISATEUR="$6"; BUCKET="${7:-}"
 read -r GHCR_TOKEN
 exec </dev/null
 DEPOT="$(cd "$(dirname "$0")" && pwd)"
 
 command -v docker >/dev/null || "$DEPOT/deploy/scripts/installer-vm.sh" ghcr.io
 "$DEPOT/deploy/scripts/initialiser-recette.sh" "$BEAUTY" "$WORKSHOP" "$TLS"
-mkdir -p /opt/nevarys && cp -r "$DEPOT/deploy" /opt/nevarys/
+mkdir -p /opt/nevarys /var/lib/nevarys/application && cp -r "$DEPOT/deploy" /opt/nevarys/
+
+# Mémoire d'échange de 1 Gio (amortit un pic, ne masque pas un dépassement durable).
+if ! swapon --show | grep -q /swapfile; then
+  [[ -f /swapfile ]] || { fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null; }
+  swapon /swapfile
+  grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  sysctl -q -w vm.swappiness=10 && echo 'vm.swappiness=10' > /etc/sysctl.d/90-nevarys.conf
+  echo "mémoire d'échange de 1 Gio activée"
+fi
+
+# Sauvegardes hors VM (bucket préparé par deploy/gcp/preparer-gcp.sh).
+if [[ -n "$BUCKET" ]]; then
+  command -v gcloud >/dev/null || snap install google-cloud-cli --classic >/dev/null
+  if grep -q '^NEVARYS_SAUVEGARDE_DESTINATION=' /etc/nevarys/compose.env; then
+    sed -i "s#^NEVARYS_SAUVEGARDE_DESTINATION=.*#NEVARYS_SAUVEGARDE_DESTINATION=$BUCKET#" /etc/nevarys/compose.env
+  else
+    echo "NEVARYS_SAUVEGARDE_DESTINATION=$BUCKET" >> /etc/nevarys/compose.env
+  fi
+  echo "sauvegardes quotidiennes vers $BUCKET"
+  # Agent de supervision Google (journaux et métriques système → alertes).
+  if ! systemctl is-active --quiet google-cloud-ops-agent 2>/dev/null; then
+    curl -sSfo /tmp/ops-agent.sh https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh &&
+      bash /tmp/ops-agent.sh --also-install >/dev/null 2>&1 && echo "agent de supervision Google installé" ||
+      echo "AVERTISSEMENT : agent de supervision non installé"
+  fi
+fi
 cp /opt/nevarys/deploy/systemd/*.service /opt/nevarys/deploy/systemd/*.timer /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now nevarys-sauvegarde.timer nevarys-verif-sauvegarde.timer nevarys-etat.timer
@@ -43,4 +69,9 @@ set +u
 controles_fonctionnels || { journal "contrôles complets en échec : voir ci-dessus"; exit 1; }
 set -u
 journal "contrôles complets : conformes"
+if [[ -n "$BUCKET" ]]; then
+  # Premier envoi vérifié tout de suite : un droit manquant se voit maintenant, pas demain.
+  /opt/nevarys/deploy/scripts/sauvegarder.sh && /opt/nevarys/deploy/scripts/verifier-sauvegarde.sh ||
+    journal "AVERTISSEMENT : sauvegarde vers $BUCKET impossible (droits ou accès de la VM : relancer preparer-gcp.sh)"
+fi
 /opt/nevarys/deploy/scripts/etat-vm.sh 2>&1 | head -30 || true

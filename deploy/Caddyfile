@@ -71,6 +71,23 @@
 			}
 		}
 
+		# Application Android à télécharger (BEAUTY seulement), publiée par la CI
+		# dans /var/lib/nevarys/application : page, APK et fiche de version.
+		@application {
+			host {$NEVARYS_BEAUTY_HOST}
+			path /application /application/*
+		}
+		handle @application {
+			redir /application /application/ 308
+			uri strip_prefix /application
+			root * /srv/application
+			header /*.apk Content-Type application/vnd.android.package-archive
+			header /*.apk Content-Disposition "attachment; filename=\"nevarys-recette.apk\""
+			header Cache-Control "no-cache"
+			header X-Content-Type-Options nosniff
+			file_server
+		}
+
 		# Statiques collectés par WhiteNoise : noms versionnés, cache long fourni
 		# par Django (immutable) ; Caddy compresse et ne les réécrit pas.
 		reverse_proxy {$NEVARYS_AMONT:web:8000} {

@@ -19,6 +19,10 @@ on:
         description: "API de recette (https://<hôte BEAUTY>/api)"
         default: "https://boutique.34-163-44-179.sslip.io/api"
         required: true
+      publier_site:
+        description: "Publier l'APK sur le site (https://<hôte BEAUTY>/application/)"
+        type: boolean
+        default: true
       play:
         description: "Envoyer l'AAB signé sur la piste interne Google Play"
         type: boolean
@@ -68,6 +72,33 @@ jobs:
           name: nevarys-recette-${{ github.run_number }}-apk
           path: mobile/android/app/build/outputs/apk/release/*.apk
           retention-days: 30
+      - name: Publication sur le site (page de téléchargement sur la VM)
+        if: inputs.publier_site
+        env:
+          CLE: ${{ secrets.VM_SSH_KEY }}
+          VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE || '34.163.44.179' }}
+          VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR || 'mbiakophydrile02' }}
+        run: |
+          [ -n "$CLE" ] || { echo "::warning::Secret VM_SSH_KEY absent : APK non publié sur le site."; exit 0; }
+          apk="$(ls android/app/build/outputs/apk/release/*.apk | head -1)"
+          dossier="$RUNNER_TEMP/application" && mkdir -p "$dossier"
+          cp "$apk" "$dossier/nevarys-recette.apk"
+          version="$(node -p "require('./app.config.js').version") (build $NEVARYS_VERSION_CODE)"
+          taille="$(numfmt --to=iec --suffix=o "$(stat -c %s "$apk")")"
+          date_douala="$(TZ=Africa/Douala date '+%d/%m/%Y à %H:%M')"
+          empreinte="$(sha256sum "$apk" | cut -d' ' -f1)"
+          sed -e "s#__VERSION__#$version#" -e "s#__TAILLE__#$taille#" -e "s#__DATE__#$date_douala#" \
+              -e "s#__SHA256__#$empreinte#" ../deploy/application/index.html > "$dossier/index.html"
+          printf '{"version": "%s", "sha256": "%s", "api": "%s"}\n' "$version" "$empreinte" "$EXPO_PUBLIC_API_URL" > "$dossier/version.json"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$CLE" > ~/.ssh/id_vm && chmod 600 ~/.ssh/id_vm
+          ssh-keyscan -T 15 "$VM_HOTE" > ~/.ssh/known_hosts 2>/dev/null
+          tar czf - -C "$dossier" . | ssh -i ~/.ssh/id_vm "$VM_UTILISATEUR@$VM_HOTE" \
+            'sudo install -d -m 0755 /var/lib/nevarys/application && sudo tar xzf - -C /var/lib/nevarys/application --no-same-owner && sudo chmod -R a+rX /var/lib/nevarys/application'
+          lien="$(echo "$EXPO_PUBLIC_API_URL" | sed -E 's#/api/?$##')/application/"
+          code="$(curl -s -o /dev/null -w '%{http_code}' "$lien")"
+          echo "Page de téléchargement : $lien (HTTP $code)"
+          echo "### APK publié : $lien" >> "$GITHUB_STEP_SUMMARY"
       - name: AAB signé (clé d'importation NÉVARYS)
         id: aab
         env:
