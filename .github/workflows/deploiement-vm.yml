@@ -69,8 +69,9 @@ jobs:
       contents: read
       packages: read
     env:
-      VM_HOTE: ${{ vars.VM_HOTE }}
-      VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR }}
+      # Variables ou secrets du même nom ; à défaut, la VM de recette indiquée par le propriétaire.
+      VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE || '34.163.44.179' }}
+      VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR || 'mbiakophydrile02' }}
       IMAGE: ${{ needs.image.outputs.image }}
     steps:
       - uses: actions/checkout@v4
@@ -83,13 +84,13 @@ jobs:
           echo "workshop=${{ vars.NEVARYS_WORKSHOP_HOST }}" >> "$GITHUB_OUTPUT"
           [ -n "${{ vars.NEVARYS_BEAUTY_HOST }}" ] || echo "beauty=boutique.${tirets}.sslip.io" >> "$GITHUB_OUTPUT"
           [ -n "${{ vars.NEVARYS_WORKSHOP_HOST }}" ] || echo "workshop=atelier.${tirets}.sslip.io" >> "$GITHUB_OUTPUT"
-          echo "tls=${{ vars.NEVARYS_ACME_EMAIL || 'internal' }}" >> "$GITHUB_OUTPUT"
+          echo "tls=${{ vars.NEVARYS_ACME_EMAIL || secrets.NEVARYS_ACME_EMAIL || 'internal' }}" >> "$GITHUB_OUTPUT"
       - name: Clé SSH
         env:
           CLE: ${{ secrets.VM_SSH_KEY }}
           CONNUS: ${{ secrets.VM_SSH_KNOWN_HOSTS }}
         run: |
-          [ -n "$CLE" ] || { echo "::error::Secret VM_SSH_KEY manquant."; exit 1; }
+          [ -n "$CLE" ] || { echo "::error::Secret VM_SSH_KEY manquant (Settings › Secrets and variables › Actions › onglet Secrets)."; exit 1; }
           install -d -m 700 ~/.ssh
           printf '%s\n' "$CLE" > ~/.ssh/id_vm && chmod 600 ~/.ssh/id_vm
           if [ -n "$CONNUS" ]; then printf '%s\n' "$CONNUS" > ~/.ssh/known_hosts; else ssh-keyscan -T 15 "$VM_HOTE" > ~/.ssh/known_hosts; fi
