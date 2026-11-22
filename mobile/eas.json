@@ -1,0 +1,21 @@
+{
+  "cli": { "appVersionSource": "remote" },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "environment": "preview",
+      "android": { "buildType": "apk", "image": "sdk-57" },
+      "ios": { "image": "sdk-57" }
+    },
+    "production": {
+      "environment": "production",
+      "autoIncrement": true,
+      "env": { "NEVARYS_RELEASE": "1" },
+      "android": { "buildType": "app-bundle", "image": "sdk-57" },
+      "ios": { "image": "sdk-57" }
+    }
+  },
+  "submit": {
+    "production": { "android": { "track": "internal", "releaseStatus": "draft" } }
+  }
+}
