@@ -108,28 +108,11 @@ jobs:
           TLS: ${{ steps.p.outputs.tls }}
           DEMO: ${{ inputs.donnees_demo }}
         run: |
-          # Le jeton GHCR (valable pendant ce job seulement) passe par l'entrée standard.
-          ssh vm "sudo bash -s" <<SCRIPT
-          set -Eeuo pipefail
-          DEPOT=\$(getent passwd "$VM_UTILISATEUR" | cut -d: -f6)/nevarys
-          command -v docker >/dev/null || "\$DEPOT/deploy/scripts/installer-vm.sh" ghcr.io
-          "\$DEPOT/deploy/scripts/initialiser-recette.sh" "$BEAUTY" "$WORKSHOP" "$TLS"
-          mkdir -p /opt/nevarys && cp -r "\$DEPOT/deploy" /opt/nevarys/
-          cp /opt/nevarys/deploy/systemd/*.service /opt/nevarys/deploy/systemd/*.timer /etc/systemd/system/
-          systemctl daemon-reload
-          systemctl enable --now nevarys-sauvegarde.timer nevarys-verif-sauvegarde.timer nevarys-etat.timer
-          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_UTILISATEUR" --password-stdin >/dev/null
-          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
-          premiere=0; [ -s /etc/nevarys/releases/courante ] || premiere=1
-          NEVARYS_CONTROLE_CATALOGUE=\$([ \$premiere = 1 ] && echo 0 || echo 1) \
-            /opt/nevarys/deploy/scripts/deployer.sh "$IMAGE" --sauvegarde
-          compose() { docker compose -p nevarys -f /opt/nevarys/deploy/compose.prod.yml --env-file /etc/nevarys/compose.env "\$@"; }
-          if [ "$DEMO" = "true" ]; then
-            vide=\$(compose exec -T web python manage.py shell -c "from catalog.models import Produit; print(Produit.objects.count() == 0)" | tail -1)
-            [ "\$vide" = "True" ] && compose exec -T web python manage.py nevarys_seed_demo || echo "catalogue déjà présent : données fictives non rechargées"
-          fi
-          /opt/nevarys/deploy/scripts/etat-vm.sh | head -20
-          SCRIPT
+          # Script copié comme fichier : aucune commande ne peut « avaler » la suite.
+          ssh vm 'cat > ~/nevarys/release-ci.sh' < deploy/scripts/release-ci.sh
+          # Seul le jeton GHCR (valable pendant ce job) passe par l'entrée standard.
+          printf '%s\n' "$GHCR_TOKEN" | ssh vm "sudo bash ~/nevarys/release-ci.sh \
+            '$IMAGE' '$BEAUTY' '$WORKSHOP' '$TLS' '$DEMO' '$GHCR_UTILISATEUR'"
       - name: Contrôles depuis Internet
         env:
           BEAUTY: ${{ steps.p.outputs.beauty }}
