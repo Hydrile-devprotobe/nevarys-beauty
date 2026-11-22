@@ -44,4 +44,10 @@ NEVARYS_SAUVEGARDE_DESTINATION=/var/lib/nevarys/export
 ENV
   echo "compose.env créé."
 fi
+# Mode TLS (paramètre non secret) aligné à chaque déploiement : passage de
+# « internal » à Let's Encrypt dès que NEVARYS_ACME_EMAIL est fourni.
+if ! grep -qx "NEVARYS_TLS=$TLS" "$CONFIG/compose.env"; then
+  sed -i "s#^NEVARYS_TLS=.*#NEVARYS_TLS=$TLS#" "$CONFIG/compose.env"
+  echo "mode TLS mis à jour : $TLS"
+fi
 chmod 600 "$CONFIG"/*.env

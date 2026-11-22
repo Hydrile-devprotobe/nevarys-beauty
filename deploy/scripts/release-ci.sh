@@ -24,6 +24,8 @@ compose() { docker compose -p nevarys -f /opt/nevarys/deploy/compose.prod.yml --
 # Le catalogue peut être vide (marché pas encore configuré, données fictives à
 # charger) : la release contrôle le service sans lui, puis tout est revérifié.
 NEVARYS_CONTROLE_CATALOGUE=0 /opt/nevarys/deploy/scripts/deployer.sh "$IMAGE" --sauvegarde
+# Caddy relit sa configuration (mode TLS éventuellement changé).
+compose up -d --wait caddy >/dev/null
 
 if [[ "$DEMO" == "true" ]]; then
   vide="$(compose exec -T web python manage.py shell -c "from catalog.models import Produit; print(Produit.objects.count() == 0)" | tail -1)"
