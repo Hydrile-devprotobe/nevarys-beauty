@@ -21,10 +21,9 @@ unset GHCR_TOKEN
 trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
 
 compose() { docker compose -p nevarys -f /opt/nevarys/deploy/compose.prod.yml --env-file /etc/nevarys/compose.env "$@"; }
-premiere=0
-[[ -s /etc/nevarys/releases/courante ]] || premiere=1
-NEVARYS_CONTROLE_CATALOGUE=$([[ $premiere == 1 ]] && echo 0 || echo 1) \
-  /opt/nevarys/deploy/scripts/deployer.sh "$IMAGE" --sauvegarde
+# Le catalogue peut être vide (marché pas encore configuré, données fictives à
+# charger) : la release contrôle le service sans lui, puis tout est revérifié.
+NEVARYS_CONTROLE_CATALOGUE=0 /opt/nevarys/deploy/scripts/deployer.sh "$IMAGE" --sauvegarde
 
 if [[ "$DEMO" == "true" ]]; then
   vide="$(compose exec -T web python manage.py shell -c "from catalog.models import Produit; print(Produit.objects.count() == 0)" | tail -1)"
@@ -34,4 +33,12 @@ if [[ "$DEMO" == "true" ]]; then
     echo "catalogue déjà présent : données fictives non rechargées"
   fi
 fi
+
+# Contrôles complets (catalogue compris) après chargement éventuel.
+# shellcheck disable=SC1091
+source /opt/nevarys/deploy/scripts/lib.sh
+set +u
+controles_fonctionnels || { journal "contrôles complets en échec : voir ci-dessus"; exit 1; }
+set -u
+journal "contrôles complets : conformes"
 /opt/nevarys/deploy/scripts/etat-vm.sh 2>&1 | head -30 || true
