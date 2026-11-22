@@ -1,0 +1,38 @@
+{% extends "workshop/base.html" %}{% load i18n medias catalogue %}
+{% block titre %}{% translate "Produits" %}{% endblock %}
+{% block fil %}{% translate "Catalogue" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre">
+  <div><h1>{% translate "Produits" %}</h1><p class="petit texte-sourdine">{% blocktranslate count n=total %}{{ n }} fiche{% plural %}{{ n }} fiches{% endblocktranslate %} · {% translate "Marché" %} {{ marche.nom|default:"—" }}</p></div>
+  <div class="actions"><a class="btn" href="{% url 'workshop:nouveau_produit' %}">{% include "includes/icone.html" with nom="plus" %}{% translate "Nouveau produit" %}</a></div>
+</div>
+<nav class="onglets" aria-label="{% translate 'Statut' %}">
+  <a href="?"{% if not statut %} aria-current="page"{% endif %}>{% translate "Tous" %}<span class="n">{{ total }}</span></a>
+  {% for valeur, libelle in statuts %}<a href="?statut={{ valeur }}"{% if statut == valeur %} aria-current="page"{% endif %}>{{ libelle }}<span class="n">{% for k, v in compteurs.items %}{% if k == valeur %}{{ v }}{% endif %}{% endfor %}</span></a>{% endfor %}
+</nav>
+<form class="barre-filtres" method="get">
+  {% if statut %}<input type="hidden" name="statut" value="{{ statut }}">{% endif %}
+  <div class="champ"><label for="f-q">{% translate "Rechercher" %}</label><input id="f-q" name="q" class="saisie" type="search" value="{{ recherche }}" placeholder="{% translate 'Nom ou SKU' %}"></div>
+  <div class="champ"><label for="f-cat">{% translate "Catégorie" %}</label><select id="f-cat" name="categorie" class="saisie"><option value="">{% translate "Toutes" %}</option>{% for c in categories %}<option value="{{ c.slug }}"{% if categorie == c.slug %} selected{% endif %}>{{ c.nom }}</option>{% endfor %}</select></div>
+  <div class="champ"><label for="f-alerte">{% translate "Complétude" %}</label><select id="f-alerte" name="alerte" class="saisie"><option value="">{% translate "Toutes les fiches" %}</option><option value="incomplet"{% if request.GET.alerte == "incomplet" %} selected{% endif %}>{% translate "Fiches incomplètes" %}</option></select></div>
+  <button class="btn btn--discret btn--compact" type="submit">{% translate "Filtrer" %}</button>
+</form>
+<div class="panneau tableau-cadre">
+  {% if lignes %}
+  <table class="tableau empilable">
+    <caption class="sr-only">{% translate "Liste des produits" %}</caption>
+    <thead><tr><th scope="col"><span class="sr-only">{% translate "Visuel" %}</span></th><th scope="col">{% translate "Produit" %}</th><th scope="col">{% translate "Catégorie" %}</th><th scope="col">{% translate "SKU" %}</th><th scope="col" class="nombre">{% translate "Prix" %}</th><th scope="col" class="nombre">{% translate "Stock physique" %}</th><th scope="col">{% translate "Statut" %}</th><th scope="col">{% translate "Fiche" %}</th></tr></thead>
+    <tbody>{% for p, manques in lignes %}<tr>
+      <td data-libelle="{% translate 'Visuel' %}"><div class="vignette">{% with m=p.images.all.0.media %}{% image_media m tailles="40px" alt="" %}{% endwith %}</div></td>
+      <td data-libelle="{% translate 'Produit' %}"><a href="{% url 'workshop:produit' p.pk %}">{{ p.nom }}</a>{% if p.est_demo %} <span class="badge-role">{% translate "démo" %}</span>{% endif %}</td>
+      <td data-libelle="{% translate 'Catégorie' %}">{{ p.categorie.nom }}</td>
+      <td data-libelle="{% translate 'SKU' %}" class="num">{% for v in p.variantes.all %}{{ v.sku }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+      <td data-libelle="{% translate 'Prix' %}" class="nombre">{% if p.prix_min %}{% if p.nb_variantes > 1 %}{% translate "dès" %} {% endif %}{{ p.prix_min|fcfa }}{% else %}—{% endif %}</td>
+      <td data-libelle="{% translate 'Stock physique' %}" class="nombre">{{ p.disponible|default:0 }}</td>
+      <td data-libelle="{% translate 'Statut' %}">{% include "workshop/catalogue/_statut.html" with statut=p.statut libelle=p.get_statut_display %}</td>
+      <td data-libelle="{% translate 'Fiche' %}">{% if manques %}<span class="statut statut--attente">{% include "includes/icone.html" with nom="alerte" %}{% blocktranslate count n=manques|length %}{{ n }} manque{% plural %}{{ n }} manques{% endblocktranslate %}</span>{% else %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% translate "Complète" %}</span>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  {% else %}<div class="etat-vide"><h2>{% translate "Aucun produit dans cette vue" %}</h2><a class="btn btn--discret" href="?">{% translate "Effacer les filtres" %}</a></div>{% endif %}
+</div>
+{% endblock %}

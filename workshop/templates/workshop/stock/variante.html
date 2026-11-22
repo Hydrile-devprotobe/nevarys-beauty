@@ -1,0 +1,31 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Stock" %} {{ variante.sku }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:stock' %}">{% translate "Stock" %}</a> › {{ variante.sku }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1 class="num">{{ variante.sku }}</h1><p class="petit texte-sourdine">{{ variante.produit.nom }} · {{ variante.libelle }}</p></div></div>
+<div class="indicateurs">
+  <div class="indicateur"><span class="valeur">{{ variante.stock_physique }}</span><span class="libelle">{% translate "Stock physique" %}</span></div>
+  <div class="indicateur"><span class="valeur">{{ variante.stock_reserve }}</span><span class="libelle">{% translate "Réservé (paiements en cours)" %}</span></div>
+  <div class="indicateur"><span class="valeur">{{ variante.disponible }}</span><span class="libelle">{% translate "Disponible à la vente" %}</span>{% with v=variante %}{% include "workshop/stock/_etat.html" %}{% endwith %}</div>
+</div>
+{% if peut_ajuster %}
+<div class="disposition-deux">
+  <form method="post" class="panneau" novalidate>{% csrf_token %}
+    <header><h2>{% translate "Enregistrer un mouvement" %}</h2></header>
+    <div class="corps">{% for champ in ajustement %}{% include "workshop/catalogue/_champ.html" %}{% endfor %}<button class="btn" name="ajuster" value="1" type="submit">{% translate "Enregistrer le mouvement" %}</button></div>
+  </form>
+  <form method="post" class="panneau" novalidate>{% csrf_token %}
+    <header><h2>{% translate "Réception d’un lot fournisseur" %}</h2></header>
+    <div class="corps">{% for champ in reception %}{% include "workshop/catalogue/_champ.html" %}{% endfor %}<button class="btn btn--discret" name="recevoir" value="1" type="submit">{% translate "Réceptionner" %}</button></div>
+  </form>
+</div>
+{% else %}<p class="petit masque">{% include "includes/icone.html" with nom="cadenas" taille="s" %}{% translate "Lecture seule : les mouvements sont réservés à la Direction et à la Logistique." %}</p>{% endif %}
+<section class="panneau" aria-labelledby="t-lots"><header><h2 id="t-lots">{% translate "Lots fournisseurs" %}</h2></header>
+  <div class="corps tableau-cadre"><table class="tableau empilable"><thead><tr><th scope="col">{% translate "Lot" %}</th><th scope="col">{% translate "Fournisseur" %}</th><th scope="col" class="nombre">{% translate "Reçu" %}</th><th scope="col" class="nombre">{% translate "Restant" %}</th><th scope="col">{% translate "Péremption" %}</th><th scope="col">{% translate "Reçu le" %}</th></tr></thead>
+  <tbody>{% for l in lots %}<tr><td data-libelle="{% translate 'Lot' %}" class="num">{{ l.numero }}</td><td data-libelle="{% translate 'Fournisseur' %}">{{ l.fournisseur }}</td><td data-libelle="{% translate 'Reçu' %}" class="nombre">{{ l.quantite_recue }}</td><td data-libelle="{% translate 'Restant' %}" class="nombre">{{ l.quantite_restante }}</td><td data-libelle="{% translate 'Péremption' %}">{{ l.peremption|date:"j M Y"|default:"—" }}</td><td data-libelle="{% translate 'Reçu le' %}" class="num">{{ l.recu_le|date:"j M Y, H:i" }}</td></tr>{% empty %}<tr><td colspan="6">{% translate "Aucun lot enregistré." %}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="panneau" aria-labelledby="t-mvt"><header><h2 id="t-mvt">{% translate "Journal des mouvements" %}</h2><span class="petit texte-sourdine">{% translate "Heure de Douala" %}</span></header>
+  <div class="corps tableau-cadre"><table class="tableau empilable"><thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col" class="nombre">{% translate "Quantité" %}</th><th scope="col" class="nombre">{% translate "Stock après" %}</th><th scope="col">{% translate "Motif" %}</th><th scope="col">{% translate "Auteur" %}</th></tr></thead>
+  <tbody>{% for m in mouvements %}<tr><td data-libelle="{% translate 'Date' %}" class="num">{{ m.cree_le|date:"j M Y, H:i" }}</td><td data-libelle="{% translate 'Type' %}">{{ m.get_type_display }}</td><td data-libelle="{% translate 'Quantité' %}" class="nombre">{% if m.quantite > 0 %}+{% endif %}{{ m.quantite }}</td><td data-libelle="{% translate 'Stock après' %}" class="nombre">{{ m.stock_apres }}</td><td data-libelle="{% translate 'Motif' %}">{{ m.motif }}{% if m.lot %} <span class="texte-sourdine">(lot {{ m.lot.numero }})</span>{% endif %}</td><td data-libelle="{% translate 'Auteur' %}">{{ m.auteur_libelle|default:"—" }}</td></tr>{% empty %}<tr><td colspan="6">{% translate "Aucun mouvement." %}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

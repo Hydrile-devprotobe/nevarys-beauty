@@ -1,0 +1,87 @@
+{% extends "workshop/base.html" %}{% load i18n medias catalogue %}
+{% block titre %}{{ produit.nom }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:produits' %}">{% translate "Catalogue" %}</a> › {{ produit.nom }}{% endblock %}
+{% block contenu %}
+<div class="w-titre">
+  <div>
+    <p>{% include "workshop/catalogue/_statut.html" with statut=produit.statut libelle=produit.get_statut_display %}{% if produit.est_demo %} <span class="badge-role">{% translate "Fiche de démonstration" %}</span>{% endif %}</p>
+    <h1 class="marge-haut">{{ produit.nom }}</h1>
+    <p class="petit texte-sourdine">{{ produit.categorie.nom }} · {{ produit.categorie.get_famille_display }} · <span class="num">/produit/{{ produit.slug }}/</span></p>
+  </div>
+  <div class="actions"><a class="btn btn--discret" href="{% url 'workshop:apercu' produit.pk %}">{% include "includes/icone.html" with nom="oeil" %}{% translate "Aperçu" %}</a></div>
+</div>
+<ol class="etapes" aria-label="{% translate 'Parcours de publication' %}"><li>1. {% translate "Rédiger" %}</li><li>2. {% translate "Variantes" %}</li><li>3. {% translate "Visuels" %}</li><li>4. {% translate "Aperçu" %}</li><li>5. {% translate "Publier" %}</li></ol>
+<div class="disposition-edition">
+  <div class="pile">
+    <form method="post" id="fiche" class="formulaire-w" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{{ form.non_field_errors }}</div></div>{% endif %}
+      {% for titre, champs in form.groupes %}{% if champs %}
+      <section class="panneau" aria-labelledby="g-{{ forloop.counter }}"><header><h2 id="g-{{ forloop.counter }}">{{ titre }}</h2></header>
+        <div class="corps grille-champs deux">{% for champ in champs %}{% include "workshop/catalogue/_champ.html" %}{% endfor %}</div>
+      </section>{% endif %}{% endfor %}
+      <section class="panneau" aria-labelledby="t-variantes"><header><h2 id="t-variantes">{% translate "Variantes, prix et stock" %}</h2>{% if not peut_prix %}<span class="petit masque">{% include "includes/icone.html" with nom="cadenas" taille="s" %}{% translate "Prix modifiables par la Direction" %}</span>{% endif %}</header>
+        <div class="corps">
+          {{ formset.management_form }}
+          {% if formset.non_form_errors %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{{ formset.non_form_errors }}</div></div>{% endif %}
+          <div class="tableau-cadre"><table class="tableau tableau-saisie">
+            <caption class="sr-only">{% translate "Variantes" %}</caption>
+            <thead><tr><th scope="col">{% translate "SKU" %}</th>{% with f0=formset.forms.0 %}{% if f0.contenance %}<th scope="col">{% translate "Contenance" %} <span class="exige">*</span></th>{% endif %}{% if f0.taille %}<th scope="col">{% translate "Taille" %}{% if f0.taille.field.exige_publication %} <span class="exige">*</span>{% endif %}</th>{% endif %}{% if f0.couleur %}<th scope="col">{% translate "Couleur" %}</th>{% endif %}{% endwith %}<th scope="col" class="nombre">{% translate "Prix TTC" %} ({{ marche.libelle_devise|default:"FCFA" }})</th><th scope="col" class="nombre">{% translate "Poids (g)" %}</th><th scope="col" class="nombre">{% translate "Seuil" %}</th><th scope="col">{% translate "En vente" %}</th><th scope="col" class="nombre">{% translate "Disponible" %}</th></tr></thead>
+            <tbody>{% for f in formset %}<tr>
+              <td>{{ f.id }}<label class="sr-only" for="{{ f.sku.id_for_label }}">{% translate "SKU" %}</label>{{ f.sku }}{% for e in f.sku.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}{% for e in f.non_field_errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</td>
+              {% if f.contenance %}<td><label class="sr-only" for="{{ f.contenance.id_for_label }}">{% translate "Contenance" %}</label>{{ f.contenance }}</td>{% endif %}
+              {% if f.taille %}<td><label class="sr-only" for="{{ f.taille.id_for_label }}">{% translate "Taille" %}</label>{{ f.taille }}</td>{% endif %}
+              {% if f.couleur %}<td><label class="sr-only" for="{{ f.couleur.id_for_label }}">{% translate "Couleur" %}</label>{{ f.couleur }}</td>{% endif %}
+              <td class="nombre"><label class="sr-only" for="{{ f.montant.id_for_label }}">{% translate "Prix TTC" %}</label>{{ f.montant }}{% for e in f.montant.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</td>
+              <td class="nombre"><label class="sr-only" for="{{ f.poids_g.id_for_label }}">{% translate "Poids" %}</label>{{ f.poids_g }}</td>
+              <td class="nombre"><label class="sr-only" for="{{ f.seuil_alerte.id_for_label }}">{% translate "Seuil de stock bas" %}</label>{{ f.seuil_alerte }}</td>
+              <td><label class="case case--compacte">{{ f.actif }}<span class="sr-only">{% translate "En vente" %}</span></label></td>
+              <td class="nombre">{% if f.instance.pk %}{% if perms.accounts.voir_stock %}<a href="{% url 'workshop:stock_variante' f.instance.sku %}">{{ f.instance.disponible }}</a>{% else %}{{ f.instance.disponible }}{% endif %}{% if f.instance.etat_stock == "rupture" %} <span class="statut statut--erreur">{% translate "Rupture" %}</span>{% endif %}{% else %}<span class="texte-sourdine">{% translate "nouvelle" %}</span>{% endif %}</td>
+            </tr>{% endfor %}</tbody>
+          </table></div>
+          <p class="tres-petit texte-sourdine"><span class="exige">*</span> {% translate "exigé pour publier." %} {% translate "La dernière ligne ajoute une variante. SKU unique et figé après création. Une variante n’est jamais supprimée : décochez « En vente ». Le stock change uniquement par mouvement motivé." %}</p>
+        </div>
+      </section>
+      <div class="ligne"><button class="btn" type="submit">{% translate "Enregistrer" %}</button></div>
+    </form>
+
+    <section class="panneau" id="visuels" aria-labelledby="t-visuels"><header><h2 id="t-visuels">{% translate "Visuels" %}</h2><span class="petit texte-sourdine">{% translate "Le premier est le visuel principal" %}</span></header>
+      <div class="corps">
+        {% if images %}<ul class="liste-visuels">{% for i in images %}<li class="visuel-ligne">
+          <div class="vignette-l">{% image_media i.media tailles="96px" alt="" %}</div>
+          <form method="post" action="{% url 'workshop:modifier_visuel' produit.pk i.pk %}" class="pile-s">
+            {% csrf_token %}
+            {% if forloop.first %}<span class="statut statut--ok">{% translate "Principal" %}</span>{% endif %}{% if i.media.est_demo %} <span class="badge-role">{% translate "démo" %}</span>{% endif %}
+            <div class="champ"><label for="alt-{{ i.pk }}">{% translate "Texte alternatif" %}</label><input id="alt-{{ i.pk }}" name="alt" class="saisie" maxlength="200" value="{{ i.media.alt }}"></div>
+            <div class="champ"><label for="droits-{{ i.pk }}">{% translate "Droits" %}</label><input id="droits-{{ i.pk }}" name="droits" class="saisie" maxlength="200" value="{{ i.media.droits }}"></div>
+            <div class="ligne envelopper"><button class="btn btn--compact btn--discret" name="action" value="documenter">{% translate "Enregistrer" %}</button>{% if not forloop.first %}<button class="btn btn--compact btn--discret" name="action" value="principal">{% translate "Mettre en principal" %}</button>{% endif %}<button class="btn btn--compact btn--discret" name="action" value="retirer">{% translate "Retirer" %}</button></div>
+          </form>
+        </li>{% endfor %}</ul>{% else %}<p class="texte-sourdine">{% translate "Aucun visuel. Un visuel documenté est exigé avant publication." %}</p>{% endif %}
+        <form method="post" action="{% url 'workshop:ajouter_visuel' produit.pk %}" enctype="multipart/form-data" class="depot pile-s">
+          {% csrf_token %}
+          <h3>{% translate "Ajouter un visuel" %}</h3>
+          <p class="tres-petit texte-sourdine">{% translate "JPEG, PNG ou WebP, 10 Mo et 6000 px max. Métadonnées retirées, recadrage 4:5, dérivés 320, 640 et 1200 px." %}</p>
+          <div class="grille-champs deux">{% for champ in visuel_form %}{% include "workshop/catalogue/_champ.html" %}{% endfor %}</div>
+          <button class="btn btn--discret" type="submit">{% include "includes/icone.html" with nom="televerser" %}{% translate "Téléverser" %}</button>
+        </form>
+      </div>
+    </section>
+  </div>
+  <aside>
+    <section class="panneau" aria-labelledby="t-controle"><header><h2 id="t-controle">{% translate "Contrôle avant publication" %}</h2></header>
+      <div class="corps">
+        <ul class="liste-controle">{% for c in controles %}<li><span class="{% if c.ok %}ok{% else %}ko{% endif %}">{% if c.ok %}{% include "includes/icone.html" with nom="ok" taille="s" %}{% else %}{% include "includes/icone.html" with nom="refus" taille="s" %}{% endif %}</span>{{ c.libelle }}<span class="sr-only">{% if c.ok %} — {% translate "complet" %}{% else %} — {% translate "manquant" %}{% endif %}</span></li>{% endfor %}</ul>
+        {% if peut_publier %}
+        <form method="post" action="{% url 'workshop:publier' produit.pk %}">{% csrf_token %}<button class="btn btn--bloc" type="submit">{% if produit.statut == "publie" %}{% translate "Republier (contrôle)" %}{% else %}{% translate "Publier sur BEAUTY" %}{% endif %}</button></form>
+        {% if produit.statut != "brouillon" %}<form method="post" action="{% url 'workshop:changer_statut' produit.pk %}">{% csrf_token %}<button class="btn btn--bloc btn--discret" name="statut" value="brouillon">{% translate "Repasser en brouillon" %}</button></form>{% endif %}
+        {% if produit.statut != "archive" %}<form method="post" action="{% url 'workshop:changer_statut' produit.pk %}">{% csrf_token %}<button class="btn btn--bloc btn--discret" name="statut" value="archive">{% translate "Archiver" %}</button></form>{% endif %}
+        {% else %}<p class="petit masque">{% include "includes/icone.html" with nom="cadenas" taille="s" %}{% translate "Publication réservée aux rôles habilités." %}</p>{% endif %}
+        <p class="tres-petit texte-sourdine">{% translate "Une fiche publiée apparaît immédiatement sur BEAUTY et dans l’application. Elle doit rester complète : une modification qui retire une information exigée est refusée." %}</p>
+      </div>
+    </section>
+    <section class="panneau" aria-labelledby="t-hist"><header><h2 id="t-hist">{% translate "Historique" %}</h2></header>
+      <div class="corps"><ul class="journal">{% for e in journal %}<li><time datetime="{{ e.cree_le|date:'c' }}">{{ e.cree_le|date:"j M Y, H:i" }}</time><span>{{ e.get_action_display }}{% if e.details.sku %} · {{ e.details.sku }} : {{ e.details.avant|default:"—" }} → {{ e.details.apres|default:"—" }}{% endif %}</span><span class="tres-petit texte-sourdine">{{ e.acteur_libelle|default:"système" }}</span></li>{% empty %}<li class="texte-sourdine">{% translate "Aucun événement." %}</li>{% endfor %}</ul></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

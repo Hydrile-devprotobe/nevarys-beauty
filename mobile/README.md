@@ -20,7 +20,7 @@ Avec les variables d’API vides, l’application montre un catalogue fictif, il
 
 ## Connexion au commerce réel
 
-Le serveur Django et Workshop font l’objet du [cadrage e-commerce](../CADRAGE-NEVARYS.md). L’application mobile possède la couche cliente. Les trois routes ci-dessous restent à implémenter côté serveur et à tester avec le contrat Mobile Money de NÉVARYS. Le mode API utilise le catalogue réel. Il n’utilise pas le catalogue de démonstration en cas de panne.
+Le serveur Django et Workshop font l’objet du [cadrage e-commerce](../CADRAGE-NEVARYS.md). L’application mobile possède la couche cliente. `GET /catalog` est servi par le socle Django sur l’hôte BEAUTY (`EXPO_PUBLIC_API_URL=https://<hôte BEAUTY>/api`) à partir des mêmes produits publiés que la boutique web. Les deux routes de paiement restent à implémenter côté serveur au lot 3 et à tester avec le contrat Mobile Money de NÉVARYS. Le mode API utilise le catalogue réel. Il n’utilise pas le catalogue de démonstration en cas de panne.
 
 | Route sous `EXPO_PUBLIC_API_URL` | Échange |
 |---|---|

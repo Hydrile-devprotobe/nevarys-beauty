@@ -11,6 +11,8 @@ urlpatterns = [
     path("readyz", core_views.readyz, name="readyz"),
     path("comptes/", include("accounts.urls")),
     path("admin/", admin.site.urls),
+    # Mêmes chemins que BEAUTY pour que l'aperçu affiche les visuels (accès équipe).
+    path("medias/", include("media.urls")),
     path("", include("workshop.urls")),
 ]
 

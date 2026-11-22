@@ -1,0 +1,88 @@
+"""Lecture publique du catalogue : une seule source pour BEAUTY et GET /catalog.
+
+Seuls les produits publiés dont au moins une variante active a un prix sur
+le marché actif sont exposés. Brouillons, archives, variantes inactives et
+prix d'autres marchés n'apparaissent jamais.
+"""
+
+from django.db.models import F, Min, Prefetch, Q, Sum
+
+from .models import Categorie, Collection, ImageProduit, Prix, Produit, Statut, Variante, ZoneLivraison
+
+
+def _filtre_vendable(marche, prefixe="variantes__"):
+    return Q(**{f"{prefixe}actif": True, f"{prefixe}prix__marche": marche})
+
+
+def produits(marche, *, categorie=None, recherche="", disponibles=False, tri="selection"):
+    if marche is None:
+        return Produit.objects.none()
+    qs = (
+        Produit.objects.vendus(marche)
+        .select_related("categorie")
+        .annotate(
+            prix_min=Min("variantes__prix__montant", filter=_filtre_vendable(marche)),
+            disponible_total=Sum(
+                F("variantes__stock_physique") - F("variantes__stock_reserve"), filter=_filtre_vendable(marche)
+            ),
+        )
+        .prefetch_related(
+            Prefetch("images", queryset=ImageProduit.objects.select_related("media").order_by("ordre", "id")),
+            Prefetch("variantes", queryset=variantes_vendues_qs(marche), to_attr="variantes_vendues"),
+            "zones_autorisees",
+        )
+    )
+    if categorie is not None:
+        qs = qs.filter(categorie=categorie)
+    if recherche:
+        qs = qs.filter(Q(nom__icontains=recherche) | Q(categorie__nom__icontains=recherche))
+    if disponibles:
+        qs = qs.filter(disponible_total__gt=0)
+    ordre = {"prix-asc": ["prix_min", "nom"], "prix-desc": ["-prix_min", "nom"]}.get(tri, ["categorie__ordre", "nom"])
+    return qs.order_by(*ordre)
+
+
+def variantes_vendues_qs(marche):
+    return (
+        Variante.objects.filter(actif=True, prix__marche=marche)
+        .annotate(montant=Min("prix__montant", filter=Q(prix__marche=marche)))
+        .order_by("ordre", "sku")
+    )
+
+
+def produit(marche, slug):
+    return produits(marche).filter(slug=slug).first()
+
+
+def categories(marche):
+    """Catégories qui comptent au moins un produit vendu."""
+    return Categorie.objects.filter(produits__in=Produit.objects.vendus(marche)).distinct().order_by("ordre", "nom")
+
+
+def collections_publiees():
+    return Collection.objects.filter(statut=Statut.PUBLIE).select_related("visuel")
+
+
+def collection(marche, slug):
+    obj = collections_publiees().filter(slug=slug).first()
+    if obj is None:
+        return None, []
+    ordre = {cp.produit_id: cp.ordre for cp in obj.collectionproduit_set.all()}
+    liste = sorted(produits(marche).filter(collections=obj), key=lambda p: (ordre.get(p.pk, 0), p.nom))
+    return obj, liste
+
+
+def zones(marche, produit=None):
+    qs = ZoneLivraison.objects.livrables(marche) if marche else ZoneLivraison.objects.none()
+    if produit is not None and produit.zones_autorisees.exists():
+        qs = qs.filter(produits_autorises=produit)
+    return qs
+
+
+def image_principale(produit):
+    images = list(produit.images.all())
+    return images[0].media if images else None
+
+
+def prix_variante(variante, marche):
+    return Prix.objects.filter(variante=variante, marche=marche).values_list("montant", flat=True).first()

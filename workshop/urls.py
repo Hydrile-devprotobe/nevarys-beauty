@@ -1,10 +1,24 @@
 from django.urls import path
 
-from . import views
+from . import catalogue, stock, views
 
 app_name = "workshop"
 
+# Les routes précises d'abord ; « <slug:cle>/ » (modules à venir) en dernier.
 urlpatterns = [
     path("", views.tableau, name="tableau"),
+    path("catalogue/", catalogue.produits, name="produits"),
+    path("catalogue/nouveau/", catalogue.nouveau, name="nouveau_produit"),
+    path("catalogue/<int:pk>/", catalogue.produit, name="produit"),
+    path("catalogue/<int:pk>/apercu/", catalogue.apercu, name="apercu"),
+    path("catalogue/<int:pk>/publier/", catalogue.publier, name="publier"),
+    path("catalogue/<int:pk>/statut/", catalogue.changer_statut, name="changer_statut"),
+    path("catalogue/<int:pk>/visuels/", catalogue.ajouter_visuel, name="ajouter_visuel"),
+    path("catalogue/<int:pk>/visuels/<int:image_pk>/", catalogue.modifier_visuel, name="modifier_visuel"),
+    path("collections/", catalogue.collections, name="collections"),
+    path("collections/<int:pk>/", catalogue.collection, name="collection"),
+    path("medias/", catalogue.medias, name="medias"),
+    path("stock/", stock.stock, name="stock"),
+    path("stock/<str:sku>/", stock.variante, name="stock_variante"),
     path("<slug:cle>/", views.section, name="section"),
 ]

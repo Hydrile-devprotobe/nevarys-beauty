@@ -1,0 +1,8 @@
+{% load i18n medias catalogue %}{% with media=p.images.all.0.media %}<li><a class="carte-produit" href="{% url 'produit' p.slug %}">
+  <div class="visuel">{% image_media media tailles="(min-width: 1024px) 25vw, 50vw" alt="" %}{% if media.est_demo %}<span class="etiquette-demo">{% translate "Visuel de démonstration" %}</span>{% endif %}</div>
+  <span class="categorie">{{ p.categorie.nom }}</span>
+  <span class="nom">{{ p.nom }}</span>
+  <span class="prix num">{% if p.variantes_vendues|length > 1 %}{% translate "Dès" %} {% endif %}{{ p.prix_min|fcfa:marche.libelle_devise }}</span>
+  {% if not p.disponible_total %}<span class="dispo rupture">{% include "includes/icone.html" with nom="refus" taille="s" %}{% translate "Rupture de stock" %}</span>{% endif %}
+  {% if p.est_demo %}<span class="dispo">{% translate "Fiche de démonstration" %}</span>{% endif %}
+</a></li>{% endwith %}

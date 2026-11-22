@@ -20,3 +20,7 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 LOGGING["root"]["level"] = "ERROR"  # noqa: F405
 LOGGING["loggers"]["django.request"]["level"] = "ERROR"  # noqa: F405
 LOGGING["loggers"]["django.security.DisallowedHost"]["level"] = "CRITICAL"  # noqa: F405
+
+import tempfile  # noqa: E402
+
+NEVARYS_MEDIA_ROOT = Path(tempfile.mkdtemp(prefix="nevarys-medias-test-"))  # noqa: F405

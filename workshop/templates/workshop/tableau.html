@@ -8,11 +8,11 @@
 <section aria-labelledby="t-modules">
   <h2 id="t-modules" class="sr-only">{% translate "Modules accessibles" %}</h2>
   <div class="indicateurs">
-    {% for s in sections %}<a class="indicateur lien-carte" href="{% url 'workshop:section' s.cle %}">
+    {% for s in sections %}<a class="indicateur lien-carte" href="{{ s.url }}">
       {% include "includes/icone.html" with nom=s.icone taille="l" %}
       <span class="libelle">{{ s.titre }}</span>
       <span class="detail">{{ s.description }}</span>
-      <span class="statut statut--neutre">{% blocktranslate with lot=s.lot %}Arrive au lot {{ lot }}{% endblocktranslate %}</span>
+      {% if s.disponible %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% translate "Disponible" %}</span>{% else %}<span class="statut statut--neutre">{% blocktranslate with lot=s.lot %}Arrive au lot {{ lot }}{% endblocktranslate %}</span>{% endif %}
     </a>{% endfor %}
   </div>
 </section>

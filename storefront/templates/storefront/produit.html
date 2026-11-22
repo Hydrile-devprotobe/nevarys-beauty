@@ -1,0 +1,6 @@
+{% extends "storefront/base.html" %}{% load i18n medias catalogue %}
+{% block titre %}{{ produit.nom }} — {{ produit.categorie.nom }}{% endblock %}
+{% block description %}{{ produit.accroche|truncatechars:158 }}{% endblock %}
+{% block contenu %}
+{% include "storefront/_fiche.html" %}
+{% endblock %}

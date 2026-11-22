@@ -1,0 +1,12 @@
+{% load i18n %}<div class="champ">
+  {% if champ.field.widget.allow_multiple_selected %}
+  <fieldset><legend class="legende">{{ champ.label }}{% if champ.field.exige_publication %} <span class="exige">{% translate "exigé pour publier" %}</span>{% endif %}</legend><div class="choix-multiples">{{ champ }}</div></fieldset>
+  {% elif champ.field.widget.input_type == "checkbox" %}
+  <label class="case">{{ champ }} <span>{{ champ.label }}</span></label>
+  {% else %}
+  <label for="{{ champ.id_for_label }}">{{ champ.label }}{% if champ.field.exige_publication %} <span class="exige">{% translate "exigé pour publier" %}</span>{% elif not champ.field.required and not champ.field.disabled %} <span class="facultatif">({% translate "facultatif" %})</span>{% endif %}</label>
+  {{ champ }}
+  {% endif %}
+  {% if champ.help_text %}<span class="aide" id="{{ champ.auto_id }}_helptext">{{ champ.help_text }}</span>{% endif %}
+  {% for e in champ.errors %}<p class="erreur-champ" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}
+</div>

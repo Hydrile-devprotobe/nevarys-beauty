@@ -1,0 +1,25 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% if categorie %}{{ categorie.nom }}{% else %}{% translate "Boutique" %}{% endif %}{% endblock %}
+{% block description %}{% if categorie.meta_description %}{{ categorie.meta_description }}{% else %}{% translate "Tous les soins, parfums et accessoires NÉVARYS en vente au Cameroun, prix en FCFA." %}{% endif %}{% endblock %}
+{% block canonique %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% if categorie %}?cat={{ categorie.slug }}{% endif %}">{% if filtre %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
+{% block contenu %}
+<div class="b-section entete-boutique"><h1 class="titre-edito t-xl">{% if categorie %}{{ categorie.nom }}{% else %}{% translate "Boutique" %}{% endif %}</h1></div>
+<div class="catalogue-disposition">
+  <form class="filtres" method="get" action="{% url 'boutique' %}" role="search" aria-label="{% translate 'Filtrer le catalogue' %}">
+    {% if categorie %}<input type="hidden" name="cat" value="{{ categorie.slug }}">{% endif %}
+    <div class="recherche">{% include "includes/icone.html" with nom="recherche" %}<label class="sr-only" for="q">{% translate "Rechercher un produit" %}</label><input id="q" name="q" class="saisie" type="search" value="{{ recherche }}" placeholder="{% translate 'Rechercher un produit' %}" enterkeyhint="search"></div>
+    <nav class="puces" aria-label="{% translate 'Catégories' %}">
+      <a class="puce" href="{% url 'boutique' %}"{% if not categorie %} aria-current="page"{% endif %}>{% translate "Tout" %}</a>
+      {% for c in categories_nav %}<a class="puce" href="{% url 'boutique' %}?cat={{ c.slug }}"{% if categorie == c %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}
+    </nav>
+    <label class="case"><input type="checkbox" name="dispo" value="1"{% if disponibles %} checked{% endif %} data-envoi-auto> <span>{% translate "Disponibles uniquement" %}</span></label>
+    <div class="champ"><label for="tri">{% translate "Trier par" %}</label><select id="tri" name="tri" class="saisie" data-envoi-auto>{% for cle, libelle in tris.items %}<option value="{{ cle }}"{% if cle == tri %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select></div>
+    <button class="btn btn--discret" type="submit">{% translate "Appliquer" %}</button>
+  </form>
+  <section aria-labelledby="titre-resultats">
+    <h2 id="titre-resultats" class="compte-resultats">{% blocktranslate count n=produits|length %}{{ n }} article{% plural %}{{ n }} articles{% endblocktranslate %}</h2>
+    {% if produits %}<ul class="grille-produits marge-haut">{% for p in produits %}{% include "storefront/_carte.html" %}{% endfor %}</ul>
+    {% else %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="recherche" taille="l" %}</div><h3 class="titre-edito t-m">{% translate "Aucun article ne correspond" %}</h3><p class="texte-sourdine">{% translate "Essayez un autre mot ou retirez un filtre." %}</p><a class="btn btn--discret" href="{% url 'boutique' %}">{% translate "Effacer les filtres" %}</a></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

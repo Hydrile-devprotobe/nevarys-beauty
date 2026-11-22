@@ -40,6 +40,12 @@ ROLES = {
         ("accounts", "change_user"),
         ("auth", "view_group"),
         ("operations", "view_auditevent"),
+        # Référentiels du marché, gérés dans l'administration (Direction).
+        *[
+            ("catalog", f"{action}_{modele}")
+            for modele in ("marche", "zonelivraison", "categorie", "classefiscale")
+            for action in ("view", "add", "change")
+        ],
     ],
     CATALOGUE: [
         ("accounts", c)

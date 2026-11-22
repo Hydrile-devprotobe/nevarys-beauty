@@ -27,6 +27,8 @@ services:
       NEVARYS_PROXY_COUNT: "1"
       NEVARYS_PROBE_HOSTS: localhost,127.0.0.1,web
     expose: ["8000"]
+    volumes:
+      - medias:/data/medias
     depends_on:
       db: {condition: service_healthy}
     mem_limit: 850m
@@ -48,3 +50,4 @@ services:
 volumes:
   caddy_data:
   pgdata:
+  medias:

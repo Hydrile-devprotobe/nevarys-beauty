@@ -40,6 +40,7 @@ def main():
     parser.add_argument("--workshop", default="workshop.localhost")
     parser.add_argument("--sonde", default="localhost")
     parser.add_argument("--production", action="store_true", help="HTTPS attendu derrière Caddy.")
+    parser.add_argument("--catalogue", action="store_true", help="Données de démonstration chargées (lot 2).")
     args = parser.parse_args()
     https = args.production
     echecs = 0
@@ -80,6 +81,24 @@ def main():
         200,
         controle=lambda e, c, _: "default-src 'self'" in e.get("content-security-policy", ""),
     )
+    if args.catalogue:
+        import json
+
+        def contrat(e, c, corps):
+            donnees = json.loads(corps)
+            return (
+                donnees["currency"] == "XAF"
+                and donnees["products"]
+                and donnees["zones"]
+                and all(isinstance(v["amount"], int) for p in donnees["products"] for v in p["variants"])
+            )
+
+        verifier("GET /catalog (contrat mobile, XAF)", args.beauty, "/api/catalog", 200, controle=contrat)
+        verifier("collection publiée", args.beauty, "/collection/rituel-eclat/", 200, contient="Rituel Éclat")
+        verifier("fiche publiée", args.beauty, "/produit/ambre-de-nuit/", 200, contient="Ambre de Nuit")
+        verifier("brouillon invisible", args.beauty, "/produit/foulard-signature/", 404)
+        verifier("famille sans produit publié masquée", args.beauty, "/boutique/?cat=vestiaire", 404)
+        verifier("robots.txt", args.beauty, "/robots.txt", 200, contient="Disallow: /panier")
     if args.production:
         verifier(
             "cookie CSRF __Host- et Secure",

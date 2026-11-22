@@ -1,0 +1,15 @@
+{% extends "storefront/base.html" %}{% load i18n medias %}
+{% block titre %}{{ collection.nom }}{% endblock %}
+{% block description %}{{ collection.accroche|default:collection.nom }}{% endblock %}
+{% block contenu %}
+<section class="ouverture ouverture--collection" aria-labelledby="titre-coll">
+  {% image_media collection.visuel tailles="100vw" prioritaire=True alt="" %}
+  {% if collection.visuel.est_demo %}<span class="etiquette-demo">{% translate "Visuel de démonstration" %}</span>{% endif %}
+  <div class="copie"><p class="surtitre">{{ collection.surtitre }}</p><h1 id="titre-coll" class="titre-edito t-xxl">{{ collection.nom }}</h1>{% if collection.accroche %}<p>{{ collection.accroche }}</p>{% endif %}</div>
+</section>
+<section class="b-section" aria-labelledby="titre-liste">
+  <div class="titre-section"><h2 id="titre-liste" class="titre-edito t-l">{% blocktranslate count n=produits|length %}{{ n }} article{% plural %}{{ n }} articles{% endblocktranslate %}</h2><a class="btn--lien" href="{% url 'boutique' %}">{% translate "Toute la boutique" %}</a></div>
+  {% if produits %}<ul class="grille-produits">{% for p in produits %}{% include "storefront/_carte.html" %}{% endfor %}</ul>
+  {% else %}<p class="texte-sourdine">{% translate "Cette collection ne compte aucun article en vente pour le moment." %}</p>{% endif %}
+</section>
+{% endblock %}

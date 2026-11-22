@@ -1,8 +1,169 @@
+"""NÉVARYS BEAUTY : pages publiques du catalogue et API mobile."""
+
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import render
+from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
+
+from catalog import vitrine
+from catalog.models import marche_actif
+from media.templatetags.medias import url_derive
+
+TRIS = {"selection": "Sélection NÉVARYS", "prix-asc": "Prix croissant", "prix-desc": "Prix décroissant"}
+
+
+def _contexte(request, **extra):
+    marche = marche_actif()
+    return {
+        "marche": marche,
+        "categories_nav": vitrine.categories(marche) if marche else [],
+        "collection_nav": vitrine.collections_publiees().filter(mise_en_avant=True).first(),
+        **extra,
+    }
 
 
 @require_GET
 def accueil(request):
-    """Accueil provisoire : identité et promesses, sans donnée catalogue."""
-    return render(request, "storefront/accueil.html")
+    contexte = _contexte(request)
+    marche = contexte["marche"]
+    collection = contexte["collection_nav"]
+    if collection is not None:
+        _obj, selection = vitrine.collection(marche, collection.slug)
+    else:
+        selection = list(vitrine.produits(marche)[:4])
+    if len(selection) < 4:
+        deja = {p.pk for p in selection}
+        selection += [p for p in vitrine.produits(marche) if p.pk not in deja][: 4 - len(selection)]
+    return render(
+        request, "storefront/accueil.html", {**contexte, "collection": collection, "selection": selection[:6]}
+    )
+
+
+@require_GET
+def collection(request, slug):
+    contexte = _contexte(request)
+    obj, produits = vitrine.collection(contexte["marche"], slug)
+    if obj is None:
+        raise Http404
+    return render(request, "storefront/collection.html", {**contexte, "collection": obj, "produits": produits})
+
+
+@require_GET
+def boutique(request):
+    contexte = _contexte(request)
+    marche = contexte["marche"]
+    categorie = None
+    if slug := request.GET.get("cat"):
+        categorie = contexte["categories_nav"].filter(slug=slug).first() if marche else None
+        if categorie is None:
+            raise Http404
+    recherche = request.GET.get("q", "").strip()[:80]
+    disponibles = request.GET.get("dispo") == "1"
+    tri = request.GET.get("tri") if request.GET.get("tri") in TRIS else "selection"
+    produits = list(
+        vitrine.produits(marche, categorie=categorie, recherche=recherche, disponibles=disponibles, tri=tri)
+    )
+    filtre = bool(recherche or disponibles or tri != "selection")
+    return render(
+        request,
+        "storefront/boutique.html",
+        {
+            **contexte,
+            "produits": produits,
+            "categorie": categorie,
+            "recherche": recherche,
+            "disponibles": disponibles,
+            "tri": tri,
+            "tris": TRIS,
+            "filtre": filtre,
+        },
+    )
+
+
+def _variante_choisie(variantes, sku):
+    for v in variantes:
+        if v.sku == (sku or "").upper():
+            return v
+    return next((v for v in variantes if v.disponible > 0), variantes[0] if variantes else None)
+
+
+@require_GET
+def produit(request, slug):
+    contexte = _contexte(request)
+    marche = contexte["marche"]
+    obj = vitrine.produit(marche, slug)
+    if obj is None:  # brouillon, archivé, hors marché ou inconnu
+        raise Http404
+    variantes = obj.variantes_vendues
+    choisie = _variante_choisie(variantes, request.GET.get("variante"))
+    return render(
+        request,
+        "storefront/produit.html",
+        {
+            **contexte,
+            "produit": obj,
+            "variantes": variantes,
+            "choisie": choisie,
+            "images": [i.media for i in obj.images.all()],
+            "zones": vitrine.zones(marche, obj),
+            "noindex": "variante" in request.GET,
+        },
+    )
+
+
+@require_GET
+@cache_control(public=True, max_age=3600)
+def robots(request):
+    lignes = [
+        "User-agent: *",
+        "Disallow: /panier",
+        "Disallow: /commande",
+        "Disallow: /suivi",
+        "Disallow: /api/",
+        "Disallow: /*?variante=",
+        "",
+    ]
+    return HttpResponse("\n".join(lignes), content_type="text/plain; charset=utf-8")
+
+
+@require_GET
+@cache_control(public=True, max_age=60)
+def api_catalogue(request):
+    """Contrat mobile (mobile/README.md) : GET /catalog."""
+    marche = marche_actif()
+    if marche is None:
+        return JsonResponse({"currency": None, "products": [], "zones": []}, status=503)
+    zones = list(vitrine.zones(marche))
+    produits = []
+    for p in vitrine.produits(marche):
+        media = vitrine.image_principale(p)
+        entree = {
+            "id": p.slug,
+            "name": p.nom,
+            "category": p.categorie.nom,
+            "description": p.accroche,
+            "imageUrl": request.build_absolute_uri(url_derive(media, 640)) if media and media.derives else None,
+            "variants": [
+                {"sku": v.sku, "label": v.libelle, "amount": v.montant, "available": v.disponible > 0}
+                for v in p.variantes_vendues
+            ],
+            "demo": p.est_demo,
+        }
+        autorisees = list(p.zones_autorisees.values_list("slug", flat=True))
+        if autorisees:
+            entree["zoneIds"] = [z.slug for z in zones if z.slug in autorisees]
+        produits.append(entree)
+    reponse = JsonResponse(
+        {
+            "country": marche.code,
+            "currency": marche.devise,
+            "products": produits,
+            "zones": [
+                {"id": z.slug, "label": z.libelle, "fee": z.frais, "delay": z.delai, "areas": z.quartiers}
+                for z in zones
+            ],
+        },
+        json_dumps_params={"ensure_ascii": False},
+    )
+    reponse["X-Robots-Tag"] = "noindex"
+    return reponse

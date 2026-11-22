@@ -1,0 +1,421 @@
+"""WORKSHOP — catalogue : rédiger, ajouter les variantes et les visuels,
+prévisualiser, publier. Droits vérifiés côté serveur sur chaque vue."""
+
+from functools import wraps
+
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.db.models import Count, Min, Q, Sum
+from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
+from django.urls import reverse, set_urlconf
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from catalog import publication, vitrine
+from catalog.models import Categorie, Collection, ImageProduit, Prix, Produit, Statut, marche_actif
+from catalog.vitrine import variantes_vendues_qs
+from media.models import Media
+from media.traitement import importer
+from operations.models import AuditEvent, journaliser
+
+from .formulaires import (
+    CollectionForm,
+    CollectionProduitsFormSet,
+    DocumentationVisuelForm,
+    NouveauProduitForm,
+    ProduitForm,
+    VisuelForm,
+    formset_variantes,
+)
+
+
+def permission(*perms):
+    def decorateur(vue):
+        @wraps(vue)
+        def enveloppe(request, *args, **kwargs):
+            if not all(request.user.has_perm(p) for p in perms):
+                raise PermissionDenied
+            return vue(request, *args, **kwargs)
+
+        return enveloppe
+
+    return decorateur
+
+
+class FicheIncomplete(Exception):
+    def __init__(self, manques):
+        super().__init__(", ".join(manques))
+        self.manques = manques
+
+
+# --- Liste --------------------------------------------------------------
+
+
+@require_GET
+@permission("accounts.gerer_catalogue")
+def produits(request):
+    marche = marche_actif()
+    statut = request.GET.get("statut", "")
+    categorie = request.GET.get("categorie", "")
+    recherche = request.GET.get("q", "").strip()[:80]
+    qs = (
+        Produit.objects.select_related("categorie")
+        .annotate(
+            nb_variantes=Count("variantes", distinct=True),
+            prix_min=Min("variantes__prix__montant", filter=Q(variantes__prix__marche=marche)),
+            disponible=Sum("variantes__stock_physique", filter=Q(variantes__actif=True)),
+        )
+        .prefetch_related("images__media", "variantes")
+        .order_by("statut", "nom")
+    )
+    if statut in Statut.values:
+        qs = qs.filter(statut=statut)
+    if categorie:
+        qs = qs.filter(categorie__slug=categorie)
+    if recherche:
+        qs = qs.filter(Q(nom__icontains=recherche) | Q(variantes__sku__icontains=recherche)).distinct()
+    lignes = [(p, publication.manques(p, marche)) for p in qs]
+    if request.GET.get("alerte") == "incomplet":
+        lignes = [(p, m) for p, m in lignes if m]
+    compteurs = {s: Produit.objects.filter(statut=s).count() for s in Statut.values}
+    return render(
+        request,
+        "workshop/catalogue/liste.html",
+        {
+            "actif": "catalogue",
+            "lignes": lignes,
+            "statut": statut,
+            "categorie": categorie,
+            "recherche": recherche,
+            "categories": Categorie.objects.all(),
+            "statuts": Statut.choices,
+            "compteurs": compteurs,
+            "total": sum(compteurs.values()),
+            "marche": marche,
+        },
+    )
+
+
+@require_http_methods(["GET", "POST"])
+@permission("accounts.gerer_catalogue")
+def nouveau(request):
+    form = NouveauProduitForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        produit = form.save()
+        journaliser(AuditEvent.Action.PRODUIT_CREE, acteur=request.user, cible=produit)
+        messages.success(request, _("Brouillon créé. Ajoutez les variantes et les visuels."))
+        return redirect("workshop:produit", pk=produit.pk)
+    return render(request, "workshop/catalogue/nouveau.html", {"actif": "catalogue", "form": form})
+
+
+# --- Édition ------------------------------------------------------------
+
+
+def _formulaires(request, produit, marche, donnees=None):
+    peut_prix = request.user.has_perm("accounts.modifier_prix")
+    Formset = formset_variantes()
+    return (
+        ProduitForm(donnees, instance=produit, marche=marche, prefix="fiche"),
+        Formset(
+            donnees,
+            instance=produit,
+            prefix="variantes",
+            form_kwargs={
+                "marche": marche,
+                "peut_modifier_prix": peut_prix,
+                "famille": produit.categorie.famille if produit.categorie_id else None,
+            },
+        ),
+    )
+
+
+def _enregistrer(request, produit, marche, form, formset):
+    avant = {f: getattr(produit, f) for f in form.changed_data if f != "zones_autorisees"}
+    form.save()
+    changements_prix = []
+    for vform in formset.forms:
+        if not getattr(vform, "cleaned_data", None) or not (vform.has_changed() or vform.instance.pk):
+            continue
+        if not vform.instance.pk and not vform.cleaned_data.get("sku"):
+            continue
+        variante = vform.save(commit=False)
+        variante.produit = produit
+        variante.save()
+        montant = vform.cleaned_data.get("montant")
+        if "montant" in vform.changed_data and not vform.fields["montant"].disabled:
+            ancien = Prix.objects.filter(variante=variante, marche=marche).first()
+            if montant:
+                Prix.objects.update_or_create(variante=variante, marche=marche, defaults={"montant": montant})
+            elif ancien:
+                ancien.delete()
+            changements_prix.append((variante.sku, ancien.montant if ancien else None, montant))
+    if produit.statut == Statut.PUBLIE and (absents := publication.manques(produit, marche)):
+        raise FicheIncomplete(absents)
+    if form.changed_data:
+        journaliser(
+            AuditEvent.Action.PRODUIT_MODIFIE,
+            acteur=request.user,
+            cible=produit,
+            champs=sorted(form.changed_data),
+            avant={k: str(v)[:80] for k, v in avant.items()},
+        )
+    for sku, ancien, nouveau in changements_prix:
+        journaliser(
+            AuditEvent.Action.PRIX_MODIFIE,
+            acteur=request.user,
+            cible=produit,
+            sku=sku,
+            avant=ancien,
+            apres=nouveau,
+            devise=marche.devise,
+        )
+
+
+@require_http_methods(["GET", "POST"])
+@permission("accounts.gerer_catalogue")
+def produit(request, pk):
+    produit = get_object_or_404(Produit.objects.select_related("categorie"), pk=pk)
+    marche = marche_actif()
+    if request.method == "POST":
+        form, formset = _formulaires(request, produit, marche, request.POST)
+        if form.is_valid() and formset.is_valid():
+            try:
+                with transaction.atomic():
+                    _enregistrer(request, produit, marche, form, formset)
+            except FicheIncomplete as exc:
+                produit.refresh_from_db()
+                messages.error(
+                    request,
+                    _("Modification refusée : une fiche publiée doit rester complète. Manque : %(m)s.")
+                    % {"m": ", ".join(exc.manques)},
+                )
+            else:
+                messages.success(request, _("Fiche enregistrée."))
+                return redirect("workshop:produit", pk=produit.pk)
+    else:
+        form, formset = _formulaires(request, produit, marche)
+    return render(
+        request,
+        "workshop/catalogue/produit.html",
+        {
+            "actif": "catalogue",
+            "produit": produit,
+            "form": form,
+            "formset": formset,
+            "marche": marche,
+            "controles": publication.controles(produit, marche),
+            "visuel_form": VisuelForm(),
+            "images": produit.images.select_related("media"),
+            "journal": AuditEvent.objects.filter(cible_type="catalog.Produit", cible_id=str(produit.pk))[:12],
+            "peut_publier": request.user.has_perm("accounts.publier_catalogue"),
+            "peut_prix": request.user.has_perm("accounts.modifier_prix"),
+        },
+    )
+
+
+@require_POST
+@permission("accounts.gerer_catalogue")
+def ajouter_visuel(request, pk):
+    produit = get_object_or_404(Produit, pk=pk)
+    form = VisuelForm(request.POST, request.FILES)
+    if form.is_valid():
+        fichier = form.cleaned_data["fichier"]
+        try:
+            media = importer(
+                fichier.read(),
+                fichier.name,
+                alt=form.cleaned_data["alt"],
+                droits=form.cleaned_data["droits"],
+                est_demo=form.cleaned_data["est_demo"],
+                auteur=request.user,
+            )
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+        else:
+            ordre = (produit.images.aggregate(m=Min("ordre"))["m"] or 0) + produit.images.count()
+            ImageProduit.objects.create(produit=produit, media=media, ordre=ordre)
+            journaliser(AuditEvent.Action.MEDIA_AJOUTE, acteur=request.user, cible=produit, media=str(media.cle))
+            messages.success(request, _("Visuel ajouté. Dérivés générés au format 4:5."))
+    else:
+        messages.error(request, " ".join(e for erreurs in form.errors.values() for e in erreurs))
+    return redirect(reverse("workshop:produit", args=[produit.pk]) + "#visuels")
+
+
+@require_POST
+@permission("accounts.gerer_catalogue")
+def modifier_visuel(request, pk, image_pk):
+    produit = get_object_or_404(Produit, pk=pk)
+    image = get_object_or_404(ImageProduit.objects.select_related("media"), pk=image_pk, produit=produit)
+    if request.POST.get("action") == "retirer":
+        restantes = produit.images.exclude(pk=image.pk)
+        if produit.statut == Statut.PUBLIE and not any(i.media.publiable for i in restantes):
+            messages.error(request, _("Une fiche publiée garde au moins un visuel documenté."))
+        else:
+            image.delete()
+            messages.success(request, _("Visuel retiré de la fiche (le fichier reste dans la médiathèque)."))
+    elif request.POST.get("action") == "principal":
+        plus_petit = produit.images.aggregate(m=Min("ordre"))["m"] or 0
+        image.ordre = max(0, plus_petit - 1) if plus_petit else 0
+        produit.images.exclude(pk=image.pk).filter(ordre__lte=image.ordre).update(ordre=image.ordre + 1)
+        image.save(update_fields=["ordre"])
+        messages.success(request, _("Visuel principal mis à jour."))
+    else:
+        form = DocumentationVisuelForm(request.POST)
+        if form.is_valid():
+            media = image.media
+            media.alt, media.droits = form.cleaned_data["alt"], form.cleaned_data["droits"]
+            if produit.statut == Statut.PUBLIE and not media.publiable:
+                messages.error(request, _("Un visuel d’une fiche publiée garde son texte alternatif et ses droits."))
+            else:
+                media.save(update_fields=["alt", "droits"])
+                messages.success(request, _("Visuel documenté."))
+    return redirect(reverse("workshop:produit", args=[produit.pk]) + "#visuels")
+
+
+# --- Aperçu et publication ----------------------------------------------
+
+
+@require_GET
+@permission("accounts.gerer_catalogue")
+def apercu(request, pk):
+    """Rendu du gabarit public, privé (WORKSHOP), même pour un brouillon."""
+    produit = get_object_or_404(Produit.objects.select_related("categorie"), pk=pk)
+    marche = marche_actif()
+    variantes = list(variantes_vendues_qs(marche).filter(produit=produit)) if marche else []
+    sku = request.GET.get("variante", "").upper()
+    choisie = next((v for v in variantes if v.sku == sku), None) or next(
+        (v for v in variantes if v.disponible), variantes[0] if variantes else None
+    )
+    set_urlconf("nevarys.urls_beauty")  # liens et images du gabarit public
+    try:
+        html = render_to_string(
+            "storefront/_fiche.html",
+            {
+                "produit": produit,
+                "variantes": variantes,
+                "choisie": choisie,
+                "marche": marche,
+                "images": [i.media for i in produit.images.select_related("media")],
+                "zones": vitrine.zones(marche, produit),
+                "apercu": True,
+                "action_variante": request.path,
+                "noindex": True,
+            },
+            request=request,
+        )
+    finally:
+        set_urlconf(request.urlconf)
+    return render(
+        request,
+        "workshop/catalogue/apercu.html",
+        {
+            "actif": "catalogue",
+            "produit": produit,
+            "contenu": html,
+            "manques": publication.manques(produit, marche),
+            "sans_variante": not variantes,
+        },
+    )
+
+
+@require_POST
+@permission("accounts.gerer_catalogue", "accounts.publier_catalogue")
+def publier(request, pk):
+    produit = get_object_or_404(Produit, pk=pk)
+    try:
+        publication.publier(produit, request.user)
+    except publication.PublicationRefusee as exc:
+        messages.error(request, _("Publication refusée. Manque : %(m)s.") % {"m": ", ".join(exc.manques)})
+    else:
+        messages.success(request, _("Fiche publiée sur BEAUTY. Action tracée dans l’historique."))
+    return redirect("workshop:produit", pk=produit.pk)
+
+
+@require_POST
+@permission("accounts.gerer_catalogue", "accounts.publier_catalogue")
+def changer_statut(request, pk):
+    produit = get_object_or_404(Produit, pk=pk)
+    if request.POST.get("statut") == Statut.ARCHIVE:
+        publication.archiver(produit, request.user)
+        messages.success(request, _("Fiche archivée : retirée de BEAUTY et de l’application."))
+    elif request.POST.get("statut") == Statut.BROUILLON:
+        publication.repasser_en_brouillon(produit, request.user)
+        messages.success(request, _("Fiche repassée en brouillon : retirée de BEAUTY."))
+    return redirect("workshop:produit", pk=produit.pk)
+
+
+# --- Collections ----------------------------------------------------------
+
+
+@require_GET
+@permission("accounts.gerer_catalogue")
+def collections(request):
+    return render(
+        request,
+        "workshop/catalogue/collections.html",
+        {
+            "actif": "collections",
+            "collections": Collection.objects.annotate(nb=Count("produits")).select_related("visuel"),
+        },
+    )
+
+
+@require_http_methods(["GET", "POST"])
+@permission("accounts.gerer_catalogue")
+def collection(request, pk):
+    obj = get_object_or_404(Collection, pk=pk)
+    form = CollectionForm(request.POST or None, instance=obj)
+    formset = CollectionProduitsFormSet(request.POST or None, instance=obj, prefix="produits")
+    if request.method == "POST":
+        action = request.POST.get("statut")
+        if action in Statut.values and action != obj.statut:
+            if not request.user.has_perm("accounts.publier_catalogue"):
+                raise PermissionDenied
+            obj.statut = action
+            obj.save(update_fields=["statut", "modifie_le"])
+            journaliser(AuditEvent.Action.COLLECTION_MODIFIEE, acteur=request.user, cible=obj, statut=action)
+            messages.success(request, _("Statut de la collection : %(s)s.") % {"s": obj.get_statut_display()})
+            return redirect("workshop:collection", pk=obj.pk)
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                form.save()
+                formset.save()
+                if obj.mise_en_avant:
+                    Collection.objects.exclude(pk=obj.pk).update(mise_en_avant=False)
+                journaliser(
+                    AuditEvent.Action.COLLECTION_MODIFIEE,
+                    acteur=request.user,
+                    cible=obj,
+                    champs=sorted(form.changed_data),
+                )
+            messages.success(request, _("Collection enregistrée."))
+            return redirect("workshop:collection", pk=obj.pk)
+    return render(
+        request,
+        "workshop/catalogue/collection.html",
+        {
+            "actif": "collections",
+            "collection": obj,
+            "form": form,
+            "formset": formset,
+            "peut_publier": request.user.has_perm("accounts.publier_catalogue"),
+        },
+    )
+
+
+# --- Médiathèque ----------------------------------------------------------
+
+
+@require_GET
+@permission("accounts.gerer_medias")
+def medias(request):
+    liste = Media.objects.annotate(usages=Count("images_produit", distinct=True) + Count("collections", distinct=True))
+    if request.GET.get("filtre") == "incomplet":
+        liste = [m for m in liste if not m.publiable]
+    return render(
+        request,
+        "workshop/catalogue/medias.html",
+        {"actif": "medias", "medias": liste, "filtre": request.GET.get("filtre", "")},
+    )

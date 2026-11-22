@@ -44,6 +44,9 @@ INSTALLED_APPS = [
     "core",
     "accounts",
     "operations",
+    "catalog",
+    "inventory",
+    "media",
     "storefront",
     "workshop",
 ]
@@ -80,6 +83,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.nevarys",
+                "workshop.context_processors.navigation",
             ],
         },
     },
@@ -159,6 +163,16 @@ STORAGES = {
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 WHITENOISE_MAX_AGE = 3600
+
+# --- Médias ------------------------------------------------------------
+# Adaptateur local : fichiers privés hors des statiques, servis par une vue
+# contrôlée (brouillons protégés). Le lot 4 ajoutera Cloud Storage.
+NEVARYS_MEDIA_STOCKAGE = env("NEVARYS_MEDIA_STOCKAGE", "media.stockage.StockageLocal")
+NEVARYS_MEDIA_ROOT = Path(env("NEVARYS_MEDIA_ROOT", str(BASE_DIR / "var" / "media")))
+NEVARYS_MEDIA_POIDS_MAX = 10 * 1024 * 1024
+NEVARYS_MEDIA_COTE_MAX = 6000
+DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
 
 # --- Courriel ------------------------------------------------------------
 DEFAULT_FROM_EMAIL = env("NEVARYS_EMAIL_EXPEDITEUR", "NÉVARYS <ne-pas-repondre@example.com>")

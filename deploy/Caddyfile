@@ -6,6 +6,9 @@
 
 (commun) {
 	encode zstd gzip
+	request_body {
+		max_size 12MB
+	}
 	header -Server
 	# Les sondes restent internes : Docker et la supervision les appellent
 	# directement sur web:8000 avec l'hôte « web ».

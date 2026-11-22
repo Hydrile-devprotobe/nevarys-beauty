@@ -8,6 +8,7 @@ Boutique **NÉVARYS BEAUTY** (web + app iOS/Android) et portail interne **NÉVAR
 | [`identite/`](identite/) | Logo d’origine, planches, signatures SVG | Fourni + déclinaisons du lot 0 |
 | [`design/`](design/) | Lot 0 : [spécification](design/SPEC-CONCEPTION.md), [prototype](design/prototype/), [captures](design/captures/) | Livré |
 | `nevarys/`, `core/`, `accounts/`, `operations/`, `storefront/`, `workshop/` | Socle Django : deux interfaces routées par hôte, comptes staff, MFA | Lot 1 |
+| `catalog/`, `inventory/`, `media/` | Catalogue éditable, stock journalisé, médias privés, boutique BEAUTY et `GET /catalog` | Lot 2 |
 | [`mobile/`](mobile/) | Client Expo (démo, catalogue fictif, paiement simulé) | Existant, branchement API au lot 6 |
 
 ## Démarrer en local
@@ -77,6 +78,41 @@ Les groupes sont définis dans [`accounts/roles.py`](accounts/roles.py) et resyn
 
 Les modules métier arrivent aux lots 2 et 3. Leurs URL existent déjà et appliquent la permission côté serveur : 403 sans le droit.
 
+## Catalogue, stock et médias (lot 2)
+
+Le parcours WORKSHOP suit les étapes de la conception : **rédiger → ajouter les variantes → ajouter les visuels → prévisualiser → publier → consulter depuis BEAUTY**.
+
+```bash
+uv run python manage.py nevarys_seed_demo
+```
+
+Cette commande charge la collection de démonstration « Rituel Éclat » : 6 fiches publiées, 1 brouillon textile volontairement incomplet, zones Douala et Yaoundé, prix en XAF et stock initial. Elle est idempotente et refusée si `NEVARYS_ENV=production`. Fiches, zones et visuels portent le drapeau « démonstration » et sont étiquetés sur BEAUTY. Une fiche de démonstration n’est pas publiable en production.
+
+- **Modèle** ([`catalog/models.py`](catalog/models.py)) :
+  - marché (pays, devise, libellé FCFA, fuseau, opérateurs ; seul `CM` est actif), classes fiscales en points de base, zones livrables (une zone doit être validée par la logistique) ;
+  - catégories portant la famille réglementaire, collections ordonnées ;
+  - produits à slug stable et statut brouillon, publié ou archivé ; variantes SKU uniques sans tenir compte de la casse et figées après création ; options contenance, taille et couleur ;
+  - prix entiers par marché. Un produit n’est vendu que s’il est publié et qu’une variante active a un prix sur le marché actif.
+- **Publication** ([`catalog/publication.py`](catalog/publication.py)). Contrôles par famille :
+  - cosmétique : fonction, INCI, quantité nette, précautions, dossier fournisseur ;
+  - parfum : en plus, format, notes approuvées et autorisation de transport sur une zone livrable ;
+  - textile : composition, tailles, guide des mesures.
+
+  Toutes les familles exigent en outre un prix sur le marché actif et un visuel documenté (texte alternatif et droits). Publication, refus, archivage et changements de prix sont journalisés. Une fiche publiée doit rester complète.
+- **Droits** : Catalogue et Communication rédige et publie mais ne modifie pas les prix ; la Direction fait tout ; la Logistique gère le stock sans accès au catalogue. Aucun de ces écrans n’expose de donnée client.
+- **Stock** ([`inventory/services.py`](inventory/services.py)) : aucune saisie directe. Chaque changement est un mouvement typé et motivé, écrit sous verrou (`SELECT … FOR UPDATE`), avec le stock après mouvement. Les réceptions créent un lot fournisseur (numéro, péremption) ; le lot 3 rattachera les lignes de commande préparées aux lots. Une variante utilisée par un mouvement (et plus tard par une commande) ne peut pas être supprimée : on l’archive.
+- **Médias** ([`media/`](media/)) :
+  - formats JPEG, PNG et WebP, 10 Mo et 6000 px au plus ;
+  - à l’import : décodage puis réencodage, métadonnées retirées, recadrage 4:5, dérivés WebP de 320, 640 et 1200 px ;
+  - adaptateur local (`NEVARYS_MEDIA_ROOT`, volume `/data/medias` dans l’image) : rien n’est servi directement ;
+  - BEAUTY ne sert un visuel que s’il illustre un produit vendu ou une collection publiée, ce qui garde les brouillons protégés y compris en local ; WORKSHOP le sert à l’équipe catalogue sans cache ;
+  - Cloud Storage arrive au lot 4.
+- **BEAUTY** :
+  - pages : accueil (collection en ouverture), collection, boutique filtrable (catégorie, recherche, disponibilité, tri ; paramètres d’URL, sans JavaScript requis), fiche avec choix de variante, état indisponible et livraison par zone autorisée ;
+  - titre et métadescription propres à chaque page ; `noindex` sur les filtres et les variantes ;
+  - `robots.txt` exclut panier, commande, suivi et API ; images responsives aux dimensions déclarées.
+- **API mobile** : `GET /api/catalog` sur l’hôte BEAUTY respecte le contrat de [`mobile/README.md`](mobile/README.md) : `currency`, `products[].variants[]` avec `amount` entier et `available`, `zones[]`. Elle ajoute des champs facultatifs : `country`, `demo`, `zoneIds` pour les parfums, `delay` et `areas` pour les zones.
+
 ## Architecture du socle
 
 - **Une application, deux interfaces.** [`nevarys/hosts.py`](nevarys/hosts.py) valide l’hôte (ALLOWED_HOSTS), puis choisit l’URLconf : [`urls_beauty.py`](nevarys/urls_beauty.py) ou [`urls_workshop.py`](nevarys/urls_workshop.py). Un hôte inconnu reçoit 400 avant toute route. Les routes staff (`/admin/`, `/comptes/…`, sections WORKSHOP) n’existent que dans l’URLconf WORKSHOP.
@@ -124,6 +160,8 @@ Recette HTTP de l’accès local (serveur lancé) :
 ```bash
 python3 scripts/verifier_http.py
 ```
+
+Avec les données de démonstration, ajouter `--catalogue` : le script vérifie alors le contrat `GET /catalog`, la collection, une fiche publiée, le brouillon invisible et la famille masquée.
 
 Accès de production vérifié indépendamment, sur l’image réelle :
 

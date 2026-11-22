@@ -1,0 +1,15 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Aperçu" %} — {{ produit.nom }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:produits' %}">{% translate "Catalogue" %}</a> › <a href="{% url 'workshop:produit' produit.pk %}">{{ produit.nom }}</a> › {% translate "Aperçu" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre">
+  <div><h1>{% translate "Aperçu BEAUTY" %} — {{ produit.nom }}</h1><p class="petit texte-sourdine">{% translate "Gabarit public, rendu en privé : jamais indexé, aucun ajout au panier." %}</p></div>
+  <div class="actions"><a class="btn btn--discret" href="{% url 'workshop:produit' produit.pk %}">{% include "includes/icone.html" with nom="retour" %}{% translate "Retour à l’édition" %}</a></div>
+</div>
+{% if manques %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "Fiche incomplète : publication impossible." %}</strong><p>{{ manques|join:", " }}.</p></div></div>{% endif %}
+{% if sans_variante %}<div class="avis avis--info">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Aucune variante en vente avec un prix : le prix et le choix de variante n’apparaissent pas encore." %}</div></div>{% endif %}
+<div class="cadre-apercu large">
+  <p class="bandeau-apercu">{% if produit.statut == "publie" %}{% translate "APERÇU — version en ligne" %}{% else %}{% translate "APERÇU — non publié" %}{% endif %}</p>
+  <div class="beauty apercu-beauty"><div class="b-principal">{{ contenu|safe }}</div></div>
+</div>
+{% endblock %}

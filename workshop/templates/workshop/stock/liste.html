@@ -1,0 +1,21 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Stock" %}{% endblock %}
+{% block fil %}{% translate "Stock" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Stock" %}</h1><p class="petit texte-sourdine">{% translate "Un entrepôt · disponible = physique − réservé · chaque changement est un mouvement motivé" %}</p></div></div>
+<nav class="onglets" aria-label="{% translate 'Filtre' %}"><a href="?"{% if not filtre %} aria-current="page"{% endif %}>{% translate "Tous les SKU" %}</a><a href="?filtre=bas"{% if filtre == "bas" %} aria-current="page"{% endif %}>{% translate "Stock bas" %}</a><a href="?filtre=rupture"{% if filtre == "rupture" %} aria-current="page"{% endif %}>{% translate "Rupture" %}</a></nav>
+<form class="barre-filtres" method="get">{% if filtre %}<input type="hidden" name="filtre" value="{{ filtre }}">{% endif %}<div class="champ"><label for="s-q">{% translate "Rechercher" %}</label><input id="s-q" name="q" class="saisie" type="search" value="{{ recherche }}" placeholder="{% translate 'SKU ou produit' %}"></div><button class="btn btn--discret btn--compact" type="submit">{% translate "Filtrer" %}</button></form>
+<div class="panneau tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{% translate "Stock par SKU" %}</caption>
+  <thead><tr><th scope="col">{% translate "SKU" %}</th><th scope="col">{% translate "Produit" %}</th><th scope="col" class="nombre">{% translate "Physique" %}</th><th scope="col" class="nombre">{% translate "Réservé" %}</th><th scope="col" class="nombre">{% translate "Disponible" %}</th><th scope="col" class="nombre">{% translate "Seuil" %}</th><th scope="col">{% translate "État" %}</th></tr></thead>
+  <tbody>{% for v in variantes %}<tr>
+    <td data-libelle="{% translate 'SKU' %}" class="num"><a href="{% url 'workshop:stock_variante' v.sku %}">{{ v.sku }}</a></td>
+    <td data-libelle="{% translate 'Produit' %}">{{ v.produit.nom }} · {{ v.libelle }}{% if v.produit.statut != "publie" %} <span class="texte-sourdine">({{ v.produit.get_statut_display|lower }})</span>{% endif %}</td>
+    <td data-libelle="{% translate 'Physique' %}" class="nombre">{{ v.stock_physique }}</td>
+    <td data-libelle="{% translate 'Réservé' %}" class="nombre">{{ v.stock_reserve }}</td>
+    <td data-libelle="{% translate 'Disponible' %}" class="nombre"><strong>{{ v.disponible }}</strong></td>
+    <td data-libelle="{% translate 'Seuil' %}" class="nombre">{{ v.seuil_alerte }}</td>
+    <td data-libelle="{% translate 'État' %}">{% include "workshop/stock/_etat.html" %}</td>
+  </tr>{% empty %}<tr><td colspan="7">{% translate "Aucun SKU dans cette vue." %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

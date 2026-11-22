@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 
@@ -11,8 +12,17 @@ class Section:
     titre: str
     icone: str
     permission: str
-    lot: str
     description: str
+    vue: str | None = None  # None : module à venir (page d'attente)
+    lot: str = ""
+
+    @property
+    def url(self):
+        return reverse(self.vue) if self.vue else reverse("workshop:section", args=[self.cle])
+
+    @property
+    def disponible(self):
+        return self.vue is not None
 
 
 SECTIONS = (
@@ -21,41 +31,56 @@ SECTIONS = (
         _("Catalogue"),
         "boutique",
         "accounts.gerer_catalogue",
-        "2",
-        _("Fiches produit, variantes SKU, brouillon, aperçu et publication."),
+        _("Fiches produit, variantes SKU, visuels, aperçu et publication."),
+        vue="workshop:produits",
+    ),
+    Section(
+        "collections",
+        _("Collections"),
+        "image",
+        "accounts.gerer_catalogue",
+        _("Sélections éditoriales et ouverture de l’accueil."),
+        vue="workshop:collections",
     ),
     Section(
         "medias",
         _("Médias"),
         "image",
         "accounts.gerer_medias",
-        "2",
-        _("Téléversement, texte alternatif et droits d’usage."),
+        _("Visuels téléversés, texte alternatif et droits d’usage."),
+        vue="workshop:medias",
+    ),
+    Section(
+        "stock",
+        _("Stock"),
+        "stock",
+        "accounts.voir_stock",
+        _("Disponible, réservé, lots fournisseurs et mouvements motivés."),
+        vue="workshop:stock",
     ),
     Section(
         "campagnes",
         _("Campagnes"),
         "campagne",
         "accounts.gerer_campagnes",
-        "2",
         _("Mise en avant planifiée de l’accueil et liens UTM."),
+        lot="4",
     ),
     Section(
         "commandes",
         _("Commandes"),
         "suivi",
         "accounts.voir_commandes",
-        "3",
         _("Préparation, expédition, retours et rapprochement."),
+        lot="3",
     ),
-    Section("stock", _("Stock"), "stock", "accounts.voir_stock", "2", _("Disponible, réservé et mouvements motivés.")),
     Section(
         "reglages",
         _("Réglages"),
         "reglages",
         "accounts.gerer_reglages",
-        "2",
         _("Profil de marché Cameroun, zones livrables."),
+        lot="4",
     ),
 )
 PAR_CLE = {s.cle: s for s in SECTIONS}

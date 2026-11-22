@@ -1,20 +1,35 @@
-{% extends "storefront/base.html" %}{% load static i18n %}
+{% extends "storefront/base.html" %}{% load static i18n medias %}
 {% block contenu %}
-<section class="ouverture ouverture--sobre" aria-labelledby="titre-ouverture">
-  <img class="monogramme" src="{% static 'img/monogramme-nevarys-or.svg' %}" alt="">
+{% if collection %}
+<section class="ouverture" aria-labelledby="titre-ouverture">
+  {% image_media collection.visuel tailles="(min-width: 1240px) 1192px, 100vw" prioritaire=True alt="" %}
+  {% if collection.visuel.est_demo %}<span class="etiquette-demo">{% translate "Visuel de démonstration" %}</span>{% endif %}
   <div class="copie">
-    <p class="surtitre">NÉVARYS BEAUTY</p>
+    <p class="surtitre">{{ collection.surtitre }} {{ collection.nom }}</p>
     <h1 id="titre-ouverture" class="titre-edito t-xxl">{% translate "La beauté," %}<br>{% translate "en signature." %}</h1>
-    <p>{% translate "Soins, parfums et vestiaire sélectionnés avec soin. La boutique ouvre bientôt au Cameroun." %}</p>
+    {% if collection.accroche %}<p>{{ collection.accroche }}</p>{% endif %}
+    <div class="ligne envelopper"><a class="btn btn--or" href="{% url 'collection' collection.slug %}">{% translate "Découvrir la collection" %} {% include "includes/icone.html" with nom="fleche" %}</a><a class="btn btn--lien lien-ivoire" href="{% url 'boutique' %}">{% translate "Toute la boutique" %}</a></div>
   </div>
 </section>
+{% else %}
+<section class="ouverture ouverture--sobre" aria-labelledby="titre-ouverture">
+  <img class="monogramme" src="{% static 'img/monogramme-nevarys-or.svg' %}" alt="" width="260" height="260">
+  <div class="copie"><p class="surtitre">NÉVARYS BEAUTY</p><h1 id="titre-ouverture" class="titre-edito t-xxl">{% translate "La beauté," %}<br>{% translate "en signature." %}</h1>
+  <a class="btn btn--or" href="{% url 'boutique' %}">{% translate "Découvrir la boutique" %}</a></div>
+</section>
+{% endif %}
+<section class="b-section" aria-labelledby="titre-selection">
+  <div class="titre-section"><h2 id="titre-selection" class="titre-edito t-l">{% translate "La sélection" %}</h2><a href="{% url 'boutique' %}" class="btn--lien">{% translate "Tout voir" %}</a></div>
+  {% if selection %}<ul class="grille-produits">{% for p in selection %}{% include "storefront/_carte.html" %}{% endfor %}</ul>
+  {% else %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="boutique" taille="l" %}</div><h3 class="titre-edito t-m">{% translate "La boutique se prépare" %}</h3><p class="texte-sourdine">{% translate "Aucun article n’est en vente pour le moment." %}</p></div>{% endif %}
+</section>
 <section class="b-section" aria-labelledby="titre-promesses">
-  <h2 id="titre-promesses" class="titre-edito t-l">{% translate "Ce qui vous attend" %}</h2>
+  <h2 id="titre-promesses" class="sr-only">{% translate "Livraison et paiement" %}</h2>
   <ul class="grille-produits">
-    <li class="pile-s">{% include "includes/icone.html" with nom="boutique" taille="l" %}<strong>{% translate "Une sélection courte" %}</strong><span class="petit texte-sourdine">{% translate "Des fiches complètes : usage, ingrédients, précautions." %}</span></li>
-    <li class="pile-s">{% include "includes/icone.html" with nom="telephone" taille="l" %}<strong>{% translate "Mobile Money" %}</strong><span class="petit texte-sourdine">{% translate "MTN MoMo ou Orange Money, validé sur votre téléphone." %}</span></li>
     <li class="pile-s">{% include "includes/icone.html" with nom="camion" taille="l" %}<strong>{% translate "Livraison par zone" %}</strong><span class="petit texte-sourdine">{% translate "Frais et délai affichés avant paiement." %}</span></li>
+    <li class="pile-s">{% include "includes/icone.html" with nom="telephone" taille="l" %}<strong>{% translate "Mobile Money" %}</strong><span class="petit texte-sourdine">{% translate "MTN MoMo ou Orange Money, validé sur votre téléphone." %}</span></li>
     <li class="pile-s">{% include "includes/icone.html" with nom="suivi" taille="l" %}<strong>{% translate "Suivi sans compte" %}</strong><span class="petit texte-sourdine">{% translate "Un lien privé pour retrouver votre commande." %}</span></li>
+    <li class="pile-s">{% include "includes/icone.html" with nom="demitour" taille="l" %}<strong>{% translate "Retours encadrés" %}</strong><span class="petit texte-sourdine">{% translate "Conditions affichées avant paiement." %}</span></li>
   </ul>
 </section>
 {% endblock %}

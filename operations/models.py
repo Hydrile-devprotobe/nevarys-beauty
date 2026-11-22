@@ -15,6 +15,16 @@ class AuditEvent(models.Model):
         CODES_SECOURS_REGENERES = "codes_secours_regeneres", _("Codes de secours régénérés")
         MFA_REINITIALISE = "mfa_reinitialise", _("MFA réinitialisé")
         ROLES_MODIFIES = "roles_modifies", _("Rôles modifiés")
+        PRODUIT_CREE = "produit_cree", _("Produit créé")
+        PRODUIT_MODIFIE = "produit_modifie", _("Produit modifié")
+        PRODUIT_PUBLIE = "produit_publie", _("Produit publié")
+        PRODUIT_REFUSE = "produit_refuse", _("Publication refusée")
+        PRODUIT_ARCHIVE = "produit_archive", _("Produit archivé")
+        PRIX_MODIFIE = "prix_modifie", _("Prix modifié")
+        MEDIA_AJOUTE = "media_ajoute", _("Visuel ajouté")
+        COLLECTION_MODIFIEE = "collection_modifiee", _("Collection modifiée")
+        STOCK_AJUSTE = "stock_ajuste", _("Stock ajusté")
+        DONNEES_DEMO = "donnees_demo", _("Données de démonstration chargées")
 
     cree_le = models.DateTimeField(_("horodatage"), auto_now_add=True, db_index=True)
     acteur = models.ForeignKey(
