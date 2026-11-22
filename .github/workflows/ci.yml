@@ -109,4 +109,5 @@ jobs:
         if: always()
         run: docker logs web 2>&1 | tail -50 || true
       - name: Taille de l'image
-        run: docker image inspect nevarys:ci --format 'Image : {{.Size}} octets'
+        run: |
+          docker image inspect nevarys:ci --format 'Image : {{.Size}} octets'
