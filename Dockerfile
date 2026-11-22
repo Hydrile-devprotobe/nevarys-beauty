@@ -23,7 +23,7 @@ RUN --mount=type=secret,id=ca_bundle,required=false --mount=type=cache,target=/r
 FROM deps AS build
 COPY . .
 RUN DJANGO_SETTINGS_MODULE=nevarys.settings.build /opt/venv/bin/python manage.py collectstatic --noinput \
-    && /opt/venv/bin/python -m compileall -q accounts catalog core inventory media nevarys operations storefront workshop \
+    && /opt/venv/bin/python -m compileall -q accounts catalog core inventory media nevarys operations orders payments storefront workshop \
     && chmod -R a+rX,go-w /app
 
 # --- Développement local -------------------------------------------------

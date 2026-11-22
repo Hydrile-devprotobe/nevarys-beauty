@@ -1,0 +1,7 @@
+{% load i18n %}{% with p=c.statut_paiement l=c.statut_logistique %}
+{% if p == "paye" %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{{ c.get_statut_paiement_display }}</span>
+{% elif p == "en_attente" %}<span class="statut statut--attente">{% include "includes/icone.html" with nom="horloge" %}{% translate "En attente" %}</span>
+{% elif p == "a_verifier" %}<span class="statut statut--verif">{% include "includes/icone.html" with nom="alerte" %}{% translate "À vérifier" %}</span>
+{% else %}<span class="statut statut--erreur">{% include "includes/icone.html" with nom="refus" %}{% translate "Paiement non abouti" %}</span>{% endif %}
+{% if not seulement_paiement %}{% if l == "bloquee" %} <span class="statut statut--verif">{% include "includes/icone.html" with nom="cadenas" %}{{ c.get_statut_logistique_display }}</span>{% elif l != "aucune" %} <span class="statut {% if l == "expediee" or l == "livree" %}statut--ok{% else %}statut--attente{% endif %}">{% include "includes/icone.html" with nom="boite" %}{{ c.get_statut_logistique_display }}</span>{% endif %}{% endif %}
+{% endwith %}

@@ -14,13 +14,14 @@ import sys
 from urllib.parse import urlsplit
 
 
-def requete(base, hote, chemin, https=False):
+def requete(base, hote, chemin, https=False, methode="GET", corps=None, extra=None):
     url = urlsplit(base)
     connexion = http.client.HTTPConnection(url.hostname, url.port or 80, timeout=10)
     entetes = {"Host": hote, "User-Agent": "nevarys-verification"}
     if https:
         entetes["X-Forwarded-Proto"] = "https"  # ce qu'ajoute Caddy
-    connexion.request("GET", chemin, headers=entetes)
+    entetes.update(extra or {})
+    connexion.request(methode, chemin, body=corps, headers=entetes)
     reponse = connexion.getresponse()
     corps = reponse.read().decode("utf-8", "replace")
     resultat = (
@@ -41,13 +42,14 @@ def main():
     parser.add_argument("--sonde", default="localhost")
     parser.add_argument("--production", action="store_true", help="HTTPS attendu derrière Caddy.")
     parser.add_argument("--catalogue", action="store_true", help="Données de démonstration chargées (lot 2).")
+    parser.add_argument("--achat", action="store_true", help="Routes d'achat invité (lot 3), sans paiement.")
     args = parser.parse_args()
     https = args.production
     echecs = 0
 
-    def verifier(libelle, hote, chemin, statut, contient=None, location=None, controle=None):
+    def verifier(libelle, hote, chemin, statut, contient=None, location=None, controle=None, **options):
         nonlocal echecs
-        code, entetes, cookies, corps = requete(args.base, hote, chemin, https=https)
+        code, entetes, cookies, corps = requete(args.base, hote, chemin, https=https, **options)
         ok = code == statut
         ok = ok and (contient is None or contient in corps)
         ok = ok and (location is None or entetes.get("location", "").startswith(location))
@@ -99,6 +101,36 @@ def main():
         verifier("brouillon invisible", args.beauty, "/produit/foulard-signature/", 404)
         verifier("famille sans produit publié masquée", args.beauty, "/boutique/?cat=vestiaire", 404)
         verifier("robots.txt", args.beauty, "/robots.txt", 200, contient="Disallow: /panier")
+    if args.achat:
+        json_api = {"Content-Type": "application/json"}
+        verifier("panier invité", args.beauty, "/panier/", 200, contient="panier")
+        verifier("retrouver une commande", args.beauty, "/suivi/", 200, contient="Suivi de commande")
+        verifier("jeton de suivi inconnu", args.beauty, "/suivi/jeton-invente/", 404)
+        verifier(
+            "POST /checkouts sans Idempotency-Key refusé",
+            args.beauty,
+            "/api/checkouts",
+            422,
+            methode="POST",
+            corps="{}",
+            extra=json_api,
+        )
+        verifier(
+            "GET /checkouts/{id} sans jeton",
+            args.beauty,
+            "/api/checkouts/00000000-0000-4000-8000-000000000000",
+            404,
+        )
+        verifier(
+            "notification non signée refusée",
+            args.beauty,
+            "/paiements/notifications/notchpay/",
+            403,
+            methode="POST",
+            corps='{"id":"evt_x","type":"payment.complete","data":{}}',
+            extra=json_api,
+        )
+        verifier("WORKSHOP : commandes protégées", args.workshop, "/commandes/", 302, location="/comptes/connexion/")
     if args.production:
         verifier(
             "cookie CSRF __Host- et Secure",

@@ -1,0 +1,407 @@
+"""WORKSHOP — commandes, logistique, rapprochement, remboursements et SAV."""
+
+import csv
+
+from django import forms
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.db.models import Q
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_GET, require_http_methods
+
+from inventory import services as stock
+from inventory.models import TypeMouvement
+from operations.models import AuditEvent, journaliser
+from operations.outbox import mettre_en_file
+from orders import services as commandes
+from orders.models import Commande, DemandeSAV, StatutLogistique, StatutPaiement, StatutSAV
+from payments import services as paiements
+from payments.fournisseurs.base import ErreurDefinitive, ErreurIncertaine, NonSupporte, fournisseur
+from payments.models import ModeRemboursement, Remboursement, StatutTentative, TentativePaiement
+
+from .catalogue import permission
+
+FILES = {
+    "apreparer": Q(statut_logistique__in=[StatutLogistique.A_PREPARER, StatutLogistique.EN_PREPARATION]),
+    "attente": Q(statut_paiement=StatutPaiement.EN_ATTENTE),
+    "averifier": Q(statut_paiement=StatutPaiement.A_VERIFIER),
+    "expediees": Q(statut_logistique__in=[StatutLogistique.EXPEDIEE, StatutLogistique.LIVREE]),
+    "nonpayees": Q(statut_paiement__in=[StatutPaiement.ECHOUE, StatutPaiement.EXPIRE]),
+    "toutes": Q(),
+}
+LIBELLES_FILES = {
+    "apreparer": _("À préparer"),
+    "attente": _("En attente de paiement"),
+    "averifier": _("À vérifier"),
+    "expediees": _("Expédiées"),
+    "nonpayees": _("Non payées"),
+    "toutes": _("Toutes"),
+}
+
+
+@require_GET
+@permission("accounts.voir_commandes")
+def liste(request):
+    file = request.GET.get("file", "apreparer")
+    if file not in FILES:
+        file = "apreparer"
+    qs = Commande.objects.filter(FILES[file]).order_by("-cree_le")
+    if recherche := request.GET.get("q", "").strip()[:20]:
+        qs = qs.filter(reference__icontains=recherche)
+    return render(
+        request,
+        "workshop/commandes/liste.html",
+        {
+            "actif": "commandes",
+            "commandes": qs[:200],
+            "file": file,
+            "recherche": recherche,
+            "files": [(k, LIBELLES_FILES[k], Commande.objects.filter(q).count()) for k, q in FILES.items()],
+            "voir_coordonnees": request.user.has_perm("accounts.voir_coordonnees_clients"),
+        },
+    )
+
+
+class ExpeditionForm(forms.Form):
+    transporteur = forms.CharField(
+        label=_("Transporteur"), max_length=80, widget=forms.TextInput(attrs={"class": "saisie"})
+    )
+    numero_suivi = forms.CharField(
+        label=_("Numéro de suivi"), max_length=80, required=False, widget=forms.TextInput(attrs={"class": "saisie"})
+    )
+
+
+class RemboursementForm(forms.Form):
+    montant = forms.IntegerField(
+        label=_("Montant (XAF)"), min_value=1, widget=forms.NumberInput(attrs={"class": "saisie"})
+    )
+    motif = forms.CharField(label=_("Motif"), max_length=200, widget=forms.TextInput(attrs={"class": "saisie"}))
+    mode = forms.ChoiceField(label=_("Mode"), choices=ModeRemboursement.choices, widget=forms.RadioSelect)
+    moyen = forms.CharField(
+        label=_("Moyen utilisé (procédure manuelle)"),
+        max_length=120,
+        required=False,
+        widget=forms.TextInput(attrs={"class": "saisie"}),
+    )
+    preuve = forms.CharField(
+        label=_("Référence de la preuve"),
+        max_length=200,
+        required=False,
+        widget=forms.TextInput(attrs={"class": "saisie"}),
+        help_text=_("Reçu de transfert, référence de l'opérateur, numéro de pièce."),
+    )
+
+
+def _etape(commande, request, statut, libelle, **champs):
+    with transaction.atomic():
+        c = Commande.objects.select_for_update().get(pk=commande.pk)
+        for nom, valeur in champs.items():
+            setattr(c, nom, valeur)
+        c.statut_logistique = statut
+        c.save()
+        commandes.evenement(c, f"logistique_{statut}", libelle, request.user.get_username())
+        journaliser(AuditEvent.Action.COMMANDE_LOGISTIQUE, acteur=request.user, cible=c, statut=statut)
+        if statut == StatutLogistique.EXPEDIEE:
+            mettre_en_file("expedition", f"expedition:{c.pk}", c.email, commande=str(c.pk))
+        if statut == StatutLogistique.LIVREE:
+            mettre_en_file("livraison", f"livraison:{c.pk}", c.email, commande=str(c.pk))
+    return c
+
+
+@require_http_methods(["GET", "POST"])
+@permission("accounts.voir_commandes")
+def detail(request, reference):
+    commande = get_object_or_404(Commande, reference=reference)
+    user = request.user
+    expedition_form = ExpeditionForm(prefix="exp")
+    remboursement_form = RemboursementForm(prefix="rem", initial={"mode": ModeRemboursement.MANUEL})
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        try:
+            if action in ("preparer", "expedier", "livrer"):
+                if not user.has_perm("accounts.traiter_expeditions"):
+                    raise PermissionDenied
+                if commande.statut_paiement != StatutPaiement.PAYE:
+                    raise ErreurDefinitive(_("Préparation impossible : paiement non confirmé."))
+                if action == "preparer" and commande.statut_logistique == StatutLogistique.A_PREPARER:
+                    _etape(commande, request, StatutLogistique.EN_PREPARATION, _("En préparation"))
+                elif action == "expedier" and commande.statut_logistique == StatutLogistique.EN_PREPARATION:
+                    expedition_form = ExpeditionForm(request.POST, prefix="exp")
+                    if not expedition_form.is_valid():
+                        raise ErreurDefinitive(_("Indiquez le transporteur."))
+                    _etape(
+                        commande,
+                        request,
+                        StatutLogistique.EXPEDIEE,
+                        _("Expédiée"),
+                        expediee_le=timezone.now(),
+                        **expedition_form.cleaned_data,
+                    )
+                elif action == "livrer" and commande.statut_logistique == StatutLogistique.EXPEDIEE:
+                    _etape(commande, request, StatutLogistique.LIVREE, _("Livrée"), livree_le=timezone.now())
+                else:
+                    raise ErreurDefinitive(_("Étape non disponible dans l’état actuel."))
+            elif action in ("verifier", "reaffecter", "cloturer", "resoudre"):
+                if not user.has_perm("accounts.rapprocher_paiements"):
+                    raise PermissionDenied
+                if action == "verifier":
+                    t = commande.tentatives.order_by("-cree_le").first()
+                    paiements.verifier(t)
+                elif action == "reaffecter":
+                    commandes.reaffecter_stock(commande, user)
+                    journaliser(AuditEvent.Action.ANOMALIE_RESOLUE, acteur=user, cible=commande, etape="reaffecter")
+                elif action == "cloturer":
+                    paiements.cloturer_non_paye(commande, user, request.POST.get("motif", ""))
+                elif action == "resoudre":
+                    motif = request.POST.get("motif", "").strip()
+                    if not motif:
+                        raise ErreurDefinitive(_("Le motif est obligatoire."))
+                    Commande.objects.filter(pk=commande.pk).update(anomalie="")
+                    commandes.evenement(
+                        commande,
+                        "anomalie_resolue",
+                        _("Anomalie close : %(m)s") % {"m": motif[:150]},
+                        user.get_username(),
+                    )
+                    journaliser(AuditEvent.Action.ANOMALIE_RESOLUE, acteur=user, cible=commande, motif=motif[:200])
+            elif action in ("rembourser", "verifier_remboursement"):
+                if not user.has_perm("accounts.rembourser"):
+                    raise PermissionDenied
+                if action == "rembourser":
+                    remboursement_form = RemboursementForm(request.POST, prefix="rem")
+                    if not remboursement_form.is_valid():
+                        raise ErreurDefinitive(_("Complétez le montant et le motif."))
+                    d = remboursement_form.cleaned_data
+                    paiements.rembourser(
+                        commande, user, d["montant"], d["motif"], mode=d["mode"], moyen=d["moyen"], preuve=d["preuve"]
+                    )
+                else:
+                    remboursement = get_object_or_404(
+                        Remboursement, pk=request.POST.get("remboursement"), commande=commande
+                    )
+                    paiements.verifier_remboursement(remboursement, user, request.POST.get("preuve", ""))
+            else:
+                raise ErreurDefinitive(_("Action inconnue."))
+        except (ErreurDefinitive, NonSupporte, commandes.CommandeRefusee) as exc:
+            messages.error(request, getattr(exc, "message", None) or str(exc))
+        except ErreurIncertaine:
+            messages.error(request, _("Prestataire injoignable : réessayez, aucune action n’a été appliquée."))
+        else:
+            messages.success(request, _("Action enregistrée."))
+            return redirect("workshop:commande", reference=commande.reference)
+        commande.refresh_from_db()
+    t_payee = paiements.tentative_payee(commande)
+    return render(
+        request,
+        "workshop/commandes/detail.html",
+        {
+            "actif": "commandes",
+            "commande": commande,
+            "lignes": commande.lignes.all(),
+            "tentatives": commande.tentatives.prefetch_related("evenements"),
+            "reservations": commande.reservations.select_related("variante"),
+            "evenements": commande.evenements.all(),
+            "remboursements": commande.remboursements.all(),
+            "demandes": commande.demandes_sav.all(),
+            "voir_coordonnees": user.has_perm("accounts.voir_coordonnees_clients"),
+            "peut_expedier": user.has_perm("accounts.traiter_expeditions"),
+            "peut_rapprocher": user.has_perm("accounts.rapprocher_paiements"),
+            "peut_rembourser": user.has_perm("accounts.rembourser") and t_payee is not None,
+            "remboursable": (t_payee.montant - paiements.montant_rembourse(commande)) if t_payee else 0,
+            "remboursement_api": bool(t_payee) and fournisseur(t_payee.fournisseur).remboursement_api,
+            "expedition_form": expedition_form,
+            "remboursement_form": remboursement_form,
+        },
+    )
+
+
+# --- Rapprochement ------------------------------------------------------------------
+
+
+def _tentatives_reussies(request):
+    qs = (
+        TentativePaiement.objects.filter(statut__in=[StatutTentative.REUSSIE, StatutTentative.INCOHERENTE])
+        .select_related("commande")
+        .prefetch_related("lignes_versement__versement", "remboursements")
+        .order_by("-cree_le")
+    )
+    if debut := request.GET.get("debut"):
+        qs = qs.filter(cree_le__date__gte=debut)
+    if fin := request.GET.get("fin"):
+        qs = qs.filter(cree_le__date__lte=fin)
+    return qs
+
+
+@require_http_methods(["GET", "POST"])
+@permission("accounts.rapprocher_paiements")
+def rapprochement(request):
+    if request.method == "POST":
+        fichier = request.FILES.get("fichier")
+        try:
+            if fichier is None or fichier.size > 2 * 1024 * 1024:
+                raise ErreurDefinitive(_("Joignez le relevé CSV du versement (2 Mo maximum)."))
+            versement, orphelines = paiements.importer_versement(
+                fichier.read().decode("utf-8-sig"), request.POST.get("fournisseur", "notchpay"), request.user
+            )
+        except (ErreurDefinitive, UnicodeDecodeError, ValidationError) as exc:
+            messages.error(request, str(getattr(exc, "message", exc)))
+        else:
+            messages.success(request, _("Versement %(r)s importé.") % {"r": versement.reference})
+            if orphelines:
+                messages.warning(request, _("Références non rapprochées : %(r)s") % {"r": ", ".join(orphelines)})
+        return redirect("workshop:rapprochement")
+    lignes = paiements.lignes_rapprochement(_tentatives_reussies(request)[:300])
+    if request.GET.get("export") == "csv":
+        reponse = HttpResponse(content_type="text/csv; charset=utf-8")
+        reponse["Content-Disposition"] = 'attachment; filename="rapprochement-nevarys.csv"'
+        ecrivain = csv.writer(reponse)
+        ecrivain.writerow(
+            [
+                "commande",
+                "reference_marchande",
+                "reference_prestataire",
+                "date",
+                "operateur",
+                "encaisse_xaf",
+                "commission_xaf",
+                "verse_xaf",
+                "rembourse_xaf",
+                "ecart_xaf",
+                "versements",
+                "statut",
+            ]
+        )
+        for lg in lignes:
+            t = lg["tentative"]
+            ecrivain.writerow(
+                [
+                    lg["commande"].reference,
+                    t.reference_marchande,
+                    t.reference_fournisseur,
+                    timezone.localtime(t.cree_le).strftime("%Y-%m-%d %H:%M"),
+                    t.operateur,
+                    lg["encaisse"],
+                    lg["commission"],
+                    lg["verse"],
+                    lg["rembourse"],
+                    "" if lg["ecart"] is None else lg["ecart"],
+                    " ".join(lg["versements"]),
+                    lg["statut"],
+                ]
+            )
+        return reponse
+    totaux = {k: sum(lg[k] or 0 for lg in lignes) for k in ("encaisse", "commission", "verse", "rembourse")}
+    return render(
+        request,
+        "workshop/commandes/rapprochement.html",
+        {
+            "actif": "rapprochement",
+            "lignes": lignes,
+            "totaux": totaux,
+            "debut": request.GET.get("debut", ""),
+            "fin": request.GET.get("fin", ""),
+        },
+    )
+
+
+# --- SAV et retours --------------------------------------------------------------------
+
+
+@require_GET
+@permission("accounts.voir_commandes")
+def sav_liste(request):
+    statut = request.GET.get("statut", "")
+    qs = DemandeSAV.objects.select_related("commande")
+    if statut in StatutSAV.values:
+        qs = qs.filter(statut=statut)
+    return render(
+        request,
+        "workshop/commandes/sav_liste.html",
+        {"actif": "sav", "demandes": qs[:200], "statut": statut, "statuts": StatutSAV.choices},
+    )
+
+
+@require_http_methods(["GET", "POST"])
+@permission("accounts.voir_commandes")
+def sav_detail(request, numero):
+    demande = get_object_or_404(DemandeSAV.objects.select_related("commande"), numero=numero)
+    if request.method == "POST":
+        if not request.user.has_perm("accounts.traiter_expeditions"):
+            raise PermissionDenied
+        action = request.POST.get("action")
+        try:
+            if action == "statut" and request.POST.get("statut") in StatutSAV.values:
+                demande.statut = request.POST["statut"]
+                demande.resolution = request.POST.get("resolution", demande.resolution)[:2000]
+                demande.save()
+            elif action == "inspecter":
+                _inspecter(demande, request)
+            else:
+                raise ErreurDefinitive(_("Action inconnue."))
+        except (ErreurDefinitive, ValidationError) as exc:
+            messages.error(request, " ".join(getattr(exc, "messages", [str(exc)])))
+        else:
+            commandes.evenement(
+                demande.commande,
+                "sav",
+                _("SAV %(n)s : %(s)s") % {"n": demande.numero, "s": demande.get_statut_display()},
+                request.user.get_username(),
+            )
+            journaliser(
+                AuditEvent.Action.SAV_MODIFIE, acteur=request.user, cible=demande, statut=demande.statut, etape=action
+            )
+            messages.success(request, _("Demande mise à jour."))
+            return redirect("workshop:sav", numero=demande.numero)
+    return render(
+        request,
+        "workshop/commandes/sav_detail.html",
+        {
+            "actif": "sav",
+            "demande": demande,
+            "commande": demande.commande,
+            "lignes": demande.commande.lignes.all(),
+            "statuts": StatutSAV.choices,
+            "peut_traiter": request.user.has_perm("accounts.traiter_expeditions"),
+            "voir_coordonnees": request.user.has_perm("accounts.voir_coordonnees_clients"),
+        },
+    )
+
+
+def _inspecter(demande, request):
+    """Un retour ne revient en stock vendable qu'après inspection explicite."""
+    if demande.statut != StatutSAV.RETOUR_RECU:
+        raise ErreurDefinitive(_("Réceptionnez d’abord le retour (statut « Retour reçu »)."))
+    resultats = []
+    for ligne in demande.commande.lignes.all():
+        decision = request.POST.get(f"decision-{ligne.sku}")
+        quantite = int(request.POST.get(f"quantite-{ligne.sku}") or 0)
+        if decision not in ("remettre", "rebut") or quantite <= 0:
+            continue
+        if quantite > ligne.quantite:
+            raise ErreurDefinitive(_("Quantité supérieure à la quantité commandée."))
+        if decision == "remettre":
+            stock.ajuster(
+                ligne.variante_id,
+                quantite,
+                TypeMouvement.RETOUR_INSPECTE,
+                f"{demande.numero} — retour inspecté (commande {demande.commande.reference})",
+                auteur=request.user,
+            )
+        resultats.append(
+            {
+                "sku": ligne.sku,
+                "quantite": quantite,
+                "decision": decision,
+                "le": timezone.now().isoformat(),
+                "par": request.user.get_username(),
+            }
+        )
+    if not resultats:
+        raise ErreurDefinitive(_("Indiquez au moins un article inspecté."))
+    demande.inspection = [*demande.inspection, *resultats]
+    demande.statut = StatutSAV.CLOTUREE
+    demande.save()

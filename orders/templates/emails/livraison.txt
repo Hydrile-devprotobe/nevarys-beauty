@@ -1,0 +1,7 @@
+{% autoescape off %}Bonjour {{ commande.nom }},
+
+Votre commande {{ commande.reference }} a été livrée le {{ commande.livree_le|date:"j F Y" }}.
+Un souci ? Les conditions de retour et le formulaire sont sur votre page de suivi :
+{{ lien_suivi }}
+
+NÉVARYS BEAUTY{% endautoescape %}

@@ -38,6 +38,7 @@ class TypeMouvement(models.TextChoices):
     CASSE = "casse", _("Casse ou perte")
     RETOUR_INSPECTE = "retour_inspecte", _("Retour inspecté, remis en stock")
     INITIAL_DEMO = "initial_demo", _("Stock initial de démonstration")
+    VENTE = "vente", _("Vente (paiement confirmé)")
 
 
 class MouvementStock(models.Model):

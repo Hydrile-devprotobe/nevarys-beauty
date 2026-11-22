@@ -104,8 +104,8 @@ jobs:
             sleep 2
           done
           docker inspect -f 'Santé : {{.State.Health.Status}}' web
-      - name: Recette HTTP (hôtes, sondes, HTTPS, cookies, catalogue)
-        run: python3 scripts/verifier_http.py --production --catalogue --beauty boutique.ci.nevarys.cm --workshop atelier.ci.nevarys.cm
+      - name: Recette HTTP (hôtes, sondes, HTTPS, cookies, catalogue, achat)
+        run: python3 scripts/verifier_http.py --production --catalogue --achat --beauty boutique.ci.nevarys.cm --workshop atelier.ci.nevarys.cm
       - name: Journaux du conteneur
         if: always()
         run: docker logs web 2>&1 | tail -50 || true

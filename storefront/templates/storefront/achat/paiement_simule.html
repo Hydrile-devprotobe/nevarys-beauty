@@ -1,0 +1,33 @@
+{% load static i18n catalogue %}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+  <title>Page de paiement simulée</title>
+  <link rel="stylesheet" href="{% static 'css/nevarys.css' %}">
+</head>
+<body>
+<main id="contenu" class="prestataire">
+  <form method="post" class="boite">
+    {% csrf_token %}
+    <p class="avertissement-simu">Prestataire simulé — aucun débit</p>
+    <h1>Paiement {{ operateur }}</h1>
+    <p>Marchand : NÉVARYS BEAUTY<br>Référence : <strong>{{ paiement.reference_marchande }}</strong><br>Montant : <strong>{{ paiement.montant|fcfa:"XAF" }}</strong></p>
+    {% if paiement.statut != "pending" %}
+      <p>Ce paiement est déjà traité ({{ paiement.statut }}).</p>
+      <a class="principal" href="{% url 'retour_paiement' %}?reference={{ paiement.reference_marchande }}">Revenir chez le marchand</a>
+    {% else %}
+      <p class="tres-petit">En production, cette page appartient au prestataire (Notch Pay) : le client y saisit le numéro du compte débité et valide sur son téléphone.</p>
+      <button class="principal" name="action" value="autoriser">Autoriser le paiement</button>
+      <button name="action" value="refuser">Refuser</button>
+      <button name="action" value="annuler">Annuler</button>
+      <a class="lien-simu" href="{% url 'retour_paiement' %}?reference={{ paiement.reference_marchande }}">Fermer sans répondre (autorisation lente)</a>
+      <details><summary>Scénarios de recette</summary>
+        <button name="action" value="sans_notification">Autoriser sans notification</button>
+        <button name="action" value="rejouer">Autoriser, notification rejouée</button>
+        <button name="action" value="montant">Autoriser avec un montant incohérent</button>
+      </details>
+    {% endif %}
+  </form>
+</main>
+</body>
+</html>

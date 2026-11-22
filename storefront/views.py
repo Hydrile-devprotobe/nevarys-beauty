@@ -12,10 +12,18 @@ from media.templatetags.medias import url_derive
 TRIS = {"selection": "Sélection NÉVARYS", "prix-asc": "Prix croissant", "prix-desc": "Prix décroissant"}
 
 
+def _nb_panier(request):
+    from orders.models import LignePanier
+
+    cle = request.session.get("panier") if hasattr(request, "session") else None
+    return sum(LignePanier.objects.filter(panier__cle=cle).values_list("quantite", flat=True)) if cle else 0
+
+
 def _contexte(request, **extra):
     marche = marche_actif()
     return {
         "marche": marche,
+        "nb_panier": _nb_panier(request),
         "categories_nav": vitrine.categories(marche) if marche else [],
         "collection_nav": vitrine.collections_publiees().filter(mise_en_avant=True).first(),
         **extra,

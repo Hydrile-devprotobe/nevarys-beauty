@@ -24,6 +24,8 @@ PROD_VALIDE = {
     "NEVARYS_BEAUTY_HOST": "boutique.nevarys-recette.cm",
     "NEVARYS_WORKSHOP_HOST": "atelier.nevarys-recette.cm",
     "DATABASE_URL": "postgres://nevarys:mot-de-passe@db:5432/nevarys",
+    "NOTCHPAY_PUBLIC_KEY": "pk_fictive_production",
+    "NOTCHPAY_HASH_KEY": "hsk_fictive_production",
 }
 
 
@@ -52,6 +54,10 @@ class ProductionTests(SimpleTestCase):
             "base sans mot de passe": {"DATABASE_URL": "postgres://nevarys@db:5432/nevarys"},
             "sonde publique": {"NEVARYS_PROBE_HOSTS": "localhost,boutique.nevarys-recette.cm"},
             "environnement inconnu": {"NEVARYS_ENV": "local"},
+            "paiement simulé en production": {"NEVARYS_PAIEMENT_ADAPTATEUR": "simule"},
+            "clé Notch Pay de test en production": {"NOTCHPAY_PUBLIC_KEY": "pk_test_abc"},
+            "clé de hachage absente": {"NOTCHPAY_HASH_KEY": ""},
+            "clé de production en recette": {"NEVARYS_ENV": "recette", "NEVARYS_PAIEMENT_ADAPTATEUR": "notchpay"},
         }
         for nom, surcharge in cas.items():
             with self.subTest(nom):

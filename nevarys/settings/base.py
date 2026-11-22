@@ -47,6 +47,8 @@ INSTALLED_APPS = [
     "catalog",
     "inventory",
     "media",
+    "orders",
+    "payments",
     "storefront",
     "workshop",
 ]
@@ -173,6 +175,22 @@ NEVARYS_MEDIA_POIDS_MAX = 10 * 1024 * 1024
 NEVARYS_MEDIA_COTE_MAX = 6000
 DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
+
+# --- Commandes et paiement Mobile Money ------------------------------------
+# simule (défaut, aucun débit) ou notchpay (clés de test en recette).
+NEVARYS_PAIEMENT_ADAPTATEUR = env("NEVARYS_PAIEMENT_ADAPTATEUR", "simule")
+NEVARYS_BEAUTY_URL = env("NEVARYS_BEAUTY_URL", f"http://{NEVARYS_BEAUTY_HOST}:8000").rstrip("/")
+NEVARYS_RESERVATION_MINUTES = env_int("NEVARYS_RESERVATION_MINUTES", 15)
+NEVARYS_PAIEMENT_DELAI_VERIFICATION = env_int("NEVARYS_PAIEMENT_DELAI_VERIFICATION", 60)  # secondes
+NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES = env_int("NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES", 60)
+NOTCHPAY_BASE_URL = env("NOTCHPAY_BASE_URL", "https://api.notchpay.co")
+NOTCHPAY_PUBLIC_KEY = env("NOTCHPAY_PUBLIC_KEY", "")
+NOTCHPAY_PRIVATE_KEY = env("NOTCHPAY_PRIVATE_KEY", "")
+NOTCHPAY_HASH_KEY = env("NOTCHPAY_HASH_KEY", "")
+NOTCHPAY_DELAI_SECONDES = env_int("NOTCHPAY_DELAI_SECONDES", 10)
+# Remboursement API : uniquement après validation du contrat et du bac à sable.
+NOTCHPAY_REMBOURSEMENT_API = env("NOTCHPAY_REMBOURSEMENT_API", "0") == "1"
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 
 # --- Courriel ------------------------------------------------------------
 DEFAULT_FROM_EMAIL = env("NEVARYS_EMAIL_EXPEDITEUR", "NÉVARYS <ne-pas-repondre@example.com>")

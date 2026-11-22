@@ -1,0 +1,485 @@
+"""BEAUTY — achat invité : panier, livraison et paiement, suivi, SAV."""
+
+import logging
+import secrets
+
+from django import forms
+from django.conf import settings
+from django.contrib import messages
+from django.core.cache import cache
+from django.http import Http404, HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _l
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
+from catalog.models import Variante, ZoneLivraison, marche_actif
+from core.reseau import ip_client
+from operations.outbox import mettre_en_file
+from orders import services as commandes
+from orders.models import Commande, DemandeSAV, Politique, StatutPaiement, TypeSAV
+from payments import services as paiements
+from payments.fournisseurs import simule
+from payments.models import PaiementSimule, TentativePaiement
+
+from .views import _contexte
+
+journal = logging.getLogger("nevarys.achat")
+STATUT_PUBLIC = {
+    "en_attente": "pending",
+    "paye": "paid",
+    "echoue": "failed",
+    "expire": "expired",
+    "a_verifier": "review",
+}
+LIVRAISON_PUBLIQUE = {
+    "a_preparer": "preparing",
+    "en_preparation": "preparing",
+    "expediee": "shipped",
+    "livree": "delivered",
+}
+
+
+def _memoriser(request, commande):
+    """Mémorise la commande dans la session (reprise après départ vers le prestataire)."""
+    ids = [i for i in request.session.get("commandes", []) if i != str(commande.pk)]
+    request.session["commandes"] = [str(commande.pk), *ids][:5]
+
+
+def _commande_en_cours(request):
+    ids = request.session.get("commandes", [])
+    return (
+        Commande.objects.filter(pk__in=ids, statut_paiement__in=["en_attente", "a_verifier"]).first() if ids else None
+    )
+
+
+# --- Panier -----------------------------------------------------------------
+
+
+@never_cache
+@require_GET
+def panier(request):
+    marche = marche_actif()
+    lignes = commandes.lignes_du_panier(commandes.panier_de_session(request.session), marche)
+    sous_total = sum(lg["total"] for lg in lignes if lg["vendable"])
+    bloquant = any(not lg["vendable"] or lg["disponible"] < lg["quantite"] for lg in lignes)
+    return render(
+        request,
+        "storefront/achat/panier.html",
+        {
+            **_contexte(request),
+            "lignes": lignes,
+            "sous_total": sous_total,
+            "bloquant": bloquant,
+            "noindex": True,
+            "en_cours": _commande_en_cours(request),
+            "frais_min": min((z.frais for z in ZoneLivraison.objects.livrables(marche)), default=None)
+            if marche
+            else None,
+        },
+    )
+
+
+@require_POST
+def panier_ajouter(request):
+    marche = marche_actif()
+    variante = (
+        Variante.objects.filter(sku=request.POST.get("sku", "").upper(), actif=True).select_related("produit").first()
+    )
+    if variante is None or variante.produit.statut != "publie" or not variante.prix.filter(marche=marche).exists():
+        raise Http404
+    if variante.disponible < 1:
+        messages.error(request, _("Cet article est en rupture de stock."))
+        return redirect("produit", slug=variante.produit.slug)
+    commandes.ajouter_au_panier(commandes.panier_de_session(request.session, creer=True), variante)
+    messages.success(request, _("%(p)s ajouté au panier.") % {"p": variante.produit.nom})
+    return redirect("panier")
+
+
+@require_POST
+def panier_modifier(request):
+    panier_obj = commandes.panier_de_session(request.session)
+    if panier_obj is not None:
+        ligne = panier_obj.lignes.filter(variante__sku=request.POST.get("sku", "").upper()).first()
+        if ligne is not None:
+            action = request.POST.get("action")
+            if action == "retirer" or (action == "moins" and ligne.quantite <= 1):
+                ligne.delete()
+            else:
+                ligne.quantite = max(1, min(commandes.QUANTITE_MAX, ligne.quantite + (1 if action == "plus" else -1)))
+                ligne.save(update_fields=["quantite"])
+    return redirect("panier")
+
+
+# --- Livraison et paiement --------------------------------------------------------
+
+
+class CommandeForm(forms.Form):
+    zone = forms.ChoiceField(label=_l("Ville de livraison"), widget=forms.RadioSelect)
+    quartier = forms.CharField(label=_l("Quartier"), max_length=80)
+    repere = forms.CharField(
+        label=_l("Repère de livraison"),
+        max_length=96,
+        required=False,
+        help_text=_l("Aide le livreur à trouver l’adresse."),
+    )
+    nom = forms.CharField(label=_l("Nom complet"), max_length=96)
+    telephone = forms.CharField(
+        label=_l("Téléphone de livraison"),
+        max_length=20,
+        help_text=_l("Numéro camerounais. Il peut différer du compte Mobile Money débité."),
+    )
+    email = forms.EmailField(
+        label=_l("E-mail pour le reçu"),
+        max_length=120,
+        help_text=_l("Reçu et lien de suivi. Aucune prospection sans votre accord."),
+    )
+    operateur = forms.ChoiceField(
+        label=_l("Opérateur Mobile Money"),
+        widget=forms.RadioSelect,
+        choices=[("mtn", "MTN MoMo"), ("orange", "Orange Money")],
+    )
+    cgv = forms.BooleanField(
+        label=_l("J’accepte les conditions de vente et la politique de retours."),
+        error_messages={"required": _l("Acceptez les conditions de vente pour continuer.")},
+    )
+    total_attendu = forms.IntegerField(widget=forms.HiddenInput, required=False)
+
+    def __init__(self, *args, zones=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["zone"].choices = [(z.slug, z.libelle) for z in zones]
+        attributs = {"nom": "name", "telephone": "tel-national", "email": "email", "repere": "off"}
+        for nom, champ in self.fields.items():
+            if not isinstance(champ.widget, (forms.RadioSelect, forms.CheckboxInput, forms.HiddenInput)):
+                champ.widget.attrs.setdefault("class", "saisie")
+            if nom in attributs:
+                champ.widget.attrs["autocomplete"] = attributs[nom]
+        self.fields["telephone"].widget.attrs.update({"inputmode": "tel"})
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def commande(request):
+    marche = marche_actif()
+    panier_obj = commandes.panier_de_session(request.session)
+    lignes = commandes.lignes_du_panier(panier_obj, marche)
+    if not lignes:
+        return redirect("panier")
+    if any(not lg["vendable"] or lg["disponible"] < lg["quantite"] for lg in lignes):
+        messages.error(request, _("Vérifiez la disponibilité des articles de votre panier."))
+        return redirect("panier")
+    zones = list(ZoneLivraison.objects.livrables(marche))
+    sous_total = sum(lg["total"] for lg in lignes)
+    form = CommandeForm(request.POST or None, zones=zones)
+    zone_choisie = next((z for z in zones if z.slug == (request.POST.get("zone") or "")), None)
+    avis_prix = None
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        coordonnees = commandes.Coordonnees(d["nom"], d["telephone"], d["email"], d["zone"], d["quartier"], d["repere"])
+        demandes = [commandes.LigneDemandee(lg["variante"].sku, lg["quantite"], lg["prix"]) for lg in lignes]
+        try:
+            nouvelle = commandes.creer_commande(
+                marche,
+                demandes,
+                coordonnees,
+                d["operateur"],
+                "web",
+                fournisseur=settings.NEVARYS_PAIEMENT_ADAPTATEUR,
+                total_attendu=d["total_attendu"],
+                cgv=d["cgv"],
+            )
+        except commandes.CommandeRefusee as refus:
+            if refus.code == "stock":
+                messages.error(request, refus.message)
+                return redirect("panier")
+            if refus.code == "prix":
+                avis_prix = refus.message
+            for champ, message in refus.champs.items():
+                if champ in form.fields:
+                    form.add_error(champ, message)
+                else:
+                    form.add_error(None, message)
+        else:
+            panier_obj.lignes.all().delete()
+            _memoriser(request, nouvelle)
+            tentative = paiements.initier(paiements.tentative_active(nouvelle) or nouvelle.tentatives.first())
+            if tentative.url_paiement and tentative.statut == "en_attente":
+                return redirect(tentative.url_paiement)
+            return redirect("suivi", jeton=commandes.jeton_de(nouvelle))
+    frais = zone_choisie.frais if zone_choisie else None
+    return render(
+        request,
+        "storefront/achat/commande.html",
+        {
+            **_contexte(request),
+            "form": form,
+            "lignes": lignes,
+            "zones": zones,
+            "zone_choisie": zone_choisie,
+            "sous_total": sous_total,
+            "frais": frais,
+            "total": sous_total + (frais or 0),
+            "avis_prix": avis_prix,
+            "simulation": settings.NEVARYS_PAIEMENT_ADAPTATEUR == "simule",
+            "noindex": True,
+            "quartier_saisi": request.POST.get("quartier", ""),
+        },
+    )
+
+
+# --- Retour du prestataire : vérification serveur, jamais confirmation -------------------
+
+
+@never_cache
+@require_GET
+def retour_paiement(request):
+    reference = (request.GET.get("reference") or request.GET.get("trxref") or "")[:40]
+    tentative = TentativePaiement.objects.filter(reference_marchande=reference).select_related("commande").first()
+    if tentative is None:
+        tentative = (
+            TentativePaiement.objects.filter(reference_fournisseur=reference).select_related("commande").first()
+            if reference
+            else None
+        )
+    if tentative is not None:
+        paiements.verifier(tentative)  # relit le statut ; le paramètre d'URL n'est jamais cru
+        if str(tentative.commande_id) in request.session.get("commandes", []):
+            return redirect("suivi", jeton=commandes.jeton_de(tentative.commande))
+    return render(request, "storefront/achat/retour.html", {**_contexte(request), "noindex": True})
+
+
+# --- Suivi invité -------------------------------------------------------------
+
+
+def _commande_ou_404(jeton):
+    commande_obj = commandes.commande_par_jeton(jeton)
+    if commande_obj is None:
+        raise Http404
+    return commande_obj
+
+
+def _peut_verifier(commande_obj, secondes):
+    t = paiements.tentative_active(commande_obj)
+    return t is not None and (t.verifie_le is None or (timezone.now() - t.verifie_le).total_seconds() >= secondes)
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def suivi(request, jeton):
+    commande_obj = _commande_ou_404(jeton)
+    _memoriser(request, commande_obj)
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "actualiser" and _peut_verifier(commande_obj, 5):
+            paiements.verifier(paiements.tentative_active(commande_obj))
+        elif action == "rouvrir":
+            t = paiements.tentative_active(commande_obj)
+            if t and t.url_paiement and commande_obj.statut_paiement == StatutPaiement.EN_ATTENTE:
+                return redirect(t.url_paiement)
+        elif action == "panier" and commande_obj.statut_paiement in (StatutPaiement.ECHOUE, StatutPaiement.EXPIRE):
+            commandes.restaurer_panier(request.session, commande_obj)
+            return redirect("panier")
+        return redirect("suivi", jeton=jeton)
+    commande_obj.refresh_from_db()
+    t = paiements.tentative_active(commande_obj)
+    reponse = render(
+        request,
+        "storefront/achat/suivi.html",
+        {
+            **_contexte(request),
+            "commande": commande_obj,
+            "jeton": jeton,
+            "tentative": t,
+            "statut": STATUT_PUBLIC[commande_obj.statut_paiement],
+            "livraison": LIVRAISON_PUBLIQUE.get(commande_obj.statut_logistique),
+            "lignes": commande_obj.lignes.all(),
+            "demandes": commande_obj.demandes_sav.all(),
+            "evenements": commande_obj.evenements.all(),
+            "noindex": True,
+            "operateur": commande_obj.get_operateur_display(),
+            "lien": settings.NEVARYS_BEAUTY_URL + reverse("suivi", args=[jeton]),
+        },
+    )
+    # Referrer-Policy globale « same-origin » : le jeton n'est jamais transmis à un tiers.
+    return reponse
+
+
+@never_cache
+@require_GET
+def suivi_statut(request, jeton):
+    """Interrogé par la page de suivi toutes les 10 s pendant l'attente."""
+    commande_obj = _commande_ou_404(jeton)
+    if commande_obj.statut_paiement == StatutPaiement.EN_ATTENTE and _peut_verifier(commande_obj, 15):
+        paiements.verifier(paiements.tentative_active(commande_obj))
+        commande_obj.refresh_from_db()
+    return JsonResponse(
+        {
+            "statut": STATUT_PUBLIC[commande_obj.statut_paiement],
+            "livraison": LIVRAISON_PUBLIQUE.get(commande_obj.statut_logistique),
+        }
+    )
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def retrouver(request):
+    erreur = None
+    if request.method == "POST":
+        cle = f"retrouver:{ip_client(request)}"
+        essais = cache.get(cle, 0)
+        if essais >= 5:
+            erreur = _("Trop d’essais. Réessayez dans 15 minutes.")
+        else:
+            reference = request.POST.get("reference", "").strip().upper()[:16]
+            telephone = commandes.telephone_e164(request.POST.get("telephone", ""))
+            trouvee = Commande.objects.filter(reference=reference, telephone=telephone).first() if telephone else None
+            if trouvee is not None:
+                cache.delete(cle)
+                return redirect("suivi", jeton=commandes.jeton_de(trouvee))
+            cache.set(cle, essais + 1, 15 * 60)
+            erreur = _("Aucune commande ne correspond à ces informations.")
+    ids = request.session.get("commandes", [])
+    recentes = Commande.objects.filter(pk__in=ids)[:3] if ids else []
+    return render(
+        request,
+        "storefront/achat/retrouver.html",
+        {
+            **_contexte(request),
+            "erreur": erreur,
+            "noindex": True,
+            "recentes": [(c, commandes.jeton_de(c)) for c in recentes],
+        },
+    )
+
+
+# --- SAV et règles ----------------------------------------------------------------
+
+
+class SAVForm(forms.Form):
+    type = forms.ChoiceField(label=_l("Votre demande concerne"), choices=TypeSAV.choices, widget=forms.RadioSelect)
+    message = forms.CharField(
+        label=_l("Message"), max_length=2000, widget=forms.Textarea(attrs={"class": "saisie", "rows": 4})
+    )
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def sav(request, jeton):
+    commande_obj = _commande_ou_404(jeton)
+    form = SAVForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        articles = [
+            {"sku": lg.sku, "quantite": lg.quantite}
+            for lg in commande_obj.lignes.all()
+            if request.POST.get(f"article-{lg.sku}")
+        ]
+        demande = DemandeSAV.objects.create(
+            numero="SAV-" + "".join(secrets.choice(commandes.ALPHABET) for _ in range(6)),
+            commande=commande_obj,
+            type=form.cleaned_data["type"],
+            message=form.cleaned_data["message"],
+            articles=articles,
+        )
+        commandes.evenement(commande_obj, "sav_ouvert", _("Demande %(n)s reçue") % {"n": demande.numero})
+        mettre_en_file(
+            "accuse_sav", f"accuse_sav:{demande.pk}", commande_obj.email, commande=str(commande_obj.pk), sav=demande.pk
+        )
+        messages.success(
+            request,
+            _("Demande %(n)s enregistrée. Un accusé de réception vous est envoyé par e-mail.") % {"n": demande.numero},
+        )
+        return redirect("suivi", jeton=jeton)
+    return render(
+        request,
+        "storefront/achat/sav.html",
+        {
+            **_contexte(request),
+            "commande": commande_obj,
+            "jeton": jeton,
+            "form": form,
+            "noindex": True,
+            "lignes": commande_obj.lignes.all(),
+            "politiques": _politiques(),
+        },
+    )
+
+
+def _politiques():
+    marche = marche_actif()
+    return list(Politique.objects.filter(marche=marche).order_by("type")) if marche else []
+
+
+@require_GET
+def aide(request):
+    return render(
+        request,
+        "storefront/achat/aide.html",
+        {
+            **_contexte(request),
+            "politiques": _politiques(),
+            "zones": ZoneLivraison.objects.livrables(marche_actif()) if marche_actif() else [],
+        },
+    )
+
+
+# --- Prestataire simulé (recette, hors production) ------------------------------------
+
+
+def _simulation_active():
+    return settings.NEVARYS_PAIEMENT_ADAPTATEUR == "simule" and settings.NEVARYS_ENV != "production"
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def paiement_simule(request, reference):
+    if not _simulation_active():
+        raise Http404
+    paiement = get_object_or_404(PaiementSimule, reference_fournisseur=reference)
+    if request.method == "POST" and paiement.statut == "pending":
+        action = request.POST.get("action")
+        statut = {
+            "autoriser": "complete",
+            "sans_notification": "complete",
+            "rejouer": "complete",
+            "montant": "complete",
+            "refuser": "failed",
+            "annuler": "canceled",
+        }.get(action)
+        if statut:
+            if action == "montant":
+                paiement.montant_rapporte = paiement.montant - 1
+            paiement.statut = statut
+            paiement.save()
+            if action != "sans_notification":
+                corps, signature = simule.notification(paiement, f"payment.{statut}")
+                for _i in range(2 if action == "rejouer" else 1):
+                    paiements.traiter_notification("simule", corps, {"X-Notch-Signature": signature})
+        return redirect(f"{reverse('retour_paiement')}?reference={paiement.reference_marchande}")
+    tentative = TentativePaiement.objects.filter(reference_marchande=paiement.reference_marchande).first()
+    return render(
+        request,
+        "storefront/achat/paiement_simule.html",
+        {
+            "paiement": paiement,
+            "operateur": dict(mtn="MTN MoMo", orange="Orange Money").get(paiement.operateur),
+            "commande": tentative.commande if tentative else None,
+            "noindex": True,
+        },
+    )
+
+
+# --- Notifications des prestataires ------------------------------------------------------
+
+
+@csrf_exempt
+@require_POST
+def notification(request, fournisseur):
+    if fournisseur not in ("notchpay", "simule") or (fournisseur == "simule" and not _simulation_active()):
+        raise Http404
+    code, resultat = paiements.traiter_notification(fournisseur, request.body, request.headers)
+    journal.info("notification %s : %s", fournisseur, resultat)  # aucune donnée personnelle
+    return HttpResponse(status=code)

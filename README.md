@@ -113,12 +113,41 @@ Cette commande charge la collection de démonstration « Rituel Éclat » : 6 fi
   - `robots.txt` exclut panier, commande, suivi et API ; images responsives aux dimensions déclarées.
 - **API mobile** : `GET /api/catalog` sur l’hôte BEAUTY respecte le contrat de [`mobile/README.md`](mobile/README.md) : `currency`, `products[].variants[]` avec `amount` entier et `available`, `zones[]`. Elle ajoute des champs facultatifs : `country`, `demo`, `zoneIds` pour les parfums, `delay` et `areas` pour les zones.
 
+## Achat invité Mobile Money (lot 3)
+
+Parcours BEAUTY : **panier → coordonnées → page de paiement hébergée (MTN MoMo ou Orange Money) → retour → suivi privé**. Aucun compte client, aucun PIN collecté. La procédure de recette et l'état des scénarios (simulés ou joués dans le bac à sable) sont dans [`docs/RECETTE-PAIEMENT.md`](docs/RECETTE-PAIEMENT.md).
+
+- **Commande** ([`orders/`](orders/)) :
+  - panier en base, rattaché à la session ;
+  - à la validation, pays, devise, adresse, SKU, quantités, prix, taxes incluses et frais sont figés ;
+  - ville, quartier (liste de la zone livrable) et éligibilité de chaque SKU sont contrôlés ; le repère est facultatif ;
+  - téléphone normalisé en E.164 par `phonenumbers` ; e-mail requis pour le reçu ;
+  - conditions acceptées horodatées, avec leur version. Les textes de [`Politique`](orders/models.py) restent « provisoires » tant qu'ils ne sont pas validés localement.
+- **Réservation** : transaction courte, variantes verrouillées dans l'ordre des clés, `stock_reserve` incrémenté, durée `NEVARYS_RESERVATION_MINUTES`. La réservation est conservée jusqu'à un état terminal impayé, puis convertie en mouvement `vente` au paiement ou libérée.
+- **Paiement** ([`payments/`](payments/)) :
+  - tentative `NV-XXXXXX-P1` persistée avant tout appel réseau, une seule active par commande ;
+  - adaptateurs `simule` (défaut hors production) et `notchpay` (documentation du 22/11/2026) ;
+  - statuts normalisés ; en cas de délai dépassé, relecture par référence, une seule relance si le paiement est introuvable, sinon « à vérifier » ;
+  - succès tardif et montant incohérent bloquent la préparation et apparaissent dans WORKSHOP.
+- **Notifications** : `POST /paiements/notifications/<prestataire>/` sur l'hôte BEAUTY. Signature HMAC vérifiée, déduplication par identifiant d'événement, statut relu par l'API avant toute confirmation. Déstockage, statut et reçu sont écrits dans une seule transaction.
+- **Suivi invité** : `/suivi/<jeton>/`, avec un jeton opaque dont seule l'empreinte est stockée. On le retrouve par référence et téléphone (5 essais). Il affiche « en attente » tant que nécessaire et vérifie le statut au retour, après une coupure. Aucune donnée personnelle dans les URL ni la chronologie.
+- **Tâches** : le processus `taches` (`manage.py nevarys_taches`, service Compose dédié) fait trois choses, sans Redis ni Celery :
+  - envoie la file de messages (`OutboxMessage` dédupliqué, 5 essais au plus) ;
+  - vérifie les paiements en attente ;
+  - annule les paiements dont la réservation est échue.
+- **WORKSHOP** :
+  - Commandes : files à préparer, en attente et à vérifier ; préparation, transporteur et livraison ; résolution des anomalies.
+  - Remboursements : par API seulement si la capacité est validée, sinon procédure manuelle avec motif et preuve.
+  - SAV et retours : un article retourné reste hors stock vendable jusqu'à l'inspection.
+  - Rapprochement : encaissé, commissions, versé, remboursé ; import du relevé et export CSV.
+- **API mobile** : `POST /api/checkouts` (en-tête `Idempotency-Key`, 201 puis 200 au rejeu, 409 prix ou stock, 422 coordonnées) et `GET /api/checkouts/{id}` (`Authorization: Bearer <token>`), selon [`mobile/README.md`](mobile/README.md).
+
 ## Architecture du socle
 
 - **Une application, deux interfaces.** [`nevarys/hosts.py`](nevarys/hosts.py) valide l’hôte (ALLOWED_HOSTS), puis choisit l’URLconf : [`urls_beauty.py`](nevarys/urls_beauty.py) ou [`urls_workshop.py`](nevarys/urls_workshop.py). Un hôte inconnu reçoit 400 avant toute route. Les routes staff (`/admin/`, `/comptes/…`, sections WORKSHOP) n’existent que dans l’URLconf WORKSHOP.
 - **Sondes.** `/healthz` (le processus répond) et `/readyz` (la base répond à `SELECT 1`, sinon 503) renvoient un texte court, sans version, hôte ni détail d’erreur. Les hôtes de sonde (`NEVARYS_PROBE_HOSTS`, par défaut `localhost` et `127.0.0.1`) ne servent que ces deux URL. Caddy les bloque sur les domaines publics. Elles restent joignables en HTTP sur le réseau privé.
 - **Sessions propres à l’hôte.** Aucun attribut `Domain` ; en recette et en production, cookies `__Host-` en `Secure`, `HttpOnly`, `SameSite=Lax`, CSRF sur toutes les écritures, HSTS, redirection HTTPS, CSP stricte (`'self'`, sans script ni style en ligne).
-- **Modules.** `core` (routage, sondes, erreurs, en-têtes), `accounts` (utilisateur nominatif par e-mail, rôles, MFA), `operations` (journal d’audit), `storefront` et `workshop` (vues séparées). `catalog`, `inventory`, `orders`, `payments`, `media` et `campaigns` arrivent aux lots suivants.
+- **Modules.** `core` (routage, sondes, erreurs, en-têtes), `accounts` (utilisateur nominatif par e-mail, rôles, MFA), `operations` (journal d’audit), `storefront` et `workshop` (vues séparées). `catalog`, `inventory`, `media` (lot 2), `orders` et `payments` (lot 3) ; `campaigns` arrive ensuite.
 - **Statiques.** [`static/`](static/) reprend la charte Prune & Or du lot 0 (variables CSS, Inter et Instrument Serif en local). Ils sont collectés pendant la construction de l’image et servis par WhiteNoise avec empreinte et compression. Aucune construction ne se fait sur la VM.
 - **Dates** stockées en UTC, affichées dans le fuseau `Africa/Douala`. Chaînes en `gettext` (français, anglais préparé). Produire les catalogues de traduction demande `gettext` sur le poste : `manage.py makemessages -l en`.
 
@@ -161,7 +190,7 @@ Recette HTTP de l’accès local (serveur lancé) :
 python3 scripts/verifier_http.py
 ```
 
-Avec les données de démonstration, ajouter `--catalogue` : le script vérifie alors le contrat `GET /catalog`, la collection, une fiche publiée, le brouillon invisible et la famille masquée.
+Avec les données de démonstration, ajouter `--catalogue` : le script vérifie alors le contrat `GET /catalog`, la collection, une fiche publiée, le brouillon invisible et la famille masquée. `--achat` contrôle le panier, le suivi, le refus d'un jeton inconnu, l'exigence d'`Idempotency-Key`, le refus d'une notification non signée et la protection des commandes WORKSHOP, sans créer de paiement.
 
 Accès de production vérifié indépendamment, sur l’image réelle :
 

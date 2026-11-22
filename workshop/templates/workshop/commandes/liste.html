@@ -1,0 +1,22 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Commandes" %}{% endblock %}
+{% block fil %}{% translate "Commandes" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Commandes" %}</h1><p class="petit texte-sourdine">{% translate "Horaires à l’heure de Douala · statuts de paiement vérifiés auprès du prestataire" %}</p></div></div>
+<nav class="onglets" aria-label="{% translate 'Files' %}">{% for cle, libelle, n in files %}<a href="?file={{ cle }}"{% if file == cle %} aria-current="page"{% endif %}>{{ libelle }}<span class="n">{{ n }}</span></a>{% endfor %}</nav>
+<form class="barre-filtres" method="get"><input type="hidden" name="file" value="{{ file }}"><div class="champ"><label for="c-q">{% translate "Référence" %}</label><input id="c-q" name="q" class="saisie" type="search" value="{{ recherche }}" placeholder="NV-"></div><button class="btn btn--discret btn--compact" type="submit">{% translate "Rechercher" %}</button></form>
+<div class="panneau tableau-cadre">{% if commandes %}<table class="tableau empilable">
+  <caption class="sr-only">{% translate "Commandes" %}</caption>
+  <thead><tr><th scope="col">{% translate "Référence" %}</th><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Client" %}</th><th scope="col">{% translate "Zone" %}</th><th scope="col">{% translate "Opérateur" %}</th><th scope="col" class="nombre">{% translate "Total" %}</th><th scope="col">{% translate "Statuts" %}</th></tr></thead>
+  <tbody>{% for c in commandes %}<tr>
+    <td data-libelle="{% translate 'Référence' %}"><a href="{% url 'workshop:commande' c.reference %}">{{ c.reference }}</a>{% if c.anomalie %} <span class="statut statut--verif">{% include "includes/icone.html" with nom="alerte" %}{% translate "anomalie" %}</span>{% endif %}</td>
+    <td data-libelle="{% translate 'Date' %}" class="num">{{ c.cree_le|date:"j M Y, H:i" }}</td>
+    <td data-libelle="{% translate 'Client' %}">{% if voir_coordonnees %}{{ c.nom }}{% else %}<span class="masque">{% translate "Masqué" %}</span>{% endif %}</td>
+    <td data-libelle="{% translate 'Zone' %}">{{ c.zone_libelle }} · {{ c.quartier }}</td>
+    <td data-libelle="{% translate 'Opérateur' %}">{{ c.get_operateur_display }}</td>
+    <td data-libelle="{% translate 'Total' %}" class="nombre">{{ c.total|fcfa }}</td>
+    <td data-libelle="{% translate 'Statuts' %}">{% include "workshop/commandes/_statuts.html" %}</td>
+  </tr>{% endfor %}</tbody></table>
+  {% else %}<div class="etat-vide"><h2>{% translate "Aucune commande dans cette file" %}</h2></div>{% endif %}
+</div>
+{% endblock %}

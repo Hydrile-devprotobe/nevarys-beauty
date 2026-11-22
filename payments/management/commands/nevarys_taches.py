@@ -1,0 +1,45 @@
+"""Processus léger de tâches : rapprochement des paiements et file de messages.
+
+Une instance suffit sur la VM (service « taches » de Compose). Les verrous
+de ligne (SELECT … FOR UPDATE, SKIP LOCKED) rendent une seconde instance
+sans danger.
+"""
+
+import logging
+import signal
+import time
+
+from django.core.management.base import BaseCommand
+from django.db import close_old_connections
+
+from operations.outbox import traiter_file
+from payments.services import reconcilier
+
+journal = logging.getLogger("nevarys.taches")
+
+
+class Command(BaseCommand):
+    help = "Rapproche les paiements non terminés et envoie les messages en file."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--une-fois", action="store_true", help="Un seul passage puis sortie.")
+        parser.add_argument("--intervalle", type=int, default=30, help="Secondes entre deux passages.")
+
+    def handle(self, *args, **options):
+        self.arret = False
+        signal.signal(signal.SIGTERM, lambda *_: setattr(self, "arret", True))
+        while True:
+            close_old_connections()
+            try:
+                bilan = reconcilier()
+                envoyes = traiter_file()
+                if any(bilan.values()) or envoyes:
+                    journal.info("taches : %s, %s message(s) envoyé(s)", bilan, envoyes)
+            except Exception:  # noqa: BLE001 — le processus continue, l'erreur est journalisée
+                journal.exception("passage de tâches en échec")
+            if options["une_fois"] or self.arret:
+                break
+            for _ in range(options["intervalle"]):
+                if self.arret:
+                    break
+                time.sleep(1)

@@ -1,0 +1,7 @@
+{% autoescape off %}Bonjour {{ commande.nom }},
+
+Nous avons bien reçu votre demande {{ demande.numero }} ({{ demande.get_type_display }}) le {{ demande.cree_le|date:"j F Y à H:i" }} (heure de Douala).
+Notre équipe vous répond sous 48 heures ouvrées. Suivez son avancement ici :
+{{ lien_suivi }}
+
+NÉVARYS BEAUTY{% endautoescape %}

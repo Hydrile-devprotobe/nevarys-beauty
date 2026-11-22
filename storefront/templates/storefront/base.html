@@ -21,15 +21,18 @@
         {% for c in categories_nav %}<a href="{% url 'boutique' %}?cat={{ c.slug }}"{% if actif == c.slug %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}
       </nav>
       <a class="btn-icone bouton-menu" href="{% url 'boutique' %}">{% include "includes/icone.html" with nom="boutique" %}<span class="sr-only">{% translate "Boutique" %}</span></a>
+      <a class="btn-icone" href="{% url 'retrouver' %}"{% if actif == "suivi" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="suivi" %}<span class="sr-only">{% translate "Suivi de commande" %}</span></a>
+      <a class="btn-icone" href="{% url 'panier' %}"{% if actif == "panier" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="panier" %}<span class="sr-only">{% blocktranslate count n=nb_panier|default:0 %}Panier, {{ n }} article{% plural %}Panier, {{ n }} articles{% endblocktranslate %}</span>{% if nb_panier %}<span class="pastille" aria-hidden="true">{{ nb_panier }}</span>{% endif %}</a>
     </div>
   </header>
-  <main id="contenu" class="b-principal" tabindex="-1">{% block contenu %}{% endblock %}</main>
+  <main id="contenu" class="b-principal" tabindex="-1">{% include "includes/messages.html" %}{% block contenu %}{% endblock %}</main>
   <footer class="b-pied sur-prune">
     <div class="interieur">
       <div class="pile-s">
         <img src="{% static 'img/nevarys-beauty-ivoire.svg' %}" alt="NÉVARYS BEAUTY" width="160" height="44">
         <p class="petit">{% translate "Prix en FCFA, taxes incluses. Paiement MTN MoMo et Orange Money." %}</p>
       </div>
+      <div><h2 class="surtitre">{% translate "Commande" %}</h2><ul><li><a href="{% url 'retrouver' %}">{% translate "Suivre une commande" %}</a></li><li><a href="{% url 'aide' %}">{% translate "Livraison, retours et conditions" %}</a></li></ul></div>
       {% if categories_nav %}<div><h2 class="surtitre">{% translate "Boutique" %}</h2><ul>{% for c in categories_nav %}<li><a href="{% url 'boutique' %}?cat={{ c.slug }}">{{ c.nom }}</a></li>{% endfor %}</ul></div>{% endif %}
     </div>
   </footer>

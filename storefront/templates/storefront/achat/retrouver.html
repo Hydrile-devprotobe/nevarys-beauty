@@ -1,0 +1,19 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Suivre une commande" %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <h1 class="titre-edito t-xl marge-haut">{% translate "Suivi de commande" %}</h1>
+  {% if recentes %}<section class="pile-s" aria-labelledby="t-recentes"><h2 id="t-recentes" class="legende">{% translate "Sur cet appareil" %}</h2>
+    {% for c, jeton in recentes %}<a class="carte lien-carte ligne-entre" href="{% url 'suivi' jeton %}"><span><strong>{{ c.reference }}</strong><br><span class="petit texte-sourdine">{{ c.cree_le|date:"j M Y, H:i" }}</span></span><span class="petit">{{ c.get_statut_paiement_display }}</span></a>{% endfor %}
+  </section>{% endif %}
+  <form method="post" class="carte pile" novalidate>
+    {% csrf_token %}
+    <h2 class="titre-edito t-m">{% translate "Retrouver une commande" %}</h2>
+    <p class="petit texte-sourdine">{% translate "Utilisez le lien privé reçu par e-mail, ou saisissez la référence et le téléphone de livraison." %}</p>
+    {% if erreur %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{{ erreur }}</div></div>{% endif %}
+    <div class="champ"><label for="ref">{% translate "Référence de commande" %}</label><input id="ref" name="reference" class="saisie" placeholder="NV-XXXXXX" autocapitalize="characters" autocomplete="off" maxlength="16" required></div>
+    <div class="champ"><label for="tel">{% translate "Téléphone de livraison" %}</label><div class="prefixe"><span aria-hidden="true">+237</span><input id="tel" name="telephone" class="saisie" inputmode="tel" autocomplete="tel-national" maxlength="20" required></div></div>
+    <button class="btn" type="submit">{% translate "Afficher la commande" %}</button>
+  </form>
+</div>
+{% endblock %}

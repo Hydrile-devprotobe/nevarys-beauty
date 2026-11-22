@@ -40,6 +40,9 @@ ROLES = {
         ("accounts", "change_user"),
         ("auth", "view_group"),
         ("operations", "view_auditevent"),
+        ("orders", "view_politique"),
+        ("orders", "add_politique"),
+        ("orders", "change_politique"),
         # Référentiels du marché, gérés dans l'administration (Direction).
         *[
             ("catalog", f"{action}_{modele}")

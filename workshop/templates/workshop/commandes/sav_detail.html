@@ -1,0 +1,24 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{{ demande.numero }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:sav_liste' %}">{% translate "SAV et retours" %}</a> › {{ demande.numero }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{{ demande.numero }} · {{ demande.get_type_display }}</h1><p class="petit texte-sourdine">{% blocktranslate with d=demande.cree_le|date:"j M Y, H:i" %}Reçue le {{ d }} (heure de Douala){% endblocktranslate %} · <a href="{% url 'workshop:commande' commande.reference %}">{{ commande.reference }}</a> · <strong>{{ demande.get_statut_display }}</strong></p></div></div>
+<div class="disposition-edition">
+  <div class="pile">
+    <section class="panneau"><header><h2>{% translate "Message de l’acheteur" %}</h2></header><div class="corps"><p>{{ demande.message|linebreaksbr }}</p>{% if demande.articles %}<p class="petit">{% translate "Articles" %} : {% for a in demande.articles %}{{ a.sku }} × {{ a.quantite }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}</div></section>
+    {% if peut_traiter %}
+    <form method="post" class="panneau">{% csrf_token %}<header><h2>{% translate "Suivi de la demande" %}</h2></header><div class="corps pile-s">
+      <div class="champ"><label for="s-statut">{% translate "Statut" %}</label><select id="s-statut" name="statut" class="saisie">{% for v, l in statuts %}<option value="{{ v }}"{% if v == demande.statut %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="champ"><label for="s-res">{% translate "Résolution (visible de l’équipe)" %}</label><textarea id="s-res" name="resolution" class="saisie" rows="3">{{ demande.resolution }}</textarea></div>
+      <button class="btn btn--discret" name="action" value="statut">{% translate "Enregistrer" %}</button></div></form>
+    {% if demande.statut == "retour_recu" %}<form method="post" class="panneau">{% csrf_token %}<header><h2>{% translate "Inspection du retour" %}</h2></header><div class="corps pile-s">
+      <p class="petit">{% translate "Seule la décision « Remettre en stock » crée un mouvement vers le stock vendable." %}</p>
+      <table class="tableau"><thead><tr><th scope="col">SKU</th><th scope="col" class="nombre">{% translate "Quantité inspectée" %}</th><th scope="col">{% translate "Décision" %}</th></tr></thead><tbody>
+      {% for l in lignes %}<tr><td class="num">{{ l.sku }}</td><td class="nombre"><label class="sr-only" for="q-{{ l.sku }}">{% translate "Quantité" %}</label><input id="q-{{ l.sku }}" name="quantite-{{ l.sku }}" type="number" min="0" max="{{ l.quantite }}" value="0" class="saisie"></td><td><label class="sr-only" for="d-{{ l.sku }}">{% translate "Décision" %}</label><select id="d-{{ l.sku }}" name="decision-{{ l.sku }}" class="saisie"><option value="">—</option><option value="remettre">{% translate "Remettre en stock" %}</option><option value="rebut">{% translate "Rebut (hors stock)" %}</option></select></td></tr>{% endfor %}</tbody></table>
+      <button class="btn" name="action" value="inspecter">{% translate "Valider l’inspection" %}</button></div></form>{% endif %}
+    {% endif %}
+    {% if demande.inspection %}<section class="panneau"><header><h2>{% translate "Inspections" %}</h2></header><div class="corps"><ul class="journal">{% for i in demande.inspection %}<li><span>{{ i.sku }} × {{ i.quantite }} : {% if i.decision == "remettre" %}{% translate "remis en stock" %}{% else %}{% translate "rebut" %}{% endif %}</span><span class="tres-petit texte-sourdine">{{ i.par }}</span></li>{% endfor %}</ul></div></section>{% endif %}
+  </div>
+  <aside><section class="panneau"><header><h2>{% translate "Acheteur" %}</h2></header><div class="corps petit">{% if voir_coordonnees %}<p>{{ commande.nom }}<br>{{ commande.telephone }}<br>{{ commande.email }}</p>{% else %}<p class="masque">{% translate "Coordonnées masquées pour votre rôle" %}</p>{% endif %}</div></section></aside>
+</div>
+{% endblock %}

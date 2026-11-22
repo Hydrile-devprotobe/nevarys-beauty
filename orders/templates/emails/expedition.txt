@@ -1,0 +1,7 @@
+{% autoescape off %}Bonjour {{ commande.nom }},
+
+Votre commande {{ commande.reference }} est en route vers {{ commande.quartier }}, {{ commande.zone_libelle }}.
+Transporteur : {{ commande.transporteur|default:"—" }}{% if commande.numero_suivi %} · suivi {{ commande.numero_suivi }}{% endif %}
+{{ lien_suivi }}
+
+NÉVARYS BEAUTY{% endautoescape %}

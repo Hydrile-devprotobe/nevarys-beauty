@@ -576,3 +576,18 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus, section[tabindex="-1"]:focus
 .tableau-saisie .saisie { min-width: 64px; width: 100%; }
 .tableau-saisie td:first-child .saisie { min-width: 112px; }
 .b-pied .surtitre { color: var(--or); }
+
+/* ---------- Achat (lot 3) ---------- */
+.liste-panier, .liste-recap, .liste-erreurs { list-style: none; margin: 0; padding: 0; }
+.liste-recap { display: grid; gap: 8px; }
+.liste-erreurs { margin-top: 6px; display: grid; gap: 4px; }
+.lien-sobre { text-decoration: none; }
+.colonne-etroite { max-width: 640px; }
+.form-achat { flex: 1; display: flex; }
+.form-achat .btn { flex: 1; }
+.prestataire .lien-simu { display: block; text-align: center; padding: 12px; color: #1D2330; }
+.prestataire a.principal { display: block; text-align: center; padding: 14px; border-radius: 8px; background: #1D2330; color: #fff; text-decoration: none; }
+.prestataire details { display: grid; gap: 8px; }
+.prestataire details button { width: 100%; margin-top: 8px; }
+.prestataire .tres-petit { font-size: 13px; color: #4A5160; }
+.carte-statut form { margin: 0; }

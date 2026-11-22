@@ -1,0 +1,129 @@
+"""API mobile (contrat mobile/README.md) : POST /checkouts, GET /checkouts/{id}.
+
+Mêmes services de commande, de stock et de paiement que la boutique web.
+- Idempotency-Key : même clé et mêmes données → même commande, même jeton ;
+  même clé et autres données → 422.
+- 409 : prix ou stock modifié (aucune opération financière) ; 422 : données.
+- Le jeton (Authorization: Bearer) ne donne accès qu'à sa commande.
+"""
+
+import hashlib
+import json
+
+from django.conf import settings
+from django.db import IntegrityError
+from django.http import JsonResponse
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_POST
+
+from catalog.models import marche_actif
+from orders import services as commandes
+from orders.models import Commande, StatutPaiement
+from payments import services as paiements
+
+from .achat import LIVRAISON_PUBLIQUE, STATUT_PUBLIC
+
+
+def _erreur(code, erreur, **extra):
+    return JsonResponse({"error": erreur, **extra}, status=code)
+
+
+def representation(commande):
+    t = paiements.tentative_active(commande)
+    corps = {
+        "id": str(commande.pk),
+        "reference": commande.reference,
+        "token": commandes.jeton_de(commande),
+        "status": STATUT_PUBLIC[commande.statut_paiement],
+        "amount": commande.total,
+        "currency": commande.devise,
+    }
+    if commande.statut_paiement == StatutPaiement.EN_ATTENTE and t is not None and t.url_paiement:
+        corps["paymentUrl"] = t.url_paiement
+    if livraison := LIVRAISON_PUBLIQUE.get(commande.statut_logistique):
+        corps["fulfillment"] = livraison
+    return corps
+
+
+def _lire(corps):
+    customer = corps.get("customer") or {}
+    lignes = corps.get("lines")
+    if not isinstance(lignes, list) or not isinstance(customer, dict):
+        raise ValueError
+    demandes = [
+        commandes.LigneDemandee(str(lg["sku"]), int(lg["quantity"]), int(lg["expectedUnitAmount"])) for lg in lignes
+    ]
+    coordonnees = commandes.Coordonnees(
+        str(customer.get("name", "")),
+        str(customer.get("phone", "")),
+        str(customer.get("email", "")),
+        str(corps.get("zoneId", "")),
+        str(customer.get("area", "")),
+        str(customer.get("landmark", "")),
+    )
+    return demandes, coordonnees, int(corps["expectedAmount"])
+
+
+@csrf_exempt
+@never_cache
+@require_POST
+def creer(request):
+    cle = request.headers.get("Idempotency-Key", "").strip()
+    if not 8 <= len(cle) <= 100:
+        return _erreur(422, "idempotency_key_required")
+    try:
+        corps = json.loads(request.body)
+        demandes, coordonnees, total_attendu = _lire(corps)
+    except (ValueError, KeyError, TypeError):
+        return _erreur(422, "invalid_body")
+    marche = marche_actif()
+    if marche is None or corps.get("country") != marche.code or corps.get("currency") != marche.devise:
+        return _erreur(422, "market_unavailable")
+    empreinte = hashlib.sha256(json.dumps(corps, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    existante = Commande.objects.filter(cle_idempotence=cle).first()
+    if existante is None:
+        try:
+            existante = commandes.creer_commande(
+                marche,
+                demandes,
+                coordonnees,
+                str(corps.get("operator", "")),
+                "app",
+                fournisseur=settings.NEVARYS_PAIEMENT_ADAPTATEUR,
+                total_attendu=total_attendu,
+                cle_idempotence=cle,
+                empreinte_requete=empreinte,
+                cgv=bool(corps.get("acceptedTerms", True)),
+            )
+        except commandes.CommandeRefusee as refus:
+            code = 409 if refus.code in ("prix", "stock") else 422
+            return _erreur(code, refus.code, message=refus.message, fields=list(refus.champs))
+        except IntegrityError:  # deux envois simultanés de la même clé
+            existante = Commande.objects.get(cle_idempotence=cle)
+        else:
+            paiements.initier(existante.tentatives.get())
+            existante.refresh_from_db()
+            return JsonResponse(representation(existante), status=201)
+    if existante.empreinte_requete != empreinte:
+        return _erreur(422, "idempotency_key_reused")
+    t = paiements.tentative_active(existante)
+    if t is not None and t.statut in ("creee", "indeterminee"):
+        paiements.verifier(t)  # rejeu après un appel incertain : on retrouve le résultat
+        existante.refresh_from_db()
+    return JsonResponse(representation(existante), status=200)
+
+
+@never_cache
+@require_GET
+def lire(request, identifiant):
+    entete = request.headers.get("Authorization", "")
+    jeton = entete[7:].strip() if entete.startswith("Bearer ") else ""
+    commande = commandes.commande_par_jeton(jeton)
+    if commande is None or commande.pk != identifiant:
+        return _erreur(404, "not_found")
+    t = paiements.tentative_active(commande)
+    if commande.statut_paiement == StatutPaiement.EN_ATTENTE and t is not None:
+        paiements.verifier(t)
+        commande.refresh_from_db()
+    return JsonResponse(representation(commande))

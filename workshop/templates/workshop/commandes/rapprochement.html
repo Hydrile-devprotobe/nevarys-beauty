@@ -1,0 +1,34 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Rapprochement" %}{% endblock %}
+{% block fil %}{% translate "Rapprochement" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Rapprochement des paiements" %}</h1><p class="petit texte-sourdine">{% translate "Paiement, versement et remboursement sont distincts : chaque ligne relie une référence marchande aux versements importés." %}</p></div>
+  <div class="actions"><a class="btn btn--discret" href="?export=csv{% if debut %}&debut={{ debut }}{% endif %}{% if fin %}&fin={{ fin }}{% endif %}">{% include "includes/icone.html" with nom="televerser" %}{% translate "Exporter (CSV)" %}</a></div></div>
+<div class="indicateurs">
+  <div class="indicateur"><span class="valeur num">{{ totaux.encaisse|fcfa:"XAF" }}</span><span class="libelle">{% translate "Encaissé (vérifié)" %}</span></div>
+  <div class="indicateur"><span class="valeur num">{{ totaux.commission|fcfa:"XAF" }}</span><span class="libelle">{% translate "Commissions" %}</span></div>
+  <div class="indicateur"><span class="valeur num">{{ totaux.verse|fcfa:"XAF" }}</span><span class="libelle">{% translate "Versé sur le compte" %}</span></div>
+  <div class="indicateur"><span class="valeur num">{{ totaux.rembourse|fcfa:"XAF" }}</span><span class="libelle">{% translate "Remboursé" %}</span></div>
+</div>
+<div class="disposition-deux">
+  <form class="panneau" method="get"><header><h2>{% translate "Période" %}</h2></header><div class="corps barre-filtres"><div class="champ"><label for="r-debut">{% translate "Du" %}</label><input id="r-debut" type="date" name="debut" class="saisie" value="{{ debut }}"></div><div class="champ"><label for="r-fin">{% translate "Au" %}</label><input id="r-fin" type="date" name="fin" class="saisie" value="{{ fin }}"></div><button class="btn btn--compact btn--discret" type="submit">{% translate "Filtrer" %}</button></div></form>
+  <form class="panneau" method="post" enctype="multipart/form-data">{% csrf_token %}<header><h2>{% translate "Importer un versement" %}</h2></header><div class="corps pile-s">
+    <p class="tres-petit texte-sourdine">{% translate "CSV : reference_versement, date, reference, montant, commission — une ligne par paiement (référence marchande ou prestataire)." %}</p>
+    <div class="champ"><label for="r-fichier">{% translate "Relevé du prestataire" %}</label><input id="r-fichier" type="file" name="fichier" accept=".csv,text/csv" class="saisie" required></div>
+    <div class="champ"><label for="r-fournisseur">{% translate "Prestataire" %}</label><select id="r-fournisseur" name="fournisseur" class="saisie"><option value="notchpay">Notch Pay</option><option value="simule">{% translate "Simulé (recette)" %}</option></select></div>
+    <button class="btn btn--discret" type="submit">{% translate "Importer" %}</button></div></form>
+</div>
+<div class="panneau tableau-cadre">{% if lignes %}<table class="tableau empilable">
+  <caption class="sr-only">{% translate "Paiements vérifiés" %}</caption>
+  <thead><tr><th scope="col">{% translate "Commande" %}</th><th scope="col">{% translate "Réf. marchande" %}</th><th scope="col">{% translate "Date" %}</th><th scope="col" class="nombre">{% translate "Encaissé" %}</th><th scope="col" class="nombre">{% translate "Commission" %}</th><th scope="col" class="nombre">{% translate "Versé" %}</th><th scope="col" class="nombre">{% translate "Remboursé" %}</th><th scope="col">{% translate "État" %}</th></tr></thead>
+  <tbody>{% for lg in lignes %}<tr>
+    <td data-libelle="{% translate 'Commande' %}"><a href="{% url 'workshop:commande' lg.commande.reference %}">{{ lg.commande.reference }}</a></td>
+    <td data-libelle="{% translate 'Réf.' %}" class="num">{{ lg.tentative.reference_marchande }}</td>
+    <td data-libelle="{% translate 'Date' %}" class="num">{{ lg.tentative.cree_le|date:"j M Y" }}</td>
+    <td data-libelle="{% translate 'Encaissé' %}" class="nombre">{{ lg.encaisse|fcfa:"XAF" }}</td>
+    <td data-libelle="{% translate 'Commission' %}" class="nombre">{{ lg.commission|fcfa:"XAF" }}</td>
+    <td data-libelle="{% translate 'Versé' %}" class="nombre">{{ lg.verse|fcfa:"XAF" }}</td>
+    <td data-libelle="{% translate 'Remboursé' %}" class="nombre">{{ lg.rembourse|fcfa:"XAF" }}</td>
+    <td data-libelle="{% translate 'État' %}">{% if lg.statut == "rapproche" %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% translate "Rapproché" %}</span>{% elif lg.statut == "non_verse" %}<span class="statut statut--attente">{% include "includes/icone.html" with nom="horloge" %}{% translate "Non versé" %}</span>{% else %}<span class="statut statut--erreur">{% include "includes/icone.html" with nom="alerte" %}{% blocktranslate with e=lg.ecart %}Écart {{ e }} XAF{% endblocktranslate %}</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody></table>{% else %}<div class="etat-vide"><h2>{% translate "Aucun paiement vérifié sur la période" %}</h2></div>{% endif %}</div>
+{% endblock %}

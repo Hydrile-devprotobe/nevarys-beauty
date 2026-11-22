@@ -25,6 +25,12 @@ class AuditEvent(models.Model):
         COLLECTION_MODIFIEE = "collection_modifiee", _("Collection modifiée")
         STOCK_AJUSTE = "stock_ajuste", _("Stock ajusté")
         DONNEES_DEMO = "donnees_demo", _("Données de démonstration chargées")
+        COMMANDE_LOGISTIQUE = "commande_logistique", _("Étape logistique")
+        PAIEMENT_RAPPROCHE = "paiement_rapproche", _("Paiement rapproché")
+        ANOMALIE_RESOLUE = "anomalie_resolue", _("Anomalie résolue")
+        REMBOURSEMENT = "remboursement", _("Remboursement")
+        VERSEMENT_IMPORTE = "versement_importe", _("Versement importé")
+        SAV_MODIFIE = "sav_modifie", _("Demande SAV traitée")
 
     cree_le = models.DateTimeField(_("horodatage"), auto_now_add=True, db_index=True)
     acteur = models.ForeignKey(
@@ -61,3 +67,37 @@ def journaliser(action, acteur=None, cible=None, acteur_libelle="", **details):
         cible_id=str(cible.pk) if cible is not None else "",
         details=details,
     )
+
+
+class StatutMessage(models.TextChoices):
+    EN_ATTENTE = "en_attente", _("En attente")
+    ENVOYE = "envoye", _("Envoyé")
+    ECHEC = "echec", _("Échec définitif")
+
+
+class OutboxMessage(models.Model):
+    """Intention d'envoi (reçu, accusé, expédition…), écrite dans la même
+    transaction que l'événement métier. La clé de déduplication garantit un
+    seul message par intention ; l'envoi est repris avec un nombre borné
+    d'essais par le processus de tâches."""
+
+    type = models.CharField(max_length=40)
+    cle_dedup = models.CharField(max_length=120, unique=True)
+    destinataire = models.EmailField(max_length=120)
+    contexte = models.JSONField(default=dict)
+    statut = models.CharField(
+        max_length=12, choices=StatutMessage.choices, default=StatutMessage.EN_ATTENTE, db_index=True
+    )
+    tentatives = models.PositiveSmallIntegerField(default=0)
+    prochain_essai = models.DateTimeField(db_index=True)
+    derniere_erreur = models.CharField(max_length=200, blank=True)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    envoye_le = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("message sortant")
+        verbose_name_plural = _("messages sortants")
+        ordering = ["prochain_essai"]
+
+    def __str__(self):
+        return f"{self.type} ({self.get_statut_display()})"

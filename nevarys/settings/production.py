@@ -48,6 +48,24 @@ if not (_db["NAME"] and _db["USER"] and _db["PASSWORD"] and _db["HOST"]):
         "Base de données incomplète : DATABASE_URL ou POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD et POSTGRES_HOST."
     )
 
+NEVARYS_BEAUTY_URL = f"https://{NEVARYS_BEAUTY_HOST}"
+NEVARYS_PAIEMENT_ADAPTATEUR = env(
+    "NEVARYS_PAIEMENT_ADAPTATEUR", "notchpay" if NEVARYS_ENV == "production" else "simule"
+)
+if NEVARYS_PAIEMENT_ADAPTATEUR not in {"simule", "notchpay"}:
+    _erreurs.append("NEVARYS_PAIEMENT_ADAPTATEUR doit valoir simule ou notchpay.")
+if NEVARYS_ENV == "production" and NEVARYS_PAIEMENT_ADAPTATEUR == "simule":
+    _erreurs.append("Le paiement simulé est interdit en production.")
+if NEVARYS_PAIEMENT_ADAPTATEUR == "notchpay":
+    for _nom in ("NOTCHPAY_PUBLIC_KEY", "NOTCHPAY_HASH_KEY"):
+        if not env(_nom):
+            _erreurs.append(f"{_nom} manquante pour l'adaptateur Notch Pay.")
+    _test = env("NOTCHPAY_PUBLIC_KEY", "").startswith("pk_test_")
+    if NEVARYS_ENV == "recette" and env("NOTCHPAY_PUBLIC_KEY") and not _test:
+        _erreurs.append("La recette n'accepte que des clés Notch Pay de test (pk_test_…).")
+    if NEVARYS_ENV == "production" and _test:
+        _erreurs.append("La production refuse les clés Notch Pay de test.")
+
 if _erreurs:
     raise ImproperlyConfigured("Configuration de production invalide :\n- " + "\n- ".join(_erreurs))
 

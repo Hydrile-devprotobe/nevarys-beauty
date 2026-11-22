@@ -13,6 +13,7 @@ dependencies = [
     "django-axes>=8,<10",
     "qrcode>=8,<9",
     "pillow>=11,<13",
+    "phonenumbers>=9,<10",
 ]
 
 [dependency-groups]

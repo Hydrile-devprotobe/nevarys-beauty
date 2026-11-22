@@ -1,0 +1,14 @@
+{% load catalogue %}{% autoescape off %}Bonjour {{ commande.nom }},
+
+Votre paiement de {{ commande.total|fcfa }} a été vérifié. Merci pour votre commande {{ commande.reference }}.
+
+{% for l in lignes %}- {{ l.quantite }} × {{ l.produit_nom }} ({{ l.variante_libelle }}) : {{ l.total|fcfa }}
+{% endfor %}- Livraison {{ commande.zone_libelle }} : {{ commande.frais_livraison|fcfa }}
+Total payé : {{ commande.total|fcfa }} (dont taxes {{ commande.taxes_incluses|fcfa }})
+
+Livraison : {{ commande.quartier }}, {{ commande.zone_libelle }}
+Suivre votre commande (lien privé, ne le partagez pas) :
+{{ lien_suivi }}
+
+Retours et service client : depuis la page de suivi, rubrique « Une question, un retour ».
+NÉVARYS BEAUTY{% endautoescape %}

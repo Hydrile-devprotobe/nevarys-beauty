@@ -1,0 +1,9 @@
+{% load i18n %}{% for p in politiques %}{% if not resume or p.type == "retours" or p.type == "retractation" %}
+<details class="accordeon"{% if not resume and forloop.first %} open{% endif %}>
+  <summary>{{ p.titre }}</summary>
+  <div>
+    {% if not p.validee %}<p class="avis avis--attente">{% include "includes/icone.html" with nom="alerte" %}<span>{% translate "Texte provisoire, en attente de validation juridique pour le Cameroun." %}</span></p>{% endif %}
+    <p class="tres-petit texte-sourdine">{% blocktranslate with v=p.version %}Version {{ v }}{% endblocktranslate %}{% if p.validee %} · {% blocktranslate with d=p.validee_le|date:"j F Y" %}validée le {{ d }}{% endblocktranslate %}{% endif %}</p>
+    {{ p.contenu|linebreaks }}
+  </div>
+</details>{% endif %}{% empty %}<p class="texte-sourdine">{% translate "Les conditions seront publiées avant l’ouverture des ventes." %}</p>{% endfor %}

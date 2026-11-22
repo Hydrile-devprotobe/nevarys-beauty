@@ -52,5 +52,24 @@ services:
       timeout: 4s
       retries: 10
 
+  taches:
+    build:
+      context: .
+      target: dev
+    command: python manage.py nevarys_taches --intervalle 20
+    environment:
+      DJANGO_SETTINGS_MODULE: nevarys.settings.local
+      DATABASE_URL: postgres://nevarys:nevarys-local@db:5432/nevarys
+      EMAIL_HOST: mail
+      EMAIL_PORT: "1025"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - .:/app
+    depends_on:
+      web:
+        condition: service_healthy
+
 volumes:
   pgdata:

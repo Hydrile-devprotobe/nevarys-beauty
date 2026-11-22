@@ -34,6 +34,17 @@ services:
     mem_limit: 850m
     restart: unless-stopped
 
+  taches:
+    image: ${IMAGE:?}
+    command: ["python", "manage.py", "nevarys_taches", "--intervalle", "30"]
+    env_file: /etc/nevarys/web.env
+    volumes:
+      - medias:/data/medias
+    depends_on:
+      db: {condition: service_healthy}
+    mem_limit: 350m
+    restart: unless-stopped
+
   db:
     image: postgres:17-alpine
     env_file: /etc/nevarys/db.env

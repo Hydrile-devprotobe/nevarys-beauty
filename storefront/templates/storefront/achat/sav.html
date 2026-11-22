@@ -1,0 +1,18 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Service client" %}{% endblock %}
+{% block canonique %}{% endblock %}
+{% block contenu %}
+<div class="colonnes-achat">
+  <form method="post" class="pile" novalidate>
+    {% csrf_token %}
+    <div><p class="surtitre">{% blocktranslate with ref=commande.reference %}Commande {{ ref }}{% endblocktranslate %}</p><h1 class="titre-edito t-xl">{% translate "Une question, un retour" %}</h1></div>
+    {% if form.errors %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Choisissez le type de demande et décrivez-la." %}</div></div>{% endif %}
+    <fieldset><legend class="legende">{{ form.type.label }}</legend><div class="options options--cartes">{% for valeur, libelle in form.type.field.choices %}<label class="option"><input type="radio" name="type" value="{{ valeur }}"{% if form.type.value == valeur %} checked{% endif %}><span>{{ libelle }}</span></label>{% endfor %}</div></fieldset>
+    <fieldset><legend class="legende">{% translate "Articles concernés" %} <span class="facultatif">({% translate "facultatif" %})</span></legend><div class="choix-multiples">{% for l in lignes %}<label><input type="checkbox" name="article-{{ l.sku }}" value="1"> {{ l.quantite }} × {{ l.produit_nom }} · {{ l.variante_libelle }}</label>{% endfor %}</div></fieldset>
+    <div class="champ"><label for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>{{ form.message }}{% for e in form.message.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</div>
+    <p class="tres-petit texte-sourdine">{% translate "Votre demande est horodatée. Un accusé de réception est envoyé à l’adresse du reçu ; le suivi apparaît sur la page de votre commande." %}</p>
+    <div class="ligne envelopper"><button class="btn" type="submit">{% translate "Envoyer la demande" %}</button><a class="btn btn--discret" href="{% url 'suivi' jeton %}">{% translate "Retour au suivi" %}</a></div>
+  </form>
+  <aside class="recap"><h2 class="titre-edito t-m">{% translate "Règles applicables" %}</h2>{% include "storefront/achat/_politiques.html" with resume=True %}</aside>
+</div>
+{% endblock %}

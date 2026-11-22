@@ -1,0 +1,13 @@
+{% extends "storefront/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Livraison, retours et conditions" %}{% endblock %}
+{% block description %}{% translate "Zones et frais de livraison, retours, rétractation et conditions de vente NÉVARYS BEAUTY au Cameroun." %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <h1 class="titre-edito t-xl marge-haut">{% translate "Livraison, retours et conditions" %}</h1>
+  <section class="carte pile-s" aria-labelledby="t-zones"><h2 id="t-zones" class="titre-edito t-m">{% translate "Zones et frais de livraison" %}</h2>
+    {% for z in zones %}<p><strong>{{ z.libelle }}</strong> — {{ z.frais|fcfa }}, {{ z.delai }}{% if z.quartiers %} : {{ z.quartiers|join:", " }}{% endif %}.</p>{% empty %}<p>{% translate "Aucune zone ouverte pour le moment." %}</p>{% endfor %}
+  </section>
+  <section aria-labelledby="t-conditions"><h2 id="t-conditions" class="titre-edito t-m">{% translate "Conditions" %}</h2>{% include "storefront/achat/_politiques.html" %}</section>
+  <section class="carte pile-s" aria-labelledby="t-contact"><h2 id="t-contact" class="titre-edito t-m">{% translate "Service client" %}</h2><p>{% translate "Depuis la page de suivi de votre commande : « Une question, un retour ? ». Chaque demande reçoit un accusé de réception horodaté." %}</p><a class="btn btn--discret" href="{% url 'retrouver' %}">{% translate "Retrouver ma commande" %}</a></section>
+</div>
+{% endblock %}

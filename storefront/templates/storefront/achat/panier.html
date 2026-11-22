@@ -1,0 +1,48 @@
+{% extends "storefront/base.html" %}{% load i18n medias catalogue %}
+{% block titre %}{% translate "Panier" %}{% endblock %}
+{% block contenu %}
+<ol class="etapes marge-haut" aria-label="{% translate 'Étapes' %}"><li aria-current="step">1. {% translate "Panier" %}</li><li>2. {% translate "Livraison et paiement" %}</li><li>3. {% translate "Suivi" %}</li></ol>
+{% if not lignes %}
+<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="panier" taille="l" %}</div><h1 class="titre-edito t-l">{% translate "Le panier est vide" %}</h1><p class="texte-sourdine">{% translate "Retrouvez les soins et parfums dans la boutique." %}</p><a class="btn" href="{% url 'boutique' %}">{% translate "Parcourir la boutique" %}</a></div>
+{% else %}
+<div class="colonnes-achat">
+  <section aria-labelledby="titre-panier">
+    <h1 id="titre-panier" class="titre-edito t-xl">{% translate "Votre panier" %}</h1>
+    {% if en_cours %}<div class="avis avis--info marge-haut" role="status">{% include "includes/icone.html" with nom="horloge" %}<div><strong>{% blocktranslate with ref=en_cours.reference %}Commande {{ ref }} : paiement en cours.{% endblocktranslate %}</strong><p>{% translate "Vérifiez son statut avant de payer à nouveau." %}</p><div class="actions-avis"><a class="btn btn--compact" href="{% url 'retrouver' %}">{% translate "Suivre le paiement" %}</a></div></div></div>{% endif %}
+    <ul class="liste-panier">
+      {% for lg in lignes %}<li class="ligne-panier">
+        <a href="{% url 'produit' lg.produit.slug %}" tabindex="-1" aria-hidden="true"><div class="visuel">{% image_media lg.produit.images.all.0.media tailles="84px" alt="" %}</div></a>
+        <div>
+          <a class="nom lien-sobre" href="{% url 'produit' lg.produit.slug %}">{{ lg.produit.nom }}</a>
+          <p class="petit texte-sourdine">{{ lg.variante.libelle }}{% if lg.prix %} · {{ lg.prix|fcfa }} {% translate "l’unité" %}{% endif %}</p>
+          {% if not lg.vendable %}<p class="erreur-champ">{% include "includes/icone.html" with nom="refus" taille="s" %}{% translate "N’est plus en vente — retirez l’article pour continuer." %}</p>
+          {% elif lg.disponible < lg.quantite %}<p class="erreur-champ">{% include "includes/icone.html" with nom="alerte" taille="s" %}{% blocktranslate count n=lg.disponible %}Seulement {{ n }} disponible.{% plural %}Seulement {{ n }} disponibles.{% endblocktranslate %}</p>{% endif %}
+          <div class="actions-ligne">
+            <form method="post" action="{% url 'panier_modifier' %}" class="qte" aria-label="{% blocktranslate with p=lg.produit.nom %}Quantité de {{ p }}{% endblocktranslate %}">{% csrf_token %}<input type="hidden" name="sku" value="{{ lg.variante.sku }}">
+              <button name="action" value="moins" aria-label="{% blocktranslate with p=lg.produit.nom %}Retirer une unité de {{ p }}{% endblocktranslate %}">{% include "includes/icone.html" with nom="moins" %}</button>
+              <output class="num">{{ lg.quantite }}</output>
+              <button name="action" value="plus" {% if lg.quantite >= 10 or lg.quantite >= lg.disponible %}disabled{% endif %} aria-label="{% blocktranslate with p=lg.produit.nom %}Ajouter une unité de {{ p }}{% endblocktranslate %}">{% include "includes/icone.html" with nom="plus" %}</button>
+            </form>
+            <strong class="num">{{ lg.total|fcfa }}</strong>
+          </div>
+          <form method="post" action="{% url 'panier_modifier' %}">{% csrf_token %}<input type="hidden" name="sku" value="{{ lg.variante.sku }}"><button class="btn btn--lien tres-petit" name="action" value="retirer">{% translate "Retirer" %}</button></form>
+        </div>
+      </li>{% endfor %}
+    </ul>
+  </section>
+  <aside class="recap" aria-labelledby="titre-recap">
+    <h2 id="titre-recap" class="titre-edito t-m">{% translate "Récapitulatif" %}</h2>
+    <dl>
+      <div><dt>{% translate "Sous-total" %}</dt><dd class="num">{{ sous_total|fcfa }}</dd></div>
+      <div><dt>{% translate "Livraison" %}</dt><dd>{% if frais_min %}{% blocktranslate with f=frais_min|fcfa %}Selon la zone, dès {{ f }}{% endblocktranslate %}{% else %}—{% endif %}</dd></div>
+    </dl>
+    <div class="barre-achat">
+      <div class="resume"><strong class="num">{{ sous_total|fcfa }}</strong><span>{% translate "Sous-total, hors livraison" %}</span></div>
+      {% if bloquant %}<button class="btn" type="button" disabled aria-describedby="note-bloquant">{% translate "Continuer vers la livraison" %}</button>{% else %}<a class="btn" href="{% url 'commande' %}">{% translate "Continuer vers la livraison" %}</a>{% endif %}
+    </div>
+    {% if bloquant %}<p class="erreur-champ" id="note-bloquant">{% include "includes/icone.html" with nom="alerte" taille="s" %}{% translate "Retirez ou ajustez les articles indisponibles pour continuer." %}</p>{% endif %}
+    <p class="tres-petit texte-sourdine">{% translate "Le stock est réservé au lancement du paiement." %}</p>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

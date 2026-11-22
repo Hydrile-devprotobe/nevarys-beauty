@@ -3,7 +3,7 @@
 from django.urls import include, path
 
 from core import views as core_views
-from storefront import views
+from storefront import achat, api, views
 
 urlpatterns = [
     path("", views.accueil, name="accueil"),
@@ -11,7 +11,21 @@ urlpatterns = [
     path("collection/<slug:slug>/", views.collection, name="collection"),
     path("produit/<slug:slug>/", views.produit, name="produit"),
     path("medias/", include("media.urls")),
+    path("panier/", achat.panier, name="panier"),
+    path("panier/ajouter/", achat.panier_ajouter, name="panier_ajouter"),
+    path("panier/modifier/", achat.panier_modifier, name="panier_modifier"),
+    path("commande/", achat.commande, name="commande"),
+    path("commande/retour/", achat.retour_paiement, name="retour_paiement"),
+    path("suivi/", achat.retrouver, name="retrouver"),
+    path("suivi/<str:jeton>/", achat.suivi, name="suivi"),
+    path("suivi/<str:jeton>/statut/", achat.suivi_statut, name="suivi_statut"),
+    path("suivi/<str:jeton>/sav/", achat.sav, name="sav"),
+    path("aide/", achat.aide, name="aide"),
+    path("paiement-simule/<str:reference>/", achat.paiement_simule, name="paiement_simule"),
+    path("paiements/notifications/<slug:fournisseur>/", achat.notification, name="notification_paiement"),
     path("api/catalog", views.api_catalogue, name="api_catalogue"),
+    path("api/checkouts", api.creer, name="api_checkouts"),
+    path("api/checkouts/<uuid:identifiant>", api.lire, name="api_checkout"),
     path("robots.txt", views.robots, name="robots"),
     path("healthz", core_views.healthz, name="healthz"),
     path("readyz", core_views.readyz, name="readyz"),

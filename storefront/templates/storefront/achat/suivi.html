@@ -1,0 +1,54 @@
+{% extends "storefront/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Suivi de commande" %}{% endblock %}
+{% block canonique %}{% endblock %}
+{% block contenu %}
+<div class="colonnes-achat" data-suivi data-statut="{{ statut }}" data-url-statut="{% url 'suivi_statut' jeton %}">
+  <section class="pile" aria-labelledby="t-suivi">
+    <div><p class="surtitre">{% blocktranslate with ref=commande.reference %}Commande {{ ref }}{% endblocktranslate %}</p><h1 id="t-suivi" class="titre-edito t-xl">{% translate "Suivi de commande" %}</h1></div>
+    <div class="carte-statut" role="status" aria-live="polite">
+      <div class="entete-statut">
+        {% if statut == "paid" %}<div class="rond rond--ok">{% include "includes/icone.html" with nom="ok" taille="l" %}</div>
+        {% elif statut == "pending" %}<div class="rond rond--attente">{% include "includes/icone.html" with nom="horloge" taille="l" %}</div>
+        {% elif statut == "review" %}<div class="rond rond--verif">{% include "includes/icone.html" with nom="alerte" taille="l" %}</div>
+        {% else %}<div class="rond rond--erreur">{% include "includes/icone.html" with nom="refus" taille="l" %}</div>{% endif %}
+        <div class="pile-s">
+          <h2 class="titre-edito t-m">{{ commande.get_statut_paiement_display }}</h2>
+          {% if livraison %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="camion" %}{% if livraison == "preparing" %}{% translate "En préparation" %}{% elif livraison == "shipped" %}{% translate "Expédiée" %}{% else %}{% translate "Livrée" %}{% endif %}</span>{% endif %}
+          {% if statut == "pending" %}<p>{% blocktranslate with t=commande.total|fcfa op=operateur h=commande.reservation_expire_le|time:"H:i" %}Validez la demande de paiement de <strong>{{ t }}</strong> sur votre téléphone {{ op }}. Vos articles sont réservés jusqu’à {{ h }} (heure de Douala).{% endblocktranslate %}</p>
+          {% elif statut == "paid" %}<p>{% blocktranslate with t=commande.total|fcfa op=operateur %}Merci. Le paiement de <strong>{{ t }}</strong> a été vérifié auprès de {{ op }}. Un reçu vous est envoyé par e-mail.{% endblocktranslate %}</p>
+          {% elif statut == "failed" %}<p>{% blocktranslate with op=operateur %}{{ op }} n’a pas validé le paiement. Vos articles ne sont plus réservés ; vous pouvez reprendre votre panier.{% endblocktranslate %}</p>
+          {% elif statut == "expired" %}<p>{% translate "Le délai de validation est dépassé. Aucun paiement n’a été confirmé et la réservation a été libérée." %}</p>
+          {% else %}<p>{% translate "Notre équipe vérifie ce paiement avec le prestataire avant de préparer la commande." %} <strong>{% translate "Ne refaites pas de paiement." %}</strong> {% translate "Nous vous contactons sous 24 h ouvrées au numéro de livraison." %}</p>{% endif %}
+        </div>
+      </div>
+      <form method="post" class="ligne envelopper">{% csrf_token %}
+        {% if statut == "pending" and tentative.url_paiement %}<button class="btn" name="action" value="rouvrir">{% include "includes/icone.html" with nom="telephone" %}{% translate "Ouvrir le paiement Mobile Money" %}</button>{% endif %}
+        {% if statut == "pending" or statut == "review" %}<button class="btn btn--discret" name="action" value="actualiser">{% include "includes/icone.html" with nom="actualiser" %}{% translate "Actualiser le statut" %}</button>{% endif %}
+        {% if statut == "failed" or statut == "expired" %}<button class="btn" name="action" value="panier">{% translate "Revenir au panier" %}</button>{% endif %}
+        {% if statut == "paid" %}<a class="btn btn--discret" href="{% url 'boutique' %}">{% translate "Continuer mes achats" %}</a>{% endif %}
+      </form>
+      {% if statut == "pending" %}<p class="tres-petit texte-sourdine" data-derniere-verification>{% translate "Vérification automatique pendant quelques minutes. Vous pouvez fermer cette page et revenir avec le lien privé." %}</p>{% endif %}
+    </div>
+    <div class="lien-prive">{% include "includes/icone.html" with nom="lien" %}<span>{% translate "Lien privé de suivi (envoyé avec le reçu) :" %}</span><code>{{ lien }}</code></div>
+    <p class="tres-petit texte-sourdine">{% translate "Ce lien donne accès à cette seule commande. Ne le partagez pas." %}</p>
+    {% if commande.transporteur %}<section class="carte"><h2 class="titre-edito t-m">{% translate "Livraison" %}</h2><p>{{ commande.transporteur }}{% if commande.numero_suivi %} · {% translate "suivi" %} <span class="num">{{ commande.numero_suivi }}</span>{% endif %}</p></section>{% endif %}
+    <section class="carte" aria-labelledby="t-etapes"><h2 id="t-etapes" class="titre-edito t-m">{% translate "Étapes" %}</h2>
+      <ol class="chrono marge-haut">{% for e in evenements %}<li class="fait"><span class="point">{% include "includes/icone.html" with nom="ok" taille="s" %}</span><div><strong>{{ e.libelle }}</strong><small><time datetime="{{ e.cree_le|date:'c' }}">{{ e.cree_le|date:"j M Y, H:i" }}</time></small></div></li>{% endfor %}</ol>
+    </section>
+    <section class="carte" aria-labelledby="t-sav"><h2 id="t-sav" class="titre-edito t-m">{% translate "Une question, un retour ?" %}</h2>
+      {% for d in demandes %}<p class="petit"><strong>{{ d.numero }}</strong> · {{ d.get_type_display }} · {{ d.get_statut_display }} <span class="texte-sourdine">({{ d.cree_le|date:"j M Y, H:i" }})</span></p>{% endfor %}
+      <a class="btn btn--discret" href="{% url 'sav' jeton %}">{% translate "Faire une demande au service client" %}</a>
+    </section>
+  </section>
+  <aside class="recap" aria-labelledby="t-recap">
+    <h2 id="t-recap" class="titre-edito t-m">{% translate "Récapitulatif" %}</h2>
+    <ul class="petit liste-recap">{% for l in lignes %}<li class="ligne-entre"><span>{{ l.quantite }} × {{ l.produit_nom }} <span class="texte-sourdine">{{ l.variante_libelle }}</span></span><span class="num">{{ l.total|fcfa }}</span></li>{% endfor %}</ul>
+    <dl>
+      <div><dt>{% blocktranslate with z=commande.zone_libelle %}Livraison · {{ z }}{% endblocktranslate %}</dt><dd class="num">{{ commande.frais_livraison|fcfa }}</dd></div>
+      <div class="total"><dt>{% translate "Total" %}</dt><dd class="num">{{ commande.total|fcfa }}</dd></div>
+    </dl>
+    <p class="petit"><strong>{% translate "Livraison" %} :</strong> {{ commande.quartier }}{% if commande.repere %}, {{ commande.repere }}{% endif %}<br><strong>{% translate "Paiement" %} :</strong> {{ operateur }}</p>
+  </aside>
+</div>
+<script src="{% load static %}{% static 'js/suivi.js' %}" defer></script>
+{% endblock %}

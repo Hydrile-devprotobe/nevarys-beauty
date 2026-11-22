@@ -177,6 +177,7 @@ class Command(BaseCommand):
             categories = self._categories()
             produits = {d["slug"]: self._produit(d, marche, categories, zones) for d in PRODUITS}
             self._collection(produits)
+            self._politiques(marche)
             journaliser(
                 AuditEvent.Action.DONNEES_DEMO, acteur_libelle="ligne de commande (seed)", produits=len(produits)
             )
@@ -315,4 +316,37 @@ class Command(BaseCommand):
         for ordre, slug in enumerate(COLLECTION["produits"]):
             CollectionProduit.objects.update_or_create(
                 collection=collection, produit=produits[slug], defaults={"ordre": ordre}
+            )
+
+    def _politiques(self, marche):
+        from orders.models import Politique
+
+        textes = {
+            "cgv": (
+                "Conditions générales de vente",
+                "Prix en FCFA, toutes taxes comprises, frais de livraison "
+                "affichés avant paiement. Paiement par MTN MoMo ou Orange Money sur la page sécurisée du "
+                "prestataire. La commande est confirmée après vérification du paiement.",
+            ),
+            "retours": (
+                "Retours et remboursements",
+                "Signalez un article endommagé ou non conforme depuis la page "
+                "de suivi dans les 7 jours suivant la livraison. Les produits cosmétiques ouverts ne sont "
+                "pas repris pour des raisons d'hygiène. Un article retourné est inspecté avant toute "
+                "remise en stock ; le remboursement suit la procédure validée avec le prestataire.",
+            ),
+            "retractation": (
+                "Rétractation",
+                "Les conditions de rétractation applicables au Cameroun seront précisées après validation juridique.",
+            ),
+            "livraison": (
+                "Livraison",
+                "Livraison dans les zones et quartiers affichés, aux frais et délais indiqués avant paiement.",
+            ),
+        }
+        for type_politique, (titre, contenu) in textes.items():
+            Politique.objects.get_or_create(
+                marche=marche,
+                type=type_politique,
+                defaults={"version": "provisoire-2026-11", "titre": titre, "contenu": contenu, "validee": False},
             )
