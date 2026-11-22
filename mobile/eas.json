@@ -32,6 +32,18 @@
         "image": "sdk-57"
       }
     },
+    "recette-store": {
+      "extends": "recette",
+      "distribution": "store",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle",
+        "image": "sdk-57"
+      },
+      "ios": {
+        "image": "sdk-57"
+      }
+    },
     "production": {
       "environment": "production",
       "autoIncrement": true,
@@ -52,6 +64,12 @@
       "android": {
         "track": "internal",
         "releaseStatus": "draft"
+      }
+    },
+    "recette-store": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "completed"
       }
     }
   }

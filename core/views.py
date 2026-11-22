@@ -42,6 +42,53 @@ def readyz(request):
     return _texte("pret\n")
 
 
+@never_cache
+@require_GET
+def metriques(request):
+    """Indicateurs d'exploitation au format texte Prometheus (hôte de sonde
+    seulement, réseau privé). Agrégats sans donnée client ni référence."""
+    from django.db.models import Count
+    from django.utils import timezone
+
+    from operations.models import OutboxMessage
+    from orders.models import Commande
+    from payments.models import TentativePaiement
+
+    lignes = []
+
+    def serie(nom, aide, valeurs):
+        lignes.append(f"# HELP nevarys_{nom} {aide}")
+        lignes.append(f"# TYPE nevarys_{nom} gauge")
+        for etiquettes, valeur in valeurs:
+            suffixe = "{" + ",".join(f'{k}="{v}"' for k, v in etiquettes.items()) + "}" if etiquettes else ""
+            lignes.append(f"nevarys_{nom}{suffixe} {valeur}")
+
+    commandes = Commande.objects.values("statut_paiement").annotate(n=Count("pk"))
+    serie(
+        "commandes",
+        "Commandes par statut de paiement.",
+        [({"paiement": c["statut_paiement"]}, c["n"]) for c in commandes],
+    )
+    a_preparer = Commande.objects.filter(statut_logistique="a_preparer").count()
+    serie("commandes_a_preparer", "Commandes payées à préparer.", [({}, a_preparer)])
+    tentatives = TentativePaiement.objects.filter(active=True).values("statut").annotate(n=Count("pk"))
+    serie(
+        "tentatives_actives",
+        "Tentatives de paiement actives par statut.",
+        [({"statut": t["statut"]}, t["n"]) for t in tentatives],
+    )
+    file = OutboxMessage.objects.values("statut").annotate(n=Count("pk"))
+    serie("messages", "File de messages par statut.", [({"statut": m["statut"]}, m["n"]) for m in file])
+    plus_ancien = (
+        OutboxMessage.objects.filter(statut="en_attente").order_by("cree_le").values_list("cree_le", flat=True).first()
+    )
+    age = int((timezone.now() - plus_ancien).total_seconds()) if plus_ancien else 0
+    serie("messages_attente_age_secondes", "Âge du plus ancien message en attente.", [({}, age)])
+    reponse = _texte("\n".join(lignes) + "\n")
+    reponse["Content-Type"] = "text/plain; version=0.0.4; charset=utf-8"
+    return reponse
+
+
 def _surface(request):
     return getattr(request, "surface", None) if getattr(request, "surface", None) in {"beauty", "workshop"} else None
 

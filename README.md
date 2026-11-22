@@ -270,9 +270,26 @@ Aucune image n’est publiée.
 5. En production, les migrations s’exécutent une fois, avant le basculement : `docker compose run --rm web python manage.py migrate --noinput`, précédé d’une sauvegarde si la migration est à risque.
 6. La CI échoue si un modèle change sans migration (`makemigrations --check`).
 
-## Déploiement (modèles, non exécutés)
+## Déploiement et exploitation (lot 6)
 
-[`deploy/compose.production.yaml`](deploy/compose.production.yaml) (Caddy, Gunicorn, PostgreSQL 17, limites mémoire pour la VM de 4 Go), [`deploy/Caddyfile`](deploy/Caddyfile) et [`deploy/gunicorn.conf.py`](deploy/gunicorn.conf.py) (2 workers synchrones, journaux sans chaîne de requête) sont prêts. L’image `runtime` s’exécute en utilisateur non privilégié (uid 10001), avec une sonde Docker sur `/healthz`. Toute action sur une VM, les DNS ou un service réel relève d’une instruction distincte.
+Mode opératoire complet : [`RUNBOOK.md`](RUNBOOK.md). Résultats de recette : [`docs/RECETTE-EXPLOITATION.md`](docs/RECETTE-EXPLOITATION.md).
+
+- **Pile de production** ([`deploy/compose.prod.yml`](deploy/compose.prod.yml)) : Caddy, Gunicorn (2 workers), processus de tâches et PostgreSQL 17.
+  - Réseaux privés ; seul Caddy publie 80 et 443.
+  - Conteneurs en lecture seule ; limites mémoire et CPU pour la VM de 4 Go ; journaux bornés ; healthchecks.
+- **Caddy paramétrable** ([`deploy/Caddyfile`](deploy/Caddyfile)) : TLS ACME ou `internal`, sondes et métriques bloquées côté public, maintenance et pages 502/503/504 en français.
+- **Scripts** ([`deploy/scripts/`](deploy/scripts/)) :
+  - installation de la VM ;
+  - release par digest, avec retour automatique ;
+  - retour arrière selon le schéma ;
+  - sauvegarde hors VM et alerte d'âge ;
+  - restauration isolée chronométrée ;
+  - état de la VM.
+
+  Les timers systemd sont dans [`deploy/systemd/`](deploy/systemd/).
+- **Publication** ([`.github/workflows/publication.yml`](.github/workflows/publication.yml)) : CI complète, puis image publiée dans Artifact Registry par Workload Identity Federation (aucune clé durable) ; le digest figure dans la fiche de release.
+- **Charge** ([`scripts/charge.py`](scripts/charge.py)) : 20 consultations simultanées et dernier SKU en concurrence, depuis une autre machine.
+
 
 Le [prototype du lot 0](design/prototype/) s’ouvre avec :
 

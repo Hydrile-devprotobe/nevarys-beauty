@@ -15,5 +15,6 @@ worker_tmp_dir = "/dev/shm"  # noqa: S108 — battements des workers en mémoire
 forwarded_allow_ips = os.environ.get("GUNICORN_FORWARDED_ALLOW_IPS", "*")
 accesslog = "-"
 errorlog = "-"
-# Chemin sans chaîne de requête : aucun jeton ni paramètre dans les journaux.
+# Chemin sans chaîne de requête ; jetons de suivi masqués (core/journal_gunicorn.py).
+logger_class = "core.journal_gunicorn.JournalSansSecret"
 access_log_format = '%(h)s "%(m)s %(U)s %(H)s" %(s)s %(B)s %(M)sms host=%({host}i)s'

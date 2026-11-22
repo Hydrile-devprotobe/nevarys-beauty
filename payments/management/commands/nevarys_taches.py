@@ -6,8 +6,10 @@ sans danger.
 """
 
 import logging
+import os
 import signal
 import time
+from pathlib import Path
 
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections
@@ -16,6 +18,8 @@ from operations.outbox import traiter_file
 from payments.services import reconcilier
 
 journal = logging.getLogger("nevarys.taches")
+# Battement lu par le healthcheck Compose : fichier touché à chaque passage.
+BATTEMENT = Path(os.environ.get("NEVARYS_TACHES_BATTEMENT", "/tmp/nevarys-taches.battement"))  # noqa: S108
 
 
 class Command(BaseCommand):
@@ -37,6 +41,11 @@ class Command(BaseCommand):
                     journal.info("taches : %s, %s message(s) envoyé(s)", bilan, envoyes)
             except Exception:  # noqa: BLE001 — le processus continue, l'erreur est journalisée
                 journal.exception("passage de tâches en échec")
+            else:
+                try:
+                    BATTEMENT.touch()
+                except OSError:
+                    journal.warning("battement impossible à écrire : %s", BATTEMENT)
             if options["une_fois"] or self.arret:
                 break
             for _ in range(options["intervalle"]):

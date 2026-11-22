@@ -170,6 +170,7 @@ def main():
         https = False
         verifier("HTTP redirigé vers HTTPS", args.beauty, "/", 301, location=f"https://{args.beauty}/")
         verifier("sonde accessible en HTTP interne", args.sonde, "/healthz", 200)
+        verifier("métriques en HTTP interne", args.sonde, "/metriques", 200, contient="nevarys_commandes_a_preparer")
     print(f"\n{'Recette HTTP réussie' if not echecs else f'{echecs} vérification(s) en échec'}.")
     return 1 if echecs else 0
 

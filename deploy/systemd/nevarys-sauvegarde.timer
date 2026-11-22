@@ -1,0 +1,10 @@
+[Unit]
+Description=NÉVARYS — export quotidien (02:15 heure de Douala)
+
+[Timer]
+OnCalendar=*-*-* 01:15:00 UTC
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

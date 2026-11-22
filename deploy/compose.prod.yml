@@ -1,0 +1,154 @@
+# NÉVARYS — production et recette sur une VM de 2 vCPU, 4 Go de RAM, 30 Go.
+#
+#   docker compose -f deploy/compose.prod.yml --env-file /etc/nevarys/compose.env up -d
+#
+# Fichiers hors dépôt : /etc/nevarys/{compose,web,db}.env (modèles dans deploy/*.env.example),
+# drapeau de maintenance dans /var/lib/nevarys/etat (deploy/scripts/maintenance.sh).
+#
+# Normalement piloté par deploy/scripts/deployer.sh (image publiée par digest).
+# Réseaux : « bordure » (Caddy ↔ Gunicorn), « sortie » (accès sortant de
+# Django : prestataire de paiement, e-mail, Cloud Storage), « donnees » (interne,
+# sans accès extérieur : PostgreSQL). Seul Caddy publie des ports (80, 443).
+# Budget mémoire (cadrage § 5) : Caddy 150, web 850, tâches 350, base 900 Mio.
+name: ${NEVARYS_PROJET:-nevarys}
+
+x-journaux: &journaux
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "5"}
+
+x-django: &django
+  image: ${IMAGE:?IMAGE=<registre>/nevarys@sha256:<digest> manquante}
+  env_file: ["${NEVARYS_CONFIG:-/etc/nevarys}/web.env"]
+  read_only: true
+  tmpfs: ["/tmp:size=64m,mode=1777"]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  volumes:
+    # Adaptateur local (recette). En production, Cloud Storage : volumes inutilisés.
+    - medias:/data/medias
+    - medias_public:/data/medias-public
+  depends_on:
+    db: {condition: service_healthy}
+  restart: unless-stopped
+  <<: *journaux
+
+services:
+  caddy:
+    image: ${CADDY_IMAGE:-caddy:2.10-alpine}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      NEVARYS_BEAUTY_HOST: ${NEVARYS_BEAUTY_HOST:?}
+      NEVARYS_WORKSHOP_HOST: ${NEVARYS_WORKSHOP_HOST:?}
+      NEVARYS_TLS: ${NEVARYS_TLS:?adresse ACME ou internal}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy:/srv/pages:ro
+      - ${NEVARYS_ETAT:-/var/lib/nevarys/etat}:/srv/etat:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    networks: [bordure]
+    depends_on:
+      web: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    mem_limit: 150m
+    cpus: 0.5
+    restart: unless-stopped
+    <<: *journaux
+
+  web:
+    <<: *django
+    command: ["gunicorn", "--config", "deploy/gunicorn.conf.py", "nevarys.wsgi"]
+    environment:
+      NEVARYS_PROXY_COUNT: "1"
+      NEVARYS_PROBE_HOSTS: localhost,127.0.0.1,web
+      DB_CONNECT_TIMEOUT: "5"
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+      GUNICORN_TIMEOUT: "30"
+    expose: ["8000"]
+    networks: [bordure, sortie, donnees]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8000/readyz', headers={'Host': 'localhost'}), timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    mem_limit: 850m
+    cpus: 1.2
+
+  taches:
+    <<: *django
+    # Un seul processus : rapprochement des paiements et file de messages.
+    command: ["python", "manage.py", "nevarys_taches", "--intervalle", "30"]
+    environment:
+      NEVARYS_PROBE_HOSTS: localhost,127.0.0.1,web
+      DB_CONNECT_TIMEOUT: "5"
+    networks: [sortie, donnees]
+    healthcheck:
+      # Battement écrit à chaque passage réussi (toutes les 30 s).
+      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(time.time() - os.path.getmtime('/tmp/nevarys-taches.battement') > 120)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    mem_limit: 350m
+    cpus: 0.5
+
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:17-alpine}
+    env_file: ["${NEVARYS_CONFIG:-/etc/nevarys}/db.env"]
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - max_connections=30
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - statement_timeout=30s
+      - -c
+      - idle_in_transaction_session_timeout=60s
+      - -c
+      - log_min_duration_statement=500ms
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    read_only: true
+    tmpfs: ["/var/run/postgresql:size=8m", "/tmp:size=64m"]
+    shm_size: 128m
+    security_opt: ["no-new-privileges:true"]
+    networks: [donnees]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 900m
+    cpus: 1.0
+    stop_grace_period: 60s
+    restart: unless-stopped
+    <<: *journaux
+
+networks:
+  bordure: {}
+  sortie: {}
+  donnees:
+    internal: true
+
+volumes:
+  pgdata:        # base : sauvegardée chaque jour hors VM (deploy/scripts/sauvegarder.sh)
+  caddy_data:    # certificats et clés ACME : à conserver
+  caddy_config:
+  medias:        # recette locale seulement
+  medias_public:

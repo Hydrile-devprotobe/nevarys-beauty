@@ -114,6 +114,8 @@ Pour le parcours dans l’interface :
 
 ## Préparation des stores
 
+Voies de test (TestFlight, test interne Play), signature EAS, textes de fiche, confidentialité, actifs et captures : [`STORES.md`](STORES.md). Profil `recette-store` : build « store » de l'application `.recette` pour TestFlight et la piste interne Google Play.
+
 ### Paramètres à renseigner
 
 | Paramètre | Où le renseigner | Valeur |
@@ -136,7 +138,7 @@ Pour le parcours dans l’interface :
    - VoiceOver et TalkBack.
 
    Fournir à la revue des stores un environnement de recette accessible et les consignes permettant de parcourir l’achat.
-4. Préparer icônes et bannière à partir du [pack de marque](../identite/declinaisons/README.md). Capturer les écrans sur les appareils requis avec le vrai catalogue validé. Renseigner politiques de confidentialité, fiches de sécurité des données et notes de revue. Choisir le Cameroun comme territoire initial et distribuer l’application en téléchargement gratuit. Pour des biens physiques, le circuit d’encaissement Mobile Money est externe aux achats intégrés des stores. [Apple, règle 3.1.3(e)](https://developer.apple.com/app-store/review/guidelines/) · [Google Play, rubrique Paiements](https://support.google.com/googleplay/android-developer/answer/9858738?hl=en)
+4. Préparer icônes et bannière à partir du [planche des déclinaisons](../identite/planche-declinaisons.png) et des actifs de [`store/`](store/). Capturer les écrans sur les appareils requis avec le vrai catalogue validé. Renseigner politiques de confidentialité, fiches de sécurité des données et notes de revue. Choisir le Cameroun comme territoire initial et distribuer l’application en téléchargement gratuit. Pour des biens physiques, le circuit d’encaissement Mobile Money est externe aux achats intégrés des stores. [Apple, règle 3.1.3(e)](https://developer.apple.com/app-store/review/guidelines/) · [Google Play, rubrique Paiements](https://support.google.com/googleplay/android-developer/answer/9858738?hl=en)
 5. Créer les binaires signés avec le compte d’entreprise. Le profil Android génère un AAB et cible API 36 avec Expo SDK 57. Le profil iOS utilise une image Xcode de la série 26. Lancer d’abord TestFlight et la piste interne Google Play avant de soumettre à une revue de production. Les comptes Google Play personnels soumis aux règles de test doivent passer par un test fermé avec 12 testeurs pendant 14 jours continus avant demande d’accès à la production. [Expo SDK et versions cibles](https://docs.expo.dev/versions/latest/) · [Apple et versions de SDK](https://developer.apple.com/news/upcoming-requirements/?id=04282026a) · [Google Play, API cible](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en-GB_ALL) · [Google Play, tests des comptes personnels](https://support.google.com/googleplay/android-developer/answer/14151465)
 
 ```sh

@@ -1,0 +1,97 @@
+name: Publication de l'image
+
+# Construit l'image runtime après la CI complète, la publie dans Artifact
+# Registry et rend son digest : la VM ne déploie que par digest
+# (deploy/scripts/deployer.sh), et garde le digest précédent pour le retour.
+#
+# Identification sans clé durable : Workload Identity Federation (OIDC GitHub).
+# Variables du dépôt (Settings → Secrets and variables → Variables) :
+#   GCP_WIF_PROVIDER   projects/<n°>/locations/global/workloadIdentityPools/github/providers/nevarys
+#   GCP_SA_PUBLICATION publication-ci@<projet>.iam.gserviceaccount.com (roles/artifactregistry.writer sur le dépôt)
+#   GAR_REGISTRE       <région>-docker.pkg.dev
+#   GAR_IMAGE          <région>-docker.pkg.dev/<projet>/nevarys/nevarys
+# Tant qu'elles ne sont pas définies, la publication est sautée (CI seule).
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      motif:
+        description: "Motif de la publication (journal de release)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publication-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  publier:
+    name: Publication par digest
+    needs: ci
+    if: ${{ vars.GCP_WIF_PROVIDER != '' && vars.GAR_IMAGE != '' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write   # jeton OIDC échangé contre un accès court à Google Cloud
+    environment: publication
+    steps:
+      - uses: actions/checkout@v4
+      - id: gcp
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA_PUBLICATION }}
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Connexion au registre (jeton de 15 min)
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ vars.GAR_REGISTRE }}
+          username: oauth2accesstoken
+          password: ${{ steps.gcp.outputs.access_token }}
+      - uses: docker/setup-buildx-action@v3
+      - id: image
+        name: Construction et publication (runtime)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          push: true
+          provenance: mode=max
+          sbom: true
+          tags: |
+            ${{ vars.GAR_IMAGE }}:${{ github.sha }}
+            ${{ vars.GAR_IMAGE }}:${{ github.ref_name }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+      - name: Fiche de release
+        run: |
+          cat > release.json <<JSON
+          {"image": "${{ vars.GAR_IMAGE }}@${{ steps.image.outputs.digest }}",
+           "revision": "${{ github.sha }}", "ref": "${{ github.ref_name }}",
+           "motif": "${{ inputs.motif || github.ref_name }}", "publie_le": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"}
+          JSON
+          {
+            echo "### Image publiée"
+            echo
+            echo '```'
+            echo "${{ vars.GAR_IMAGE }}@${{ steps.image.outputs.digest }}"
+            echo '```'
+            echo "Déploiement (VM, instruction distincte) :"
+            echo '```'
+            echo "sudo /opt/nevarys/deploy/scripts/deployer.sh ${{ vars.GAR_IMAGE }}@${{ steps.image.outputs.digest }} --sauvegarde"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.sha }}
+          path: release.json
+          retention-days: 400

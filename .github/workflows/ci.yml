@@ -5,6 +5,8 @@ on:
     paths-ignore: ["design/**", "identite/**", "*.md", "mobile/*.md"]
   pull_request:
     paths-ignore: ["design/**", "identite/**", "*.md", "mobile/*.md"]
+  # Réutilisé par publication.yml : rien n'est publié sans une CI verte.
+  workflow_call:
 
 permissions:
   contents: read

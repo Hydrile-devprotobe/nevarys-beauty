@@ -1,0 +1,8 @@
+[Unit]
+Description=NÉVARYS — contrôle de l'état (mémoire, disque, conteneurs, métriques)
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/nevarys/compose.env
+# Les dépassements sont écrits « user.crit » avec l'étiquette nevarys-alerte.
+ExecStart=/opt/nevarys/deploy/scripts/etat-vm.sh

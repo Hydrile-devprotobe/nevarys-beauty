@@ -147,7 +147,7 @@ SECURE_REFERRER_POLICY = "same-origin"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 # Les sondes répondent aussi en HTTP direct (réseau privé, sans Caddy).
-SECURE_REDIRECT_EXEMPT = [r"^healthz$", r"^readyz$"]
+SECURE_REDIRECT_EXEMPT = [r"^healthz$", r"^readyz$", r"^metriques$"]
 
 # --- Internationalisation ------------------------------------------------
 LANGUAGE_CODE = "fr"

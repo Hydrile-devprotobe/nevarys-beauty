@@ -1,0 +1,8 @@
+[Unit]
+Description=NÉVARYS — âge de la dernière sauvegarde (alerte au-delà de 26 h)
+OnFailure=nevarys-alerte@%n.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/nevarys/compose.env
+ExecStart=/opt/nevarys/deploy/scripts/verifier-sauvegarde.sh 26

@@ -1,21 +1,77 @@
-# Caddy devant Django (modèle, non déployé). HTTPS automatique pour les deux
-# hôtes publics ; aucun autre hôte n'est transmis à Django.
+# Caddy devant Django : HTTPS automatique pour les deux hôtes publics, seuls
+# ports exposés de la VM (80 et 443). Aucun autre hôte n'est transmis à Django.
+#
+# Paramètres (variables d'environnement du service caddy, deploy/.env.example) :
+#   NEVARYS_BEAUTY_HOST, NEVARYS_WORKSHOP_HOST  hôtes publics
+#   NEVARYS_TLS                                 adresse ACME (production) ou « internal »
+#                                               (recette locale, autorité Caddy)
+#   NEVARYS_AMONT                               web:8000 par défaut
 {
-	email {$NEVARYS_ACME_EMAIL}
+	admin 127.0.0.1:2019
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 30s
+			write 60s
+			idle 2m
+		}
+	}
 }
 
 (commun) {
+	tls {$NEVARYS_TLS}
 	encode zstd gzip
 	request_body {
 		max_size 12MB
 	}
-	header -Server
-	# Les sondes restent internes : Docker et la supervision les appellent
-	# directement sur web:8000 avec l'hôte « web ».
-	@sondes path /healthz /readyz
-	respond @sondes 404
-	reverse_proxy web:8000 {
-		header_up X-Forwarded-Proto {scheme}
+	header {
+		-Server
+		-Via
+	}
+
+	# Ordre explicite (route) : sondes bloquées, maintenance, puis Django.
+	route {
+		# Sondes et métriques : réseau privé seulement (Docker, agent de supervision).
+		@internes path /healthz /readyz /metriques
+		respond @internes 404
+
+		# Maintenance (release à risque, restauration) : deploy/scripts/maintenance.sh
+		# crée le fichier ; le site répond 503 avec une page en français.
+		@maintenance file {
+			root /srv/etat
+			try_files /maintenance
+		}
+		handle @maintenance {
+			header Retry-After 600
+			header Cache-Control no-store
+			root * /srv/pages
+			rewrite * /maintenance.html
+			file_server {
+				status 503
+			}
+		}
+
+		# Statiques collectés par WhiteNoise : noms versionnés, cache long fourni
+		# par Django (immutable) ; Caddy compresse et ne les réécrit pas.
+		reverse_proxy {$NEVARYS_AMONT:web:8000} {
+			header_up X-Forwarded-Proto {scheme}
+			transport http {
+				dial_timeout 3s
+				response_header_timeout 35s
+			}
+			# Gunicorn indisponible : quelques secondes d'attente au redémarrage.
+			lb_try_duration 5s
+		}
+	}
+
+	# Django injoignable (redémarrage, panne) : page d'erreur en français.
+	handle_errors 502 503 504 {
+		header Cache-Control no-store
+		root * /srv/pages
+		rewrite * /indisponible.html
+		file_server {
+			status {err.status_code}
+		}
 	}
 }
 
