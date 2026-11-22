@@ -17,6 +17,7 @@ Le scénario d'achat ne s'exécute qu'avec le prestataire simulé (recette) : il
 crée de vraies commandes en attente, jamais de paiement.
 """
 
+# ruff: noqa: S311 — aléa de simulation de parcours, sans usage cryptographique
 import argparse
 import http.client
 import json
