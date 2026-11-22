@@ -3,13 +3,18 @@
 # Les secrets (clé Django, mot de passe PostgreSQL, jeton de contrôle) sont
 # tirés au hasard ici et ne quittent jamais la VM. Fichiers existants conservés.
 #
-#   sudo initialiser-recette.sh <hôte BEAUTY> <hôte WORKSHOP> <e-mail ACME ou « internal »>
+#   sudo initialiser-recette.sh <hôte BEAUTY> <hôte WORKSHOP> <acme | internal | e-mail ACME>
 #
 # Recette : prestataire de paiement SIMULÉ, médias sur disque, données fictives.
 # Passage en production : RUNBOOK.md § 3 (clés Notch Pay réelles, buckets, SMTP).
 set -Eeuo pipefail
 [[ $EUID -eq 0 ]] || { echo "à lancer en root" >&2; exit 1; }
-BEAUTY="${1:?hôte BEAUTY}"; WORKSHOP="${2:?hôte WORKSHOP}"; TLS="${3:?e-mail ACME ou internal}"
+BEAUTY="${1:?hôte BEAUTY}"; WORKSHOP="${2:?hôte WORKSHOP}"; TLS="${3:-acme}"
+case "$TLS" in
+  internal) MODE=internal; COURRIEL="" ;;
+  *@*) MODE=courriel; COURRIEL="$TLS" ;;
+  *) MODE=acme; COURRIEL="" ;;
+esac
 CONFIG=/etc/nevarys
 install -d -m 0700 "$CONFIG" "$CONFIG/releases"
 install -d -m 0755 /var/lib/nevarys/etat /var/lib/nevarys/sauvegardes /var/lib/nevarys/export
@@ -35,7 +40,8 @@ if [[ ! -f "$CONFIG/compose.env" ]]; then
 IMAGE=
 NEVARYS_BEAUTY_HOST=$BEAUTY
 NEVARYS_WORKSHOP_HOST=$WORKSHOP
-NEVARYS_TLS=$TLS
+NEVARYS_TLS_MODE=$MODE
+NEVARYS_ACME_EMAIL=$COURRIEL
 NEVARYS_JETON_CONTROLE=$(aleatoire 48)
 GUNICORN_WORKERS=2
 # Recette : export quotidien sur le disque de la VM. Avant toute donnée réelle,
@@ -44,10 +50,18 @@ NEVARYS_SAUVEGARDE_DESTINATION=/var/lib/nevarys/export
 ENV
   echo "compose.env créé."
 fi
-# Mode TLS (paramètre non secret) aligné à chaque déploiement : passage de
-# « internal » à Let's Encrypt dès que NEVARYS_ACME_EMAIL est fourni.
-if ! grep -qx "NEVARYS_TLS=$TLS" "$CONFIG/compose.env"; then
-  sed -i "s#^NEVARYS_TLS=.*#NEVARYS_TLS=$TLS#" "$CONFIG/compose.env"
-  echo "mode TLS mis à jour : $TLS"
-fi
+# Paramètres non secrets alignés à chaque déploiement : mode TLS et noms d'hôtes
+# (un changement de nom ou le passage à Let's Encrypt ne demande aucune action
+# sur la VM). Les secrets générés ne sont jamais modifiés.
+fixer() { # fixer FICHIER VARIABLE VALEUR
+  if grep -q "^$2=" "$1"; then sed -i "s#^$2=.*#$2=$3#" "$1"; else printf '%s=%s\n' "$2" "$3" >> "$1"; fi
+}
+sed -i '/^NEVARYS_TLS=/d' "$CONFIG/compose.env"  # ancien format
+fixer "$CONFIG/compose.env" NEVARYS_TLS_MODE "$MODE"
+fixer "$CONFIG/compose.env" NEVARYS_ACME_EMAIL "$COURRIEL"
+for fichier in "$CONFIG/compose.env" "$CONFIG/web.env"; do
+  fixer "$fichier" NEVARYS_BEAUTY_HOST "$BEAUTY"
+  fixer "$fichier" NEVARYS_WORKSHOP_HOST "$WORKSHOP"
+done
+echo "hôtes : $BEAUTY, $WORKSHOP ; TLS : $MODE"
 chmod 600 "$CONFIG"/*.env

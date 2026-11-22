@@ -3,8 +3,9 @@
 #
 # Paramètres (variables d'environnement du service caddy, deploy/.env.example) :
 #   NEVARYS_BEAUTY_HOST, NEVARYS_WORKSHOP_HOST  hôtes publics
-#   NEVARYS_TLS                                 adresse ACME (production) ou « internal »
-#                                               (recette locale, autorité Caddy)
+#   NEVARYS_TLS_MODE                            acme : Let's Encrypt sans e-mail (défaut)
+#                                               courriel : Let's Encrypt avec NEVARYS_ACME_EMAIL
+#                                               internal : autorité Caddy (recette locale)
 #   NEVARYS_AMONT                               web:8000 par défaut
 #   NEVARYS_JETON_CONTROLE                      secret des contrôles pendant la maintenance
 {
@@ -19,8 +20,22 @@
 	}
 }
 
+# Modes TLS : un certificat public exige que les noms pointent vers la VM et
+# que le port 80 soit ouvert (défi HTTP-01).
+(tls-acme) {
+	# Émission automatique par Caddy, aucun e-mail transmis à l'autorité.
+}
+
+(tls-courriel) {
+	tls {$NEVARYS_ACME_EMAIL}
+}
+
+(tls-internal) {
+	tls internal
+}
+
 (commun) {
-	tls {$NEVARYS_TLS}
+	import tls-{$NEVARYS_TLS_MODE:acme}
 	encode zstd gzip
 	request_body {
 		max_size 12MB

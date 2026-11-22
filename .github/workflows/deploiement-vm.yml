@@ -9,9 +9,10 @@ name: Déploiement sur la VM (recette)
 #   Secret   VM_SSH_KNOWN_HOSTS  facultatif : ligne known_hosts de la VM (sinon ssh-keyscan)
 #   Variable VM_HOTE             IP ou nom de la VM (ex. 34.163.44.179)
 #   Variable VM_UTILISATEUR      utilisateur SSH (sudo sans mot de passe)
-#   Variable NEVARYS_ACME_EMAIL  e-mail pour Let's Encrypt (sinon « internal » : certificat non reconnu)
+#   Variable NEVARYS_ACME_EMAIL  facultative : e-mail d'avis Let's Encrypt (certificat
+#     public émis même sans e-mail ; NEVARYS_TLS=internal pour un certificat interne)
 #   Variables facultatives NEVARYS_BEAUTY_HOST / NEVARYS_WORKSHOP_HOST
-#     (par défaut : boutique.<ip-en-tirets>.sslip.io et atelier.<…>.sslip.io)
+#     (par défaut : boutique.<ip-en-tirets>.sslip.io et nevarys.<…>.sslip.io)
 
 on:
   workflow_dispatch:
@@ -83,8 +84,8 @@ jobs:
           echo "beauty=${{ vars.NEVARYS_BEAUTY_HOST }}" >> "$GITHUB_OUTPUT"
           echo "workshop=${{ vars.NEVARYS_WORKSHOP_HOST }}" >> "$GITHUB_OUTPUT"
           [ -n "${{ vars.NEVARYS_BEAUTY_HOST }}" ] || echo "beauty=boutique.${tirets}.sslip.io" >> "$GITHUB_OUTPUT"
-          [ -n "${{ vars.NEVARYS_WORKSHOP_HOST }}" ] || echo "workshop=atelier.${tirets}.sslip.io" >> "$GITHUB_OUTPUT"
-          echo "tls=${{ vars.NEVARYS_ACME_EMAIL || secrets.NEVARYS_ACME_EMAIL || 'internal' }}" >> "$GITHUB_OUTPUT"
+          [ -n "${{ vars.NEVARYS_WORKSHOP_HOST }}" ] || echo "workshop=nevarys.${tirets}.sslip.io" >> "$GITHUB_OUTPUT"
+          echo "tls=${{ vars.NEVARYS_ACME_EMAIL || secrets.NEVARYS_ACME_EMAIL || vars.NEVARYS_TLS || 'acme' }}" >> "$GITHUB_OUTPUT"
       - name: Clé SSH
         env:
           CLE: ${{ secrets.VM_SSH_KEY }}
@@ -120,7 +121,7 @@ jobs:
         run: |
           options="-s -o /dev/null -w %{http_code} --max-time 20"
           [ "${{ steps.p.outputs.tls }}" = "internal" ] && options="$options -k"
-          for essai in 1 2 3 4 5 6; do
+          for essai in 1 2 3 4 5 6 7 8 9; do
             code=$(curl $options "https://$BEAUTY/") && [ "$code" = 200 ] && break
             echo "BEAUTY : $code (certificat en cours d'émission ?) ; nouvel essai dans 20 s"; sleep 20
           done

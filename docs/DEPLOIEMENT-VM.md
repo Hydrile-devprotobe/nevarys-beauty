@@ -5,7 +5,7 @@ Guide pas à pas pour la VM `34.163.44.179` (utilisateur `mbiakophydrile02`). Le
 **Ce que vous obtenez.** Un environnement de **recette** : paiement **simulé** (aucun débit réel), données fictives, HTTPS automatique sur des noms gratuits `sslip.io` :
 
 - boutique : `https://boutique.34-163-44-179.sslip.io/`
-- atelier (WORKSHOP) : `https://atelier.34-163-44-179.sslip.io/`
+- atelier (WORKSHOP) : `https://nevarys.34-163-44-179.sslip.io/`
 - API de l'application : `https://boutique.34-163-44-179.sslip.io/api`
 
 Le passage en production (vrai domaine, clés Notch Pay réelles, Cloud Storage, SMTP) suit [`RUNBOOK.md`](../RUNBOOK.md) § 3 et § 14.
@@ -43,7 +43,7 @@ Dépôt GitHub › *Settings › Secrets and variables › Actions*.
 | Secret (facultatif) | `VM_SSH_KNOWN_HOSTS` | sortie de `ssh-keyscan 34.163.44.179` |
 | Variable | `VM_HOTE` | `34.163.44.179` |
 | Variable | `VM_UTILISATEUR` | `mbiakophydrile02` |
-| Variable | `NEVARYS_ACME_EMAIL` | une adresse d'exploitation (avis de Let's Encrypt) ; sans elle, le certificat n'est pas reconnu par les navigateurs ni par l'application |
+| Variable (facultative) | `NEVARYS_ACME_EMAIL` | adresse recevant les avis d'expiration de Let's Encrypt. Le certificat public est émis même sans elle |
 
 ## 4. Lancer le déploiement
 

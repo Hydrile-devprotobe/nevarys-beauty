@@ -56,7 +56,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" \
             -e NEVARYS_BEAUTY_HOST=boutique.ci.nevarys.cm -e NEVARYS_WORKSHOP_HOST=atelier.ci.nevarys.cm \
-            -e NEVARYS_TLS=internal -e NEVARYS_JETON_CONTROLE=ci \
+            -e NEVARYS_TLS_MODE=internal -e NEVARYS_JETON_CONTROLE=ci \
             caddy:2.10-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
   tests:
