@@ -177,3 +177,20 @@ class CatalogueInitialTests(TestCase):
     def test_publication_refusee_en_production(self):
         with self.assertRaisesMessage(CommandError, "réservé à la recette"):
             call_command("nevarys_catalogue_initial", "--publier", stdout=io.StringIO())
+
+    def test_photos_retouchees_remplacent_les_brutes_sauf_visuels_modifies(self):
+        from catalog.management.commands.nevarys_catalogue_initial import SOURCE, SOURCES_ANCIENNES
+        from media.models import Media
+
+        call_command("nevarys_seed_demo", stdout=io.StringIO())
+        call_command("nevarys_catalogue_initial", "--publier", stdout=io.StringIO())
+        # Simule la première version : photos brutes ; une fiche dont l'équipe a changé un visuel.
+        Media.objects.filter(source=SOURCE).update(source=SOURCES_ANCIENNES[0])
+        modifiee = Produit.objects.get(slug="lattafa-mayar").images.first().media
+        modifiee.source = "Photo studio NÉVARYS"
+        modifiee.save()
+        call_command("nevarys_catalogue_initial", "--publier", stdout=io.StringIO())
+        hayaati = Produit.objects.get(slug="lattafa-hayaati")
+        self.assertTrue(all(i.media.source == SOURCE for i in hayaati.images.select_related("media")))
+        self.assertTrue(all(i.media.est_publie for i in hayaati.images.select_related("media")))
+        self.assertEqual(Produit.objects.get(slug="lattafa-mayar").images.first().media.source, "Photo studio NÉVARYS")

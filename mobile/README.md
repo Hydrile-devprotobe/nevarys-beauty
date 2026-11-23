@@ -43,7 +43,7 @@ L’application est branchée sur le socle Django, hôte BEAUTY : `EXPO_PUBLIC_A
 | Profil | Usage | Identifiant | API |
 |---|---|---|---|
 | `preview` | Démonstration hors ligne (APK fourni) | `com.nevarys.beauty.preview` | aucune : catalogue et paiement simulés, valeurs forcées à vide dans `eas.json` |
-| `recette` | Essais sur appareils avec le serveur de recette | `<EXPO_PUBLIC_APP_ID>.recette` (par défaut `com.nevarys.beauty.recette`), nom « NÉVARYS Recette », installable à côté de l’app de production | API HTTPS de recette, obligatoire |
+| `recette` | Essais sur appareils avec le serveur de recette | `<EXPO_PUBLIC_APP_ID>.recette` (par défaut `com.nevarys.beauty.recette`), nom « Névarys Beauty », installable à côté de l’app de production | API HTTPS de recette, obligatoire |
 | `production` | Stores | identifiant officiel | API réelle, obligatoire |
 
 Valeurs du profil `recette`, à saisir dans l’environnement EAS `preview` :

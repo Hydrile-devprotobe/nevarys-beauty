@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Application Android · NÉVARYS BEAUTY</title>
+<title>Application Android · Névarys Beauty</title>
 <style>
 :root { --prune-nuit: #24072E; --or: #E8B74E; --pourpre: #5C1D64; --ivoire: #FFF8EC; --encre: #231823; }
 * { box-sizing: border-box; }
@@ -13,7 +13,9 @@ header { background: var(--prune-nuit); color: var(--ivoire); padding: 2.5rem 1.
 .cadre { max-width: 38rem; margin: 0 auto; }
 .marque { color: var(--or); letter-spacing: .25em; font-weight: 700; font-size: .85rem; }
 h1 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 2.4rem; line-height: 1.05; margin: .4rem 0 .6rem; }
-main { padding: 1.5rem 1.25rem 3rem; }
+main { padding: 1.5rem 1.25rem 3rem; position: relative; isolation: isolate; }
+main::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("/static/img/monogramme-nevarys.svg") no-repeat right -4rem top 1rem / min(26rem, 80vw); opacity: .05; }
 .bouton { display: inline-block; background: var(--or); color: var(--prune-nuit); font-weight: 700; text-decoration: none; padding: .95rem 1.4rem; border-radius: 6px; margin: .5rem 0 1rem; }
 .bouton:focus-visible, a:focus-visible { outline: 3px solid var(--pourpre); outline-offset: 3px; }
 a { color: var(--pourpre); }
@@ -26,17 +28,17 @@ code { font-size: .78rem; overflow-wrap: anywhere; }
 <body>
 <header><div class="cadre">
   <p class="marque">NÉVARYS BEAUTY</p>
-  <h1>L’application Android</h1>
-  <p>Soins, parfums et vestiaire, livrés au Cameroun. Paiement MTN MoMo ou Orange Money.</p>
+  <h1>L’application Névarys Beauty</h1>
+  <p>Parfums, brumes et déodorants, livrés à Douala et Yaoundé. Paiement MTN MoMo ou Orange Money.</p>
 </div></header>
 <main><div class="cadre">
-  <a class="bouton" href="nevarys-recette.apk" download>Télécharger pour Android</a>
+  <a class="bouton" href="nevarys-beauty.apk" download>Télécharger pour Android</a>
   <p class="petit">Version __VERSION__ · __TAILLE__ · publiée le __DATE__ (heure de Douala)</p>
-  <p class="avis"><strong>Version de recette :</strong> catalogue de démonstration et paiement simulé, aucun débit réel.</p>
+  <p class="avis"><strong>Version de recette :</strong> prix provisoires et paiement simulé, aucun débit réel.</p>
   <h2>Installer</h2>
   <ol>
     <li>Touchez « Télécharger pour Android » depuis votre téléphone.</li>
-    <li>Ouvrez le fichier <em>nevarys-recette.apk</em> téléchargé.</li>
+    <li>Ouvrez le fichier <em>nevarys-beauty.apk</em> téléchargé.</li>
     <li>Si Android le demande, autorisez l’installation pour votre navigateur (« sources inconnues »), puis revenez et touchez « Installer ».</li>
     <li>Pour une nouvelle version, revenez sur cette page et installez-la par-dessus : votre panier et votre suivi sont conservés.</li>
   </ol>

@@ -84,14 +84,14 @@ Ensuite, chaque nouveau déploiement se relance depuis *Actions* ; état de la V
 
 GitHub › *Actions* › **« Android (APK et Play Store, recette) »** › *Run workflow*. L'API proposée par défaut est celle de la VM. À la fin, télécharger l'artefact `nevarys-recette-<n>-apk` et l'installer sur un téléphone Android, après avoir autorisé les sources inconnues.
 
-L'application s'appelle « NÉVARYS Recette » (`com.nevarys.beauty.recette`) et s'installe à côté d'une future version de production. Elle ne fonctionne que si la recette de la VM est en ligne.
+L'application s'appelle « Névarys Beauty » (`com.nevarys.beauty.recette`) et s'installe à côté d'une future version de production. Elle ne fonctionne que si la recette de la VM est en ligne.
 
 ### Play Store, piste de test interne
 
 Google n'accepte que des fichiers signés par **votre** compte développeur. Ces étapes ne peuvent donc être faites que par vous, une fois.
 
 1. **Compte** : [Google Play Console](https://play.google.com/console), compte **organisation** au nom de NÉVARYS (25 USD une fois, vérification d'identité de quelques jours).
-2. **Application** : *Créer une application*, nommée « NÉVARYS Recette », par défaut en français ; application gratuite.
+2. **Application** : *Créer une application*, nommée « Névarys Beauty », par défaut en français ; application gratuite.
 3. **Clé d'importation**, sur votre ordinateur. Conservez le fichier et les mots de passe dans un coffre-fort : sans eux, plus aucune mise à jour possible.
 
    ```bash

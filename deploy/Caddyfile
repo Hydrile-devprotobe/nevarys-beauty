@@ -82,7 +82,7 @@
 			uri strip_prefix /application
 			root * /srv/application
 			header /*.apk Content-Type application/vnd.android.package-archive
-			header /*.apk Content-Disposition "attachment; filename=\"nevarys-recette.apk\""
+			header /*.apk Content-Disposition "attachment; filename=\"nevarys-beauty.apk\""
 			header Cache-Control "no-cache"
 			header X-Content-Type-Options nosniff
 			file_server

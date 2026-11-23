@@ -10,7 +10,7 @@ Préparation des comptes, des builds et des fiches. Builds commerciaux signés, 
 | Google Play Console | Compte **Organisation** au nom de NÉVARYS | Évite l'obligation de test fermé de 14 jours avec 12 testeurs imposée aux comptes personnels |
 | Expo / EAS | Organisation NÉVARYS, projet `nevarys-beauty` : `EXPO_OWNER`, `EAS_PROJECT_ID` | Membres nominatifs, authentification à deux facteurs |
 | Identifiant de production | Par exemple `cm.nevarys.beauty` : `EXPO_PUBLIC_APP_ID` | Fiche App Store Connect et application Play Console |
-| Identifiant de recette | `<identifiant>.recette` (ajouté par le profil `recette`) | Seconde fiche, interne seulement (TestFlight interne, test interne Play), nommée « NÉVARYS Recette » |
+| Identifiant de recette | `<identifiant>.recette` (ajouté par le profil `recette`) | Seconde fiche, interne seulement (TestFlight interne, test interne Play), nommée « Névarys Beauty » |
 
 ## 2. Signature (EAS, à appliquer avec les comptes NÉVARYS)
 

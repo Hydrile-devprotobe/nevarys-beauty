@@ -1,6 +1,6 @@
 name: Android (APK et Play Store, recette)
 
-# Construit l'application Expo « NÉVARYS Recette » (com.nevarys.beauty.recette)
+# Construit l'application Expo « Névarys Beauty » (com.nevarys.beauty.recette)
 # branchée sur l'API de recette, sans compte Expo : prebuild + Gradle.
 #   - APK installable directement (signé avec la clé de test du gabarit) : artefact ;
 #   - AAB signé avec la clé d'importation NÉVARYS, puis piste de test INTERNE
@@ -82,7 +82,7 @@ jobs:
           [ -n "$CLE" ] || { echo "::warning::Secret VM_SSH_KEY absent : APK non publié sur le site."; exit 0; }
           apk="$(ls android/app/build/outputs/apk/release/*.apk | head -1)"
           dossier="$RUNNER_TEMP/application" && mkdir -p "$dossier"
-          cp "$apk" "$dossier/nevarys-recette.apk"
+          cp "$apk" "$dossier/nevarys-beauty.apk"
           version="$(node -p "require('./app.config.js').version") (build $NEVARYS_VERSION_CODE)"
           taille="$(numfmt --to=iec --suffix=o "$(stat -c %s "$apk")")"
           date_douala="$(TZ=Africa/Douala date '+%d/%m/%Y à %H:%M')"

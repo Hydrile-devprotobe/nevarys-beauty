@@ -38,7 +38,7 @@ const baseId = process.env.EXPO_PUBLIC_APP_ID || (isRecette ? 'com.nevarys.beaut
 const appId = isRecette ? `${baseId}.recette` : baseId;
 
 module.exports = {
-  name: isRecette ? 'NÉVARYS Recette' : 'NÉVARYS BEAUTY',
+  name: 'Névarys Beauty',
   slug: 'nevarys-beauty',
   owner: process.env.EXPO_OWNER || undefined,
   version: '1.0.0',

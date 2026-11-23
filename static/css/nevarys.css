@@ -227,6 +227,14 @@ dialog::backdrop { background: rgba(36, 7, 46, .55); }
    BEAUTY
    ========================================================= */
 .beauty { background: var(--papier); min-height: 100vh; }
+/* Filigrane : monogramme NÉVARYS très discret, fixe, derrière tout le contenu. */
+.beauty { position: relative; isolation: isolate; }
+.beauty::before {
+  content: ""; position: fixed; z-index: -1; pointer-events: none;
+  right: -6vmin; bottom: -6vmin; width: min(62vmin, 560px); aspect-ratio: 1;
+  background: url("../img/monogramme-nevarys.svg") no-repeat center / contain; opacity: .045;
+}
+@media print { .beauty::before { display: none; } }
 .b-entete { position: sticky; top: 0; z-index: 20; background: var(--ivoire); border-bottom: 1px solid var(--bordure); }
 .b-entete .interieur { max-width: 1240px; margin: 0 auto; height: 68px; padding: 0 var(--gouttiere); display: flex; align-items: center; gap: 12px; }
 .b-logo { display: block; margin-right: auto; }

@@ -41,7 +41,10 @@ from media.traitement import importer
 from operations.models import AuditEvent, journaliser
 
 PHOTOS = Path(__file__).resolve().parents[2] / "catalogue_initial"
-SOURCE = "Photo transmise par la direction NÉVARYS (WhatsApp, 10/11/2026)"
+SOURCE = "Photo transmise par la direction NÉVARYS (catalogue retouché fidèlement, 23/11/2026)"
+# Photos de la première version (brutes WhatsApp) : remplacées par les retouchées
+# tant que l'équipe n'a pas changé les visuels de la fiche dans WORKSHOP.
+SOURCES_ANCIENNES = ("Photo transmise par la direction NÉVARYS (WhatsApp, 10/11/2026)",)
 DROITS = "Usage boutique NÉVARYS ; origine des photos fournisseur à confirmer avant la production"
 
 A_COMPLETER = {
@@ -605,6 +608,7 @@ class Command(BaseCommand):
                         publies.append(produit.slug)
                     except PublicationRefusee as erreur:
                         refus[produit.slug] = erreur.manques
+            rafraichies = self._rafraichir_photos()
             self._collections()
             if options["remplacer_demo"]:
                 self._archiver_demo()
@@ -621,7 +625,8 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(
                 f"Catalogue initial : {len(crees)} fiche(s) créée(s), {len(publies)} publiée(s) ; "
-                f"{a_verifier} fiche(s) à vérifier restent en brouillon."
+                f"{a_verifier} fiche(s) à vérifier restent en brouillon ; "
+                f"photos retouchées appliquées à {rafraichies} fiche(s) ou collection(s)."
             )
         )
 
@@ -675,6 +680,10 @@ class Command(BaseCommand):
                         "Stock provisoire de recette — à remplacer par l'inventaire réel",
                         auteur_libelle="catalogue initial",
                     )
+        self._photos(produit, d)
+        return produit
+
+    def _photos(self, produit, d):
         for index, numero in enumerate(d["photos"]):
             chemin = PHOTOS / f"wa{numero:04d}.jpg"
             media = importer(
@@ -686,7 +695,38 @@ class Command(BaseCommand):
                 usage_campagnes=not d["verifier"],
             )
             ImageProduit.objects.create(produit=produit, media=media, ordre=index)
-        return produit
+
+    def _rafraichir_photos(self):
+        """Remplace les photos brutes de la première version par les retouchées,
+        seulement si tous les visuels de la fiche viennent encore de l'import."""
+        from media.services import publier_si_documente
+
+        compte = 0
+        for d in PRODUITS:
+            produit = Produit.objects.filter(slug=d["slug"]).first()
+            if produit is None:
+                continue
+            images = list(produit.images.select_related("media"))
+            if not images or any(i.media.source not in SOURCES_ANCIENNES for i in images):
+                continue
+            produit.images.all().delete()  # anciens médias : nevarys_medias_orphelins
+            self._photos(produit, d)
+            if produit.statut == Statut.PUBLIE:
+                for image in produit.images.select_related("media"):
+                    publier_si_documente(image.media)
+            compte += 1
+        for c in COLLECTIONS:
+            collection = Collection.objects.filter(slug=c["slug"]).select_related("visuel").first()
+            if collection is None or collection.visuel is None or collection.visuel.source not in SOURCES_ANCIENNES:
+                continue
+            chemin = PHOTOS / f"wa{c['visuel']:04d}.jpg"
+            collection.visuel = importer(
+                chemin.read_bytes(), chemin.name, alt=c["alt"], source=SOURCE, droits=DROITS, usage_campagnes=True
+            )
+            collection.save(update_fields=["visuel"])
+            publier_si_documente(collection.visuel)
+            compte += 1
+        return compte
 
     def _collections(self):
         from media.services import publier_si_documente
