@@ -7,7 +7,7 @@
     "start": "expo start",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
-    "test": "node --experimental-strip-types --test tests/api.unit.test.ts",
+    "test": "node --experimental-strip-types --test tests/api.unit.test.ts tests/layout.unit.test.ts",
     "test:recette": "node --experimental-strip-types --test --test-concurrency=1 tests/api.recette.test.ts"
   },
   "engines": {

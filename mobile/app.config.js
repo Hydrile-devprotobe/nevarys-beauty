@@ -42,7 +42,9 @@ module.exports = {
   slug: 'nevarys-beauty',
   owner: process.env.EXPO_OWNER || undefined,
   version: '1.0.0',
-  orientation: 'portrait',
+  // Rotation libre : paysage, tablettes, pliables et multifenêtre (Android 16 ignore de toute façon
+  // le verrouillage d'orientation sur les grands écrans). Mise en page : src/layout.ts.
+  orientation: 'default',
   userInterfaceStyle: 'light',
   icon: `${media}app-icon.png`,
   ios: {

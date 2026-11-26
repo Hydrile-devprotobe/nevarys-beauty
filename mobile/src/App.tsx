@@ -4,8 +4,8 @@ import { randomUUID } from 'expo-crypto';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import {
-  ActivityIndicator, AppState, BackHandler, Image, Linking, Platform,
-  Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, AppState, BackHandler, Image, Keyboard, Linking, Platform,
+  Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -15,6 +15,7 @@ import {
   type Operator, type Order, type Product,
 } from './commerce';
 import { readCheckout, writeCheckout, type CheckoutRecord } from './checkoutStorage';
+import { miseEnPage, type MiseEnPage } from './layout';
 import { Action, colors, Icon, Notice, serif, type SymbolName } from './theme';
 
 type Page = 'home' | 'catalog' | 'product' | 'bag' | 'checkout' | 'order';
@@ -51,13 +52,14 @@ const pollDelay = 10000;
 const pollMax = 12;
 
 function SectionTitle({ title, children }: { title: string; children?: ReactNode }) {
-  return <View style={styles.sectionTitle}><Text accessibilityRole="header" style={styles.heading}>{title}</Text>{children}</View>;
+  // Titres déjà grands : agrandissement système plafonné à 1,6× pour éviter les débordements ; le texte courant n'est pas plafonné.
+  return <View style={styles.sectionTitle}><Text accessibilityRole="header" maxFontSizeMultiplier={1.6} style={styles.heading}>{title}</Text>{children}</View>;
 }
 
-function ProductGrid({ products, open }: { products: Product[]; open: (p: Product) => void }) {
-  return <View style={styles.grid}>{products.map(product => (
+function ProductGrid({ products, open, mise }: { products: Product[]; open: (p: Product) => void; mise: MiseEnPage }) {
+  return <View style={[styles.grid, { columnGap: mise.ecart }]}>{products.map(product => (
     <Pressable key={product.id} accessibilityRole="button" accessibilityLabel={`Voir ${product.name}`}
-      onPress={() => open(product)} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+      onPress={() => open(product)} style={({ pressed }) => [styles.card, { width: mise.carte }, pressed && styles.pressed]}>
       <View style={styles.cardPhoto}><Image source={product.image} style={styles.fillPhoto} resizeMode="cover" />
         {product.demo && !demo && <Text style={styles.demoTag}>Démonstration</Text>}</View>
       <Text style={styles.cardCategory}>{product.category}</Text>
@@ -96,6 +98,17 @@ function Shop() {
   const [busy, setBusy] = useState(false);
   const [restored, setRestored] = useState<CheckoutRecord>();
   const locked = useRef(false);
+  const fenetre = useWindowDimensions();
+  const mise = miseEnPage(fenetre.width, fenetre.height, fenetre.fontScale);
+  const contenu = [styles.content, { paddingHorizontal: mise.gouttiere }];
+  const etroit = [...contenu, { maxWidth: mise.formulaire, width: '100%' as const, alignSelf: 'center' as const }];
+  const [clavier, setClavier] = useState(false);
+  useEffect(() => {
+    // Android (redimensionnement) : barre d'onglets masquée pendant la saisie pour laisser la place aux champs.
+    const montre = Keyboard.addListener('keyboardDidShow', () => setClavier(true));
+    const cache = Keyboard.addListener('keyboardDidHide', () => setClavier(false));
+    return () => { montre.remove(); cache.remove(); };
+  }, []);
   const orderRef = useRef<Order | undefined>(undefined);
   orderRef.current = order;
 
@@ -302,25 +315,26 @@ function Shop() {
 
   return <SafeAreaView style={styles.safe}>
     <StatusBar style="dark" />
-    <View style={styles.shell}>
-      <View style={styles.header}>
+    <View style={[styles.shell, { maxWidth: mise.coquille }]}>
+      <View style={[styles.header, mise.compact && styles.headerCompact]}>
         {page === 'product' || page === 'checkout'
           ? <Pressable style={styles.headerButton} accessibilityLabel="Retour" accessibilityRole="button" onPress={() => go(page === 'product' ? detailsBack : 'bag')}><Icon name="back" /></Pressable>
           : <View style={styles.headerButton} />}
-        <Pressable accessibilityRole="button" accessibilityLabel="Accueil NÉVARYS BEAUTY" onPress={() => go('home')}>
-          <Image source={require('../assets/brand.png')} style={styles.brand} resizeMode="contain" />
+        <Pressable accessibilityRole="button" accessibilityLabel="Accueil NÉVARYS BEAUTY" style={styles.linkTarget} onPress={() => go('home')}>
+          <Image source={require('../assets/brand.png')} style={[styles.brand, mise.compact && styles.brandCompact]} resizeMode="contain" />
         </Pressable>
         <Pressable style={styles.headerButton} accessibilityRole="button" accessibilityLabel={`Panier, ${count} articles`} onPress={() => go('bag')}>
           <Icon name="bag" />{count > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{count}</Text></View>}
         </Pressable>
       </View>
-      <ScrollView key={page} style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        {!ready && <View style={styles.content}><ActivityIndicator color={colors.plum} /></View>}
+      <ScrollView key={page} style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets keyboardDismissMode="on-drag">
+        {!ready && <View style={contenu}><ActivityIndicator color={colors.plum} /></View>}
         {demo && <Text style={styles.preview}>MODE DÉMONSTRATION</Text>}
-        {!!notice && <View style={styles.content}><Notice>{notice}</Notice></View>}
+        {!!notice && <View style={etroit}><Notice>{notice}</Notice></View>}
 
         {page === 'home' && <>
-          <View style={styles.hero}>
+          <View style={[styles.hero, { minHeight: mise.ouverture, marginHorizontal: mise.gouttiere - 4 }]}>
             {/* Même ouverture que l'accueil web : campagne en cours ou collection mise en avant. */}
             <Image source={demo ? require('../assets/hero.jpg') : catalog?.featured?.image ?? require('../assets/brand.png')}
               style={catalog?.featured?.image || demo ? styles.fillPhoto : styles.heroBrand} resizeMode={catalog?.featured?.image || demo ? 'cover' : 'contain'} />
@@ -333,21 +347,21 @@ function Shop() {
             </View>
             <View style={styles.heroCopy}>
               {!!catalog?.featured?.eyebrow && <Text style={styles.heroEyebrow}>{catalog.featured.eyebrow}</Text>}
-              <Text accessibilityRole="header" style={styles.heroTitle}>{catalog?.featured?.title || 'La beauté,\nen signature.'}</Text>
+              <Text accessibilityRole="header" maxFontSizeMultiplier={1.5} style={styles.heroTitle}>{catalog?.featured?.title || 'La beauté,\nen signature.'}</Text>
               <Pressable style={styles.heroAction} onPress={() => go('catalog')} accessibilityRole="button">
                 <Text style={styles.heroActionText}>Découvrir la boutique</Text><Icon name="arrow" size={18} />
               </Pressable>
             </View>
             {!demo && catalog?.featured?.demo && <Text style={styles.heroDemo}>Visuel de démonstration</Text>}
           </View>
-          <View style={styles.content}>
-            <SectionTitle title="La sélection"><Pressable accessibilityRole="button" onPress={() => go('catalog')}><Text style={styles.link}>Tout voir</Text></Pressable></SectionTitle>
-            <ProductGrid products={products.slice(0, 4)} open={openProduct} />
+          <View style={contenu}>
+            <SectionTitle title="La sélection"><Pressable accessibilityRole="button" style={styles.linkTarget} onPress={() => go('catalog')}><Text style={styles.link}>Tout voir</Text></Pressable></SectionTitle>
+            <ProductGrid products={products.slice(0, mise.colonnes * 2)} open={openProduct} mise={mise} />
             {catalogError && <Action quiet onPress={() => void openCatalog()}>Recharger le catalogue</Action>}
           </View>
         </>}
 
-        {page === 'catalog' && <View style={styles.content}>
+        {page === 'catalog' && <View style={contenu}>
           <SectionTitle title="Boutique" />
           <View style={styles.search}><Icon name="search" size={20} />
             <TextInput accessibilityLabel="Rechercher un produit" style={styles.searchInput} value={search} onChangeText={setSearch}
@@ -356,14 +370,15 @@ function Shop() {
           <View style={styles.chips}>{categories.map(item => <Pressable key={item} onPress={() => setCategory(item)}
             accessibilityRole="button" accessibilityState={{ selected: item === category }} style={[styles.chip, item === category && styles.selected]}>
             <Text style={[styles.chipText, item === category && styles.selectedText]}>{item}</Text></Pressable>)}</View>
-          {filtered.length ? <ProductGrid products={filtered} open={openProduct} /> :
+          {filtered.length ? <ProductGrid products={filtered} open={openProduct} mise={mise} /> :
             catalogError ? <Action quiet onPress={() => void openCatalog()}>Recharger le catalogue</Action> :
               catalog ? <Notice>Aucun article ne correspond à votre recherche.</Notice> : <ActivityIndicator color={colors.plum} />}
         </View>}
 
-        {page === 'product' && product && variant && <>
-          <Image style={styles.detailPhoto} source={product.image} resizeMode="cover" />
-          <View style={styles.content}>
+        {page === 'product' && product && variant && <View style={mise.large ? [styles.detailWide, { paddingHorizontal: mise.gouttiere }] : undefined}>
+          <Image style={[styles.detailPhoto, { height: mise.photo }, mise.large && styles.detailPhotoWide]} source={product.image} resizeMode="cover"
+            accessibilityIgnoresInvertColors accessible accessibilityLabel={product.name} />
+          <View style={mise.large ? [styles.content, styles.detailText] : contenu}>
             <Text style={styles.cardCategory}>{product.category}</Text><SectionTitle title={product.name} />
             <Text style={styles.amount}>{price(variant.amount)}</Text>
             <Text style={styles.body}>{product.description}</Text>
@@ -375,9 +390,9 @@ function Shop() {
               {cartBusy ? 'Paiement en cours' : variant.available ? 'Ajouter au panier' : 'Indisponible'}
             </Action>
           </View>
-        </>}
+        </View>}
 
-        {page === 'bag' && <View style={styles.content}>
+        {page === 'bag' && <View style={etroit}>
           <SectionTitle title="Votre panier" />
           {!lines.length && !missingItems && <Empty icon="bag" title="Le panier est vide" text="Retrouvez les soins et parfums dans la boutique."><Action onPress={() => go('catalog')}>Parcourir la boutique</Action></Empty>}
           {lines.map(({ product, variant, quantity }) => <View key={variant.sku} style={styles.row}>
@@ -400,7 +415,7 @@ function Shop() {
               <Action disabled={!ready || missingItems || lines.some(line => !line.variant.available)} onPress={() => go('checkout')}>Continuer vers la livraison</Action>}</>}
         </View>}
 
-        {page === 'checkout' && <View style={styles.content}>
+        {page === 'checkout' && <View style={etroit}>
           <SectionTitle title="Livraison et paiement" />
           <Text style={styles.formLabel}>Ville de livraison</Text>
           <View style={styles.chips}>{zones.map(item => <Pressable key={item.id} accessibilityRole="button"
@@ -435,14 +450,14 @@ function Shop() {
             <View style={[styles.box, terms && styles.boxOn]}>{terms && <Icon name="check" size={16} color={colors.ivory} />}</View>
             <Text style={[styles.body, styles.checkText]}>J’accepte les conditions de vente, de retour et de rétractation.</Text>
           </Pressable>
-          {termsUrl && <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(termsUrl as string).catch(() => setNotice('Impossible d’ouvrir les conditions.'))}>
+          {termsUrl && <Pressable accessibilityRole="link" style={styles.linkTarget} onPress={() => void Linking.openURL(termsUrl as string).catch(() => setNotice('Impossible d’ouvrir les conditions.'))}>
             <Text style={styles.link}>Lire les conditions</Text></Pressable>}
           {demo && <Notice>Utilisez des coordonnées fictives. Aucun montant ne sera débité.</Notice>}
           <View style={styles.total}><Text style={styles.body}>{zone ? 'Total livraison incluse' : 'Sous-total'}</Text><Text style={styles.amount}>{price(subtotal + (zone?.fee ?? 0))}</Text></View>
           <Action onPress={startCheckout} busy={busy} disabled={!ready || cartBusy || !zone || !terms}>{demo ? 'Simuler le paiement' : 'Payer par Mobile Money'}</Action>
         </View>}
 
-        {page === 'order' && <View style={styles.content}>
+        {page === 'order' && <View style={etroit}>
           <SectionTitle title="Suivi de commande" />
           {attempt ? <>
             <Notice>Une tentative doit être vérifiée. Reprenez-la avec la même référence.</Notice>
@@ -469,19 +484,19 @@ function Shop() {
           </> : <Empty icon="receipt" title="Aucune commande" text="Votre dernière commande apparaîtra ici."><Action onPress={() => go('catalog')}>Voir le catalogue</Action></Empty>}
         </View>}
         {privacyUrl?.startsWith('https://') && (page === 'home' || page === 'checkout') &&
-          <Pressable accessibilityRole="link" style={styles.privacy} onPress={() => void Linking.openURL(privacyUrl).catch(() => setNotice('Impossible d’ouvrir la politique de confidentialité.'))}>
+          <Pressable accessibilityRole="link" style={[styles.privacy, styles.linkTarget, { marginHorizontal: mise.gouttiere }]} onPress={() => void Linking.openURL(privacyUrl).catch(() => setNotice('Impossible d’ouvrir la politique de confidentialité.'))}>
             <Text style={styles.link}>Politique de confidentialité</Text></Pressable>}
       </ScrollView>
-      <View style={styles.tabs}>
+      {!(clavier && Platform.OS === 'android') && <View style={styles.tabs}>
         {tabItems.map(item => {
           const active = page === item.page || (page === 'product' && item.page === detailsBack) || (page === 'checkout' && item.page === 'bag');
           return <Pressable key={item.page} accessibilityRole="tab" accessibilityState={{ selected: active }}
-            style={[styles.tab, active && styles.activeTab]} onPress={() => { go(item.page); if (item.page === 'order') void refresh(); }}>
+            style={[styles.tab, mise.compact && styles.tabCompact, active && styles.activeTab]} onPress={() => { go(item.page); if (item.page === 'order') void refresh(); }}>
             <Icon name={item.icon} size={21} color={active ? colors.plum : colors.muted} />
             <Text style={[styles.tabLabel, active && styles.activeLabel]}>{item.label}</Text>
           </Pressable>;
         })}
-      </View>
+      </View>}
     </View>
   </SafeAreaView>;
 }
@@ -492,11 +507,13 @@ export default function App() {
 
 const styles = StyleSheet.create({
   safe: { backgroundColor: colors.ivory, flex: 1 },
-  shell: { width: '100%', maxWidth: 540, alignSelf: 'center', flex: 1, backgroundColor: colors.paper },
-  header: { height: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.ivory },
+  shell: { width: '100%', alignSelf: 'center', flex: 1, backgroundColor: colors.paper },
+  header: { minHeight: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.ivory },
   headerButton: { width: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
-  brand: { width: 178, height: 51 },
-  badge: { position: 'absolute', top: 1, right: 0, backgroundColor: colors.purple, minWidth: 17, paddingHorizontal: 3, height: 17, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  brand: { width: 178, height: 51, maxWidth: '60%' },
+  headerCompact: { minHeight: 48 },
+  brandCompact: { width: 140, height: 40 },
+  badge: { position: 'absolute', top: 1, right: 0, backgroundColor: colors.purple, minWidth: 17, paddingHorizontal: 3, minHeight: 17, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontSize: 10, color: colors.ivory, fontWeight: '700' },
   scroll: { flex: 1 }, scrollContent: { paddingBottom: 21 },
   preview: { backgroundColor: '#F2E6EF', textAlign: 'center', paddingVertical: 7, color: colors.purple, fontSize: 10, fontWeight: '700', letterSpacing: 1.75 },
@@ -506,14 +523,15 @@ const styles = StyleSheet.create({
   heroBrand: { position: 'absolute', top: 40, alignSelf: 'center', width: 220, height: 64, opacity: 0.35 },
   heroEyebrow: { color: colors.gold, fontSize: 12, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase' },
   heroTitle: { fontFamily: serif, fontSize: 39, lineHeight: 42, color: colors.ivory, letterSpacing: -0.9 },
-  heroAction: { paddingHorizontal: 13, minHeight: 43, flexDirection: 'row', gap: 9, alignItems: 'center', borderRadius: 3, backgroundColor: colors.gold },
+  heroAction: { paddingHorizontal: 13, minHeight: 44, flexDirection: 'row', gap: 9, alignItems: 'center', borderRadius: 3, backgroundColor: colors.gold },
   heroActionText: { color: colors.plum, fontWeight: '700', fontSize: 12 },
   content: { paddingHorizontal: 20, paddingTop: 20, gap: 13 },
   sectionTitle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   heading: { fontFamily: serif, fontSize: 30, lineHeight: 35, letterSpacing: -0.5, color: colors.plum, flexShrink: 1 },
   link: { color: colors.purple, textDecorationLine: 'underline', fontWeight: '700', fontSize: 13, paddingVertical: 7 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 20 },
-  card: { width: '48.3%', gap: 4 },
+  linkTarget: { minHeight: 44, justifyContent: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 20 },
+  card: { gap: 4 },
   cardPhoto: { width: '100%', aspectRatio: 0.89, backgroundColor: '#EFE1DF', borderRadius: 4, overflow: 'hidden' },
   cardCategory: { color: colors.purple, fontSize: 10, textTransform: 'uppercase', letterSpacing: 1.35, fontWeight: '700', marginTop: 5 },
   cardTitle: { fontFamily: serif, color: colors.plum, fontSize: 20, lineHeight: 24 },
@@ -526,12 +544,15 @@ const styles = StyleSheet.create({
   field: { gap: 5 },
   formLabel: { color: colors.plum, fontWeight: '700', fontSize: 13 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderRadius: 4, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 8, minHeight: 42, justifyContent: 'center' },
+  chip: { borderRadius: 4, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
   chipText: { color: colors.purple, fontSize: 13, fontWeight: '600' },
   selected: { backgroundColor: colors.plum, borderColor: colors.plum },
   selectedText: { color: colors.ivory },
   pressed: { opacity: 0.75 },
   detailPhoto: { width: '100%', height: 285, backgroundColor: '#EFE1DF' },
+  detailWide: { flexDirection: 'row', gap: 28, paddingTop: 20, alignItems: 'flex-start' },
+  detailPhotoWide: { width: '45%', borderRadius: 5 },
+  detailText: { flex: 1, paddingHorizontal: 0, paddingTop: 0 },
   row: { flexDirection: 'row', borderBottomWidth: 1, borderColor: colors.border, paddingVertical: 10, gap: 12 },
   thumb: { width: 72, height: 82, borderRadius: 4, backgroundColor: '#EFE1DF' },
   rowContent: { flex: 1, gap: 2 },
@@ -542,6 +563,7 @@ const styles = StyleSheet.create({
   emptyIcon: { backgroundColor: '#F2E6EF', padding: 14, borderRadius: 30 },
   orderCard: { borderWidth: 1, borderColor: colors.border, backgroundColor: colors.ivory, borderRadius: 5, padding: 18, gap: 8 },
   tabs: { flexDirection: 'row', borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.ivory },
+  tabCompact: { minHeight: 48, flexDirection: 'row', gap: 8 },
   tab: { flex: 1, minHeight: 58, gap: 4, justifyContent: 'center', alignItems: 'center', borderTopWidth: 2, borderTopColor: 'transparent' },
   activeTab: { borderTopColor: colors.purple },
   tabLabel: { color: colors.muted, fontSize: 11 },
