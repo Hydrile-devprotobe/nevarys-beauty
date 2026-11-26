@@ -5,6 +5,8 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
+from media.models import Media
+
 register = template.Library()
 
 
@@ -23,7 +25,7 @@ def _masque(context, media):
 
 @register.simple_tag(takes_context=True)
 def image_media(context, media, tailles="(min-width: 1024px) 40vw, 100vw", classe="", prioritaire=False, alt=None):
-    if media is None or not media.derives or _masque(context, media):
+    if not isinstance(media, Media) or not media.derives or _masque(context, media):
         return ""
     largeurs = media.tailles()
     srcset = ", ".join(f"{url_derive(media, lg)} {media.derives[str(lg)]['l']}w" for lg in largeurs)
@@ -45,6 +47,6 @@ def image_media(context, media, tailles="(min-width: 1024px) 40vw, 100vw", class
 
 @register.simple_tag(takes_context=True)
 def url_media(context, media, largeur=640):
-    if media is None or str(largeur) not in media.derives or _masque(context, media):
+    if not isinstance(media, Media) or str(largeur) not in media.derives or _masque(context, media):
         return ""
     return url_derive(media, largeur)

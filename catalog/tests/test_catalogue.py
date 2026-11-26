@@ -194,3 +194,23 @@ class CatalogueInitialTests(TestCase):
         self.assertTrue(all(i.media.source == SOURCE for i in hayaati.images.select_related("media")))
         self.assertTrue(all(i.media.est_publie for i in hayaati.images.select_related("media")))
         self.assertEqual(Produit.objects.get(slug="lattafa-mayar").images.first().media.source, "Photo studio NÉVARYS")
+
+
+class ListeSansVisuelTests(TestCase):
+    def test_liste_catalogue_avec_fiche_sans_visuel(self):
+        from accounts.tests.outils import client_workshop, connecter, creer_compte
+        from accounts.roles import DIRECTION
+
+        call_command("nevarys_seed_demo", stdout=io.StringIO())
+        Produit.objects.get(slug="huile-satin")
+        Produit.objects.create(
+            nom="Fiche sans visuel",
+            slug="fiche-sans-visuel",
+            categorie=Produit.objects.get(slug="huile-satin").categorie,
+            accroche="Test",
+        )
+        client = client_workshop()
+        connecter(client, creer_compte(role=DIRECTION))
+        reponse = client.get("/catalogue/")
+        self.assertEqual(reponse.status_code, 200)
+        self.assertContains(reponse, "Fiche sans visuel")
