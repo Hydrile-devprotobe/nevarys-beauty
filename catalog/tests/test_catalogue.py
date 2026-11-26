@@ -198,8 +198,8 @@ class CatalogueInitialTests(TestCase):
 
 class ListeSansVisuelTests(TestCase):
     def test_liste_catalogue_avec_fiche_sans_visuel(self):
-        from accounts.tests.outils import client_workshop, connecter, creer_compte
         from accounts.roles import DIRECTION
+        from accounts.tests.outils import client_workshop, connecter, creer_compte
 
         call_command("nevarys_seed_demo", stdout=io.StringIO())
         Produit.objects.get(slug="huile-satin")
