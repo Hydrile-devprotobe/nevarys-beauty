@@ -24,19 +24,19 @@
         <div class="corps">
           {{ formset.management_form }}
           {% if formset.non_form_errors %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{{ formset.non_form_errors }}</div></div>{% endif %}
-          <div class="tableau-cadre"><table class="tableau tableau-saisie">
+          <div class="tableau-cadre"><table class="tableau tableau-saisie empilable">
             <caption class="sr-only">{% translate "Variantes" %}</caption>
             <thead><tr><th scope="col">{% translate "SKU" %}</th>{% with f0=formset.forms.0 %}{% if f0.contenance %}<th scope="col">{% translate "Contenance" %} <span class="exige">*</span></th>{% endif %}{% if f0.taille %}<th scope="col">{% translate "Taille" %}{% if f0.taille.field.exige_publication %} <span class="exige">*</span>{% endif %}</th>{% endif %}{% if f0.couleur %}<th scope="col">{% translate "Couleur" %}</th>{% endif %}{% endwith %}<th scope="col" class="nombre">{% translate "Prix TTC" %} ({{ marche.libelle_devise|default:"FCFA" }})</th><th scope="col" class="nombre">{% translate "Poids (g)" %}</th><th scope="col" class="nombre">{% translate "Seuil" %}</th><th scope="col">{% translate "En vente" %}</th><th scope="col" class="nombre">{% translate "Disponible" %}</th></tr></thead>
             <tbody>{% for f in formset %}<tr>
-              <td>{{ f.id }}<label class="sr-only" for="{{ f.sku.id_for_label }}">{% translate "SKU" %}</label>{{ f.sku }}{% for e in f.sku.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}{% for e in f.non_field_errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</td>
-              {% if f.contenance %}<td><label class="sr-only" for="{{ f.contenance.id_for_label }}">{% translate "Contenance" %}</label>{{ f.contenance }}</td>{% endif %}
-              {% if f.taille %}<td><label class="sr-only" for="{{ f.taille.id_for_label }}">{% translate "Taille" %}</label>{{ f.taille }}</td>{% endif %}
-              {% if f.couleur %}<td><label class="sr-only" for="{{ f.couleur.id_for_label }}">{% translate "Couleur" %}</label>{{ f.couleur }}</td>{% endif %}
-              <td class="nombre"><label class="sr-only" for="{{ f.montant.id_for_label }}">{% translate "Prix TTC" %}</label>{{ f.montant }}{% for e in f.montant.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</td>
-              <td class="nombre"><label class="sr-only" for="{{ f.poids_g.id_for_label }}">{% translate "Poids" %}</label>{{ f.poids_g }}</td>
-              <td class="nombre"><label class="sr-only" for="{{ f.seuil_alerte.id_for_label }}">{% translate "Seuil de stock bas" %}</label>{{ f.seuil_alerte }}</td>
-              <td><label class="case case--compacte">{{ f.actif }}<span class="sr-only">{% translate "En vente" %}</span></label></td>
-              <td class="nombre">{% if f.instance.pk %}{% if perms.accounts.voir_stock %}<a href="{% url 'workshop:stock_variante' f.instance.sku %}">{{ f.instance.disponible }}</a>{% else %}{{ f.instance.disponible }}{% endif %}{% if f.instance.etat_stock == "rupture" %} <span class="statut statut--erreur">{% translate "Rupture" %}</span>{% endif %}{% else %}<span class="texte-sourdine">{% translate "nouvelle" %}</span>{% endif %}</td>
+              <td data-libelle="{% translate 'SKU' %}">{{ f.id }}<label class="sr-only" for="{{ f.sku.id_for_label }}">{% translate "SKU" %}</label>{{ f.sku }}{% for e in f.sku.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}{% for e in f.non_field_errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</td>
+              {% if f.contenance %}<td data-libelle="{% translate 'Contenance' %}"><label class="sr-only" for="{{ f.contenance.id_for_label }}">{% translate "Contenance" %}</label>{{ f.contenance }}</td>{% endif %}
+              {% if f.taille %}<td data-libelle="{% translate 'Taille' %}"><label class="sr-only" for="{{ f.taille.id_for_label }}">{% translate "Taille" %}</label>{{ f.taille }}</td>{% endif %}
+              {% if f.couleur %}<td data-libelle="{% translate 'Couleur' %}"><label class="sr-only" for="{{ f.couleur.id_for_label }}">{% translate "Couleur" %}</label>{{ f.couleur }}</td>{% endif %}
+              <td class="nombre" data-libelle="{% translate 'Prix TTC' %}"><label class="sr-only" for="{{ f.montant.id_for_label }}">{% translate "Prix TTC" %}</label>{{ f.montant }}{% for e in f.montant.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</td>
+              <td class="nombre" data-libelle="{% translate 'Poids (g)' %}"><label class="sr-only" for="{{ f.poids_g.id_for_label }}">{% translate "Poids" %}</label>{{ f.poids_g }}</td>
+              <td class="nombre" data-libelle="{% translate 'Seuil' %}"><label class="sr-only" for="{{ f.seuil_alerte.id_for_label }}">{% translate "Seuil de stock bas" %}</label>{{ f.seuil_alerte }}</td>
+              <td data-libelle="{% translate 'En vente' %}"><label class="case case--compacte">{{ f.actif }}<span class="sr-only">{% translate "En vente" %}</span></label></td>
+              <td class="nombre" data-libelle="{% translate 'Disponible' %}">{% if f.instance.pk %}{% if perms.accounts.voir_stock %}<a href="{% url 'workshop:stock_variante' f.instance.sku %}">{{ f.instance.disponible }}</a>{% else %}{{ f.instance.disponible }}{% endif %}{% if f.instance.etat_stock == "rupture" %} <span class="statut statut--erreur">{% translate "Rupture" %}</span>{% endif %}{% else %}<span class="texte-sourdine">{% translate "nouvelle" %}</span>{% endif %}</td>
             </tr>{% endfor %}</tbody>
           </table></div>
           <p class="tres-petit texte-sourdine"><span class="exige">*</span> {% translate "exigé pour publier." %} {% translate "La dernière ligne ajoute une variante. SKU unique et figé après création. Une variante n’est jamais supprimée : décochez « En vente ». Le stock change uniquement par mouvement motivé." %}</p>

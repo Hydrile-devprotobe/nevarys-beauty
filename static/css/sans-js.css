@@ -1,0 +1,8 @@
+/* Chargée uniquement sans JavaScript (<noscript>) : menus toujours dépliés, bascules masquées. */
+@media (max-width: 1023px) {
+  .b-menu-mobile[data-replie="true"] { display: grid; }
+}
+@media (max-width: 899px) {
+  .w-lateral .w-menu[data-replie="true"] { display: block; }
+}
+[data-menu-bascule] { display: none !important; }

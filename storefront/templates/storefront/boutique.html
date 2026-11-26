@@ -13,8 +13,7 @@
       {% for c in categories_nav %}<a class="puce" href="{% url 'boutique' %}?cat={{ c.slug }}"{% if categorie == c %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}
     </nav>
     <label class="case"><input type="checkbox" name="dispo" value="1"{% if disponibles %} checked{% endif %} data-envoi-auto> <span>{% translate "Disponibles uniquement" %}</span></label>
-    <div class="champ"><label for="tri">{% translate "Trier par" %}</label><select id="tri" name="tri" class="saisie" data-envoi-auto>{% for cle, libelle in tris.items %}<option value="{{ cle }}"{% if cle == tri %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select></div>
-    <button class="btn btn--discret" type="submit">{% translate "Appliquer" %}</button>
+    <div class="champ"><label for="tri">{% translate "Trier par" %}</label><div class="ligne-tri"><select id="tri" name="tri" class="saisie" data-envoi-auto>{% for cle, libelle in tris.items %}<option value="{{ cle }}"{% if cle == tri %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select><button class="btn btn--discret" type="submit">{% translate "Appliquer" %}</button></div></div>
   </form>
   <section aria-labelledby="titre-resultats">
     <h2 id="titre-resultats" class="compte-resultats">{% blocktranslate count n=produits|length %}{{ n }} article{% plural %}{{ n }} articles{% endblocktranslate %}</h2>

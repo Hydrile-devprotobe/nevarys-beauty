@@ -20,10 +20,17 @@
         {% if collection_nav %}<a href="{% url 'collection' collection_nav.slug %}"{% if actif == collection_nav.slug %} aria-current="page"{% endif %}>{{ collection_nav.nom }}</a>{% endif %}
         {% for c in categories_nav %}<a href="{% url 'boutique' %}?cat={{ c.slug }}"{% if actif == c.slug %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}
       </nav>
-      <a class="btn-icone bouton-menu" href="{% url 'boutique' %}">{% include "includes/icone.html" with nom="boutique" %}<span class="sr-only">{% translate "Boutique" %}</span></a>
       <a class="btn-icone" href="{% url 'retrouver' %}"{% if actif == "suivi" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="suivi" %}<span class="sr-only">{% translate "Suivi de commande" %}</span></a>
       <a class="btn-icone" href="{% url 'panier' %}"{% if actif == "panier" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="panier" %}<span class="sr-only">{% blocktranslate count n=nb_panier|default:0 %}Panier, {{ n }} article{% plural %}Panier, {{ n }} articles{% endblocktranslate %}</span>{% if nb_panier %}<span class="pastille" aria-hidden="true">{{ nb_panier }}</span>{% endif %}</a>
+      <button class="btn-icone bouton-menu" type="button" aria-expanded="false" aria-controls="menu-mobile" data-menu-bascule data-libelle-ouvrir="{% translate 'Ouvrir le menu' %}" data-libelle-fermer="{% translate 'Fermer le menu' %}">{% include "includes/icone.html" with nom="menu" %}<span class="sr-only" data-libelle-menu>{% translate "Ouvrir le menu" %}</span></button>
     </div>
+    <nav id="menu-mobile" class="b-menu-mobile" data-replie="true" aria-label="{% translate 'Navigation principale' %}">
+      <a href="{% url 'boutique' %}"{% if actif == "boutique" %} aria-current="page"{% endif %}>{% translate "Boutique" %}</a>
+      {% if collection_nav %}<a href="{% url 'collection' collection_nav.slug %}"{% if actif == collection_nav.slug %} aria-current="page"{% endif %}>{{ collection_nav.nom }}</a>{% endif %}
+      {% for c in categories_nav %}<a href="{% url 'boutique' %}?cat={{ c.slug }}"{% if actif == c.slug %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}
+      <a href="{% url 'retrouver' %}"{% if actif == "suivi" %} aria-current="page"{% endif %}>{% translate "Suivre une commande" %}</a>
+      <a href="{% url 'aide' %}">{% translate "Livraison, retours et conditions" %}</a>
+    </nav>
   </header>
   <main id="contenu" class="b-principal" tabindex="-1">{% include "includes/messages.html" %}{% block contenu %}{% endblock %}</main>
   <footer class="b-pied sur-prune">

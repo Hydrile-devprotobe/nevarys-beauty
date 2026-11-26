@@ -26,7 +26,7 @@
       <td data-libelle="{% translate 'Visuel' %}"><div class="vignette">{% with m=p.images.all.0.media %}{% image_media m tailles="40px" alt="" %}{% endwith %}</div></td>
       <td data-libelle="{% translate 'Produit' %}"><a href="{% url 'workshop:produit' p.pk %}">{{ p.nom }}</a>{% if p.est_demo %} <span class="badge-role">{% translate "démo" %}</span>{% endif %}</td>
       <td data-libelle="{% translate 'Catégorie' %}">{{ p.categorie.nom }}</td>
-      <td data-libelle="{% translate 'SKU' %}" class="num">{% for v in p.variantes.all %}{{ v.sku }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+      <td data-libelle="{% translate 'SKU' %}" class="num liste-sku">{% for v in p.variantes.all %}{{ v.sku }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
       <td data-libelle="{% translate 'Prix' %}" class="nombre">{% if p.prix_min %}{% if p.nb_variantes > 1 %}{% translate "dès" %} {% endif %}{{ p.prix_min|fcfa }}{% else %}—{% endif %}</td>
       <td data-libelle="{% translate 'Stock physique' %}" class="nombre">{{ p.disponible|default:0 }}</td>
       <td data-libelle="{% translate 'Statut' %}">{% include "workshop/catalogue/_statut.html" with statut=p.statut libelle=p.get_statut_display %}</td>

@@ -1,0 +1,19 @@
+/* Administration Django (Direction) : adaptation tactile et tablette, sans changer son fonctionnement.
+   Entre 768 et 1099 px, les filtres latéraux passent sous la liste (ils chevauchaient les en-têtes
+   de colonnes entre 768 et 1024 px) ; liens de filtre et icônes de tri agrandis pour le doigt. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  #changelist { flex-wrap: wrap; min-width: 0; }
+  #changelist .changelist-form-container { flex: 1 1 100%; min-width: 0; }
+  #changelist-filter { order: 2; flex: 1 1 100%; min-width: 0; margin: 16px 0 0; }
+  .change-list .filtered .results, .change-list .filtered .paginator, .filtered #toolbar,
+  .filtered div.xfull, .change-list .filtered .actions { margin-right: 0; width: auto; }
+}
+#changelist-filter li a, #changelist-filter details summary, .xfull .date-hierarchy a, ul.toplinks a {
+  display: inline-flex; align-items: center; min-height: 24px;
+}
+@media (pointer: coarse) {
+  #changelist-filter li a, #changelist-filter details summary, ul.toplinks a,
+  #content-main .module table a, #content-related a { display: inline-flex; align-items: center; min-height: 44px; }
+  #changelist table thead th.sortable .sortoptions a { display: inline-block; min-width: 24px; min-height: 24px; }
+}
+#changelist table thead th.sortable .sortoptions a { min-width: 24px; min-height: 24px; background-position: center; }

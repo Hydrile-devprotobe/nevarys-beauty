@@ -12,12 +12,13 @@
   <div class="w-cadre">
     <nav class="w-lateral sur-prune" aria-label="{% translate 'Navigation WORKSHOP' %}">
       <a class="w-logo" href="{% url 'workshop:tableau' %}"><img src="{% static 'img/nevarys-workshop-ivoire.svg' %}" alt="{% translate 'NÉVARYS WORKSHOP — tableau de bord' %}" width="190" height="52"></a>
-      <div class="w-menu"><ul>
+      <button class="w-bouton-menu" type="button" aria-expanded="false" aria-controls="w-menu" data-menu-bascule data-libelle-ouvrir="{% translate 'Menu' %}" data-libelle-fermer="{% translate 'Fermer' %}">{% include "includes/icone.html" with nom="menu" %}<span data-libelle-menu>{% translate "Menu" %}</span></button>
+      <div class="w-menu" id="w-menu" data-replie="true"><ul>
         <li><a href="{% url 'workshop:tableau' %}"{% if actif == "tableau" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="tableau" %}{% translate "Tableau de bord" %}</a></li>
         {% for s in sections %}<li><a href="{{ s.url }}"{% if actif == s.cle %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom=s.icone %}{{ s.titre }}</a></li>{% endfor %}
         {% if peut_gerer_equipe %}<li><a href="{% url 'admin:index' %}">{% include "includes/icone.html" with nom="cadenas" %}{% translate "Équipe et journal" %}</a></li>{% endif %}
       </ul></div>
-      {% if bandeau_environnement %}<p class="w-env"><strong>{{ bandeau_environnement }}</strong><br>{% translate "Données fictives · aucun service réel" %}</p>{% endif %}
+      {% if bandeau_environnement %}<p class="w-env"><strong>{{ bandeau_environnement }}</strong><span class="w-env-detail"><br>{% translate "Données fictives · aucun service réel" %}</span></p>{% endif %}
     </nav>
     <div class="w-principal">
       <header class="w-haut">

@@ -40,3 +40,18 @@ document.addEventListener("click", async (evenement) => {
     if (statut) statut.textContent = "Sélectionné : copiez avec Ctrl+C.";
   }
 });
+
+// Tableaux empilés en cartes sous 720 px : rôles ARIA explicites, car certains
+// lecteurs d'écran (Safari/VoiceOver) perdent la sémantique de tableau quand les
+// cellules changent d'affichage CSS. Sans effet visuel.
+const conserverSemantiqueTableaux = () => {
+  document.querySelectorAll("table.empilable").forEach((table) => {
+    table.setAttribute("role", "table");
+    table.querySelectorAll("thead, tbody, tfoot").forEach((g) => g.setAttribute("role", "rowgroup"));
+    table.querySelectorAll("tr").forEach((tr) => tr.setAttribute("role", "row"));
+    table.querySelectorAll("thead th").forEach((th) => th.setAttribute("role", "columnheader"));
+    table.querySelectorAll("tbody th").forEach((th) => th.setAttribute("role", "rowheader"));
+    table.querySelectorAll("td").forEach((td) => td.setAttribute("role", "cell"));
+  });
+};
+document.addEventListener("DOMContentLoaded", conserverSemantiqueTableaux);

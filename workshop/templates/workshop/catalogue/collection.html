@@ -14,8 +14,8 @@
     <div class="corps">
       {{ formset.management_form }}
       <p class="tres-petit texte-sourdine">{% translate "Seuls les produits publiés apparaissent sur BEAUTY ; un brouillon reste masqué." %}</p>
-      <table class="tableau"><thead><tr><th scope="col">{% translate "Produit" %}</th><th scope="col" class="nombre">{% translate "Ordre" %}</th><th scope="col">{% translate "Retirer" %}</th></tr></thead>
-      <tbody>{% for f in formset %}<tr><td>{{ f.id }}<label class="sr-only" for="{{ f.produit.id_for_label }}">{% translate "Produit" %}</label>{{ f.produit }}{% for e in f.produit.errors %}<p class="erreur-champ">{{ e }}</p>{% endfor %}</td><td class="nombre"><label class="sr-only" for="{{ f.ordre.id_for_label }}">{% translate "Ordre" %}</label>{{ f.ordre }}</td><td>{% if f.instance.pk %}<label class="case">{{ f.DELETE }}<span class="sr-only">{% translate "Retirer" %}</span></label>{% endif %}</td></tr>{% endfor %}</tbody></table>
+      <table class="tableau empilable tableau-saisie"><thead><tr><th scope="col">{% translate "Produit" %}</th><th scope="col" class="nombre">{% translate "Ordre" %}</th><th scope="col">{% translate "Retirer" %}</th></tr></thead>
+      <tbody>{% for f in formset %}<tr><td data-libelle="{% translate 'Produit' %}">{{ f.id }}<label class="sr-only" for="{{ f.produit.id_for_label }}">{% translate "Produit" %}</label>{{ f.produit }}{% for e in f.produit.errors %}<p class="erreur-champ">{{ e }}</p>{% endfor %}</td><td class="nombre" data-libelle="{% translate 'Ordre' %}"><label class="sr-only" for="{{ f.ordre.id_for_label }}">{% translate "Ordre" %}</label>{{ f.ordre }}</td><td data-libelle="{% translate 'Retirer' %}">{% if f.instance.pk %}<label class="case">{{ f.DELETE }}<span class="sr-only">{% translate "Retirer" %}</span></label>{% endif %}</td></tr>{% endfor %}</tbody></table>
     </div>
   </section>
 </form>

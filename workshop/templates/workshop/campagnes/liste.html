@@ -5,16 +5,16 @@
 <div class="w-titre"><div><h1>{% translate "Campagnes éditoriales" %}</h1><p class="petit texte-sourdine">{% translate "Mises en avant BEAUTY et liens de campagne. Budgets et diffusion restent dans les régies." %}</p></div>
   <div class="actions"><a class="btn" href="{% url 'workshop:nouvelle_campagne' %}">{% include "includes/icone.html" with nom="plus" %}{% translate "Nouvelle campagne" %}</a></div></div>
 <p class="petit" role="status">{% if affichee %}{% blocktranslate with nom=affichee.nom fin=affichee.fin|date:"j M Y, H:i" %}Accueil BEAUTY : <strong>{{ nom }}</strong> jusqu’au {{ fin }} (heure de Douala).{% endblocktranslate %}{% else %}{% translate "Accueil BEAUTY : contenu permanent (aucune campagne en cours)." %}{% endif %}</p>
-<section class="panneau"><div class="tableau-cadre"><table class="tableau">
+<section class="panneau"><div class="tableau-cadre"><table class="tableau empilable">
   <caption class="sr-only">{% translate "Campagnes, de la plus récente à la plus ancienne" %}</caption>
   <thead><tr><th scope="col">{% translate "Campagne" %}</th><th scope="col">{% translate "Emplacement" %}</th><th scope="col">{% translate "Période (Douala)" %}</th><th scope="col">{% translate "Destination" %}</th><th scope="col">{% translate "Canal prévu" %}</th><th scope="col">{% translate "Statut" %}</th></tr></thead>
   <tbody>{% for c in campagnes %}<tr>
-    <th scope="row"><a href="{% url 'workshop:campagne' c.pk %}">{{ c.nom }}</a>{% if c.est_demo %} <span class="badge-role">{% translate "démo" %}</span>{% endif %}</th>
-    <td>{{ c.get_emplacement_display }}</td>
-    <td class="num">{{ c.debut|date:"j M Y, H:i" }} → {{ c.fin|date:"j M Y, H:i" }}</td>
-    <td>{{ c.destination_libelle }}</td>
-    <td>{{ c.get_canal_display }}</td>
-    <td>{% include "workshop/campagnes/_etat.html" with etat=c.etat_courant %}</td>
+    <th scope="row" data-libelle="{% translate 'Campagne' %}"><a href="{% url 'workshop:campagne' c.pk %}">{{ c.nom }}</a>{% if c.est_demo %} <span class="badge-role">{% translate "démo" %}</span>{% endif %}</th>
+    <td data-libelle="{% translate 'Emplacement' %}">{{ c.get_emplacement_display }}</td>
+    <td class="num" data-libelle="{% translate 'Période (Douala)' %}">{{ c.debut|date:"j M Y, H:i" }} → {{ c.fin|date:"j M Y, H:i" }}</td>
+    <td data-libelle="{% translate 'Destination' %}">{{ c.destination_libelle }}</td>
+    <td data-libelle="{% translate 'Canal prévu' %}">{{ c.get_canal_display }}</td>
+    <td data-libelle="{% translate 'Statut' %}">{% include "workshop/campagnes/_etat.html" with etat=c.etat_courant %}</td>
   </tr>{% empty %}<tr><td colspan="6" class="etat-vide">{% translate "Aucune campagne. L’accueil affiche le contenu permanent." %}</td></tr>{% endfor %}</tbody>
 </table></div></section>
 {% endblock %}
