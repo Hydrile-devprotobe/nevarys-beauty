@@ -60,9 +60,10 @@ if NEVARYS_PAIEMENT_ADAPTATEUR == "notchpay":
     for _nom in ("NOTCHPAY_PUBLIC_KEY", "NOTCHPAY_HASH_KEY"):
         if not env(_nom):
             _erreurs.append(f"{_nom} manquante pour l'adaptateur Notch Pay.")
-    _test = env("NOTCHPAY_PUBLIC_KEY", "").startswith("pk_test_")
+    # Notch Pay délivre des clés de test « pk_test.… » (point) ou « pk_test_… » (tiret bas).
+    _test = env("NOTCHPAY_PUBLIC_KEY", "").startswith(("pk_test_", "pk_test."))
     if NEVARYS_ENV == "recette" and env("NOTCHPAY_PUBLIC_KEY") and not _test:
-        _erreurs.append("La recette n'accepte que des clés Notch Pay de test (pk_test_…).")
+        _erreurs.append("La recette n'accepte que des clés Notch Pay de test (pk_test., sk_test., hsk_test.).")
     if NEVARYS_ENV == "production" and _test:
         _erreurs.append("La production refuse les clés Notch Pay de test.")
 

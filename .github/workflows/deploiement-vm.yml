@@ -13,7 +13,7 @@ name: Déploiement sur la VM (recette)
 #     public émis même sans e-mail ; NEVARYS_TLS=internal pour un certificat interne)
 #   Variable NEVARYS_SAUVEGARDE_BUCKET  facultative : gs://<bucket>/postgres (deploy/gcp/preparer-gcp.sh)
 #   Secrets NOTCHPAY_PUBLIC_KEY, NOTCHPAY_PRIVATE_KEY, NOTCHPAY_HASH_KEY  facultatifs :
-#     clés de TEST Notch Pay (pk_test_, sk_test_, hsk_test_). Sans elles, paiement simulé.
+#     clés de TEST Notch Pay (pk_test., sk_test., hsk_test.). Sans elles, paiement simulé.
 #   Variable NEVARYS_MFA_OBLIGATOIRE  facultative : 1 pour exiger le second facteur
 #     sur WORKSHOP (par défaut 0 en recette, à la demande du propriétaire)
 #   Variables facultatives NEVARYS_BEAUTY_HOST / NEVARYS_WORKSHOP_HOST

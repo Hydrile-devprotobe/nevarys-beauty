@@ -98,6 +98,19 @@ class ProductionTests(SimpleTestCase):
         self.assertEqual(r["NEVARYS_ENV"], "recette")
         self.assertEqual(r["SECURE_HSTS_SECONDS"], 3600)
 
+    def test_recette_accepte_les_cles_de_test_notch_pay_avec_point(self):
+        """Notch Pay délivre des clés « pk_test.… » : la recette doit les accepter."""
+        variables = {
+            **PROD_VALIDE,
+            "NEVARYS_ENV": "recette",
+            "NEVARYS_PAIEMENT_ADAPTATEUR": "notchpay",
+            "NOTCHPAY_PUBLIC_KEY": "pk_test.exemple",
+            "NOTCHPAY_PRIVATE_KEY": "sk_test.exemple",
+            "NOTCHPAY_HASH_KEY": "hsk_test.exemple",
+        }
+        resultat = lancer("nevarys.settings.production", variables)
+        self.assertEqual(resultat.returncode, 0, resultat.stderr)
+
     def test_check_deploy_sans_avertissement(self):
         env = {"PATH": os.environ["PATH"], "DJANGO_SETTINGS_MODULE": "nevarys.settings.production", **PROD_VALIDE}
         resultat = subprocess.run(

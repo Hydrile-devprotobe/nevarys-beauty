@@ -3,7 +3,7 @@
 État au 22 novembre 2026.
 
 - **Prestataire simulé** : tous les scénarios demandés sont joués et automatisés, sur PostgreSQL 17, en local et en CI.
-- **Bac à sable Notch Pay** : aucun scénario n'a été joué. Le compte marchand de test et ses clés (`pk_test_…`, `sk_test_…`, `hsk_test_…`) n'existent pas encore.
+- **Bac à sable Notch Pay** : aucun scénario n'a été joué. Le compte marchand de test et ses clés (`pk_test.…`, `sk_test.…`, `hsk_test.…`) n'existent pas encore.
 - **Ce qui a été vérifié sur l'API réelle** : `api.notchpay.co` est joignable depuis l'environnement de développement. Sans clé, `POST /payments` renvoie 401 ; une référence inconnue renvoie 404.
 - **Adaptateur Notch Pay** : il est testé sur des réponses enregistrées, au format de la documentation en vigueur (référence d'API et guides consultés le 22/11/2026).
 
@@ -98,9 +98,9 @@ Secrets GitHub (Settings › Secrets and variables › Actions › onglet Secret
 
 | Secret | Valeur |
 |---|---|
-| `NOTCHPAY_PUBLIC_KEY` | clé publique de test, `pk_test_…` |
-| `NOTCHPAY_PRIVATE_KEY` | clé privée de test, `sk_test_…` |
-| `NOTCHPAY_HASH_KEY` | clé de hachage de test, `hsk_test_…` (signature des notifications) |
+| `NOTCHPAY_PUBLIC_KEY` | clé publique de test, `pk_test.…` |
+| `NOTCHPAY_PRIVATE_KEY` | clé privée de test, `sk_test.…` |
+| `NOTCHPAY_HASH_KEY` | clé de hachage de test, `hsk_test.…` (signature des notifications) |
 
 Au prochain déploiement, `deploy/scripts/configurer-paiement.sh` écrit ces clés dans `/etc/nevarys/web.env` et passe l'adaptateur à `notchpay`. Sans secrets, la recette reste en paiement simulé. Le script refuse toute clé qui n'est pas de test, et le déploiement échoue alors pour éviter une erreur silencieuse.
 
