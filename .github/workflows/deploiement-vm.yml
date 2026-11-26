@@ -12,6 +12,8 @@ name: Déploiement sur la VM (recette)
 #   Variable NEVARYS_ACME_EMAIL  facultative : e-mail d'avis Let's Encrypt (certificat
 #     public émis même sans e-mail ; NEVARYS_TLS=internal pour un certificat interne)
 #   Variable NEVARYS_SAUVEGARDE_BUCKET  facultative : gs://<bucket>/postgres (deploy/gcp/preparer-gcp.sh)
+#   Secrets NOTCHPAY_PUBLIC_KEY, NOTCHPAY_PRIVATE_KEY, NOTCHPAY_HASH_KEY  facultatifs :
+#     clés de TEST Notch Pay (pk_test_, sk_test_, hsk_test_). Sans elles, paiement simulé.
 #   Variable NEVARYS_MFA_OBLIGATOIRE  facultative : 1 pour exiger le second facteur
 #     sur WORKSHOP (par défaut 0 en recette, à la demande du propriétaire)
 #   Variables facultatives NEVARYS_BEAUTY_HOST / NEVARYS_WORKSHOP_HOST
@@ -112,12 +114,15 @@ jobs:
           TLS: ${{ steps.p.outputs.tls }}
           DEMO: ${{ inputs.donnees_demo }}
           BUCKET: ${{ vars.NEVARYS_SAUVEGARDE_BUCKET || secrets.NEVARYS_SAUVEGARDE_BUCKET || '' }}
+          NP_PUB: ${{ secrets.NOTCHPAY_PUBLIC_KEY }}
+          NP_PRIV: ${{ secrets.NOTCHPAY_PRIVATE_KEY }}
+          NP_HACH: ${{ secrets.NOTCHPAY_HASH_KEY }}
           MFA: ${{ vars.NEVARYS_MFA_OBLIGATOIRE || '0' }}
         run: |
           # Script copié comme fichier : aucune commande ne peut « avaler » la suite.
           ssh vm 'cat > ~/nevarys/release-ci.sh' < deploy/scripts/release-ci.sh
           # Seul le jeton GHCR (valable pendant ce job) passe par l'entrée standard.
-          printf '%s\n' "$GHCR_TOKEN" | ssh vm "sudo bash ~/nevarys/release-ci.sh \
+          printf '%s\n%s\n%s\n%s\n' "$GHCR_TOKEN" "$NP_PUB" "$NP_PRIV" "$NP_HACH" | ssh vm "sudo bash ~/nevarys/release-ci.sh \
             '$IMAGE' '$BEAUTY' '$WORKSHOP' '$TLS' '$DEMO' '$GHCR_UTILISATEUR' '$BUCKET' '$MFA'"
       - name: Contrôles depuis Internet
         env:

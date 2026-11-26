@@ -94,13 +94,20 @@ Préalables, qui relèvent chacun d'une instruction distincte :
 2. Déclarer l'URL de notification `https://<hôte BEAUTY de recette>/paiements/notifications/notchpay/`.
 3. Disposer d'un environnement de recette distinct (`NEVARYS_ENV=recette`).
 
-Variables de recette, placées dans le gestionnaire de secrets, jamais dans le dépôt :
+Secrets GitHub (Settings › Secrets and variables › Actions › onglet Secrets), jamais dans le dépôt :
+
+| Secret | Valeur |
+|---|---|
+| `NOTCHPAY_PUBLIC_KEY` | clé publique de test, `pk_test_…` |
+| `NOTCHPAY_PRIVATE_KEY` | clé privée de test, `sk_test_…` |
+| `NOTCHPAY_HASH_KEY` | clé de hachage de test, `hsk_test_…` (signature des notifications) |
+
+Au prochain déploiement, `deploy/scripts/configurer-paiement.sh` écrit ces clés dans `/etc/nevarys/web.env` et passe l'adaptateur à `notchpay`. Sans secrets, la recette reste en paiement simulé. Le script refuse toute clé qui n'est pas de test, et le déploiement échoue alors pour éviter une erreur silencieuse.
+
+URL de notification à déclarer dans le tableau de bord Notch Pay (environnement de test) :
 
 ```
-NEVARYS_PAIEMENT_ADAPTATEUR=notchpay
-NOTCHPAY_PUBLIC_KEY=pk_test_…
-NOTCHPAY_PRIVATE_KEY=sk_test_…
-NOTCHPAY_HASH_KEY=hsk_test_…
+https://boutique.34-163-44-179.sslip.io/paiements/notifications/notchpay/
 ```
 
 La configuration de recette refuse une clé qui n'est pas de test. La production refuse une clé de test et l'adaptateur simulé.

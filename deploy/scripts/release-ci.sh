@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 # Exécuté sur la VM par .github/workflows/deploiement-vm.yml (root via sudo).
 #   release-ci.sh IMAGE HOTE_BEAUTY HOTE_WORKSHOP TLS DONNEES_DEMO UTILISATEUR_GHCR [gs://bucket/postgres]
-# Le jeton GHCR arrive sur l'entrée standard (première ligne), puis l'entrée
-# est détachée pour que docker compose ne lise rien d'autre.
+# Sur l'entrée standard, dans l'ordre : jeton GHCR, puis clés Notch Pay de test
+# (vides si absentes). L'entrée est détachée ensuite pour que docker compose ne lise rien d'autre.
 set -Eeuo pipefail
 IMAGE="$1"; BEAUTY="$2"; WORKSHOP="$3"; TLS="$4"; DEMO="$5"; GHCR_UTILISATEUR="$6"; BUCKET="${7:-}"; MFA="${8:-1}"
 read -r GHCR_TOKEN
+read -r NOTCHPAY_PUB || true
+read -r NOTCHPAY_PRIV || true
+read -r NOTCHPAY_HACH || true
 exec </dev/null
 DEPOT="$(cd "$(dirname "$0")" && pwd)"
 
 command -v docker >/dev/null || "$DEPOT/deploy/scripts/installer-vm.sh" ghcr.io
 "$DEPOT/deploy/scripts/initialiser-recette.sh" "$BEAUTY" "$WORKSHOP" "$TLS" "$MFA"
+"$DEPOT/deploy/scripts/configurer-paiement.sh" "${NOTCHPAY_PUB:-}" "${NOTCHPAY_PRIV:-}" "${NOTCHPAY_HACH:-}"
 mkdir -p /opt/nevarys /var/lib/nevarys/application && cp -r "$DEPOT/deploy" /opt/nevarys/
 
 # Mémoire d'échange de 1 Gio (amortit un pic, ne masque pas un dépassement durable).
