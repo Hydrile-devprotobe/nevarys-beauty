@@ -989,6 +989,19 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus, section[tabindex="-1"]:focus
 .dialogue-confirmation { max-width: min(460px, calc(100vw - 32px)); }
 .dialogue-confirmation .dialogue p { color: var(--texte-2); }
 @media (max-width: 419px) { .dialogue-confirmation .actions { flex-direction: column-reverse; } .dialogue-confirmation .actions .btn { width: 100%; } }
+/* Visionneuse d'images (B025, T024) */
+.visuel-bouton { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; border-radius: inherit; }
+.visuel-bouton:focus-visible { outline: 2px solid var(--nx-or-clair); outline-offset: -3px; }
+.visionneuse { width: min(96vw, 1100px); max-width: none; max-height: 96vh; padding: 12px; background: var(--nx-nocturne); }
+.visionneuse[open] { display: grid; gap: 10px; }
+.visionneuse-barre { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.visionneuse-barre .num { margin-right: auto; color: var(--nx-sur-variante); }
+.visionneuse-scene { display: grid; place-items: center; overflow: hidden; border-radius: var(--r-l); background: var(--nx-surface-basse); min-height: 0; }
+.visionneuse-scene img { max-width: 100%; max-height: 74vh; width: auto; height: auto; object-fit: contain; cursor: zoom-in; }
+.visionneuse-scene.zoom { overflow: auto; place-items: start; max-height: 74vh; }
+.visionneuse-scene.zoom img { max-width: none; max-height: none; cursor: zoom-out; }
+.visionneuse-nav { display: flex; justify-content: center; gap: 12px; }
+.visionneuse-nav .btn { min-width: 64px; font-size: 1.5rem; }
 .prix-bouton { display: none; }
 @media (min-width: 1024px) { .prix-bouton { display: inline; } }
 .fiche-infos > div:first-child h1 { margin-top: 6px; }

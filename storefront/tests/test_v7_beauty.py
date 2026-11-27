@@ -49,3 +49,21 @@ class BandeauReseauTests(TestCase):
         self.assertIn('"offline"', js)
         self.assertIn('"online"', js)
         self.assertNotIn("fetch(", js.split("Connexion perdue")[1])  # aucune action rejouée
+
+
+class VisionneuseTests(TestCase):
+    """B025 / T024 : amélioration progressive de la galerie (le comportement est vérifié dans Chromium)."""
+
+    def test_galerie_servie_sans_bouton_inerte_et_avec_srcset_pour_l_agrandissement(self):
+        zone(marche_cm())
+        publication.publier(produit_complet(slug="serum-eclat"), None)
+        html = client_beauty().get("/produit/serum-eclat/").content.decode()
+        self.assertIn('class="galerie"', html)
+        self.assertNotIn("visuel-bouton", html)  # les boutons sont ajoutés par JavaScript
+        self.assertIn("srcset=", html[html.index('class="galerie"') :])
+
+    def test_script_de_la_visionneuse(self):
+        with open("static/js/beauty.js", encoding="utf-8") as f:
+            js = f.read()
+        for attendu in ("showModal", "ArrowLeft", "ArrowRight", "aria-pressed", "srcset", "Agrandir l’image"):
+            self.assertIn(attendu, js)

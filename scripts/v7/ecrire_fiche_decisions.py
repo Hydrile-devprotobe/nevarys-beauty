@@ -281,8 +281,130 @@ DOM = [
         "Textes validés ? Cookies non essentiels prévus ?",
     ),
 ]
+
+# Recommandation, dépendances, conséquences techniques, effet d'un refus (ajoutés après validation de la phase 0).
+EXTRA = {
+    "D01": (
+        "Option A+ : compte **facultatif** (l'achat invité reste identique), inscription e-mail + mot de passe, vérification par code envoyé **par e-mail** (aucun SMS au départ), téléphone facultatif, suppression par anonymisation.",
+        "Aucune pour démarrer (e-mail de production souhaitable : W167). Débloque D02, D03 (option A), D04 (favoris), D07, D08, D09, D10 (espace client), D12 (option B).",
+        "Taille L. Nouvelles tables (Client, AdresseClient, ConsentementClient, CodeVerification), clé étrangère nullable sur Commande, authentification client séparée de l'équipe (backend et session dédiés), API /api/account pour le mobile (jeton court, stockage sécurisé), pages B007–B013, B066, B070, B078–B087, B052. Environ 6 migrations additives ; tests de sécurité (énumération, essais, verrouillage), de rattachement des commandes et d'effacement.",
+        "Les 20 éléments restent absents ; fidélité, parrainage, favoris de compte et historique de commandes sont impossibles. L'achat invité et le suivi par lien privé continuent de fonctionner.",
+    ),
+    "D02": (
+        "Option A : clients déduits des commandes invité (e-mail normalisé), fiche en lecture seule + notes internes saisies par la Direction ; segmentation simple (montant, récence, zone) ; aucun profilage automatique.",
+        "Indépendant de D01 (option A) ; s'enrichit après D01.",
+        "Taille M. Tables NoteClient, Etiquette, Segment ; vues d'agrégats ; nouveau droit `voir_clients` ; une action d'audit par consultation de fiche (migration de choix). Données personnelles : accès journalisé, export interdit sans droit.",
+        "W061–W068 restent absents ; aucune vue consolidée d'un client (il faut chercher commande par commande).",
+    ),
+    "D03": (
+        "Option B : avis déposés via le lien de suivi invité (preuve d'achat), commande **livrée** obligatoire, modération a priori par Catalogue et Communication ; la moyenne ne s'affiche qu'à partir d'un volume minimal à fixer.",
+        "Indépendant de D01 (option B).",
+        "Taille M. Tables Avis, ReponseAvis, SignalementAvis ; API GET/POST ; file de modération dans WORKSHOP ; données structurées de la fiche. Anti-abus : un avis par ligne livrée.",
+        "Pas d'avis ni de note sur les fiches ; B027 et B028 restent absents.",
+    ),
+    "D04": (
+        "Favoris de compte (après D01) ; recommandations par règles déterministes (même catégorie, achetés ensemble) ; **assistant IA reporté** (voir dossier d'intégrations).",
+        "D01 pour les favoris ; fournisseur d'IA seulement si l'assistant est retenu.",
+        "Taille S à M. Table Favori ; synchronisation web/mobile ; recommandations = requêtes sur les commandes payées. Aucune IA, aucun service externe.",
+        "B031, B032 restent absents ; B029 reste « partiel » (même catégorie, non personnalisé) ; B030 reste bloqué.",
+    ),
+    "D05": (
+        "**Phaser** : d'abord les coffrets (produits composés, stock = minimum des composants), puis les Box en **renouvellement manuel** (un paiement hébergé à chaque échéance). Aucune hypothèse de prélèvement automatique.",
+        "D01 (espace abonné), D17 (annulation/retours), D06 pour les offres ; confirmation Notch Pay seulement si un prélèvement récurrent est un jour souhaité.",
+        "Taille L (25 éléments). Tables Coffret, CoffretLigne, FormuleBox, Abonnement, EcheanceAbonnement ; réutilise réservations de stock, paiement hébergé et préparation existants ; rappels d'échéance par e-mail (file sortante) ; écrans clients et WORKSHOP ; préparation et expédition des Box dans les files logistiques existantes.",
+        "Les 25 éléments (le plus gros domaine) restent absents ; aucun coffret ni abonnement n'est vendable.",
+    ),
+    "D06": (
+        "Option A puis B : **codes promotionnels** d'abord (simples à contrôler), puis remises automatiques ; ventes flash en dernier (fin réelle côté serveur, jamais de compte à rebours fictif).",
+        "Précède D07 (la fidélité réutilise le moteur de remises). Indépendant de D01 pour les codes.",
+        "Taille M. Tables Promotion, CodePromo, UtilisationCode ; calcul **uniquement serveur**, total figé à la commande comme aujourd'hui ; champ optionnel `promo_code` dans /api/checkouts (rétrocompatible) ; audit des remises ; contrôle de cohérence du total conservé.",
+        "B048, B094, B095 et W074–W078 restent absents ; aucune remise possible.",
+    ),
+    "D07": (
+        "Option A (points seuls) **après** D01 et D06 ; niveaux VIP ensuite. Expiration à 12 mois et ratio de points à valider.",
+        "D01, D06.",
+        "Taille L. Mouvements de points en journal append-only (comme le stock) ; solde = somme ; points retirés en cas de remboursement ; provision comptable à définir.",
+        "B088–B093, W069, W081–W086 restent absents.",
+    ),
+    "D08": (
+        "Reporter après D07 ; récompense unique après première commande livrée, plafonnée, anti-auto-parrainage.",
+        "D01, D07.",
+        "Taille M. Tables Parrainage, Conversion ; détection de comptes multiples.",
+        "B096, B097, W087, W088 restent absents.",
+    ),
+    "D09": (
+        "Option A (cartes virtuelles) après D06 ; achat en invité possible ; solde décrémenté dans la même transaction que la commande ; code non devinable.",
+        "D06 ; D01 pour l'espace « Mes cartes ».",
+        "Taille M. Tables CarteCadeau, UtilisationCarte ; verrou de ligne sur le solde (concurrence testée) ; expiration ; audit.",
+        "B098–B100, W089–W091 restent absents.",
+    ),
+    "D10": (
+        "Option A : **e-mail seul** + fil de messages rattaché à une commande (extension du SAV) ; notifications push reportées ; satisfaction après clôture SAV.",
+        "E-mail de production (W167) ; D01 pour la messagerie connectée ; D18 pour le push.",
+        "Taille M. Tables MessageSAV, PreferenceNotification, EnqueteSatisfaction ; file sortante existante ; écrans WORKSHOP (tickets = demandes SAV, même implémentation).",
+        "Les 12 éléments restent absents ; le seul canal client reste l'accusé SAV et le reçu.",
+    ),
+    "D11": (
+        "Option A : articles et FAQ rédigés dans WORKSHOP (médiathèque et droits existants) ; **vidéos hébergées par NÉVARYS** si besoin, jamais de lecteur tiers.",
+        "Aucune technique ; rédaction des contenus (qui rédige ?).",
+        "Taille M. Tables Article, QuestionFAQ ; HTML nettoyé ; planification de publication ; sous-titres pour toute vidéo.",
+        "B106, B108–B111 et W128, W130–W136 restent absents.",
+    ),
+    "D12": (
+        "Option A : indicateurs essentiels calculés **côté serveur** sur commandes payées (ventes, commandes, produits, zones, paiements), graphiques accessibles avec tableau alternatif, rapports CSV à la demande.",
+        "Définition des indicateurs ; D01/D07 pour les analyses clients et fidélité.",
+        "Taille M à L. Requêtes d'agrégation (fuseau Africa/Douala), composant graphique accessible (T023), exports historisés (action d'audit : migration de choix), planification par la file sortante.",
+        "W137–W150, W080 et T023 restent absents ; seul le rapprochement fournit des chiffres.",
+    ),
+    "D13": (
+        "Option A : lecture du mode et du statut des intégrations + édition limitée des informations d'entreprise et des logos ; jamais de secret affiché.",
+        "Choix du prestataire e-mail (W167).",
+        "Taille S à M. Table ParametreEntreprise ; audit des changements ; SMTP par variables d'environnement (déjà supporté).",
+        "W161, W162, W166, W168, W172 restent absents ou partiels.",
+    ),
+    "D14": (
+        "Option A : supervision **en lecture seule** pour la Direction (sondes, file sortante, âge de la dernière sauvegarde, incidents saisis à la main).",
+        "Accès aux manifestes de sauvegarde sur la VM.",
+        "Taille S à M. Vues en lecture sur OutboxMessage et sondes ; table Incident ; aucune exposition de configuration secrète.",
+        "W173–W177 restent absents ; la supervision reste en ligne de commande.",
+    ),
+    "D15": (
+        "Option A : checklist de préparation configurable, inventaire par comptage avec écart motivé (mouvements « correction » existants), réapprovisionnement = **suggestion** sur seuil d'alerte ; retrait en boutique seulement si la Direction l'ouvre.",
+        "Aucune.",
+        "Taille M. Tables ChecklistModele, SessionInventaire ; réutilise les mouvements de stock ; aucune commande fournisseur automatique.",
+        "W044, W046, W051, B053 restent absents ou partiels.",
+    ),
+    "D16": (
+        "Option B : marque + famille olfactive pour alimenter les filtres ; **commencer par la marque**. Aucune promesse d'authenticité.",
+        "Saisie de ~53 fiches (travail de la Direction) ; avis juridique sur les marques tierces (point ouvert existant).",
+        "Taille M. Table Marque ; champs optionnels sur Produit ; /api/catalog enrichi sans rupture ; filtres de B022 ; « meilleures ventes » (B019) = quantités payées sur N jours.",
+        "B019, B022 (partie filtres) et W020 restent absents ou partiels.",
+    ),
+    "D17": (
+        "Option A : annulation tant que la commande n'est pas préparée + retours guidés (motif, photos) ; facture/justificatif **après** validation des mentions fiscales ; remboursement toujours manuel tracé tant que l'API n'est pas validée.",
+        "Contrat Notch Pay (remboursement API) ; D19 pour les textes.",
+        "Taille M. Étapes supplémentaires dans DemandeSAV ; annulation = libération du stock par le mécanisme existant ; Facture (PDF) en dernier.",
+        "B071–B076, W055, W124, W126, W127 restent absents ou partiels.",
+    ),
+    "D18": (
+        "Option A : tout **sauf le push** (détection réseau native, version minimale exposée par l'API, liens profonds, partage, paramètres).",
+        "D10 pour le push ; domaines de liens vérifiés pour Android.",
+        "Taille M. Endpoint /api/app-config ; NetInfo dans l'application ; schéma de liens ; partage natif d'un lien public ; reconstruction de l'APK **sur votre autorisation**.",
+        "M003, M004, M006–M008, M010–M012 restent absents ou partiels ; M001 et M002 restent bloqués.",
+    ),
+    "D19": (
+        "Option A : pages dédiées CGV, CGU, confidentialité, livraison, retours alimentées par `Politique` versionnée ; textes marqués « provisoire » tant que non validés ; **page d'information « Cookies et données »** (recommandation R1 de l'audit) au lieu d'un bandeau.",
+        "Avis juridique sur les textes ; audit cookies (fait).",
+        "Taille S. Nouveaux types de politique (choix d'énumération, sans changement de table), gabarits, liens de pied de page.",
+        "B112–B117 restent partiels, absents ou non traités.",
+    ),
+}
+
 SORT = []
-SORT.append("# Phase 1 — Fiche de décision groupée\n")
+SORT.append("# Phase 1 — Fiche de décision groupée D01–D19\n")
+SORT.append(
+    "**Statut global : AUCUN DOMAINE VALIDÉ.** Chaque domaine ci-dessous est « en attente de votre accord ». Mes recommandations sont des propositions, pas des décisions.\n"
+)
 SORT.append(
     "Statut : **en attente de votre validation groupée**. Aucune règle commerciale n'est inventée : chaque domaine liste les règles *proposées*, les options et les questions réellement bloquantes. Rien de ce qui est listé ici n'est implémenté tant que le domaine n'est pas validé ; les travaux indépendants continuent (voir `ETAT.md`).\n"
 )
@@ -303,7 +425,7 @@ SORT.append(
 for code, titre, regles, options, perms, donnees, api, mig, risques, crit, ext, qbloq in DOM:
     s, n = ids(code)
     SORT.append(f"## {code} — {titre}\n")
-    SORT.append(f"**Éléments ({n})** : {s}\n")
+    SORT.append(f"**Statut : EN ATTENTE DE VOTRE DÉCISION** · **Éléments ({n})** : {s}\n")
     for lib, val in (
         ("Règles proposées", regles),
         ("Options", options),
@@ -317,6 +439,52 @@ for code, titre, regles, options, perms, donnees, api, mig, risques, crit, ext, 
         ("Questions réellement bloquantes", qbloq),
     ):
         SORT.append(f"- **{lib}** : {val}")
+    reco, dep, conseq, refus = EXTRA[code]
+    SORT.append(f"- **Ma recommandation** : {reco}")
+    SORT.append(f"- **Dépendances** : {dep}")
+    SORT.append(f"- **Conséquences techniques** : {conseq}")
+    SORT.append(f"- **Si vous ne le faites pas** : {refus}")
     SORT.append("")
+SORT.append("## Gabarit de réponse\n")
+SORT.append(
+    "Pour chaque domaine, répondez par une ligne, par exemple : `D01 : VALIDÉ, option A+, OTP par e-mail, conservation 3 ans` · `D05 : MODIFIÉ, coffrets seuls` · `D08 : REPORTÉ` · `D17 : VALIDÉ partie annulation seulement`. Les décisions sont consignées dans `docs/v7/ETAT.md`, domaine par domaine, et seules les réponses explicites ouvrent le développement du domaine.\n"
+)
+SORT.append(
+    "Questions transversales : (1) e-mail de production : quel prestataire et quel domaine d'envoi ? (2) exclusion de B117 : option recommandée R1 (page d'information) ? (3) un service externe doit-il être préparé en priorité ?\n"
+)
 (RACINE / "docs/v7/01-FICHE-DECISIONS.md").write_text("\n".join(SORT), encoding="utf-8")
 print("ok", sum(ids(c)[1] for c, *_ in DOM), "éléments rattachés à un domaine")
+
+
+# --- Version texte brut, pour lecture hors dépôt (docs/v7/01-FICHE-DECISIONS.txt)
+def en_texte(md):
+    sortie = [
+        "=" * 78,
+        "NÉVARYS — V7 — FICHE DE DÉCISION GROUPÉE D01 À D19",
+        "AUCUN DOMAINE N'EST VALIDÉ : chaque domaine attend votre accord explicite.",
+        "=" * 78,
+        "",
+    ]
+    for ligne in md.splitlines():
+        if ligne.startswith("# "):
+            continue
+        if ligne.startswith("## "):
+            titre = ligne[3:].replace("**", "")
+            sortie += [
+                "",
+                "-" * 78,
+                titre.upper() if titre.startswith("Synthèse") or titre.startswith("Gabarit") else titre,
+                "-" * 78,
+            ]
+            continue
+        if ligne.startswith("|---") or ligne.startswith("| Domaine | Éléments"):
+            continue
+        if ligne.startswith("| **"):
+            cases = [c.strip() for c in ligne.strip("|").split("|")]
+            sortie.append(f"* {cases[0].replace(chr(42) * 2, '')} — {cases[2]} élément(s) : {cases[1]}")
+            continue
+        sortie.append(ligne.replace("**", "").replace("`", "").replace("*proposées*", "proposées"))
+    return "\n".join(sortie).replace("\n\n\n", "\n\n") + "\n"
+
+
+(RACINE / "docs/v7/01-FICHE-DECISIONS.txt").write_text(en_texte("\n".join(SORT)), encoding="utf-8")

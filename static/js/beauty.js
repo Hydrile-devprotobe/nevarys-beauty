@@ -54,3 +54,84 @@ document.addEventListener("DOMContentLoaded", () => {
   bandeau.querySelector("[data-reseau-recharger]")?.addEventListener("click", () => location.reload());
   maj();
 })();
+
+// Visionneuse d'images de la fiche produit (B025, T024) : chaque image de la galerie devient un bouton qui ouvre
+// un <dialog> modal (précédente/suivante, flèches du clavier, zoom, Échap). Sans JavaScript, la galerie reste
+// une simple suite d'images. L'image agrandie est le plus grand dérivé publié (srcset), jamais l'original.
+(() => {
+  const galerie = document.querySelector(".galerie");
+  if (!galerie || typeof HTMLDialogElement === "undefined") return;
+  const images = [...galerie.querySelectorAll("img")];
+  if (!images.length) return;
+  const grande = (img) => {
+    const candidats = (img.getAttribute("srcset") || "").split(",").map((c) => c.trim().split(/\s+/)).filter((c) => c[0]);
+    candidats.sort((a, b) => parseInt(b[1] || "0", 10) - parseInt(a[1] || "0", 10));
+    return candidats[0] ? candidats[0][0] : img.currentSrc || img.src;
+  };
+  const bouton = (classe, libelle, texte) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = classe;
+    b.setAttribute("aria-label", libelle);
+    if (texte) b.textContent = texte;
+    return b;
+  };
+  let dialogue, scene, vue, compteur, precedent, suivant, zoom, courant = 0;
+  const afficher = (i) => {
+    courant = (i + images.length) % images.length;
+    const source = images[courant];
+    vue.src = grande(source);
+    vue.alt = source.alt || "";
+    compteur.textContent = `${courant + 1} / ${images.length}`;
+    scene.classList.remove("zoom");
+    zoom.setAttribute("aria-pressed", "false");
+  };
+  const construire = () => {
+    dialogue = document.createElement("dialog");
+    dialogue.className = "visionneuse";
+    dialogue.setAttribute("aria-label", "Visionneuse d’images");
+    const barre = document.createElement("div");
+    barre.className = "visionneuse-barre";
+    compteur = document.createElement("span");
+    compteur.className = "num";
+    compteur.setAttribute("aria-live", "polite");
+    zoom = bouton("btn btn--discret btn--compact", "Zoom", "Zoom");
+    zoom.setAttribute("aria-pressed", "false");
+    const fermer = bouton("btn btn--discret btn--compact", "Fermer la visionneuse", "Fermer");
+    barre.append(compteur, zoom, fermer);
+    scene = document.createElement("div");
+    scene.className = "visionneuse-scene";
+    vue = document.createElement("img");
+    scene.append(vue);
+    const nav = document.createElement("div");
+    nav.className = "visionneuse-nav";
+    precedent = bouton("btn btn--discret", "Image précédente", "‹");
+    suivant = bouton("btn btn--discret", "Image suivante", "›");
+    if (images.length > 1) nav.append(precedent, suivant);
+    dialogue.append(barre, scene, nav);
+    document.body.append(dialogue);
+    precedent.addEventListener("click", () => afficher(courant - 1));
+    suivant.addEventListener("click", () => afficher(courant + 1));
+    zoom.addEventListener("click", () => zoom.setAttribute("aria-pressed", String(scene.classList.toggle("zoom"))));
+    vue.addEventListener("click", () => zoom.click());
+    fermer.addEventListener("click", () => dialogue.close());
+    dialogue.addEventListener("click", (e) => { if (e.target === dialogue) dialogue.close(); });
+    dialogue.addEventListener("keydown", (e) => {
+      if (images.length < 2) return;
+      if (e.key === "ArrowLeft") afficher(courant - 1);
+      if (e.key === "ArrowRight") afficher(courant + 1);
+    });
+  };
+  images.forEach((img, i) => {
+    const b = bouton("visuel-bouton", `Agrandir l’image ${i + 1} sur ${images.length}${img.alt ? ` : ${img.alt}` : ""}`);
+    img.replaceWith(b);
+    b.append(img);
+    b.addEventListener("click", () => {
+      if (!dialogue) construire();
+      afficher(i);
+      dialogue.showModal();
+      fermerBouton(dialogue)?.focus();
+    });
+  });
+  const fermerBouton = (d) => d.querySelector(".visionneuse-barre button:last-child");
+})();

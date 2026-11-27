@@ -19,7 +19,7 @@ Dernière mise à jour : voir `git log -1 -- docs/v7/ETAT.md`. Ce fichier doit p
 | Phase | État |
 |---|---|
 | 0 — registre 344, correspondance V6, bilan initial | **FAITE** (commit « V7 phase 0 et 1 ») |
-| 1 — fiche de décision groupée (D01–D19) | **FAITE, EN ATTENTE DE VOTRE VALIDATION** (`01-FICHE-DECISIONS.md`) |
+| 1 — fiche de décision groupée (D01–D19) | **FAITE ET ENRICHIE** (recommandations, dépendances, conséquences) — **AUCUN DOMAINE VALIDÉ** : `01-FICHE-DECISIONS.md` et `.txt` |
 | 2 — lots indépendants (L1, L6, L7, L8 hors décisions) | **EN COURS** — voir « Journal des lots » |
 | Lots dépendants (L2–L5, parties de L3/L4/L7/L8) | **BLOQUÉS** jusqu'à validation des domaines D01–D19 |
 | L9 — recette globale | à faire en dernier (ré-audit des 344 avec preuves) |
@@ -75,3 +75,11 @@ Ordre proposé pour la session suivante (aucune validation requise) :
 7. Vérifications (non testé → complet testé) : B120/W179 pages 500 (provoquer une erreur contrôlée), W006 session expirée.
 
 Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global="complet testé" preuve="…" tests="…"`.
+
+### Phase 1 et lot indépendant (session 2)
+- Phase 0 validée par le propriétaire (registre 344, correspondance V6/V7, bilan initial 112, errata, 123/344).
+- Fiche D01–D19 enrichie et fournie en TXT. **Aucun domaine n'est validé** : attendre des réponses explicites.
+- **B117** : exclusion **non validée** ; audit cookies et traceurs réalisé (`05-AUDIT-COOKIES-TRACEURS.md`, 2 cookies techniques, 0 traceur) ; tests de garde `storefront/tests/test_cookies_traceurs.py` ; recommandation R1 (page d'information) en attente.
+- Intégrations externes préparées **sans activation** (`06-INTEGRATIONS-EXTERNES.md`) : aucune clé, aucun compte, aucun code d'intégration réel.
+- Livrés (complet testé) : **B025** et **T024** visionneuse d'images (`node scripts/interface-audit/visionneuse.js`, 21/21).
+- Reste indépendant : voir `python3 scripts/v7/registre.py suivant`.
