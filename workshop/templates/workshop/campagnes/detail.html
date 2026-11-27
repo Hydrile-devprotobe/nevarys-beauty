@@ -36,7 +36,7 @@
         {% if etat == "a_venir" %}<form method="post" action="{% url 'workshop:action_campagne' campagne.pk %}">{% csrf_token %}<button class="btn btn--bloc btn--discret" name="action" value="deprogrammer">{% translate "Déprogrammer pour modifier" %}</button></form>{% endif %}
         <form method="post" action="{% url 'workshop:action_campagne' campagne.pk %}" class="pile-s">{% csrf_token %}
           <div class="champ"><label for="motif">{% translate "Motif du retrait" %}</label><input id="motif" name="motif" class="saisie" maxlength="300" required></div>
-          <button class="btn btn--bloc btn--discret" name="action" value="retirer">{% translate "Retirer la campagne" %}</button>
+          <button class="btn btn--bloc btn--discret" name="action" value="retirer" data-confirmer="{% translate 'L’accueil de BEAUTY reviendra immédiatement au contenu permanent.' %}" data-confirmer-titre="{% translate 'Retirer la campagne ?' %}" data-confirmer-libelle="{% translate 'Retirer' %}" data-confirmer-danger>{% translate "Retirer la campagne" %}</button>
         </form>
         {% endif %}
         <p class="tres-petit texte-sourdine">{% translate "Programmation, publication et retrait sont tracés dans le journal." %}</p>

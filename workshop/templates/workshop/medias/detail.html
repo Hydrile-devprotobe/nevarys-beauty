@@ -27,7 +27,7 @@
         <p class="petit">{% translate "Supprime les dérivés de l’espace public et invalide leur adresse versionnée. L’original reste privé dans la médiathèque." %}</p>
         <div class="champ"><label for="motif-retrait">{% translate "Motif" %}</label><input id="motif-retrait" name="motif" class="saisie" maxlength="300" required></div>
         {% if peut_forcer %}<label class="case"><input type="checkbox" name="exceptionnel" value="1"> <span>{% translate "Retrait exceptionnel même si le visuel est en ligne (demande de droits, erreur grave)" %}</span></label>{% endif %}
-        <button class="btn btn--discret" type="submit">{% translate "Retirer" %}</button>
+        <button class="btn btn--discret" type="submit" data-confirmer="{% translate 'Retirer ce visuel de l’espace public ? Son adresse publique cessera de fonctionner immédiatement.' %}" data-confirmer-titre="{% translate 'Retirer la publication ?' %}" data-confirmer-libelle="{% translate 'Retirer' %}" data-confirmer-danger>{% translate "Retirer" %}</button>
       </div>
     </form>
     {% endif %}

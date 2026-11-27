@@ -985,6 +985,10 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus, section[tabindex="-1"]:focus
 .liste-definitions dt { color: var(--nx-mauve); font-size: 0.8125rem; font-weight: 700; }
 .liste-definitions dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 @container (max-width: 360px) { .liste-definitions > div { grid-template-columns: 1fr; } }
+/* Confirmation (dialog natif) : largeur lisible, boutons empilés sous 420 px */
+.dialogue-confirmation { max-width: min(460px, calc(100vw - 32px)); }
+.dialogue-confirmation .dialogue p { color: var(--texte-2); }
+@media (max-width: 419px) { .dialogue-confirmation .actions { flex-direction: column-reverse; } .dialogue-confirmation .actions .btn { width: 100%; } }
 .prix-bouton { display: none; }
 @media (min-width: 1024px) { .prix-bouton { display: inline; } }
 .fiche-infos > div:first-child h1 { margin-top: 6px; }

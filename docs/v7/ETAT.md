@@ -53,3 +53,7 @@ Audit navigateur : `bash scripts/responsive/serveurs.sh` puis `node scripts/resp
 - Livrés (complet testé) : **W040** lots (vue globale), **W041** réservations, **W042** stock bas, **W043** ruptures, **W045** historique global des mouvements ; **W037** renforcé. Routes `/stock/mouvements/`, `/stock/reservations/`, `/stock/lots/` (permission `voir_stock`, lecture seule, pagination).
 - Tests : `workshop/tests/test_stock_v7.py` (8). Captures : `docs/v7/captures/W040|W041|W045-*`.
 - Garde-fous outils : `initialiser_registre.py` et `ecrire_bilan.py` refusent de réécrire sans `--force` (le registre est vivant, le bilan initial est figé).
+
+### Lot L1 — confirmations (session 1)
+- Livrés (complet testé) : **T007** modale, **T011** confirmation d'action, **T012** confirmation de retrait. Composant `data-confirmer` dans `static/js/menu.js` (dialog natif) appliqué à 6 actions sensibles de WORKSHOP.
+- Tests : `workshop/tests/test_composants_v7.py` (5) ; navigateur : `node scripts/interface-audit/confirmation.js ../../var/responsive/fixtures.json` (8/8, idempotent).
