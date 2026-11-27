@@ -136,7 +136,8 @@ def main():
         import re
 
         _c, _e, _k, accueil = requete(args.base, args.beauty, "/", https=https)
-        visuel = re.search(r'data-campagne="\d+">\s*<img src="(/medias/[^"]+)"', accueil)
+        # Le visuel suit le texte dans le bloc d'ouverture (gabarit V5) : première image publiée après data-campagne.
+        visuel = re.search(r'data-campagne="\d+".*?<img src="(/medias/[^"]+)"', accueil, re.DOTALL)
         verifier("accueil piloté par la campagne en cours", args.beauty, "/", 200, contient="data-campagne=")
         if visuel:
             verifier(

@@ -1,6 +1,7 @@
 """Recette du lot 4 : campagne d'accueil programmée puis retirée, heures de
 changement de date (UTC / Africa/Douala), chevauchements, repli fiable."""
 
+import re
 import threading
 import zoneinfo
 from datetime import datetime, timedelta
@@ -105,6 +106,10 @@ class ProgrammationEtRetraitTests(TestCase):
             self.assertIn(f'data-campagne="{self.campagne.pk}"', page)
             self.assertIn("La beauté, en signature.", page)
             self.assertIn("/collection/rituel-eclat/", page)
+            # Même motif que scripts/verifier_http.py (recette HTTP de la CI) : le visuel suit le texte.
+            trouve = re.search(r'data-campagne="\d+".*?<img src="(/medias/[^"]+)"', page, re.DOTALL)
+            self.assertIsNotNone(trouve)
+            self.assertEqual(trouve.group(1), url)
             reponse = client_beauty().get(url)
             self.assertEqual(reponse.status_code, 200)
             self.assertIn("immutable", reponse["Cache-Control"])
