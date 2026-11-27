@@ -15,7 +15,12 @@ def _diffusable(media):
     return bool(media and media.derives and media.est_publie and media.publiable)
 
 
-TRIS = {"selection": "Sélection NÉVARYS", "prix-asc": "Prix croissant", "prix-desc": "Prix décroissant"}
+TRIS = {
+    "selection": "Sélection NÉVARYS",
+    "nouveautes": "Nouveautés",
+    "prix-asc": "Prix croissant",
+    "prix-desc": "Prix décroissant",
+}
 
 
 def _nb_panier(request):

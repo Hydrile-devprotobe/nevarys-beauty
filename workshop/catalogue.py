@@ -1,6 +1,7 @@
 """WORKSHOP — catalogue : rédiger, ajouter les variantes et les visuels,
 prévisualiser, publier. Droits vérifiés côté serveur sur chaque vue."""
 
+import csv
 from functools import wraps
 
 from django.conf import settings
@@ -8,6 +9,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Count, Min, Q, Sum
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse, set_urlconf
@@ -15,7 +17,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from catalog import publication, vitrine
-from catalog.models import Categorie, Collection, ImageProduit, Prix, Produit, Statut, marche_actif
+from catalog.models import Categorie, Collection, ImageProduit, Prix, Produit, Statut, Variante, marche_actif
 from catalog.vitrine import variantes_vendues_qs
 from media.services import publier_si_documente
 from media.traitement import importer
@@ -54,6 +56,64 @@ class FicheIncomplete(Exception):
 
 
 # --- Liste --------------------------------------------------------------
+
+
+def _cellule_csv(valeur):
+    """Neutralise l'injection de formules (=, +, -, @) à l'ouverture dans un tableur."""
+    texte = "" if valeur is None else str(valeur)
+    return "'" + texte if texte[:1] in ("=", "+", "-", "@", "\t", "\r") else texte
+
+
+@require_GET
+@permission("accounts.gerer_catalogue")
+def exporter(request):
+    """Export CSV du catalogue (une ligne par variante) : lecture seule, aucune donnée client."""
+    marche = marche_actif()
+    reponse = HttpResponse(content_type="text/csv; charset=utf-8")
+    reponse["Content-Disposition"] = 'attachment; filename="catalogue-nevarys.csv"'
+    reponse.write("\ufeff")  # BOM : accents corrects à l'ouverture dans Excel
+    ecrivain = csv.writer(reponse, delimiter=";")
+    ecrivain.writerow(
+        [
+            "slug",
+            "produit",
+            "categorie",
+            "statut",
+            "sku",
+            "variante",
+            "prix",
+            "devise",
+            "stock_physique",
+            "stock_reserve",
+            "disponible",
+            "actif",
+        ]
+    )
+    variantes = Variante.objects.select_related("produit", "produit__categorie").order_by(
+        "produit__nom", "ordre", "sku"
+    )
+    for v in variantes:
+        prix = v.prix.filter(marche=marche).first() if marche else None
+        ecrivain.writerow(
+            [
+                _cellule_csv(x)
+                for x in (
+                    v.produit.slug,
+                    v.produit.nom,
+                    v.produit.categorie.nom,
+                    v.produit.statut,
+                    v.sku,
+                    v.libelle,
+                    prix.montant if prix else "",
+                    marche.devise if marche else "",
+                    v.stock_physique,
+                    v.stock_reserve,
+                    v.disponible,
+                    "oui" if v.actif else "non",
+                )
+            ]
+        )
+    return reponse
 
 
 @require_GET

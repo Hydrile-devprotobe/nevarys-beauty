@@ -42,3 +42,15 @@ document.addEventListener("DOMContentLoaded", () => {
   appliquer();
   document.getElementById("resume-erreurs")?.focus();
 });
+
+// Connexion perdue : bandeau d'information (aucun succès fictif, aucune action n'est rejouée en arrière-plan).
+// Le panier et les commandes sont conservés côté serveur ; « Réessayer » recharge la page.
+(() => {
+  const bandeau = document.querySelector("[data-reseau]");
+  if (!bandeau) return;
+  const maj = () => { bandeau.hidden = navigator.onLine; };
+  window.addEventListener("offline", maj);
+  window.addEventListener("online", maj);
+  bandeau.querySelector("[data-reseau-recharger]")?.addEventListener("click", () => location.reload());
+  maj();
+})();

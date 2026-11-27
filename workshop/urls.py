@@ -9,6 +9,7 @@ urlpatterns = [
     path("", views.tableau, name="tableau"),
     path("catalogue/", catalogue.produits, name="produits"),
     path("catalogue/nouveau/", catalogue.nouveau, name="nouveau_produit"),
+    path("catalogue/export/", catalogue.exporter, name="export_catalogue"),
     path("catalogue/<int:pk>/", catalogue.produit, name="produit"),
     path("catalogue/<int:pk>/apercu/", catalogue.apercu, name="apercu"),
     path("catalogue/<int:pk>/publier/", catalogue.publier, name="publier"),

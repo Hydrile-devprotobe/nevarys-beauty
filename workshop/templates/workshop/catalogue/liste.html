@@ -4,7 +4,7 @@
 {% block contenu %}
 <div class="w-titre">
   <div><h1>{% translate "Produits" %}</h1><p class="petit texte-sourdine">{% blocktranslate count n=total %}{{ n }} fiche{% plural %}{{ n }} fiches{% endblocktranslate %} · {% translate "Marché" %} {{ marche.nom|default:"—" }}</p></div>
-  <div class="actions"><a class="btn" href="{% url 'workshop:nouveau_produit' %}">{% include "includes/icone.html" with nom="plus" %}{% translate "Nouveau produit" %}</a></div>
+  <div class="actions"><a class="btn btn--discret" href="{% url 'workshop:export_catalogue' %}">{% include "includes/icone.html" with nom="televerser" %}{% translate "Exporter (CSV)" %}</a><a class="btn" href="{% url 'workshop:nouveau_produit' %}">{% include "includes/icone.html" with nom="plus" %}{% translate "Nouveau produit" %}</a></div>
 </div>
 <nav class="onglets" aria-label="{% translate 'Statut' %}">
   <a href="?"{% if not statut %} aria-current="page"{% endif %}>{% translate "Tous" %}<span class="n">{{ total }}</span></a>

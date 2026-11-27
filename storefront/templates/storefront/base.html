@@ -11,6 +11,7 @@
 <body class="beauty">
   {% include "includes/icones.html" %}
   <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>
+  <div class="bandeau-reseau" role="status" data-reseau hidden>{% include "includes/icone.html" with nom="horsligne" %}<span><strong>{% translate "Connexion perdue." %}</strong> {% translate "Votre panier est conservé. Les achats et paiements reprendront au retour du réseau." %}</span><button class="btn btn--or" type="button" data-reseau-recharger>{% translate "Réessayer" %}</button></div>
   <header class="b-entete">
     {% if bandeau_environnement %}<p class="bandeau-env">{{ bandeau_environnement }} · {% translate "données fictives" %}</p>{% endif %}
     <div class="b-annonce"><div class="interieur">

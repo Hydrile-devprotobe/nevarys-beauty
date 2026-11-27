@@ -38,6 +38,8 @@ def produits(marche, *, categorie=None, recherche="", disponibles=False, tri="se
         qs = qs.filter(Q(nom__icontains=recherche) | Q(categorie__nom__icontains=recherche))
     if disponibles:
         qs = qs.filter(disponible_total__gt=0)
+    if tri == "nouveautes":  # dernière mise en ligne d'abord (date de publication, à défaut de création)
+        return qs.order_by(F("publie_le").desc(nulls_last=True), "-cree_le", "nom")
     ordre = {"prix-asc": ["prix_min", "nom"], "prix-desc": ["-prix_min", "nom"]}.get(tri, ["categorie__ordre", "nom"])
     return qs.order_by(*ordre)
 

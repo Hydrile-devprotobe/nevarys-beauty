@@ -57,3 +57,21 @@ Audit navigateur : `bash scripts/responsive/serveurs.sh` puis `node scripts/resp
 ### Lot L1 — confirmations (session 1)
 - Livrés (complet testé) : **T007** modale, **T011** confirmation d'action, **T012** confirmation de retrait. Composant `data-confirmer` dans `static/js/menu.js` (dialog natif) appliqué à 6 actions sensibles de WORKSHOP.
 - Tests : `workshop/tests/test_composants_v7.py` (5) ; navigateur : `node scripts/interface-audit/confirmation.js ../../var/responsive/fixtures.json` (8/8, idempotent).
+
+### Lot L1/L6 — nouveautés, export, bandeau réseau (session 1)
+- Livrés (complet testé) : **B018** nouveautés (`?tri=nouveautes`), **W026** export CSV du catalogue (`/catalogue/export/`, formules neutralisées), **B122** bandeau de connexion perdue (web).
+- Tests : `storefront/tests/test_v7_beauty.py` (5), `workshop/tests/test_composants_v7.py` (+3). Navigateur : `node scripts/interface-audit/reseau.js` (10/10).
+- Limite connue : l'export CSV n'écrit pas d'événement d'audit (cela exigerait une migration de choix) ; à décider avec D12.
+
+## Prochains éléments indépendants (`python3 scripts/v7/registre.py suivant`)
+
+Ordre proposé pour la session suivante (aucune validation requise) :
+1. **T024 / B025** visionneuse d'images et zoom de la fiche (dialog + clavier, dérivés existants).
+2. **W013** activités récentes du tableau de bord (AuditEvent filtré par rôle), **W012** alertes (paiements à vérifier, SAV ouverts, stock bas).
+3. **W117** tableau de bord SAV, **W113** détail d'un versement, **W114** liste des remboursements, **W106 / W107** transactions, **W116** historique financier.
+4. **W050 / W053 / W054 / W055 / W056** files de commandes dédiées (en préparation, expédiées, livrées, annulées, bloquées).
+5. **T013** squelette (attente réelle uniquement), **T019** infobulle, **T008** panneau latéral, **T010** toast, **T006** recherche globale WORKSHOP.
+6. **L8 mobile** : M005–M009, M011, M012, T003, T009 (hors push), détection réseau native (M007).
+7. Vérifications (non testé → complet testé) : B120/W179 pages 500 (provoquer une erreur contrôlée), W006 session expirée.
+
+Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global="complet testé" preuve="…" tests="…"`.

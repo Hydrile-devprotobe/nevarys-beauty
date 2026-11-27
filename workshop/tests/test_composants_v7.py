@@ -5,7 +5,7 @@ from django.test import TestCase
 from accounts.roles import CATALOGUE, DIRECTION
 from accounts.tests.outils import client_workshop, connecter, creer_compte
 from catalog import publication
-from catalog.models import Collection, Statut
+from catalog.models import Collection, Produit, Statut
 from catalog.tests.fabriques import marche_cm, produit_complet, visuel, zone
 from media import services as medias
 
@@ -70,3 +70,35 @@ class RemboursementConfirmeTests(TestCase):
         html = direction.get(f"/commandes/{commande.reference}/").content.decode()
         bouton = html[html.index('name="action" value="rembourser"') :].split(">", 1)[0]
         self.assertIn("data-confirmer=", bouton)
+
+
+class ExportCatalogueTests(TestCase):
+    """W026 : export CSV en lecture seule, sans donnée client, protégé par permission."""
+
+    def setUp(self):
+        zone(marche_cm())
+        self.produit = produit_complet(slug="serum-eclat")
+        publication.publier(self.produit, None)
+
+    def test_export_une_ligne_par_variante_avec_prix_et_stock(self):
+        reponse = connecte(CATALOGUE, "c@nevarys.test").get("/catalogue/export/")
+        self.assertEqual(reponse.status_code, 200)
+        self.assertIn("text/csv", reponse["Content-Type"])
+        self.assertIn("catalogue-nevarys.csv", reponse["Content-Disposition"])
+        lignes = reponse.content.decode("utf-8-sig").strip().splitlines()
+        self.assertEqual(lignes[0].split(";")[:5], ["slug", "produit", "categorie", "statut", "sku"])
+        self.assertEqual(len(lignes), 2)
+        champs = lignes[1].split(";")
+        self.assertEqual((champs[0], champs[4], champs[6], champs[7]), ("serum-eclat", "SERUM-30", "14500", "XAF"))
+
+    def test_formules_neutralisees(self):
+        Produit.objects.filter(pk=self.produit.pk).update(nom='=HYPERLINK("http://x","clic")')
+        contenu = connecte(CATALOGUE, "c@nevarys.test").get("/catalogue/export/").content.decode("utf-8-sig")
+        self.assertIn("'=HYPERLINK", contenu)
+        self.assertNotIn(";=HYPERLINK", contenu)
+
+    def test_logistique_refusee_et_bouton_present_pour_catalogue(self):
+        from accounts.roles import LOGISTIQUE
+
+        self.assertEqual(connecte(LOGISTIQUE, "l@nevarys.test").get("/catalogue/export/").status_code, 403)
+        self.assertContains(connecte(CATALOGUE, "c@nevarys.test").get("/catalogue/"), 'href="/catalogue/export/"')
