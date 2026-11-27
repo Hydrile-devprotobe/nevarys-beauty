@@ -19,4 +19,5 @@
   </tr>{% endfor %}</tbody></table>
   {% else %}<div class="etat-vide"><h2>{% translate "Aucune commande dans cette file" %}</h2></div>{% endif %}
 </div>
+{% include "workshop/_pagination.html" %}
 {% endblock %}

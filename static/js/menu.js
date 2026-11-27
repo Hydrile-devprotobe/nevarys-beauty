@@ -24,3 +24,23 @@ document.addEventListener("keydown", (evenement) => {
     bouton.focus();
   });
 });
+
+// Envoi unique des formulaires POST (BEAUTY, WORKSHOP, comptes) : un second clic pendant l'envoi est
+// ignoré. Le bouton n'est pas désactivé (sa valeur, ex. « publier », doit partir avec le formulaire) ;
+// il est signalé occupé. Le serveur reste la garantie (idempotence, CSRF) ; ceci évite le double envoi.
+document.addEventListener("submit", (evenement) => {
+  const formulaire = evenement.target;
+  if (!(formulaire instanceof HTMLFormElement) || formulaire.method.toLowerCase() !== "post") return;
+  if (formulaire.dataset.envoiEnCours === "1") {
+    evenement.preventDefault();
+    return;
+  }
+  formulaire.dataset.envoiEnCours = "1";
+  const bouton = evenement.submitter;
+  if (bouton) bouton.setAttribute("aria-busy", "true");
+});
+// Retour arrière (cache de page) : le formulaire redevient utilisable.
+window.addEventListener("pageshow", () => {
+  document.querySelectorAll("form[data-envoi-en-cours]").forEach((f) => delete f.dataset.envoiEnCours);
+  document.querySelectorAll('[aria-busy="true"]').forEach((b) => b.removeAttribute("aria-busy"));
+});

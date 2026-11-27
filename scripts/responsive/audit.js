@@ -57,6 +57,7 @@ const PAGES = [
   ['ws-produit-brouillon', W + '/catalogue/' + F.produit_brouillon_pk + '/', 'ws'],
   ['ws-produit-apercu', W + '/catalogue/' + F.produit_pk + '/apercu/', 'ws'],
   ['ws-collections', W + '/collections/', 'ws'],
+  ['ws-collection-nouvelle', W + '/collections/nouvelle/', 'ws'],
   ['ws-collection', W + '/collections/' + F.collection_pk + '/', 'ws'],
   ['ws-medias', W + '/medias/', 'ws'],
   ['ws-media', W + '/medias/' + F.media_cle + '/', 'ws'],

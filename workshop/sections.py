@@ -95,8 +95,8 @@ SECTIONS = (
         _("Réglages"),
         "reglages",
         "accounts.gerer_reglages",
-        _("Profil de marché Cameroun, zones livrables."),
-        lot="4",
+        _("Profil du marché, zones livrables, textes légaux et configuration en lecture."),
+        vue="workshop:reglages",
     ),
 )
 PAR_CLE = {s.cle: s for s in SECTIONS}

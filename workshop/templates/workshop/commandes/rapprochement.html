@@ -18,6 +18,7 @@
     <div class="champ"><label for="r-fournisseur">{% translate "Prestataire" %}</label><select id="r-fournisseur" name="fournisseur" class="saisie"><option value="notchpay">Notch Pay</option><option value="simule">{% translate "Simulé (recette)" %}</option></select></div>
     <button class="btn btn--discret" type="submit">{% translate "Importer" %}</button></div></form>
 </div>
+{% if tronque %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% blocktranslate count n=total_lignes %}{{ n }} paiement sur la période : les 300 plus récents sont affichés.{% plural %}{{ n }} paiements sur la période : les 300 plus récents sont affichés.{% endblocktranslate %} {% translate "Les totaux et l’export CSV portent sur toute la période ; resserrez les dates pour afficher le reste." %}</div></div>{% endif %}
 <div class="panneau tableau-cadre">{% if lignes %}<table class="tableau empilable">
   <caption class="sr-only">{% translate "Paiements vérifiés" %}</caption>
   <thead><tr><th scope="col">{% translate "Commande" %}</th><th scope="col">{% translate "Réf. marchande" %}</th><th scope="col">{% translate "Date" %}</th><th scope="col" class="nombre">{% translate "Encaissé" %}</th><th scope="col" class="nombre">{% translate "Commission" %}</th><th scope="col" class="nombre">{% translate "Versé" %}</th><th scope="col" class="nombre">{% translate "Remboursé" %}</th><th scope="col">{% translate "État" %}</th></tr></thead>

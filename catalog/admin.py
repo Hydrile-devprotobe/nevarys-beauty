@@ -30,8 +30,15 @@ class CategorieAdmin(SansSuppression):
     list_display = ("nom", "slug", "famille", "ordre")
     prepopulated_fields = {"slug": ("nom",)}
 
+    def _verrouillee(self, obj):
+        return bool(obj and obj.produits.exists())
+
     def get_readonly_fields(self, request, obj=None):
-        return ("slug", "famille") if obj and obj.produits.exists() else ()
+        return ("slug", "famille") if self._verrouillee(obj) else ()
+
+    def get_prepopulated_fields(self, request, obj=None):
+        # Un champ en lecture seule ne peut pas être prérempli (sinon erreur 500 à l'édition).
+        return {} if self._verrouillee(obj) else self.prepopulated_fields
 
 
 @admin.register(ClasseFiscale)

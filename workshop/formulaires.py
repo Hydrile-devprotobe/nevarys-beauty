@@ -237,10 +237,41 @@ class ReceptionForm(SaisieMixin, forms.Form):
     )
 
 
+def visuels_site(courant_id=None):
+    """Visuels documentés et autorisés sur le site (droits et texte alternatif renseignés)."""
+    documentes = [m.pk for m in Media.objects.filter(usage_site=True) if m.publiable]
+    if courant_id:
+        documentes.append(courant_id)
+    return Media.objects.filter(pk__in=documentes)
+
+
 class CollectionForm(SaisieMixin, forms.ModelForm):
     class Meta:
         model = Collection
-        fields = ["nom", "surtitre", "accroche", "mise_en_avant", "est_demo"]
+        fields = ["nom", "surtitre", "accroche", "visuel", "mise_en_avant", "est_demo"]
+        help_texts = {
+            "visuel": _("Ouverture de l’accueil et de la page collection. Seuls les visuels documentés sont proposés."),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["visuel"].queryset = visuels_site(self.instance.visuel_id)
+
+
+class NouvelleCollectionForm(CollectionForm):
+    class Meta(CollectionForm.Meta):
+        fields = ["nom", "surtitre", "accroche", "visuel", "est_demo"]
+
+    def save(self, commit=True):
+        collection = super().save(commit=False)
+        base = slugify(collection.nom)[:130] or "collection"
+        slug, n = base, 2
+        while Collection.objects.filter(slug=slug).exists():
+            slug, n = f"{base}-{n}", n + 1
+        collection.slug = slug
+        if commit:
+            collection.save()
+        return collection
 
 
 CollectionProduitsFormSet = inlineformset_factory(
@@ -332,7 +363,7 @@ class CampagneForm(SaisieMixin, forms.ModelForm):
             "utm_content": _("Contenu UTM (utm_content)"),
         }
         help_texts = {
-            "titre": _("Instrument Serif sur BEAUTY. 40 caractères conseillés, 60 au plus."),
+            "titre": _("Playfair Display sur BEAUTY. 40 caractères conseillés, 60 au plus."),
             "visuel": _("Seuls les visuels documentés et autorisés en campagne sont proposés."),
             "fin": _("À cette heure, l’accueil revient au contenu permanent."),
             "utm_source": _("Vide : le canal prévu."),

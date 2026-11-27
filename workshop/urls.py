@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import campagnes, catalogue, commandes, medias, stock, views
+from . import campagnes, catalogue, commandes, medias, reglages, stock, views
 
 app_name = "workshop"
 
@@ -16,6 +16,7 @@ urlpatterns = [
     path("catalogue/<int:pk>/visuels/", catalogue.ajouter_visuel, name="ajouter_visuel"),
     path("catalogue/<int:pk>/visuels/<int:image_pk>/", catalogue.modifier_visuel, name="modifier_visuel"),
     path("collections/", catalogue.collections, name="collections"),
+    path("collections/nouvelle/", catalogue.nouvelle_collection, name="nouvelle_collection"),
     path("collections/<int:pk>/", catalogue.collection, name="collection"),
     path("medias/", medias.medias, name="medias"),
     path("medias/<uuid:cle>/", medias.media, name="media"),
@@ -33,5 +34,6 @@ urlpatterns = [
     path("rapprochement/", commandes.rapprochement, name="rapprochement"),
     path("sav/", commandes.sav_liste, name="sav_liste"),
     path("sav/<str:numero>/", commandes.sav_detail, name="sav"),
+    path("reglages/", reglages.reglages, name="reglages"),
     path("<slug:cle>/", views.section, name="section"),
 ]

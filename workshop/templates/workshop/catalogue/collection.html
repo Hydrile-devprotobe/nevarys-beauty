@@ -1,14 +1,14 @@
-{% extends "workshop/base.html" %}{% load i18n %}
+{% extends "workshop/base.html" %}{% load i18n medias %}
 {% block titre %}{{ collection.nom }}{% endblock %}
 {% block fil %}<a href="{% url 'workshop:collections' %}">{% translate "Collections" %}</a> › {{ collection.nom }}{% endblock %}
 {% block contenu %}
-<div class="w-titre"><div><p>{% include "workshop/catalogue/_statut.html" with statut=collection.statut libelle=collection.get_statut_display %}</p><h1 class="marge-haut">{{ collection.nom }}</h1><p class="petit texte-sourdine num">/collection/{{ collection.slug }}/</p></div>
+<div class="w-titre"><div><p>{% include "workshop/catalogue/_statut.html" with statut=collection.statut libelle=collection.get_statut_display %}</p><h1 class="marge-haut">{{ collection.nom }}</h1><p class="petit texte-sourdine num">{% if collection.statut == "publie" %}<a href="{{ url_publique }}" target="_blank" rel="noopener">/collection/{{ collection.slug }}/<span class="sr-only"> ({% translate "ouvre BEAUTY dans un nouvel onglet" %})</span></a>{% else %}/collection/{{ collection.slug }}/ · {% translate "invisible sur BEAUTY tant qu’elle n’est pas publiée" %}{% endif %}</p></div>
   {% if peut_publier %}<form method="post" class="actions">{% csrf_token %}{% if collection.statut != "publie" %}<button class="btn" name="statut" value="publie">{% translate "Publier" %}</button>{% else %}<button class="btn btn--discret" name="statut" value="brouillon">{% translate "Repasser en brouillon" %}</button>{% endif %}</form>{% endif %}
 </div>
-<form method="post" class="disposition-edition" novalidate>
+<form method="post" class="disposition-deux" novalidate>
   {% csrf_token %}
   <section class="panneau" aria-labelledby="t-coll"><header><h2 id="t-coll">{% translate "Présentation" %}</h2></header>
-    <div class="corps">{% for champ in form %}{% include "workshop/catalogue/_champ.html" %}{% endfor %}<button class="btn" type="submit">{% translate "Enregistrer" %}</button></div>
+    <div class="corps">{% if collection.visuel %}<div class="visuel-collection">{% image_media collection.visuel tailles="320px" %}</div>{% endif %}{% for champ in form %}{% include "workshop/catalogue/_champ.html" %}{% endfor %}<button class="btn" type="submit">{% translate "Enregistrer" %}</button></div>
   </section>
   <section class="panneau" aria-labelledby="t-prod"><header><h2 id="t-prod">{% translate "Produits et ordre" %}</h2></header>
     <div class="corps">

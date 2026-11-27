@@ -3,6 +3,7 @@ prévisualiser, publier. Droits vérifiés côté serveur sur chaque vue."""
 
 from functools import wraps
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -20,11 +21,13 @@ from media.services import publier_si_documente
 from media.traitement import importer
 from operations.models import AuditEvent, journaliser
 
+from .apercu import liens_vers_beauty
 from .formulaires import (
     CollectionForm,
     CollectionProduitsFormSet,
     DocumentationVisuelForm,
     NouveauProduitForm,
+    NouvelleCollectionForm,
     ProduitForm,
     VisuelForm,
     formset_variantes,
@@ -320,7 +323,7 @@ def apercu(request, pk):
         {
             "actif": "catalogue",
             "produit": produit,
-            "contenu": html,
+            "contenu": liens_vers_beauty(html),
             "manques": publication.manques(produit, marche),
             "sans_variante": not variantes,
         },
@@ -371,6 +374,19 @@ def collections(request):
 
 @require_http_methods(["GET", "POST"])
 @permission("accounts.gerer_catalogue")
+def nouvelle_collection(request):
+    """Brouillon de collection : invisible sur BEAUTY jusqu'à sa publication."""
+    form = NouvelleCollectionForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        obj = form.save()
+        journaliser(AuditEvent.Action.COLLECTION_CREEE, acteur=request.user, cible=obj)
+        messages.success(request, _("Brouillon de collection créé. Ajoutez les produits, puis publiez."))
+        return redirect("workshop:collection", pk=obj.pk)
+    return render(request, "workshop/catalogue/nouvelle_collection.html", {"actif": "collections", "form": form})
+
+
+@require_http_methods(["GET", "POST"])
+@permission("accounts.gerer_catalogue")
 def collection(request, pk):
     obj = get_object_or_404(Collection, pk=pk)
     form = CollectionForm(request.POST or None, instance=obj)
@@ -392,6 +408,8 @@ def collection(request, pk):
             with transaction.atomic():
                 form.save()
                 formset.save()
+                if obj.statut == Statut.PUBLIE and "visuel" in form.changed_data:
+                    publier_si_documente(obj.visuel, request.user)
                 if obj.mise_en_avant:
                     Collection.objects.exclude(pk=obj.pk).update(mise_en_avant=False)
                 journaliser(
@@ -411,5 +429,7 @@ def collection(request, pk):
             "form": form,
             "formset": formset,
             "peut_publier": request.user.has_perm("accounts.publier_catalogue"),
+            "url_publique": settings.NEVARYS_BEAUTY_URL
+            + reverse("collection", urlconf="nevarys.urls_beauty", args=[obj.slug]),
         },
     )

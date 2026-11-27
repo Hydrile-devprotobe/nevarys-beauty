@@ -1,0 +1,56 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Réglages" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:tableau' %}">{% translate "Tableau de bord" %}</a> › {% translate "Réglages" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Réglages" %}</h1><p class="petit texte-sourdine">{% translate "Profil du marché, zones livrables et textes légaux. Les modifications passent par l’administration (historique conservé)." %}</p></div></div>
+{% if not marche %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Aucun marché actif : BEAUTY et l’application ne peuvent rien vendre." %}</div></div>{% else %}
+<div class="disposition-deux">
+  <section class="panneau" aria-labelledby="t-marche"><header><h2 id="t-marche">{% translate "Marché actif" %}</h2>{% if peut_modifier %}<a href="{% url 'admin:catalog_marche_change' marche.pk %}">{% translate "Modifier" %}</a>{% endif %}</header>
+    <div class="corps"><dl class="liste-definitions">
+      <div><dt>{% translate "Pays" %}</dt><dd>{{ marche.nom }} <span class="texte-sourdine">({{ marche.code }})</span></dd></div>
+      <div><dt>{% translate "Devise" %}</dt><dd class="num">{{ marche.devise }} · {{ marche.libelle_devise }}</dd></div>
+      <div><dt>{% translate "Langue" %}</dt><dd>{{ marche.langue }}</dd></div>
+      <div><dt>{% translate "Fuseau horaire" %}</dt><dd>{{ marche.fuseau }}</dd></div>
+      <div><dt>{% translate "Mobile Money" %}</dt><dd class="ligne envelopper">{% for op in marche.operateurs %}<span class="jeton-op jeton-op--{{ op }}">{% if op == "mtn" %}MTN MoMo{% elif op == "orange" %}Orange Money{% else %}{{ op }}{% endif %}</span>{% empty %}<span class="statut statut--erreur">{% translate "Aucun opérateur" %}</span>{% endfor %}</dd></div>
+      {% for c in classes %}<div><dt>{% translate "Fiscalité" %}</dt><dd>{{ c.libelle }} · <span class="num">{{ c.taux }} %</span>{% if c.ttc %} · {% translate "prix saisis TTC" %}{% endif %}</dd></div>{% endfor %}
+    </dl></div>
+  </section>
+  <section class="panneau" aria-labelledby="t-config"><header><h2 id="t-config">{% translate "Paiement et sécurité" %}</h2></header>
+    <div class="corps"><dl class="liste-definitions">
+      <div><dt>{% translate "Prestataire" %}</dt><dd>{{ paiement.fournisseur }}</dd></div>
+      <div><dt>{% translate "Mode" %}</dt><dd><span class="statut {% if paiement.mode == 'production' %}statut--ok{% elif paiement.mode == 'absent' %}statut--erreur{% else %}statut--attente{% endif %}">{{ paiement.libelle }}</span></dd></div>
+      <div><dt>{% translate "Second facteur WORKSHOP" %}</dt><dd>{% if mfa_obligatoire %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% translate "Obligatoire" %}</span>{% else %}<span class="statut statut--attente">{% include "includes/icone.html" with nom="alerte" %}{% translate "Facultatif (recette)" %}</span>{% endif %}</dd></div>
+    </dl>
+    <p class="tres-petit texte-sourdine">{% translate "Configuration serveur en lecture seule : clés et secrets ne sont jamais affichés ni modifiables ici." %}</p></div>
+  </section>
+</div>
+<section class="panneau" aria-labelledby="t-zones"><header><h2 id="t-zones">{% translate "Zones de livraison" %}</h2>{% if peut_modifier %}<a href="{% url 'admin:catalog_zonelivraison_add' %}">{% include "includes/icone.html" with nom="plus" taille="s" %} {% translate "Ajouter une zone" %}</a>{% endif %}</header>
+  <div class="corps tableau-cadre"><table class="tableau empilable">
+    <caption class="sr-only">{% translate "Zones de livraison du marché actif" %}</caption>
+    <thead><tr><th scope="col">{% translate "Zone" %}</th><th scope="col" class="nombre">{% translate "Frais" %}</th><th scope="col">{% translate "Délai annoncé" %}</th><th scope="col">{% translate "Quartiers desservis" %}</th><th scope="col">{% translate "Logistique" %}</th><th scope="col">{% translate "Vente" %}</th>{% if peut_modifier %}<th scope="col"><span class="sr-only">{% translate "Action" %}</span></th>{% endif %}</tr></thead>
+    <tbody>{% for z in zones %}<tr>
+      <td data-libelle="{% translate 'Zone' %}"><strong>{{ z.libelle }}</strong>{% if z.est_demo %} <span class="badge-role">{% translate "démo" %}</span>{% endif %}<br><span class="tres-petit texte-sourdine num">{{ z.slug }}</span></td>
+      <td data-libelle="{% translate 'Frais' %}" class="nombre num">{{ z.frais|fcfa:marche.libelle_devise }}</td>
+      <td data-libelle="{% translate 'Délai annoncé' %}">{{ z.delai }}</td>
+      <td data-libelle="{% translate 'Quartiers desservis' %}" class="liste-sku">{% if z.quartiers %}{{ z.quartiers|join:", " }}{% else %}<span class="texte-sourdine">{% translate "Saisie libre du quartier" %}</span>{% endif %}</td>
+      <td data-libelle="{% translate 'Logistique' %}">{% if z.validee %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% translate "Validée" %}</span>{% else %}<span class="statut statut--attente">{% include "includes/icone.html" with nom="horloge" %}{% translate "À valider" %}</span>{% endif %}</td>
+      <td data-libelle="{% translate 'Vente' %}">{% if z.active and z.validee %}<span class="statut statut--ok">{% translate "Proposée" %}</span>{% elif z.active %}<span class="statut statut--attente">{% translate "Masquée tant que non validée" %}</span>{% else %}<span class="statut statut--neutre">{% translate "Inactive" %}</span>{% endif %}</td>
+      {% if peut_modifier %}<td><a href="{% url 'admin:catalog_zonelivraison_change' z.pk %}">{% translate "Modifier" %}<span class="sr-only"> {{ z.libelle }}</span></a></td>{% endif %}
+    </tr>{% empty %}<tr><td colspan="7">{% translate "Aucune zone : la commande est impossible tant qu’aucune zone n’est validée." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="panneau" aria-labelledby="t-textes"><header><h2 id="t-textes">{% translate "Textes légaux" %}</h2></header>
+  <div class="corps tableau-cadre"><table class="tableau empilable">
+    <caption class="sr-only">{% translate "Textes affichés sur BEAUTY avant paiement" %}</caption>
+    <thead><tr><th scope="col">{% translate "Texte" %}</th><th scope="col">{% translate "Version" %}</th><th scope="col">{% translate "État" %}</th><th scope="col">{% translate "Mise à jour" %}</th>{% if peut_modifier %}<th scope="col"><span class="sr-only">{% translate "Action" %}</span></th>{% endif %}</tr></thead>
+    <tbody>{% for type, p in politiques %}<tr>
+      <td data-libelle="{% translate 'Texte' %}"><strong>{{ type.label }}</strong>{% if p %}<br><span class="tres-petit texte-sourdine">{{ p.titre }}</span>{% endif %}</td>
+      <td data-libelle="{% translate 'Version' %}" class="num">{% if p %}{{ p.version }}{% else %}—{% endif %}</td>
+      <td data-libelle="{% translate 'État' %}">{% if not p %}<span class="statut statut--erreur">{% include "includes/icone.html" with nom="alerte" %}{% translate "Absent" %}</span>{% elif p.validee %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% blocktranslate with d=p.validee_le|date:"j M Y" %}Validé le {{ d }}{% endblocktranslate %}</span>{% else %}<span class="statut statut--attente">{% include "includes/icone.html" with nom="horloge" %}{% translate "Provisoire (affiché comme tel)" %}</span>{% endif %}</td>
+      <td data-libelle="{% translate 'Mise à jour' %}" class="num">{% if p %}{{ p.maj_le|date:"j M Y" }}{% else %}—{% endif %}</td>
+      {% if peut_modifier %}<td>{% if p %}<a href="{% url 'admin:orders_politique_change' p.pk %}">{% translate "Modifier" %}<span class="sr-only"> {{ type.label }}</span></a>{% else %}<a href="{% url 'admin:orders_politique_add' %}">{% translate "Rédiger" %}<span class="sr-only"> {{ type.label }}</span></a>{% endif %}</td>{% endif %}
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

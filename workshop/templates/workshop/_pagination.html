@@ -1,0 +1,5 @@
+{% load i18n %}{% if page.paginator.num_pages > 1 %}<nav class="pagination ligne envelopper marge-haut" aria-label="{% translate 'Pages' %}">
+  {% if page.has_previous %}<a class="btn btn--discret btn--compact" href="?{% if parametres %}{{ parametres }}&amp;{% endif %}page={{ page.previous_page_number }}">{% translate "Précédente" %}</a>{% endif %}
+  <span class="petit">{% blocktranslate with n=page.number t=page.paginator.num_pages c=page.paginator.count %}Page {{ n }} sur {{ t }} · {{ c }} au total{% endblocktranslate %}</span>
+  {% if page.has_next %}<a class="btn btn--discret btn--compact" href="?{% if parametres %}{{ parametres }}&amp;{% endif %}page={{ page.next_page_number }}">{% translate "Suivante" %}</a>{% endif %}
+</nav>{% endif %}

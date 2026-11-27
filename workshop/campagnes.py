@@ -19,6 +19,7 @@ from catalog import vitrine
 from catalog.models import marche_actif
 from operations.models import AuditEvent, journaliser
 
+from .apercu import liens_vers_beauty
 from .catalogue import permission
 from .formulaires import CampagneForm
 
@@ -60,8 +61,10 @@ def _ouverture(campagne, request):
     """Rendu du bloc d'ouverture BEAUTY (même gabarit que l'accueil public)."""
     set_urlconf("nevarys.urls_beauty")
     try:
-        return render_to_string(
-            "storefront/_ouverture_campagne.html", {"campagne": campagne, "apercu": True}, request=request
+        return liens_vers_beauty(
+            render_to_string(
+                "storefront/_ouverture_campagne.html", {"campagne": campagne, "apercu": True}, request=request
+            )
         )
     finally:
         set_urlconf(request.urlconf)
@@ -163,7 +166,7 @@ def apercu(request, pk):
         {
             "actif": "campagnes",
             "campagne": campagne,
-            "contenu": html,
+            "contenu": liens_vers_beauty(html),
             "eligible": services.destination_eligible(campagne, marche),
         },
     )

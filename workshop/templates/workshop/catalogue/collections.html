@@ -2,7 +2,8 @@
 {% block titre %}{% translate "Collections" %}{% endblock %}
 {% block fil %}{% translate "Collections" %}{% endblock %}
 {% block contenu %}
-<div class="w-titre"><div><h1>{% translate "Collections" %}</h1><p class="petit texte-sourdine">{% translate "Une seule collection ouvre l’accueil BEAUTY." %}</p></div></div>
+<div class="w-titre"><div><h1>{% translate "Collections" %}</h1><p class="petit texte-sourdine">{% translate "Une seule collection ouvre l’accueil BEAUTY." %}</p></div>
+  <div class="actions"><a class="btn" href="{% url 'workshop:nouvelle_collection' %}">{% include "includes/icone.html" with nom="plus" %}{% translate "Nouvelle collection" %}</a></div></div>
 <div class="panneau tableau-cadre"><table class="tableau empilable">
   <caption class="sr-only">{% translate "Collections" %}</caption>
   <thead><tr><th scope="col"><span class="sr-only">{% translate "Visuel" %}</span></th><th scope="col">{% translate "Collection" %}</th><th scope="col" class="nombre">{% translate "Produits" %}</th><th scope="col">{% translate "Accueil" %}</th><th scope="col">{% translate "Statut" %}</th></tr></thead>
@@ -12,6 +13,6 @@
     <td data-libelle="{% translate 'Produits' %}" class="nombre">{{ c.nb }}</td>
     <td data-libelle="{% translate 'Accueil' %}">{% if c.mise_en_avant %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% translate "Ouverture" %}</span>{% else %}—{% endif %}</td>
     <td data-libelle="{% translate 'Statut' %}">{% include "workshop/catalogue/_statut.html" with statut=c.statut libelle=c.get_statut_display %}</td>
-  </tr>{% empty %}<tr><td colspan="5">{% translate "Aucune collection." %}</td></tr>{% endfor %}</tbody>
+  </tr>{% empty %}<tr><td colspan="5">{% translate "Aucune collection. Créez-en une pour composer une sélection éditoriale." %}</td></tr>{% endfor %}</tbody>
 </table></div>
 {% endblock %}

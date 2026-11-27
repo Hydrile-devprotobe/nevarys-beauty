@@ -7,4 +7,5 @@
 <div class="panneau tableau-cadre">{% if demandes %}<table class="tableau empilable"><thead><tr><th scope="col">{% translate "Demande" %}</th><th scope="col">{% translate "Reçue le" %}</th><th scope="col">{% translate "Commande" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Statut" %}</th></tr></thead>
   <tbody>{% for d in demandes %}<tr><td data-libelle="{% translate 'Demande' %}"><a href="{% url 'workshop:sav' d.numero %}">{{ d.numero }}</a></td><td data-libelle="{% translate 'Reçue' %}" class="num">{{ d.cree_le|date:"j M Y, H:i" }}</td><td data-libelle="{% translate 'Commande' %}">{{ d.commande.reference }}</td><td data-libelle="{% translate 'Type' %}">{{ d.get_type_display }}</td><td data-libelle="{% translate 'Statut' %}">{{ d.get_statut_display }}</td></tr>{% endfor %}</tbody></table>
 {% else %}<div class="etat-vide"><h2>{% translate "Aucune demande" %}</h2></div>{% endif %}</div>
+{% include "workshop/_pagination.html" %}
 {% endblock %}

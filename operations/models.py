@@ -22,6 +22,7 @@ class AuditEvent(models.Model):
         PRODUIT_ARCHIVE = "produit_archive", _("Produit archivé")
         PRIX_MODIFIE = "prix_modifie", _("Prix modifié")
         MEDIA_AJOUTE = "media_ajoute", _("Visuel ajouté")
+        COLLECTION_CREEE = "collection_creee", _("Collection créée")
         COLLECTION_MODIFIEE = "collection_modifiee", _("Collection modifiée")
         STOCK_AJUSTE = "stock_ajuste", _("Stock ajusté")
         DONNEES_DEMO = "donnees_demo", _("Données de démonstration chargées")

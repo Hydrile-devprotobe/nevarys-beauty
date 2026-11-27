@@ -5,6 +5,7 @@ import csv
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse
@@ -54,12 +55,15 @@ def liste(request):
     qs = Commande.objects.filter(FILES[file]).order_by("-cree_le")
     if recherche := request.GET.get("q", "").strip()[:20]:
         qs = qs.filter(reference__icontains=recherche)
+    page = Paginator(qs, PAR_PAGE).get_page(request.GET.get("page"))
     return render(
         request,
         "workshop/commandes/liste.html",
         {
             "actif": "commandes",
-            "commandes": qs[:200],
+            "commandes": page.object_list,
+            "page": page,
+            "parametres": _parametres_sans_page(request),
             "file": file,
             "recherche": recherche,
             "files": [(k, LIBELLES_FILES[k], Commande.objects.filter(q).count()) for k, q in FILES.items()],
@@ -224,6 +228,17 @@ def detail(request, reference):
 # --- Rapprochement ------------------------------------------------------------------
 
 
+PAR_PAGE = 50
+AFFICHAGE_RAPPROCHEMENT = 300
+
+
+def _parametres_sans_page(request):
+    """Filtres courants conservés dans les liens de pagination."""
+    parametres = request.GET.copy()
+    parametres.pop("page", None)
+    return parametres.urlencode()
+
+
 def _tentatives_reussies(request):
     qs = (
         TentativePaiement.objects.filter(statut__in=[StatutTentative.REUSSIE, StatutTentative.INCOHERENTE])
@@ -256,7 +271,8 @@ def rapprochement(request):
             if orphelines:
                 messages.warning(request, _("Références non rapprochées : %(r)s") % {"r": ", ".join(orphelines)})
         return redirect("workshop:rapprochement")
-    lignes = paiements.lignes_rapprochement(_tentatives_reussies(request)[:300])
+    # Export et totaux : toute la période filtrée. Affichage : les plus récentes, avec avis si tronqué.
+    lignes = paiements.lignes_rapprochement(_tentatives_reussies(request))
     if request.GET.get("export") == "csv":
         reponse = HttpResponse(content_type="text/csv; charset=utf-8")
         reponse["Content-Disposition"] = 'attachment; filename="rapprochement-nevarys.csv"'
@@ -297,12 +313,15 @@ def rapprochement(request):
             )
         return reponse
     totaux = {k: sum(lg[k] or 0 for lg in lignes) for k in ("encaisse", "commission", "verse", "rembourse")}
+    total_lignes = len(lignes)
     return render(
         request,
         "workshop/commandes/rapprochement.html",
         {
             "actif": "rapprochement",
-            "lignes": lignes,
+            "lignes": lignes[:AFFICHAGE_RAPPROCHEMENT],
+            "total_lignes": total_lignes,
+            "tronque": total_lignes > AFFICHAGE_RAPPROCHEMENT,
             "totaux": totaux,
             "debut": request.GET.get("debut", ""),
             "fin": request.GET.get("fin", ""),
@@ -320,10 +339,18 @@ def sav_liste(request):
     qs = DemandeSAV.objects.select_related("commande")
     if statut in StatutSAV.values:
         qs = qs.filter(statut=statut)
+    page = Paginator(qs, PAR_PAGE).get_page(request.GET.get("page"))
     return render(
         request,
         "workshop/commandes/sav_liste.html",
-        {"actif": "sav", "demandes": qs[:200], "statut": statut, "statuts": StatutSAV.choices},
+        {
+            "actif": "sav",
+            "demandes": page.object_list,
+            "page": page,
+            "parametres": _parametres_sans_page(request),
+            "statut": statut,
+            "statuts": StatutSAV.choices,
+        },
     )
 
 
