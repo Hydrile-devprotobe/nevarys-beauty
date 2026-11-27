@@ -37,6 +37,8 @@ ignore = ["S101"]
 [tool.ruff.lint.per-file-ignores]
 "*/tests/*" = ["S105", "S106", "S603", "S104"]
 "*/migrations/*" = ["E501"]
+# Scripts de données du registre V7 (tableaux et textes de décision en lignes longues).
+"scripts/v7/*" = ["E501"]
 
 [tool.coverage.run]
 source = ["."]

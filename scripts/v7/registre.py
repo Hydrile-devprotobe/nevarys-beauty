@@ -19,8 +19,11 @@ CSV = Path(__file__).resolve().parents[2] / "docs/v7/inventaire-344.csv"
 STATUTS = ["complet testé", "partiel", "absent", "bloqué", "non testé", "non applicable proposé"]
 ATTENDU = {"BEAUTY": 122, "WORKSHOP": 180, "MOBILE": 12, "TRANSVERSAL": 30}
 DERIVE = {  # statut_global -> (statut_ui, statut_metier)
-    "complet testé": ("complète", "opérationnel"), "partiel": ("partielle", "partiel"), "absent": ("absente", "absent"),
-    "bloqué": ("absente", "bloqué"), "non testé": ("complète", "non testé"),
+    "complet testé": ("complète", "opérationnel"),
+    "partiel": ("partielle", "partiel"),
+    "absent": ("absente", "absent"),
+    "bloqué": ("absente", "bloqué"),
+    "non testé": ("complète", "non testé"),
     "non applicable proposé": ("non applicable proposé", "non applicable proposé"),
 }
 
@@ -55,11 +58,18 @@ def controles(lignes):
 
 
 def tableau(lignes):
-    sortie = ["| Espace | Cible | " + " | ".join(STATUTS) + " | Livré (complet testé) |", "|---|---:|" + "---:|" * (len(STATUTS) + 1)]
+    sortie = [
+        "| Espace | Cible | " + " | ".join(STATUTS) + " | Livré (complet testé) |",
+        "|---|---:|" + "---:|" * (len(STATUTS) + 1),
+    ]
     for esp, n in list(ATTENDU.items()) + [("TOTAL", 344)]:
         sel = [r for r in lignes if esp == "TOTAL" or r["espace"] == esp]
         c = Counter(r["statut_global"] for r in sel)
-        sortie.append(f"| {esp} | {n} | " + " | ".join(str(c.get(s, 0)) for s in STATUTS) + f" | {c.get('complet testé', 0)} ({100 * c.get('complet testé', 0) / n:.0f} %) |")
+        sortie.append(
+            f"| {esp} | {n} | "
+            + " | ".join(str(c.get(s, 0)) for s in STATUTS)
+            + f" | {c.get('complet testé', 0)} ({100 * c.get('complet testé', 0) / n:.0f} %) |"
+        )
     return "\n".join(sortie)
 
 
@@ -69,9 +79,17 @@ def bilan(lignes):
     for cle in ("statut_ui", "statut_metier", "type", "lot"):
         c = Counter(r[cle] for r in lignes)
         print(cle, dict(sorted(c.items())))
-    attente = Counter(r["dependances"] for r in lignes if r["dependances"] and r["statut_global"] in ("absent", "partiel", "bloqué", "non applicable proposé"))
+    attente = Counter(
+        r["dependances"]
+        for r in lignes
+        if r["dependances"] and r["statut_global"] in ("absent", "partiel", "bloqué", "non applicable proposé")
+    )
     print("en attente de validation groupée :", dict(sorted(attente.items())))
-    ind = [r for r in lignes if not r["dependances"] and r["statut_global"] not in ("complet testé", "non applicable proposé")]
+    ind = [
+        r
+        for r in lignes
+        if not r["dependances"] and r["statut_global"] not in ("complet testé", "non applicable proposé")
+    ]
     print("indépendants restant à faire :", len(ind))
 
 

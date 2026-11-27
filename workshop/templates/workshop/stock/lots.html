@@ -1,0 +1,14 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Lots fournisseurs" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:stock' %}">{% translate "Stock" %}</a> › {% translate "Lots fournisseurs" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Lots fournisseurs" %}</h1><p class="petit texte-sourdine">{% translate "Tous les lots reçus, avec leur numéro, leur fournisseur et leur péremption. « Expiré » = date de péremption dépassée avec du stock restant." %}</p></div></div>
+{% include "workshop/stock/_onglets.html" %}
+<nav class="onglets" aria-label="{% translate 'Filtre' %}"><a href="?filtre=restants"{% if filtre == "restants" %} aria-current="page"{% endif %}>{% translate "Avec stock restant" %}</a><a href="?filtre=expires"{% if filtre == "expires" %} aria-current="page"{% endif %}>{% translate "Expirés" %}</a><a href="?filtre=tous"{% if filtre == "tous" %} aria-current="page"{% endif %}>{% translate "Tous" %}</a></nav>
+<div class="panneau tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{% translate "Lots fournisseurs" %}</caption>
+  <thead><tr><th scope="col">{% translate "Lot" %}</th><th scope="col">{% translate "SKU" %}</th><th scope="col">{% translate "Fournisseur" %}</th><th scope="col" class="nombre">{% translate "Reçu" %}</th><th scope="col" class="nombre">{% translate "Restant" %}</th><th scope="col">{% translate "Péremption" %}</th><th scope="col">{% translate "Reçu le" %}</th></tr></thead>
+  <tbody>{% for l in page.object_list %}<tr><td data-libelle="{% translate 'Lot' %}" class="num">{{ l.numero }}</td><td data-libelle="{% translate 'SKU' %}" class="num"><a href="{% url 'workshop:stock_variante' l.variante.sku %}">{{ l.variante.sku }}</a></td><td data-libelle="{% translate 'Fournisseur' %}">{{ l.fournisseur }}</td><td data-libelle="{% translate 'Reçu' %}" class="nombre">{{ l.quantite_recue }}</td><td data-libelle="{% translate 'Restant' %}" class="nombre">{{ l.quantite_restante }}</td><td data-libelle="{% translate 'Péremption' %}">{% if l.peremption %}{{ l.peremption|date:"j M Y" }}{% if l.peremption < aujourdhui and l.quantite_restante %} <span class="statut statut--erreur">{% translate "Expiré" %}</span>{% endif %}{% else %}—{% endif %}</td><td data-libelle="{% translate 'Reçu le' %}" class="num">{{ l.recu_le|date:"j M Y, H:i" }}</td></tr>{% empty %}<tr><td colspan="7">{% translate "Aucun lot dans cette vue." %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "workshop/_pagination.html" %}
+{% endblock %}

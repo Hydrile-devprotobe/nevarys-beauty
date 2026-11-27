@@ -1,0 +1,14 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Mouvements de stock" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:stock' %}">{% translate "Stock" %}</a> › {% translate "Mouvements de stock" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Mouvements de stock" %}</h1><p class="petit texte-sourdine">{% translate "Journal global, en lecture seule : chaque variation du stock physique est un mouvement motivé et horodaté." %}</p></div></div>
+{% include "workshop/stock/_onglets.html" %}
+<form class="barre-filtres" method="get"><div class="champ"><label for="m-type">{% translate "Type" %}</label><select id="m-type" name="type" class="saisie"><option value="">{% translate "Tous" %}</option>{% for v, l in types %}<option value="{{ v }}"{% if type == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div><div class="champ"><label for="m-q">{% translate "Rechercher" %}</label><input id="m-q" name="q" class="saisie" type="search" value="{{ recherche }}" placeholder="{% translate 'SKU ou produit' %}"></div><button class="btn btn--discret btn--compact" type="submit">{% translate "Filtrer" %}</button></form>
+<div class="panneau tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{% translate "Mouvements de stock" %}</caption>
+  <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "SKU" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col" class="nombre">{% translate "Quantité" %}</th><th scope="col" class="nombre">{% translate "Stock après" %}</th><th scope="col">{% translate "Motif" %}</th><th scope="col">{% translate "Auteur" %}</th></tr></thead>
+  <tbody>{% for m in page.object_list %}<tr><td data-libelle="{% translate 'Date' %}" class="num">{{ m.cree_le|date:"j M Y, H:i" }}</td><td data-libelle="{% translate 'SKU' %}" class="num"><a href="{% url 'workshop:stock_variante' m.variante.sku %}">{{ m.variante.sku }}</a></td><td data-libelle="{% translate 'Type' %}">{{ m.get_type_display }}</td><td data-libelle="{% translate 'Quantité' %}" class="nombre">{% if m.quantite > 0 %}+{% endif %}{{ m.quantite }}</td><td data-libelle="{% translate 'Stock après' %}" class="nombre">{{ m.stock_apres }}</td><td data-libelle="{% translate 'Motif' %}">{{ m.motif }}{% if m.lot %} <span class="texte-sourdine">(lot {{ m.lot.numero }})</span>{% endif %}</td><td data-libelle="{% translate 'Auteur' %}">{{ m.auteur_libelle|default:"—" }}</td></tr>{% empty %}<tr><td colspan="7">{% translate "Aucun mouvement." %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "workshop/_pagination.html" %}
+{% endblock %}

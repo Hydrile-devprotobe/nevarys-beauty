@@ -1,0 +1,6 @@
+{% load i18n %}<nav class="onglets" aria-label="{% translate 'Vues du stock' %}">
+  <a href="{% url 'workshop:stock' %}"{% if vue == "sku" %} aria-current="page"{% endif %}>{% translate "Par SKU" %}</a>
+  <a href="{% url 'workshop:stock_mouvements' %}"{% if vue == "mouvements" %} aria-current="page"{% endif %}>{% translate "Mouvements" %}</a>
+  <a href="{% url 'workshop:stock_reservations' %}"{% if vue == "reservations" %} aria-current="page"{% endif %}>{% translate "Réservations" %}</a>
+  <a href="{% url 'workshop:stock_lots' %}"{% if vue == "lots" %} aria-current="page"{% endif %}>{% translate "Lots fournisseurs" %}</a>
+</nav>

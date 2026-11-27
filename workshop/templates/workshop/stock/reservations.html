@@ -1,0 +1,14 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Réservations de stock" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:stock' %}">{% translate "Stock" %}</a> › {% translate "Réservations de stock" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Réservations de stock" %}</h1><p class="petit texte-sourdine">{% translate "Quantités réservées par les commandes : conservées pendant le paiement, converties en vente à la confirmation, libérées si le paiement n’aboutit pas." %}</p></div></div>
+{% include "workshop/stock/_onglets.html" %}
+<nav class="onglets" aria-label="{% translate 'Statut' %}"><a href="?statut=active"{% if statut == "active" %} aria-current="page"{% endif %}>{% translate "Actives" %}</a>{% for v, l in statuts %}{% if v != "active" %}<a href="?statut={{ v }}"{% if statut == v %} aria-current="page"{% endif %}>{{ l }}</a>{% endif %}{% endfor %}<a href="?statut=toutes"{% if statut == "toutes" %} aria-current="page"{% endif %}>{% translate "Toutes" %}</a></nav>
+<div class="panneau tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{% translate "Réservations de stock" %}</caption>
+  <thead><tr><th scope="col">{% translate "Mise à jour" %}</th><th scope="col">{% translate "SKU" %}</th><th scope="col">{% translate "Produit" %}</th><th scope="col" class="nombre">{% translate "Quantité" %}</th><th scope="col">{% translate "Commande" %}</th><th scope="col">{% translate "Statut" %}</th></tr></thead>
+  <tbody>{% for r in page.object_list %}<tr><td data-libelle="{% translate 'Mise à jour' %}" class="num">{{ r.maj_le|date:"j M Y, H:i" }}</td><td data-libelle="{% translate 'SKU' %}" class="num"><a href="{% url 'workshop:stock_variante' r.variante.sku %}">{{ r.variante.sku }}</a></td><td data-libelle="{% translate 'Produit' %}">{{ r.variante.produit.nom }} · {{ r.variante.libelle }}</td><td data-libelle="{% translate 'Quantité' %}" class="nombre">{{ r.quantite }}</td><td data-libelle="{% translate 'Commande' %}" class="num">{% if voir_commandes %}<a href="{% url 'workshop:commande' r.commande.reference %}">{{ r.commande.reference }}</a>{% else %}{{ r.commande.reference }}{% endif %}</td><td data-libelle="{% translate 'Statut' %}">{{ r.get_statut_display }}</td></tr>{% empty %}<tr><td colspan="6">{% translate "Aucune réservation dans cette vue." %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "workshop/_pagination.html" %}
+{% endblock %}

@@ -3,6 +3,7 @@
 {% block fil %}{% translate "Stock" %}{% endblock %}
 {% block contenu %}
 <div class="w-titre"><div><h1>{% translate "Stock" %}</h1><p class="petit texte-sourdine">{% translate "Un entrepôt · disponible = physique − réservé · chaque changement est un mouvement motivé" %}</p></div></div>
+{% include "workshop/stock/_onglets.html" with vue="sku" %}
 <nav class="onglets" aria-label="{% translate 'Filtre' %}"><a href="?"{% if not filtre %} aria-current="page"{% endif %}>{% translate "Tous les SKU" %}</a><a href="?filtre=bas"{% if filtre == "bas" %} aria-current="page"{% endif %}>{% translate "Stock bas" %}</a><a href="?filtre=rupture"{% if filtre == "rupture" %} aria-current="page"{% endif %}>{% translate "Rupture" %}</a></nav>
 <form class="barre-filtres" method="get">{% if filtre %}<input type="hidden" name="filtre" value="{{ filtre }}">{% endif %}<div class="champ"><label for="s-q">{% translate "Rechercher" %}</label><input id="s-q" name="q" class="saisie" type="search" value="{{ recherche }}" placeholder="{% translate 'SKU ou produit' %}"></div><button class="btn btn--discret btn--compact" type="submit">{% translate "Filtrer" %}</button></form>
 <div class="panneau tableau-cadre"><table class="tableau empilable">

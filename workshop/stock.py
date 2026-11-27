@@ -2,17 +2,21 @@
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
 from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods
 
 from catalog.models import Variante
 from inventory import services
-from inventory.models import TypeMouvement
+from inventory.models import LotFournisseur, MouvementStock, TypeMouvement
 from operations.models import AuditEvent, journaliser
+from orders.models import Reservation, StatutReservation
 
 from .catalogue import permission
+from .commandes import PAR_PAGE, _parametres_sans_page
 from .formulaires import AjustementForm, ReceptionForm
 
 FILTRES = {
@@ -108,5 +112,89 @@ def variante(request, sku):
             "reception": reception,
             "mouvements": variante.mouvements.select_related("lot")[:50],
             "lots": variante.lots.all(),
+        },
+    )
+
+
+# --- Vues d'ensemble (lecture seule) : mouvements, réservations, lots -------------------------
+
+
+def _page(request, qs):
+    return Paginator(qs, PAR_PAGE).get_page(request.GET.get("page"))
+
+
+@require_GET
+@permission("accounts.voir_stock")
+def mouvements(request):
+    """Journal global append-only des mouvements de stock."""
+    type_ = request.GET.get("type", "")
+    recherche = request.GET.get("q", "").strip()[:60]
+    qs = MouvementStock.objects.select_related("variante", "variante__produit", "lot")
+    if type_ in TypeMouvement.values:
+        qs = qs.filter(type=type_)
+    if recherche:
+        qs = qs.filter(Q(variante__sku__icontains=recherche) | Q(variante__produit__nom__icontains=recherche))
+    return render(
+        request,
+        "workshop/stock/mouvements.html",
+        {
+            "actif": "stock",
+            "vue": "mouvements",
+            "page": _page(request, qs),
+            "parametres": _parametres_sans_page(request),
+            "type": type_,
+            "types": TypeMouvement.choices,
+            "recherche": recherche,
+        },
+    )
+
+
+@require_GET
+@permission("accounts.voir_stock")
+def reservations(request):
+    """Stock réservé par les commandes (aucune donnée personnelle)."""
+    statut = request.GET.get("statut", StatutReservation.ACTIVE)
+    if statut not in (*StatutReservation.values, "toutes"):
+        statut = StatutReservation.ACTIVE
+    qs = Reservation.objects.select_related("commande", "variante", "variante__produit").order_by("-maj_le", "-id")
+    if statut != "toutes":
+        qs = qs.filter(statut=statut)
+    return render(
+        request,
+        "workshop/stock/reservations.html",
+        {
+            "actif": "stock",
+            "vue": "reservations",
+            "page": _page(request, qs),
+            "parametres": _parametres_sans_page(request),
+            "statut": statut,
+            "statuts": StatutReservation.choices,
+            "voir_commandes": request.user.has_perm("accounts.voir_commandes"),
+        },
+    )
+
+
+@require_GET
+@permission("accounts.voir_stock")
+def lots(request):
+    """Lots fournisseurs de toutes les variantes ; « expiré » = date de péremption dépassée."""
+    filtre = request.GET.get("filtre", "restants")
+    qs = LotFournisseur.objects.select_related("variante", "variante__produit").order_by("-recu_le", "-id")
+    if filtre == "restants":
+        qs = qs.filter(quantite_restante__gt=0)
+    elif filtre == "expires":
+        qs = qs.filter(peremption__lt=timezone.localdate(), quantite_restante__gt=0)
+    else:
+        filtre = "tous"
+    return render(
+        request,
+        "workshop/stock/lots.html",
+        {
+            "actif": "stock",
+            "vue": "lots",
+            "page": _page(request, qs),
+            "parametres": _parametres_sans_page(request),
+            "filtre": filtre,
+            "aujourdhui": timezone.localdate(),
         },
     )

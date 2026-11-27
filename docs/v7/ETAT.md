@@ -48,3 +48,8 @@ Audit navigateur : `bash scripts/responsive/serveurs.sh` puis `node scripts/resp
 ## Journal des lots
 
 (à compléter à chaque lot : commit, éléments livrés, preuves, résultats de tests)
+
+### Lot L6 — stock (session 1)
+- Livrés (complet testé) : **W040** lots (vue globale), **W041** réservations, **W042** stock bas, **W043** ruptures, **W045** historique global des mouvements ; **W037** renforcé. Routes `/stock/mouvements/`, `/stock/reservations/`, `/stock/lots/` (permission `voir_stock`, lecture seule, pagination).
+- Tests : `workshop/tests/test_stock_v7.py` (8). Captures : `docs/v7/captures/W040|W041|W045-*`.
+- Garde-fous outils : `initialiser_registre.py` et `ecrire_bilan.py` refusent de réécrire sans `--force` (le registre est vivant, le bilan initial est figé).
