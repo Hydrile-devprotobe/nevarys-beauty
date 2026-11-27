@@ -79,27 +79,21 @@ def bilan(lignes):
     for cle in ("statut_ui", "statut_metier", "type", "lot"):
         c = Counter(r[cle] for r in lignes)
         print(cle, dict(sorted(c.items())))
-    attente = Counter(
-        r["dependances"]
-        for r in lignes
-        if r["dependances"] and r["statut_global"] in ("absent", "partiel", "bloqué", "non applicable proposé")
-    )
-    print("en attente de validation groupée :", dict(sorted(attente.items())))
-    ind = [
-        r
-        for r in lignes
-        if not r["dependances"] and r["statut_global"] not in ("complet testé", "non applicable proposé")
-    ]
-    print("indépendants restant à faire :", len(ind))
+    restants = Counter(r["domaine"] or "indépendant" for r in lignes if r["statut_global"] != "complet testé")
+    print("restant à produire par domaine (décisions D01–D19 validées le 2026-11-27) :", dict(sorted(restants.items())))
 
 
 def suivant(lignes, lot=None):
+    """Éléments restant à produire, dans l'ordre des lots ; « prérequis » = domaines à livrer avant."""
+    reste = {r["domaine"] for r in lignes if r["statut_global"] != "complet testé" and r["domaine"]}
     for r in lignes:
-        if r["dependances"] or r["statut_global"] in ("complet testé", "non applicable proposé"):
+        if r["statut_global"] == "complet testé" or (lot and r["lot"] != lot):
             continue
-        if lot and r["lot"] != lot:
-            continue
-        print(f"{r['id']}  [{r['lot']}] {r['statut_global']:<12} {r['intitule']} — {r['notes']}")
+        attente = [d for d in r["dependances"].split() if d in reste]
+        etat = f"après {' '.join(attente)}" if attente else "prêt"
+        print(
+            f"{r['id']}  [{r['lot']}] {r['domaine'] or 'indép.':<8} {r['statut_global']:<12} {etat:<14} {r['intitule']} — {r['notes']}"
+        )
 
 
 def maj(lignes, ident, champs):

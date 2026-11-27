@@ -26,7 +26,7 @@ Dernière mise à jour : voir `git log -1 -- docs/v7/ETAT.md`. Ce fichier doit p
 
 ## Décisions
 
-Aucune validation de domaine reçue à ce jour. Quand vous répondez à `01-FICHE-DECISIONS.md`, consigner ici domaine par domaine : `Dxx : VALIDÉ / MODIFIÉ / REPORTÉ / EXCLU` + options retenues + réponses.
+**D01–D19 VALIDÉES le 2026-11-27** : voir `07-DECISIONS-VALIDEES.md` (mise en forme) et `decisions-D01-D19-validees.txt` (source verbatim, fait foi). Plan des lots : `08-PLAN-LOTS.md`. Colonnes du registre : `domaine`, `validation`, `dependances` (prérequis), `decision`.
 
 ## Blocages
 
@@ -83,3 +83,8 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - Intégrations externes préparées **sans activation** (`06-INTEGRATIONS-EXTERNES.md`) : aucune clé, aucun compte, aucun code d'intégration réel.
 - Livrés (complet testé) : **B025** et **T024** visionneuse d'images (`node scripts/interface-audit/visionneuse.js`, 21/21).
 - Reste indépendant : voir `python3 scripts/v7/registre.py suivant`.
+
+### Production V7 lancée (session 3)
+- Décisions consignées dans le registre ; B117 redevient « absent » (R1 retenue) ; statut métier « à arbitrer » supprimé.
+- Ordre : D01 (L2a) en premier, puis indépendants en parallèle. Prochain lot : **L2a comptes clients** (application Django `customers`).
+- Rappel des interdits : push, fusion, déploiement, APK, service externe, paiement réel : autorisation distincte.

@@ -1,0 +1,110 @@
+NÉVARYS — V7
+
+Validation groupée de la phase 1 — D01 à D19
+
+Je valide la direction générale des 19 domaines métier, avec les modifications, conditions et paramètres suivants. L’objectif reste la couverture intégrale des 344 éléments du référentiel maître. Ne réduis pas le périmètre à un MVP minimal.
+
+D01 — VALIDÉ : option A+
+
+Compte facultatif, achat invité conservé, inscription e-mail et mot de passe, OTP par e-mail (6 chiffres, 10 minutes, 5 essais maximum), téléphone facultatif. Authentification indépendante de WORKSHOP, rattachement sécurisé des commandes invitées, suppression et anonymisation selon les obligations légales. Durées de conservation configurables et soumises à validation juridique.
+
+D02 — VALIDÉ : A puis B
+
+CRM consolidé puis enrichi avec les comptes clients. Segmentation par montant, récence, fréquence et zone. Direction : fiches et notes internes ; Catalogue et Communication : agrégats ; Logistique : données nécessaires à la livraison uniquement. Journalisation des accès sensibles.
+
+D03 — VALIDÉ : A et B
+
+Avis des clients connectés et invités avec preuve d’achat. Commande livrée obligatoire, note de 1 à 5, un avis par ligne livrée, modération avant publication, réponse officielle, moyenne à partir de trois avis publiés.
+
+D04 — VALIDÉ AVEC CONDITIONS
+
+Favoris synchronisés web/mobile. Recommandations déterministes par catégories, familles olfactives et achats associés. Préparer l’architecture et l’interface IA sans fournisseur actif ni simulation présentée comme fonctionnelle. Activation réelle sur autorisation distincte.
+
+D05 — VALIDÉ : C
+
+Coffrets, Box, abonnements à renouvellement manuel et rappels. Périodicités mensuelles, bimestrielles et trimestrielles configurables. Contenus, prix et formules administrables dans WORKSHOP ; aucun prix réel inventé. Stock calculé selon les quantités nécessaires de chaque composant. Réutiliser la réservation transactionnelle avant paiement, avec expiration et libération en cas d’échec. Suspension et résiliation avant la prochaine échéance non payée. Aucun prélèvement automatique sans confirmation contractuelle Notch Pay.
+
+D06 — VALIDÉ : C
+
+Codes promotionnels, remises automatiques, ventes flash, bannières, éligibilité et limites d’utilisation. Cumul interdit par défaut. Validation Direction au-delà de 20 % de remise (seuil proposé). Plafonds et seuils configurables. Prix de référence et comptes à rebours réels et conformes.
+
+D07 — VALIDÉ : B
+
+Programme NÉVARYS PRIVILÈGE. Paramètres initiaux de recette : 100 FCFA éligibles = 1 point ; 1 point = 5 FCFA ; validité 12 mois ; crédit après livraison ; retrait proportionnel en cas de remboursement. Niveaux sur les achats éligibles des 12 derniers mois : Essentiel moins de 100 000 FCFA ; Silver 100 000 à 249 999 ; Gold 250 000 à 499 999 ; Platinum dès 500 000. Paramètres modifiables par la Direction et audités. Activation commerciale après validation des marges et conséquences comptables.
+
+D08 — VALIDÉ : A
+
+Parrainage en points. Paramètres de recette : 200 points pour le parrain et 200 pour le filleul ; maximum 10 récompenses par parrain et par an ; première commande éligible payée et livrée ; protection contre comptes multiples et auto-parrainage ; annulation de la récompense en cas de remboursement. Après D01 et D07.
+
+D09 — VALIDÉ : A
+
+Cartes cadeaux numériques. Montants configurables : 5 000, 10 000, 25 000, 50 000, 75 000 et 100 000 FCFA. Validité proposée 12 mois sous réserve juridique. Codes sécurisés, solde transactionnel, utilisation partielle et historique. Pas de restriction définitive de remboursement avant validation juridique.
+
+D10 — VALIDÉ : B
+
+Messagerie, tickets SAV, notifications internes, e-mails, satisfaction et préparation push. Réponse cible : 24 heures ouvrées. Pièces jointes JPEG, PNG, PDF, 5 Mo maximum par fichier, validation serveur, contrôle de sécurité et accès privé. Aucun prestataire externe activé sans autorisation.
+
+D11 — VALIDÉ : B
+
+Articles, conseils parfumerie, tutoriels, vidéos, FAQ, calendrier éditorial et publications administrables par Catalogue et Communication. Réutiliser la médiathèque, privilégier l’hébergement maîtrisé par NÉVARYS. Aucun contenu publié sans droits vérifiés.
+
+D12 — VALIDÉ : B
+
+Statistiques commerciales et clients : chiffre d’affaires brut et net, commandes payées et livrées, panier moyen, meilleures ventes, ventes par période et zone, paiements et remboursements, fidélité et réachat, Box, promotions, stocks et ruptures, satisfaction. Exports CSV/PDF, rapports planifiés, graphiques accessibles. Définir chaque indicateur et réconcilier avec les données financières réelles. Fuseau Africa/Douala.
+
+D13 — VALIDÉ : B limitée
+
+Direction : modification des informations d’entreprise, logos, textes et paramètres commerciaux autorisés. Intégrations sensibles : modes et statuts seulement. Aucun secret, mot de passe technique ou clé API visible. Préparer SMTP sans activation réelle.
+
+D14 — VALIDÉ : B
+
+Supervision des services, tâches, messages sortants, sauvegardes et incidents, réservée à la Direction. Saisie et suivi manuel des incidents. Aucun secret ni état de santé simulé.
+
+D15 — VALIDÉ : A
+
+Checklist, inventaire physique, écarts motivés, seuils d’alerte, suggestions de réapprovisionnement et import catalogue contrôlé. Aucun écrasement direct du stock. Retrait configurable mais désactivé sans point réel validé. Aucune commande fournisseur automatique.
+
+D16 — VALIDÉ : B
+
+Marques, familles olfactives administrables, filtres avancés, meilleures ventes sur 30 jours (configurable). Ne pas inventer les marques ou caractéristiques existantes.
+
+D17 — VALIDÉ : C
+
+Annulations avant préparation selon état réel, retours guidés et inspection logistique, échanges par retour et nouvelle commande, remboursements manuels tracés tant que l’API Notch Pay n’est pas validée contractuellement, factures PDF. Factures et politiques définitives soumises à validation fiscale et juridique.
+
+D18 — VALIDÉ : B avec conditions
+
+Détection réseau, conservation du panier, reprise après déconnexion, liens profonds, partage natif, paramètres, gestion des versions, préférences de notification et préparation push. Aucun fournisseur push activé ni APK reconstruit ou publié sans autorisation distincte.
+
+D19 — VALIDÉ AVEC CONDITIONS
+
+Six espaces légaux. Recommandation R1 : page Cookies et données. B117 reste dans les 344 éléments. Consentement approprié si introduction de traceurs non essentiels. Textes non validés juridiquement provisoires, jamais présentés comme définitifs.
+
+Autorisations techniques
+
+Développements correspondant aux décisions et migrations additives, réversibles, testées sur données fictives autorisés. Migrations destructives, modifications sensibles des données existantes et changements d’infrastructure : autorisation distincte. Paramètres commerciaux utilisables en développement et recette uniquement, sans autorisation d’activation commerciale en production.
+
+Services externes
+
+Préparer sans activation réelle : SMTP transactionnel, notifications push, assistant IA, liens profonds Android et iOS. Fournisseurs et domaines d’envoi à valider.
+
+Exigences de production
+
+Respecter les 344 éléments, Imperial Nocturne, maquettes Stitch, interfaces V5/V6, Motion Design System, responsive tous écrans, accessibilité, sécurité, permissions, données réelles et règles serveur. Aucun élément bloqué par un service externe déclaré complet et testé sans preuve réelle.
+
+Exécution
+
+1.  Consigner D01 à D19 dans le registre permanent.
+2.  Actualiser les dépendances des 344 éléments.
+3.  Construire le plan détaillé des lots.
+4.  Commencer les développements autorisés, priorité D01.
+5.  Poursuivre les éléments indépendants.
+6.  Tester et documenter chaque lot.
+7.  Actualiser le registre après chaque réalisation.
+8.  Conserver preuves et captures.
+9.  Signaler les blocages réels.
+10. Poursuivre jusqu’à couverture intégrale du référentiel.
+
+Aucun push, fusion, déploiement, publication APK, activation de service externe ou paiement réel sans mon autorisation explicite.
+
+Commence la production V7 sur la base de ces décisions.
