@@ -1,8 +1,10 @@
 {% load static %}<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#24072E">
+<meta name="theme-color" content="#120A18">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="{% static 'img/favicon.png' %}">
-<link rel="preload" href="{% static 'fonts/inter-latin-wght.woff2' %}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{% static 'css/nevarys.css' %}">
+{% comment %}Seule la police du texte courant est préchargée : précharger aussi Playfair Display retardait le
+premier rendu (mesuré : +150 à +250 ms sur 3G rapide) sans gain de stabilité (CLS inchangé).{% endcomment %}<link rel="stylesheet" href="{% static 'css/nevarys.css' %}">
+<link rel="preload" href="{% static 'fonts/manrope-latin-wght.woff2' %}" as="font" type="font/woff2" crossorigin>
 <noscript><link rel="stylesheet" href="{% static 'css/sans-js.css' %}"></noscript>
 <script src="{% static 'js/menu.js' %}" defer></script>

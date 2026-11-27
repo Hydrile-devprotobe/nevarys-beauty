@@ -1,8 +1,14 @@
-{% load i18n medias catalogue %}{% with media=p.images.all.0.media %}<li><a class="carte-produit" href="{% url 'produit' p.slug %}">
-  <div class="visuel">{% image_media media tailles="(min-width: 1024px) 25vw, 50vw" alt="" %}{% if media.est_demo %}<span class="etiquette-demo">{% translate "Visuel de démonstration" %}</span>{% endif %}</div>
-  <span class="categorie">{{ p.categorie.nom }}</span>
-  <span class="nom">{{ p.nom }}</span>
-  <span class="prix num">{% if p.variantes_vendues|length > 1 %}{% translate "Dès" %} {% endif %}{{ p.prix_min|fcfa:marche.libelle_devise }}</span>
-  {% if not p.disponible_total %}<span class="dispo rupture">{% include "includes/icone.html" with nom="refus" taille="s" %}{% translate "Rupture de stock" %}</span>{% endif %}
-  {% if p.est_demo %}<span class="dispo">{% translate "Fiche de démonstration" %}</span>{% endif %}
-</a></li>{% endwith %}
+{% load i18n medias catalogue %}{% with media=p.images.all.0.media variantes=p.variantes_vendues %}<li class="carte-produit">
+  <a class="carte-lien" href="{% url 'produit' p.slug %}">
+    <div class="visuel">{% image_media media tailles="(min-width: 1024px) 25vw, 50vw" alt="" %}{% if media.est_demo %}<span class="etiquette-demo">{% translate "Visuel de démonstration" %}</span>{% endif %}{% if not p.disponible_total %}<span class="badge-carte">{% translate "Rupture" %}</span>{% endif %}</div>
+    <div class="carte-corps">
+      <span class="categorie">{{ p.categorie.nom }}</span>
+      <span class="nom">{{ p.nom }}</span>
+      {% if variantes|length == 1 %}<span class="format">{{ variantes.0.libelle }}</span>{% elif variantes|length > 1 %}<span class="format">{% blocktranslate count n=variantes|length %}{{ n }} format{% plural %}{{ n }} formats{% endblocktranslate %}</span>{% endif %}
+      <span class="prix num">{% if variantes|length > 1 %}{% translate "Dès" %} {% endif %}{{ p.prix_min|fcfa:marche.libelle_devise }}</span>
+      {% if not p.disponible_total %}<span class="dispo rupture">{% include "includes/icone.html" with nom="refus" taille="s" %}{% translate "Rupture de stock" %}</span>{% endif %}
+      {% if p.est_demo %}<span class="dispo">{% translate "Fiche de démonstration" %}</span>{% endif %}
+    </div>
+  </a>
+  {% if p.disponible_total %}<div class="carte-action">{% if variantes|length == 1 and variantes.0.disponible > 0 %}{% if apercu %}<span class="btn" aria-disabled="true">{% include "includes/icone.html" with nom="panier" taille="s" %}{% translate "Ajouter" %}</span>{% else %}<form method="post" action="{% url 'panier_ajouter' %}">{% csrf_token %}<input type="hidden" name="sku" value="{{ variantes.0.sku }}"><button class="btn" type="submit">{% include "includes/icone.html" with nom="panier" taille="s" %}{% translate "Ajouter" %}<span class="sr-only"> {{ p.nom }} {% translate "au panier" %}</span></button></form>{% endif %}{% else %}<a class="btn btn--discret" href="{% url 'produit' p.slug %}" tabindex="-1" aria-hidden="true">{% translate "Choisir un format" %}</a>{% endif %}</div>{% endif %}
+</li>{% endwith %}

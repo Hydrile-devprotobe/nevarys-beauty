@@ -44,21 +44,42 @@ def accueil(request):
     marche = contexte["marche"]
     campagne = campagne_affichee()
     collection = contexte["collection_nav"]
+    tous = list(vitrine.produits(marche))
     selection = []
     if campagne is not None and campagne.collection_id:
         _obj, selection = vitrine.collection(marche, campagne.collection.slug)
     elif campagne is None and collection is not None:
         _obj, selection = vitrine.collection(marche, collection.slug)
     else:
-        selection = list(vitrine.produits(marche)[:4])
+        selection = tous[:4]
     if len(selection) < 4:
         deja = {p.pk for p in selection}
-        selection += [p for p in vitrine.produits(marche) if p.pk not in deja][: 4 - len(selection)]
+        selection += [p for p in tous if p.pk not in deja][: 4 - len(selection)]
     return render(
         request,
         "storefront/accueil.html",
-        {**contexte, "campagne": campagne, "collection": collection, "selection": selection[:6]},
+        {
+            **contexte,
+            "campagne": campagne,
+            "collection": collection,
+            "selection": selection[:6],
+            "univers": univers_de(tous),
+        },
     )
+
+
+def univers_de(produits):
+    """Tuiles « univers » de l'accueil : une par catégorie réellement en vente, illustrée par
+    le premier visuel disponible de la catégorie (aucune donnée inventée)."""
+    univers = {}
+    for p in produits:
+        u = univers.setdefault(p.categorie_id, {"categorie": p.categorie, "nb": 0, "media": None})
+        u["nb"] += 1
+        if u["media"] is None:
+            images = list(p.images.all())
+            if images:
+                u["media"] = images[0].media
+    return sorted(univers.values(), key=lambda u: (u["categorie"].ordre, u["categorie"].nom))
 
 
 @require_GET
@@ -129,6 +150,8 @@ def produit(request, slug):
             "images": [i.media for i in obj.images.all()],
             "zones": vitrine.zones(marche, obj),
             "noindex": "variante" in request.GET,
+            # « Complétez votre rituel » : autres articles réellement en vente de la même catégorie.
+            "associes": [p for p in vitrine.produits(marche, categorie=obj.categorie) if p.pk != obj.pk][:4],
         },
     )
 

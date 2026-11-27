@@ -81,7 +81,7 @@ Chiffrement en transit (HTTPS) ; jeton de suivi dans le magasin sécurisé de l'
 | Actif | Fichier | État |
 |---|---|---|
 | Icône iOS 1024 × 1024, opaque | [`assets/app-icon.png`](assets/app-icon.png) | prête |
-| Icône adaptative Android (premier plan et monochrome, 1024 × 1024) | [`assets/android-foreground.png`](assets/android-foreground.png), [`assets/android-monochrome.png`](assets/android-monochrome.png) | prêtes, fond `#24072E` |
+| Icône adaptative Android (premier plan et monochrome, 1024 × 1024) | [`assets/android-foreground.png`](assets/android-foreground.png), [`assets/android-monochrome.png`](assets/android-monochrome.png) | prêtes, fond `#120A18` (charte Imperial Nocturne) |
 | Icône Play 512 × 512 | à exporter depuis `app-icon.png` | à faire au moment de la fiche |
 | Bannière Google Play 1024 × 500 | [`store/banniere-google-play-1024x500.png`](store/banniere-google-play-1024x500.png) | prête (logo d'origine, charte Prune & Or) |
 | Captures | voir § 6 | **à faire avec le vrai catalogue** |

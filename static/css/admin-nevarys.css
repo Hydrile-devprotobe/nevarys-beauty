@@ -17,3 +17,21 @@
   #changelist table thead th.sortable .sortoptions a { display: inline-block; min-width: 24px; min-height: 24px; }
 }
 #changelist table thead th.sortable .sortoptions a { min-width: 24px; min-height: 24px; background-position: center; }
+
+/* Charte Imperial Nocturne (V5) : en-tête, fil d'Ariane et légendes de modules ; le reste de
+   l'administration garde le thème Django (clair ou sombre selon la préférence). */
+:root, html[data-theme="light"], html[data-theme="dark"] {
+  --primary: #430B38;
+  --secondary: #230D30;
+  --header-bg: #120A18;
+  --header-color: #FAF4FA;
+  --header-branding-color: #E6C477;
+  --header-link-color: #FAF4FA;
+  --breadcrumbs-bg: #230D30;
+  --breadcrumbs-fg: #D0C5B4;
+  --breadcrumbs-link-fg: #E6C477;
+  --default-button-bg: #430B38;
+  --default-button-hover-bg: #230D30;
+  --button-bg: #5C1A4F;
+  --button-hover-bg: #430B38;
+}

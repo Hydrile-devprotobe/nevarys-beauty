@@ -6,22 +6,23 @@
 <meta name="robots" content="noindex">
 <title>Application Android · Névarys Beauty</title>
 <style>
-:root { --prune-nuit: #24072E; --or: #E8B74E; --pourpre: #5C1D64; --ivoire: #FFF8EC; --encre: #231823; }
+:root { color-scheme: dark; --prune-nuit: #230D30; --or: #E6C477; --pourpre: #FFE1A0; --ivoire: #FAF4FA; --encre: #FAF4FA; --nocturne: #120A18; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--ivoire); color: var(--encre); font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-header { background: var(--prune-nuit); color: var(--ivoire); padding: 2.5rem 1.25rem 2rem; }
+body { margin: 0; background: var(--nocturne); color: #D0C5B4; font: 16px/1.55 Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { background: radial-gradient(90% 120% at 85% 0%, #430B38 0, var(--prune-nuit) 55%); color: var(--ivoire); border-bottom: 1px solid rgba(230, 196, 119, .25); padding: 2.5rem 1.25rem 2rem; }
 .cadre { max-width: 38rem; margin: 0 auto; }
 .marque { color: var(--or); letter-spacing: .25em; font-weight: 700; font-size: .85rem; }
-h1 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 2.4rem; line-height: 1.05; margin: .4rem 0 .6rem; }
+h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 600; font-size: 2.4rem; line-height: 1.1; margin: .4rem 0 .6rem; }
 main { padding: 1.5rem 1.25rem 3rem; position: relative; isolation: isolate; }
 main::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: url("/static/img/monogramme-nevarys.svg") no-repeat right -4rem top 1rem / min(26rem, 80vw); opacity: .05; }
-.bouton { display: inline-block; background: var(--or); color: var(--prune-nuit); font-weight: 700; text-decoration: none; padding: .95rem 1.4rem; border-radius: 6px; margin: .5rem 0 1rem; }
+  background: url("/static/img/monogramme-nevarys-or.svg") no-repeat right -4rem top 1rem / min(26rem, 80vw); opacity: .05; }
+.bouton { display: inline-block; background: var(--or); color: var(--prune-nuit); font-weight: 700; text-decoration: none; padding: .95rem 1.4rem; border-radius: 12px; margin: .5rem 0 1rem; }
 .bouton:focus-visible, a:focus-visible { outline: 3px solid var(--pourpre); outline-offset: 3px; }
 a { color: var(--pourpre); }
-.avis { border-left: 4px solid var(--or); background: #fff; padding: .8rem 1rem; border-radius: 4px; }
+.avis { border-left: 4px solid var(--or); background: #1E1027; color: var(--encre); padding: .8rem 1rem; border-radius: 4px; }
 ol li { margin-bottom: .5rem; }
-small, .petit { color: #685664; font-size: .85rem; }
+strong, h2 { color: var(--encre); }
+small, .petit { color: #B89EB8; font-size: .85rem; }
 code { font-size: .78rem; overflow-wrap: anywhere; }
 </style>
 </head>

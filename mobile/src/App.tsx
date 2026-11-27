@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { randomUUID } from 'expo-crypto';
+import { useFonts } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import {
@@ -16,7 +18,9 @@ import {
 } from './commerce';
 import { readCheckout, writeCheckout, type CheckoutRecord } from './checkoutStorage';
 import { miseEnPage, type MiseEnPage } from './layout';
-import { Action, colors, Icon, Notice, serif, type SymbolName } from './theme';
+import { Action, Appear, colors, fontFiles, fonts, Icon, motion, Notice, type SymbolName } from './theme';
+
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 type Page = 'home' | 'catalog' | 'product' | 'bag' | 'checkout' | 'order';
 type Form = CheckoutInput['customer'];
@@ -62,16 +66,19 @@ function ProductGrid({ products, open, mise }: { products: Product[]; open: (p: 
       onPress={() => open(product)} style={({ pressed }) => [styles.card, { width: mise.carte }, pressed && styles.pressed]}>
       <View style={styles.cardPhoto}><Image source={product.image} style={styles.fillPhoto} resizeMode="cover" />
         {product.demo && !demo && <Text style={styles.demoTag}>Démonstration</Text>}</View>
-      <Text style={styles.cardCategory}>{product.category}</Text>
-      <Text style={styles.cardTitle}>{product.name}</Text>
-      <Text style={styles.cardAmount}>{product.variants.length > 1 ? 'Dès ' : ''}{price(Math.min(...product.variants.map(v => v.amount)))}</Text>
+      <View style={styles.cardBody}>
+        <Text style={styles.cardCategory}>{product.category}</Text>
+        <Text style={styles.cardTitle}>{product.name}</Text>
+        <Text style={styles.cardFormat}>{product.variants.length > 1 ? `${product.variants.length} formats` : product.variants[0]?.label}</Text>
+        <Text style={styles.cardAmount}>{product.variants.length > 1 ? 'Dès ' : ''}{price(Math.min(...product.variants.map(v => v.amount)))}</Text>
+      </View>
     </Pressable>
   ))}</View>;
 }
 
 function Empty({ icon, title, text, children }: { icon: SymbolName; title: string; text: string; children: ReactNode }) {
   return <View style={styles.empty}>
-    <View style={styles.emptyIcon}><Icon name={icon} size={30} /></View>
+    <View style={styles.emptyIcon}><Icon name={icon} size={30} color={colors.gold} /></View>
     <Text style={styles.heading}>{title}</Text><Text style={styles.body}>{text}</Text>{children}
   </View>;
 }
@@ -314,22 +321,22 @@ function Shop() {
     `${item.name} ${item.category}`.toLocaleLowerCase('fr').includes(search.trim().toLocaleLowerCase('fr')));
 
   return <SafeAreaView style={styles.safe}>
-    <StatusBar style="dark" />
+    <StatusBar style="light" />
     <View style={[styles.shell, { maxWidth: mise.coquille }]}>
       <View style={[styles.header, mise.compact && styles.headerCompact]}>
         {page === 'product' || page === 'checkout'
-          ? <Pressable style={styles.headerButton} accessibilityLabel="Retour" accessibilityRole="button" onPress={() => go(page === 'product' ? detailsBack : 'bag')}><Icon name="back" /></Pressable>
+          ? <Pressable style={styles.headerButton} accessibilityLabel="Retour" accessibilityRole="button" onPress={() => go(page === 'product' ? detailsBack : 'bag')}><Icon name="back" color={colors.text} /></Pressable>
           : <View style={styles.headerButton} />}
         <Pressable accessibilityRole="button" accessibilityLabel="Accueil NÉVARYS BEAUTY" style={styles.linkTarget} onPress={() => go('home')}>
           <Image source={require('../assets/brand.png')} style={[styles.brand, mise.compact && styles.brandCompact]} resizeMode="contain" />
         </Pressable>
         <Pressable style={styles.headerButton} accessibilityRole="button" accessibilityLabel={`Panier, ${count} articles`} onPress={() => go('bag')}>
-          <Icon name="bag" />{count > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{count}</Text></View>}
+          <Icon name="bag" color={colors.gold} />{count > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{count}</Text></View>}
         </Pressable>
       </View>
       <ScrollView key={page} style={styles.scroll} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets keyboardDismissMode="on-drag">
-        {!ready && <View style={contenu}><ActivityIndicator color={colors.plum} /></View>}
+        automaticallyAdjustKeyboardInsets keyboardDismissMode="on-drag"><Appear duration={motion.nav}>
+        {!ready && <View style={contenu}><ActivityIndicator color={colors.gold} /></View>}
         {demo && <Text style={styles.preview}>MODE DÉMONSTRATION</Text>}
         {!!notice && <View style={etroit}><Notice>{notice}</Notice></View>}
 
@@ -341,17 +348,17 @@ function Shop() {
             <View style={StyleSheet.absoluteFill} pointerEvents="none">
               <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
                 <Defs><LinearGradient id="hero-shade" x1="0%" y1="100%" x2="55%" y2="0%">
-                  <Stop offset="0%" stopColor="#19071A" stopOpacity="0.98" /><Stop offset="64%" stopColor="#210A23" stopOpacity="0.37" /><Stop offset="100%" stopColor="#210A23" stopOpacity="0" />
+                  <Stop offset="0%" stopColor="#120A18" stopOpacity="0.98" /><Stop offset="60%" stopColor="#230D30" stopOpacity="0.45" /><Stop offset="100%" stopColor="#230D30" stopOpacity="0" />
                 </LinearGradient></Defs><Rect width="100" height="100" fill="url(#hero-shade)" />
               </Svg>
             </View>
-            <View style={styles.heroCopy}>
+            <Appear style={styles.heroCopy} duration={motion.editorial}>
               {!!catalog?.featured?.eyebrow && <Text style={styles.heroEyebrow}>{catalog.featured.eyebrow}</Text>}
               <Text accessibilityRole="header" maxFontSizeMultiplier={1.5} style={styles.heroTitle}>{catalog?.featured?.title || 'La beauté,\nen signature.'}</Text>
               <Pressable style={styles.heroAction} onPress={() => go('catalog')} accessibilityRole="button">
-                <Text style={styles.heroActionText}>Découvrir la boutique</Text><Icon name="arrow" size={18} />
+                <Text style={styles.heroActionText}>Découvrir la boutique</Text><Icon name="arrow" size={18} color={colors.onGold} />
               </Pressable>
-            </View>
+            </Appear>
             {!demo && catalog?.featured?.demo && <Text style={styles.heroDemo}>Visuel de démonstration</Text>}
           </View>
           <View style={contenu}>
@@ -363,16 +370,16 @@ function Shop() {
 
         {page === 'catalog' && <View style={contenu}>
           <SectionTitle title="Boutique" />
-          <View style={styles.search}><Icon name="search" size={20} />
+          <View style={styles.search}><Icon name="search" size={20} color={colors.muted} />
             <TextInput accessibilityLabel="Rechercher un produit" style={styles.searchInput} value={search} onChangeText={setSearch}
-              placeholder="Rechercher un produit" placeholderTextColor={colors.muted} returnKeyType="search" />
+              placeholder="Rechercher un produit" placeholderTextColor={colors.mauve} returnKeyType="search" />
           </View>
           <View style={styles.chips}>{categories.map(item => <Pressable key={item} onPress={() => setCategory(item)}
             accessibilityRole="button" accessibilityState={{ selected: item === category }} style={[styles.chip, item === category && styles.selected]}>
             <Text style={[styles.chipText, item === category && styles.selectedText]}>{item}</Text></Pressable>)}</View>
           {filtered.length ? <ProductGrid products={filtered} open={openProduct} mise={mise} /> :
             catalogError ? <Action quiet onPress={() => void openCatalog()}>Recharger le catalogue</Action> :
-              catalog ? <Notice>Aucun article ne correspond à votre recherche.</Notice> : <ActivityIndicator color={colors.plum} />}
+              catalog ? <Notice>Aucun article ne correspond à votre recherche.</Notice> : <ActivityIndicator color={colors.gold} />}
         </View>}
 
         {page === 'product' && product && variant && <View style={mise.large ? [styles.detailWide, { paddingHorizontal: mise.gouttiere }] : undefined}>
@@ -437,17 +444,19 @@ function Shop() {
           {formFields.filter(field => field.key !== 'area' || !zone?.areas.length).map(field => <View key={field.key} style={styles.field}>
             <Text style={styles.formLabel}>{field.label}{field.optional ? ' (facultatif)' : ''}</Text>
             <TextInput accessibilityLabel={field.label} style={styles.input} maxLength={field.key === 'phone' ? 21 : 96}
-              value={form[field.key]} placeholder={field.placeholder} placeholderTextColor={colors.muted}
+              value={form[field.key]} placeholder={field.placeholder} placeholderTextColor={colors.mauve}
               keyboardType={field.key === 'phone' ? 'phone-pad' : field.key === 'email' ? 'email-address' : 'default'}
               autoCapitalize={field.key === 'email' ? 'none' : 'sentences'} editable={!busy}
               onChangeText={value => setForm(current => ({ ...current, [field.key]: value }))} />
           </View>)}
           <Text style={styles.formLabel}>Opérateur Mobile Money</Text>
           <View style={styles.chips}>{(['mtn', 'orange'] as const).map(id => <Pressable key={id} accessibilityRole="button"
-            accessibilityState={{ selected: operator === id }} style={[styles.chip, operator === id && styles.selected]} onPress={() => setOperator(id)}>
+            accessibilityState={{ selected: operator === id }} style={[styles.chip, styles.operatorChip, operator === id && styles.selected, operator === id && { borderColor: id === 'mtn' ? colors.mtn : colors.orange }]} onPress={() => setOperator(id)}>
+            <View style={[styles.operatorMark, { backgroundColor: id === 'mtn' ? colors.mtn : colors.orange }]}><Text style={styles.operatorMarkText}>{id === 'mtn' ? 'MTN' : 'OM'}</Text></View>
             <Text style={[styles.chipText, operator === id && styles.selectedText]}>{id === 'mtn' ? 'MTN MoMo' : 'Orange Money'}</Text></Pressable>)}</View>
+          <View style={styles.secure}><Icon name="shield" size={18} color={colors.ok} /><Text style={[styles.body, styles.checkText]}>Validation sur votre téléphone. NÉVARYS ne demande jamais votre code secret.</Text></View>
           <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: terms }} onPress={() => setTerms(value => !value)} style={styles.check}>
-            <View style={[styles.box, terms && styles.boxOn]}>{terms && <Icon name="check" size={16} color={colors.ivory} />}</View>
+            <View style={[styles.box, terms && styles.boxOn]}>{terms && <Icon name="check" size={16} color={colors.onGold} />}</View>
             <Text style={[styles.body, styles.checkText]}>J’accepte les conditions de vente, de retour et de rétractation.</Text>
           </Pressable>
           {termsUrl && <Pressable accessibilityRole="link" style={styles.linkTarget} onPress={() => void Linking.openURL(termsUrl as string).catch(() => setNotice('Impossible d’ouvrir les conditions.'))}>
@@ -464,7 +473,7 @@ function Shop() {
             <Action busy={busy} onPress={() => void sendCheckout(attempt)}>Vérifier la tentative</Action>
           </> : order ? <>
             <View style={styles.orderCard}>
-              <Icon name={order.status === 'paid' ? 'check' : 'receipt'} size={29} />
+              <Icon name={order.status === 'paid' ? 'check' : 'receipt'} size={29} color={order.status === 'paid' ? colors.ok : colors.gold} />
               <Text accessibilityRole="header" style={styles.cardTitle}>{labels[order.status]}</Text>
               <Text style={styles.body}>Commande {order.reference}</Text>
               <Text style={styles.amount}>{price(order.amount)}</Text>
@@ -486,13 +495,13 @@ function Shop() {
         {privacyUrl?.startsWith('https://') && (page === 'home' || page === 'checkout') &&
           <Pressable accessibilityRole="link" style={[styles.privacy, styles.linkTarget, { marginHorizontal: mise.gouttiere }]} onPress={() => void Linking.openURL(privacyUrl).catch(() => setNotice('Impossible d’ouvrir la politique de confidentialité.'))}>
             <Text style={styles.link}>Politique de confidentialité</Text></Pressable>}
-      </ScrollView>
+      </Appear></ScrollView>
       {!(clavier && Platform.OS === 'android') && <View style={styles.tabs}>
         {tabItems.map(item => {
           const active = page === item.page || (page === 'product' && item.page === detailsBack) || (page === 'checkout' && item.page === 'bag');
           return <Pressable key={item.page} accessibilityRole="tab" accessibilityState={{ selected: active }}
             style={[styles.tab, mise.compact && styles.tabCompact, active && styles.activeTab]} onPress={() => { go(item.page); if (item.page === 'order') void refresh(); }}>
-            <Icon name={item.icon} size={21} color={active ? colors.plum : colors.muted} />
+            <Icon name={item.icon} size={21} color={active ? colors.gold : colors.mauve} />
             <Text style={[styles.tabLabel, active && styles.activeLabel]}>{item.label}</Text>
           </Pressable>;
         })}
@@ -502,77 +511,88 @@ function Shop() {
 }
 
 export default function App() {
+  // Polices de la charte chargées avant le premier rendu ; en cas d'échec, polices système (aucun blocage).
+  const [chargees, erreur] = useFonts(fontFiles);
+  const pret = chargees || !!erreur;
+  useEffect(() => { if (pret) void SplashScreen.hideAsync().catch(() => undefined); }, [pret]);
+  if (!pret) return null;
   return <SafeAreaProvider><Shop /></SafeAreaProvider>;
 }
 
 const styles = StyleSheet.create({
-  safe: { backgroundColor: colors.ivory, flex: 1 },
-  shell: { width: '100%', alignSelf: 'center', flex: 1, backgroundColor: colors.paper },
-  header: { minHeight: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.ivory },
+  safe: { backgroundColor: colors.nocturne, flex: 1 },
+  shell: { width: '100%', alignSelf: 'center', flex: 1, backgroundColor: colors.surface },
+  header: { minHeight: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.nocturne },
   headerButton: { width: 44, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
   brand: { width: 178, height: 51, maxWidth: '60%' },
   headerCompact: { minHeight: 48 },
   brandCompact: { width: 140, height: 40 },
-  badge: { position: 'absolute', top: 1, right: 0, backgroundColor: colors.purple, minWidth: 17, paddingHorizontal: 3, minHeight: 17, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { fontSize: 10, color: colors.ivory, fontWeight: '700' },
+  badge: { position: 'absolute', top: 1, right: 0, backgroundColor: '#C4008C', minWidth: 17, paddingHorizontal: 3, minHeight: 17, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { fontSize: 10, color: '#FFFFFF', fontFamily: fonts.bold },
   scroll: { flex: 1 }, scrollContent: { paddingBottom: 21 },
-  preview: { backgroundColor: '#F2E6EF', textAlign: 'center', paddingVertical: 7, color: colors.purple, fontSize: 10, fontWeight: '700', letterSpacing: 1.75 },
-  hero: { minHeight: 332, marginHorizontal: 16, marginTop: 16, justifyContent: 'flex-end', backgroundColor: colors.plum, overflow: 'hidden', borderRadius: 5 },
+  preview: { backgroundColor: colors.plum, textAlign: 'center', paddingVertical: 7, color: colors.gold, fontSize: 10, fontFamily: fonts.bold, letterSpacing: 1.75 },
+  hero: { minHeight: 332, marginHorizontal: 16, marginTop: 16, justifyContent: 'flex-end', backgroundColor: colors.imperial, overflow: 'hidden', borderRadius: 24, borderWidth: 1, borderColor: colors.border },
   fillPhoto: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  heroCopy: { padding: 23, alignItems: 'flex-start', gap: 18 },
+  heroCopy: { padding: 22, alignItems: 'flex-start', gap: 16 },
   heroBrand: { position: 'absolute', top: 40, alignSelf: 'center', width: 220, height: 64, opacity: 0.35 },
-  heroEyebrow: { color: colors.gold, fontSize: 12, fontWeight: '700', letterSpacing: 2, textTransform: 'uppercase' },
-  heroTitle: { fontFamily: serif, fontSize: 39, lineHeight: 42, color: colors.ivory, letterSpacing: -0.9 },
-  heroAction: { paddingHorizontal: 13, minHeight: 44, flexDirection: 'row', gap: 9, alignItems: 'center', borderRadius: 3, backgroundColor: colors.gold },
-  heroActionText: { color: colors.plum, fontWeight: '700', fontSize: 12 },
-  content: { paddingHorizontal: 20, paddingTop: 20, gap: 13 },
-  sectionTitle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  heading: { fontFamily: serif, fontSize: 30, lineHeight: 35, letterSpacing: -0.5, color: colors.plum, flexShrink: 1 },
-  link: { color: colors.purple, textDecorationLine: 'underline', fontWeight: '700', fontSize: 13, paddingVertical: 7 },
+  heroEyebrow: { color: colors.gold, fontSize: 11, fontFamily: fonts.bold, letterSpacing: 1.6, textTransform: 'uppercase', backgroundColor: 'rgba(67,11,56,0.7)', borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, overflow: 'hidden' },
+  heroTitle: { fontFamily: fonts.titleBold, fontSize: 34, lineHeight: 40, color: colors.text, letterSpacing: -0.4 },
+  heroAction: { paddingHorizontal: 18, minHeight: 48, flexDirection: 'row', gap: 9, alignItems: 'center', borderRadius: 12, backgroundColor: colors.gold },
+  heroActionText: { color: colors.onGold, fontFamily: fonts.bold, fontSize: 14 },
+  content: { paddingHorizontal: 20, paddingTop: 22, gap: 14 },
+  sectionTitle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderLeftWidth: 3, borderLeftColor: colors.gold, paddingLeft: 10 },
+  heading: { fontFamily: fonts.title, fontSize: 26, lineHeight: 32, color: colors.text, flexShrink: 1 },
+  link: { color: colors.goldLight, textDecorationLine: 'underline', fontFamily: fonts.bold, fontSize: 13, paddingVertical: 7 },
   linkTarget: { minHeight: 44, justifyContent: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 20 },
-  card: { gap: 4 },
-  cardPhoto: { width: '100%', aspectRatio: 0.89, backgroundColor: '#EFE1DF', borderRadius: 4, overflow: 'hidden' },
-  cardCategory: { color: colors.purple, fontSize: 10, textTransform: 'uppercase', letterSpacing: 1.35, fontWeight: '700', marginTop: 5 },
-  cardTitle: { fontFamily: serif, color: colors.plum, fontSize: 20, lineHeight: 24 },
-  cardAmount: { color: colors.ink, fontWeight: '600', fontSize: 13, marginTop: 2 },
-  amount: { color: colors.plum, fontSize: 19, fontWeight: '700' },
-  body: { color: colors.muted, fontSize: 14, lineHeight: 21 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12, borderRadius: 5, borderWidth: 1, borderColor: colors.border },
-  searchInput: { minHeight: 46, flex: 1, color: colors.ink, fontSize: 15 },
-  input: { minHeight: 44, paddingHorizontal: 12, borderRadius: 5, borderWidth: 1, borderColor: colors.border, color: colors.ink, fontSize: 15 },
-  field: { gap: 5 },
-  formLabel: { color: colors.plum, fontWeight: '700', fontSize: 13 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 },
+  card: { backgroundColor: 'rgba(35,13,48,0.72)', borderRadius: 16, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  cardPhoto: { width: '100%', aspectRatio: 0.75, backgroundColor: colors.surface2, overflow: 'hidden' },
+  cardBody: { padding: 12, gap: 3 },
+  cardCategory: { color: colors.mauve, fontSize: 10, textTransform: 'uppercase', letterSpacing: 1.2, fontFamily: fonts.bold },
+  cardTitle: { fontFamily: fonts.bold, color: colors.text, fontSize: 15, lineHeight: 20 },
+  cardFormat: { fontFamily: fonts.body, color: colors.muted, fontSize: 12 },
+  cardAmount: { color: colors.goldLight, fontFamily: fonts.extrabold, fontSize: 14, marginTop: 4, letterSpacing: 0.3 },
+  amount: { color: colors.goldLight, fontSize: 20, fontFamily: fonts.extrabold },
+  body: { color: colors.muted, fontFamily: fonts.body, fontSize: 14, lineHeight: 21 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceLow },
+  searchInput: { minHeight: 46, flex: 1, color: colors.text, fontFamily: fonts.body, fontSize: 15 },
+  input: { minHeight: 48, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: 'rgba(18,10,24,0.8)', color: colors.text, fontFamily: fonts.body, fontSize: 15 },
+  field: { gap: 6 },
+  formLabel: { color: colors.text, fontFamily: fonts.bold, fontSize: 13 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderRadius: 4, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, justifyContent: 'center' },
-  chipText: { color: colors.purple, fontSize: 13, fontWeight: '600' },
-  selected: { backgroundColor: colors.plum, borderColor: colors.plum },
-  selectedText: { color: colors.ivory },
-  pressed: { opacity: 0.75 },
-  detailPhoto: { width: '100%', height: 285, backgroundColor: '#EFE1DF' },
+  chip: { borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 14, paddingVertical: 8, minHeight: 48, justifyContent: 'center' },
+  chipText: { color: colors.muted, fontFamily: fonts.semibold, fontSize: 13 },
+  selected: { backgroundColor: colors.plum, borderColor: colors.gold },
+  selectedText: { color: colors.goldLight },
+  operatorChip: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  operatorMark: { minWidth: 40, height: 26, borderRadius: 4, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  operatorMarkText: { color: '#1B1300', fontFamily: fonts.extrabold, fontSize: 10 },
+  secure: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, borderWidth: 1, borderColor: 'rgba(39,174,96,0.3)', backgroundColor: 'rgba(39,174,96,0.08)', borderRadius: 12, padding: 12 },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  detailPhoto: { width: '100%', height: 285, backgroundColor: colors.surface2 },
   detailWide: { flexDirection: 'row', gap: 28, paddingTop: 20, alignItems: 'flex-start' },
-  detailPhotoWide: { width: '45%', borderRadius: 5 },
+  detailPhotoWide: { width: '45%', borderRadius: 24 },
   detailText: { flex: 1, paddingHorizontal: 0, paddingTop: 0 },
-  row: { flexDirection: 'row', borderBottomWidth: 1, borderColor: colors.border, paddingVertical: 10, gap: 12 },
-  thumb: { width: 72, height: 82, borderRadius: 4, backgroundColor: '#EFE1DF' },
+  row: { flexDirection: 'row', borderWidth: 1, borderColor: colors.border, backgroundColor: 'rgba(35,13,48,0.55)', borderRadius: 16, padding: 12, gap: 12 },
+  thumb: { width: 72, height: 82, borderRadius: 10, backgroundColor: colors.surface2 },
   rowContent: { flex: 1, gap: 2 },
-  counter: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5 },
+  counter: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, borderWidth: 1, borderColor: colors.border, borderRadius: 999, backgroundColor: colors.surfaceLow, marginTop: 4 },
   counterButton: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  total: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderColor: colors.border, gap: 8, paddingTop: 13 },
+  total: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderColor: colors.borderStrong, gap: 8, paddingTop: 13 },
   empty: { alignItems: 'flex-start', gap: 13, paddingVertical: 22 },
-  emptyIcon: { backgroundColor: '#F2E6EF', padding: 14, borderRadius: 30 },
-  orderCard: { borderWidth: 1, borderColor: colors.border, backgroundColor: colors.ivory, borderRadius: 5, padding: 18, gap: 8 },
-  tabs: { flexDirection: 'row', borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.ivory },
+  emptyIcon: { backgroundColor: colors.plum, borderWidth: 1, borderColor: colors.borderStrong, padding: 14, borderRadius: 30 },
+  orderCard: { borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.imperial, borderRadius: 24, padding: 20, gap: 8 },
+  tabs: { flexDirection: 'row', borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.nocturne },
   tabCompact: { minHeight: 48, flexDirection: 'row', gap: 8 },
   tab: { flex: 1, minHeight: 58, gap: 4, justifyContent: 'center', alignItems: 'center', borderTopWidth: 2, borderTopColor: 'transparent' },
-  activeTab: { borderTopColor: colors.purple },
-  tabLabel: { color: colors.muted, fontSize: 11 },
-  activeLabel: { color: colors.plum, fontWeight: '700' },
+  activeTab: { borderTopColor: colors.gold },
+  tabLabel: { color: colors.mauve, fontFamily: fonts.semibold, fontSize: 11 },
+  activeLabel: { color: colors.gold, fontFamily: fonts.bold },
   privacy: { marginHorizontal: 20, marginTop: 18, alignSelf: 'flex-start' },
-  demoTag: { position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(36,7,46,0.82)', color: colors.ivory, fontSize: 10, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 3 },
-  check: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
-  box: { width: 24, height: 24, borderRadius: 4, borderWidth: 1.5, borderColor: colors.purple, alignItems: 'center', justifyContent: 'center' },
-  boxOn: { backgroundColor: colors.purple },
+  demoTag: { position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(18,10,24,0.85)', color: colors.text, fontSize: 10, fontFamily: fonts.bold, paddingHorizontal: 6, paddingVertical: 3, borderRadius: 3 },
+  check: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 },
+  box: { width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
+  boxOn: { backgroundColor: colors.gold },
   checkText: { flex: 1 },
-  heroDemo: { position: 'absolute', right: 8, bottom: 8, backgroundColor: 'rgba(36,7,46,0.82)', color: colors.ivory, fontSize: 10, fontWeight: '700', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 3 },
+  heroDemo: { position: 'absolute', right: 8, top: 8, backgroundColor: 'rgba(18,10,24,0.85)', color: colors.text, fontSize: 10, fontFamily: fonts.bold, paddingHorizontal: 6, paddingVertical: 3, borderRadius: 3 },
 });

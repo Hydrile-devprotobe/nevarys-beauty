@@ -13,18 +13,25 @@
   <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>
   <header class="b-entete">
     {% if bandeau_environnement %}<p class="bandeau-env">{{ bandeau_environnement }} · {% translate "données fictives" %}</p>{% endif %}
+    <div class="b-annonce"><div class="interieur">
+      <p>{% include "includes/icone.html" with nom="camion" taille="s" %}<span>{% translate "Livraison par zone" %}<span class="long"> · {% translate "frais et délai affichés avant paiement" %}</span> · {% translate "Prix en FCFA" %}</span></p>
+      <span class="operateurs" aria-label="{% translate 'Paiement MTN MoMo et Orange Money' %}"><span class="mtn">MTN MoMo</span><span class="sep" aria-hidden="true">/</span><span class="orange">Orange Money</span></span>
+    </div></div>
     <div class="interieur">
-      <a class="b-logo" href="{% url 'accueil' %}"><img src="{% static 'img/nevarys-beauty.svg' %}" alt="{% translate 'NÉVARYS BEAUTY — accueil' %}" width="168" height="46"></a>
+      <a class="b-logo" href="{% url 'accueil' %}"><img src="{% static 'img/nevarys-beauty-ivoire.svg' %}" alt="{% translate 'NÉVARYS BEAUTY — accueil' %}" width="168" height="46"></a>
       <nav class="b-nav" aria-label="{% translate 'Navigation principale' %}">
         <a href="{% url 'boutique' %}"{% if actif == "boutique" %} aria-current="page"{% endif %}>{% translate "Boutique" %}</a>
         {% if collection_nav %}<a href="{% url 'collection' collection_nav.slug %}"{% if actif == collection_nav.slug %} aria-current="page"{% endif %}>{{ collection_nav.nom }}</a>{% endif %}
         {% for c in categories_nav %}<a href="{% url 'boutique' %}?cat={{ c.slug }}"{% if actif == c.slug %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}
       </nav>
+      <form class="b-recherche" method="get" action="{% url 'boutique' %}" role="search">{% include "includes/icone.html" with nom="recherche" taille="s" %}<label class="sr-only" for="q-entete">{% translate "Rechercher un produit" %}</label><input id="q-entete" name="q" type="search" placeholder="{% translate 'Rechercher un produit' %}" enterkeyhint="search" maxlength="80"></form>
+      <span class="b-devise" title="{% translate 'Prix affichés en francs CFA (XAF)' %}">FCFA · XAF</span>
       <a class="btn-icone" href="{% url 'retrouver' %}"{% if actif == "suivi" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="suivi" %}<span class="sr-only">{% translate "Suivi de commande" %}</span></a>
       <a class="btn-icone" href="{% url 'panier' %}"{% if actif == "panier" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="panier" %}<span class="sr-only">{% blocktranslate count n=nb_panier|default:0 %}Panier, {{ n }} article{% plural %}Panier, {{ n }} articles{% endblocktranslate %}</span>{% if nb_panier %}<span class="pastille" aria-hidden="true">{{ nb_panier }}</span>{% endif %}</a>
       <button class="btn-icone bouton-menu" type="button" aria-expanded="false" aria-controls="menu-mobile" data-menu-bascule data-libelle-ouvrir="{% translate 'Ouvrir le menu' %}" data-libelle-fermer="{% translate 'Fermer le menu' %}">{% include "includes/icone.html" with nom="menu" %}<span class="sr-only" data-libelle-menu>{% translate "Ouvrir le menu" %}</span></button>
     </div>
     <nav id="menu-mobile" class="b-menu-mobile" data-replie="true" aria-label="{% translate 'Navigation principale' %}">
+      <form class="b-recherche" method="get" action="{% url 'boutique' %}" role="search">{% include "includes/icone.html" with nom="recherche" taille="s" %}<label class="sr-only" for="q-menu">{% translate "Rechercher un produit" %}</label><input id="q-menu" name="q" type="search" placeholder="{% translate 'Rechercher un produit' %}" enterkeyhint="search" maxlength="80"></form>
       <a href="{% url 'boutique' %}"{% if actif == "boutique" %} aria-current="page"{% endif %}>{% translate "Boutique" %}</a>
       {% if collection_nav %}<a href="{% url 'collection' collection_nav.slug %}"{% if actif == collection_nav.slug %} aria-current="page"{% endif %}>{{ collection_nav.nom }}</a>{% endif %}
       {% for c in categories_nav %}<a href="{% url 'boutique' %}?cat={{ c.slug }}"{% if actif == c.slug %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}
@@ -34,13 +41,27 @@
   </header>
   <main id="contenu" class="b-principal" tabindex="-1">{% include "includes/messages.html" %}{% block contenu %}{% endblock %}</main>
   <footer class="b-pied sur-prune">
+    <section class="reassurance" aria-labelledby="titre-reassurance">
+      <h2 id="titre-reassurance" class="sr-only">{% translate "Livraison, paiement et suivi" %}</h2>
+      <ul>
+        <li><span class="ico-cadre">{% include "includes/icone.html" with nom="camion" %}</span><div><strong>{% translate "Livraison par zone" %}</strong><span>{% translate "Frais et délai affichés avant paiement." %}</span></div></li>
+        <li><span class="ico-cadre">{% include "includes/icone.html" with nom="telephone" %}</span><div><strong>{% translate "MTN MoMo et Orange Money" %}</strong><span>{% translate "Validation sur votre téléphone, jamais de code demandé ici." %}</span></div></li>
+        <li><span class="ico-cadre">{% include "includes/icone.html" with nom="suivi" %}</span><div><strong>{% translate "Suivi sans compte" %}</strong><span>{% translate "Un lien privé pour retrouver votre commande." %}</span></div></li>
+        <li><span class="ico-cadre">{% include "includes/icone.html" with nom="demitour" %}</span><div><strong>{% translate "Retours encadrés" %}</strong><span>{% translate "Conditions affichées avant paiement." %}</span></div></li>
+      </ul>
+    </section>
     <div class="interieur">
       <div class="pile-s">
         <img src="{% static 'img/nevarys-beauty-ivoire.svg' %}" alt="NÉVARYS BEAUTY" width="160" height="44">
-        <p class="petit">{% translate "Prix en FCFA, taxes incluses. Paiement MTN MoMo et Orange Money." %}</p>
+        <p class="petit">{% translate "Soins, parfums et vestiaire au Cameroun. Prix en FCFA, taxes incluses." %}</p>
       </div>
-      <div><h2 class="surtitre">{% translate "Commande" %}</h2><ul><li><a href="{% url 'retrouver' %}">{% translate "Suivre une commande" %}</a></li><li><a href="{% url 'aide' %}">{% translate "Livraison, retours et conditions" %}</a></li><li><a href="/application/">{% translate "Application Android" %}</a></li></ul></div>
-      {% if categories_nav %}<div><h2 class="surtitre">{% translate "Boutique" %}</h2><ul>{% for c in categories_nav %}<li><a href="{% url 'boutique' %}?cat={{ c.slug }}">{{ c.nom }}</a></li>{% endfor %}</ul></div>{% endif %}
+      {% if categories_nav %}<div><h2 class="surtitre">{% translate "Boutique" %}</h2><ul>{% for c in categories_nav %}<li><a href="{% url 'boutique' %}?cat={{ c.slug }}">{{ c.nom }}</a></li>{% endfor %}{% if collection_nav %}<li><a href="{% url 'collection' collection_nav.slug %}">{{ collection_nav.nom }}</a></li>{% endif %}</ul></div>{% endif %}
+      <div><h2 class="surtitre">{% translate "Commande" %}</h2><ul><li><a href="{% url 'retrouver' %}">{% translate "Suivre une commande" %}</a></li><li><a href="{% url 'panier' %}">{% translate "Panier" %}</a></li><li><a href="/application/">{% translate "Application Android" %}</a></li></ul></div>
+      <div><h2 class="surtitre">{% translate "Renseignements" %}</h2><ul><li><a href="{% url 'aide' %}">{% translate "Livraison, retours et conditions" %}</a></li></ul></div>
+    </div>
+    <div class="bas-pied">
+      <p>© NÉVARYS BEAUTY · {% translate "Prix en FCFA, taxes incluses." %}</p>
+      <p class="paiements-agrees"><span>{% translate "Paiements :" %}</span><span class="mtn">MTN Mobile Money</span><span class="orange">Orange Money</span></p>
     </div>
   </footer>
 </body>

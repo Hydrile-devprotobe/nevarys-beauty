@@ -42,8 +42,8 @@
       <fieldset>
         <legend class="legende">{{ form.operateur.label }}</legend>
         <div class="options options--cartes">
-          <label class="option"><input type="radio" name="operateur" value="mtn"{% if form.operateur.value != "orange" %} checked{% endif %}><span>MTN MoMo<small>{% translate "Validation sur votre téléphone MTN" %}</small></span></label>
-          <label class="option"><input type="radio" name="operateur" value="orange"{% if form.operateur.value == "orange" %} checked{% endif %}><span>Orange Money<small>{% translate "Validation sur votre téléphone Orange" %}</small></span></label>
+          <label class="option option--mtn"><input type="radio" name="operateur" value="mtn"{% if form.operateur.value != "orange" %} checked{% endif %}><span><span class="marque-op marque-op--mtn" aria-hidden="true">MTN</span>MTN MoMo<small>{% translate "Validation sur votre téléphone MTN" %}</small></span></label>
+          <label class="option option--orange"><input type="radio" name="operateur" value="orange"{% if form.operateur.value == "orange" %} checked{% endif %}><span><span class="marque-op marque-op--orange" aria-hidden="true">OM</span>Orange Money<small>{% translate "Validation sur votre téléphone Orange" %}</small></span></label>
         </div>
       </fieldset>
       <p class="mention-securite">{% include "includes/icone.html" with nom="bouclier" %}<span>{% translate "Vous serez redirigé vers la page sécurisée de notre prestataire de paiement pour saisir le numéro du compte Mobile Money à débiter et valider sur votre téléphone." %} <strong>{% translate "NÉVARYS ne demande jamais votre code secret." %}</strong></span></p>

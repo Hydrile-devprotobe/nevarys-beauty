@@ -59,13 +59,13 @@ module.exports = {
     adaptiveIcon: {
       foregroundImage: `${media}android-foreground.png`,
       monochromeImage: `${media}android-monochrome.png`,
-      backgroundColor: '#24072E',
+      backgroundColor: '#120A18',
     },
   },
   web: { bundler: 'metro', favicon: `${media}favicon.png` },
   plugins: [
     ['expo-splash-screen', {
-      backgroundColor: '#24072E', image: `${media}splash.png`, imageWidth: 150,
+      backgroundColor: '#120A18', image: `${media}splash.png`, imageWidth: 150,
     }],
     'expo-secure-store',
     'expo-web-browser',
