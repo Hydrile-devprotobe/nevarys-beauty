@@ -1,0 +1,147 @@
+=====================================================================
+NÉVARYS — V7 « PRODUCTION INTÉGRALE 344 »
+COMPTE RENDU DE LA PHASE 0 (registre des 344 éléments)
+Date : 27 novembre 2026 — branche claude/nevarys-cameroun-b2c-fnskkl
+=====================================================================
+
+1. OBJET
+--------
+La phase 0 du prompt maître V7 demandait : vérifier le socle (Git, CI,
+documents), construire le registre nominatif des 344 éléments avec la
+correspondance vers l'inventaire V6, publier un bilan initial et les écarts.
+Aucune règle métier nouvelle n'a été implémentée dans cette phase.
+
+2. VÉRIFICATION DU SOCLE (faite sur le dépôt réel)
+--------------------------------------------------
+- Branche locale = branche distante = commit 5893d91 au démarrage.
+- CI du commit 5893d91 : verte (run GitHub 46072670846 : tests, mobile,
+  compose/Caddy, image et recette HTTP de production).
+- Historique confirmé : V5 = 62ff668, V6 = c20d903, correctif CI = 5893d91.
+- Fichiers présents : docs/v7/00-TRANSITION-V7.md, docs/interface-audit/
+  inventaire.csv (98 lignes), rapports V5 et V6.
+- Remarque : la CI du commit V6 c20d903 avait échoué (visuel de campagne
+  introuvable par le script de recette HTTP) ; elle a été corrigée en
+  5893d91. La CI verte annoncée correspond bien à 5893d91.
+
+3. REGISTRE DES 344 ÉLÉMENTS
+----------------------------
+Fichier : docs/v7/inventaire-344.csv — exactement une ligne par ID du
+référentiel (B001–B122, W001–W180, M001–M012, T001–T030), 17 colonnes :
+id, espace, intitulé, type (page / état / composant), route, rôle, référence
+Stitch, correspondance V6 (plusieurs-à-plusieurs), statut UI, statut métier,
+statut global, dépendances (domaine de décision), preuve, tests, décision,
+lot, notes.
+
+Statuts globaux utilisés : complet testé · partiel · absent · bloqué ·
+non testé · non applicable proposé. Un élément n'est « complet testé » que
+s'il a une preuve de rendu ET des tests (contrôle automatique). Une exclusion
+(« non applicable proposé ») n'est jamais comptée comme livrée.
+
+Répartition par type : 252 pages, 62 composants, 30 états.
+Répartition par lot (L1 à L8) : L1 39 · L2 38 · L3 51 · L4 30 · L5 55 ·
+L6 62 · L7 50 · L8 19.
+
+4. BILAN INITIAL (état réel au commit 5893d91)
+----------------------------------------------
+Espace        Cible  Complet testé  Partiel  Absent  Bloqué  Non testé  Excl.
+BEAUTY         122        33          15       70       1        2        1
+WORKSHOP       180        66          25       86       1        2        0
+MOBILE          12         0           3        5       2        2        0
+TRANSVERSAL     30        13           7        9       0        1        0
+TOTAL          344       112          50      170       4        7        1
+
+=> Livré et testé : 112 / 344 (33 %). Aucun chiffre n'est gonflé : partiel,
+absent, bloqué, non testé et exclusion proposée restent visibles.
+
+Éléments bloqués (service externe non défini) : B030 assistant IA,
+W167 configuration des e-mails (SMTP de production), M001 et M002
+notifications push.
+Exclusion proposée (validation explicite requise) : B117 cookies.
+Éléments non testés (existent, non vérifiés sur le terrain) : B001 écran de
+lancement, B120 et W179 pages d'erreur serveur, W006 session expirée,
+M005 chargement de l'application, M009 retour du navigateur de paiement,
+T003 navigation inférieure (appareil réel).
+
+5. CORRESPONDANCE V6 → V7
+-------------------------
+- Fichier : docs/v7/03-CORRESPONDANCE-V6.md (une ligne par ID V6).
+- 97 des 98 lignes V6 recouvrent au moins un ID V7 ; 327 des 344 IDs V7 sont
+  reliés à au moins une ligne V6.
+- Une seule ligne V6 n'a pas d'équivalent dans le référentiel : T-009 « lien
+  d'évitement, focus, clavier » (docs/v7/inventaire-hors-referentiel.csv).
+- Les écrans de l'application mobile (boutique, fiche, panier, paiement,
+  suivi) sont rattachés aux IDs BEAUTY correspondants, le bloc M du
+  référentiel ne contenant que les éléments spécifiques au mobile.
+- Les deux inventaires ne sont pas directement comparables : une ligne V6
+  (ex. « comptes clients ») recouvre ici une vingtaine d'IDs.
+
+6. ERRATA DE L'INVENTAIRE V6 (corrections à la baisse)
+-------------------------------------------------------
+Trois lignes V6 classées « complète » n'existaient que dans le prototype
+design/ et non dans l'application Django :
+  - B-028 bandeau « connexion perdue » et chargement
+  - T-002 confirmations par fenêtre (dialog)
+  - T-004 squelettes de chargement
+Le bilan V6 « 82 complètes » était donc surévalué de 3 (79 réelles).
+Détail : docs/v7/04-ERRATA-V6.md. Mesure corrective : toute preuve V7 doit
+venir de l'application Django ou mobile, jamais du prototype.
+
+7. ÉCARTS ET DÉPENDANCES
+------------------------
+Éléments qui dépendent d'une décision métier (aucune règle commerciale
+inventée) : 174, rattachés à 19 domaines de décision :
+D01 comptes clients/OTP (20) · D02 CRM (8) · D03 avis (2) · D04 favoris,
+recommandations, IA (4) · D05 coffrets/Box/abonnements (25) · D06 promotions
+(8) · D07 fidélité/VIP (13) · D08 parrainage (4) · D09 cartes cadeaux (6) ·
+D10 messagerie/notifications (12) · D11 contenus (13) · D12 analytics et
+rapports (16) · D13 administration (6) · D14 supervision (5) · D15 logistique
+(5) · D16 catalogue avancé (3) · D17 annulation/retours/facture (10) ·
+D18 mobile : push, mises à jour, liens profonds (8) · D19 textes légaux (6).
+Éléments indépendants (réalisables sans validation) : 58 au départ.
+Détail et règles proposées : docs/v7/01-FICHE-DECISIONS.md (phase 1).
+
+8. ALERTES TECHNIQUES RELEVÉES
+------------------------------
+- Prélèvement récurrent Mobile Money non confirmé contractuellement : les
+  abonnements/Box seraient à renouvellement manuel.
+- Remboursement par API Notch Pay non validé : procédure manuelle tracée.
+- Aucun secret, aucune donnée personnelle dans les fichiers produits.
+
+9. LIVRABLES DE LA PHASE 0
+--------------------------
+docs/v7/inventaire-344.csv              registre permanent (344 lignes)
+docs/v7/inventaire-hors-referentiel.csv éléments V6 sans ID (1)
+docs/v7/referentiel-344-intitules.txt   les 344 intitulés du référentiel
+docs/v7/02-BILAN-INITIAL.md             bilan initial (figé)
+docs/v7/03-CORRESPONDANCE-V6.md         correspondance individuelle
+docs/v7/04-ERRATA-V6.md                 corrections de l'inventaire V6
+docs/v7/ETAT.md                         reprise entre sessions
+scripts/v7/                             outils (initialisation, bilan, mise à
+                                        jour contrôlée du registre)
+
+10. SUITE (hors phase 0, déjà commencée)
+----------------------------------------
+- Phase 1 : fiche de décision groupée D01–D19 produite, en attente de votre
+  validation (docs/v7/01-FICHE-DECISIONS.md).
+- Phase 2 : lots indépendants engagés. Livrés depuis le bilan initial :
+  W040 W041 W042 W043 W045 (vues de stock), T007 T011 T012 (confirmations),
+  B018 (nouveautés), W026 (export CSV du catalogue), B122 (bandeau réseau).
+  Registre courant : 123 / 344 complets testés (36 %).
+- Vérifications au dernier commit : 246 tests Django OK (couverture 89 %),
+  43/43 parcours navigateur, 1 218 mesures responsive sans débordement,
+  mobile 9/9.
+- Git : commits 7fc5dad, 06fb782, 126ad3f, 66f89dc poussés sur la branche
+  (aucune fusion, aucun déploiement, aucune publication d'APK, aucun paiement
+  réel).
+
+11. DÉCISIONS ATTENDUES DE VOTRE PART
+-------------------------------------
+1. Valider (ou modifier / reporter / exclure) chaque domaine D01–D19 de la
+   fiche de décision, au minimum D01 pour lancer les lots L2 à L4.
+2. Se prononcer sur l'exclusion proposée B117 (cookies).
+3. Indiquer si l'un des services externes bloquants (IA, push, e-mails de
+   production) doit être préparé.
+
+=====================================================================
+Fin du compte rendu.
+=====================================================================
