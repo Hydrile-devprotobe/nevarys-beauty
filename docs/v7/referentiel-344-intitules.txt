@@ -1,0 +1,345 @@
+# Référentiel maître V7 — 344 intitulés, extraits fidèlement du prompt maître V7 (27 nov. 2026)
+B001 — Splash screen
+B002 — Onboarding découverte
+B003 — Onboarding achat en confiance
+B004 — Onboarding fidélité
+B005 — Accueil desktop
+B006 — Accueil mobile
+B007 — Connexion
+B008 — Inscription
+B009 — Mot de passe oublié
+B010 — Vérification OTP
+B011 — Réinitialisation mot de passe
+B012 — Inscription réussie
+B013 — Session expirée
+B014 — Catalogue général
+B015 — Catégories
+B016 — Collections
+B017 — Détail collection
+B018 — Nouveautés
+B019 — Meilleures ventes
+B020 — Recherche
+B021 — Résultats recherche
+B022 — Filtres et tri
+B023 — Recherche sans résultat
+B024 — Fiche produit
+B025 — Galerie et zoom
+B026 — Variantes
+B027 — Avis et évaluations
+B028 — Rédaction avis
+B029 — Recommandations personnalisées
+B030 — Assistant IA
+B031 — Favoris
+B032 — Favoris vides
+B033 — Catalogue coffrets
+B034 — Détail coffret
+B035 — Catalogue Box
+B036 — Détail Box
+B037 — Configurateur Box
+B038 — Sélection produits
+B039 — Personnalisation cadeau
+B040 — Formule abonnement
+B041 — Récapitulatif abonnement
+B042 — Confirmation abonnement
+B043 — Mes abonnements
+B044 — Modification ou suspension
+B045 — Résiliation
+B046 — Panier
+B047 — Panier vide
+B048 — Code promotionnel
+B049 — Commande invité
+B050 — Coordonnées client
+B051 — Adresse livraison
+B052 — Ajout adresse
+B053 — Mode livraison
+B054 — Récapitulatif commande
+B055 — Moyen paiement
+B056 — Paiement Mobile Money
+B057 — MTN MoMo
+B058 — Orange Money
+B059 — Paiement en cours
+B060 — Paiement réussi
+B061 — Paiement échoué
+B062 — Paiement en attente
+B063 — Paiement annulé
+B064 — Confirmation commande
+B065 — Reçu paiement
+B066 — Mes commandes
+B067 — Détail commande
+B068 — Suivi commande
+B069 — Recherche commande invité
+B070 — Historique commandes
+B071 — Facture ou justificatif
+B072 — Annulation
+B073 — Retour
+B074 — Échange
+B075 — Remboursement
+B076 — Suivi SAV
+B077 — Confirmation SAV
+B078 — Profil client
+B079 — Modification profil
+B080 — Carnet adresses
+B081 — Modification adresse
+B082 — Préférences
+B083 — Sécurité compte
+B084 — Modification mot de passe
+B085 — Confidentialité
+B086 — Suppression compte
+B087 — Confirmation déconnexion
+B088 — Club fidélité
+B089 — Solde et historique points
+B090 — Niveaux VIP
+B091 — Catalogue récompenses
+B092 — Détail récompense
+B093 — Utilisation points
+B094 — Promotions
+B095 — Détail promotion
+B096 — Parrainage
+B097 — Historique parrainages
+B098 — Catalogue cartes cadeaux
+B099 — Personnalisation carte cadeau
+B100 — Mes cartes cadeaux
+B101 — Notifications
+B102 — Détail notification
+B103 — Messagerie client
+B104 — Conversation support
+B105 — Centre aide
+B106 — FAQ
+B107 — Contact
+B108 — Conseils et tutoriels
+B109 — Détail article
+B110 — Tutoriel vidéo
+B111 — À propos
+B112 — CGV
+B113 — CGU
+B114 — Confidentialité
+B115 — Politique livraison
+B116 — Politique retour remboursement
+B117 — Cookies
+B118 — Téléchargement application
+B119 — 404
+B120 — Erreur serveur
+B121 — Maintenance
+B122 — Absence réseau
+W001 — Connexion professionnelle
+W002 — Vérification deux étapes
+W003 — Enrôlement MFA
+W004 — Codes secours
+W005 — Récupération accès
+W006 — Session expirée
+W007 — Accès non autorisé
+W008 — Dashboard général
+W009 — Dashboard Direction
+W010 — Dashboard Catalogue et Communication
+W011 — Dashboard Logistique
+W012 — Alertes
+W013 — Activités récentes
+W014 — Catalogue produits
+W015 — Ajouter produit
+W016 — Modifier produit
+W017 — Détail produit
+W018 — Variantes prix publication
+W019 — Catégories
+W020 — Marques
+W021 — Brouillons
+W022 — Produits publiés
+W023 — Produits archivés
+W024 — Contrôle publication
+W025 — Import produits
+W026 — Export catalogue
+W027 — Collections
+W028 — Créer collection
+W029 — Modifier collection
+W030 — Médiathèque
+W031 — Import médias
+W032 — Détail métadonnées média
+W033 — Droits et sources
+W034 — Publication retrait médias
+W035 — Stocks
+W036 — Stock variante
+W037 — Mouvements stock
+W038 — Ajustement stock
+W039 — Réception marchandises
+W040 — Lots fournisseurs
+W041 — Réservations
+W042 — Alertes stock faible
+W043 — Ruptures
+W044 — Inventaire physique
+W045 — Historique ajustements
+W046 — Réapprovisionnement
+W047 — Commandes
+W048 — Détail commande
+W049 — À préparer
+W050 — En préparation
+W051 — Checklist préparation
+W052 — Expédition
+W053 — Suivi livraisons
+W054 — Livrées
+W055 — Annulées
+W056 — Préparations bloquées
+W057 — À vérifier
+W058 — Historique événements
+W059 — Zones livraison
+W060 — Frais livraison
+W061 — Clients
+W062 — Fiche client
+W063 — Historique achat
+W064 — Clients VIP
+W065 — Segmentation
+W066 — Préférences clients
+W067 — Notes internes
+W068 — Historique interactions
+W069 — Campagnes offres VIP
+W070 — Créer campagne
+W071 — Modifier campagne
+W072 — Calendrier campagnes
+W073 — Aperçu campagne
+W074 — Promotions
+W075 — Créer promotion
+W076 — Codes promotionnels
+W077 — Ventes flash
+W078 — Bannières
+W079 — Notifications marketing
+W080 — Performance campagnes
+W081 — Dashboard fidélité
+W082 — Règles fidélité
+W083 — Points
+W084 — Niveaux VIP
+W085 — Récompenses
+W086 — Historique transactions points
+W087 — Parrainage
+W088 — Conversions
+W089 — Cartes cadeaux
+W090 — Créer carte cadeau
+W091 — Historique utilisations
+W092 — Dashboard abonnements
+W093 — Gestion Box
+W094 — Créer Box
+W095 — Modifier Box
+W096 — Formules
+W097 — Abonnés
+W098 — Détail abonnement
+W099 — Renouvellements
+W100 — Préparation Box
+W101 — Expédition Box
+W102 — Suspensions résiliations
+W103 — Statistiques abonnements
+W104 — Dashboard financier
+W105 — Passerelles paiement
+W106 — Transactions
+W107 — Détail transaction
+W108 — Paiements attente
+W109 — Paiements échoués
+W110 — Anomalies paiement
+W111 — Rapprochement
+W112 — Import relevés
+W113 — Détail versement
+W114 — Remboursements
+W115 — Traitement remboursement
+W116 — Historique financier
+W117 — Dashboard SAV support
+W118 — Demandes SAV
+W119 — Détail demande
+W120 — Tickets
+W121 — Détail ticket
+W122 — Messagerie client
+W123 — Conversation client
+W124 — Retours
+W125 — Inspection retours
+W126 — Échanges
+W127 — Réclamations
+W128 — Base connaissances FAQ
+W129 — Satisfaction client
+W130 — Articles tutoriels
+W131 — Créer article
+W132 — Modifier article
+W133 — Vidéos
+W134 — Planification éditoriale
+W135 — Contenus publiés
+W136 — Statistiques contenus
+W137 — Analytics
+W138 — Analyse ventes
+W139 — Analyse commandes
+W140 — Analyse produits
+W141 — Analyse clients
+W142 — Analyse géographique
+W143 — Analyse stocks
+W144 — Analyse paiements
+W145 — Analyse fidélité
+W146 — Analyse conversions
+W147 — Centre rapports
+W148 — Générer rapport
+W149 — Planifier rapports
+W150 — Historique exports
+W151 — Utilisateurs
+W152 — Créer utilisateur
+W153 — Modifier utilisateur
+W154 — Rôles
+W155 — Permissions
+W156 — Réinitialisation MFA
+W157 — Journal audit
+W158 — Détail événement audit
+W159 — Administration Django
+W160 — Paramètres MFA
+W161 — Informations entreprise
+W162 — Branding
+W163 — Marchés
+W164 — Fiscalité
+W165 — Devises
+W166 — Paramètres notifications
+W167 — Configuration e-mails
+W168 — Intégrations API
+W169 — Politiques CGV
+W170 — Sécurité
+W171 — Profil professionnel
+W172 — Préférences affichage
+W173 — État services
+W174 — Tâches de fond
+W175 — Messages sortants
+W176 — Sauvegardes
+W177 — Incidents
+W178 — 404
+W179 — Erreur serveur
+W180 — Maintenance
+M001 — Autorisation push
+M002 — Paramètres push
+M003 — Mise à jour disponible
+M004 — Mise à jour obligatoire
+M005 — Chargement application
+M006 — Synchronisation
+M007 — Hors connexion
+M008 — Reconnexion
+M009 — Retour navigateur paiement
+M010 — Deep link
+M011 — Partage produit
+M012 — Paramètres application
+T001 — Navigation desktop
+T002 — Navigation mobile
+T003 — Navigation inférieure
+T004 — Sidebar WORKSHOP
+T005 — Menu utilisateur
+T006 — Recherche globale
+T007 — Modale
+T008 — Panneau latéral
+T009 — Bottom sheet
+T010 — Toast
+T011 — Confirmation action
+T012 — Confirmation suppression
+T013 — Skeleton
+T014 — Chargement
+T015 — État vide
+T016 — Erreur
+T017 — Succès
+T018 — Avertissement
+T019 — Infobulle
+T020 — Sélecteur dates
+T021 — Menu déroulant
+T022 — Pagination
+T023 — Graphique interactif
+T024 — Visionneuse images
+T025 — Formulaire multi-étapes
+T026 — Progression
+T027 — Upload
+T028 — Aperçu publication
+T029 — Sélecteur période
+T030 — Transition pages
