@@ -1,0 +1,9 @@
+{% extends "storefront/base.html" %}{% load i18n medias contenus %}
+{% block titre %}{% translate "À propos" %}{% endblock %}
+{% block contenu %}
+<article class="pile article-edito"><header class="pile-s"><p class="surtitre">NÉVARYS</p><h1 class="titre-edito t-xl">{% if contenu %}{{ contenu.titre }}{% else %}{% translate "À propos de NÉVARYS" %}{% endif %}</h1></header>
+{% if contenu %}{% if contenu.visuel %}<div class="visuel">{% image_media contenu.visuel prioritaire=True %}</div>{% endif %}<div class="texte-edito">{{ contenu.corps|corps_html }}</div>
+{% else %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Ce texte de présentation est en cours de rédaction et sera publié par l’équipe après vérification." %}</div></div>
+<p>{% blocktranslate with e=entreprise.nom_commercial|default:"NÉVARYS" %}{{ e }} propose des soins, parfums et vestiaire au Cameroun, avec prix en FCFA et paiement Mobile Money.{% endblocktranslate %}</p>{% endif %}
+<p><a class="btn btn--or" href="{% url 'contact' %}">{% translate "Nous contacter" %}</a></p></article>
+{% endblock %}

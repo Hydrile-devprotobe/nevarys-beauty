@@ -1,0 +1,9 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Statistiques des contenus" %}{% endblock %}
+{% block fil %}{% translate "Statistiques" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Statistiques des contenus" %}</h1><p class="petit texte-sourdine">{% translate "Une vue par visiteur et par contenu et par session ; aucun traceur tiers." %}</p></div></div>
+<ul class="tuiles marge-haut"><li class="tuile"><p class="surtitre">{% translate "Vues totales" %}</p><p class="num t-xl">{{ s.total_vues }}</p></li><li class="tuile"><p class="surtitre">{% translate "Publiés" %}</p><p class="num t-xl">{{ s.publies }}</p></li><li class="tuile"><p class="surtitre">{% translate "Planifiés" %}</p><p class="num t-xl">{{ s.planifies }}</p></li><li class="tuile"><p class="surtitre">{% translate "Brouillons" %}</p><p class="num t-xl">{{ s.brouillons }}</p></li></ul>
+<section class="panneau marge-haut"><header><h2>{% translate "Par type" %}</h2></header><div class="corps"><ul>{% for libelle, vues in s.par_type %}<li class="num">{{ libelle }} : {{ vues }}</li>{% endfor %}</ul></div></section>
+<section class="panneau marge-haut"><header><h2>{% translate "Contenus les plus lus" %}</h2></header><div class="corps"><ol>{% for c in s.top %}<li><a href="{% url 'workshop:contenu' c.pk %}">{{ c.titre }}</a> <span class="num">· {{ c.vues }}</span></li>{% empty %}<li class="etat-vide">{% translate "Aucune vue pour le moment." %}</li>{% endfor %}</ol></div></section>
+{% endblock %}

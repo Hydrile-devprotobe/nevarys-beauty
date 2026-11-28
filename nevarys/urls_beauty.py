@@ -3,6 +3,7 @@
 from django.urls import include, path
 
 from boxes import views as box_views
+from contents import views as contents_views
 from core import views as core_views
 from customers import api as api_client
 from giftcards import views as cartes_views
@@ -30,6 +31,11 @@ urlpatterns = [
     path("box/<slug:slug>/configurer/", box_views.configurer, name="box_configurer"),
     path("box/<slug:slug>/abonner/", box_views.abonner, name="box_abonner"),
     path("abonnement/recapitulatif/", box_views.recapitulatif, name="abonnement_recap"),
+    path("conseils/", contents_views.liste, name="conseils"),
+    path("conseils/<slug:slug>/", contents_views.detail, name="conseil"),
+    path("conseils/<slug:slug>/video/", contents_views.video, name="conseil_video"),
+    path("faq/", contents_views.faq, name="faq"),
+    path("a-propos/", contents_views.a_propos, name="a_propos"),
     path("contact/", messaging_views.contact, name="contact"),
     path("contact/<str:jeton>/", messaging_views.contact_suivi, name="contact_suivi"),
     path("contact/<str:jeton>/piece/<int:pk>/", messaging_views.contact_piece, name="contact_piece"),

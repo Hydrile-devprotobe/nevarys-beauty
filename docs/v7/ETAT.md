@@ -222,3 +222,13 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Notifications internes** : créées à chaque événement de commande de l'outbox (reçu, expédition, livraison, annulation, accusé SAV), idempotentes, à chaque réponse de l'équipe ; campagnes marketing W079 limitées aux clients ayant consenti aux actualités (consentement le plus récent) ; paramètres W166 (Direction, audités). **Aucun e-mail ni push n'est envoyé** : SMTP non activé, push non configuré — affiché comme tel.
 - **Permissions** : `gerer_messagerie` (Logistique, Direction), `gerer_notifications` (Direction) ; marketing sous `gerer_campagnes` (Catalogue).
 - **Migrations** : `messaging.0001`, `accounts.0007`, `operations.0016`. **Tests** : 27 nouveaux ; Chromium `node scripts/interface-audit/messagerie.js` 17/17 dont 16 largeurs. Captures `docs/v7/captures/d10-*.png`.
+
+## Lot D11 — Contenus éditoriaux (session 4)
+
+- **Éléments** : B106, B108, B109, B110, B111, W128, W130–W136 → *complet testé* (13). Registre : 249/344 (72 %), suite complète 803 tests verts.
+- **Règles** : articles, conseils, tutoriels, vidéos, pages (À propos) et FAQ ; **aucun contenu planifié ou publié sans « droits vérifiés » et leur origine** (contrainte en base + contrôle du service) ; visuel pris dans la médiathèque et publiable ; publication immédiate ou **planifiée** (visible à l'heure prévue sans tâche) ; dépublication, archivage ; une vue comptée par session et par contenu (pas de traceur tiers).
+- **Rendu** : texte saisi toujours échappé (paragraphes, « ## » titres, « - » listes), aucun HTML interprété.
+- **Vidéo hébergée par NÉVARYS** : MP4 ou WebM, 80 Mo, signature vérifiée, nom opaque hors espace public, flux avec requêtes `Range` (206/416, nécessaire à Safari), jamais d'iframe externe (CSP `'self'` inchangée).
+- **Page À propos** : si l'équipe n'a pas publié son texte, BEAUTY affiche un message honnête « en cours de rédaction » (aucun texte inventé).
+- **Permissions** : `gerer_contenus` (Catalogue et Communication, Direction), `gerer_faq` (Catalogue, Logistique, Direction).
+- **Migrations** : `contents.0001`, `accounts.0008`, `operations.0017`. **Tests** : 17 nouveaux ; Chromium `node scripts/interface-audit/contenus.js` 14/14 dont 16 largeurs. Captures `docs/v7/captures/d11-*.png`.

@@ -1,0 +1,9 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Questions fréquentes" %}{% endblock %}
+{% block contenu %}
+<header class="pile-s"><p class="surtitre">{% translate "Aide" %}</p><h1 class="titre-edito t-xl">{% translate "Questions fréquentes" %}</h1></header>
+{% for nom, items in groupes %}<section class="pile-s marge-haut" aria-labelledby="g-{{ forloop.counter }}"><h2 id="g-{{ forloop.counter }}" class="titre-edito t-m">{{ nom }}</h2>
+  {% for q in items %}<details class="faq-item"><summary>{{ q.question }}</summary><p>{{ q.reponse|linebreaksbr }}</p></details>{% endfor %}</section>
+{% empty %}<div class="vide"><h2 class="titre-edito t-m">{% translate "La FAQ est en cours de rédaction" %}</h2><p class="texte-sourdine">{% translate "En attendant, consultez l’aide ou écrivez-nous." %}</p></div>{% endfor %}
+<p class="marge-haut"><a class="btn btn--discret" href="{% url 'aide' %}">{% translate "Livraison, retours et conditions" %}</a> <a class="btn btn--or" href="{% url 'contact' %}">{% translate "Nous contacter" %}</a></p>
+{% endblock %}

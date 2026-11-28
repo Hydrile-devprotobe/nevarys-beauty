@@ -1,0 +1,9 @@
+{% extends "storefront/base.html" %}{% load i18n medias %}
+{% block titre %}{% translate "Conseils et tutoriels" %}{% endblock %}
+{% block contenu %}
+<header class="pile-s"><p class="surtitre">{% translate "Journal" %}</p><h1 class="titre-edito t-xl">{% translate "Conseils et tutoriels" %}</h1></header>
+<nav class="onglets" aria-label="{% translate 'Filtrer' %}"><a href="{% url 'conseils' %}"{% if not type %} aria-current="page"{% endif %}>{% translate "Tout" %}</a>{% for v, l in types %}<a href="?type={{ v }}"{% if type == v %} aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}</nav>
+{% if page.object_list %}<ul class="grille-recompenses marge-haut">{% for c in page.object_list %}<li class="carte-recompense">{% if c.visuel %}<div class="visuel">{% image_media c.visuel tailles="(min-width: 1024px) 25vw, 100vw" %}</div>{% endif %}<p class="surtitre">{{ c.get_type_display }}</p><h2 class="titre-edito t-m"><a href="{% url 'conseil' c.slug %}">{{ c.titre }}</a></h2><p>{{ c.chapo }}</p></li>{% endfor %}</ul>
+{% if page.has_other_pages %}<nav class="ligne-entre" aria-label="{% translate 'Pagination' %}">{% if page.has_previous %}<a class="btn btn--discret btn--compact" href="?type={{ type }}&amp;page={{ page.previous_page_number }}">{% translate "Précédents" %}</a>{% else %}<span></span>{% endif %}{% if page.has_next %}<a class="btn btn--discret btn--compact" href="?type={{ type }}&amp;page={{ page.next_page_number }}">{% translate "Suivants" %}</a>{% endif %}</nav>{% endif %}
+{% else %}<div class="vide"><h2 class="titre-edito t-m">{% translate "Aucun contenu publié pour le moment" %}</h2><p class="texte-sourdine">{% translate "Nos premiers conseils arrivent bientôt." %}</p></div>{% endif %}
+{% endblock %}

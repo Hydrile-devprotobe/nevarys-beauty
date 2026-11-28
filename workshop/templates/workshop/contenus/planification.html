@@ -1,0 +1,8 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Planification éditoriale" %}{% endblock %}
+{% block fil %}{% translate "Planification" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Planification éditoriale" %}</h1><p class="petit texte-sourdine">{% translate "Heure de Douala. Un contenu planifié apparaît sur BEAUTY à l’heure prévue, sans action." %}</p></div></div>
+<section class="panneau marge-haut"><header><h2>{% translate "Publications planifiées" %}</h2></header><div class="corps"><ol>{% for c in planifies %}<li class="num"><a href="{% url 'workshop:contenu' c.pk %}">{{ c.titre }}</a> · {{ c.publie_le|date:"l j F Y, H:i" }}{% if c.publie_le <= maintenant %} · {% translate "en ligne" %}{% endif %}</li>{% empty %}<li class="etat-vide">{% translate "Aucune publication planifiée." %}</li>{% endfor %}</ol></div></section>
+<section class="panneau marge-haut"><header><h2>{% translate "Brouillons" %}</h2></header><div class="corps"><ul>{% for c in brouillons %}<li><a href="{% url 'workshop:contenu' c.pk %}">{{ c.titre }}</a> <span class="petit texte-sourdine">· {{ c.get_type_display }} · {% blocktranslate with d=c.maj_le|date:"j M Y" %}modifié le {{ d }}{% endblocktranslate %}</span></li>{% empty %}<li class="etat-vide">{% translate "Aucun brouillon." %}</li>{% endfor %}</ul></div></section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block fil %}{{ titre }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{{ titre }}</h1></div><div class="actions"><a class="btn" href="{% url 'workshop:contenu_nouveau' %}{% if actif == 'contenus_videos' %}?type=video{% endif %}">{% include "includes/icone.html" with nom="plus" %}{% translate "Nouveau contenu" %}</a></div></div>
+<section class="panneau marge-haut"><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{{ titre }}</caption>
+  <thead><tr><th scope="col">{% translate "Titre" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "État" %}</th><th scope="col">{% translate "Publication" %}</th><th scope="col">{% translate "Vues" %}</th></tr></thead>
+  <tbody>{% for c in page.object_list %}<tr><th scope="row" data-libelle="{% translate 'Titre' %}"><a href="{% url 'workshop:contenu' c.pk %}">{{ c.titre }}</a></th><td data-libelle="{% translate 'Type' %}">{{ c.get_type_display }}</td><td data-libelle="{% translate 'État' %}">{{ c.get_statut_display }}{% if c.statut == "planifie" and c.publie_le > maintenant %} · {% translate "à venir" %}{% endif %}</td><td class="num" data-libelle="{% translate 'Publication' %}">{{ c.publie_le|date:"j M Y, H:i"|default:"—" }}</td><td class="num" data-libelle="{% translate 'Vues' %}">{{ c.vues }}</td></tr>{% empty %}<tr><td colspan="5" class="etat-vide">{% translate "Aucun contenu." %}</td></tr>{% endfor %}</tbody></table></div></section>
+{% if page.has_other_pages %}<nav class="ligne-entre" aria-label="{% translate 'Pagination' %}">{% if page.has_previous %}<a class="btn btn--discret btn--compact" href="?page={{ page.previous_page_number }}">{% translate "Précédents" %}</a>{% else %}<span></span>{% endif %}{% if page.has_next %}<a class="btn btn--discret btn--compact" href="?page={{ page.next_page_number }}">{% translate "Suivants" %}</a>{% endif %}</nav>{% endif %}
+{% endblock %}

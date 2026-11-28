@@ -1110,3 +1110,12 @@ body.workshop[data-animations="reduites"] *, body.workshop[data-animations="redu
 .liste-conversations { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .liste-conversations a { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12); text-decoration: none; min-height: 48px; }
 .liste-conversations li.non-lue a { border-color: var(--nx-or); }
+
+/* --- Contenus éditoriaux (D11) --- */
+.article-edito { max-width: 46rem; }
+.texte-edito { display: grid; gap: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.texte-edito h2 { margin: 12px 0 0; font-family: var(--titre, inherit); }
+.video-edito { width: 100%; max-height: 70vh; border-radius: 14px; background: #000; }
+.faq-item { border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; padding: 4px 14px; }
+.faq-item summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.faq-item[open] { border-color: var(--nx-or); }

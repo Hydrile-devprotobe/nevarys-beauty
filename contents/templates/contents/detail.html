@@ -1,0 +1,13 @@
+{% extends "storefront/base.html" %}{% load i18n medias contenus %}
+{% block titre %}{{ contenu.titre }}{% endblock %}
+{% block contenu %}
+<article class="pile article-edito">
+  <p class="petit"><a href="{% url 'conseils' %}">‹ {% translate "Conseils et tutoriels" %}</a></p>
+  <header class="pile-s"><p class="surtitre">{{ contenu.get_type_display }}{% if contenu.publie_le %} · {{ contenu.publie_le|date:"j F Y" }}{% endif %}</p><h1 class="titre-edito t-xl">{{ contenu.titre }}</h1><p class="texte-sourdine">{{ contenu.chapo }}</p></header>
+  {% if contenu.type == "video" and contenu.video_cle %}<video class="video-edito" controls preload="metadata" playsinline aria-label="{{ contenu.titre }}"><source src="{% url 'conseil_video' contenu.slug %}" type="{{ contenu.video_type }}"><p>{% translate "Votre navigateur ne lit pas cette vidéo." %}</p></video>
+  {% elif contenu.visuel %}<div class="visuel">{% image_media contenu.visuel prioritaire=True %}</div>{% endif %}
+  <div class="texte-edito">{{ contenu.corps|corps_html }}</div>
+  <p class="petit texte-sourdine">{{ contenu.droits_note }}</p>
+</article>
+{% if voisins %}<section class="pile-s marge-haut" aria-labelledby="t-suite"><h2 id="t-suite" class="titre-edito t-m">{% translate "À lire aussi" %}</h2><ul class="liste-regles">{% for v in voisins %}<li><a href="{% url 'conseil' v.slug %}">{{ v.titre }}</a></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

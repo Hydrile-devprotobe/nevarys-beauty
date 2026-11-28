@@ -1,0 +1,12 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Base de connaissances FAQ" %}{% endblock %}
+{% block fil %}{% translate "FAQ" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Base de connaissances FAQ" %}</h1><p class="petit texte-sourdine">{% translate "Seules les questions « publiées » apparaissent sur BEAUTY (/faq/)." %}</p></div></div>
+<div class="disposition-edition marge-haut"><section class="panneau"><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Questions" %}</caption><thead><tr><th scope="col">{% translate "Question" %}</th><th scope="col">{% translate "Catégorie" %}</th><th scope="col">{% translate "État" %}</th></tr></thead>
+  <tbody>{% for q in questions %}<tr><th scope="row" data-libelle="{% translate 'Question' %}"><a href="{% url 'workshop:faq_question' q.pk %}">{{ q.question }}</a></th><td data-libelle="{% translate 'Catégorie' %}">{{ q.get_categorie_display }}</td><td data-libelle="{% translate 'État' %}">{% if q.publiee %}{% translate "Publiée" %}{% else %}{% translate "Brouillon" %}{% endif %}</td></tr>{% empty %}<tr><td colspan="3" class="etat-vide">{% translate "Aucune question." %}</td></tr>{% endfor %}</tbody></table></div></section>
+<aside class="pile"><section class="panneau"><header><h2>{% if objet %}{% translate "Modifier" %}{% else %}{% translate "Nouvelle question" %}{% endif %}</h2></header><div class="corps"><form method="post" class="pile" novalidate>{% csrf_token %}
+  {% for c in form %}{% include "workshop/catalogue/_champ.html" with champ=c %}{% endfor %}
+  <button class="btn" type="submit">{% translate "Enregistrer" %}</button>
+  {% if objet %}<button class="btn btn--discret" name="action" value="supprimer" data-confirmer="{% translate 'La question disparaît de BEAUTY immédiatement.' %}" data-confirmer-titre="{% translate 'Supprimer la question ?' %}" data-confirmer-libelle="{% translate 'Supprimer' %}" data-confirmer-danger>{% translate "Supprimer" %}</button>{% endif %}</form></div></section></aside></div>
+{% endblock %}

@@ -28,6 +28,8 @@ PERMISSIONS = [
     ("voir_crm", _("Voir les fiches clients et leurs notes (CRM)")),
     ("voir_agregats_crm", _("Voir les segments et préférences clients (agrégats)")),
     ("gerer_promotions", _("Créer et gérer les promotions, codes et bannières")),
+    ("gerer_contenus", _("Rédiger, planifier et publier les contenus éditoriaux")),
+    ("gerer_faq", _("Tenir la base de connaissances FAQ")),
     ("gerer_messagerie", _("Répondre aux clients : messagerie, tickets et satisfaction")),
     ("gerer_notifications", _("Régler les notifications internes (Direction)")),
     ("gerer_cartes_cadeaux", _("Gérer les cartes cadeaux (création, blocage, ajustements)")),
@@ -69,6 +71,8 @@ ROLES = {
             "gerer_medias",
             "gerer_campagnes",
             "gerer_promotions",
+            "gerer_contenus",
+            "gerer_faq",
             "voir_agregats_crm",
         )
     ],
@@ -83,6 +87,7 @@ ROLES = {
             "traiter_expeditions",
             "voir_abonnes",
             "gerer_messagerie",
+            "gerer_faq",
         )
     ],
 }
