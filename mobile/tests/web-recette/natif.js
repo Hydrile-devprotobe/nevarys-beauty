@@ -29,6 +29,8 @@ const ok = (nom, detail = '') => { resultats.push({ nom, ok: true }); console.lo
 const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); console.log(`  ✘ ${nom} — ${detail}`); };
 
 (async () => {
+  // Base jetable : on remet à zéro les limitations d'essais (connexion, codes, cartes) laissées par les exécutions précédentes.
+  django('from customers.models import LimiteClient; LimiteClient.objects.all().delete()');
   const b = await chromium.launch({ args: [`--host-resolver-rules=MAP ${HOTE} 127.0.0.1`, '--no-proxy-server'] });
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, ignoreHTTPSErrors: true, locale: 'fr-FR' });
   const p = await ctx.newPage();
