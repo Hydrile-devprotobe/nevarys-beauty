@@ -6,7 +6,10 @@
   </div>
   <div class="pile fiche-infos">
     <div><p class="surtitre">{{ produit.categorie.nom }}{% if produit.marque %} · <a href="{% url 'boutique' %}?marque={{ produit.marque.slug }}">{{ produit.marque.nom }}</a>{% endif %}</p><div class="ligne-entre"><h1 class="titre-edito t-xl">{{ produit.nom }}</h1>{% if not apercu %}<form class="favori-fiche" method="post" action="{% url 'favori_basculer' %}">{% csrf_token %}<input type="hidden" name="produit" value="{{ produit.slug }}"><button class="favori-bouton" type="submit" aria-pressed="{% if produit.pk in favoris_ids %}true{% else %}false{% endif %}">{% include "includes/icone.html" with nom="coeur" %}<span class="sr-only">{% if produit.pk in favoris_ids %}{% translate "Retirer des favoris" %}{% else %}{% translate "Ajouter aux favoris" %}{% endif %}</span></button></form>{% endif %}</div>{% if produit.est_demo %}<p class="statut statut--neutre">{% translate "Fiche de démonstration" %}</p>{% endif %}</div>
-    <p class="prix-fiche num"><span class="sr-only">{% translate "Prix" %} : </span>{% if choisie %}{{ choisie.montant|fcfa:marche.libelle_devise }}{% else %}{% translate "Prix à définir" %}{% endif %}</p>
+    {% if promo_produit and prix_promo is not None %}<p class="prix-fiche num"><span class="sr-only">{% translate "Prix avec promotion" %} : </span><span class="prix-barre"><span class="sr-only">{% translate "au lieu de" %} </span>{{ choisie.montant|fcfa:marche.libelle_devise }}</span>{{ prix_promo|fcfa:marche.libelle_devise }}</p>
+    <p class="petit"><span class="badge-promo-ligne"><strong>{{ promo_produit.nom }}</strong> · {% translate "remise appliquée automatiquement au panier" %}</span></p>
+    {% if promo_produit.type == "flash" %}{% include "promotions/_compte_a_rebours.html" with fin=promo_produit.fin %}{% endif %}
+    {% else %}<p class="prix-fiche num"><span class="sr-only">{% translate "Prix" %} : </span>{% if choisie %}{{ choisie.montant|fcfa:marche.libelle_devise }}{% else %}{% translate "Prix à définir" %}{% endif %}</p>{% endif %}
     <p>{{ produit.accroche }}</p>
     <form method="get" action="{% if apercu %}{{ action_variante }}{% else %}{% url 'produit' produit.slug %}{% endif %}" class="pile-s">
       <fieldset>

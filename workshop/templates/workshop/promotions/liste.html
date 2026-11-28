@@ -1,0 +1,24 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block fil %}{{ titre }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{{ titre }}</h1><p class="petit texte-sourdine">{% blocktranslate with s=seuil %}Au-delà de {{ s }} % de remise, la Direction valide avant l’activation. Une seule promotion s’applique par commande, sauf si toutes sont cumulables.{% endblocktranslate %}</p></div>
+  <div class="actions"><a class="btn" href="{% url 'workshop:promotion_nouvelle' %}{% if vue == 'codes' %}?type=code{% elif vue == 'flash' %}?type=flash{% endif %}">{% include "includes/icone.html" with nom="plus" %}{% translate "Nouvelle promotion" %}</a></div></div>
+{% if en_attente and peut_valider %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div>{% blocktranslate count n=en_attente %}{{ n }} promotion attend votre validation.{% plural %}{{ n }} promotions attendent votre validation.{% endblocktranslate %} <a href="?statut=a_valider">{% translate "Voir" %}</a></div></div>{% endif %}
+<nav class="onglets" aria-label="{% translate 'Filtrer par état' %}">
+  <a href="?"{% if not statut %} aria-current="page"{% endif %}>{% translate "Toutes" %}</a>
+  {% for cle, libelle in statuts %}<a href="?statut={{ cle }}"{% if statut == cle %} aria-current="page"{% endif %}>{{ libelle }}</a>{% endfor %}
+</nav>
+<section class="panneau"><div class="tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{{ titre }}</caption>
+  <thead><tr><th scope="col">{% translate "Promotion" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Remise" %}</th><th scope="col">{% translate "Période (Douala)" %}</th><th scope="col">{% translate "Utilisations" %}</th><th scope="col">{% translate "État" %}</th></tr></thead>
+  <tbody>{% for l in lignes %}<tr>
+    <th scope="row" data-libelle="{% translate 'Promotion' %}"><a href="{% url 'workshop:promotion' l.promo.pk %}">{{ l.promo.nom }}</a>{% if l.promo.code %} <span class="badge-role num">{{ l.promo.code }}</span>{% endif %}</th>
+    <td data-libelle="{% translate 'Type' %}">{{ l.promo.get_type_display }}</td>
+    <td class="num" data-libelle="{% translate 'Remise' %}">{{ l.promo.libelle_remise }}{% if l.a_valider %} <span class="petit texte-sourdine">· {% translate "validation Direction" %}</span>{% endif %}</td>
+    <td class="num" data-libelle="{% translate 'Période (Douala)' %}">{% if l.promo.debut %}{{ l.promo.debut|date:"j M Y, H:i" }}{% else %}—{% endif %} → {% if l.promo.fin %}{{ l.promo.fin|date:"j M Y, H:i" }}{% else %}—{% endif %}</td>
+    <td class="num" data-libelle="{% translate 'Utilisations' %}">{{ l.usages }}{% if l.promo.limite_globale %} / {{ l.promo.limite_globale }}{% endif %}</td>
+    <td data-libelle="{% translate 'État' %}">{{ l.promo.get_statut_display }}{% if l.promo.statut == "active" %} · {% if l.periode == "avenir" %}{% translate "à venir" %}{% elif l.periode == "terminee" %}{% translate "terminée" %}{% else %}{% translate "en cours" %}{% endif %}{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="6" class="etat-vide">{% translate "Aucune promotion dans cette vue." %}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

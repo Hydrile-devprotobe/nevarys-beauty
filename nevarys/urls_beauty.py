@@ -5,6 +5,7 @@ from django.urls import include, path
 from boxes import views as box_views
 from core import views as core_views
 from customers import api as api_client
+from promotions import views as promo_views
 from reviews import views as avis
 from storefront import achat, api, apres_vente, views
 
@@ -16,6 +17,9 @@ urlpatterns = [
     path("medias/", include("media.urls")),
     path("compte/", include("customers.urls")),
     path("assistant/", include("assistant.urls")),
+    path("promotions/", promo_views.liste, name="promotions"),
+    path("promotions/<slug:slug>/", promo_views.detail, name="promotion"),
+    path("panier/code/", promo_views.code, name="panier_code"),
     path("coffrets/", box_views.coffrets, name="coffrets"),
     path("coffrets/<slug:slug>/", box_views.coffret, name="coffret"),
     path("box/", box_views.liste_box, name="box_liste"),

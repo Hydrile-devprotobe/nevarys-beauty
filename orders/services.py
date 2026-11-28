@@ -289,6 +289,7 @@ def creer_commande(
     cle_idempotence=None,
     empreinte_requete="",
     cgv=False,
+    code_promo="",
 ):
     """Crée la commande, réserve le stock et persiste la tentative (sans réseau)."""
     from payments.models import TentativePaiement
@@ -356,7 +357,27 @@ def creer_commande(
         sous_total += total_ligne
         taxes += taxe
         lignes_commande.append((v, demande, prix[v.pk], taux_pb, taxe, total_ligne))
-    total = sous_total + zone.frais
+    # Promotions (D06) : évaluées sous verrou, remise répartie par ligne pour recalculer les taxes sur le net.
+    from promotions import services as promos
+
+    evaluation = promos.evaluer(
+        [{"variante": v, "total": total_ligne} for v, _d, _p, _t, _x, total_ligne in lignes_commande],
+        code_promo,
+        email,
+        verrou=True,
+    )
+    if code_promo and evaluation.erreur_code and not evaluation.appliquees:
+        raise CommandeRefusee("promo", evaluation.erreur_code, {"code_promo": evaluation.erreur_code})
+    remise = evaluation.remise
+    if remise:
+        taxes, nouvelles = 0, []
+        for v, demande, prix_unitaire, taux_pb, _taxe, total_ligne in lignes_commande:
+            net = total_ligne - evaluation.repartition.get(v.pk, 0)
+            taxe = round(net * taux_pb / (10000 + taux_pb))
+            taxes += taxe
+            nouvelles.append((v, demande, prix_unitaire, taux_pb, taxe, total_ligne))
+        lignes_commande = nouvelles
+    total = sous_total - remise + zone.frais
     if total_attendu is not None and total_attendu != total:
         raise CommandeRefusee("prix", _("Le total a changé : %(t)s.") % {"t": fcfa(total)})
 
@@ -376,6 +397,8 @@ def creer_commande(
         repere=" ".join((coordonnees.repere or "").split())[:96],
         operateur=operateur,
         sous_total=sous_total,
+        remise=remise,
+        code_promo=(code_promo or "").strip().upper()[:30] if remise else "",
         frais_livraison=zone.frais,
         taxes_incluses=taxes,
         total=total,
@@ -402,6 +425,7 @@ def creer_commande(
             selection=list(dict.fromkeys(demande.selection or ())),
             personnalisation=nettoyer_personnalisation(demande.personnalisation),
         )
+    promos.enregistrer(commande, evaluation)
     # Une réservation par variante réellement consommée (articles simples ou composants), quantités agrégées.
     for variante_id in sorted(besoins_total):
         Reservation.objects.create(commande=commande, variante_id=variante_id, quantite=besoins_total[variante_id])

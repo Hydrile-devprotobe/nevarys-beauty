@@ -1073,3 +1073,12 @@ body.workshop[data-densite="compacte"] .tableau th, body.workshop[data-densite="
 body.workshop[data-animations="reduites"] *, body.workshop[data-animations="reduites"] *::before, body.workshop[data-animations="reduites"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 
 .carte-statut h2 { hyphens: manual; overflow-wrap: normal; }
+
+/* --- Promotions (D06) --- */
+.remise { color: var(--ok); font-weight: 700; }
+.compte-a-rebours { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 4px 10px; border-radius: 999px; background: rgba(229, 0, 164, .14); color: var(--nx-or); font-variant-numeric: tabular-nums; font-weight: 700; font-size: .875rem; }
+.badge-promo { position: absolute; top: 10px; left: 10px; z-index: 2; padding: 3px 10px; border-radius: 999px; background: var(--nx-magenta-sombre, #c4008c); color: #fff; font-weight: 800; font-size: .75rem; letter-spacing: .02em; }
+.prix-barre { text-decoration: line-through; color: var(--nx-mauve); font-weight: 500; margin-right: 8px; }
+.b-banniere { text-align: center; padding: 8px 16px; background: linear-gradient(90deg, var(--nx-imperial), var(--nx-magenta-sombre, #c4008c)); color: #fff; font-weight: 600; font-size: .875rem; }
+.b-banniere a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.badge-promo-ligne { color: var(--nx-or); }

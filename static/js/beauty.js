@@ -155,3 +155,22 @@ document.addEventListener("DOMContentLoaded", () => {
   cases.forEach((c) => { if (c.disabled) c.dataset.epuise = "1"; c.addEventListener("change", maj); });
   maj();
 })();
+
+// Compte à rebours des ventes flash (D06). La fin vient du serveur ; la remise est de toute façon revérifiée par le serveur.
+(() => {
+  const minuteurs = [...document.querySelectorAll("[data-compte-a-rebours]")];
+  if (!minuteurs.length) return;
+  const maj = () => {
+    const maintenant = Date.now();
+    minuteurs.forEach((el) => {
+      const reste = Math.max(0, new Date(el.dataset.compteARebours).getTime() - maintenant);
+      const t = el.querySelector("time");
+      if (!t) return;
+      if (reste === 0) { t.textContent = "0 s"; return; }
+      const j = Math.floor(reste / 86400000), h = Math.floor(reste / 3600000) % 24, m = Math.floor(reste / 60000) % 60, s = Math.floor(reste / 1000) % 60;
+      t.textContent = j ? `${j} j ${h} h ${m} min` : h ? `${h} h ${String(m).padStart(2, "0")} min ${String(s).padStart(2, "0")} s` : `${m} min ${String(s).padStart(2, "0")} s`;
+    });
+  };
+  maj();
+  setInterval(maj, 1000);
+})();

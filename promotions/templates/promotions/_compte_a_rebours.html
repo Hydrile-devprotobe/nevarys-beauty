@@ -1,0 +1,1 @@
+{% load i18n %}{% if fin %}<p class="compte-a-rebours" data-compte-a-rebours="{{ fin|date:'c' }}" role="timer" aria-live="off"><span class="sr-only">{% translate "Temps restant" %} : </span><time datetime="{{ fin|date:'c' }}">{{ fin|timeuntil }}</time></p>{% endif %}

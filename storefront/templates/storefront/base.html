@@ -14,6 +14,7 @@
   <div class="bandeau-reseau" role="status" data-reseau hidden>{% include "includes/icone.html" with nom="horsligne" %}<span><strong>{% translate "Connexion perdue." %}</strong> {% translate "Votre panier est conservé. Les achats et paiements reprendront au retour du réseau." %}</span><button class="btn btn--or" type="button" data-reseau-recharger>{% translate "Réessayer" %}</button></div>
   <header class="b-entete">
     {% if bandeau_environnement %}<p class="bandeau-env">{{ bandeau_environnement }} · {% translate "données fictives" %}</p>{% endif %}
+    {% if banniere %}<div class="b-banniere" role="region" aria-label="{% translate 'Annonce' %}">{% if banniere.lien %}<a href="{{ banniere.lien }}">{{ banniere.texte }}</a>{% else %}{{ banniere.texte }}{% endif %}</div>{% endif %}
     <div class="b-annonce"><div class="interieur">
       <p>{% include "includes/icone.html" with nom="camion" taille="s" %}<span>{% translate "Livraison par zone" %}<span class="long"> · {% translate "frais et délai affichés avant paiement" %}</span> · {% translate "Prix en FCFA" %}</span></p>
       <span class="operateurs" aria-label="{% translate 'Paiement MTN MoMo et Orange Money' %}"><span class="mtn">MTN MoMo</span><span class="sep" aria-hidden="true">/</span><span class="orange">Orange Money</span></span>

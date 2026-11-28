@@ -1,0 +1,20 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Bannières" %}{% endblock %}
+{% block fil %}{% translate "Bannières" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Bannières" %}</h1><p class="petit texte-sourdine">{% translate "Une seule bannière s’affiche en haut de BEAUTY : la plus prioritaire, dans sa période." %}</p></div>
+  <div class="actions"><a class="btn" href="{% url 'workshop:banniere_nouvelle' %}">{% include "includes/icone.html" with nom="plus" %}{% translate "Nouvelle bannière" %}</a></div></div>
+<p class="petit" role="status">{% if affichee %}{% blocktranslate with t=affichee.texte %}Affichée maintenant : <strong>{{ t }}</strong>{% endblocktranslate %}{% else %}{% translate "Aucune bannière affichée actuellement." %}{% endif %}</p>
+<section class="panneau"><div class="tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{% translate "Bannières" %}</caption>
+  <thead><tr><th scope="col">{% translate "Texte" %}</th><th scope="col">{% translate "Promotion" %}</th><th scope="col">{% translate "Période (Douala)" %}</th><th scope="col">{% translate "Priorité" %}</th><th scope="col">{% translate "État" %}</th><th scope="col"><span class="sr-only">{% translate "Action" %}</span></th></tr></thead>
+  <tbody>{% for b in bannieres %}<tr>
+    <th scope="row" data-libelle="{% translate 'Texte' %}"><a href="{% url 'workshop:banniere' b.pk %}">{{ b.texte }}</a></th>
+    <td data-libelle="{% translate 'Promotion' %}">{{ b.promotion.nom|default:"—" }}</td>
+    <td class="num" data-libelle="{% translate 'Période (Douala)' %}">{% if b.debut %}{{ b.debut|date:"j M Y, H:i" }}{% else %}—{% endif %} → {% if b.fin %}{{ b.fin|date:"j M Y, H:i" }}{% else %}—{% endif %}</td>
+    <td class="num" data-libelle="{% translate 'Priorité' %}">{{ b.priorite }}</td>
+    <td data-libelle="{% translate 'État' %}">{% if b.actif %}{% translate "Active" %}{% else %}{% translate "Désactivée" %}{% endif %}</td>
+    <td><form method="post" action="{% url 'workshop:banniere_basculer' b.pk %}">{% csrf_token %}<button class="btn btn--discret btn--compact" type="submit">{% if b.actif %}{% translate "Désactiver" %}{% else %}{% translate "Activer" %}{% endif %}</button></form></td>
+  </tr>{% empty %}<tr><td colspan="6" class="etat-vide">{% translate "Aucune bannière." %}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

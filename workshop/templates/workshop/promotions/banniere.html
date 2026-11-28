@@ -1,0 +1,11 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% if objet %}{{ objet.texte }}{% else %}{% translate "Nouvelle bannière" %}{% endif %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:bannieres' %}">{% translate "Bannières" %}</a> › {% if objet %}{{ objet.texte }}{% else %}{% translate "Nouvelle bannière" %}{% endif %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% if objet %}{% translate "Modifier la bannière" %}{% else %}{% translate "Nouvelle bannière" %}{% endif %}</h1></div></div>
+<form method="post" class="pile" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <section class="panneau"><header><h2>{% translate "Contenu" %}</h2></header><div class="corps grille-champs deux">{% include "workshop/catalogue/_champ.html" with champ=form.texte %}{% include "workshop/catalogue/_champ.html" with champ=form.lien %}{% include "workshop/catalogue/_champ.html" with champ=form.promotion %}{% include "workshop/catalogue/_champ.html" with champ=form.priorite %}{% include "workshop/catalogue/_champ.html" with champ=form.debut %}{% include "workshop/catalogue/_champ.html" with champ=form.fin %}{% include "workshop/catalogue/_champ.html" with champ=form.actif %}</div></section>
+  <div><button class="btn" type="submit">{% translate "Enregistrer" %}</button></div>
+</form>
+{% endblock %}

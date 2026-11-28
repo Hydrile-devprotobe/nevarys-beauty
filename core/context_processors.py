@@ -16,5 +16,7 @@ def nevarys(request):
         from entreprise.services import logo_public, profil_public
 
         profil = profil_public()
-        contexte.update({"entreprise": profil, "logo_entreprise": logo_public(profil)})
+        from promotions.services import banniere_active
+
+        contexte.update({"entreprise": profil, "logo_entreprise": logo_public(profil), "banniere": banniere_active()})
     return contexte

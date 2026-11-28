@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "assistant",
     "entreprise",
     "boxes",
+    "promotions",
     "storefront",
     "workshop",
 ]
@@ -271,3 +272,7 @@ NEVARYS_FACTURE_DEFINITIVE = env_bool("NEVARYS_FACTURE_DEFINITIVE", False)  # fa
 NEVARYS_ABONNEMENT_GRACE_JOURS = env_int(
     "NEVARYS_ABONNEMENT_GRACE_JOURS", 7
 )  # suspension automatique si l'échéance reste impayée
+
+# --- Promotions (D06) : paramètres de recette, modifiables, jamais une activation commerciale ---
+NEVARYS_PROMO_SEUIL_VALIDATION = env_int("NEVARYS_PROMO_SEUIL_VALIDATION", 20)  # % au-delà duquel la Direction valide
+NEVARYS_PROMO_ESSAIS_CODE = env_int("NEVARYS_PROMO_ESSAIS_CODE", 10)  # essais de code par IP et par 10 minutes

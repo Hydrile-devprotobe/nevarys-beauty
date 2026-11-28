@@ -27,6 +27,8 @@ PERMISSIONS = [
     ("traiter_expeditions", _("Préparer, expédier et traiter les retours")),
     ("voir_crm", _("Voir les fiches clients et leurs notes (CRM)")),
     ("voir_agregats_crm", _("Voir les segments et préférences clients (agrégats)")),
+    ("gerer_promotions", _("Créer et gérer les promotions, codes et bannières")),
+    ("valider_promotions", _("Valider les promotions au-delà du seuil de remise")),
     ("voir_abonnes", _("Voir les abonnés et leurs échéances")),
     ("gerer_abonnes", _("Suspendre, résilier ou relancer un abonnement")),
     ("rapprocher_paiements", _("Rapprocher les paiements")),
@@ -62,6 +64,7 @@ ROLES = {
             "publier_catalogue",
             "gerer_medias",
             "gerer_campagnes",
+            "gerer_promotions",
             "voir_agregats_crm",
         )
     ],

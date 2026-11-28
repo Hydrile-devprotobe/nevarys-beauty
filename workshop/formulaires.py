@@ -22,6 +22,7 @@ from catalog.models import (
 )
 from inventory.models import TypeMouvement
 from media.models import Media
+from promotions.models import Banniere, Promotion, TypePromotion, TypeRemise
 
 
 class SaisieMixin:
@@ -456,3 +457,90 @@ class ReferentielForm(SaisieMixin, forms.Form):
         self.instance.nom, self.instance.ordre, self.instance.actif = d["nom"], d["ordre"], d["actif"]
         self.instance.save()
         return self.instance
+
+
+class PromotionForm(SaisieMixin, forms.ModelForm):
+    """Saisie en heure de Douala. Les règles métier sont contrôlées ici ET par les contraintes de la base."""
+
+    class Meta:
+        model = Promotion
+        fields = [
+            "nom",
+            "description",
+            "type",
+            "code",
+            "type_remise",
+            "valeur",
+            "plafond",
+            "minimum_panier",
+            "categories",
+            "produits",
+            "debut",
+            "fin",
+            "limite_globale",
+            "limite_par_client",
+            "cumulable",
+            "public",
+            "afficher_code",
+        ]
+        widgets = {
+            "debut": DateHeureDouala(),
+            "fin": DateHeureDouala(),
+            "categories": forms.CheckboxSelectMultiple,
+            "produits": forms.SelectMultiple(attrs={"size": 8}),
+        }
+        help_texts = {
+            "code": _("Vide : un code est généré. Majuscules et chiffres, sans espace."),
+            "plafond": _("Remise maximum en FCFA (pour un pourcentage). Vide : aucun plafond."),
+            "minimum_panier": _("0 : aucun minimum. Calculé sur les articles éligibles, hors livraison."),
+            "categories": _("Aucune catégorie ni produit : toute la boutique est concernée."),
+            "limite_globale": _("Vide : illimité. Les commandes échouées, expirées ou annulées ne comptent pas."),
+            "limite_par_client": _("Vide : illimité. Comptée par adresse e-mail de commande."),
+            "cumulable": _("Interdit par défaut : une seule promotion, la plus avantageuse, s'applique."),
+            "afficher_code": _("Le code apparaît sur la page publique des promotions."),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["produits"].queryset = Produit.objects.order_by("nom")
+        self.fields["categories"].required = False
+        self.fields["produits"].required = False
+
+    def clean_code(self):
+        code = (self.cleaned_data.get("code") or "").strip().upper()
+        if code and not code.replace("-", "").isalnum():
+            raise forms.ValidationError(_("Lettres, chiffres et tirets uniquement."))
+        if code and Promotion.objects.filter(code=code).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError(_("Ce code existe déjà."))
+        return code
+
+    def clean(self):
+        donnees = super().clean()
+        debut, fin = donnees.get("debut"), donnees.get("fin")
+        if debut and fin and fin <= debut:
+            self.add_error("fin", _("La fin doit suivre le début."))
+        if donnees.get("type") == TypePromotion.FLASH and not (debut and fin):
+            self.add_error("fin", _("Une vente flash exige un début et une fin."))
+        valeur = donnees.get("valeur")
+        if donnees.get("type_remise") == TypeRemise.POURCENTAGE and valeur and valeur > 100:
+            self.add_error("valeur", _("Un pourcentage ne peut pas dépasser 100."))
+        return donnees
+
+
+class BanniereForm(SaisieMixin, forms.ModelForm):
+    class Meta:
+        model = Banniere
+        fields = ["texte", "lien", "promotion", "debut", "fin", "priorite", "actif"]
+        widgets = {"debut": DateHeureDouala(), "fin": DateHeureDouala()}
+
+    def clean_lien(self):
+        lien = self.cleaned_data.get("lien", "").strip()
+        if lien and not (lien.startswith("/") and not lien.startswith("//")) and not lien.startswith("https://"):
+            raise forms.ValidationError(_("Lien interne (/…) ou https:// uniquement."))
+        return lien
+
+    def clean(self):
+        donnees = super().clean()
+        if donnees.get("debut") and donnees.get("fin") and donnees["fin"] <= donnees["debut"]:
+            self.add_error("fin", _("La fin doit suivre le début."))
+        return donnees

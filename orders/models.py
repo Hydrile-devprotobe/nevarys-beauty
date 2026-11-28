@@ -97,6 +97,8 @@ class Commande(models.Model):
     sous_total = models.PositiveIntegerField(_("sous-total"))
     frais_livraison = models.PositiveIntegerField(_("frais de livraison"))
     taxes_incluses = models.PositiveIntegerField(_("taxes incluses"), default=0)
+    remise = models.PositiveIntegerField(_("remise promotionnelle"), default=0)
+    code_promo = models.CharField(_("code promotionnel saisi"), max_length=30, blank=True)
     total = models.PositiveIntegerField(_("total"))
     cgv_acceptees_le = models.DateTimeField(_("conditions acceptées le"), null=True, blank=True)
     politique_version = models.CharField(_("version des conditions"), max_length=40, blank=True)
@@ -123,8 +125,10 @@ class Commande(models.Model):
         ordering = ["-cree_le"]
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(total=models.F("sous_total") + models.F("frais_livraison")), name="total_coherent"
+                condition=models.Q(total=models.F("sous_total") - models.F("remise") + models.F("frais_livraison")),
+                name="total_coherent",
             ),
+            models.CheckConstraint(condition=models.Q(remise__lte=models.F("sous_total")), name="remise_bornee"),
         ]
 
     def __str__(self):

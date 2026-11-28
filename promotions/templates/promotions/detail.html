@@ -1,0 +1,24 @@
+{% extends "storefront/base.html" %}{% load i18n medias catalogue %}
+{% block titre %}{{ promotion.nom }}{% endblock %}
+{% block description %}{{ promotion.description|truncatechars:158 }}{% endblock %}
+{% block contenu %}
+<nav aria-label="{% translate 'Fil d’Ariane' %}" class="petit fil-ariane"><a href="{% url 'promotions' %}">{% translate "Promotions" %}</a> › <span aria-current="page">{{ promotion.nom }}</span></nav>
+<div class="pile colonne-etroite">
+  <p class="surtitre">{{ promotion.get_type_display }}</p>
+  <h1 class="titre-edito t-xl">{{ promotion.nom }}</h1>
+  <p class="prix-fiche num">{% if promotion.type_remise == "pourcentage" %}−{{ promotion.valeur }} %{% else %}−{{ promotion.valeur }} FCFA{% endif %}</p>
+  {% if promotion.description %}<p>{{ promotion.description }}</p>{% endif %}
+  {% if periode == "en_cours" %}{% include "promotions/_compte_a_rebours.html" with fin=promotion.fin %}{% elif periode == "avenir" %}<p class="statut statut--attente">{% blocktranslate with d=promotion.debut|date:"j F Y, H:i" %}Commence le {{ d }}{% endblocktranslate %}</p>{% endif %}
+  <dl class="liste-definitions carte">
+    {% if promotion.fin %}<div><dt>{% translate "Fin" %}</dt><dd>{{ promotion.fin|date:"j F Y, H:i" }}</dd></div>{% endif %}
+    {% if promotion.minimum_panier %}<div><dt>{% translate "Panier minimum" %}</dt><dd class="num">{{ promotion.minimum_panier|fcfa }}</dd></div>{% endif %}
+    {% if promotion.plafond %}<div><dt>{% translate "Remise maximum" %}</dt><dd class="num">{{ promotion.plafond|fcfa }}</dd></div>{% endif %}
+    <div><dt>{% translate "Cumul" %}</dt><dd>{% if promotion.cumulable %}{% translate "cumulable avec d’autres promotions cumulables" %}{% else %}{% translate "non cumulable : une seule promotion par commande" %}{% endif %}</dd></div>
+    {% if restantes is not None %}<div><dt>{% translate "Utilisations restantes" %}</dt><dd>{{ restantes }}</dd></div>{% endif %}
+    {% if promotion.type == "code" and promotion.afficher_code %}<div><dt>{% translate "Code" %}</dt><dd><strong>{{ promotion.code }}</strong></dd></div>{% endif %}
+  </dl>
+  {% if promotion.type == "code" and not promotion.afficher_code %}<p class="petit texte-sourdine">{% translate "Offre sur code : saisissez le code qui vous a été communiqué dans votre panier." %}</p>{% endif %}
+</div>
+{% if produits %}<section class="b-section" aria-labelledby="t-prod"><h2 id="t-prod" class="titre-edito t-l titre-trait">{% if perimetre %}{% translate "Articles concernés" %}{% else %}{% translate "Sur toute la boutique" %}{% endif %}</h2>
+  <ul class="grille-produits">{% for p in produits %}{% include "storefront/_carte.html" %}{% endfor %}</ul></section>{% endif %}
+{% endblock %}

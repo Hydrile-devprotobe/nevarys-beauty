@@ -32,12 +32,19 @@
   </section>
   <aside class="recap" aria-labelledby="titre-recap">
     <h2 id="titre-recap" class="titre-edito t-m">{% translate "Récapitulatif" %}</h2>
+    <form method="post" action="{% url 'panier_code' %}" class="pile-s" aria-label="{% translate 'Code promotionnel' %}">{% csrf_token %}
+      {% if code_promo and evaluation.code_applique %}<p class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% blocktranslate with c=code_promo %}Code {{ c }} appliqué{% endblocktranslate %}</p><button class="btn btn--discret btn--compact" name="action" value="retirer" type="submit">{% translate "Retirer le code" %}</button>
+      {% else %}<div class="champ"><label for="code-promo">{% translate "Code promotionnel" %} <span class="facultatif">({% translate "facultatif" %})</span></label><input id="code-promo" name="code" class="saisie" maxlength="30" autocomplete="off" autocapitalize="characters" value="{{ code_promo }}"{% if evaluation.erreur_code %} aria-invalid="true" aria-describedby="erreur-code"{% endif %}></div>
+      {% if evaluation.erreur_code %}<p class="erreur-champ" id="erreur-code" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ evaluation.erreur_code }}</p>{% endif %}
+      <button class="btn btn--discret btn--compact" type="submit">{% translate "Appliquer" %}</button>{% endif %}
+    </form>
     <dl>
       <div><dt>{% translate "Sous-total" %}</dt><dd class="num">{{ sous_total|fcfa }}</dd></div>
+      {% for promo, montant in evaluation.appliquees %}<div><dt>{{ promo.nom }}</dt><dd class="num remise">−{{ montant|fcfa }}</dd></div>{% endfor %}
       <div><dt>{% translate "Livraison" %}</dt><dd>{% if frais_min %}{% blocktranslate with f=frais_min|fcfa %}Selon la zone, dès {{ f }}{% endblocktranslate %}{% else %}—{% endif %}</dd></div>
     </dl>
     <div class="barre-achat">
-      <div class="resume"><strong class="num">{{ sous_total|fcfa }}</strong><span>{% translate "Sous-total, hors livraison" %}</span></div>
+      <div class="resume"><strong class="num">{{ sous_total_net|fcfa }}</strong><span>{% translate "Sous-total, hors livraison" %}</span></div>
       {% if bloquant %}<button class="btn" type="button" disabled aria-describedby="note-bloquant">{% translate "Continuer vers la livraison" %}</button>{% else %}<a class="btn" href="{% url 'commande' %}">{% translate "Continuer vers la livraison" %}</a>{% endif %}
     </div>
     {% if bloquant %}<p class="erreur-champ" id="note-bloquant">{% include "includes/icone.html" with nom="alerte" taille="s" %}{% translate "Retirez ou ajustez les articles indisponibles pour continuer." %}</p>{% endif %}

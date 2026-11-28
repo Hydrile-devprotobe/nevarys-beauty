@@ -1,0 +1,13 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Promotions" %}{% endblock %}
+{% block contenu %}
+<div class="b-section entete-boutique"><h1 class="titre-edito t-xl">{% translate "Promotions" %}</h1><p class="texte-sourdine">{% translate "Offres en cours, avec leurs conditions. Une seule promotion s’applique par commande, sauf mention contraire." %}</p></div>
+{% if en_cours %}<ul class="grille-produits">{% for p in en_cours %}<li class="carte-produit"><a class="carte-lien" href="{% url 'promotion' p.slug %}"><div class="carte-corps">
+  <span class="categorie">{{ p.get_type_display }}</span><span class="nom">{{ p.nom }}</span>
+  <span class="prix num">{% if p.type_remise == "pourcentage" %}−{{ p.valeur }} %{% else %}−{{ p.valeur }} FCFA{% endif %}</span>
+  {% if p.description %}<span class="format">{{ p.description|truncatechars:90 }}</span>{% endif %}
+  {% include "promotions/_compte_a_rebours.html" with fin=p.fin %}
+</div></a></li>{% endfor %}</ul>
+{% else %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="etiquette" taille="l" %}</div><h2 class="titre-edito t-m">{% translate "Aucune promotion en cours" %}</h2><p class="texte-sourdine">{% translate "Revenez bientôt : les offres sont annoncées ici et sur l’accueil." %}</p><a class="btn btn--or" href="{% url 'boutique' %}">{% translate "Découvrir la boutique" %}</a></div>{% endif %}
+{% if a_venir %}<section class="pile-s" aria-labelledby="t-venir"><h2 id="t-venir" class="titre-edito t-m">{% translate "À venir" %}</h2><ul class="liste-nue pile-s">{% for p in a_venir %}<li class="carte ligne-entre"><a href="{% url 'promotion' p.slug %}">{{ p.nom }}</a><span class="petit texte-sourdine">{% blocktranslate with d=p.debut|date:"j F Y, H:i" %}dès le {{ d }}{% endblocktranslate %}</span></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

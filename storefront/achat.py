@@ -26,6 +26,7 @@ from orders.models import Commande, DemandeSAV, Politique, StatutPaiement, TypeS
 from payments import services as paiements
 from payments.fournisseurs import simule
 from payments.models import PaiementSimule, TentativePaiement
+from promotions import services as promos
 from reviews import services as avis_services
 
 from .views import _contexte
@@ -52,6 +53,12 @@ def _memoriser(request, commande):
     request.session["commandes"] = [str(commande.pk), *ids][:5]
 
 
+def _evaluer_promotions(request, lignes, email=""):
+    """Promotions du panier : remises automatiques et code saisi (le serveur reste seul juge)."""
+    vendables = [{"variante": lg["variante"], "total": lg["total"]} for lg in lignes if lg["vendable"]]
+    return promos.evaluer(vendables, request.session.get("code_promo", ""), email)
+
+
 def _commande_en_cours(request):
     ids = request.session.get("commandes", [])
     return (
@@ -69,6 +76,7 @@ def panier(request):
     lignes = commandes.lignes_du_panier(commandes.panier_de_session(request.session), marche)
     sous_total = sum(lg["total"] for lg in lignes if lg["vendable"])
     bloquant = any(not lg["vendable"] or lg["disponible"] < lg["quantite"] for lg in lignes)
+    evaluation = _evaluer_promotions(request, lignes)
     return render(
         request,
         "storefront/achat/panier.html",
@@ -76,6 +84,10 @@ def panier(request):
             **_contexte(request),
             "lignes": lignes,
             "sous_total": sous_total,
+            "evaluation": evaluation,
+            "remise": evaluation.remise,
+            "sous_total_net": sous_total - evaluation.remise,
+            "code_promo": request.session.get("code_promo", ""),
             "bloquant": bloquant,
             "noindex": True,
             "en_cours": _commande_en_cours(request),
@@ -227,6 +239,9 @@ def commande(request):
     sous_total = sum(lg["total"] for lg in lignes)
     client = getattr(request, "client", None)
     adresses_client = list(client.adresses.select_related("zone")) if client else []
+    email_promo = (request.POST.get("email") or (client.email if client else "")).strip().lower()
+    evaluation = _evaluer_promotions(request, lignes, email_promo)
+    sous_total_net = sous_total - evaluation.remise
     form = CommandeForm(
         request.POST or None,
         zones=zones,
@@ -254,12 +269,17 @@ def commande(request):
                 "web",
                 fournisseur=settings.NEVARYS_PAIEMENT_ADAPTATEUR,
                 total_attendu=d["total_attendu"],
+                code_promo=request.session.get("code_promo", ""),
                 cgv=d["cgv"],
             )
         except commandes.CommandeRefusee as refus:
             if refus.code == "stock":
                 messages.error(request, refus.message)
                 return redirect("panier")
+            if refus.code == "promo":
+                request.session.pop("code_promo", None)  # code devenu invalide : retiré, le client est prévenu
+                messages.error(request, refus.message)
+                return redirect("commande")
             if refus.code == "prix":
                 avis_prix = refus.message
             for champ, message in refus.champs.items():
@@ -271,6 +291,7 @@ def commande(request):
             if client is not None:
                 Commande.objects.filter(pk=nouvelle.pk, client__isnull=True).update(client=client)
             panier_obj.lignes.all().delete()
+            request.session.pop("code_promo", None)
             _memoriser(request, nouvelle)
             tentative = paiements.initier(paiements.tentative_active(nouvelle) or nouvelle.tentatives.first())
             if tentative.url_paiement and tentative.statut == "en_attente":
@@ -288,7 +309,10 @@ def commande(request):
             "zone_choisie": zone_choisie,
             "sous_total": sous_total,
             "frais": frais,
-            "total": sous_total + (frais or 0),
+            "total": sous_total_net + (frais or 0),
+            "remise": evaluation.remise,
+            "evaluation": evaluation,
+            "sous_total_net": sous_total_net,
             "avis_prix": avis_prix,
             "simulation": settings.NEVARYS_PAIEMENT_ADAPTATEUR == "simule",
             "noindex": True,

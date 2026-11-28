@@ -10,6 +10,7 @@ from campaigns.services import campagne_affichee
 from catalog import recommandations, vitrine
 from catalog.models import marche_actif
 from media.templatetags.medias import url_derive
+from promotions import services as promos
 from reviews import services as avis_services
 
 
@@ -188,11 +189,15 @@ def produit(request, slug):
     variantes = obj.variantes_vendues
     choisie = _variante_choisie(variantes, request.GET.get("variante"))
     moyenne, nb_avis = avis_services.resume(obj)
+    promo = promos.promotion_de_produit(obj)
+    prix_promo = promos.prix_remise(choisie.montant, promo) if promo and choisie and choisie.montant else None
     return render(
         request,
         "storefront/produit.html",
         {
             **contexte,
+            "promo_produit": promo if prix_promo is not None and prix_promo < choisie.montant else None,
+            "prix_promo": prix_promo,
             "produit": obj,
             "variantes": variantes,
             "choisie": choisie,

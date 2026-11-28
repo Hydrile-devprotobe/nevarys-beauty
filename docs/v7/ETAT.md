@@ -169,3 +169,14 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Nouvelle colonne `mobile`** : distingue les API disponibles des interfaces mobiles développées. API prêtes : jeton client (B007), favoris (B031, B032). Interface présente mais non revérifiée sur appareil : 23 éléments du parcours d'achat de l'app V4–V5. Interface absente (lot L8) : 120 éléments. Aucune interface mobile n'est comptée « complet testé » tant qu'elle n'est pas testée sur appareil.
 - **Paramètres commerciaux** : tous restent des valeurs de recette configurables (seuil VIP, délai de grâce, fenêtre de rappel…) ; aucune activation commerciale.
 
+
+## Lot D06 — Promotions, codes, ventes flash, bannières (session 4)
+
+- **Éléments** : B048, B094, B095, W074–W078 → *complet testé* (8). Registre : 201/344 (58 %).
+- **Règles livrées** (D06 option C) : types code / automatique / flash ; pourcentage ou montant ; plafond ; panier minimum ; éligibilité catégories/produits ; période ; limites globale et par client (comptées dynamiquement, hors commandes échouées/expirées/annulées, sous verrou à la création de commande) ; **cumul interdit par défaut** (une seule promotion, la plus avantageuse ; cumul seulement si toutes sont cumulables) ; remise jamais supérieure au sous-total (contrainte base) ; taxes recalculées sur le net par ligne ; **validation Direction au-delà de 20 %** (`NEVARYS_PROMO_SEUIL_VALIDATION`, paramètre de recette) ; essais de code limités par IP (`NEVARYS_PROMO_ESSAIS_CODE`).
+- **BEAUTY** : champ code au panier, remise au panier et à la commande, `/promotions/`, `/promotions/<slug>/`, prix barré + compte à rebours (échéance serveur) sur la fiche, bannière d'annonce.
+- **WORKSHOP** : `/promotions/` (liste, filtres d'état), création/édition en brouillon, activation, validation/renvoi Direction, suspension (dialogue de confirmation), codes, ventes flash, bannières ; tout journalisé (`AuditEvent.PROMOTION`).
+- **Migrations** : `promotions.0001`, `orders.0005` (remise, code_promo, contraintes `total_coherent`/`remise_bornee`), `accounts.0004` (permissions), `operations.0013`.
+- **Tests** : 44 nouveaux (promotions) ; suite complète 667 verts ; Chromium `node scripts/interface-audit/promotions.js` 19/19 dont 16 largeurs (320→1920) sur 3 pages BEAUTY et 4 pages WORKSHOP. Captures : `docs/v7/captures/d06-*.png`.
+- **Mobile** : l'API de commande ne transmet pas encore de code promotionnel ; les remises automatiques/flash modifient le total (avis de prix existant). Interface mobile des promotions : lot D18/L8.
+- **Aucun** paiement réel, remboursement ou prélèvement automatique ; aucune activation de service externe.
