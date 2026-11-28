@@ -18,6 +18,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from catalog.models import marche_actif
+from customers import services as services_clients
 from orders import services as commandes
 from orders.models import Commande, StatutPaiement
 from payments import services as paiements
@@ -55,13 +56,25 @@ def representation(commande):
     return corps
 
 
+def _jeton_porteur(request):
+    entete = request.headers.get("Authorization", "")
+    return entete[7:].strip() if entete.lower().startswith("bearer ") else ""
+
+
 def _lire(corps):
     customer = corps.get("customer") or {}
     lignes = corps.get("lines")
     if not isinstance(lignes, list) or not isinstance(customer, dict):
         raise ValueError
     demandes = [
-        commandes.LigneDemandee(str(lg["sku"]), int(lg["quantity"]), int(lg["expectedUnitAmount"])) for lg in lignes
+        commandes.LigneDemandee(
+            str(lg["sku"]),
+            int(lg["quantity"]),
+            int(lg["expectedUnitAmount"]),
+            tuple(str(s).strip().upper() for s in (lg.get("selection") or [])),
+            lg.get("personalization") if isinstance(lg.get("personalization"), dict) else None,
+        )
+        for lg in lignes
     ]
     coordonnees = commandes.Coordonnees(
         str(customer.get("name", "")),
@@ -88,6 +101,7 @@ def creer(request):
         return _erreur(422, "invalid_body")
     if corps.get("acceptedTerms") is not True:  # même exigence que la case CGV du web
         return _erreur(422, "terms_required", message="Acceptez les conditions de vente.", fields=["acceptedTerms"])
+    client = services_clients.client_par_jeton(_jeton_porteur(request))
     marche = marche_actif()
     if marche is None or corps.get("country") != marche.code or corps.get("currency") != marche.devise:
         return _erreur(422, "market_unavailable")
@@ -103,17 +117,23 @@ def creer(request):
                 "app",
                 fournisseur=settings.NEVARYS_PAIEMENT_ADAPTATEUR,
                 total_attendu=total_attendu,
+                code_promo=str(corps.get("promoCode") or "")[:30],
+                code_carte=str(corps.get("giftCardCode") or "")[:40],
                 cle_idempotence=cle,
                 empreinte_requete=empreinte,
                 cgv=True,
             )
         except commandes.CommandeRefusee as refus:
-            code = 409 if refus.code in ("prix", "stock") else 422
+            code = 409 if refus.code in ("prix", "stock") else 422  # promo/carte invalides : 422, corrigeables
             return _erreur(code, refus.code, message=refus.message, fields=list(refus.champs))
         except IntegrityError:  # deux envois simultanés de la même clé
             existante = Commande.objects.get(cle_idempotence=cle)
         else:
-            paiements.initier(existante.tentatives.get())
+            if client is not None:  # commande rattachée au compte du titulaire du jeton (jamais à un autre)
+                Commande.objects.filter(pk=existante.pk, client__isnull=True).update(client=client)
+            tentative = existante.tentatives.first()
+            if tentative is not None:  # absente si la carte cadeau couvre tout le total
+                paiements.initier(tentative)
             existante.refresh_from_db()
             return JsonResponse(representation(existante), status=201)
     if existante.empreinte_requete != empreinte:
