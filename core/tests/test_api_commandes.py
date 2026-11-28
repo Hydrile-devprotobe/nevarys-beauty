@@ -239,3 +239,27 @@ class ApresVenteTests(Base):
     def test_retour_corps_invalide(self):
         c = self.commande_livree()
         self.assertEqual(self.post(f"/api/orders/{c.reference}/return", {"type": "retour"}).status_code, 422)
+
+
+class DevisZoneEtPaiementTests(Base):
+    def test_produit_limite_a_d_autres_zones_bloque_le_devis(self):
+        from catalog.tests.fabriques import zone as fabrique_zone
+
+        autre = fabrique_zone(self.marche, slug="yaounde-pilote", frais=2000)
+        self.variante.produit.zones_autorisees.add(autre)
+        d = self.post(
+            "/api/cart/quote", {"lines": [{"sku": "SERUM-30", "quantity": 1}], "zoneId": "douala-pilote"}, ""
+        ).json()
+        self.assertEqual((d["lines"][0]["error"], d["blocking"]), ("zone_not_allowed", True))
+        ok = self.post(
+            "/api/cart/quote", {"lines": [{"sku": "SERUM-30", "quantity": 1}], "zoneId": "yaounde-pilote"}, ""
+        ).json()
+        self.assertFalse(ok["blocking"])
+
+    def test_detail_d_une_commande_en_attente_expose_le_paiement_et_les_motifs(self):
+        r = self.commander(jeton=self.jeton)
+        detail = self.get(f"/api/orders/{r.json()['reference']}").json()
+        self.assertTrue(detail["paymentUrl"])
+        self.assertIn("defaut", [m["code"] for m in detail["returnReasons"]])
+        self.post(f"/api/orders/{r.json()['reference']}/cancel", {})
+        self.assertIsNone(self.get(f"/api/orders/{r.json()['reference']}").json()["paymentUrl"])

@@ -24,6 +24,7 @@ export type RootParams = {
   Favorites: undefined;
   Promotions: undefined;
   Articles: undefined;
+  Article: { slug: string };
   // Achat
   Checkout: undefined;
   Payment: { order: OrderRef; kind: 'order' | 'subscription' | 'giftcard' };

@@ -77,6 +77,7 @@ def devis(request):
     demandes = _lire_lignes(donnees)
     if demandes is None:
         return _erreur(422, "invalid_body", fields=["lines"])
+    zone_choisie = ZoneLivraison.objects.livrables(marche).filter(slug=str(donnees.get("zoneId", ""))).first()
     skus = {d["sku"] for d in demandes}
     variantes = {v.sku: v for v in Variante.objects.filter(sku__in=skus).select_related("produit__categorie")}
     prix = dict(
@@ -96,6 +97,12 @@ def devis(request):
                 besoins = commandes.besoins_de(v, d["quantite"], d["selection"])
                 manque = any(Variante.objects.get(pk=pk).disponible < unites for pk, unites in besoins.items())
                 erreur = "insufficient_stock" if manque else None
+                if zone_choisie is not None and not erreur:
+                    concernes = [v.produit, *(Variante.objects.get(pk=pk).produit for pk in besoins if pk != v.pk)]
+                    for produit in concernes:
+                        autorisees = list(produit.zones_autorisees.values_list("pk", flat=True))
+                        if autorisees and zone_choisie.pk not in autorisees:
+                            erreur = "zone_not_allowed"
             except commandes.CommandeRefusee as refus:
                 erreur = refus.champs.get("lignes") or refus.code
             if not 1 <= d["quantite"] <= commandes.QUANTITE_MAX:
@@ -118,7 +125,7 @@ def devis(request):
         lignes.append(entree)
     email = str(donnees.get("email", ""))[:120]
     evaluation = promos.evaluer(vendables, str(donnees.get("promoCode", "")), email)
-    zone = ZoneLivraison.objects.livrables(marche).filter(slug=str(donnees.get("zoneId", ""))).first()
+    zone = zone_choisie
     frais = zone.frais if zone else None
     net = sous_total - evaluation.remise
     carte_code = str(donnees.get("giftCardCode", "")).strip()
@@ -166,6 +173,16 @@ def _resume(c):
 
 def _evenements(c):
     return [{"type": e.type, "label": e.libelle, "date": _iso(e.cree_le)} for e in c.evenements.order_by("cree_le")]
+
+
+def _lien_paiement(c):
+    """Page de paiement du prestataire tant que le paiement peut reprendre (commande en attente seulement)."""
+    from payments import services as paiements
+
+    if c.statut_paiement != StatutPaiement.EN_ATTENTE or c.annulee_le:
+        return None
+    tentative = paiements.tentative_active(c)
+    return tentative.url_paiement if tentative is not None and tentative.url_paiement else None
 
 
 def _detail(c):
@@ -243,6 +260,8 @@ def _detail(c):
         if c.numerique
         else [],
         "receiptAvailable": c.statut_paiement == StatutPaiement.PAYE,
+        "paymentUrl": _lien_paiement(c),
+        "returnReasons": [{"code": code, "label": str(libelle)} for code, libelle in av.MOTIFS_RETOUR],
     }
 
 
