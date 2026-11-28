@@ -45,6 +45,14 @@ class Promotion(models.Model):
     fin = models.DateTimeField(_("fin"), null=True, blank=True)
     limite_globale = models.PositiveIntegerField(_("utilisations maximum (toutes)"), null=True, blank=True)
     limite_par_client = models.PositiveIntegerField(_("utilisations maximum par client"), null=True, blank=True)
+    niveau_minimum = models.CharField(
+        _("niveau PRIVILÈGE minimum"),
+        max_length=10,
+        blank=True,
+        default="",
+        choices=[("silver", "Silver"), ("gold", "Gold"), ("platinum", "Platinum")],
+    )
+    reserve_a = models.EmailField(_("réservée à (e-mail)"), max_length=120, blank=True, default="")
     cumulable = models.BooleanField(_("cumulable avec d'autres promotions"), default=False)
     public = models.BooleanField(_("affichée sur /promotions/"), default=True)
     afficher_code = models.BooleanField(_("afficher le code au public"), default=False)

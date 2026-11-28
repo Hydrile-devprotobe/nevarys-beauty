@@ -21,6 +21,7 @@ from catalog.models import (
     ZoneLivraison,
 )
 from inventory.models import TypeMouvement
+from loyalty.models import ParametresFidelite, Recompense
 from media.models import Media
 from promotions.models import Banniere, Promotion, TypePromotion, TypeRemise
 
@@ -479,6 +480,7 @@ class PromotionForm(SaisieMixin, forms.ModelForm):
             "fin",
             "limite_globale",
             "limite_par_client",
+            "niveau_minimum",
             "cumulable",
             "public",
             "afficher_code",
@@ -498,6 +500,9 @@ class PromotionForm(SaisieMixin, forms.ModelForm):
             "limite_par_client": _("Vide : illimité. Comptée par adresse e-mail de commande."),
             "cumulable": _("Interdit par défaut : une seule promotion, la plus avantageuse, s'applique."),
             "afficher_code": _("Le code apparaît sur la page publique des promotions."),
+            "niveau_minimum": _(
+                "Offre VIP : réservée aux membres de ce niveau et au-delà (programme ouvert uniquement)."
+            ),
         }
 
     def __init__(self, *args, **kwargs):
@@ -544,3 +549,24 @@ class BanniereForm(SaisieMixin, forms.ModelForm):
         if donnees.get("debut") and donnees.get("fin") and donnees["fin"] <= donnees["debut"]:
             self.add_error("fin", _("La fin doit suivre le début."))
         return donnees
+
+
+class ParametresFideliteForm(SaisieMixin, forms.ModelForm):
+    class Meta:
+        model = ParametresFidelite
+        fields = [
+            "fcfa_par_point",
+            "valeur_point",
+            "validite_mois",
+            "seuil_silver",
+            "seuil_gold",
+            "seuil_platinum",
+            "conversion_minimum",
+            "bon_validite_jours",
+        ]
+
+
+class RecompenseForm(SaisieMixin, forms.ModelForm):
+    class Meta:
+        model = Recompense
+        fields = ["nom", "description", "cout_points", "valeur_fcfa", "niveau_minimum", "ordre", "actif"]

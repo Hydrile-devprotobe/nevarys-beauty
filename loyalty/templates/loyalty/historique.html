@@ -1,0 +1,13 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Historique des points" %}</h1>
+{% include "loyalty/_entete.html" with page_active="historique" %}
+{% if page.object_list %}<div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Mouvements de points" %}</caption>
+  <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Mouvement" %}</th><th scope="col">{% translate "Détail" %}</th><th scope="col">{% translate "Points" %}</th><th scope="col">{% translate "Expire le" %}</th></tr></thead>
+  <tbody>{% for t in page.object_list %}<tr>
+    <td data-libelle="{% translate 'Date' %}">{{ t.cree_le|date:"j M Y" }}</td><td data-libelle="{% translate 'Mouvement' %}">{{ t.get_type_display }}</td><td data-libelle="{% translate 'Détail' %}">{{ t.motif|default:"—" }}</td>
+    <td class="num" data-libelle="{% translate 'Points' %}"><strong>{{ t.points|stringformat:"+d" }}</strong>{% if t.dette %} <span class="petit texte-sourdine">({% blocktranslate with n=t.dette %}dont {{ n }} à déduire des prochains gains{% endblocktranslate %})</span>{% endif %}</td>
+    <td class="num" data-libelle="{% translate 'Expire le' %}">{% if t.expire_le and t.restant %}{{ t.expire_le|date:"j M Y" }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if page.has_other_pages %}<nav class="ligne-entre" aria-label="{% translate 'Pagination' %}">{% if page.has_previous %}<a class="btn btn--discret btn--compact" href="?page={{ page.previous_page_number }}">{% translate "Précédents" %}</a>{% else %}<span></span>{% endif %}{% if page.has_next %}<a class="btn btn--discret btn--compact" href="?page={{ page.next_page_number }}">{% translate "Suivants" %}</a>{% endif %}</nav>{% endif %}
+{% else %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="etiquette" taille="l" %}</div><h2 class="titre-edito t-m">{% translate "Aucun mouvement pour le moment" %}</h2><p class="texte-sourdine">{% translate "Vos points apparaîtront ici après la livraison de vos commandes." %}</p></div>{% endif %}
+{% endblock %}

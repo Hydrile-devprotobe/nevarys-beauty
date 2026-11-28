@@ -1,0 +1,11 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Offres VIP" %}{% endblock %}
+{% block fil %}{% translate "Offres VIP" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Offres VIP" %}</h1><p class="petit texte-sourdine">{% translate "Promotions réservées à un niveau PRIVILÈGE. Elles ne s’appliquent que programme ouvert ; la validation Direction au-delà du seuil reste requise." %}</p></div>
+  <div class="actions">{% for v, l in niveaux %}<a class="btn btn--discret btn--compact" href="{% url 'workshop:promotion_nouvelle' %}?niveau={{ v }}">{% blocktranslate %}Nouvelle offre {{ l }}{% endblocktranslate %}</a>{% endfor %}</div></div>
+{% if not parametres.actif %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Le programme n’est pas ouvert : les offres VIP sont enregistrées mais ne s’appliquent pas." %}</div></div>{% endif %}
+<section class="panneau marge-haut"><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Offres VIP" %}</caption>
+  <thead><tr><th scope="col">{% translate "Offre" %}</th><th scope="col">{% translate "Niveau min." %}</th><th scope="col">{% translate "Remise" %}</th><th scope="col">{% translate "État" %}</th></tr></thead>
+  <tbody>{% for o in offres %}<tr><th scope="row" data-libelle="{% translate 'Offre' %}"><a href="{% url 'workshop:promotion' o.pk %}">{{ o.nom }}</a></th><td data-libelle="{% translate 'Niveau min.' %}">{{ o.get_niveau_minimum_display }}</td><td class="num" data-libelle="{% translate 'Remise' %}">{{ o.libelle_remise }}</td><td data-libelle="{% translate 'État' %}">{{ o.get_statut_display }}</td></tr>{% empty %}<tr><td colspan="4" class="etat-vide">{% translate "Aucune offre VIP." %}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

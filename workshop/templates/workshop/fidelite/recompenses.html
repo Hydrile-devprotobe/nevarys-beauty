@@ -1,0 +1,10 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Récompenses" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:fidelite' %}">{% translate "PRIVILÈGE" %}</a> › {% translate "Récompenses" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Récompenses" %}</h1><p class="petit texte-sourdine">{% translate "Chaque récompense est un bon personnel à usage unique, généré à l’échange." %}</p></div><div class="actions"><a class="btn" href="{% url 'workshop:fidelite_recompense_nouvelle' %}">{% include "includes/icone.html" with nom="plus" %}{% translate "Nouvelle récompense" %}</a></div></div>
+{% include "workshop/fidelite/_etat.html" %}
+<section class="panneau marge-haut"><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Récompenses" %}</caption>
+  <thead><tr><th scope="col">{% translate "Récompense" %}</th><th scope="col">{% translate "Coût" %}</th><th scope="col">{% translate "Bon" %}</th><th scope="col">{% translate "Niveau min." %}</th><th scope="col">{% translate "État" %}</th></tr></thead>
+  <tbody>{% for r in recompenses %}<tr><th scope="row" data-libelle="{% translate 'Récompense' %}"><a href="{% url 'workshop:fidelite_recompense' r.pk %}">{{ r.nom }}</a></th><td class="num" data-libelle="{% translate 'Coût' %}">{{ r.cout_points }} {% translate "pts" %}</td><td class="num" data-libelle="{% translate 'Bon' %}">{{ r.valeur_fcfa|fcfa }}</td><td data-libelle="{% translate 'Niveau min.' %}">{{ r.get_niveau_minimum_display }}</td><td data-libelle="{% translate 'État' %}">{% if r.actif %}{% translate "Proposée" %}{% else %}{% translate "Masquée" %}{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="etat-vide">{% translate "Aucune récompense." %}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

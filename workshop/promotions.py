@@ -93,6 +93,8 @@ def edition(request, pk=None):
     initial = {}
     if promo is None and request.GET.get("type") in TypePromotion.values:
         initial["type"] = request.GET["type"]
+    if promo is None and request.GET.get("niveau") in ("silver", "gold", "platinum"):
+        initial["niveau_minimum"] = request.GET["niveau"]
     form = PromotionForm(request.POST or None, instance=promo, initial=initial)
     if request.method == "POST":
         if not modifiable:

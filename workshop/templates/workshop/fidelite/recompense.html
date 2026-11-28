@@ -1,0 +1,11 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% if objet %}{{ objet.nom }}{% else %}{% translate "Nouvelle récompense" %}{% endif %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:fidelite_recompenses' %}">{% translate "Récompenses" %}</a> › {% if objet %}{{ objet.nom }}{% else %}{% translate "Nouvelle" %}{% endif %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% if objet %}{% translate "Modifier la récompense" %}{% else %}{% translate "Nouvelle récompense" %}{% endif %}</h1></div></div>
+<form method="post" class="pile" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <section class="panneau"><header><h2>{% translate "Contenu" %}</h2></header><div class="corps grille-champs deux">{% include "workshop/catalogue/_champ.html" with champ=form.nom %}{% include "workshop/catalogue/_champ.html" with champ=form.description %}{% include "workshop/catalogue/_champ.html" with champ=form.cout_points %}{% include "workshop/catalogue/_champ.html" with champ=form.valeur_fcfa %}{% include "workshop/catalogue/_champ.html" with champ=form.niveau_minimum %}{% include "workshop/catalogue/_champ.html" with champ=form.ordre %}{% include "workshop/catalogue/_champ.html" with champ=form.actif %}</div></section>
+  <div><button class="btn" type="submit">{% translate "Enregistrer" %}</button></div>
+</form>
+{% endblock %}

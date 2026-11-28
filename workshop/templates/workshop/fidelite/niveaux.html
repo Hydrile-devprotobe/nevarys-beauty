@@ -1,0 +1,12 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Niveaux VIP" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:fidelite' %}">{% translate "PRIVILÈGE" %}</a> › {% translate "Niveaux" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Niveaux VIP" %}</h1><p class="petit texte-sourdine">{% translate "Achats éligibles livrés sur 12 mois glissants, nets des remboursements. Seuils modifiables dans les règles." %}</p></div><div class="actions"><a class="btn btn--discret" href="{% url 'workshop:fidelite_regles' %}">{% translate "Modifier les seuils" %}</a></div></div>
+<section class="panneau"><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Répartition par niveau" %}</caption>
+  <thead><tr><th scope="col">{% translate "Niveau" %}</th><th scope="col">{% translate "À partir de" %}</th><th scope="col">{% translate "Membres" %}</th></tr></thead>
+  <tbody>{% for libelle, seuil, n in paliers %}<tr><th scope="row" data-libelle="{% translate 'Niveau' %}">{{ libelle }}</th><td class="num" data-libelle="{% translate 'À partir de' %}">{{ seuil|fcfa }}</td><td class="num" data-libelle="{% translate 'Membres' %}">{{ n }}</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panneau marge-haut"><header><h2>{% blocktranslate with n=total %}Acheteurs récents ({{ n }}), 50 premiers{% endblocktranslate %}</h2></header><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Acheteurs par montant" %}</caption>
+  <thead><tr><th scope="col">{% translate "E-mail" %}</th><th scope="col">{% translate "Achats 12 mois" %}</th><th scope="col">{% translate "Niveau" %}</th></tr></thead>
+  <tbody>{% for email, montant, niveau in membres %}<tr><td data-libelle="{% translate 'E-mail' %}">{{ email }}</td><td class="num" data-libelle="{% translate 'Achats 12 mois' %}">{{ montant|fcfa }}</td><td data-libelle="{% translate 'Niveau' %}">{{ niveau|title }}</td></tr>{% empty %}<tr><td colspan="3" class="etat-vide">{% translate "Aucune commande livrée sur 12 mois." %}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

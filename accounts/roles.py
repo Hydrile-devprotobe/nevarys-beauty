@@ -28,6 +28,7 @@ PERMISSIONS = [
     ("voir_crm", _("Voir les fiches clients et leurs notes (CRM)")),
     ("voir_agregats_crm", _("Voir les segments et préférences clients (agrégats)")),
     ("gerer_promotions", _("Créer et gérer les promotions, codes et bannières")),
+    ("gerer_fidelite", _("Piloter le programme NÉVARYS PRIVILÈGE (règles, points, récompenses)")),
     ("valider_promotions", _("Valider les promotions au-delà du seuil de remise")),
     ("voir_abonnes", _("Voir les abonnés et leurs échéances")),
     ("gerer_abonnes", _("Suspendre, résilier ou relancer un abonnement")),

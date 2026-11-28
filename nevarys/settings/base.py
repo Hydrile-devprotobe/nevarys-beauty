@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "entreprise",
     "boxes",
     "promotions",
+    "loyalty",
     "storefront",
     "workshop",
 ]

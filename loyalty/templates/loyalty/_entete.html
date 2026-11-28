@@ -1,0 +1,8 @@
+{% load i18n %}{% if not parametres.actif %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div><strong>{% translate "Le programme n’est pas encore ouvert." %}</strong> {% translate "Vos achats ne cumulent pas encore de points. Vous serez prévenu à l’ouverture ; aucune avance n’est promise." %}</div></div>{% endif %}
+<nav class="onglets" aria-label="{% translate 'NÉVARYS PRIVILÈGE' %}">
+  <a href="{% url 'fidelite' %}"{% if page_active == "club" %} aria-current="page"{% endif %}>{% translate "Mon club" %}</a>
+  <a href="{% url 'fidelite_historique' %}"{% if page_active == "historique" %} aria-current="page"{% endif %}>{% translate "Historique" %}</a>
+  <a href="{% url 'fidelite_niveaux' %}"{% if page_active == "niveaux" %} aria-current="page"{% endif %}>{% translate "Niveaux" %}</a>
+  <a href="{% url 'fidelite_recompenses' %}"{% if page_active == "recompenses" %} aria-current="page"{% endif %}>{% translate "Récompenses" %}</a>
+  <a href="{% url 'fidelite_utiliser' %}"{% if page_active == "utiliser" %} aria-current="page"{% endif %}>{% translate "Utiliser mes points" %}</a>
+</nav>

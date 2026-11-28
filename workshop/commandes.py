@@ -17,6 +17,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from entreprise.services import profil_public
 from inventory import services as stock
 from inventory.models import TypeMouvement
+from loyalty import services as fidelite
 from operations.models import AuditEvent, journaliser
 from operations.outbox import mettre_en_file
 from orders import apres_vente as av
@@ -126,6 +127,7 @@ def _etape(commande, request, statut, libelle, **champs):
             mettre_en_file("expedition", f"expedition:{c.pk}", c.email, commande=str(c.pk))
         if statut == StatutLogistique.LIVREE:
             mettre_en_file("livraison", f"livraison:{c.pk}", c.email, commande=str(c.pk))
+            fidelite.crediter_livraison(c)  # points PRIVILÈGE : créditées à la livraison, jamais avant
     return c
 
 

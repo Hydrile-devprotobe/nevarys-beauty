@@ -1,0 +1,12 @@
+{% extends "customers/base_compte.html" %}{% load i18n catalogue %}
+{% block compte %}
+<p class="petit"><a href="{% url 'fidelite_recompenses' %}">‹ {% translate "Récompenses" %}</a></p>
+<h1 class="titre-edito t-xl">{{ r.nom }}</h1>
+{% include "loyalty/_entete.html" with page_active="recompenses" %}
+<p>{{ r.description }}</p>
+<dl class="liste-def"><div><dt>{% translate "Coût" %}</dt><dd class="num">{{ r.cout_points }} {% translate "points" %}</dd></div><div><dt>{% translate "Bon obtenu" %}</dt><dd class="num">{{ r.valeur_fcfa|fcfa }}</dd></div><div><dt>{% translate "Votre solde" %}</dt><dd class="num">{{ solde }} {% translate "points" %}</dd></div></dl>
+<p class="petit texte-sourdine">{% blocktranslate with j=parametres.bon_validite_jours %}Le bon est un code personnel à usage unique, valable {{ j }} jours. Les points échangés ne sont pas restitués si le bon expire.{% endblocktranslate %}</p>
+{% if not parametres.actif %}{% elif not niveau_ok %}<p class="avis avis--info">{% blocktranslate with n=r.get_niveau_minimum_display %}Cette récompense est réservée au niveau {{ n }} et au-delà.{% endblocktranslate %}</p>
+{% elif not assez %}<p class="avis avis--info">{% blocktranslate with n=manque %}Il vous manque {{ n }} points.{% endblocktranslate %}</p>
+{% else %}<form method="post">{% csrf_token %}<button class="btn btn--or" type="submit" data-confirmer="{% blocktranslate with n=r.cout_points %}{{ n }} points seront déduits de votre solde.{% endblocktranslate %}" data-confirmer-titre="{% translate 'Échanger vos points ?' %}" data-confirmer-libelle="{% translate 'Échanger' %}">{% translate "Échanger mes points" %}</button></form>{% endif %}
+{% endblock %}

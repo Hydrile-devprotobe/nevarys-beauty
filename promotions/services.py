@@ -49,6 +49,20 @@ def utilisations(promotion, email=None):
 
 
 def epuisee(promotion, email=None):
+    """Raison pour laquelle la promotion n'est pas utilisable par cette adresse (chaîne vide : utilisable)."""
+    if promotion.reserve_a and (not email or email.strip().lower() != promotion.reserve_a.lower()):
+        return _("Ce code est personnel : il est réservé à un autre compte.")
+    if promotion.niveau_minimum:
+        from loyalty import services as fidelite
+
+        if not fidelite.niveau_suffisant(email, promotion.niveau_minimum):
+            return _("Offre réservée aux membres NÉVARYS PRIVILÈGE du niveau %(n)s et au-delà.") % {
+                "n": promotion.get_niveau_minimum_display()
+            }
+    return _limites(promotion, email)
+
+
+def _limites(promotion, email=None):
     if promotion.limite_globale is not None and utilisations(promotion) >= promotion.limite_globale:
         return _("Cette promotion n'est plus disponible.")
     if (
@@ -177,7 +191,7 @@ def publiques(maintenant=None):
     """Promotions listées sur /promotions/ : actives (en cours ou à venir proche), publiques, non codes secrets."""
     maintenant = maintenant or timezone.now()
     return (
-        Promotion.objects.filter(statut=StatutPromotion.ACTIVE, public=True)
+        Promotion.objects.filter(statut=StatutPromotion.ACTIVE, public=True, reserve_a="", niveau_minimum="")
         .filter(Q(fin__isnull=True) | Q(fin__gt=maintenant))
         .exclude(type=TypePromotion.CODE, afficher_code=False, public=False)
         .order_by("fin", "-pk")

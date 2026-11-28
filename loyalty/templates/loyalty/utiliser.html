@@ -1,0 +1,12 @@
+{% extends "customers/base_compte.html" %}{% load i18n catalogue %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Utiliser mes points" %}</h1>
+{% include "loyalty/_entete.html" with page_active="utiliser" %}
+<p>{% blocktranslate with p=solde v=valeur_max|fcfa %}Vous avez {{ p }} points, soit {{ v }}.{% endblocktranslate %}</p>
+{% if parametres.actif %}<form method="post" class="pile-s" novalidate>{% csrf_token %}
+  {% if erreur %}<p class="erreur-champ" id="erreur-points" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ erreur }}</p>{% endif %}
+  <div class="champ"><label for="points">{% blocktranslate with m=parametres.conversion_minimum %}Points à convertir (minimum {{ m }}){% endblocktranslate %}</label><input id="points" name="points" class="saisie" inputmode="numeric" pattern="[0-9]*" value="{{ saisi }}"{% if erreur %} aria-invalid="true" aria-describedby="erreur-points"{% endif %} required></div>
+  <p class="petit texte-sourdine">{% blocktranslate with v=parametres.valeur_point j=parametres.bon_validite_jours %}1 point = {{ v }} FCFA. Vous recevez un code personnel à usage unique, valable {{ j }} jours, à saisir dans le panier.{% endblocktranslate %}</p>
+  <button class="btn btn--or" type="submit">{% translate "Obtenir mon bon" %}</button></form>
+{% else %}<p class="texte-sourdine">{% translate "L’échange de points ouvrira avec le programme." %}</p>{% endif %}
+{% endblock %}

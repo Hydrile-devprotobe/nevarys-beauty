@@ -180,3 +180,14 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Tests** : 44 nouveaux (promotions) ; suite complète 667 verts ; Chromium `node scripts/interface-audit/promotions.js` 19/19 dont 16 largeurs (320→1920) sur 3 pages BEAUTY et 4 pages WORKSHOP. Captures : `docs/v7/captures/d06-*.png`.
 - **Mobile** : l'API de commande ne transmet pas encore de code promotionnel ; les remises automatiques/flash modifient le total (avis de prix existant). Interface mobile des promotions : lot D18/L8.
 - **Aucun** paiement réel, remboursement ou prélèvement automatique ; aucune activation de service externe.
+
+## Lot D07 — NÉVARYS PRIVILÈGE (session 4)
+
+- **Éléments** : B088–B093, W069, W081–W086 → *complet testé* (13). Registre : 214/344 (62 %), suite complète 699 tests verts.
+- **Valeurs de recette** (D07, modifiables par la Direction dans `/fidelite/regles/`, modifications auditées avec ancienne/nouvelle valeur) : 100 FCFA éligibles = 1 point ; 1 point = 5 FCFA ; validité 12 mois ; niveaux Essentiel < 100 000, Silver 100 000–249 999, Gold 250 000–499 999, Platinum ≥ 500 000 FCFA sur 12 mois glissants ; bon minimum 200 points, validité d'un bon 90 jours.
+- **Règles de gestion** : crédit **après livraison** d'une commande payée (un seul gain par commande, contrainte base) ; base éligible = produits après remise, hors livraison ; points en **lots** consommés par échéance croissante ; expiration par tâche idempotente avec trace ; **retrait proportionnel** au remboursement cumulé, avec dette absorbée par les gains suivants (solde jamais négatif) ; échange contre **bon personnel** (code D06 réservé à l'e-mail du client, usage unique) ; ajustement Direction motivé.
+- **Activation commerciale** : le programme est **fermé par défaut** (aucun gain, aucun échange). L'ouverture est une action explicite de la Direction (confirmation, audit), réversible ; elle doit suivre la validation des marges et des conséquences comptables. Tant qu'il est fermé, BEAUTY l'annonce honnêtement.
+- **Offres VIP (W069)** : promotions D06 avec « niveau minimum » ; ne s'appliquent que programme ouvert et pour un client identifié ; non listées publiquement.
+- **Limites assumées** : les achats d'invités sans compte vérifié ne cumulent pas de points ; un remboursement par API (non activé) qui échouerait ne restituerait pas automatiquement les points ; les points d'un bon expiré ne sont pas restitués (annoncé au client). Interface mobile : lot D18/L8.
+- **Migrations** : `loyalty.0001`, `promotions.0002` (niveau_minimum, reserve_a), `accounts.0005` (permission gerer_fidelite), `operations.0014`.
+- **Tests** : 32 nouveaux (loyalty) ; Chromium `node scripts/interface-audit/fidelite.js` 17/17 dont 16 largeurs (5 pages BEAUTY, 7 pages WORKSHOP). Captures `docs/v7/captures/d07-*.png`.

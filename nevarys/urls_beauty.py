@@ -5,6 +5,7 @@ from django.urls import include, path
 from boxes import views as box_views
 from core import views as core_views
 from customers import api as api_client
+from loyalty import views as fidelite_views
 from promotions import views as promo_views
 from reviews import views as avis
 from storefront import achat, api, apres_vente, views
@@ -27,6 +28,12 @@ urlpatterns = [
     path("box/<slug:slug>/configurer/", box_views.configurer, name="box_configurer"),
     path("box/<slug:slug>/abonner/", box_views.abonner, name="box_abonner"),
     path("abonnement/recapitulatif/", box_views.recapitulatif, name="abonnement_recap"),
+    path("compte/fidelite/", fidelite_views.club, name="fidelite"),
+    path("compte/fidelite/historique/", fidelite_views.historique, name="fidelite_historique"),
+    path("compte/fidelite/niveaux/", fidelite_views.niveaux, name="fidelite_niveaux"),
+    path("compte/fidelite/recompenses/", fidelite_views.recompenses, name="fidelite_recompenses"),
+    path("compte/fidelite/recompenses/<int:pk>/", fidelite_views.recompense, name="fidelite_recompense"),
+    path("compte/fidelite/utiliser/", fidelite_views.utiliser, name="fidelite_utiliser"),
     path("compte/abonnements/", box_views.liste_compte, name="compte_abonnements"),
     path("compte/abonnements/<int:pk>/", box_views.detail_compte, name="compte_abonnement"),
     path("compte/abonnements/<int:pk>/confirmation/", box_views.confirmation, name="compte_abonnement_confirmation"),

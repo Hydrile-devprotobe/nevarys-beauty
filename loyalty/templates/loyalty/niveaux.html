@@ -1,0 +1,9 @@
+{% extends "customers/base_compte.html" %}{% load i18n catalogue %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Niveaux" %}</h1>
+{% include "loyalty/_entete.html" with page_active="niveaux" %}
+<p class="texte-sourdine">{% translate "Votre niveau dépend de vos achats éligibles livrés sur les 12 derniers mois, nets des remboursements." %}</p>
+<ol class="liste-niveaux">{% for p in paliers %}<li{% if p.actuel %} aria-current="true" class="actuel"{% endif %}><h2 class="titre-edito t-m">{{ p.libelle }}{% if p.actuel %} <span class="badge-role">{% translate "votre niveau" %}</span>{% endif %}</h2>
+  <p class="num">{% if p.seuil %}{% blocktranslate with s=p.seuil|fcfa %}À partir de {{ s }}{% endblocktranslate %}{% else %}{% translate "Dès votre inscription" %}{% endif %}</p></li>{% endfor %}</ol>
+<p class="petit texte-sourdine">{% translate "Les offres réservées à un niveau sont annoncées dans la boutique et par e-mail ; aucun avantage n’est promis ici avant son lancement." %}</p>
+{% endblock %}

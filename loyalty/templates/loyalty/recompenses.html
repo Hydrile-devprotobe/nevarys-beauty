@@ -1,0 +1,8 @@
+{% extends "customers/base_compte.html" %}{% load i18n catalogue %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Récompenses" %}</h1>
+{% include "loyalty/_entete.html" with page_active="recompenses" %}
+{% if liste %}<ul class="grille-recompenses">{% for x in liste %}<li class="carte-recompense"><h2 class="titre-edito t-m"><a href="{% url 'fidelite_recompense' x.r.pk %}">{{ x.r.nom }}</a></h2><p>{{ x.r.description }}</p><p class="num"><strong>{{ x.r.cout_points }}</strong> {% translate "points" %} · {{ x.r.valeur_fcfa|fcfa }}</p>
+  <p class="petit">{% if not x.niveau_ok %}{% blocktranslate with n=x.r.get_niveau_minimum_display %}Réservée au niveau {{ n }} et au-delà.{% endblocktranslate %}{% elif x.assez %}{% translate "Vous avez assez de points." %}{% else %}{% translate "Points insuffisants pour le moment." %}{% endif %}</p></li>{% endfor %}</ul>
+{% else %}<div class="vide"><h2 class="titre-edito t-m">{% translate "Aucune récompense proposée pour le moment" %}</h2><p class="texte-sourdine">{% translate "Vous pouvez déjà convertir vos points en bon libre." %}</p><a class="btn btn--or" href="{% url 'fidelite_utiliser' %}">{% translate "Utiliser mes points" %}</a></div>{% endif %}
+{% endblock %}

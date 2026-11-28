@@ -1,0 +1,31 @@
+{% extends "customers/base_compte.html" %}{% load i18n catalogue %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "NÉVARYS PRIVILÈGE" %}</h1>
+{% include "loyalty/_entete.html" with page_active="club" %}
+<section class="carte-fidelite" aria-labelledby="t-solde">
+  <p class="surtitre" id="t-solde">{% translate "Mon solde" %}</p>
+  <p class="solde-points num"><strong>{{ solde }}</strong> <span>{% translate "points" %}</span></p>
+  <p class="petit texte-sourdine">{% blocktranslate with v=valeur_solde|fcfa %}Soit {{ v }} de bons à utiliser.{% endblocktranslate %}</p>
+  {% if bientot %}<p class="petit" role="status">{% blocktranslate with n=bientot d=echeance|date:"j F Y" %}{{ n }} point(s) expirent le {{ d }}.{% endblocktranslate %}</p>{% endif %}
+</section>
+<section class="pile-s" aria-labelledby="t-niveau">
+  <h2 id="t-niveau" class="titre-edito t-m">{% blocktranslate with n=progression.libelle %}Niveau {{ n }}{% endblocktranslate %}</h2>
+  <p class="petit texte-sourdine">{% blocktranslate with m=progression.montant|fcfa %}{{ m }} d’achats livrés sur les 12 derniers mois.{% endblocktranslate %}</p>
+  <div class="barre-progression" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progression.pourcentage }}" aria-label="{% translate 'Progression vers le niveau suivant' %}"><span style="width: {{ progression.pourcentage }}%"></span></div>
+  {% if progression.suivant %}<p class="petit">{% blocktranslate with r=progression.reste|fcfa s=progression.libelle_suivant %}Encore {{ r }} d’achats pour atteindre {{ s }}.{% endblocktranslate %}</p>{% else %}<p class="petit">{% translate "Vous avez atteint le niveau le plus élevé." %}</p>{% endif %}
+</section>
+<section class="pile-s" aria-labelledby="t-regles"><h2 id="t-regles" class="titre-edito t-m">{% translate "Comment ça marche" %}</h2>
+  <ul class="liste-regles">
+    <li>{% blocktranslate with f=parametres.fcfa_par_point %}{{ f }} FCFA d’achats éligibles = 1 point (produits après remise, hors livraison).{% endblocktranslate %}</li>
+    <li>{% blocktranslate with v=parametres.valeur_point %}1 point = {{ v }} FCFA de bon d’achat.{% endblocktranslate %}</li>
+    <li>{% translate "Les points sont crédités une fois la commande livrée." %}</li>
+    <li>{% blocktranslate with m=parametres.validite_mois %}Ils sont valables {{ m }} mois ; les plus anciens sont utilisés en premier.{% endblocktranslate %}</li>
+    <li>{% translate "En cas de remboursement, les points correspondants sont retirés au prorata." %}</li>
+  </ul></section>
+{% if bons %}<section class="pile-s" aria-labelledby="t-bons"><h2 id="t-bons" class="titre-edito t-m">{% translate "Mes bons" %}</h2>
+  <ul class="liste-bons">{% for b in bons %}<li><strong class="num">{{ b.code }}</strong> · {{ b.valeur|fcfa }} · {% blocktranslate with d=b.fin|date:"j M Y" %}valable jusqu’au {{ d }}{% endblocktranslate %}</li>{% endfor %}</ul>
+  <p class="petit texte-sourdine">{% translate "Saisissez le code dans le panier. Ce bon est personnel et à usage unique." %}</p></section>{% endif %}
+{% if dernieres %}<section class="pile-s" aria-labelledby="t-recent"><h2 id="t-recent" class="titre-edito t-m">{% translate "Derniers mouvements" %}</h2>
+  <ul class="liste-mouvements">{% for t in dernieres %}<li><span>{{ t.get_type_display }} · {{ t.cree_le|date:"j M Y" }}</span> <strong class="num">{{ t.points|stringformat:"+d" }}</strong></li>{% endfor %}</ul>
+  <a class="btn btn--discret btn--compact" href="{% url 'fidelite_historique' %}">{% translate "Voir tout l’historique" %}</a></section>{% endif %}
+{% endblock %}

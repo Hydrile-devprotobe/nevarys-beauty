@@ -1,0 +1,16 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "PRIVILÈGE" %}{% endblock %}
+{% block fil %}{% translate "PRIVILÈGE" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "NÉVARYS PRIVILÈGE" %}</h1><p class="petit texte-sourdine">{% translate "Points, passif et mouvements des 30 derniers jours (heure de Douala)." %}</p></div>
+  <div class="actions"><a class="btn btn--discret" href="{% url 'workshop:fidelite_regles' %}">{% translate "Règles et ouverture" %}</a></div></div>
+{% include "workshop/fidelite/_etat.html" %}
+<ul class="tuiles marge-haut">
+  <li class="tuile"><p class="surtitre">{% translate "Points en circulation" %}</p><p class="num t-xl">{{ indic.en_circulation }}</p><p class="petit texte-sourdine">{% blocktranslate with p=indic.passif_fcfa|fcfa %}Passif : {{ p }}{% endblocktranslate %}</p></li>
+  <li class="tuile"><p class="surtitre">{% translate "Clients porteurs de points" %}</p><p class="num t-xl">{{ indic.porteurs }}</p></li>
+  <li class="tuile"><p class="surtitre">{% translate "Gagnés (30 j)" %}</p><p class="num t-xl">{{ indic.gagnes_30j }}</p></li>
+  <li class="tuile"><p class="surtitre">{% translate "Utilisés (30 j)" %}</p><p class="num t-xl">{{ indic.utilises_30j }}</p></li>
+  <li class="tuile"><p class="surtitre">{% translate "Expirés (30 j)" %}</p><p class="num t-xl">{{ indic.expires_30j }}</p></li>
+  <li class="tuile"><p class="surtitre">{% translate "Retirés au remboursement (30 j)" %}</p><p class="num t-xl">{{ indic.retires_30j }}</p></li>
+</ul>
+{% endblock %}

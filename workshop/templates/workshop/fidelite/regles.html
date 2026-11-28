@@ -1,0 +1,21 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Règles PRIVILÈGE" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:fidelite' %}">{% translate "PRIVILÈGE" %}</a> › {% translate "Règles" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Règles du programme" %}</h1><p class="petit texte-sourdine">{% translate "Valeurs de recette. Chaque modification est tracée avec l’ancienne et la nouvelle valeur." %}</p></div></div>
+{% include "workshop/fidelite/_etat.html" %}
+<div class="disposition-edition marge-haut">
+  <form method="post" class="pile" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    <fieldset class="panneau"><legend class="sr-only">{% translate "Gain et validité" %}</legend><header><h2>{% translate "Gain et validité" %}</h2></header><div class="corps grille-champs deux">{% include "workshop/catalogue/_champ.html" with champ=form.fcfa_par_point %}{% include "workshop/catalogue/_champ.html" with champ=form.valeur_point %}{% include "workshop/catalogue/_champ.html" with champ=form.validite_mois %}{% include "workshop/catalogue/_champ.html" with champ=form.conversion_minimum %}{% include "workshop/catalogue/_champ.html" with champ=form.bon_validite_jours %}</div></fieldset>
+    <fieldset class="panneau"><legend class="sr-only">{% translate "Seuils des niveaux" %}</legend><header><h2>{% translate "Seuils des niveaux (12 mois glissants)" %}</h2></header><div class="corps grille-champs deux">{% include "workshop/catalogue/_champ.html" with champ=form.seuil_silver %}{% include "workshop/catalogue/_champ.html" with champ=form.seuil_gold %}{% include "workshop/catalogue/_champ.html" with champ=form.seuil_platinum %}</div></fieldset>
+    <div><button class="btn" type="submit">{% translate "Enregistrer les règles" %}</button></div>
+  </form>
+  <aside class="pile"><section class="panneau" aria-labelledby="t-ouverture"><header><h2 id="t-ouverture">{% translate "Ouverture commerciale" %}</h2></header><div class="corps pile-s">
+    <p class="petit">{% if parametres.actif %}{% translate "Le programme est ouvert." %}{% else %}{% translate "Le programme est fermé." %}{% endif %}</p>
+    <form method="post" action="{% url 'workshop:fidelite_activation' %}">{% csrf_token %}
+      {% if parametres.actif %}<button class="btn btn--bloc btn--discret" name="action" value="fermer" data-confirmer="{% translate 'Plus aucun point ne sera crédité ni échangé. Les points acquis restent valables.' %}" data-confirmer-titre="{% translate 'Fermer le programme ?' %}" data-confirmer-libelle="{% translate 'Fermer' %}" data-confirmer-danger>{% translate "Fermer le programme" %}</button>
+      {% else %}<button class="btn btn--bloc" name="action" value="ouvrir" data-confirmer="{% translate 'Les prochaines livraisons créditeront des points. Confirmez que les marges et les conséquences comptables sont validées.' %}" data-confirmer-titre="{% translate 'Ouvrir le programme ?' %}" data-confirmer-libelle="{% translate 'Ouvrir' %}">{% translate "Ouvrir le programme" %}</button>{% endif %}
+    </form></div></section></aside>
+</div>
+{% endblock %}
