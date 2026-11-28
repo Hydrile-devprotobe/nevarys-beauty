@@ -55,6 +55,9 @@ const stackHeader = {
   headerBackButtonDisplayMode: 'minimal' as const,
 };
 
+// Feuille modale native sur Android/iOS ; l'export web (recette Chromium) ne prend pas en charge ce mode de présentation.
+const MODAL = Platform.OS === 'web' ? 'card' : 'modal';
+
 const tabIcons: Record<keyof TabParams, SymbolName> = { Home: 'home', Shop: 'catalog', Cart: 'bag', Club: 'crown', Account: 'user' };
 const tabLabels: Record<keyof TabParams, string> = { Home: 'Accueil', Shop: 'Boutique', Cart: 'Panier', Club: 'PRIVILÈGE', Account: 'Compte' };
 
@@ -83,7 +86,7 @@ export function RootNavigator() {
   return <Stack.Navigator initialRouteName="Tabs" screenOptions={{ ...stackHeader, contentStyle: { backgroundColor: colors.nocturne }, animation: Platform.OS === 'ios' ? 'default' : 'slide_from_right' }}>
     <Stack.Screen name="Tabs" component={MainTabs} options={{ headerShown: false }} />
     {/* Authentification : présentée comme feuille modale native */}
-    <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Connexion', presentation: 'modal' }} />
+    <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Connexion', presentation: MODAL }} />
     <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Créer un compte' }} />
     <Stack.Screen name="Verify" component={VerifyScreen} options={{ title: 'Vérification', headerBackVisible: false }} />
     <Stack.Screen name="Forgot" component={ForgotScreen} options={{ title: 'Mot de passe oublié' }} />
@@ -105,7 +108,7 @@ export function RootNavigator() {
     <Stack.Screen name="Order" component={member(OrderScreen, 'Order')} options={{ title: 'Commande' }} />
     <Stack.Screen name="Return" component={member(ReturnScreen, 'Return')} options={{ title: 'Retour ou échange' }} />
     <Stack.Screen name="Support" component={member(SupportScreen, 'Support')} options={{ title: 'Aide commande' }} />
-    <Stack.Screen name="Review" component={member(ReviewScreen, 'Review')} options={{ title: 'Votre avis', presentation: 'modal' }} />
+    <Stack.Screen name="Review" component={member(ReviewScreen, 'Review')} options={{ title: 'Votre avis', presentation: MODAL }} />
     {/* Coffrets, Box, abonnements */}
     <Stack.Screen name="Coffrets" component={CoffretsScreen} options={{ title: 'Coffrets' }} />
     <Stack.Screen name="Coffret" component={CoffretScreen} options={{ title: 'Coffret' }} />
@@ -123,7 +126,7 @@ export function RootNavigator() {
     <Stack.Screen name="GiftCards" component={GiftCardsScreen} options={{ title: 'Cartes cadeaux' }} />
     <Stack.Screen name="GiftCard" component={member(GiftCardScreen, 'GiftCard')} options={{ title: 'Carte cadeau' }} />
     <Stack.Screen name="GiftCardBuy" component={GiftCardBuyScreen} options={{ title: 'Offrir une carte' }} />
-    <Stack.Screen name="GiftCardAdd" component={member(GiftCardAddScreen, 'GiftCardAdd')} options={{ title: 'Ajouter une carte', presentation: 'modal' }} />
+    <Stack.Screen name="GiftCardAdd" component={member(GiftCardAddScreen, 'GiftCardAdd')} options={{ title: 'Ajouter une carte', presentation: MODAL }} />
     {/* Assistance */}
     <Stack.Screen name="Messages" component={MessagesScreen} options={{ title: 'Messagerie' }} />
     <Stack.Screen name="Thread" component={member(ThreadScreen, 'Thread')} options={{ title: 'Conversation' }} />
@@ -133,7 +136,7 @@ export function RootNavigator() {
     {/* Compte */}
     <Stack.Screen name="Profile" component={member(ProfileScreen, 'Profile')} options={{ title: 'Mon profil' }} />
     <Stack.Screen name="Addresses" component={AddressesScreen} options={{ title: 'Mes adresses' }} />
-    <Stack.Screen name="AddressEdit" component={member(AddressEditScreen, 'AddressEdit')} options={{ title: 'Adresse', presentation: 'modal' }} />
+    <Stack.Screen name="AddressEdit" component={member(AddressEditScreen, 'AddressEdit')} options={{ title: 'Adresse', presentation: MODAL }} />
     <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Réglages' }} />
     <Stack.Screen name="ChangePassword" component={member(ChangePasswordScreen, 'ChangePassword')} options={{ title: 'Mot de passe' }} />
     <Stack.Screen name="Privacy" component={member(PrivacyScreen, 'Privacy')} options={{ title: 'Confidentialité' }} />
