@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour {{ commande.nom }},
+
+Votre commande {{ commande.reference }} est annulée{% if commande.annulation_par == "equipe" %} par notre équipe{% endif %}.
+{% if commande.paye_le %}Votre paiement de {{ commande.total }} FCFA sera remboursé manuellement par notre équipe, qui vous contacte pour confirmer le moyen et le délai. Aucun montant n'est remboursé automatiquement.{% else %}Aucun paiement n'a été prélevé.{% endif %}
+{% if commande.motif_annulation %}Motif : {{ commande.motif_annulation }}
+{% endif %}
+Suivre votre commande :
+{{ lien_suivi }}
+
+NÉVARYS BEAUTY{% endautoescape %}

@@ -260,3 +260,8 @@ NEVARYS_CRM_SEUIL_VIP = env_int(
 NEVARYS_CRM_FIDELE_COMMANDES = env_int("NEVARYS_CRM_FIDELE_COMMANDES", 3)
 NEVARYS_CRM_NOUVEAU_JOURS = env_int("NEVARYS_CRM_NOUVEAU_JOURS", 30)
 NEVARYS_CRM_INACTIF_JOURS = env_int("NEVARYS_CRM_INACTIF_JOURS", 180)
+
+# --- Après-vente (D17) : délais et documents soumis à validation juridique/fiscale ---
+# 0 = délai non défini : aucune limite appliquée, texte provisoire
+NEVARYS_RETOUR_JOURS = env_int("NEVARYS_RETOUR_JOURS", 0)
+NEVARYS_FACTURE_DEFINITIVE = env_bool("NEVARYS_FACTURE_DEFINITIVE", False)  # faux : justificatif marqué « provisoire »

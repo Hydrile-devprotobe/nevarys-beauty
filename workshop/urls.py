@@ -53,6 +53,7 @@ urlpatterns = [
     path("stock/lots/", stock.lots, name="stock_lots"),
     path("stock/<str:sku>/", stock.variante, name="stock_variante"),
     path("commandes/", commandes.liste, name="commandes"),
+    path("commandes/<str:reference>/justificatif.pdf", commandes.justificatif, name="commande_justificatif"),
     path("commandes/<str:reference>/", commandes.detail, name="commande"),
     path("rapprochement/", commandes.rapprochement, name="rapprochement"),
     path("sav/", commandes.sav_liste, name="sav_liste"),

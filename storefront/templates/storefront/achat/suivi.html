@@ -12,9 +12,10 @@
         {% elif statut == "review" %}<div class="rond rond--verif">{% include "includes/icone.html" with nom="alerte" taille="l" %}</div>
         {% else %}<div class="rond rond--erreur">{% include "includes/icone.html" with nom="refus" taille="l" %}</div>{% endif %}
         <div class="pile-s">
-          <h2 class="titre-edito t-m">{{ commande.get_statut_paiement_display }}</h2>
+          <h2 class="titre-edito t-m">{% if commande.annulee_le %}{% translate "Commande annulée" %}{% else %}{{ commande.get_statut_paiement_display }}{% endif %}</h2>
           {% if livraison %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="camion" %}{% if livraison == "preparing" %}{% translate "En préparation" %}{% elif livraison == "shipped" %}{% translate "Expédiée" %}{% else %}{% translate "Livrée" %}{% endif %}</span>{% endif %}
-          {% if statut == "pending" %}<p>{% blocktranslate with t=commande.total|fcfa op=operateur h=commande.reservation_expire_le|time:"H:i" %}Validez la demande de paiement de <strong>{{ t }}</strong> sur votre téléphone {{ op }}. Vos articles sont réservés jusqu’à {{ h }} (heure de Douala).{% endblocktranslate %}</p>
+          {% if commande.annulee_le %}<p>{% translate "Cette commande a été annulée. Le détail et, le cas échéant, le remboursement à effectuer figurent plus bas." %}</p>
+          {% elif statut == "pending" %}<p>{% blocktranslate with t=commande.total|fcfa op=operateur h=commande.reservation_expire_le|time:"H:i" %}Validez la demande de paiement de <strong>{{ t }}</strong> sur votre téléphone {{ op }}. Vos articles sont réservés jusqu’à {{ h }} (heure de Douala).{% endblocktranslate %}</p>
           {% elif statut == "paid" %}<p>{% blocktranslate with t=commande.total|fcfa op=operateur %}Merci. Le paiement de <strong>{{ t }}</strong> a été vérifié auprès de {{ op }}. Un reçu vous est envoyé par e-mail.{% endblocktranslate %}</p>
           {% elif statut == "failed" %}<p>{% blocktranslate with op=operateur %}{{ op }} n’a pas validé le paiement. Vos articles ne sont plus réservés ; vous pouvez reprendre votre panier.{% endblocktranslate %}</p>
           {% elif statut == "expired" %}<p>{% translate "Le délai de validation est dépassé. Aucun paiement n’a été confirmé et la réservation a été libérée." %}</p>
@@ -25,7 +26,7 @@
         {% if statut == "pending" and tentative.url_paiement %}<button class="btn" name="action" value="rouvrir">{% include "includes/icone.html" with nom="telephone" %}{% translate "Ouvrir le paiement Mobile Money" %}</button>{% endif %}
         {% if statut == "pending" or statut == "review" %}<button class="btn btn--discret" name="action" value="actualiser">{% include "includes/icone.html" with nom="actualiser" %}{% translate "Actualiser le statut" %}</button>{% endif %}
         {% if statut == "failed" or statut == "expired" %}<button class="btn" name="action" value="panier">{% translate "Revenir au panier" %}</button>{% endif %}
-        {% if statut == "paid" %}<a class="btn btn--discret" href="{% url 'boutique' %}">{% translate "Continuer mes achats" %}</a>{% endif %}
+        {% if statut == "paid" or commande.annulee_le %}<a class="btn btn--discret" href="{% url 'boutique' %}">{% translate "Continuer mes achats" %}</a>{% endif %}
       </form>
       {% if statut == "pending" %}<p class="tres-petit texte-sourdine" data-derniere-verification>{% translate "Vérification automatique pendant quelques minutes. Vous pouvez fermer cette page et revenir avec le lien privé." %}</p>{% endif %}
     </div>
@@ -36,9 +37,24 @@
     <section class="carte" aria-labelledby="t-etapes"><h2 id="t-etapes" class="titre-edito t-m">{% translate "Étapes" %}</h2>
       <ol class="chrono marge-haut">{% for e in evenements %}<li class="fait"><span class="point">{% include "includes/icone.html" with nom="ok" taille="s" %}</span><div><strong>{{ e.libelle }}</strong><small><time datetime="{{ e.cree_le|date:'c' }}">{{ e.cree_le|date:"j M Y, H:i" }}</time></small></div></li>{% endfor %}</ol>
     </section>
-    <section class="carte" aria-labelledby="t-sav"><h2 id="t-sav" class="titre-edito t-m">{% translate "Une question, un retour ?" %}</h2>
-      {% for d in demandes %}<p class="petit"><strong>{{ d.numero }}</strong> · {{ d.get_type_display }} · {{ d.get_statut_display }} <span class="texte-sourdine">({{ d.cree_le|date:"j M Y, H:i" }})</span></p>{% endfor %}
-      <a class="btn btn--discret" href="{% url 'sav' jeton %}">{% translate "Faire une demande au service client" %}</a>
+    {% if commande.annulee_le %}<section class="carte pile-s" aria-labelledby="t-annulee"><h2 id="t-annulee" class="titre-edito t-m">{% translate "Commande annulée" %}</h2>
+      <p>{% blocktranslate with d=commande.annulee_le|date:"j M Y" %}Annulée le {{ d }}.{% endblocktranslate %}{% if commande.motif_annulation %} {% translate "Motif" %} : {{ commande.motif_annulation }}{% endif %}</p>
+      {% if remboursement_du %}<p class="petit">{% blocktranslate with m=remboursement_du|fcfa %}Remboursement de {{ m }} à effectuer : notre équipe vous contacte pour confirmer le moyen et le délai.{% endblocktranslate %}</p>{% endif %}</section>{% endif %}
+    {% if remboursements %}<section class="carte pile-s" aria-labelledby="t-rbt"><h2 id="t-rbt" class="titre-edito t-m">{% translate "Remboursements" %}</h2>
+      {% for r in remboursements %}<p class="petit">{{ r.montant|fcfa }} · {{ r.get_statut_display }} <span class="texte-sourdine">({{ r.cree_le|date:"j M Y" }})</span></p>{% endfor %}</section>{% endif %}
+    <section class="carte pile-s" aria-labelledby="t-sav"><h2 id="t-sav" class="titre-edito t-m">{% translate "Service après-vente" %}</h2>
+      {% for d in demandes %}<details class="accordeon"{% if forloop.first %} open{% endif %}><summary><strong>{{ d.numero }}</strong> · {{ d.get_type_display }} · {{ d.get_statut_display }}</summary><div class="pile-s">
+        <p class="tres-petit texte-sourdine">{% blocktranslate with date=d.cree_le|date:"j M Y, H:i" %}Déposée le {{ date }}.{% endblocktranslate %}</p>
+        {% if d.articles %}<ul class="petit">{% for a in d.articles %}<li>{{ a.quantite }} × {{ a.sku }}{% if a.souhait %} → {{ a.souhait }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+        {% if d.resolution %}<p class="petit"><strong>{% translate "Réponse de l’équipe" %} :</strong> {{ d.resolution|linebreaksbr }}</p>{% endif %}
+      </div></details>{% endfor %}
+      <div class="ligne envelopper">
+        {% if peut_retour %}<a class="btn btn--discret btn--compact" href="{% url 'retour' jeton 'retour' %}">{% translate "Retourner un article" %}</a><a class="btn btn--discret btn--compact" href="{% url 'retour' jeton 'echange' %}">{% translate "Échanger un article" %}</a>{% endif %}
+        {% if statut == "paid" and not commande.annulee_le %}<a class="btn btn--discret btn--compact" href="{% url 'remboursement' jeton %}">{% translate "Demander un remboursement" %}</a>{% endif %}
+        {% if peut_annuler %}<a class="btn btn--discret btn--compact" href="{% url 'annuler' jeton %}">{% translate "Annuler la commande" %}</a>{% endif %}
+        {% if statut == "paid" %}<a class="btn btn--discret btn--compact" href="{% url 'justificatif' jeton %}">{% translate "Justificatif (PDF)" %}</a>{% endif %}
+      </div>
+      <a class="btn btn--discret" href="{% url 'sav' jeton %}">{% translate "Poser une question au service client" %}</a>
     </section>
   </section>
   <aside class="recap" aria-labelledby="t-recap">

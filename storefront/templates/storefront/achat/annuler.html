@@ -1,0 +1,19 @@
+{% extends "storefront/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Annuler la commande" %}{% endblock %}
+{% block canonique %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <p class="surtitre marge-haut">{% blocktranslate with ref=commande.reference %}Commande {{ ref }}{% endblocktranslate %}</p>
+  <h1 class="titre-edito t-xl">{% translate "Annuler cette commande ?" %}</h1>
+  {% if payee %}
+  <div class="avis avis--attente">{% include "includes/icone.html" with nom="info" %}<div>{% blocktranslate with t=commande.total|fcfa %}Votre paiement de <strong>{{ t }}</strong> est confirmé mais la préparation n’a pas commencé : vous pouvez annuler. Le remboursement est effectué <strong>manuellement</strong> par notre équipe, qui vous contacte pour confirmer le moyen et le délai.{% endblocktranslate %}</div></div>
+  {% else %}
+  <div class="avis avis--info">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Aucun paiement n’a été prélevé. Vos articles seront remis à la vente et la demande de paiement en cours sera annulée si le prestataire le permet." %}</div></div>
+  {% endif %}
+  <form method="post" class="carte pile">
+    {% csrf_token %}
+    <div class="champ"><label for="motif">{% translate "Motif" %} <span class="facultatif">({% translate "facultatif" %})</span></label><input id="motif" name="motif" class="saisie" maxlength="200"></div>
+    <div class="ligne-entre"><button class="btn btn--danger" type="submit" data-confirmer="{% translate 'La commande sera annulée et les articles remis en stock. Cette action est définitive.' %}" data-confirmer-titre="{% translate 'Annuler la commande ?' %}" data-confirmer-libelle="{% translate 'Annuler la commande' %}" data-confirmer-danger>{% translate "Annuler la commande" %}</button><a class="btn btn--discret" href="{% url 'suivi' jeton %}">{% translate "Garder ma commande" %}</a></div>
+  </form>
+</div>
+{% endblock %}

@@ -1071,3 +1071,5 @@ html { scrollbar-color: var(--nx-surface-4) var(--nx-surface-basse); }
 body.workshop[data-texte="grand"] { font-size: 1.125em; }
 body.workshop[data-densite="compacte"] .tableau th, body.workshop[data-densite="compacte"] .tableau td { padding-block: 6px; }
 body.workshop[data-animations="reduites"] *, body.workshop[data-animations="reduites"] *::before, body.workshop[data-animations="reduites"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+
+.carte-statut h2 { hyphens: manual; overflow-wrap: normal; }

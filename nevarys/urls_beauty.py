@@ -5,7 +5,7 @@ from django.urls import include, path
 from core import views as core_views
 from customers import api as api_client
 from reviews import views as avis
-from storefront import achat, api, views
+from storefront import achat, api, apres_vente, views
 
 urlpatterns = [
     path("", views.accueil, name="accueil"),
@@ -25,6 +25,10 @@ urlpatterns = [
     path("suivi/<str:jeton>/statut/", achat.suivi_statut, name="suivi_statut"),
     path("suivi/<str:jeton>/sav/", achat.sav, name="sav"),
     path("suivi/<str:jeton>/avis/<int:ligne_id>/", avis.deposer, name="avis_deposer"),
+    path("suivi/<str:jeton>/annuler/", apres_vente.annuler, name="annuler"),
+    path("suivi/<str:jeton>/retour/<str:type_demande>/", apres_vente.retour, name="retour"),
+    path("suivi/<str:jeton>/remboursement/", apres_vente.remboursement, name="remboursement"),
+    path("suivi/<str:jeton>/justificatif.pdf", apres_vente.justificatif, name="justificatif"),
     path("aide/", achat.aide, name="aide"),
     path("paiement-simule/<str:reference>/", achat.paiement_simule, name="paiement_simule"),
     path("paiements/notifications/<slug:fournisseur>/", achat.notification, name="notification_paiement"),

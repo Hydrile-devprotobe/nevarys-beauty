@@ -20,6 +20,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from catalog.models import Variante, ZoneLivraison, marche_actif
 from core.reseau import ip_client
 from operations.outbox import mettre_en_file
+from orders import apres_vente
 from orders import services as commandes
 from orders.models import Commande, DemandeSAV, Politique, StatutPaiement, TypeSAV
 from payments import services as paiements
@@ -338,6 +339,10 @@ def suivi(request, jeton):
             "livraison": LIVRAISON_PUBLIQUE.get(commande_obj.statut_logistique),
             "lignes": commande_obj.lignes.all(),
             "etat_lignes": avis_services.etat_des_lignes(commande_obj),
+            "peut_annuler": apres_vente.peut_annuler(commande_obj)[0],
+            "peut_retour": apres_vente.retour_possible(commande_obj)[0],
+            "remboursement_du": apres_vente.remboursement_du(commande_obj),
+            "remboursements": commande_obj.remboursements.all(),
             "demandes": commande_obj.demandes_sav.all(),
             "evenements": commande_obj.evenements.all(),
             "noindex": True,

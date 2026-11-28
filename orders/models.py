@@ -99,6 +99,9 @@ class Commande(models.Model):
     cgv_acceptees_le = models.DateTimeField(_("conditions acceptées le"), null=True, blank=True)
     politique_version = models.CharField(_("version des conditions"), max_length=40, blank=True)
     reservation_expire_le = models.DateTimeField(_("réservation jusqu'au"))
+    annulee_le = models.DateTimeField(_("annulée le"), null=True, blank=True, db_index=True)
+    annulation_par = models.CharField(_("annulée par"), max_length=10, blank=True)
+    motif_annulation = models.CharField(_("motif de l'annulation"), max_length=200, blank=True)
     client = models.ForeignKey(
         "customers.Client", null=True, blank=True, on_delete=models.SET_NULL, related_name="commandes", editable=False
     )
@@ -189,6 +192,8 @@ class EvenementCommande(models.Model):
 class TypeSAV(models.TextChoices):
     RETOUR = "retour", _("Retour d'un article")
     RETRACTATION = "retractation", _("Rétractation")
+    ECHANGE = "echange", _("Échange d'un article")
+    REMBOURSEMENT = "remboursement", _("Demande de remboursement")
     LIVRAISON = "livraison", _("Problème de livraison")
     PRODUIT = "produit", _("Produit endommagé ou non conforme")
     AUTRE = "autre", _("Autre question")

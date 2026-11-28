@@ -14,25 +14,35 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods
 
+from entreprise.services import profil_public
 from inventory import services as stock
 from inventory.models import TypeMouvement
 from operations.models import AuditEvent, journaliser
 from operations.outbox import mettre_en_file
+from orders import apres_vente as av
+from orders import pdf
 from orders import services as commandes
-from orders.models import Commande, DemandeSAV, StatutLogistique, StatutPaiement, StatutSAV
+from orders.models import Commande, DemandeSAV, StatutLogistique, StatutPaiement, StatutSAV, TypeSAV
 from payments import services as paiements
 from payments.fournisseurs.base import ErreurDefinitive, ErreurIncertaine, NonSupporte, fournisseur
 from payments.models import ModeRemboursement, Remboursement, StatutTentative, TentativePaiement
 
 from .catalogue import permission
 
+FILES_SAV = {
+    "retours": (_("Retours"), (TypeSAV.RETOUR, TypeSAV.RETRACTATION)),
+    "echanges": (_("Échanges"), (TypeSAV.ECHANGE,)),
+    "remboursements": (_("Remboursements"), (TypeSAV.REMBOURSEMENT,)),
+    "reclamations": (_("Réclamations"), (TypeSAV.LIVRAISON, TypeSAV.PRODUIT, TypeSAV.AUTRE)),
+}
 FILES = {
     "apreparer": Q(statut_logistique__in=[StatutLogistique.A_PREPARER, StatutLogistique.EN_PREPARATION]),
     "attente": Q(statut_paiement=StatutPaiement.EN_ATTENTE),
-    "payees": Q(statut_paiement=StatutPaiement.PAYE),
+    "payees": Q(statut_paiement=StatutPaiement.PAYE, annulee_le__isnull=True),
     "averifier": Q(statut_paiement=StatutPaiement.A_VERIFIER),
     "expediees": Q(statut_logistique__in=[StatutLogistique.EXPEDIEE, StatutLogistique.LIVREE]),
-    "nonpayees": Q(statut_paiement__in=[StatutPaiement.ECHOUE, StatutPaiement.EXPIRE]),
+    "nonpayees": Q(statut_paiement__in=[StatutPaiement.ECHOUE, StatutPaiement.EXPIRE], annulee_le__isnull=True),
+    "annulees": Q(annulee_le__isnull=False),
     "toutes": Q(),
 }
 LIBELLES_FILES = {
@@ -42,6 +52,7 @@ LIBELLES_FILES = {
     "averifier": _("À vérifier"),
     "expediees": _("Expédiées"),
     "nonpayees": _("Non payées"),
+    "annulees": _("Annulées"),
     "toutes": _("Toutes"),
 }
 
@@ -151,6 +162,13 @@ def detail(request, reference):
                     _etape(commande, request, StatutLogistique.LIVREE, _("Livrée"), livree_le=timezone.now())
                 else:
                     raise ErreurDefinitive(_("Étape non disponible dans l’état actuel."))
+            elif action == "annuler":
+                if not user.has_perm("accounts.traiter_expeditions"):
+                    raise PermissionDenied
+                try:
+                    av.annuler(commande, par="equipe", motif=request.POST.get("motif", ""), acteur=user)
+                except av.ApresVenteRefuse as refus:
+                    raise ErreurDefinitive(str(refus)) from refus
             elif action in ("verifier", "reaffecter", "cloturer", "resoudre"):
                 if not user.has_perm("accounts.rapprocher_paiements"):
                     raise PermissionDenied
@@ -215,6 +233,8 @@ def detail(request, reference):
             "demandes": commande.demandes_sav.all(),
             "voir_coordonnees": user.has_perm("accounts.voir_coordonnees_clients"),
             "peut_expedier": user.has_perm("accounts.traiter_expeditions"),
+            "peut_annuler": user.has_perm("accounts.traiter_expeditions") and av.peut_annuler(commande)[0],
+            "remboursement_du": av.remboursement_du(commande),
             "peut_rapprocher": user.has_perm("accounts.rapprocher_paiements"),
             "peut_rembourser": user.has_perm("accounts.rembourser") and t_payee is not None,
             "remboursable": (t_payee.montant - paiements.montant_rembourse(commande)) if t_payee else 0,
@@ -336,7 +356,12 @@ def rapprochement(request):
 @permission("accounts.voir_commandes")
 def sav_liste(request):
     statut = request.GET.get("statut", "")
+    file = request.GET.get("file", "")
     qs = DemandeSAV.objects.select_related("commande")
+    if file in FILES_SAV:
+        qs = qs.filter(type__in=FILES_SAV[file][1])
+    else:
+        file = ""
     if statut in StatutSAV.values:
         qs = qs.filter(statut=statut)
     page = Paginator(qs, PAR_PAGE).get_page(request.GET.get("page"))
@@ -350,6 +375,11 @@ def sav_liste(request):
             "parametres": _parametres_sans_page(request),
             "statut": statut,
             "statuts": StatutSAV.choices,
+            "file": file,
+            "files": [
+                (cle, libelle, DemandeSAV.objects.filter(type__in=types).count())
+                for cle, (libelle, types) in FILES_SAV.items()
+            ],
         },
     )
 
@@ -434,3 +464,17 @@ def _inspecter(demande, request):
     demande.inspection = [*demande.inspection, *resultats]
     demande.statut = StatutSAV.CLOTUREE
     demande.save()
+
+
+@require_GET
+@permission("accounts.voir_commandes")
+def justificatif(request, reference):
+    from django.http import Http404, HttpResponse
+
+    commande = get_object_or_404(Commande, reference=reference)
+    if commande.statut_paiement != StatutPaiement.PAYE:
+        raise Http404
+    reponse = HttpResponse(pdf.justificatif(commande, profil_public()), content_type="application/pdf")
+    reponse["Content-Disposition"] = f'attachment; filename="justificatif-{commande.reference}.pdf"'
+    reponse["Cache-Control"] = "private, no-store"
+    return reponse

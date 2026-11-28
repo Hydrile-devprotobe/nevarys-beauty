@@ -384,6 +384,8 @@ def liberer_reservations(commande):
 def reaffecter_stock(commande, acteur):
     """Succès tardif : reprendre le stock disponible pour honorer la commande."""
     commande = Commande.objects.select_for_update().get(pk=commande.pk)
+    if commande.annulee_le:
+        raise CommandeRefusee("annulee", _("Commande annulée : le stock ne peut pas être réaffecté."))
     lignes = list(commande.lignes.order_by("variante_id"))
     variantes = {
         v.pk: v

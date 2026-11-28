@@ -1,0 +1,29 @@
+{% extends "storefront/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% if echange %}{% translate "Échanger un article" %}{% else %}{% translate "Retourner un article" %}{% endif %}{% endblock %}
+{% block canonique %}{% endblock %}
+{% block contenu %}
+<div class="colonnes-achat">
+  <form method="post" class="pile" novalidate>
+    {% csrf_token %}
+    <div><p class="surtitre">{% blocktranslate with ref=commande.reference %}Commande {{ ref }}{% endblocktranslate %}</p><h1 class="titre-edito t-xl">{% if echange %}{% translate "Échanger un article" %}{% else %}{% translate "Retourner un article" %}{% endif %}</h1></div>
+    <ol class="etapes" aria-label="{% translate 'Étapes' %}"><li aria-current="step">1. {% translate "Articles et motif" %}</li><li>2. {% translate "Accusé et instructions" %}</li><li>3. {% translate "Inspection" %}</li><li>4. {% if echange %}{% translate "Nouvelle commande" %}{% else %}{% translate "Remboursement" %}{% endif %}</li></ol>
+    {% if erreur %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{{ erreur }}</div></div>{% endif %}
+    {% if echange %}<p class="texte-sourdine">{% translate "Un échange se fait par retour puis nouvelle commande : une fois le retour inspecté, nous vous confirmons le remboursement et vous passez la commande de remplacement. Aucun crédit n’est appliqué automatiquement." %}</p>{% endif %}
+    {% for item in lignes %}{% with l=item.ligne %}
+    <fieldset class="carte pile-s"><legend class="legende">{{ l.produit_nom }} <span class="texte-sourdine">{{ l.variante_libelle }}</span></legend>
+      {% if item.reste > 0 %}
+      <div class="grille-champs">
+        <div class="champ"><label for="q-{{ l.sku }}">{% blocktranslate with n=item.reste %}Quantité (max {{ n }}){% endblocktranslate %}</label><input id="q-{{ l.sku }}" name="quantite-{{ l.sku }}" class="saisie" type="number" min="0" max="{{ item.reste }}" value="{% for sku, v in valeurs.items %}{% if sku == l.sku %}{{ v.quantite }}{% endif %}{% empty %}0{% endfor %}" inputmode="numeric"></div>
+        <div class="champ"><label for="m-{{ l.sku }}">{% translate "Motif" %}</label><select id="m-{{ l.sku }}" name="motif-{{ l.sku }}" class="saisie"><option value="">—</option>{% for code, libelle in motifs %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}</select></div>
+      </div>
+      {% if echange and item.remplacements %}<div class="champ"><label for="s-{{ l.sku }}">{% translate "Remplacement souhaité" %}</label><select id="s-{{ l.sku }}" name="souhait-{{ l.sku }}" class="saisie"><option value="">{% translate "Même article (à préciser dans le commentaire)" %}</option>{% for v in item.remplacements %}<option value="{{ v.sku }}">{{ v.libelle }}</option>{% endfor %}</select></div>{% endif %}
+      {% else %}<p class="petit texte-sourdine">{% translate "Déjà couvert par une demande en cours ou traitée." %}</p>{% endif %}
+    </fieldset>
+    {% endwith %}{% endfor %}
+    {% include "storefront/achat/_champ.html" with champ=form.message facultatif=True %}
+    <p class="tres-petit texte-sourdine">{% if jours %}{% blocktranslate %}Délai de retour : {{ jours }} jours après la livraison.{% endblocktranslate %}{% else %}{% translate "Le délai de retour est défini par la politique de retours (texte provisoire)." %}{% endif %}</p>
+    <div class="ligne envelopper"><button class="btn btn--or" type="submit">{% translate "Envoyer la demande" %}</button><a class="btn btn--discret" href="{% url 'suivi' jeton %}">{% translate "Retour au suivi" %}</a></div>
+  </form>
+  <aside class="recap"><h2 class="titre-edito t-m">{% translate "Règles applicables" %}</h2>{% include "storefront/achat/_politiques.html" with resume=True %}</aside>
+</div>
+{% endblock %}

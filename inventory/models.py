@@ -39,6 +39,7 @@ class TypeMouvement(models.TextChoices):
     RETOUR_INSPECTE = "retour_inspecte", _("Retour inspecté, remis en stock")
     INITIAL_DEMO = "initial_demo", _("Stock initial de démonstration")
     VENTE = "vente", _("Vente (paiement confirmé)")
+    ANNULATION = "annulation", _("Annulation avant préparation, remise en stock")
 
 
 class MouvementStock(models.Model):

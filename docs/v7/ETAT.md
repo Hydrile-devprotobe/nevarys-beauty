@@ -144,3 +144,11 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Statuts** : W161, W162, W168, W105, W172 « complet testé » ; **W167 « partiel »** (page et diagnostic prêts, envoi réel non prouvé). Les 6 éléments D01 restent « partiels » pour la même raison.
 - **Note d'environnement** : la base d'audit jetable s'épuise en stock à force de parcours d'achat (Kaly 03 à 0) ; réapprovisionner avec `ajuster` avant de relancer `parcours.js`. Ce n'est pas une régression.
 
+### Lot L3a — D17 après-vente (session 3)
+- **Livré** : `Commande.annulee_le / annulation_par / motif_annulation`, types SAV `echange` et `remboursement`, mouvement de stock `annulation` ; migrations additives `orders.0003`, `inventory.0003`, `operations.0011` ; `orders/apres_vente.py` (éligibilité, annulation, retour guidé, échange, remboursement), `orders/pdf.py` (PDF sans dépendance), `payments.services.annuler_impaye`, `storefront/apres_vente.py`.
+- **Règles** : annulation avant préparation seulement, selon l'état réel ; un paiement qui arrive après une annulation devient une anomalie « rembourser » (jamais de réaffectation de stock) ; remboursements **manuels tracés** (API Notch Pay non utilisée) ; échange = retour + nouvelle commande, sans crédit automatique ; aucun délai de retour inventé ; justificatif **provisoire**, sans numéro de facture séquentiel, sans téléphone.
+- **WORKSHOP** : file « Annulées », annulation par l'équipe (Direction/Logistique, motif obligatoire, confirmation), files SAV (retours, échanges, remboursements, réclamations) avec compteurs, justificatif PDF.
+- **Défauts attrapés avant livraison** : mon nouveau gabarit `retour.html` écrasait celui du retour de paiement (test existant en échec, restauré et renommé `retour_guide.html`) ; texte contradictoire « paiement vérifié, reçu envoyé » sur une commande annulée (corrigé + test).
+- **Tests** : 44 nouveaux ; Chromium `node scripts/interface-audit/apres_vente.js` (37/37). Suite complète 509 tests, parcours 43/43.
+- **Statuts** : B071–B076, W055, W124, W126, W127 « complet testé ». Réserve : la facture fiscale définitive reste soumise à validation (document actuel = justificatif provisoire).
+

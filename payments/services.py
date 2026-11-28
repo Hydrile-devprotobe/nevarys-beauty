@@ -178,9 +178,13 @@ def appliquer(tentative_id, s):
         # Succès après libération de la réservation : anomalie, préparation bloquée.
         c.statut_paiement = StatutPaiement.A_VERIFIER
         c.statut_logistique = StatutLogistique.BLOQUEE
-        c.anomalie = _(
-            "Succès tardif : paiement vérifié après libération de la réservation. "
-            "Réaffecter le stock ou rembourser, sous supervision."
+        c.anomalie = (
+            _("Paiement reçu après l'annulation de la commande : rembourser le client (remboursement manuel tracé).")
+            if c.annulee_le
+            else _(
+                "Succès tardif : paiement vérifié après libération de la réservation. "
+                "Réaffecter le stock ou rembourser, sous supervision."
+            )
         )
         c.save()
         evenement(c, "succes_tardif", _("Succès tardif après libération du stock"))
@@ -304,6 +308,30 @@ def reconcilier(maintenant=None):
 
 
 # --- Résolution supervisée (WORKSHOP) ------------------------------------------
+
+
+def annuler_impaye(commande, acteur_libelle):
+    """Annulation d'une commande non payée (client ou équipe).
+
+    Refusée si le prestataire indique un succès ou un paiement actif impossible à annuler. Libère le stock réservé ;
+    aucun audit ici (le service appelant s'en charge)."""
+    t = commande.tentatives.order_by("-cree_le").first()
+    if t is not None:
+        adaptateur = fournisseur(t.fournisseur)
+        statut = adaptateur.consulter(t)  # ErreurIncertaine remonte : jamais d'annulation à l'aveugle
+        if statut.statut == REUSSI:
+            raise ErreurDefinitive(_("Le prestataire indique un paiement réussi : annulation refusée."))
+        if statut.statut == EN_ATTENTE and not adaptateur.annuler(t):
+            raise ErreurDefinitive(_("Paiement encore en cours chez le prestataire : annulation impossible."))
+    with transaction.atomic():
+        c = Commande.objects.select_for_update().get(pk=commande.pk)
+        for tentative in TentativePaiement.objects.select_for_update().filter(commande=c, active=True):
+            tentative.statut, tentative.active = StatutTentative.ANNULEE, False
+            tentative.save()
+        liberer_reservations(c)
+        c.statut_paiement, c.anomalie = StatutPaiement.EXPIRE, ""
+        c.save()
+        evenement(c, "annulation_impaye", _("Commande annulée avant paiement"), acteur_libelle)
 
 
 def cloturer_non_paye(commande, acteur, motif):

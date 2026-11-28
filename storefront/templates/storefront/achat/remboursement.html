@@ -1,0 +1,16 @@
+{% extends "storefront/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Demander un remboursement" %}{% endblock %}
+{% block canonique %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <p class="surtitre marge-haut">{% blocktranslate with ref=commande.reference %}Commande {{ ref }}{% endblocktranslate %}</p>
+  <h1 class="titre-edito t-xl">{% translate "Demander un remboursement" %}</h1>
+  <div class="avis avis--info">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Les remboursements sont traités manuellement et tracés par notre équipe, qui vous indique le moyen et le délai. Aucun remboursement n’est automatique." %}</div></div>
+  <form method="post" class="carte pile" novalidate>
+    {% csrf_token %}
+    {% if erreur %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{{ erreur }}</div></div>{% endif %}
+    <div class="champ"><label for="id_message">{% translate "Expliquez votre demande" %}</label>{{ form.message }}</div>
+    <div class="ligne-entre"><button class="btn btn--or" type="submit">{% translate "Envoyer la demande" %}</button><a class="btn btn--discret" href="{% url 'suivi' jeton %}">{% translate "Retour au suivi" %}</a></div>
+  </form>
+</div>
+{% endblock %}
