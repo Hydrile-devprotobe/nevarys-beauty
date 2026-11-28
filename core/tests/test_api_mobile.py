@@ -74,6 +74,7 @@ class AuthentificationTests(Base):
             corps="Texte complet.",
             statut="publie",
             publie_le=timezone.now() - timedelta(days=1),
+            droits_verifies=True,
         )
         Contenu.objects.create(type="article", slug="brouillon", titre="Brouillon", statut="brouillon")
         r = self.api.get(f"/api/content/articles/{publie.slug}").json()
