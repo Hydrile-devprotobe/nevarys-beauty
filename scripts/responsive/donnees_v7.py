@@ -26,6 +26,7 @@ from orders.models import Politique, TypePolitique
 from promotions.models import Banniere, Promotion
 
 MDP = "Prune-et-Or-2026!"
+CORPS_ARTICLE = "## Étapes\n\nNettoyez puis hydratez avec douceur, matin et soir, pour une peau confortable.\n\n- Nettoyer\n- Hydrater"
 direction = creer_compte(email="direction@nevarys.test", role=DIRECTION) if False else None
 from django.contrib.auth import get_user_model  # noqa: E402
 
@@ -90,7 +91,7 @@ article, _a = Contenu.objects.get_or_create(
         "type": "article",
         "titre": "Le soin du soir",
         "chapo": "Un geste simple.",
-        "corps": "## Étapes\n\nNettoyez puis hydratez avec douceur, matin et soir, pour une peau confortable.\n\n- Nettoyer\n- Hydrater",
+        "corps": CORPS_ARTICLE  # noqa: E501,
         "statut": "publie",
         "publie_le": timezone.now() - timedelta(days=1),
         "droits_verifies": True,
