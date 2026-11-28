@@ -4,7 +4,7 @@ from django.urls import include, path
 
 from boxes import views as box_views
 from contents import views as contents_views
-from core import api_box, api_catalogue, api_commandes, api_compte, api_mobile
+from core import api_box, api_catalogue, api_commandes, api_compte, api_mobile, api_services
 from core import views as core_views
 from customers import api as api_client
 from giftcards import views as cartes_views
@@ -109,6 +109,11 @@ urlpatterns = [
     path("api/subscriptions/<int:pk>/resume", api_box.reprendre, name="api_abonnement_reprendre"),
     path("api/subscriptions/<int:pk>/cancel", api_box.resilier, name="api_abonnement_resilier"),
     path("api/subscriptions/<int:pk>/pay", api_box.payer, name="api_abonnement_payer"),
+    path("api/gift-cards/offers", api_services.cartes_offres, name="api_cartes_offres"),
+    path("api/gift-cards/purchase", api_services.carte_acheter, name="api_carte_acheter"),
+    path("api/orders/<str:reference>/support", api_services.assistance_commande, name="api_commande_assistance"),
+    path("api/devices", api_services.appareils, name="api_appareils"),
+    path("api/devices/<path:jeton>", api_services.appareil, name="api_appareil"),
     path("api/home", api_catalogue.accueil, name="api_accueil"),
     path("api/filters", api_catalogue.filtres, name="api_filtres"),
     path("api/products", api_catalogue.produits, name="api_produits"),
@@ -136,6 +141,7 @@ urlpatterns = [
     path("api/referral", api_mobile.parrainage_resume, name="api_parrainage"),
     path("api/gift-cards", api_mobile.cartes_liste, name="api_cartes"),
     path("api/gift-cards/add", api_mobile.cartes_ajouter, name="api_cartes_ajouter"),
+    path("api/gift-cards/<str:reference>", api_services.carte_detail, name="api_carte_detail"),
     path("api/notifications", api_mobile.notifications, name="api_notifications"),
     path("api/messages", api_mobile.messages_liste, name="api_messages"),
     path("api/messages/<int:pk>", api_mobile.message_detail, name="api_message"),

@@ -226,6 +226,19 @@ def deposer_remboursement(commande, message, client=None):
     return _creer(commande, TypeSAV.REMBOURSEMENT, [], message[:1000], client)
 
 
+TYPES_GENERAUX = (TypeSAV.LIVRAISON, TypeSAV.PRODUIT, TypeSAV.AUTRE)
+
+
+def deposer_demande_generale(commande, type_demande, message, client=None):
+    """Question ou problème sur une commande (livraison, produit non conforme, autre) : ticket SAV sans article."""
+    if type_demande not in TYPES_GENERAUX:
+        raise ApresVenteRefuse(_l("Type de demande inconnu."))
+    message = (message or "").strip()
+    if len(message) < 5:
+        raise ApresVenteRefuse(_l("Expliquez brièvement votre demande."))
+    return _creer(commande, type_demande, [], message[:1000], client)
+
+
 @transaction.atomic
 def _creer(commande, type_demande, articles, message, client):
     demande = DemandeSAV.objects.create(

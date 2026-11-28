@@ -147,3 +147,31 @@ class CampagneNotification(models.Model):
 
     def __str__(self):
         return self.titre
+
+
+class PlateformeAppareil(models.TextChoices):
+    ANDROID = "android", "Android"
+    IOS = "ios", "iOS"
+
+
+class AppareilPush(models.Model):
+    """Appareil mobile enregistré pour de futures notifications push (PRÉPARATION).
+
+    Aucun envoi n'est réalisé : tant qu'aucun prestataire push n'est autorisé, ce modèle ne fait que mémoriser le jeton
+    de l'appareil et les catégories que le client accepte de recevoir. Le jeton est révocable (désinscription,
+    suppression du compte) et n'est jamais exposé à un autre client."""
+
+    client = models.ForeignKey("customers.Client", on_delete=models.CASCADE, related_name="appareils_push")
+    jeton = models.CharField("jeton de l'appareil", max_length=300, unique=True)
+    plateforme = models.CharField(max_length=8, choices=PlateformeAppareil.choices)
+    version_app = models.CharField(max_length=20, blank=True)
+    langue = models.CharField(max_length=10, blank=True)
+    categories = models.JSONField("catégories acceptées", default=list, blank=True)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    vu_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-vu_le"]
+
+    def __str__(self):
+        return f"{self.get_plateforme_display()} · {self.client_id}"

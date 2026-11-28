@@ -310,6 +310,7 @@ def supprimer_compte(client):
         client.adresses.all().delete()
         client.favoris.all().delete()
         client.jetons.all().delete()
+        client.appareils_push.all().delete()  # jetons push : jamais conservés après la suppression
         client.codes.all().delete()
         client.consentements.all().delete()
         Commande.objects.filter(client=client).update(client=None)
