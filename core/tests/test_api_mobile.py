@@ -88,6 +88,8 @@ class FideliteTests(Base):
         d = self.get("/api/loyalty").json()
         self.assertEqual((d["open"], d["balance"]), (False, 0))
         self.assertEqual(d["rules"]["fcfaPerPoint"], 100)
+        self.assertEqual([n["key"] for n in d["levels"]][0], "essentiel")
+        self.assertEqual(sum(n["current"] for n in d["levels"]), 1)
         self.assertEqual(self.post("/api/loyalty/redeem", {"points": 500}).status_code, 409)  # programme fermé
         ParametresFidelite.objects.update_or_create(pk=1, defaults={"actif": True})
         fidelite.ajuster(self.client_compte, 600, "Dotation", self.direction)

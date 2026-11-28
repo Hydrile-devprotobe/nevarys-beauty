@@ -93,7 +93,7 @@ export function createHttp(options: HttpOptions) {
 
   return {
     root,
-    get: <T>(path: string, query?: Query, extra?: { anonymous?: boolean }) => call<T>('GET', withQuery(path, query), undefined, extra),
+    get: <T>(path: string, query?: Query, extra?: { anonymous?: boolean; headers?: Record<string, string> }) => call<T>('GET', withQuery(path, query), undefined, extra),
     post: <T>(path: string, body: unknown = {}, extra?: { headers?: Record<string, string>; anonymous?: boolean }) => call<T>('POST', path, body, extra),
     put: <T>(path: string, body: unknown) => call<T>('PUT', path, body),
     patch: <T>(path: string, body: unknown) => call<T>('PATCH', path, body),

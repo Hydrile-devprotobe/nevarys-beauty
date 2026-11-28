@@ -5,7 +5,7 @@ import type {
   Address, AddressInput, AppConfig, AppNotification, Article, AuthSuccess, BoxDetail, BundleCard, CollectionCard,
   Conversation, ConversationDetail, Customer, DeviceRegistration, FaqItem, Filters, GiftCard, GiftCardDetail, Home,
   Loyalty, OrderDetail, OrderRef, OrderSummary, ProductCard, ProductDetail, ProductPage, ProductQuery, Promotion,
-  PushCategory, Quote, QuoteInput, Referral, ReturnInput, SavTicket, Subscription, SupportType,
+  PushCategory, Quote, QuoteInput, Referral, ReturnInput, SavTicket, Subscription, SupportType, CheckoutRequest, ZonesCatalog,
 } from './types';
 
 export type RegisterInput = {
@@ -66,6 +66,11 @@ export function createApi(http: Http) {
     paySubscription: (id: number) => http.post<OrderRef>(`/subscriptions/${id}/pay`, {}),
 
     // --- Panier, paiement, commandes ---
+    zones: () => http.get<ZonesCatalog>('/catalog', undefined, { anonymous: true }),
+    /** Même clé et mêmes données : le serveur renvoie la même commande (aucun second paiement). Le jeton membre, s'il existe, rattache la commande au compte. */
+    checkout: (input: CheckoutRequest, key: string) => http.post<OrderRef>('/checkouts', input, { headers: { 'Idempotency-Key': key } }),
+    /** Statut d'une commande par son jeton de suivi (invité ou non) : le jeton ne donne accès qu'à cette commande. */
+    trackOrder: (id: string, orderToken: string) => http.get<OrderRef>(`/checkouts/${encodeURIComponent(id)}`, undefined, { anonymous: true, headers: { Authorization: `Bearer ${orderToken}` } }),
     quote: (input: QuoteInput) => http.post<Quote>('/cart/quote', input, { anonymous: true }),
     orders: (before?: string) => http.get<{ items: OrderSummary[]; hasMore: boolean }>('/orders', { before }),
     order: (reference: string) => http.get<OrderDetail>(`/orders/${encodeURIComponent(reference)}`),

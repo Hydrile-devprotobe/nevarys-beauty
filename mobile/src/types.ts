@@ -101,6 +101,7 @@ export type OrderDetail = OrderSummary & {
   refunds: { amount: number; status: string; date: string; mode: string }[];
   requests: { number: string; type: string; status: string; date: string; resolution: string }[];
   giftCards: { reference: string; balance: number; codeEnd: string }[]; receiptAvailable: boolean;
+  paymentUrl: string | null; returnReasons: { code: string; label: string }[];
 };
 export type ReturnInput = {
   type: 'retour' | 'echange'; message?: string; items: { sku: string; quantity: number; reason: string; wish?: string }[];
@@ -133,3 +134,13 @@ export type FaqItem = { category: string; question: string; answer: string };
 export type Article = { slug: string; title: string; summary: string; type: string; publishedAt: string | null };
 export type PushCategory = 'orders' | 'delivery' | 'messages' | 'promotions' | 'loyalty';
 export type DeviceRegistration = { platform: string; categories: PushCategory[]; pushActive: boolean };
+
+export type Zone = { id: string; label: string; fee: number; delay?: string; areas: string[] };
+export type ZonesCatalog = { currency: string; zones: Zone[] };
+export type Operator = 'mtn' | 'orange';
+export type CheckoutRequest = {
+  lines: { sku: string; quantity: number; expectedUnitAmount: number; selection?: string[]; personalization?: { message?: string; destinataire?: string } }[];
+  customer: { name: string; phone: string; area: string; landmark: string; email: string };
+  country: 'CM'; currency: 'XAF'; zoneId: string; operator: Operator; expectedAmount: number; acceptedTerms: true;
+  promoCode?: string; giftCardCode?: string;
+};

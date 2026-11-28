@@ -6,10 +6,13 @@ import {
 } from '../cartLogic';
 
 const CART_KEY = 'nevarys.cart.v2';
+const STASH_KEY = 'nevarys.cart.stash.v2';
 type Ctx = {
   cart: CartState; count: number; subtotal: number; ready: boolean;
   add: (line: NewLine) => void; setQty: (key: string, quantity: number) => void; remove: (key: string) => void;
   setPromo: (code: string) => void; setGiftCard: (code: string) => void; clear: () => void;
+  /** Met le panier de côté puis le vide (commande créée) ; `restoreStash` le rend si le paiement échoue ou expire. */
+  stash: () => void; restoreStash: () => Promise<boolean>;
 };
 const CartContext = createContext<Ctx | null>(null);
 
@@ -35,10 +38,27 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const setPromo = useCallback((promoCode: string) => setCart(s => ({ ...s, promoCode: promoCode.trim().toUpperCase().slice(0, 30) })), []);
   const setGiftCard = useCallback((giftCardCode: string) => setCart(s => ({ ...s, giftCardCode: giftCardCode.trim().toUpperCase().slice(0, 40) })), []);
   const clear = useCallback(() => setCart(emptyCart), []);
+  const cartRef = useRef(cart);
+  cartRef.current = cart;
+  const stash = useCallback(() => {
+    const { giftCardCode: _jamais, ...conservé } = cartRef.current;
+    void AsyncStorage.setItem(STASH_KEY, JSON.stringify(conservé)).catch(() => undefined);
+    setCart(emptyCart);
+  }, []);
+  const restoreStash = useCallback(async () => {
+    try {
+      const raw = await AsyncStorage.getItem(STASH_KEY);
+      const restored = raw ? restoreCart(JSON.parse(raw)) : emptyCart;
+      if (!restored.lines.length) return false;
+      setCart(restored);
+      await AsyncStorage.removeItem(STASH_KEY);
+      return true;
+    } catch { return false; }
+  }, []);
 
   const value = useMemo<Ctx>(() => ({
-    cart, count: itemCount(cart), subtotal: indicativeSubtotal(cart), ready, add, setQty, remove, setPromo, setGiftCard, clear,
-  }), [cart, ready, add, setQty, remove, setPromo, setGiftCard, clear]);
+    cart, count: itemCount(cart), subtotal: indicativeSubtotal(cart), ready, add, setQty, remove, setPromo, setGiftCard, clear, stash, restoreStash,
+  }), [cart, ready, add, setQty, remove, setPromo, setGiftCard, clear, stash, restoreStash]);
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 

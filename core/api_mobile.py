@@ -20,7 +20,7 @@ from giftcards import services as cartes
 from giftcards.models import CarteCadeau, StatutCarte
 from loyalty import parrainage as parrainages
 from loyalty import services as fidelite
-from loyalty.models import ParametresFidelite, Recompense, TransactionPoints
+from loyalty.models import Niveau, ParametresFidelite, Recompense, TransactionPoints
 from messaging import services as messagerie
 from messaging.models import Categorie, Conversation, Notification
 from promotions import services as promos
@@ -54,6 +54,10 @@ def fidelite_resume(request):
                 "remaining": prog["reste"],
                 "progress": prog["pourcentage"],
             },
+            "levels": [
+                {"key": n, "label": str(Niveau(n).label), "threshold": p.seuil(n), "current": n == prog["niveau"]}
+                for n in (Niveau.ESSENTIEL, Niveau.SILVER, Niveau.GOLD, Niveau.PLATINUM)
+            ],
             "expiringSoon": {"points": bientot, "date": _iso(echeance)},
             "rules": {
                 "fcfaPerPoint": p.fcfa_par_point,
