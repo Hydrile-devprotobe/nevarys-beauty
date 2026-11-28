@@ -40,6 +40,11 @@ const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); consol
   const touche = (t, exact = true) => visible(p.getByText(t, { exact })).click();
   const bouton = re => visible(p.getByRole('button', { name: re })).click();
   const libelle = t => p.getByLabel(t).first();
+  async function onglet(nom) {
+    const cible = p.locator(`[aria-label^="${nom}"]`).filter({ visible: true }).first();
+    for (let i = 0; i < 6 && !(await cible.isVisible().catch(() => false)); i++) { await p.goBack(); await p.waitForTimeout(400); }
+    await cible.click(); await p.waitForTimeout(400);
+  }
   const photo = async nom => p.screenshot({ path: `${out}/${nom}.png` });
   let arret = false;
   async function etape(nom, fn) {
@@ -165,7 +170,7 @@ const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); consol
     await touche('Confidentialité et données'); await voir('Supprimer mon compte'); await photo('c10-confidentialite');
   });
   await etape('C11 déconnexion puis reconnexion', async () => {
-    await p.goBack(); await p.goBack(); await bouton(/^Se déconnecter/); await touche('Se déconnecter');
+    await onglet('Compte'); await bouton(/^Se déconnecter/); await touche('Se déconnecter');
     await voir('Votre espace NÉVARYS'); await touche('Se connecter');
     await p.getByLabel('Adresse e-mail').fill(email); await p.getByLabel('Mot de passe', { exact: true }).fill(MDP);
     await touche('Se connecter'); await voir('Bonjour', { timeout: 20000 });
@@ -173,7 +178,7 @@ const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); consol
 
   // --- Coffrets, Box et abonnements ---
   await etape('D1 coffret : contenu et ajout au panier', async () => {
-    await p.locator('[aria-label="Accueil"]').first().click(); await bouton(/^Coffrets/); await bouton(/coffret/i);
+    await onglet('Accueil'); await bouton(/^Coffrets/); await bouton(/coffret/i);
     await voir('Contenu du coffret'); await photo('d1-coffret'); await p.getByText(/^Ajouter au panier/).click(); await voir('ajouté au panier');
   });
   await etape('D2 Box : configurateur (exactement N articles), validation serveur', async () => {
