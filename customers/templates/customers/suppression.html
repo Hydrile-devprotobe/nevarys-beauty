@@ -1,0 +1,10 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Supprimer mon compte" %}</h1>
+<div class="avis avis--attente">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Action définitive. Confirmez avec votre mot de passe puis avec le code envoyé par e-mail." %}</div></div>
+<form method="post" class="carte pile" novalidate>
+  {% csrf_token %}{% include "customers/_erreurs.html" %}
+  {% include "storefront/achat/_champ.html" with champ=form.mot_de_passe %}
+  <div class="ligne-entre"><button class="btn btn--danger" type="submit">{% translate "Recevoir le code de confirmation" %}</button><a class="btn btn--discret" href="{% url 'compte_confidentialite' %}">{% translate "Annuler" %}</a></div>
+</form>
+{% endblock %}

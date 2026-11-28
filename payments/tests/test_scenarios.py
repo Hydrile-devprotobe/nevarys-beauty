@@ -7,7 +7,7 @@ import threading
 from datetime import timedelta
 
 from django.core import mail
-from django.db import IntegrityError, close_old_connections, transaction
+from django.db import IntegrityError, connections, transaction
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
@@ -42,7 +42,7 @@ class DernierArticleTests(TransactionTestCase):
             except commandes.CommandeRefusee as refus:
                 resultats.append(refus.code)
             finally:
-                close_old_connections()
+                connections.close_all()
 
         fils = [threading.Thread(target=acheter) for _ in range(2)]
         for f in fils:

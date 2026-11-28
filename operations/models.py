@@ -41,6 +41,12 @@ class AuditEvent(models.Model):
         CAMPAGNE_PROGRAMMEE = "campagne_programmee", _("Campagne programmée")
         CAMPAGNE_PUBLIEE = "campagne_publiee", _("Campagne publiée")
         CAMPAGNE_RETIREE = "campagne_retiree", _("Campagne retirée")
+        CLIENT_INSCRIT = "client_inscrit", _("Compte client créé")
+        CLIENT_VERIFIE = "client_verifie", _("E-mail client vérifié")
+        CLIENT_MDP_MODIFIE = "client_mdp_modifie", _("Mot de passe client modifié")
+        CLIENT_SESSIONS_FERMEES = "client_sessions_fermees", _("Sessions client fermées")
+        CLIENT_DONNEES_EXPORTEES = "client_donnees_exportees", _("Données client exportées")
+        CLIENT_SUPPRIME = "client_supprime", _("Compte client supprimé et anonymisé")
 
     cree_le = models.DateTimeField(_("horodatage"), auto_now_add=True, db_index=True)
     acteur = models.ForeignKey(

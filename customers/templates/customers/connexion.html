@@ -1,0 +1,16 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{{ titre_page }}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <h1 class="titre-edito t-xl marge-haut">{% translate "Connexion" %}</h1>
+  <form method="post" class="carte pile" novalidate>
+    {% csrf_token %}{% include "customers/_erreurs.html" %}
+    {% if suivant %}<input type="hidden" name="suivant" value="{{ suivant }}">{% endif %}
+    {% include "storefront/achat/_champ.html" with champ=form.email %}
+    {% include "storefront/achat/_champ.html" with champ=form.mot_de_passe %}
+    <button class="btn btn--or btn--bloc" type="submit">{% translate "Se connecter" %}</button>
+    <p class="petit"><a href="{% url 'compte_mot_de_passe_oublie' %}">{% translate "Mot de passe oublié ?" %}</a></p>
+  </form>
+  <p class="petit">{% translate "Pas encore de compte ?" %} <a href="{% url 'compte_inscription' %}">{% translate "Créer un compte" %}</a> · <a href="{% url 'retrouver' %}">{% translate "Suivre une commande sans compte" %}</a></p>
+</div>
+{% endblock %}

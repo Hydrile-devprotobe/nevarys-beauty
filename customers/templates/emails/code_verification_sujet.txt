@@ -1,0 +1,1 @@
+{% autoescape off %}{% if objet == "reinitialisation" %}Votre code de réinitialisation{% elif objet == "suppression" %}Votre code de suppression de compte{% else %}Votre code de vérification{% endif %} NÉVARYS — {{ code }}{% endautoescape %}

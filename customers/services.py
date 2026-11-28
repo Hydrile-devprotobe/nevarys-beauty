@@ -1,0 +1,387 @@
+"""Services des comptes clients (D01) : inscription, OTP e-mail, connexion, sessions, données personnelles.
+
+Principes : aucune réponse ne révèle si une adresse existe ; les codes ne sont jamais stockés en clair (empreinte
+HMAC) ; les essais sont bornés par code et par fenêtre ; chaque changement de mot de passe invalide les sessions.
+"""
+
+import hashlib
+import hmac
+import secrets
+from datetime import timedelta
+
+from django.conf import settings
+from django.contrib.auth.hashers import make_password
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+from django.utils.translation import gettext as _
+
+from operations.models import AuditEvent, journaliser
+from operations.outbox import mettre_en_file
+from orders.models import Commande
+
+from .models import (
+    AdresseClient,
+    Client,
+    CodeVerification,
+    ConsentementClient,
+    LimiteClient,
+    ObjetCode,
+    TypeConsentement,
+    normaliser_email,
+)
+
+CLE_SESSION = "client_id"
+CLE_VERSION = "client_version"
+CLE_ACTIVITE = "client_activite"
+VERSION_CGV = "recette-2026-11"
+VERSION_CONFIDENTIALITE = "recette-2026-11"
+# Hachage fictif (même coût que les vrais) pour égaliser le temps de réponse d'un e-mail inconnu.
+_FAUX_HACHAGE = make_password("nevarys-hachage-factice")
+
+
+# --- Limitation (fenêtre fixe, en base) ---------------------------------------------
+
+
+def _cle_limite(portee, valeur):
+    return hashlib.sha256(f"{portee}:{valeur}".encode()).hexdigest()[:40]
+
+
+def limite_atteinte(portee, valeur, maximum, fenetre):
+    ligne = LimiteClient.objects.filter(cle=_cle_limite(portee, valeur)).first()
+    if ligne is None or timezone.now() - ligne.debut > fenetre:
+        return False
+    return ligne.compteur >= maximum
+
+
+def compter(portee, valeur, fenetre):
+    """Incrémente le compteur (atomique) en rouvrant la fenêtre si elle est échue. Retourne la nouvelle valeur."""
+    cle = _cle_limite(portee, valeur)
+    maintenant = timezone.now()
+    with transaction.atomic():
+        try:
+            ligne, _cree = LimiteClient.objects.select_for_update().get_or_create(
+                cle=cle, defaults={"debut": maintenant}
+            )
+        except IntegrityError:
+            ligne = LimiteClient.objects.select_for_update().get(cle=cle)
+        if maintenant - ligne.debut > fenetre:
+            ligne.compteur, ligne.debut = 0, maintenant
+        ligne.compteur += 1
+        ligne.save(update_fields=["compteur", "debut"])
+        return ligne.compteur
+
+
+def reinitialiser_limite(portee, valeur):
+    LimiteClient.objects.filter(cle=_cle_limite(portee, valeur)).delete()
+
+
+def _fenetre_connexion():
+    return timedelta(minutes=settings.NEVARYS_CLIENT_CONNEXION_FENETRE_MIN)
+
+
+# --- Codes OTP ------------------------------------------------------------------------
+
+
+def _empreinte(client, objet, code):
+    message = f"{client.pk}:{objet}:{code}".encode()
+    return hmac.new(settings.SECRET_KEY.encode(), message, hashlib.sha256).hexdigest()
+
+
+def envoyer_code(client, objet):
+    """Génère un code à 6 chiffres, invalide les précédents et le met en file (e-mail). Retourne False si bridé."""
+    fenetre = timedelta(minutes=10)
+    if limite_atteinte("envoi", f"{client.pk}:{objet}", 5, fenetre):
+        return False
+    compter("envoi", f"{client.pk}:{objet}", fenetre)
+    code = f"{secrets.randbelow(10**6):06d}"
+    with transaction.atomic():
+        CodeVerification.objects.filter(client=client, objet=objet, utilise_le__isnull=True).update(
+            utilise_le=timezone.now()
+        )
+        enregistrement = CodeVerification.objects.create(
+            client=client,
+            objet=objet,
+            empreinte=_empreinte(client, objet, code),
+            expire_le=timezone.now() + timedelta(minutes=settings.NEVARYS_CLIENT_OTP_MINUTES),
+        )
+        mettre_en_file(
+            "code_verification",
+            f"code-{enregistrement.pk}",
+            client.email,
+            client=client.pk,
+            objet=objet,
+            code=code,
+            minutes=settings.NEVARYS_CLIENT_OTP_MINUTES,
+        )
+    return True
+
+
+RESULTAT_OK, RESULTAT_INVALIDE, RESULTAT_EXPIRE, RESULTAT_BLOQUE = "ok", "invalide", "expire", "bloque"
+
+
+def verifier_code(client, objet, saisie):
+    """Contrôle un code. Le code est verrouillé après NEVARYS_CLIENT_OTP_ESSAIS saisies fausses."""
+    saisie = "".join(ch for ch in (saisie or "") if ch.isdigit())
+    with transaction.atomic():
+        code = (
+            CodeVerification.objects.select_for_update()
+            .filter(client=client, objet=objet, utilise_le__isnull=True)
+            .order_by("-cree_le")
+            .first()
+        )
+        if code is None or code.expire_le <= timezone.now():
+            return RESULTAT_EXPIRE
+        if code.essais >= settings.NEVARYS_CLIENT_OTP_ESSAIS:
+            return RESULTAT_BLOQUE
+        code.essais += 1
+        if len(saisie) == 6 and hmac.compare_digest(code.empreinte, _empreinte(client, objet, saisie)):
+            code.utilise_le = timezone.now()
+            code.save(update_fields=["essais", "utilise_le"])
+            return RESULTAT_OK
+        code.save(update_fields=["essais"])
+        return RESULTAT_BLOQUE if code.essais >= settings.NEVARYS_CLIENT_OTP_ESSAIS else RESULTAT_INVALIDE
+
+
+def essais_restants(client, objet):
+    code = (
+        CodeVerification.objects.filter(client=client, objet=objet, utilise_le__isnull=True)
+        .order_by("-cree_le")
+        .first()
+    )
+    if code is None:
+        return 0
+    return max(0, settings.NEVARYS_CLIENT_OTP_ESSAIS - code.essais)
+
+
+# --- Inscription ------------------------------------------------------------------------
+
+
+class InscriptionRefusee(Exception):
+    def __init__(self, erreurs):
+        self.erreurs = erreurs
+
+
+def valider_mot_de_passe(mot_de_passe, client=None):
+    try:
+        validate_password(mot_de_passe, user=client)
+    except ValidationError as exc:
+        return list(exc.messages)
+    return []
+
+
+def consigner(client, type_consentement, accorde, version=""):
+    return ConsentementClient.objects.create(client=client, type=type_consentement, accorde=accorde, version=version)
+
+
+def etat_consentement(client, type_consentement):
+    ligne = client.consentements.filter(type=type_consentement).first()
+    return bool(ligne and ligne.accorde)
+
+
+def inscrire(email, mot_de_passe, prenom="", nom="", telephone="", actualites=False):
+    """Crée un compte non vérifié et envoie un code. Retourne (client|None, cree).
+
+    Si l'adresse existe déjà, aucune information n'est divulguée à l'écran : le titulaire reçoit un e-mail
+    l'invitant à se connecter, et le visiteur voit la même page « saisissez le code ».
+    """
+    email = normaliser_email(email)
+    existant = Client.objects.filter(email=email).first()
+    if existant is not None and existant.actif:
+        make_password(mot_de_passe)  # égalise le temps de traitement
+        if existant.verifie:
+            mettre_en_file(
+                "compte_existant", f"existant-{existant.pk}-{timezone.now():%Y%m%d%H}", email, client=existant.pk
+            )
+        else:
+            envoyer_code(existant, ObjetCode.INSCRIPTION)  # inscription jamais confirmée : nouveau code
+        return existant, False
+    erreurs = valider_mot_de_passe(mot_de_passe)
+    if erreurs:
+        raise InscriptionRefusee({"mot_de_passe": erreurs})
+    with transaction.atomic():
+        client = Client(email=email, prenom=prenom.strip(), nom=nom.strip(), telephone=telephone)
+        client.definir_mot_de_passe(mot_de_passe)
+        try:
+            client.save()
+        except IntegrityError:
+            return Client.objects.filter(email=email).first(), False
+        consigner(client, TypeConsentement.CGV, True, VERSION_CGV)
+        consigner(client, TypeConsentement.CONFIDENTIALITE, True, VERSION_CONFIDENTIALITE)
+        consigner(client, TypeConsentement.ACTUALITES, bool(actualites), "")
+        journaliser(AuditEvent.Action.CLIENT_INSCRIT, acteur_libelle="client", cible=client)
+    envoyer_code(client, ObjetCode.INSCRIPTION)
+    return client, True
+
+
+def confirmer_email(client):
+    """Marque l'e-mail vérifié et rattache les commandes invitées passées avec cette adresse."""
+    with transaction.atomic():
+        if client.email_verifie_le is None:
+            client.email_verifie_le = timezone.now()
+            client.save(update_fields=["email_verifie_le", "maj_le"])
+            journaliser(AuditEvent.Action.CLIENT_VERIFIE, acteur_libelle="client", cible=client)
+        rattachees = rattacher_commandes_invitees(client)
+    return rattachees
+
+
+def rattacher_commandes_invitees(client):
+    """Rattache uniquement des commandes dont l'e-mail correspond à l'adresse vérifiée du compte."""
+    if not client.verifie:
+        return 0
+    return Commande.objects.filter(client__isnull=True, email__iexact=client.email).update(client=client)
+
+
+# --- Connexion et session ----------------------------------------------------------------
+
+
+def authentifier(email, mot_de_passe, ip):
+    """Retourne (client, motif). motif ∈ {ok, invalide, bride, non_verifie}. Temps de réponse égalisé."""
+    email = normaliser_email(email)
+    fenetre = _fenetre_connexion()
+    maximum = settings.NEVARYS_CLIENT_CONNEXION_ECHECS_MAX
+    if limite_atteinte("connexion", email, maximum, fenetre) or limite_atteinte(
+        "connexion-ip", ip, maximum * 6, fenetre
+    ):
+        return None, "bride"
+    client = Client.objects.filter(email=email, supprime_le__isnull=True).first()
+    if client is None:
+        from django.contrib.auth.hashers import check_password
+
+        check_password(mot_de_passe, _FAUX_HACHAGE)
+        valide = False
+    else:
+        valide = client.verifier_mot_de_passe(mot_de_passe)
+    if not valide:
+        compter("connexion", email, fenetre)
+        compter("connexion-ip", ip, fenetre)
+        return None, "invalide"
+    reinitialiser_limite("connexion", email)
+    if not client.verifie:
+        return client, "non_verifie"
+    return client, "ok"
+
+
+def ouvrir_session(request, client):
+    """Nouvelle session (anti-fixation) en conservant le panier et les commandes de l'appareil."""
+    conserve = {cle: request.session.get(cle) for cle in ("panier", "commandes") if request.session.get(cle)}
+    request.session.cycle_key()
+    request.session.update(conserve)
+    request.session[CLE_SESSION] = client.pk
+    request.session[CLE_VERSION] = client.version_session
+    request.session[CLE_ACTIVITE] = int(timezone.now().timestamp())
+    Client.objects.filter(pk=client.pk).update(derniere_connexion=timezone.now())
+    request.client = client
+
+
+def fermer_session(request):
+    for cle in (CLE_SESSION, CLE_VERSION, CLE_ACTIVITE):
+        request.session.pop(cle, None)
+    request.client = None
+
+
+def invalider_sessions(client):
+    Client.objects.filter(pk=client.pk).update(version_session=client.version_session + 1)
+    client.version_session += 1
+
+
+def changer_mot_de_passe(client, nouveau):
+    client.definir_mot_de_passe(nouveau)
+    client.version_session += 1
+    client.save(update_fields=["mot_de_passe", "version_session", "maj_le"])
+    journaliser(AuditEvent.Action.CLIENT_MDP_MODIFIE, acteur_libelle="client", cible=client)
+    mettre_en_file("mot_de_passe_modifie", f"mdp-{client.pk}-{client.version_session}", client.email, client=client.pk)
+
+
+# --- Suppression et anonymisation ---------------------------------------------------------
+
+
+def supprimer_compte(client):
+    """Anonymise le client. Les commandes restent (obligations comptables et fiscales) mais sont détachées des
+    données de contact directes lorsque la durée de conservation configurée est dépassée (voir commande de purge)."""
+    ancien_email = client.email
+    with transaction.atomic():
+        client.adresses.all().delete()
+        client.codes.all().delete()
+        client.consentements.all().delete()
+        Commande.objects.filter(client=client).update(client=None)
+        client.email = f"supprime-{client.pk}@anonyme.invalide"
+        client.mot_de_passe = ""
+        client.prenom = client.nom = client.telephone = ""
+        client.supprime_le = timezone.now()
+        client.version_session += 1
+        client.save()
+        journaliser(AuditEvent.Action.CLIENT_SUPPRIME, acteur_libelle="client", cible=client)
+    mettre_en_file("compte_supprime", f"suppression-{client.pk}", ancien_email, client=client.pk, adresse=ancien_email)
+
+
+# --- Adresses --------------------------------------------------------------------------------
+
+
+def enregistrer_adresse(client, adresse, par_defaut):
+    with transaction.atomic():
+        existantes = Client.objects.select_for_update().get(pk=client.pk).adresses.count()
+        if adresse.pk is None and existantes >= AdresseClient.MAXIMUM:
+            raise ValidationError(
+                _("Vous pouvez enregistrer %(n)d adresses au maximum.") % {"n": AdresseClient.MAXIMUM}
+            )
+        adresse.client = client
+        adresse.par_defaut = par_defaut or existantes == 0
+        if adresse.par_defaut:
+            client.adresses.exclude(pk=adresse.pk).update(par_defaut=False)
+        adresse.save()
+    return adresse
+
+
+def supprimer_adresse(client, adresse):
+    with transaction.atomic():
+        etait_defaut = adresse.par_defaut
+        adresse.delete()
+        if etait_defaut:
+            suivante = client.adresses.first()
+            if suivante:
+                suivante.par_defaut = True
+                suivante.save(update_fields=["par_defaut"])
+
+
+# --- Export des données -------------------------------------------------------------------------
+
+
+def exporter_donnees(client):
+    return {
+        "client": {
+            "email": client.email,
+            "prenom": client.prenom,
+            "nom": client.nom,
+            "telephone": client.telephone,
+            "cree_le": client.cree_le.isoformat(),
+            "email_verifie_le": client.email_verifie_le.isoformat() if client.email_verifie_le else None,
+        },
+        "adresses": [
+            {
+                "libelle": a.libelle,
+                "nom_complet": a.nom_complet,
+                "telephone": a.telephone,
+                "zone": a.zone.libelle,
+                "quartier": a.quartier,
+                "repere": a.repere,
+                "par_defaut": a.par_defaut,
+            }
+            for a in client.adresses.select_related("zone")
+        ],
+        "consentements": [
+            {"type": c.type, "accorde": c.accorde, "version": c.version, "date": c.cree_le.isoformat()}
+            for c in client.consentements.all()
+        ],
+        "commandes": [
+            {
+                "reference": c.reference,
+                "date": c.cree_le.isoformat(),
+                "total_fcfa": c.total,
+                "statut_paiement": c.statut_paiement,
+                "statut_livraison": c.statut_logistique,
+            }
+            for c in client.commandes.all()
+        ],
+    }

@@ -1,0 +1,7 @@
+{% autoescape off %}Bonjour,
+
+Le mot de passe de votre compte NÉVARYS vient d'être modifié ; vos autres appareils ont été déconnectés.
+Si vous n'en êtes pas à l'origine, réinitialisez-le immédiatement :
+{{ lien_reinitialisation }}
+
+NÉVARYS BEAUTY{% endautoescape %}

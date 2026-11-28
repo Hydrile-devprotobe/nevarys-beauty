@@ -161,6 +161,30 @@ class CommandeForm(forms.Form):
         self.fields["telephone"].widget.attrs.update({"inputmode": "tel"})
 
 
+def _valeurs_initiales(client, adresses_client, adresse_id):
+    """Préremplit la livraison depuis le compte : adresse choisie (?adresse=), sinon adresse par défaut."""
+    if client is None:
+        return {}
+    initial = {
+        "nom": client.nom_affiche if (client.prenom or client.nom) else "",
+        "telephone": client.telephone,
+        "email": client.email,
+    }
+    choisie = None
+    if adresse_id and adresse_id.isdigit():
+        choisie = next((a for a in adresses_client if a.pk == int(adresse_id)), None)
+    choisie = choisie or next((a for a in adresses_client if a.par_defaut), None)
+    if choisie is not None:
+        initial.update(
+            nom=choisie.nom_complet,
+            telephone=choisie.telephone,
+            zone=choisie.zone.slug,
+            quartier=choisie.quartier,
+            repere=choisie.repere,
+        )
+    return initial
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def commande(request):
@@ -174,8 +198,16 @@ def commande(request):
         return redirect("panier")
     zones = list(ZoneLivraison.objects.livrables(marche))
     sous_total = sum(lg["total"] for lg in lignes)
-    form = CommandeForm(request.POST or None, zones=zones)
-    zone_choisie = next((z for z in zones if z.slug == (request.POST.get("zone") or "")), None)
+    client = getattr(request, "client", None)
+    adresses_client = list(client.adresses.select_related("zone")) if client else []
+    form = CommandeForm(
+        request.POST or None,
+        zones=zones,
+        initial=_valeurs_initiales(client, adresses_client, request.GET.get("adresse")),
+    )
+    zone_choisie = next(
+        (z for z in zones if z.slug == (request.POST.get("zone") or form.initial.get("zone") or "")), None
+    )
     avis_prix = None
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
@@ -204,6 +236,8 @@ def commande(request):
                 else:
                     form.add_error(None, message)
         else:
+            if client is not None:
+                Commande.objects.filter(pk=nouvelle.pk, client__isnull=True).update(client=client)
             panier_obj.lignes.all().delete()
             _memoriser(request, nouvelle)
             tentative = paiements.initier(paiements.tentative_active(nouvelle) or nouvelle.tentatives.first())
@@ -226,7 +260,9 @@ def commande(request):
             "avis_prix": avis_prix,
             "simulation": settings.NEVARYS_PAIEMENT_ADAPTATEUR == "simule",
             "noindex": True,
-            "quartier_saisi": request.POST.get("quartier", ""),
+            "quartier_saisi": request.POST.get("quartier", "") or form.initial.get("quartier", ""),
+            "adresses_client": adresses_client,
+            "client": client,
         },
     )
 

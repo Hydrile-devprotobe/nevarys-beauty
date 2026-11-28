@@ -1,0 +1,11 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Mon profil" %}</h1>
+<form method="post" class="carte pile" novalidate>
+  {% csrf_token %}{% include "customers/_erreurs.html" %}
+  <p class="petit texte-sourdine">{% translate "Adresse e-mail du compte :" %} <strong>{{ request.client.email }}</strong></p>
+  <div class="grille-champs">{% include "storefront/achat/_champ.html" with champ=form.prenom facultatif=True %}{% include "storefront/achat/_champ.html" with champ=form.nom facultatif=True %}</div>
+  {% include "storefront/achat/_champ.html" with champ=form.telephone facultatif=True %}
+  <button class="btn btn--or" type="submit">{% translate "Enregistrer" %}</button>
+</form>
+{% endblock %}

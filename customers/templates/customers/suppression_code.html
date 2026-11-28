@@ -1,0 +1,10 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Confirmer la suppression" %}</h1>
+<p>{% blocktranslate %}Un code à 6 chiffres vient d’être envoyé à votre adresse. Il est valable {{ minutes }} minutes.{% endblocktranslate %}</p>
+<form method="post" class="carte pile" novalidate>
+  {% csrf_token %}{% include "customers/_erreurs.html" %}
+  {% include "storefront/achat/_champ.html" with champ=form.code %}
+  <div class="ligne-entre"><button class="btn btn--danger" type="submit" data-confirmer="{% translate 'Votre compte sera supprimé et vos données personnelles anonymisées. Cette action est définitive.' %}" data-confirmer-titre="{% translate 'Supprimer définitivement ?' %}" data-confirmer-libelle="{% translate 'Supprimer mon compte' %}" data-confirmer-danger>{% translate "Supprimer définitivement" %}</button><a class="btn btn--discret" href="{% url 'compte_confidentialite' %}">{% translate "Annuler" %}</a></div>
+</form>
+{% endblock %}

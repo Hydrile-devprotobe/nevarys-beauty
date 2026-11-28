@@ -1,0 +1,9 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% blocktranslate with nom=request.client.nom_affiche %}Bienvenue, {{ nom }}{% endblocktranslate %}</h1>
+<div class="avis avis--ok">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Votre adresse e-mail est confirmée. Votre compte est actif." %}</div></div>
+<div class="pile-s">
+  <a class="btn btn--or" href="{% url 'boutique' %}">{% translate "Découvrir la boutique" %}</a>
+  <a class="btn btn--discret" href="{% url 'compte_adresses' %}">{% translate "Enregistrer une adresse de livraison" %}</a>
+</div>
+{% endblock %}

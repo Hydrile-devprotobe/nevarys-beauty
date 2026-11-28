@@ -1,0 +1,6 @@
+{% autoescape off %}Bonjour,
+
+Votre compte NÉVARYS a été supprimé et vos données personnelles anonymisées, à votre demande.
+Les commandes payées sont conservées sans lien avec votre compte, selon les obligations comptables et fiscales.
+
+NÉVARYS BEAUTY{% endautoescape %}

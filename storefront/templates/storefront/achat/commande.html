@@ -6,7 +6,12 @@
   {% csrf_token %}
   <div>
     <h1 class="titre-edito t-xl">{% translate "Livraison et paiement" %}</h1>
-    <p class="texte-sourdine petit">{% translate "Achat sans compte. Tous les champs sont obligatoires sauf mention contraire." %}</p>
+    {% if client %}
+    <p class="texte-sourdine petit">{% blocktranslate with email=client.email %}Connecté avec {{ email }}. La commande sera ajoutée à votre compte. Tous les champs sont obligatoires sauf mention contraire.{% endblocktranslate %}</p>
+    {% if adresses_client %}<nav class="pile-s" aria-label="{% translate 'Mes adresses enregistrées' %}"><p class="legende">{% translate "Mes adresses" %}</p><div class="options options--cartes">{% for a in adresses_client %}<a class="option" href="?adresse={{ a.pk }}"><span>{{ a.libelle }}<small>{{ a.quartier }}, {{ a.zone.libelle }}</small></span></a>{% endfor %}</div></nav>{% endif %}
+    {% else %}
+    <p class="texte-sourdine petit">{% translate "Achat sans compte. Tous les champs sont obligatoires sauf mention contraire." %} <a href="{% url 'compte_connexion' %}?suivant={% url 'commande' %}">{% translate "Se connecter" %}</a> · <a href="{% url 'compte_inscription' %}">{% translate "Créer un compte" %}</a></p>
+    {% endif %}
     {% if form.errors %}<div class="avis avis--erreur marge-haut" role="alert" tabindex="-1" id="resume-erreurs">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% blocktranslate count n=form.errors|length %}{{ n }} information à corriger{% plural %}{{ n }} informations à corriger{% endblocktranslate %}</strong><ul class="liste-erreurs">{% for champ in form %}{% for e in champ.errors %}<li><a href="#{{ champ.id_for_label }}">{{ e }}</a></li>{% endfor %}{% endfor %}{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul></div></div>{% endif %}
     {% if avis_prix %}<div class="avis avis--attente marge-haut" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "Le prix a changé depuis l’affichage." %}</strong><p>{{ avis_prix }} {% translate "Aucun paiement n’a été lancé. Vérifiez le nouveau total puis validez à nouveau." %}</p></div></div>{% endif %}
     <section class="bloc-etape" aria-labelledby="t-livraison">

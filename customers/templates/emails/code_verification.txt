@@ -1,0 +1,9 @@
+{% autoescape off %}Bonjour,
+
+Votre code NÉVARYS : {{ code }}
+
+Il est valable {{ minutes }} minutes et ne sert qu'une fois. {% if objet == "suppression" %}Il confirme la suppression définitive de votre compte.{% elif objet == "reinitialisation" %}Il permet de choisir un nouveau mot de passe.{% else %}Il confirme votre adresse e-mail.{% endif %}
+
+Ne le communiquez à personne : l'équipe NÉVARYS ne vous le demandera jamais.
+Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
+NÉVARYS BEAUTY{% endautoescape %}

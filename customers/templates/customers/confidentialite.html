@@ -1,0 +1,11 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Confidentialité et données" %}</h1>
+<p class="texte-sourdine">{% translate "Textes provisoires de recette, en attente de validation juridique. Les durées de conservation ne sont pas encore fixées." %}</p>
+<section class="carte pile-s"><h2 class="titre-edito t-m">{% translate "Exporter mes données" %}</h2><p class="texte-sourdine">{% translate "Profil, adresses, consentements et récapitulatif de vos commandes, au format JSON." %}</p>
+  <form method="post" action="{% url 'compte_export' %}">{% csrf_token %}<button class="btn btn--discret" type="submit">{% translate "Télécharger mes données" %}</button></form></section>
+<section class="carte pile-s"><h2 class="titre-edito t-m">{% translate "Historique des consentements" %}</h2>
+  <ul class="pile-s">{% for c in consentements %}<li class="petit">{{ c.cree_le|date:"j M Y H:i" }} · {{ c.get_type_display }} · {% if c.accorde %}{% translate "accordé" %}{% else %}{% translate "refusé" %}{% endif %}</li>{% empty %}<li class="petit texte-sourdine">{% translate "Aucun enregistrement." %}</li>{% endfor %}</ul></section>
+<section class="carte pile-s"><h2 class="titre-edito t-m">{% translate "Supprimer mon compte" %}</h2><p class="texte-sourdine">{% translate "Vos données personnelles sont anonymisées. Les commandes déjà payées restent conservées sans lien avec votre compte, selon les obligations comptables et fiscales." %}</p>
+  <a class="btn btn--danger" href="{% url 'compte_suppression' %}">{% translate "Supprimer mon compte" %}</a></section>
+{% endblock %}

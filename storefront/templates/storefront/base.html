@@ -27,7 +27,8 @@
       </nav>
       <form class="b-recherche" method="get" action="{% url 'boutique' %}" role="search">{% include "includes/icone.html" with nom="recherche" taille="s" %}<label class="sr-only" for="q-entete">{% translate "Rechercher un produit" %}</label><input id="q-entete" name="q" type="search" placeholder="{% translate 'Rechercher un produit' %}" enterkeyhint="search" maxlength="80"></form>
       <span class="b-devise" title="{% translate 'Prix affichés en francs CFA (XAF)' %}">FCFA · XAF</span>
-      <a class="btn-icone" href="{% url 'retrouver' %}"{% if actif == "suivi" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="suivi" %}<span class="sr-only">{% translate "Suivi de commande" %}</span></a>
+      <a class="btn-icone btn-icone--suivi" href="{% url 'retrouver' %}"{% if actif == "suivi" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="suivi" %}<span class="sr-only">{% translate "Suivi de commande" %}</span></a>
+      <a class="btn-icone" href="{% if request.client %}{% url 'compte' %}{% else %}{% url 'compte_connexion' %}{% endif %}"{% if actif == "compte" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="utilisateur" %}<span class="sr-only">{% if request.client %}{% translate "Mon compte" %}{% else %}{% translate "Se connecter" %}{% endif %}</span></a>
       <a class="btn-icone" href="{% url 'panier' %}"{% if actif == "panier" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="panier" %}<span class="sr-only">{% blocktranslate count n=nb_panier|default:0 %}Panier, {{ n }} article{% plural %}Panier, {{ n }} articles{% endblocktranslate %}</span>{% if nb_panier %}<span class="pastille" aria-hidden="true">{{ nb_panier }}</span>{% endif %}</a>
       <button class="btn-icone bouton-menu" type="button" aria-expanded="false" aria-controls="menu-mobile" data-menu-bascule data-libelle-ouvrir="{% translate 'Ouvrir le menu' %}" data-libelle-fermer="{% translate 'Fermer le menu' %}">{% include "includes/icone.html" with nom="menu" %}<span class="sr-only" data-libelle-menu>{% translate "Ouvrir le menu" %}</span></button>
     </div>
@@ -37,6 +38,7 @@
       {% if collection_nav %}<a href="{% url 'collection' collection_nav.slug %}"{% if actif == collection_nav.slug %} aria-current="page"{% endif %}>{{ collection_nav.nom }}</a>{% endif %}
       {% for c in categories_nav %}<a href="{% url 'boutique' %}?cat={{ c.slug }}"{% if actif == c.slug %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}
       <a href="{% url 'retrouver' %}"{% if actif == "suivi" %} aria-current="page"{% endif %}>{% translate "Suivre une commande" %}</a>
+      <a href="{% if request.client %}{% url 'compte' %}{% else %}{% url 'compte_connexion' %}{% endif %}"{% if actif == "compte" %} aria-current="page"{% endif %}>{% if request.client %}{% translate "Mon compte" %}{% else %}{% translate "Se connecter" %}{% endif %}</a>
       <a href="{% url 'aide' %}">{% translate "Livraison, retours et conditions" %}</a>
     </nav>
   </header>
@@ -57,7 +59,7 @@
         <p class="petit">{% translate "Soins, parfums et vestiaire au Cameroun. Prix en FCFA, taxes incluses." %}</p>
       </div>
       {% if categories_nav %}<div><h2 class="surtitre">{% translate "Boutique" %}</h2><ul>{% for c in categories_nav %}<li><a href="{% url 'boutique' %}?cat={{ c.slug }}">{{ c.nom }}</a></li>{% endfor %}{% if collection_nav %}<li><a href="{% url 'collection' collection_nav.slug %}">{{ collection_nav.nom }}</a></li>{% endif %}</ul></div>{% endif %}
-      <div><h2 class="surtitre">{% translate "Commande" %}</h2><ul><li><a href="{% url 'retrouver' %}">{% translate "Suivre une commande" %}</a></li><li><a href="{% url 'panier' %}">{% translate "Panier" %}</a></li><li><a href="/application/">{% translate "Application Android" %}</a></li></ul></div>
+      <div><h2 class="surtitre">{% translate "Commande" %}</h2><ul><li><a href="{% url 'retrouver' %}">{% translate "Suivre une commande" %}</a></li><li><a href="{% url 'panier' %}">{% translate "Panier" %}</a></li><li><a href="{% if request.client %}{% url 'compte' %}{% else %}{% url 'compte_inscription' %}{% endif %}">{% if request.client %}{% translate "Mon compte" %}{% else %}{% translate "Créer un compte" %}{% endif %}</a></li><li><a href="/application/">{% translate "Application Android" %}</a></li></ul></div>
       <div><h2 class="surtitre">{% translate "Renseignements" %}</h2><ul><li><a href="{% url 'aide' %}">{% translate "Livraison, retours et conditions" %}</a></li></ul></div>
     </div>
     <div class="bas-pied">

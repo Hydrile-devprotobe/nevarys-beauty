@@ -1,0 +1,18 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{{ titre_page }}{% endblock %}
+{% block contenu %}
+<div class="espace-compte">
+  <nav class="menu-compte" aria-label="{% translate 'Espace client' %}">
+    <p class="legende">{{ request.client.nom_affiche }}</p>
+    <a href="{% url 'compte' %}"{% if section == "tableau" %} aria-current="page"{% endif %}>{% translate "Tableau de bord" %}</a>
+    <a href="{% url 'compte_commandes' %}"{% if section == "commandes" %} aria-current="page"{% endif %}>{% translate "Mes commandes" %}</a>
+    <a href="{% url 'compte_adresses' %}"{% if section == "adresses" %} aria-current="page"{% endif %}>{% translate "Mes adresses" %}</a>
+    <a href="{% url 'compte_profil' %}"{% if section == "profil" %} aria-current="page"{% endif %}>{% translate "Mon profil" %}</a>
+    <a href="{% url 'compte_preferences' %}"{% if section == "preferences" %} aria-current="page"{% endif %}>{% translate "Préférences" %}</a>
+    <a href="{% url 'compte_securite' %}"{% if section == "securite" %} aria-current="page"{% endif %}>{% translate "Sécurité" %}</a>
+    <a href="{% url 'compte_confidentialite' %}"{% if section == "confidentialite" %} aria-current="page"{% endif %}>{% translate "Confidentialité et données" %}</a>
+    <a href="{% url 'compte_deconnexion' %}">{% translate "Se déconnecter" %}</a>
+  </nav>
+  <div class="pile contenu-compte">{% block compte %}{% endblock %}</div>
+</div>
+{% endblock %}

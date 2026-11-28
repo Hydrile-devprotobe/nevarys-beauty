@@ -32,7 +32,10 @@ def mettre_en_file(type_message, cle_dedup, destinataire, **contexte):
 
 
 def _rendre(message):
-    from orders.messages import contexte_message  # import tardif : évite une dépendance circulaire
+    if "client" in message.contexte:
+        from customers.messages import contexte_message
+    else:
+        from orders.messages import contexte_message  # import tardif : évite une dépendance circulaire
 
     contexte = contexte_message(message)
     sujet = render_to_string(f"emails/{message.type}_sujet.txt", contexte).strip()
@@ -68,5 +71,7 @@ def traiter_file(limite=50):
                 message.statut = StatutMessage.ENVOYE
                 message.envoye_le = timezone.now()
                 envoyes += 1
+            if message.statut != StatutMessage.EN_ATTENTE and "code" in message.contexte:
+                message.contexte = {k: v for k, v in message.contexte.items() if k != "code"}  # pas de code en clair
             message.save()
     return envoyes

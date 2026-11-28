@@ -1,0 +1,8 @@
+{% autoescape off %}Bonjour,
+
+Une inscription vient d'être demandée avec votre adresse, mais un compte existe déjà.
+Connectez-vous : {{ lien_connexion }}
+Mot de passe oublié : {{ lien_reinitialisation }}
+
+Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
+NÉVARYS BEAUTY{% endautoescape %}

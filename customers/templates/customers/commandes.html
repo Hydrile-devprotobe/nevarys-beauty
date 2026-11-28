@@ -1,0 +1,17 @@
+{% extends "customers/base_compte.html" %}{% load i18n catalogue %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Mes commandes" %}</h1>
+<dl class="liste-definitions"><div><dt>{% translate "Commandes payées (12 mois)" %}</dt><dd>{{ nb_payees_12m }}</dd></div><div><dt>{% translate "Montant payé (12 mois)" %}</dt><dd>{{ depense_12m|fcfa }}</dd></div></dl>
+<nav class="onglets" aria-label="{% translate 'Filtrer les commandes' %}">
+  <a href="{% url 'compte_commandes' %}"{% if not filtre %} aria-current="page"{% endif %}>{% translate "Toutes" %}</a>
+  <a href="?statut=paye"{% if filtre == "paye" %} aria-current="page"{% endif %}>{% translate "Payées" %}</a>
+  <a href="?statut=livre"{% if filtre == "livre" %} aria-current="page"{% endif %}>{% translate "Livrées" %}</a>
+  <a href="?statut=en_attente"{% if filtre == "en_attente" %} aria-current="page"{% endif %}>{% translate "En attente" %}</a>
+</nav>
+<div class="pile-s">
+{% for c, jeton in page %}<a class="carte lien-carte ligne-entre" href="{% url 'suivi' jeton %}"><span><strong>{{ c.reference }}</strong><br><span class="petit texte-sourdine">{{ c.cree_le|date:"j M Y, H:i" }} · {{ c.get_statut_paiement_display }}</span></span><span class="petit">{{ c.total|fcfa }}</span></a>
+{% empty %}<p class="texte-sourdine">{% translate "Aucune commande dans cette vue." %}</p>{% endfor %}
+</div>
+{% if precedente or suivante %}<nav class="ligne-entre" aria-label="{% translate 'Pagination' %}">{% if precedente %}<a class="btn btn--discret btn--compact" href="?{% if filtre %}statut={{ filtre }}&amp;{% endif %}page={{ precedente }}">{% translate "Précédentes" %}</a>{% else %}<span></span>{% endif %}{% if suivante %}<a class="btn btn--discret btn--compact" href="?{% if filtre %}statut={{ filtre }}&amp;{% endif %}page={{ suivante }}">{% translate "Suivantes" %}</a>{% endif %}</nav>{% endif %}
+<p class="petit texte-sourdine">{% translate "Les commandes passées sans compte avec votre adresse vérifiée sont rattachées automatiquement." %}</p>
+{% endblock %}

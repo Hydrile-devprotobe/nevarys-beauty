@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "campaigns",
     "orders",
     "payments",
+    "customers",
     "storefront",
     "workshop",
 ]
@@ -63,6 +64,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "customers.middleware.ClientMiddleware",
     "django_otp.middleware.OTPMiddleware",
     "accounts.middleware.MfaFacultatifMiddleware",
     "accounts.middleware.StaffAccessMiddleware",
@@ -226,3 +228,13 @@ LOGGING = {
         "axes": {"handlers": ["console"], "level": "WARNING", "propagate": False},
     },
 }
+
+
+# --- Comptes clients (D01, validé le 2026-11-27) -----------------------------------------
+NEVARYS_CLIENT_OTP_MINUTES = env_int("NEVARYS_CLIENT_OTP_MINUTES", 10)
+NEVARYS_CLIENT_OTP_ESSAIS = env_int("NEVARYS_CLIENT_OTP_ESSAIS", 5)
+NEVARYS_CLIENT_CONNEXION_ECHECS_MAX = env_int("NEVARYS_CLIENT_CONNEXION_ECHECS_MAX", 5)
+NEVARYS_CLIENT_CONNEXION_FENETRE_MIN = env_int("NEVARYS_CLIENT_CONNEXION_FENETRE_MIN", 15)
+NEVARYS_CLIENT_INACTIVITE_MINUTES = env_int("NEVARYS_CLIENT_INACTIVITE_MINUTES", 60)
+# Durées de conservation : 0 = non défini (rien n'est effacé). À fixer après validation juridique.
+NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS = env_int("NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS", 0)

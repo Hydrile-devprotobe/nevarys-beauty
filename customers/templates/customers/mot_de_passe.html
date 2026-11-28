@@ -1,0 +1,11 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Modifier le mot de passe" %}</h1>
+<form method="post" class="carte pile" novalidate>
+  {% csrf_token %}{% include "customers/_erreurs.html" %}
+  {% include "storefront/achat/_champ.html" with champ=form.actuel %}
+  {% include "storefront/achat/_champ.html" with champ=form.mot_de_passe %}
+  {% include "storefront/achat/_champ.html" with champ=form.confirmation %}
+  <div class="ligne-entre"><button class="btn btn--or" type="submit">{% translate "Modifier" %}</button><a class="btn btn--discret" href="{% url 'compte_securite' %}">{% translate "Annuler" %}</a></div>
+</form>
+{% endblock %}

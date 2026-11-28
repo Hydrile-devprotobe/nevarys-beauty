@@ -1,0 +1,217 @@
+[
+ {
+  "nom": "BEAUTY 320px : bouton menu visible",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "BEAUTY 320px : menu replié au chargement",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "BEAUTY 320px : aria-expanded=true après clic",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "BEAUTY 320px : collection et catégories accessibles",
+  "ok": true,
+  "detail": "Boutique, Parfums d'Orient, Parfums, Brumes et colognes, Déodorants, Suivre une commande, Se connecter, Livraison, retours et conditions"
+ },
+ {
+  "nom": "BEAUTY 320px : liens du menu ≥ 44 px",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "BEAUTY 320px : Échap referme et rend le focus",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "BEAUTY 320px : aucun débordement menu ouvert",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "BEAUTY 768px : bouton menu visible",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "BEAUTY 768px : menu replié au chargement",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "BEAUTY 768px : aria-expanded=true après clic",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "BEAUTY 768px : collection et catégories accessibles",
+  "ok": true,
+  "detail": "Boutique, Parfums d'Orient, Parfums, Brumes et colognes, Déodorants, Suivre une commande, Se connecter, Livraison, retours et conditions"
+ },
+ {
+  "nom": "BEAUTY 768px : liens du menu ≥ 44 px",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "BEAUTY 768px : Échap referme et rend le focus",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "BEAUTY 768px : aucun débordement menu ouvert",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "BEAUTY 1280px : navigation complète visible, bouton menu masqué",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Sans JS 360px : menu BEAUTY affiché",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Sans JS 360px : bouton de bascule masqué",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Sans JS 360px : ajout au panier fonctionnel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Achat 360px : changement de variante (Glory Days)",
+  "ok": true,
+  "detail": "variante=KALY-03"
+ },
+ {
+  "nom": "Achat 360px : total du panier lisible en entier",
+  "ok": true,
+  "detail": "15 000 FCFA"
+ },
+ {
+  "nom": "Achat 360px : formulaire sans débordement",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Achat 360px : redirection vers la page du prestataire (simulé)",
+  "ok": true,
+  "detail": "/paiement-simule/sim_4a4fb4e350f2f42e/"
+ },
+ {
+  "nom": "Achat 360px : retour et suivi « Paiement confirmé »",
+  "ok": true,
+  "detail": "/suivi/XM36ipkYbR-hq3GMuUFV3t_"
+ },
+ {
+  "nom": "Achat 360px : aucune erreur JavaScript",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "WORKSHOP 360px : connexion",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "WORKSHOP 360px : barre supérieure compacte (≤ 72 px)",
+  "ok": true,
+  "detail": "61 px"
+ },
+ {
+  "nom": "WORKSHOP 360px : toutes les sections visibles dans le menu",
+  "ok": true,
+  "detail": "11 entrées"
+ },
+ {
+  "nom": "WORKSHOP 360px : navigation par le menu (Commandes)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "WORKSHOP 360px : menu replié sur la nouvelle page",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "WORKSHOP 360px : catalogue sans débordement",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "WORKSHOP 1280px : barre latérale complète, bouton Menu masqué",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Espacement WCAG 1.4.12 à 320px : /",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Espacement WCAG 1.4.12 à 320px : /boutique/",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Espacement WCAG 1.4.12 à 320px : /produit/riggs-london-deodorant/",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Espacement WCAG 1.4.12 à 320px : /aide/",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Espacement WCAG 1.4.12 à 320px : /suivi/",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Texte agrandi 200 % à 320px : /",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Texte agrandi 200 % à 320px : /boutique/",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Texte agrandi 200 % à 320px : /produit/lattafa-hayaati/",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Texte agrandi 200 % à 320px : /panier/",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Texte agrandi 200 % à 320px : /suivi/",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Texte agrandi 200 % à 320px : /aide/",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "nom": "Clavier : premier arrêt = « Aller au contenu »",
+  "ok": true,
+  "detail": ""
+ }
+]

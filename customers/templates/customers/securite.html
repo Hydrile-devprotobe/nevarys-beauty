@@ -1,0 +1,7 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Sécurité" %}</h1>
+<section class="carte pile-s"><h2 class="titre-edito t-m">{% translate "Mot de passe" %}</h2><p class="texte-sourdine">{% translate "Le changement de mot de passe déconnecte vos autres appareils et vous prévient par e-mail." %}</p><a class="btn btn--discret" href="{% url 'compte_mot_de_passe' %}">{% translate "Modifier le mot de passe" %}</a></section>
+<section class="carte pile-s"><h2 class="titre-edito t-m">{% translate "Appareils connectés" %}</h2><p class="texte-sourdine">{% translate "Fermez toutes les autres sessions de votre compte, par exemple après avoir utilisé un appareil partagé." %}</p>
+  <form method="post" action="{% url 'compte_deconnecter_partout' %}">{% csrf_token %}<button class="btn btn--discret" type="submit" data-confirmer="{% translate 'Tous les autres appareils seront déconnectés. Cet appareil reste connecté.' %}" data-confirmer-titre="{% translate 'Déconnecter les autres appareils ?' %}" data-confirmer-libelle="{% translate 'Déconnecter' %}">{% translate "Déconnecter les autres appareils" %}</button></form></section>
+{% endblock %}

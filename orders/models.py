@@ -99,6 +99,9 @@ class Commande(models.Model):
     cgv_acceptees_le = models.DateTimeField(_("conditions acceptées le"), null=True, blank=True)
     politique_version = models.CharField(_("version des conditions"), max_length=40, blank=True)
     reservation_expire_le = models.DateTimeField(_("réservation jusqu'au"))
+    client = models.ForeignKey(
+        "customers.Client", null=True, blank=True, on_delete=models.SET_NULL, related_name="commandes", editable=False
+    )
     cree_le = models.DateTimeField(auto_now_add=True, db_index=True)
     maj_le = models.DateTimeField(auto_now=True)
     paye_le = models.DateTimeField(null=True, blank=True)

@@ -1,0 +1,9 @@
+{% extends "customers/base_compte.html" %}{% load i18n catalogue %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Mon compte" %}</h1>
+<dl class="liste-definitions"><div><dt>{% translate "E-mail" %}</dt><dd>{{ request.client.email }}</dd></div><div><dt>{% translate "Commandes" %}</dt><dd>{{ nb_commandes }}</dd></div><div><dt>{% translate "Adresses enregistrées" %}</dt><dd>{{ nb_adresses }}</dd></div></dl>
+<section class="pile-s" aria-labelledby="t-dernieres"><h2 id="t-dernieres" class="legende">{% translate "Dernières commandes" %}</h2>
+  {% for c in dernieres %}<a class="carte lien-carte ligne-entre" href="{% url 'compte_commandes' %}"><span><strong>{{ c.reference }}</strong><br><span class="petit texte-sourdine">{{ c.cree_le|date:"j M Y" }}</span></span><span class="petit">{{ c.total|fcfa }}</span></a>
+  {% empty %}<p class="texte-sourdine">{% translate "Aucune commande pour le moment." %}</p>{% endfor %}
+</section>
+{% endblock %}

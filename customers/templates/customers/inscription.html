@@ -1,0 +1,20 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{{ titre_page }}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <h1 class="titre-edito t-xl marge-haut">{% translate "Créer un compte" %}</h1>
+  <p class="texte-sourdine">{% translate "Facultatif : vous pouvez toujours commander sans compte. Un compte retrouve vos commandes et vos adresses." %}</p>
+  <form method="post" class="carte pile" novalidate>
+    {% csrf_token %}{% include "customers/_erreurs.html" %}
+    <div class="grille-champs">{% include "storefront/achat/_champ.html" with champ=form.prenom facultatif=True %}{% include "storefront/achat/_champ.html" with champ=form.nom facultatif=True %}</div>
+    {% include "storefront/achat/_champ.html" with champ=form.email %}
+    {% include "storefront/achat/_champ.html" with champ=form.telephone facultatif=True %}
+    {% include "storefront/achat/_champ.html" with champ=form.mot_de_passe %}
+    {% include "customers/_champ_case.html" with champ=form.actualites %}
+    <div class="champ"><label class="case">{{ form.cgv }} <span>{% translate "J’accepte les" %} <a href="{% url 'aide' %}" target="_blank" rel="noopener">{% translate "conditions de vente" %}</a> {% translate "et la politique de confidentialité (texte provisoire en recette)." %}</span></label>{% for e in form.cgv.errors %}<p class="erreur-champ" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}</div>
+    <button class="btn btn--or btn--bloc" type="submit">{% translate "Créer mon compte" %}</button>
+    <p class="petit texte-sourdine">{% translate "Nous vous envoyons un code à 6 chiffres pour confirmer votre adresse e-mail." %}</p>
+  </form>
+  <p class="petit">{% translate "Déjà un compte ?" %} <a href="{% url 'compte_connexion' %}">{% translate "Se connecter" %}</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{{ titre_page }}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <h1 class="titre-edito t-xl marge-haut">{% translate "Vérifiez votre e-mail" %}</h1>
+  <p>{% blocktranslate %}Si l’adresse <strong>{{ email }}</strong> peut recevoir un compte, un code à 6 chiffres vient d’y être envoyé. Il est valable {{ minutes }} minutes ({{ essais }} essais maximum).{% endblocktranslate %}</p>
+  <form method="post" class="carte pile" novalidate>
+    {% csrf_token %}{% include "customers/_erreurs.html" %}
+    {% include "storefront/achat/_champ.html" with champ=form.code %}
+    <button class="btn btn--or btn--bloc" type="submit">{% translate "Confirmer" %}</button>
+  </form>
+  <form method="post" class="pile-s">{% csrf_token %}<input type="hidden" name="action" value="renvoyer"><button class="btn btn--discret" type="submit">{% translate "Renvoyer un code" %}</button></form>
+  <p class="petit texte-sourdine">{% translate "Rien reçu ? Vérifiez les courriers indésirables. Vous pouvez poursuivre vos achats sans compte." %}</p>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Mes adresses" %}</h1>
+{% for a in adresses %}
+<article class="carte pile-s" aria-label="{{ a.libelle }}">
+  <div class="ligne-entre"><h2 class="titre-edito t-m">{{ a.libelle }}</h2>{% if a.par_defaut %}<span class="petit"><strong>{% translate "Par défaut" %}</strong></span>{% endif %}</div>
+  <p>{{ a.nom_complet }} · {{ a.telephone }}<br>{{ a.quartier }}, {{ a.zone.libelle }}{% if a.repere %}<br><span class="texte-sourdine">{{ a.repere }}</span>{% endif %}</p>
+  <div class="ligne-entre">
+    <a class="btn btn--discret btn--compact" href="{% url 'compte_adresse_modifier' a.pk %}">{% translate "Modifier" %}</a>
+    {% if not a.par_defaut %}<form method="post" action="{% url 'compte_adresse_defaut' a.pk %}">{% csrf_token %}<button class="btn btn--discret btn--compact" type="submit">{% translate "Définir par défaut" %}</button></form>{% endif %}
+    <form method="post" action="{% url 'compte_adresse_supprimer' a.pk %}">{% csrf_token %}<button class="btn btn--discret btn--compact" type="submit" data-confirmer="{% translate 'Cette adresse sera supprimée de votre compte. Vos commandes passées ne sont pas modifiées.' %}" data-confirmer-titre="{% translate 'Supprimer cette adresse ?' %}" data-confirmer-libelle="{% translate 'Supprimer' %}" data-confirmer-danger>{% translate "Supprimer" %}</button></form>
+  </div>
+</article>
+{% empty %}<p class="texte-sourdine">{% translate "Aucune adresse enregistrée. Ajoutez-en une pour préremplir vos prochaines commandes." %}</p>{% endfor %}
+{% if adresses|length < maximum %}<a class="btn btn--or" href="{% url 'compte_adresse_nouvelle' %}">{% translate "Ajouter une adresse" %}</a>{% else %}<p class="petit texte-sourdine">{% blocktranslate %}Maximum de {{ maximum }} adresses atteint.{% endblocktranslate %}</p>{% endif %}
+{% endblock %}

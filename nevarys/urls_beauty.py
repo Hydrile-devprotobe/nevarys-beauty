@@ -11,6 +11,7 @@ urlpatterns = [
     path("collection/<slug:slug>/", views.collection, name="collection"),
     path("produit/<slug:slug>/", views.produit, name="produit"),
     path("medias/", include("media.urls")),
+    path("compte/", include("customers.urls")),
     path("panier/", achat.panier, name="panier"),
     path("panier/ajouter/", achat.panier_ajouter, name="panier_ajouter"),
     path("panier/modifier/", achat.panier_modifier, name="panier_modifier"),

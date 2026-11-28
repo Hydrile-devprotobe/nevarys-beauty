@@ -1,0 +1,9 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Préférences" %}</h1>
+<form method="post" class="carte pile" novalidate>
+  {% csrf_token %}{% include "customers/_erreurs.html" %}
+  {% include "customers/_champ_case.html" with champ=form.actualites %}
+  <button class="btn btn--or" type="submit">{% translate "Enregistrer" %}</button>
+</form>
+{% endblock %}

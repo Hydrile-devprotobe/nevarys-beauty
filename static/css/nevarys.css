@@ -1023,3 +1023,21 @@ html { scrollbar-color: var(--nx-surface-4) var(--nx-surface-basse); }
   .b-entete, .b-pied, .barre-achat, .w-lateral, .w-haut { display: none; }
   .w-cadre { display: block; }
 }
+
+
+/* --- Espace client (D01) --- */
+.espace-compte { display: grid; gap: var(--esp-6, 32px); grid-template-columns: minmax(0, 1fr); padding-block: var(--esp-6, 32px); }
+.menu-compte { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--nx-bord-or-faible); padding-bottom: 8px; }
+.menu-compte .legende { flex-basis: 100%; margin: 0; }
+.menu-compte a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-m); color: var(--nx-sur-variante); text-decoration: none; font-weight: 600; font-size: 0.875rem; }
+.menu-compte a:hover { color: var(--nx-or); }
+.menu-compte a[aria-current="page"] { color: var(--nx-or); background: rgba(212, 175, 55, .1); }
+.contenu-compte { min-width: 0; }
+.saisie-code { font-size: 1.5rem; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) {
+  .espace-compte { grid-template-columns: 260px minmax(0, 1fr); align-items: start; }
+  .menu-compte { flex-direction: column; flex-wrap: nowrap; border-bottom: 0; border-right: 1px solid var(--nx-bord-or-faible); padding: 0 16px 0 0; position: sticky; top: 96px; }
+}
+
+/* Sous 400 px : l'icône de suivi cède sa place au compte (le suivi reste dans le menu). */
+@media (max-width: 399.98px) { .btn-icone--suivi { display: none; } }

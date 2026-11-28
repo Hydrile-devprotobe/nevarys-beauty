@@ -1,0 +1,14 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{{ titre_page }}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <h1 class="titre-edito t-xl marge-haut">{% translate "Saisissez le code reçu" %}</h1>
+  <p>{% blocktranslate %}Si un compte existe pour <strong>{{ email }}</strong>, un code vient d’être envoyé. Il est valable {{ minutes }} minutes.{% endblocktranslate %}</p>
+  <form method="post" class="carte pile" novalidate>
+    {% csrf_token %}{% include "customers/_erreurs.html" %}
+    {% include "storefront/achat/_champ.html" with champ=form.code %}
+    <button class="btn btn--or btn--bloc" type="submit">{% translate "Continuer" %}</button>
+  </form>
+  <p class="petit"><a href="{% url 'compte_mot_de_passe_oublie' %}">{% translate "Recommencer" %}</a></p>
+</div>
+{% endblock %}

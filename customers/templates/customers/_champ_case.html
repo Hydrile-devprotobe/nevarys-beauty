@@ -1,0 +1,1 @@
+{% load i18n %}<div class="champ"><label class="case">{{ champ }} <span>{{ champ.label }}{% if champ.help_text %}<br><span class="aide">{{ champ.help_text }}</span>{% endif %}</span></label>{% for e in champ.errors %}<p class="erreur-champ" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}</div>

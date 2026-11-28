@@ -88,3 +88,12 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - Décisions consignées dans le registre ; B117 redevient « absent » (R1 retenue) ; statut métier « à arbitrer » supprimé.
 - Ordre : D01 (L2a) en premier, puis indépendants en parallèle. Prochain lot : **L2a comptes clients** (application Django `customers`).
 - Rappel des interdits : push, fusion, déploiement, APK, service externe, paiement réel : autorisation distincte.
+
+### Lot L2a — D01 comptes clients (session 3)
+- **Livré** : application `customers` (modèles `Client`, `AdresseClient`, `ConsentementClient` append-only, `CodeVerification` haché HMAC, `LimiteClient` ; migrations additives réversibles `customers.0001`, `orders.0002` (`Commande.client` nullable), `operations.0006` (actions d'audit)), services, `ClientMiddleware` (BEAUTY, session séparée de WORKSHOP), 19 routes `/compte/…`, 19 gabarits + 4 e-mails, intégration commande (préremplissage, rattachement), commande `nevarys_purge_clients` (simulation par défaut ; anonymisation des commandes **seulement** si `NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS` > 0, durée à valider juridiquement).
+- **Sécurité** : OTP 6 chiffres / 10 min / 5 essais / usage unique / empreinte HMAC / code purgé de la file après envoi ; limitation connexion (e-mail + IP), envoi de code, changement de mot de passe, inscription ; aucune énumération de comptes (inscription, connexion, réinitialisation) ; `cycle_key` à la connexion ; invalidation des autres sessions au changement de mot de passe ; inactivité 60 min (message « session expirée ») ; déconnexion en POST avec page de confirmation ; redirection ouverte refusée ; pages `no-store` + `noindex`.
+- **Tests** : `customers/tests/test_comptes.py` (62, dont concurrence OTP à 4 fils et aller-retour de migration) ; Chromium `node scripts/interface-audit/comptes.js` (53/53, captures 320/768/1440 dans `docs/v7/captures/d01-*`) ; parcours existants 43/43 ; suite complète 320 tests, couverture 90 %.
+- **Statuts** : 14 éléments « complet testé » (B007 B013 B052 B066 B070 B078–B085 B087) ; 6 « partiel » (**B008 B009 B010 B011 B012 B086**) car la remise réelle du code par e-mail n'est pas prouvée (SMTP transactionnel non activé, D13). Passage en « complet testé » dès qu'un SMTP validé est activé et prouvé.
+- **Reste D01 / mobile** : API compte pour l'application (L8), favoris/avis rattachés au compte (D03/D04).
+- Retouche d'entête : l'icône de suivi est masquée sous 400 px (le lien reste dans le menu) pour loger l'icône de compte sans débordement à 320 px.
+
