@@ -1,0 +1,108 @@
+NÉVARYS — RAPPORT D'AVANCEMENT V7 N° 5
+=======================================
+Date : 2026-11-28
+Branche : claude/nevarys-cameroun-b2c-fnskkl
+Dernier commit local : a179826
+Dernier commit poussé : 72a04f5 (poussé avec votre autorisation : 759cec9..72a04f5)
+Commits locaux non poussés : 2 (bb5ca1e, a179826)
+
+1. ÉTAT DU RÉFÉRENTIEL (scripts/v7/registre.py bilan)
+-----------------------------------------------------
+| Espace      | Cible | Complet testé | Partiel | Absent | Bloqué | Non testé |
+|-------------|------:|--------------:|--------:|-------:|-------:|----------:|
+| BEAUTY      |   122 |           106 |      10 |      3 |      1 |         2 |
+| WORKSHOP    |   180 |           168 |       9 |      1 |      0 |         2 |
+| MOBILE      |    12 |             0 |       2 |      0 |      1 |         9 |
+| TRANSVERSAL |    30 |            18 |       7 |      4 |      0 |         1 |
+| TOTAL       |   344 |           292 |      28 |      5 |      2 |        17 |
+
+Avancement : 292/344 (85 %). Inchangé depuis le rapport n° 4 : les éléments mobiles
+ont été réalisés en interface et en tests, mais restent « non testés » faute d'appareil réel.
+Le jalon de 310/344 (90 %) n'est PAS atteint. La V7 n'est pas terminée.
+
+2. APPLICATION MOBILE NATIVE (lot L8, priorité absolue)
+--------------------------------------------------------
+- 45 écrans React Native avec navigation native (pile + 5 onglets), couvrant :
+  découverte, achat Mobile Money (invité et membre), coffrets, Box et configurateur,
+  abonnements à renouvellement manuel, NÉVARYS PRIVILÈGE et niveaux VIP, parrainage,
+  cartes cadeaux, messagerie, notifications internes, profil, adresses, confidentialité,
+  réglages, liens profonds, partage, hors connexion, version minimale.
+- API mobile v1 complétée : compte, catalogue, devis serveur, commandes, Box, services,
+  appareils push (préparation, aucun envoi).
+- Notifications push : préparées, DÉSACTIVÉES (aucune permission demandée, aucun envoi).
+
+3. RECETTES EXÉCUTÉES (environnement de développement, non appareil réel)
+-------------------------------------------------------------------------
+| Suite                                                    | Résultat          |
+|----------------------------------------------------------|-------------------|
+| Recette Chromium de l'application (export web, 390×844)  | 21/21 étapes      |
+| Client typé contre serveur réel (api.recette.test.ts)    | 8/8               |
+| Tests unitaires mobile (npm test)                        | 28/28             |
+| Typecheck application et tests                           | OK                |
+| Suite Django complète                                    | 968 tests OK      |
+| Lint, format, migrations                                 | OK                |
+
+Captures : docs/v7/captures-mobile/ (20 images).
+Protocole de recette sur appareils réels : docs/v7/15-RECETTE-MOBILE-APPAREILS.md (NON exécuté).
+Rapport de recette Chromium : docs/v7/16-RECETTE-MOBILE-CHROMIUM.md.
+
+4. DÉFAUTS RÉELS TROUVÉS PAR LA RECETTE ET CORRIGÉS (avec tests)
+----------------------------------------------------------------
+a) Le panier mémorisait le prix promotionnel : le serveur refusait la commande (409).
+   Correction : prix catalogue dans le panier ; remise affichée dans le devis ;
+   alignement sur le devis serveur après refus.
+b) Un code promo invalide saisi à côté d'une promotion automatique était enregistré
+   comme « code utilisé » sur la commande.
+   Correction : enregistrement seulement si le code est réellement appliqué (2 tests).
+c) Réponses HTTP 204 avec un corps : réponse invalide pour les clients stricts
+   (déconnexion cassée derrière un proxy). Correction : 204 sans corps partout (+ test).
+d) La réponse de connexion ne contenait pas l'e-mail du client : plantage de
+   l'application après reconnexion. Correction : même représentation du client partout
+   (+ test) ; cache mobile protégé par compte.
+e) Les listes (adresses, favoris, commandes) ne se rafraîchissaient pas après une
+   écriture. Correction : relecture au retour sur l'écran ; invalidation après écriture.
+f) Défauts d'affichage : marges des totaux, icône d'œil absente, boutons de champ
+   mal alignés, libellés d'onglets coupés. Corrigés.
+g) La feuille modale n'est pas rendue par l'export web. Présentation « card » sur web
+   seulement ; feuille modale native conservée sur Android et iOS.
+
+5. CONTRAINTES RESPECTÉES
+-------------------------
+- Aucun déploiement, aucune fusion, aucune publication d'APK ou d'IPA.
+- Aucun service externe activé (push, SMTP, IA) ; aucun paiement réel ; aucun
+  remboursement ou prélèvement automatique.
+- Aucune migration destructive.
+- Push : uniquement les commits autorisés ; les commits suivants n'ont pas été poussés.
+
+6. ÉLÉMENTS NON VALIDÉS (à ne pas confondre avec « complet testé »)
+-------------------------------------------------------------------
+- Tests sur appareil réel Android et iOS : non exécutés (aucun appareil dans cet environnement).
+- Haptique, partage natif, stockage sécurisé (Keychain / Keystore), navigateur de paiement
+  intégré (Custom Tabs / SFSafariViewController), retour au premier plan sur appareil,
+  TalkBack et VoiceOver, texte système à 200 %, mode avion sur appareil.
+- Fluidité 60 FPS et mesures de performance : non mesurées (Perfetto / Instruments requis).
+- Liens universels : fichiers assetlinks.json et apple-app-site-association à publier
+  (déploiement non autorisé). Le schéma nevarys:// fonctionne.
+- Dépendances externes : prestataire Mobile Money réel (bac à sable à configurer),
+  notifications push, SMTP transactionnel : non activés.
+
+7. COMMITS EN ATTENTE D'AUTORISATION
+------------------------------------
+- bb5ca1e  la connexion renvoie le profil complet ; cache mobile protégé
+- a179826  recette mobile Chromium 21/21, captures, registre mobile honnête, documentation
+Action requise : répondre « pousse-les » pour un push ciblé, puis contrôle de la CI.
+
+8. RESTE À PRODUIRE
+-------------------
+- Harmonisation visuelle intégrale sur les 29 maquettes Stitch (non traitée).
+- Passe Motion Design System : transitions, graphiques animés, prefers-reduced-motion
+  vérifié sur appareil (non traitée).
+- Les 52 éléments non complets du référentiel, hors mobile (non traitées).
+- Recette sur appareils réels Android et iOS (protocole prêt, à exécuter avec accès appareils).
+- Audit final du référentiel.
+- Objectif : franchir 310/344, puis poursuivre jusqu'à 344/344. La V7 n'est pas terminée.
+
+9. CI
+-----
+- CI du commit 759cec9 : succès (run n° 31).
+- CI du commit 72a04f5 (run n° 32) : en cours au moment de la rédaction ; verdict non vérifié.
