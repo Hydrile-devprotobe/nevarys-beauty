@@ -98,7 +98,8 @@ jobs:
           lien="$(echo "$EXPO_PUBLIC_API_URL" | sed -E 's#/api/?$##')/application/"
           code="$(curl -s -o /dev/null -w '%{http_code}' "$lien")"
           echo "Page de téléchargement : $lien (HTTP $code)"
-          echo "### APK publié : $lien" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK $version — SHA-256 : $empreinte ($taille)"
+          { echo "### APK publié : $lien"; echo "- Version : $version"; echo "- SHA-256 : \`$empreinte\`"; echo "- Taille : $taille"; } >> "$GITHUB_STEP_SUMMARY"
       - name: AAB signé (clé d'importation NÉVARYS)
         id: aab
         env:
