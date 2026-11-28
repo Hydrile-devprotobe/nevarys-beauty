@@ -5,7 +5,7 @@
     {% if images|length > 1 %}<ul class="vignettes-liste">{% for m in images|slice:"1:" %}<li class="visuel">{% image_media m tailles="160px" %}</li>{% endfor %}</ul>{% endif %}
   </div>
   <div class="pile fiche-infos">
-    <div><p class="surtitre">{{ produit.categorie.nom }}</p><h1 class="titre-edito t-xl">{{ produit.nom }}</h1>{% if produit.est_demo %}<p class="statut statut--neutre">{% translate "Fiche de démonstration" %}</p>{% endif %}</div>
+    <div><p class="surtitre">{{ produit.categorie.nom }}{% if produit.marque %} · <a href="{% url 'boutique' %}?marque={{ produit.marque.slug }}">{{ produit.marque.nom }}</a>{% endif %}</p><h1 class="titre-edito t-xl">{{ produit.nom }}</h1>{% if produit.est_demo %}<p class="statut statut--neutre">{% translate "Fiche de démonstration" %}</p>{% endif %}</div>
     <p class="prix-fiche num"><span class="sr-only">{% translate "Prix" %} : </span>{% if choisie %}{{ choisie.montant|fcfa:marche.libelle_devise }}{% else %}{% translate "Prix à définir" %}{% endif %}</p>
     <p>{{ produit.accroche }}</p>
     <form method="get" action="{% if apercu %}{{ action_variante }}{% else %}{% url 'produit' produit.slug %}{% endif %}" class="pile-s">
@@ -29,7 +29,7 @@
     <div>
       {% if produit.description and produit.description != produit.accroche %}<details class="accordeon" open><summary>{% translate "Description" %}</summary><div>{{ produit.description|linebreaksbr }}</div></details>{% endif %}
       {% if produit.usage %}<details class="accordeon" open><summary>{% translate "Usage" %}</summary><div>{{ produit.usage|linebreaksbr }}</div></details>{% endif %}
-      {% if produit.categorie.famille == "parfum" %}<details class="accordeon"><summary>{% translate "Format et notes" %}</summary><div><p>{{ produit.concentration }}</p><p>{{ produit.notes|linebreaksbr }}</p></div></details>{% endif %}
+      {% if produit.categorie.famille == "parfum" %}<details class="accordeon"><summary>{% translate "Format et notes" %}</summary><div>{% if produit.famille_olfactive %}<p><strong>{% translate "Famille olfactive" %} :</strong> <a href="{% url 'boutique' %}?famille={{ produit.famille_olfactive.slug }}">{{ produit.famille_olfactive.nom }}</a></p>{% endif %}<p>{{ produit.concentration }}</p><p>{{ produit.notes|linebreaksbr }}</p></div></details>{% endif %}
       {% if produit.categorie.famille != "textile" %}
       {% if produit.fonction %}<details class="accordeon"><summary>{% translate "Fonction" %}</summary><div>{{ produit.fonction }}</div></details>{% endif %}
       <details class="accordeon"><summary>{% translate "Ingrédients (liste INCI)" %}</summary><div>{{ produit.inci|linebreaksbr }}</div></details>

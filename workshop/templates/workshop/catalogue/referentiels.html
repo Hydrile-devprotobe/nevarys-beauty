@@ -1,0 +1,20 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Marques et familles" %}{% endblock %}
+{% block fil %}{% translate "Marques et familles" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Marques et familles olfactives" %}</h1><p class="petit texte-sourdine">{% translate "Aucune valeur n’est créée par le système. Une entrée masquée disparaît des filtres de la boutique ; les fiches qui l’utilisent la conservent." %}</p></div></div>
+{% for b in blocs %}
+<section class="panneau" aria-labelledby="t-{{ b.cle }}"><header><h2 id="t-{{ b.cle }}">{{ b.titre }}</h2><a class="btn btn--compact" href="{% url 'workshop:referentiel_nouveau' b.cle %}">{% include "includes/icone.html" with nom="plus" %}{% translate "Ajouter" %}</a></header>
+  <div class="tableau-cadre"><table class="tableau empilable">
+    <caption class="sr-only">{{ b.titre }}</caption>
+    <thead><tr><th scope="col">{% translate "Nom" %}</th><th scope="col" class="nombre">{% translate "Fiches" %}</th><th scope="col" class="nombre">{% translate "Ordre" %}</th><th scope="col">{% translate "Filtres boutique" %}</th></tr></thead>
+    <tbody>{% for e in b.elements %}<tr>
+      <td data-libelle="{% translate 'Nom' %}"><a href="{% url 'workshop:referentiel' b.cle e.pk %}">{{ e.nom }}</a></td>
+      <td class="nombre" data-libelle="{% translate 'Fiches' %}">{{ e.nb }}</td>
+      <td class="nombre" data-libelle="{% translate 'Ordre' %}">{{ e.ordre }}</td>
+      <td data-libelle="{% translate 'Filtres boutique' %}">{% if e.actif %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% translate "Visible" %}</span>{% else %}<span class="statut statut--neutre">{% translate "Masquée" %}</span>{% endif %}</td>
+    </tr>{% empty %}<tr><td colspan="4">{% translate "Aucune entrée. Ajoutez celles que vous commercialisez réellement." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endfor %}
+{% endblock %}

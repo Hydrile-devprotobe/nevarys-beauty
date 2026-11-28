@@ -5,16 +5,58 @@ le marché actif sont exposés. Brouillons, archives, variantes inactives et
 prix d'autres marchés n'apparaissent jamais.
 """
 
-from django.db.models import F, Min, Prefetch, Q, Sum
+from datetime import timedelta
 
-from .models import Categorie, Collection, ImageProduit, Prix, Produit, Statut, Variante, ZoneLivraison
+from django.db.models import F, IntegerField, Min, OuterRef, Prefetch, Q, Subquery, Sum, Value
+from django.db.models.functions import Coalesce
+from django.utils import timezone
+
+from .models import (
+    Categorie,
+    Collection,
+    FamilleOlfactive,
+    ImageProduit,
+    Marque,
+    Prix,
+    Produit,
+    Statut,
+    Variante,
+    ZoneLivraison,
+)
 
 
 def _filtre_vendable(marche, prefixe="variantes__"):
     return Q(**{f"{prefixe}actif": True, f"{prefixe}prix__marche": marche})
 
 
-def produits(marche, *, categorie=None, recherche="", disponibles=False, tri="selection"):
+def _ventes_recentes(marche):
+    """Quantités vendues par produit : commandes payées sur la période configurée du marché (D16)."""
+    from orders.models import LigneCommande  # import tardif : orders dépend de catalog
+
+    debut = timezone.now() - timedelta(days=marche.meilleures_ventes_jours)
+    lignes = (
+        LigneCommande.objects.filter(
+            variante__produit=OuterRef("pk"), commande__statut_paiement="paye", commande__paye_le__gte=debut
+        )
+        .values("variante__produit")
+        .annotate(total=Sum("quantite"))
+        .values("total")
+    )
+    return Coalesce(Subquery(lignes, output_field=IntegerField()), Value(0))
+
+
+def produits(
+    marche,
+    *,
+    categorie=None,
+    recherche="",
+    disponibles=False,
+    tri="selection",
+    marque=None,
+    famille_olfactive=None,
+    prix_min=None,
+    prix_max=None,
+):
     if marche is None:
         return Produit.objects.none()
     qs = (
@@ -34,12 +76,22 @@ def produits(marche, *, categorie=None, recherche="", disponibles=False, tri="se
     )
     if categorie is not None:
         qs = qs.filter(categorie=categorie)
+    if marque is not None:
+        qs = qs.filter(marque=marque)
+    if famille_olfactive is not None:
+        qs = qs.filter(famille_olfactive=famille_olfactive)
+    if prix_min is not None:
+        qs = qs.filter(prix_min__gte=prix_min)
+    if prix_max is not None:
+        qs = qs.filter(prix_min__lte=prix_max)
     if recherche:
         qs = qs.filter(Q(nom__icontains=recherche) | Q(categorie__nom__icontains=recherche))
     if disponibles:
         qs = qs.filter(disponible_total__gt=0)
     if tri == "nouveautes":  # dernière mise en ligne d'abord (date de publication, à défaut de création)
         return qs.order_by(F("publie_le").desc(nulls_last=True), "-cree_le", "nom")
+    if tri == "meilleures-ventes":
+        return qs.annotate(ventes=_ventes_recentes(marche)).order_by("-ventes", "categorie__ordre", "nom")
     ordre = {"prix-asc": ["prix_min", "nom"], "prix-desc": ["-prix_min", "nom"]}.get(tri, ["categorie__ordre", "nom"])
     return qs.order_by(*ordre)
 
@@ -59,6 +111,15 @@ def produit(marche, slug):
 def categories(marche):
     """Catégories qui comptent au moins un produit vendu."""
     return Categorie.objects.filter(produits__in=Produit.objects.vendus(marche)).distinct().order_by("ordre", "nom")
+
+
+def marques(marche):
+    """Marques actives qui comptent au moins un produit vendu."""
+    return Marque.objects.filter(actif=True, produits__in=Produit.objects.vendus(marche)).distinct()
+
+
+def familles_olfactives(marche):
+    return FamilleOlfactive.objects.filter(actif=True, produits__in=Produit.objects.vendus(marche)).distinct()
 
 
 def collections_publiees():

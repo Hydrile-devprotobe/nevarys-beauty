@@ -539,7 +539,7 @@ a.carte-produit, .carte-produit .carte-lien { text-decoration: none; color: inhe
   .b-menu-mobile { display: none !important; }
   .grille-produits { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .catalogue-disposition { display: grid; grid-template-columns: 240px 1fr; gap: 40px; align-items: start; }
-  .catalogue-disposition .filtres { position: sticky; top: 84px; }
+  .catalogue-disposition .filtres { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; padding-inline: 4px; scrollbar-width: thin; }
   .catalogue-disposition .puces { flex-direction: column; overflow: visible; }
   .catalogue-disposition .puce { justify-content: flex-start; border-radius: var(--r); }
   .catalogue-disposition .grille-produits { grid-template-columns: repeat(3, minmax(0, 1fr)); }

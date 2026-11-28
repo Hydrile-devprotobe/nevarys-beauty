@@ -1,0 +1,76 @@
+// D16 — filtres avancés BEAUTY et administration des marques/familles WORKSHOP (base d'audit jetable uniquement).
+const { chromium } = require('playwright');
+const B = 'http://beauty.localhost:8000', W = 'http://workshop.localhost:8000';
+const CAPT = process.argv[2] || 'docs/v7/captures';
+const ok = (nom, cond, detail = '') => { console.log(`${cond ? 'OK  ' : 'ÉCHEC'} ${nom}${detail ? ' — ' + detail : ''}`); if (!cond) process.exitCode = 1; };
+const debordement = p => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const cartes = p => p.locator('ul.grille-produits > li').count();
+(async () => {
+  const b = await chromium.launch({ args: ['--host-resolver-rules=MAP *.localhost 127.0.0.1'] });
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await ctx.newPage();
+  const erreurs = []; p.on('pageerror', e => erreurs.push(String(e)));
+  await p.goto(B + '/boutique/');
+  const total = await cartes(p);
+  ok('boutique : sélecteurs de marque et de famille présents', await p.locator('#marque').count() === 1 && await p.locator('#famille').count() === 1);
+  await Promise.all([p.waitForNavigation(), p.selectOption('#marque', 'marque-demo-a')]);
+  const nbA = await cartes(p);
+  ok('filtre marque : envoi automatique, résultats réduits', /marque=marque-demo-a/.test(p.url()) && nbA > 0 && nbA < total, `${nbA}/${total}`);
+  ok('filtre marque : sélection conservée', (await p.inputValue('#marque')) === 'marque-demo-a');
+  await Promise.all([p.waitForNavigation(), p.selectOption('#famille', 'famille-demo-1')]);
+  ok('marque + famille combinées', /famille=famille-demo-1/.test(p.url()) && (await cartes(p)) <= nbA);
+  await p.goto(B + '/boutique/?prix_min=1&prix_max=2');
+  ok('prix : aucun résultat, état vide avec « Effacer les filtres »', (await cartes(p)) === 0 && await p.getByRole('link', { name: 'Effacer les filtres' }).count() === 1);
+  await p.goto(B + '/boutique/?prix_min=abc&marque=inconnue');
+  ok('valeurs invalides ignorées, page complète', (await cartes(p)) === total);
+  await Promise.all([p.waitForNavigation(), p.selectOption('#tri', 'meilleures-ventes')]);
+  ok('tri meilleures ventes : règle de calcul affichée', /derniers jours \(commandes payées uniquement\)/.test(await p.textContent('main')));
+  await p.goto(B + '/boutique/?marque=marque-demo-a');
+  const premier = await p.locator('ul.grille-produits a').first().getAttribute('href');
+  await p.goto(B + premier);
+  ok('fiche : marque affichée avec lien vers le filtre', await p.locator('.surtitre a[href*="marque=marque-demo-a"]').count() === 1);
+  // Sans JavaScript : le bouton « Appliquer » reste le moyen de filtrer
+  const nojs = await b.newContext({ javaScriptEnabled: false });
+  const n = await nojs.newPage();
+  await n.goto(B + '/boutique/');
+  await n.selectOption('#marque', 'marque-demo-b');
+  await Promise.all([n.waitForNavigation(), n.getByRole('button', { name: 'Appliquer' }).click()]);
+  ok('sans JavaScript : filtre appliqué par le bouton', /marque=marque-demo-b/.test(n.url()));
+  await nojs.close();
+  for (const l of [320, 768, 1440]) {
+    const c = await b.newContext({ viewport: { width: l, height: 900 } });
+    const q = await c.newPage();
+    await q.goto(B + '/boutique/?marque=marque-demo-a');
+    await q.waitForLoadState('networkidle');
+    ok(`boutique filtrée ${l}px : pas de défilement horizontal`, (await debordement(q)) <= 1);
+    await q.screenshot({ path: `${CAPT}/d16-boutique-${l}.png`, fullPage: l !== 1440 });
+    await c.close();
+  }
+  // WORKSHOP : rôle Catalogue crée une marque, la masque ; Logistique refusé
+  const w = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  const a = await w.newPage();
+  await a.goto(W + '/comptes/connexion/');
+  await a.fill('input[name=username]', 'catalogue@nevarys.test'); await a.fill('input[name=password]', 'Prune-et-Or-2026!');
+  await Promise.all([a.waitForNavigation(), a.click('button[type=submit]')]);
+  await a.goto(W + '/referentiels/');
+  ok('WORKSHOP : page Marques et familles accessible au rôle Catalogue', /Marques et familles olfactives/.test(await a.textContent('main')));
+  const nom = `Marque test ${Date.now()}`;
+  await a.goto(W + '/referentiels/marque/nouveau/');
+  await a.fill('#id_nom', nom);
+  await Promise.all([a.waitForNavigation(), a.click('main form button[type=submit]')]);
+  ok('marque créée et listée', (await a.textContent('main')).includes(nom));
+  await a.getByRole('link', { name: nom }).click(); await a.waitForLoadState('load');
+  await a.uncheck('#id_actif');
+  await Promise.all([a.waitForNavigation(), a.click('main form button[type=submit]')]);
+  ok('marque masquée', /Masquée/.test(await a.locator('tr', { hasText: nom }).textContent()));
+  await a.screenshot({ path: `${CAPT}/d16-workshop-referentiels-1440.png`, fullPage: true });
+  const l2 = await b.newContext();
+  const lg = await l2.newPage();
+  await lg.goto(W + '/comptes/connexion/');
+  await lg.fill('input[name=username]', 'logistique@nevarys.test'); await lg.fill('input[name=password]', 'Prune-et-Or-2026!');
+  await Promise.all([lg.waitForNavigation(), lg.click('button[type=submit]')]);
+  const r = await lg.goto(W + '/referentiels/');
+  ok('rôle Logistique : accès refusé (403)', r.status() === 403);
+  ok('aucune erreur JavaScript', erreurs.length === 0, erreurs.join(' | '));
+  await b.close();
+})();

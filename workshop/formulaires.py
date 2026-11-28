@@ -2,6 +2,7 @@
 
 from django import forms
 from django.core.validators import RegexValidator
+from django.db.models import Q
 from django.forms import BaseInlineFormSet, inlineformset_factory
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
@@ -11,6 +12,8 @@ from catalog.models import (
     Collection,
     CollectionProduit,
     Famille,
+    FamilleOlfactive,
+    Marque,
     Prix,
     Produit,
     Statut,
@@ -52,7 +55,15 @@ class NouveauProduitForm(SaisieMixin, forms.ModelForm):
 
 CHAMPS_FAMILLE = {
     Famille.COSMETIQUE: ["fonction", "inci", "precautions", "dossier_fournisseur"],
-    Famille.PARFUM: ["concentration", "notes", "inci", "precautions", "dossier_fournisseur", "zones_autorisees"],
+    Famille.PARFUM: [
+        "famille_olfactive",
+        "concentration",
+        "notes",
+        "inci",
+        "precautions",
+        "dossier_fournisseur",
+        "zones_autorisees",
+    ],
     Famille.TEXTILE: ["composition", "guide_mesures"],
 }
 EXIGES_PUBLICATION = {
@@ -76,6 +87,7 @@ OPTIONS_FAMILLE = {
 CHAMPS_COMMUNS = [
     "nom",
     "categorie",
+    "marque",
     "accroche",
     "description",
     "usage",
@@ -89,6 +101,7 @@ class ProduitForm(SaisieMixin, forms.ModelForm):
     class Meta:
         model = Produit
         fields = CHAMPS_COMMUNS + [
+            "famille_olfactive",
             "fonction",
             "inci",
             "precautions",
@@ -117,6 +130,11 @@ class ProduitForm(SaisieMixin, forms.ModelForm):
         for nom in list(self.fields):
             if nom not in utiles:
                 del self.fields[nom]
+        for nom, modele in (("marque", Marque), ("famille_olfactive", FamilleOlfactive)):
+            if nom in self.fields:
+                actuel = getattr(self.instance, f"{nom}_id", None)
+                self.fields[nom].queryset = modele.objects.filter(Q(actif=True) | Q(pk=actuel))
+                self.fields[nom].empty_label = _("— Non renseignée —")
         if "zones_autorisees" in self.fields:
             self.fields["zones_autorisees"].queryset = (
                 ZoneLivraison.objects.livrables(marche) if marche else ZoneLivraison.objects.none()
@@ -131,8 +149,17 @@ class ProduitForm(SaisieMixin, forms.ModelForm):
     def groupes(self):
         """Champs regroupés pour l'affichage."""
         familles = [n for n in self.fields if n not in CHAMPS_COMMUNS]
+        if "famille_olfactive" in self.fields:
+            familles.remove("famille_olfactive")
         return [
-            (_("Informations"), [self[n] for n in ("nom", "categorie", "accroche", "description", "usage")]),
+            (
+                _("Informations"),
+                [
+                    self[n]
+                    for n in ("nom", "categorie", "marque", "famille_olfactive", "accroche", "description", "usage")
+                    if n in self.fields
+                ],
+            ),
             (_("Dossier fournisseur et réglementation"), [self[n] for n in familles]),
             (_("Fiscalité et transport"), [self[n] for n in ("code_fiscal", "matiere_dangereuse", "est_demo")]),
         ]
@@ -394,3 +421,38 @@ class CampagneForm(SaisieMixin, forms.ModelForm):
         if debut and fin and fin <= debut:
             self.add_error("fin", _("La fin doit être après le début."))
         return donnees
+
+
+class ReferentielForm(SaisieMixin, forms.Form):
+    """Marque ou famille olfactive : nom, ordre, visibilité. L'identifiant public se fige à la création."""
+
+    nom = forms.CharField(label=_("Nom"), max_length=80)
+    ordre = forms.IntegerField(label=_("Ordre d’affichage"), min_value=0, max_value=999, initial=0)
+    actif = forms.BooleanField(label=_("Visible dans les filtres de la boutique"), required=False, initial=True)
+
+    def __init__(self, *args, modele=None, instance=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.modele, self.instance = modele, instance
+        if instance is not None and not self.is_bound:
+            self.initial = {"nom": instance.nom, "ordre": instance.ordre, "actif": instance.actif}
+
+    def clean_nom(self):
+        nom = " ".join(self.cleaned_data["nom"].split())
+        doublon = self.modele.objects.filter(nom__iexact=nom)
+        if self.instance is not None:
+            doublon = doublon.exclude(pk=self.instance.pk)
+        if doublon.exists():
+            raise forms.ValidationError(_("Ce nom existe déjà."))
+        return nom
+
+    def enregistrer(self):
+        d = self.cleaned_data
+        if self.instance is None:
+            base = slugify(d["nom"])[:60] or "element"
+            slug, n = base, 2
+            while self.modele.objects.filter(slug=slug).exists():
+                slug, n = f"{base}-{n}", n + 1
+            self.instance = self.modele(slug=slug)
+        self.instance.nom, self.instance.ordre, self.instance.actif = d["nom"], d["ordre"], d["actif"]
+        self.instance.save()
+        return self.instance

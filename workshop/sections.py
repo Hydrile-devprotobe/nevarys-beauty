@@ -43,6 +43,14 @@ SECTIONS = (
         vue="workshop:collections",
     ),
     Section(
+        "referentiels",
+        _("Marques et familles"),
+        "etiquette",
+        "accounts.gerer_catalogue",
+        _("Marques et familles olfactives proposées dans les filtres de la boutique."),
+        vue="workshop:referentiels",
+    ),
+    Section(
         "medias",
         _("Médias"),
         "image",

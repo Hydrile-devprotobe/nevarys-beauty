@@ -18,9 +18,19 @@ def _diffusable(media):
 TRIS = {
     "selection": "Sélection NÉVARYS",
     "nouveautes": "Nouveautés",
+    "meilleures-ventes": "Meilleures ventes",
     "prix-asc": "Prix croissant",
     "prix-desc": "Prix décroissant",
 }
+
+
+def _entier(valeur):
+    """Entier positif raisonnable ou None (les valeurs absurdes sont ignorées, jamais une erreur)."""
+    try:
+        n = int(valeur)
+    except (TypeError, ValueError):
+        return None
+    return n if 0 <= n <= 100_000_000 else None
 
 
 def _nb_panier(request):
@@ -108,10 +118,27 @@ def boutique(request):
     recherche = request.GET.get("q", "").strip()[:80]
     disponibles = request.GET.get("dispo") == "1"
     tri = request.GET.get("tri") if request.GET.get("tri") in TRIS else "selection"
+    marques = list(vitrine.marques(marche)) if marche else []
+    familles = list(vitrine.familles_olfactives(marche)) if marche else []
+    marque = next((m for m in marques if m.slug == request.GET.get("marque")), None)
+    famille = next((f for f in familles if f.slug == request.GET.get("famille")), None)
+    prix_min, prix_max = _entier(request.GET.get("prix_min")), _entier(request.GET.get("prix_max"))
+    if prix_min is not None and prix_max is not None and prix_min > prix_max:
+        prix_min, prix_max = prix_max, prix_min
     produits = list(
-        vitrine.produits(marche, categorie=categorie, recherche=recherche, disponibles=disponibles, tri=tri)
+        vitrine.produits(
+            marche,
+            categorie=categorie,
+            recherche=recherche,
+            disponibles=disponibles,
+            tri=tri,
+            marque=marque,
+            famille_olfactive=famille,
+            prix_min=prix_min,
+            prix_max=prix_max,
+        )
     )
-    filtre = bool(recherche or disponibles or tri != "selection")
+    filtre = bool(recherche or disponibles or tri != "selection" or marque or famille or prix_min or prix_max)
     return render(
         request,
         "storefront/boutique.html",
@@ -124,6 +151,13 @@ def boutique(request):
             "tri": tri,
             "tris": TRIS,
             "filtre": filtre,
+            "marques": marques,
+            "familles": familles,
+            "marque": marque,
+            "famille": famille,
+            "prix_min": prix_min,
+            "prix_max": prix_max,
+            "jours_ventes": marche.meilleures_ventes_jours if marche else 30,
         },
     )
 

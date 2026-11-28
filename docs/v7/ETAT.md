@@ -97,3 +97,11 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Reste D01 / mobile** : API compte pour l'application (L8), favoris/avis rattachés au compte (D03/D04).
 - Retouche d'entête : l'icône de suivi est masquée sous 400 px (le lien reste dans le menu) pour loger l'icône de compte sans débordement à 320 px.
 
+### Lot L2b — D16 marques, familles olfactives, filtres, meilleures ventes (session 3)
+- **Livré** : modèles `Marque` et `FamilleOlfactive` (administrables, aucune valeur créée par le système) ; `Produit.marque` et `Produit.famille_olfactive` (la famille olfactive uniquement sur les parfums) ; `Marche.meilleures_ventes_jours` (30 par défaut, modifiable dans l'administration) ; migrations additives `catalog.0003` et `operations.0007`.
+- BEAUTY : filtres marque, famille olfactive, prix min/max (bornes inversées corrigées, valeurs absurdes ignorées), tri « Meilleures ventes » avec règle affichée ; fiche produit avec lien vers les filtres. WORKSHOP : `/referentiels/` (rôle Catalogue ; Logistique refusé), champs sur la fiche produit, audit `referentiel_modifie`.
+- **Tests** : 22 nouveaux ; Chromium `node scripts/interface-audit/filtres.js` (22/22). Suite complète 342 tests.
+- **Statuts** : B019, B022 et W020 passent « complet testé ».
+- **Défauts corrigés en route** : formulaire d'édition d'un référentiel vide (trouvé par le parcours Chromium) ; panneau de filtres collant plus haut que l'écran (désormais défilable) ; tests à fils qui ne fermaient pas leurs connexions (démontage de la base de test : `payments`, `inventory`).
+- Rappel : les marques et familles de la base d'audit sont fictives (« Marque démo A »…) ; la production doit saisir les vraies valeurs.
+

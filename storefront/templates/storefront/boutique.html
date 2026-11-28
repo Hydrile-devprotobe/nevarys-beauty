@@ -12,10 +12,17 @@
       <a class="puce" href="{% url 'boutique' %}"{% if not categorie %} aria-current="page"{% endif %}>{% translate "Tout" %}</a>
       {% for c in categories_nav %}<a class="puce" href="{% url 'boutique' %}?cat={{ c.slug }}"{% if categorie == c %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}
     </nav>
+    {% if marques %}<div class="champ"><label for="marque">{% translate "Marque" %}</label><select id="marque" name="marque" class="saisie" data-envoi-auto><option value="">{% translate "Toutes les marques" %}</option>{% for m in marques %}<option value="{{ m.slug }}"{% if marque == m %} selected{% endif %}>{{ m.nom }}</option>{% endfor %}</select></div>{% endif %}
+    {% if familles %}<div class="champ"><label for="famille">{% translate "Famille olfactive" %}</label><select id="famille" name="famille" class="saisie" data-envoi-auto><option value="">{% translate "Toutes les familles" %}</option>{% for f in familles %}<option value="{{ f.slug }}"{% if famille == f %} selected{% endif %}>{{ f.nom }}</option>{% endfor %}</select></div>{% endif %}
+    <fieldset class="grille-champs deux"><legend class="legende">{% translate "Prix (FCFA)" %}</legend>
+      <div class="champ"><label for="prix_min">{% translate "Minimum" %}</label><input id="prix_min" name="prix_min" class="saisie" type="number" inputmode="numeric" min="0" step="500" value="{{ prix_min|default_if_none:'' }}"></div>
+      <div class="champ"><label for="prix_max">{% translate "Maximum" %}</label><input id="prix_max" name="prix_max" class="saisie" type="number" inputmode="numeric" min="0" step="500" value="{{ prix_max|default_if_none:'' }}"></div>
+    </fieldset>
     <label class="case"><input type="checkbox" name="dispo" value="1"{% if disponibles %} checked{% endif %} data-envoi-auto> <span>{% translate "Disponibles uniquement" %}</span></label>
     <div class="champ"><label for="tri">{% translate "Trier par" %}</label><div class="ligne-tri"><select id="tri" name="tri" class="saisie" data-envoi-auto>{% for cle, libelle in tris.items %}<option value="{{ cle }}"{% if cle == tri %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select><button class="btn btn--discret" type="submit">{% translate "Appliquer" %}</button></div></div>
   </form>
   <section aria-labelledby="titre-resultats">
+    {% if tri == "meilleures-ventes" %}<p class="petit texte-sourdine">{% blocktranslate %}Classement selon les quantités vendues au cours des {{ jours_ventes }} derniers jours (commandes payées uniquement).{% endblocktranslate %}</p>{% endif %}
     <h2 id="titre-resultats" class="compte-resultats">{% blocktranslate count n=produits|length %}{{ n }} article{% plural %}{{ n }} articles{% endblocktranslate %}</h2>
     {% if produits %}<ul class="grille-produits marge-haut">{% for p in produits %}{% include "storefront/_carte.html" %}{% endfor %}</ul>
     {% else %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="recherche" taille="l" %}</div><h3 class="titre-edito t-m">{% translate "Aucun article ne correspond" %}</h3><p class="texte-sourdine">{% translate "Essayez un autre mot ou retirez un filtre." %}</p><a class="btn btn--discret" href="{% url 'boutique' %}">{% translate "Effacer les filtres" %}</a></div>{% endif %}

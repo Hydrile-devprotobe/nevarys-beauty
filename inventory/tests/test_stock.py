@@ -3,7 +3,7 @@
 import threading
 
 from django.core.exceptions import ValidationError
-from django.db import close_old_connections
+from django.db import connections
 from django.test import TestCase, TransactionTestCase
 
 from catalog.tests.fabriques import produit_complet
@@ -64,7 +64,7 @@ class ConcurrenceTests(TransactionTestCase):
             except ValidationError:
                 resultats.append("refus")
             finally:
-                close_old_connections()
+                connections.close_all()
 
         fils = [threading.Thread(target=sortir) for _ in range(2)]
         for f in fils:

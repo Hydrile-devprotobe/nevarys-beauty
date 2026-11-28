@@ -6,7 +6,7 @@ variante active a un prix dans la devise de ce marché.
 """
 
 from django.conf import settings
-from django.core.validators import MinValueValidator, RegexValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models.functions import Upper
 from django.utils.translation import gettext_lazy as _
@@ -37,6 +37,12 @@ class Marche(models.Model):
     fuseau = models.CharField(_("fuseau horaire"), max_length=40, default="Africa/Douala")
     operateurs = models.JSONField(_("opérateurs Mobile Money"), default=list, blank=True)
     actif = models.BooleanField(_("actif"), default=False)
+    meilleures_ventes_jours = models.PositiveSmallIntegerField(
+        _("période des meilleures ventes (jours)"),
+        default=30,
+        validators=[MinValueValidator(1), MaxValueValidator(365)],
+        help_text=_("Les ventes comptées sont celles des commandes payées sur cette période."),
+    )
 
     objects = MarcheQuerySet.as_manager()
 
@@ -142,6 +148,40 @@ class ProduitQuerySet(models.QuerySet):
         ).distinct()
 
 
+class Marque(models.Model):
+    """Marque administrable. Aucune marque n'est créée par le système : saisie par Catalogue et Communication."""
+
+    nom = models.CharField(_("nom"), max_length=80, unique=True)
+    slug = models.SlugField(_("identifiant"), max_length=90, unique=True)
+    actif = models.BooleanField(_("visible dans les filtres"), default=True)
+    ordre = models.PositiveSmallIntegerField(_("ordre"), default=0)
+
+    class Meta:
+        verbose_name = _("marque")
+        verbose_name_plural = _("marques")
+        ordering = ["ordre", "nom"]
+
+    def __str__(self):
+        return self.nom
+
+
+class FamilleOlfactive(models.Model):
+    """Famille olfactive administrable (boisée, florale, ambrée…). Aucune valeur imposée par le système."""
+
+    nom = models.CharField(_("nom"), max_length=60, unique=True)
+    slug = models.SlugField(_("identifiant"), max_length=70, unique=True)
+    actif = models.BooleanField(_("visible dans les filtres"), default=True)
+    ordre = models.PositiveSmallIntegerField(_("ordre"), default=0)
+
+    class Meta:
+        verbose_name = _("famille olfactive")
+        verbose_name_plural = _("familles olfactives")
+        ordering = ["ordre", "nom"]
+
+    def __str__(self):
+        return self.nom
+
+
 class Produit(models.Model):
     nom = models.CharField(_("nom"), max_length=120)
     slug = models.SlugField(
@@ -162,6 +202,17 @@ class Produit(models.Model):
     description = models.TextField(_("description"), blank=True)
     usage = models.TextField(_("conseils d'utilisation"), blank=True)
     est_demo = models.BooleanField(_("fiche de démonstration"), default=False)
+    marque = models.ForeignKey(
+        Marque, null=True, blank=True, on_delete=models.PROTECT, related_name="produits", verbose_name=_("marque")
+    )
+    famille_olfactive = models.ForeignKey(
+        FamilleOlfactive,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="produits",
+        verbose_name=_("famille olfactive"),
+    )
 
     # Cosmétique et parfum : dossier fournisseur
     fonction = models.CharField(_("fonction"), max_length=200, blank=True)
