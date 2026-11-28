@@ -211,3 +211,10 @@ class Reponses204Tests(Base):
         jeton = self.compte()
         reponse = self.api.delete("/api/account/token", HTTP_AUTHORIZATION=f"Bearer {jeton}")
         self.assertEqual((reponse.status_code, reponse.content), (204, b""))
+
+
+class ReponseDeConnexionTests(Base):
+    def test_la_connexion_renvoie_le_profil_complet(self):
+        self.compte()
+        r = self.post("/api/account/token", {"email": "aicha@example.com", "password": MDP}).json()["customer"]
+        self.assertEqual((r["email"], r["firstName"], r["emailVerified"]), ("aicha@example.com", "Aïcha", True))

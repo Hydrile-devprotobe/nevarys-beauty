@@ -22,7 +22,7 @@ const SessionContext = createContext<Ctx | null>(null);
 
 /** Identifiant de périmètre du cache : les données privées d'un compte ne sont jamais relues par un autre. */
 export function cacheScope(customer: Customer | null) {
-  if (!customer) return 'anon';
+  if (!customer?.email) return 'anon';
   let h = 5381;
   for (const c of customer.email) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0;
   return `u${h.toString(36)}`;

@@ -16,7 +16,7 @@ from django.views.decorators.http import require_http_methods
 from catalog.models import ZoneLivraison, marche_actif
 from core.reseau import ip_client
 from customers import services
-from customers.api import _corps, _erreur, jeton_requis
+from customers.api import _corps, _erreur, client_json, jeton_requis
 from customers.models import AdresseClient, Client, ObjetCode, TypeConsentement
 from orders.services import _normaliser_texte, telephone_e164
 
@@ -33,16 +33,7 @@ def _jeton_reponse(client, appareil=""):
     return {"token": brut, "tokenType": "Bearer", "expiresInDays": 30, "customer": _client_json(client)}
 
 
-def _client_json(client):
-    return {
-        "displayName": client.nom_affiche,
-        "email": client.email,
-        "firstName": client.prenom,
-        "lastName": client.nom,
-        "phone": client.telephone,
-        "emailVerified": client.verifie,
-        "marketing": services.etat_consentement(client, TypeConsentement.ACTUALITES),
-    }
+_client_json = client_json
 
 
 def _adresse_json(a):

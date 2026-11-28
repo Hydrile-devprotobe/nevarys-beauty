@@ -73,9 +73,24 @@ def jeton(request):
         return _erreur(401, "invalid_credentials")
     brut = services.creer_jeton(client, str(donnees.get("device", ""))[:60])
     return JsonResponse(
-        {"token": brut, "tokenType": "Bearer", "expiresInDays": 30, "customer": {"displayName": client.nom_affiche}},
+        {"token": brut, "tokenType": "Bearer", "expiresInDays": 30, "customer": client_json(client)},
         status=201,
     )
+
+
+def client_json(client):
+    """Représentation du client pour l'application : identique à la connexion, à la vérification et au profil."""
+    from .models import TypeConsentement
+
+    return {
+        "displayName": client.nom_affiche,
+        "email": client.email,
+        "firstName": client.prenom,
+        "lastName": client.nom,
+        "phone": client.telephone,
+        "emailVerified": client.verifie,
+        "marketing": services.etat_consentement(client, TypeConsentement.ACTUALITES),
+    }
 
 
 def _produit_json(p, marche):
