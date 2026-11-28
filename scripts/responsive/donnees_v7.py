@@ -91,7 +91,7 @@ article, _a = Contenu.objects.get_or_create(
         "type": "article",
         "titre": "Le soin du soir",
         "chapo": "Un geste simple.",
-        "corps": CORPS_ARTICLE  # noqa: E501,
+        "corps": CORPS_ARTICLE,
         "statut": "publie",
         "publie_le": timezone.now() - timedelta(days=1),
         "droits_verifies": True,
