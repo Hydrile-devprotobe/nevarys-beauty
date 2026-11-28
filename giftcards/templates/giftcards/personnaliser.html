@@ -1,0 +1,17 @@
+{% extends "storefront/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Personnaliser ma carte cadeau" %}{% endblock %}
+{% block contenu %}
+<p class="petit"><a href="{% url 'cartes_cadeaux' %}">‹ {% translate "Cartes cadeaux" %}</a></p>
+<h1 class="titre-edito t-xl">{% blocktranslate with m=montant|fcfa %}Carte cadeau de {{ m }}{% endblocktranslate %}</h1>
+<form method="post" class="pile" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <fieldset class="pile-s"><legend class="titre-edito t-m">{% translate "Pour qui ?" %}</legend>
+    {% include "storefront/achat/_champ.html" with champ=form.destinataire_nom %}{% include "storefront/achat/_champ.html" with champ=form.destinataire_email %}{% include "storefront/achat/_champ.html" with champ=form.message %}
+    <p class="petit texte-sourdine">{% translate "Le destinataire n’est pas contacté par e-mail : vous recevez le code et le lui transmettez." %}</p></fieldset>
+  <fieldset class="pile-s"><legend class="titre-edito t-m">{% translate "Vos coordonnées et paiement" %}</legend>
+    {% include "storefront/achat/_champ.html" with champ=form.nom %}{% include "storefront/achat/_champ.html" with champ=form.email %}{% include "storefront/achat/_champ.html" with champ=form.telephone %}{% include "storefront/achat/_champ.html" with champ=form.operateur %}
+    {% include "storefront/achat/_champ.html" with champ=form.cgv %}</fieldset>
+  <p class="petit texte-sourdine">{% blocktranslate with m=validite %}Valable {{ m }} mois à partir de l’activation (durée sous réserve de validation juridique). Aucune carte physique n’est expédiée.{% endblocktranslate %}</p>
+  <div class="barre-achat"><div class="resume"><strong class="num">{{ montant|fcfa }}</strong><span>{% translate "À payer" %}</span></div><button class="btn btn--or" type="submit">{% translate "Payer par Mobile Money" %}</button></div>
+</form>
+{% endblock %}

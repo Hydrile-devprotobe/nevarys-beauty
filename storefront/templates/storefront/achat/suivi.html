@@ -31,6 +31,11 @@
       {% if statut == "pending" %}<p class="tres-petit texte-sourdine" data-derniere-verification>{% translate "Vérification automatique pendant quelques minutes. Vous pouvez fermer cette page et revenir avec le lien privé." %}</p>{% endif %}
     </div>
     {% if commande.canal == "app" %}<p class="avis avis--info petit">{% include "includes/icone.html" with nom="telephone" %}<span>{% translate "Commande passée depuis l’application NÉVARYS BEAUTY : fermez cette page pour y revenir, le statut s’y met à jour." %}</span></p>{% endif %}
+    {% for c in cartes %}<section class="carte-fidelite marge-haut" aria-labelledby="t-carte-{{ c.pk }}"><h2 id="t-carte-{{ c.pk }}" class="titre-edito t-m">{% translate "Votre carte cadeau" %}</h2>
+      <p class="num"><strong>{{ c.montant_initial|fcfa }}</strong> · {{ c.reference }}</p>
+      {% if c.code_clair %}<p class="solde-points num"><strong>{{ c.code_clair }}</strong></p><p class="petit">{% translate "Notez ce code : il n’est conservé en clair que pour vous, quelques jours. Il se saisit dans le panier. Nous ne l’envoyons pas par e-mail au destinataire : transmettez-le vous-même." %}</p>
+      {% else %}<p class="petit">{% translate "Le code a déjà été communiqué. Retrouvez le solde dans « Mes cartes cadeaux »." %}</p>{% endif %}
+      <p class="petit texte-sourdine">{% blocktranslate with d=c.expire_le|date:"j F Y" %}Valable jusqu’au {{ d }} (durée sous réserve de validation juridique).{% endblocktranslate %}</p></section>{% endfor %}
     <div class="lien-prive">{% include "includes/icone.html" with nom="lien" %}<span>{% translate "Lien privé de suivi (envoyé avec le reçu) :" %}</span><code>{{ lien }}</code></div>
     <p class="tres-petit texte-sourdine">{% translate "Ce lien donne accès à cette seule commande. Ne le partagez pas." %}</p>
     {% if commande.transporteur %}<section class="carte"><h2 class="titre-edito t-m">{% translate "Livraison" %}</h2><p>{{ commande.transporteur }}{% if commande.numero_suivi %} · {% translate "suivi" %} <span class="num">{{ commande.numero_suivi }}</span>{% endif %}</p></section>{% endif %}

@@ -49,6 +49,8 @@ def client_de(commande):
 
 def base_eligible(commande):
     """FCFA éligibles : produits après remise, hors livraison."""
+    if commande.numerique:  # l'achat d'une carte cadeau ne donne pas de points : ils viennent à son utilisation
+        return 0
     return max(0, commande.sous_total - commande.remise)
 
 

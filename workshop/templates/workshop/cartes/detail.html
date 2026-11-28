@@ -1,0 +1,21 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{{ carte.reference }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:cartes_cadeaux' %}">{% translate "Cartes cadeaux" %}</a> › {{ carte.reference }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><p>{{ carte.get_statut_display }}</p><h1 class="marge-haut">{{ carte.reference }} <span class="petit texte-sourdine">…{{ carte.code_fin }}</span></h1></div></div>
+<div class="disposition-edition marge-haut"><div class="pile">
+  <section class="panneau"><header><h2>{% translate "Carte" %}</h2></header><div class="corps pile-s">
+    <p class="num"><strong>{{ carte.solde|fcfa }}</strong> / {{ carte.montant_initial|fcfa }}</p>
+    <p class="petit">{{ carte.get_origine_display }}{% if carte.commande %} · {% blocktranslate with r=carte.commande.reference %}commande {{ r }}{% endblocktranslate %}{% endif %}{% if carte.motif %} · {{ carte.motif }}{% endif %}</p>
+    <p class="petit">{% translate "Acheteur" %} : {{ carte.acheteur_email|default:"—" }} · {% translate "Destinataire" %} : {{ carte.destinataire_nom|default:"—" }} {{ carte.destinataire_email }}</p>
+    <p class="petit">{% if carte.expire_le %}{% blocktranslate with d=carte.expire_le|date:"j M Y H:i" %}Expire le {{ d }}{% endblocktranslate %}{% endif %}</p></div></section>
+  <section class="panneau"><header><h2>{% translate "Historique" %}</h2></header><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Mouvements" %}</caption>
+    <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Mouvement" %}</th><th scope="col">{% translate "Montant" %}</th><th scope="col">{% translate "Solde après" %}</th><th scope="col">{% translate "Détail" %}</th></tr></thead>
+    <tbody>{% for m in mouvements %}<tr><td data-libelle="{% translate 'Date' %}">{{ m.cree_le|date:"j M Y H:i" }}</td><td data-libelle="{% translate 'Mouvement' %}">{{ m.get_type_display }}</td><td class="num" data-libelle="{% translate 'Montant' %}">{{ m.montant|stringformat:"+d" }}</td><td class="num" data-libelle="{% translate 'Solde après' %}">{{ m.solde_apres }}</td><td data-libelle="{% translate 'Détail' %}">{{ m.motif|default:"—" }}{% if m.acteur %} · {{ m.acteur.get_username }}{% endif %}</td></tr>{% endfor %}</tbody></table></div></section></div>
+  <aside class="pile"><section class="panneau"><header><h2>{% translate "Actions" %}</h2></header><div class="corps pile">
+    <form method="post" class="pile-s">{% csrf_token %}<input type="hidden" name="action" value="ajuster"><div class="champ"><label for="montant">{% translate "Ajustement du solde (±FCFA)" %}</label><input id="montant" name="montant" class="saisie" inputmode="numeric" required></div><div class="champ"><label for="motif-a">{% translate "Motif" %}</label><input id="motif-a" name="motif" class="saisie" maxlength="200" required></div><button class="btn" type="submit">{% translate "Ajuster" %}</button></form>
+    {% if carte.statut == "active" or carte.statut == "bloquee" or carte.statut == "expiree" %}<form method="post" class="pile-s">{% csrf_token %}<div class="champ"><label for="motif-b">{% translate "Motif" %}</label><input id="motif-b" name="motif" class="saisie" maxlength="200" required></div>
+      {% if carte.statut == "active" %}<button class="btn btn--discret" name="action" value="bloquer">{% translate "Bloquer" %}</button>{% else %}<button class="btn btn--discret" name="action" value="debloquer">{% translate "Réactiver" %}</button>{% endif %}</form>{% endif %}
+    {% if carte.statut == "active" or carte.statut == "bloquee" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="regenerer"><button class="btn btn--discret" type="submit" data-confirmer="{% translate 'L’ancien code ne fonctionnera plus. Le nouveau code ne sera affiché qu’une fois.' %}" data-confirmer-titre="{% translate 'Générer un nouveau code ?' %}" data-confirmer-libelle="{% translate 'Générer' %}" data-confirmer-danger>{% translate "Nouveau code (code perdu)" %}</button></form>{% endif %}
+  </div></section></aside></div>
+{% endblock %}

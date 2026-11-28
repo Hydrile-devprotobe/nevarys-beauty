@@ -1,0 +1,11 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Créer une carte cadeau" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:cartes_cadeaux' %}">{% translate "Cartes cadeaux" %}</a> › {% translate "Créer" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Carte cadeau offerte" %}</h1><p class="petit texte-sourdine">{% translate "La carte est active immédiatement. Le code ne sera affiché qu’une seule fois, après la création." %}</p></div></div>
+<form method="post" class="pile marge-haut" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <section class="panneau"><header><h2>{% translate "Carte" %}</h2></header><div class="corps grille-champs deux">{% include "workshop/catalogue/_champ.html" with champ=form.montant %}{% include "workshop/catalogue/_champ.html" with champ=form.mois %}{% include "workshop/catalogue/_champ.html" with champ=form.motif %}{% include "workshop/catalogue/_champ.html" with champ=form.destinataire_nom %}{% include "workshop/catalogue/_champ.html" with champ=form.destinataire_email %}{% include "workshop/catalogue/_champ.html" with champ=form.message %}</div></section>
+  <div><button class="btn" type="submit" data-confirmer="{% translate 'Une carte active est créée et journalisée à votre nom.' %}" data-confirmer-titre="{% translate 'Créer la carte ?' %}" data-confirmer-libelle="{% translate 'Créer' %}">{% translate "Créer la carte" %}</button></div>
+</form>
+{% endblock %}

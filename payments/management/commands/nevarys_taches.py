@@ -15,6 +15,7 @@ from django.core.management.base import BaseCommand
 from django.db import close_old_connections
 
 from boxes.services import cycle as boxes_cycle
+from giftcards.services import expirer as expirer_cartes
 from loyalty.services import expirer as expirer_points
 from operations.outbox import traiter_file
 from payments.services import reconcilier
@@ -38,7 +39,8 @@ class Command(BaseCommand):
             close_old_connections()
             try:
                 bilan = reconcilier()
-                bilan.update(expirer_points())  # points PRIVILÈGE échus
+                bilan.update(expirer_points())
+                bilan.update(expirer_cartes())  # points PRIVILÈGE échus
                 bilan.update(boxes_cycle())  # abonnements : synchronisation, rappels, suspension des impayés
                 envoyes = traiter_file()
                 if any(bilan.values()) or envoyes:

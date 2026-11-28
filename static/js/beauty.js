@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!formulaire) return;
   const format = (n) => new Intl.NumberFormat("fr-FR").format(n).replace(/\s/g, " ") + " FCFA";
   const sousTotal = Number(formulaire.querySelector("[data-sous-total]").dataset.sousTotal);
+  const carte = Number(formulaire.querySelector("[data-sous-total]").dataset.carte || 0); // solde de carte cadeau applicable
   const quartier = formulaire.querySelector("#id_quartier");
   const appliquer = () => {
     const zone = formulaire.querySelector('input[name="zone"]:checked');
@@ -33,8 +34,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!zone) return;
     const frais = Number(zone.dataset.frais);
     formulaire.querySelector("[data-frais]").textContent = format(frais);
-    formulaire.querySelectorAll("[data-total]").forEach((el) => { el.textContent = format(sousTotal + frais); });
-    formulaire.querySelector("[data-total-attendu]").value = String(sousTotal + frais);
+    formulaire.querySelectorAll("[data-total]").forEach((el) => { el.textContent = format(Math.max(0, sousTotal + frais - carte)); });
+    formulaire.querySelector("[data-total-attendu]").value = String(Math.max(0, sousTotal + frais - carte));
   };
   formulaire.addEventListener("change", (evenement) => {
     if (evenement.target.name === "zone") { quartier.value = ""; appliquer(); }

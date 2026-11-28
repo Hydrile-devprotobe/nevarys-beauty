@@ -1,0 +1,13 @@
+{% extends "storefront/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Cartes cadeaux NÉVARYS" %}{% endblock %}
+{% block contenu %}
+<header class="pile-s"><p class="surtitre">{% translate "Offrir" %}</p><h1 class="titre-edito t-xl">{% translate "Cartes cadeaux numériques" %}</h1>
+<p class="texte-sourdine">{% blocktranslate with m=validite %}Offrez le choix : la carte se règle en une ou plusieurs commandes jusqu’à épuisement du solde. Valable {{ m }} mois (durée sous réserve de validation juridique).{% endblocktranslate %}</p></header>
+{% if montants %}<ul class="grille-recompenses marge-haut">{% for m in montants %}<li class="carte-recompense"><p class="surtitre">{% translate "Carte cadeau" %}</p><p class="solde-points num"><strong>{{ m|fcfa }}</strong></p><a class="btn btn--or" href="{% url 'carte_personnaliser' m %}">{% translate "Personnaliser" %}</a></li>{% endfor %}</ul>
+{% else %}<div class="vide"><h2 class="titre-edito t-m">{% translate "Aucune carte proposée pour le moment" %}</h2></div>{% endif %}
+<section class="pile-s marge-haut" aria-labelledby="t-comment"><h2 id="t-comment" class="titre-edito t-m">{% translate "Comment ça marche" %}</h2><ul class="liste-regles">
+  <li>{% translate "Vous payez par MTN MoMo ou Orange Money ; la carte est activée dès que le paiement est vérifié." %}</li>
+  <li>{% translate "Vous recevez un code personnel à transmettre. Le destinataire le saisit dans son panier." %}</li>
+  <li>{% translate "Utilisation partielle possible : le solde restant reste sur la carte." %}</li>
+  <li>{% translate "Aucun prélèvement automatique, aucune restriction définitive de remboursement avant validation juridique." %}</li></ul></section>
+{% endblock %}

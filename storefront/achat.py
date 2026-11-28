@@ -19,6 +19,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from catalog.models import Variante, ZoneLivraison, marche_actif
 from core.reseau import ip_client
+from giftcards import services as cartes
 from operations.outbox import mettre_en_file
 from orders import apres_vente
 from orders import services as commandes
@@ -59,6 +60,14 @@ def _evaluer_promotions(request, lignes, email=""):
     return promos.evaluer(vendables, request.session.get("code_promo", ""), email)
 
 
+def _evaluer_carte(request, a_payer):
+    """Carte cadeau saisie au panier : (carte, montant applicable, erreur). N'écrit rien."""
+    code = request.session.get("carte_cadeau", "")
+    if not code:
+        return None, 0, ""
+    return cartes.evaluer(code, a_payer)
+
+
 def _commande_en_cours(request):
     ids = request.session.get("commandes", [])
     return (
@@ -77,6 +86,7 @@ def panier(request):
     sous_total = sum(lg["total"] for lg in lignes if lg["vendable"])
     bloquant = any(not lg["vendable"] or lg["disponible"] < lg["quantite"] for lg in lignes)
     evaluation = _evaluer_promotions(request, lignes)
+    carte_panier, carte_montant, carte_erreur = _evaluer_carte(request, sous_total - evaluation.remise)
     return render(
         request,
         "storefront/achat/panier.html",
@@ -88,6 +98,10 @@ def panier(request):
             "remise": evaluation.remise,
             "sous_total_net": sous_total - evaluation.remise,
             "code_promo": request.session.get("code_promo", ""),
+            "carte": carte_panier,
+            "carte_montant": carte_montant,
+            "carte_erreur": carte_erreur,
+            "code_carte": request.session.get("carte_cadeau", ""),
             "bloquant": bloquant,
             "noindex": True,
             "en_cours": _commande_en_cours(request),
@@ -250,6 +264,8 @@ def commande(request):
     zone_choisie = next(
         (z for z in zones if z.slug == (request.POST.get("zone") or form.initial.get("zone") or "")), None
     )
+    frais_carte = zone_choisie.frais if zone_choisie else 0
+    carte_panier, carte_montant, carte_erreur = _evaluer_carte(request, sous_total_net + frais_carte)
     avis_prix = None
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
@@ -270,6 +286,7 @@ def commande(request):
                 fournisseur=settings.NEVARYS_PAIEMENT_ADAPTATEUR,
                 total_attendu=d["total_attendu"],
                 code_promo=request.session.get("code_promo", ""),
+                code_carte=request.session.get("carte_cadeau", ""),
                 cgv=d["cgv"],
             )
         except commandes.CommandeRefusee as refus:
@@ -278,6 +295,10 @@ def commande(request):
                 return redirect("panier")
             if refus.code == "promo":
                 request.session.pop("code_promo", None)  # code devenu invalide : retiré, le client est prévenu
+                messages.error(request, refus.message)
+                return redirect("commande")
+            if refus.code == "carte":
+                request.session.pop("carte_cadeau", None)  # carte devenue inutilisable : retirée, le client est prévenu
                 messages.error(request, refus.message)
                 return redirect("commande")
             if refus.code == "prix":
@@ -292,8 +313,12 @@ def commande(request):
                 Commande.objects.filter(pk=nouvelle.pk, client__isnull=True).update(client=client)
             panier_obj.lignes.all().delete()
             request.session.pop("code_promo", None)
+            request.session.pop("carte_cadeau", None)
             _memoriser(request, nouvelle)
-            tentative = paiements.initier(paiements.tentative_active(nouvelle) or nouvelle.tentatives.first())
+            a_payer = paiements.tentative_active(nouvelle) or nouvelle.tentatives.first()
+            if a_payer is None:  # intégralement réglée par carte cadeau
+                return redirect("suivi", jeton=commandes.jeton_de(nouvelle))
+            tentative = paiements.initier(a_payer)
             if tentative.url_paiement and tentative.statut == "en_attente":
                 return redirect(tentative.url_paiement)
             return redirect("suivi", jeton=commandes.jeton_de(nouvelle))
@@ -309,7 +334,11 @@ def commande(request):
             "zone_choisie": zone_choisie,
             "sous_total": sous_total,
             "frais": frais,
-            "total": sous_total_net + (frais or 0),
+            "total": max(0, sous_total_net + (frais or 0) - carte_montant),
+            "carte": carte_panier,
+            "carte_montant": carte_montant,
+            "carte_erreur": carte_erreur,
+            "carte_solde": carte_panier.solde if carte_panier and not carte_erreur else 0,
             "remise": evaluation.remise,
             "evaluation": evaluation,
             "sous_total_net": sous_total_net,
@@ -392,6 +421,7 @@ def suivi(request, jeton):
             "statut": STATUT_PUBLIC[commande_obj.statut_paiement],
             "livraison": LIVRAISON_PUBLIQUE.get(commande_obj.statut_logistique),
             "lignes": commande_obj.lignes.all(),
+            "cartes": list(commande_obj.cartes_vendues.filter(statut="active")) if commande_obj.numerique else [],
             "etat_lignes": avis_services.etat_des_lignes(commande_obj),
             "peut_annuler": apres_vente.peut_annuler(commande_obj)[0],
             "peut_retour": apres_vente.retour_possible(commande_obj)[0],

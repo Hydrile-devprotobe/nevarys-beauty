@@ -8,6 +8,7 @@
     <a href="{% url 'compte_commandes' %}"{% if section == "commandes" %} aria-current="page"{% endif %}>{% translate "Mes commandes" %}</a>
     <a href="{% url 'compte_abonnements' %}"{% if section == "abonnements" %} aria-current="page"{% endif %}>{% translate "Mes abonnements" %}</a>
     <a href="{% url 'fidelite' %}"{% if section == "fidelite" %} aria-current="page"{% endif %}>{% translate "NÉVARYS PRIVILÈGE" %}</a>
+    <a href="{% url 'compte_cartes' %}"{% if section == "cartes" %} aria-current="page"{% endif %}>{% translate "Cartes cadeaux" %}</a>
     <a href="{% url 'parrainage' %}"{% if section == "parrainage" %} aria-current="page"{% endif %}>{% translate "Parrainage" %}</a>
     <a href="{% url 'compte_favoris' %}"{% if section == "favoris" %} aria-current="page"{% endif %}>{% translate "Mes favoris" %}</a>
     <a href="{% url 'compte_adresses' %}"{% if section == "adresses" %} aria-current="page"{% endif %}>{% translate "Mes adresses" %}</a>

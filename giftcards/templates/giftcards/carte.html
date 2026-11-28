@@ -1,0 +1,14 @@
+{% extends "customers/base_compte.html" %}{% load i18n catalogue %}
+{% block compte %}
+<p class="petit"><a href="{% url 'compte_cartes' %}">‹ {% translate "Mes cartes cadeaux" %}</a></p>
+<h1 class="titre-edito t-xl">{{ carte.reference }}</h1>
+<section class="carte-fidelite" aria-labelledby="t-solde-c"><p class="surtitre" id="t-solde-c">{% translate "Solde" %}</p><p class="solde-points num"><strong>{{ carte.solde|fcfa }}</strong></p>
+  <p class="petit">{% blocktranslate with m=carte.montant_initial|fcfa %}Montant initial : {{ m }}{% endblocktranslate %} · {{ carte.get_statut_display }}{% if carte.expire_le %} · {% blocktranslate with d=carte.expire_le|date:"j F Y" %}valable jusqu’au {{ d }}{% endblocktranslate %}{% endif %}</p>
+  {% if raison %}<p class="petit" role="status">{{ raison }}</p>{% endif %}</section>
+<section class="pile-s" aria-labelledby="t-code-c"><h2 id="t-code-c" class="titre-edito t-m">{% translate "Code" %}</h2>
+  {% if carte.code_clair %}<p class="solde-points num"><strong>{{ carte.code_clair }}</strong></p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="noter"><button class="btn btn--discret" type="submit" data-confirmer="{% translate 'Le code sera effacé de nos serveurs : il ne pourra plus être affiché. Assurez-vous de l’avoir noté.' %}" data-confirmer-titre="{% translate 'Effacer le code affiché ?' %}" data-confirmer-libelle="{% translate 'J’ai noté mon code' %}">{% translate "J’ai noté mon code" %}</button></form>
+  {% else %}<p class="num">{{ carte.code_masque }}</p><p class="petit texte-sourdine">{% translate "Le code n’est plus affiché par sécurité. En cas de perte, contactez-nous : un nouveau code remplacera l’ancien." %}</p>{% endif %}</section>
+<section class="pile-s" aria-labelledby="t-hist-c"><h2 id="t-hist-c" class="titre-edito t-m">{% translate "Historique" %}</h2>
+  <ul class="liste-mouvements">{% for m in mouvements %}<li><span>{{ m.get_type_display }} · {{ m.cree_le|date:"j M Y" }}{% if m.motif %} · {{ m.motif }}{% endif %}</span> <strong class="num">{{ m.montant|stringformat:"+d" }}</strong></li>{% empty %}<li>{% translate "Aucun mouvement." %}</li>{% endfor %}</ul></section>
+{% endblock %}

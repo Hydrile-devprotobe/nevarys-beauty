@@ -1,0 +1,9 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{{ carte.reference }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:cartes_cadeaux' %}">{% translate "Cartes cadeaux" %}</a> › {{ carte.reference }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% if regenere %}{% translate "Nouveau code" %}{% else %}{% translate "Carte créée" %}{% endif %} · {{ carte.reference }}</h1></div></div>
+<div class="avis avis--attente" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "Ce code ne sera plus jamais affiché." %}</strong> {% translate "Copiez-le maintenant et transmettez-le par un canal sûr." %}</div></div>
+<section class="panneau marge-haut"><div class="corps pile-s"><p class="solde-points num"><strong id="code-carte">{{ code }}</strong></p><p class="num">{{ carte.solde|fcfa }}</p>
+  <p><a class="btn" href="{% url 'workshop:carte_cadeau' carte.reference %}">{% translate "J’ai noté le code, voir la fiche" %}</a></p></div></section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "customers/base_compte.html" %}{% load i18n catalogue %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Mes cartes cadeaux" %}</h1>
+{% if cartes %}<ul class="grille-recompenses">{% for c in cartes %}<li class="carte-recompense"><h2 class="titre-edito t-m"><a href="{% url 'compte_carte' c.reference %}">{{ c.reference }}</a></h2><p class="num"><strong>{{ c.solde|fcfa }}</strong> / {{ c.montant_initial|fcfa }}</p><p class="petit">{{ c.get_statut_display }}{% if c.expire_le %} · {% blocktranslate with d=c.expire_le|date:"j M Y" %}jusqu’au {{ d }}{% endblocktranslate %}{% endif %}</p>{% if c.code_clair %}<p class="petit"><strong>{% translate "Code à noter" %}</strong></p>{% endif %}</li>{% endfor %}</ul>
+{% else %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="etiquette" taille="l" %}</div><h2 class="titre-edito t-m">{% translate "Aucune carte cadeau" %}</h2><p class="texte-sourdine">{% translate "Offrez-en une, ou ajoutez ci-dessous une carte reçue." %}</p><a class="btn btn--or" href="{% url 'cartes_cadeaux' %}">{% translate "Offrir une carte" %}</a></div>{% endif %}
+<section class="pile-s" aria-labelledby="t-ajout"><h2 id="t-ajout" class="titre-edito t-m">{% translate "Ajouter une carte reçue" %}</h2>
+  <form method="post" class="pile-s" novalidate>{% csrf_token %}
+    {% if erreur %}<p class="erreur-champ" id="erreur-ajout" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ erreur }}</p>{% endif %}
+    <div class="champ"><label for="code">{% translate "Code de la carte" %}</label><input id="code" name="code" class="saisie" maxlength="24" autocomplete="off" autocapitalize="characters" required{% if erreur %} aria-invalid="true" aria-describedby="erreur-ajout"{% endif %}></div>
+    <button class="btn" type="submit">{% translate "Ajouter à mon compte" %}</button></form></section>
+{% endblock %}

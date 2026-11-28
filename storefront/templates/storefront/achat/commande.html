@@ -60,8 +60,9 @@
     <h2 id="t-recap" class="titre-edito t-m">{% translate "Votre commande" %}</h2>
     <ul class="petit liste-recap">{% for lg in lignes %}<li class="ligne-entre"><span>{{ lg.quantite }} × {{ lg.produit.nom }} <span class="texte-sourdine">{{ lg.variante.libelle }}</span></span><span class="num">{{ lg.total|fcfa }}</span></li>{% endfor %}</ul>
     <dl>
-      <div><dt>{% translate "Sous-total" %}</dt><dd class="num" data-sous-total="{{ sous_total_net }}">{{ sous_total|fcfa }}</dd></div>
+      <div><dt>{% translate "Sous-total" %}</dt><dd class="num" data-sous-total="{{ sous_total_net }}" data-carte="{{ carte_solde }}">{{ sous_total|fcfa }}</dd></div>
       {% for promo, montant in evaluation.appliquees %}<div><dt>{{ promo.nom }}</dt><dd class="num remise">−{{ montant|fcfa }}</dd></div>{% endfor %}
+      {% if carte and not carte_erreur %}<div><dt>{% translate "Carte cadeau" %} ({{ carte.code_masque }})</dt><dd class="num remise">−{{ carte_montant|fcfa }}</dd></div>{% endif %}
       <div><dt>{% translate "Livraison" %}</dt><dd class="num" data-frais>{% if frais is not None %}{{ frais|fcfa }}{% else %}{% translate "Choisissez une ville" %}{% endif %}</dd></div>
       <div class="total"><dt>{% translate "Total à payer" %}</dt><dd class="num" data-total aria-live="polite">{{ total|fcfa }}</dd></div>
     </dl>

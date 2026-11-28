@@ -168,11 +168,17 @@ def appliquer(tentative_id, s):
         t.statut, t.active = StatutTentative.REUSSIE, False
         t.save()
         c.paye_le = timezone.now()
-        if consommer_reservations(c):
+        if c.numerique or consommer_reservations(c):
             c.statut_paiement = StatutPaiement.PAYE
-            c.statut_logistique = StatutLogistique.A_PREPARER
+            c.statut_logistique = StatutLogistique.LIVREE if c.numerique else StatutLogistique.A_PREPARER
+            if c.numerique:  # carte cadeau : rien à préparer ni à expédier, elle devient active
+                c.livree_le = timezone.now()
             c.save()
             evenement(c, "paiement_confirme", _("Paiement vérifié : %(m)d XAF") % {"m": s.montant})
+            if c.numerique:
+                from giftcards import services as cartes
+
+                cartes.activer(c)
             mettre_en_file("recu", f"recu:{c.pk}", c.email, commande=str(c.pk))
             return "confirme"
         # Succès après libération de la réservation : anomalie, préparation bloquée.
@@ -422,6 +428,9 @@ def rembourser(commande, acteur, montant, motif, *, mode, moyen="", preuve=""):
 
     fidelite.retirer_remboursement(commande)
     parrainage.annuler_si_rembourse(commande)
+    from giftcards import services as cartes
+
+    cartes.annuler_si_rembourse(commande)
     return remboursement
 
 

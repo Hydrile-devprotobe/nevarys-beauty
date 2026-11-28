@@ -99,6 +99,8 @@ class Commande(models.Model):
     taxes_incluses = models.PositiveIntegerField(_("taxes incluses"), default=0)
     remise = models.PositiveIntegerField(_("remise promotionnelle"), default=0)
     code_promo = models.CharField(_("code promotionnel saisi"), max_length=30, blank=True)
+    carte_cadeau = models.PositiveIntegerField(_("réglé par carte cadeau"), default=0)
+    numerique = models.BooleanField(_("commande numérique (carte cadeau)"), default=False)
     total = models.PositiveIntegerField(_("total"))
     cgv_acceptees_le = models.DateTimeField(_("conditions acceptées le"), null=True, blank=True)
     politique_version = models.CharField(_("version des conditions"), max_length=40, blank=True)
@@ -125,8 +127,19 @@ class Commande(models.Model):
         ordering = ["-cree_le"]
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(total=models.F("sous_total") - models.F("remise") + models.F("frais_livraison")),
+                condition=models.Q(
+                    total=models.F("sous_total")
+                    - models.F("remise")
+                    - models.F("carte_cadeau")
+                    + models.F("frais_livraison")
+                ),
                 name="total_coherent",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    carte_cadeau__lte=models.F("sous_total") - models.F("remise") + models.F("frais_livraison")
+                ),
+                name="carte_cadeau_bornee",
             ),
             models.CheckConstraint(condition=models.Q(remise__lte=models.F("sous_total")), name="remise_bornee"),
         ]

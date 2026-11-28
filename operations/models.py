@@ -53,6 +53,7 @@ class AuditEvent(models.Model):
         BOX_MODIFIEE = "box_modifiee", _("Coffret, Box ou formule modifié")
         PROMOTION = "promotion", _("Promotion modifiée")
         FIDELITE = "fidelite", _("Programme PRIVILÈGE")
+        CARTE_CADEAU = "carte_cadeau", _("Carte cadeau")
         CLIENT_INSCRIT = "client_inscrit", _("Compte client créé")
         CLIENT_VERIFIE = "client_verifie", _("E-mail client vérifié")
         CLIENT_MDP_MODIFIE = "client_mdp_modifie", _("Mot de passe client modifié")

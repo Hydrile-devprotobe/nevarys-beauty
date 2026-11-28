@@ -38,9 +38,16 @@
       {% if evaluation.erreur_code %}<p class="erreur-champ" id="erreur-code" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ evaluation.erreur_code }}</p>{% endif %}
       <button class="btn btn--discret btn--compact" type="submit">{% translate "Appliquer" %}</button>{% endif %}
     </form>
+    <form method="post" action="{% url 'panier_carte' %}" class="pile-s" aria-label="{% translate 'Carte cadeau' %}">{% csrf_token %}
+      {% if carte and not carte_erreur %}<p class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% blocktranslate with c=carte.code_masque %}Carte cadeau {{ c }} appliquée{% endblocktranslate %}</p><button class="btn btn--discret btn--compact" name="action" value="retirer" type="submit">{% translate "Retirer la carte" %}</button>
+      {% else %}<div class="champ"><label for="code-carte">{% translate "Carte cadeau" %} <span class="facultatif">({% translate "facultatif" %})</span></label><input id="code-carte" name="code" class="saisie" maxlength="24" autocomplete="off" autocapitalize="characters" value="{{ code_carte }}"{% if carte_erreur %} aria-invalid="true" aria-describedby="erreur-carte"{% endif %}></div>
+      {% if carte_erreur %}<p class="erreur-champ" id="erreur-carte" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ carte_erreur }}</p>{% endif %}
+      <button class="btn btn--discret btn--compact" type="submit">{% translate "Utiliser la carte" %}</button>{% endif %}
+    </form>
     <dl>
       <div><dt>{% translate "Sous-total" %}</dt><dd class="num">{{ sous_total|fcfa }}</dd></div>
       {% for promo, montant in evaluation.appliquees %}<div><dt>{{ promo.nom }}</dt><dd class="num remise">−{{ montant|fcfa }}</dd></div>{% endfor %}
+      {% if carte and not carte_erreur %}<div><dt>{% translate "Carte cadeau" %}</dt><dd class="num remise">{% translate "jusqu’à" %} −{{ carte_montant|fcfa }}</dd></div>{% endif %}
       <div><dt>{% translate "Livraison" %}</dt><dd>{% if frais_min %}{% blocktranslate with f=frais_min|fcfa %}Selon la zone, dès {{ f }}{% endblocktranslate %}{% else %}—{% endif %}</dd></div>
     </dl>
     <div class="barre-achat">

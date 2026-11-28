@@ -144,7 +144,12 @@ def convertir(commande):
     if not (parametres.actif and parametres.parrainage_actif):
         return None
     commande = Commande.objects.select_for_update().get(pk=commande.pk)
-    if commande.statut_paiement != StatutPaiement.PAYE or commande.annulee_le or not commande.livree_le:
+    if (
+        commande.numerique
+        or commande.statut_paiement != StatutPaiement.PAYE
+        or commande.annulee_le
+        or not commande.livree_le
+    ):
         return None
     filleul = client_de(commande)
     if filleul is None:

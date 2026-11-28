@@ -98,6 +98,10 @@ def annuler(commande, *, par, motif="", acteur=None):
             c.statut_logistique = StatutLogistique.AUCUNE
         c.annulee_le, c.annulation_par, c.motif_annulation = timezone.now(), par, motif
         c.save()
+        if c.carte_cadeau:
+            from giftcards import services as cartes
+
+            cartes.restituer(c)  # annulation d'une commande payée : la part réglée par carte revient sur la carte
         evenement(
             c,
             "annulee",

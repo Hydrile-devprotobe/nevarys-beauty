@@ -5,6 +5,7 @@ from django.urls import include, path
 from boxes import views as box_views
 from core import views as core_views
 from customers import api as api_client
+from giftcards import views as cartes_views
 from loyalty import views as fidelite_views
 from promotions import views as promo_views
 from reviews import views as avis
@@ -28,6 +29,11 @@ urlpatterns = [
     path("box/<slug:slug>/configurer/", box_views.configurer, name="box_configurer"),
     path("box/<slug:slug>/abonner/", box_views.abonner, name="box_abonner"),
     path("abonnement/recapitulatif/", box_views.recapitulatif, name="abonnement_recap"),
+    path("cartes-cadeaux/", cartes_views.catalogue, name="cartes_cadeaux"),
+    path("cartes-cadeaux/<int:montant>/", cartes_views.personnaliser, name="carte_personnaliser"),
+    path("panier/carte/", cartes_views.panier_carte, name="panier_carte"),
+    path("compte/cartes-cadeaux/", cartes_views.mes_cartes, name="compte_cartes"),
+    path("compte/cartes-cadeaux/<str:reference>/", cartes_views.carte, name="compte_carte"),
     path("compte/fidelite/", fidelite_views.club, name="fidelite"),
     path("compte/fidelite/historique/", fidelite_views.historique, name="fidelite_historique"),
     path("compte/fidelite/niveaux/", fidelite_views.niveaux, name="fidelite_niveaux"),

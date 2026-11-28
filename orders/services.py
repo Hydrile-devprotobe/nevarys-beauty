@@ -290,8 +290,11 @@ def creer_commande(
     empreinte_requete="",
     cgv=False,
     code_promo="",
+    code_carte="",
 ):
-    """Crée la commande, réserve le stock et persiste la tentative (sans réseau)."""
+    """Crée la commande, réserve le stock et persiste la tentative (sans réseau).
+
+    Une carte cadeau (D09) règle tout ou partie du total ; le solde est débité sous verrou dans cette transaction."""
     from payments.models import TentativePaiement
 
     if operateur not in marche.operateurs:
@@ -378,6 +381,15 @@ def creer_commande(
             nouvelles.append((v, demande, prix_unitaire, taux_pb, taxe, total_ligne))
         lignes_commande = nouvelles
     total = sous_total - remise + zone.frais
+    carte, carte_montant = None, 0
+    if code_carte:
+        from giftcards import services as cartes
+
+        try:
+            carte, carte_montant = cartes.reserver(code_carte, total)
+        except cartes.CarteRefusee as refus:
+            raise CommandeRefusee("carte", str(refus), {"code_carte": str(refus)}) from refus
+        total -= carte_montant
     if total_attendu is not None and total_attendu != total:
         raise CommandeRefusee("prix", _("Le total a changé : %(t)s.") % {"t": fcfa(total)})
 
@@ -401,6 +413,7 @@ def creer_commande(
         code_promo=(code_promo or "").strip().upper()[:30] if remise else "",
         frais_livraison=zone.frais,
         taxes_incluses=taxes,
+        carte_cadeau=carte_montant,
         total=total,
         cle_idempotence=cle_idempotence,
         empreinte_requete=empreinte_requete,
@@ -430,14 +443,29 @@ def creer_commande(
     for variante_id in sorted(besoins_total):
         Reservation.objects.create(commande=commande, variante_id=variante_id, quantite=besoins_total[variante_id])
         Variante.objects.filter(pk=variante_id).update(stock_reserve=F("stock_reserve") + besoins_total[variante_id])
-    TentativePaiement.objects.create(
-        commande=commande,
-        reference_marchande=f"{commande.reference}-P1",
-        fournisseur=fournisseur,
-        operateur=operateur,
-        montant=total,
-    )
-    evenement(commande, "commande_creee", _("Commande créée, stock réservé"))
+    if carte_montant:
+        from giftcards import services as cartes
+
+        cartes.debiter(carte, carte_montant, commande)
+    if total > 0:
+        TentativePaiement.objects.create(
+            commande=commande,
+            reference_marchande=f"{commande.reference}-P1",
+            fournisseur=fournisseur,
+            operateur=operateur,
+            montant=total,
+        )
+        evenement(commande, "commande_creee", _("Commande créée, stock réservé"))
+    else:  # intégralement réglée par carte cadeau : aucun paiement Mobile Money à lancer
+        consommer_reservations(commande)
+        commande.statut_paiement = StatutPaiement.PAYE
+        commande.statut_logistique = StatutLogistique.A_PREPARER
+        commande.paye_le = timezone.now()
+        commande.save()
+        evenement(commande, "commande_creee", _("Commande réglée par carte cadeau, stock vendu"))
+        from operations.outbox import mettre_en_file
+
+        mettre_en_file("recu", f"recu:{commande.pk}", commande.email, commande=str(commande.pk))
     return commande
 
 
@@ -482,6 +510,10 @@ def liberer_reservations(commande):
         Variante.objects.filter(pk=r.variante_id).update(stock_reserve=F("stock_reserve") - r.quantite)
         r.statut = StatutReservation.LIBEREE
         r.save(update_fields=["statut", "maj_le"])
+    if commande.carte_cadeau:
+        from giftcards import services as cartes
+
+        cartes.restituer(commande)  # la part réglée par carte cadeau revient sur la carte
     return bool(reservations)
 
 
