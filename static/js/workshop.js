@@ -55,3 +55,14 @@ const conserverSemantiqueTableaux = () => {
   });
 };
 document.addEventListener("DOMContentLoaded", conserverSemantiqueTableaux);
+
+// Graphiques accessibles (T023) : lecture de la valeur au survol, au focus clavier et au toucher.
+document.addEventListener("focusin", (e) => lireBarre(e.target));
+document.addEventListener("mouseover", (e) => lireBarre(e.target));
+document.addEventListener("click", (e) => lireBarre(e.target));
+function lireBarre(cible) {
+  const barre = cible.closest && cible.closest(".barre");
+  if (!barre) return;
+  const lecture = barre.closest("[data-graphique]").querySelector("[data-lecture]");
+  lecture.textContent = `${barre.dataset.etiquette} : ${Number(barre.dataset.valeur).toLocaleString("fr-FR")}`;
+}

@@ -14,6 +14,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections
 
+from analytics.services import cycle as cycle_rapports
 from boxes.services import cycle as boxes_cycle
 from giftcards.services import expirer as expirer_cartes
 from loyalty.services import expirer as expirer_points
@@ -40,7 +41,8 @@ class Command(BaseCommand):
             try:
                 bilan = reconcilier()
                 bilan.update(expirer_points())
-                bilan.update(expirer_cartes())  # points PRIVILÈGE échus
+                bilan.update(expirer_cartes())
+                bilan.update(cycle_rapports())  # points PRIVILÈGE échus
                 bilan.update(boxes_cycle())  # abonnements : synchronisation, rappels, suspension des impayés
                 envoyes = traiter_file()
                 if any(bilan.values()) or envoyes:

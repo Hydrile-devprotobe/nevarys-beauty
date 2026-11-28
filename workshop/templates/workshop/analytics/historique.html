@@ -1,0 +1,8 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Historique des exports" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:rapports' %}">{% translate "Rapports" %}</a> › {% translate "Historique" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Historique des exports" %}</h1></div></div>
+<section class="panneau marge-haut"><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Exports" %}</caption><thead><tr><th scope="col">{% translate "Généré le" %}</th><th scope="col">{% translate "Indicateurs" %}</th><th scope="col">{% translate "Période" %}</th><th scope="col">{% translate "Format" %}</th><th scope="col">{% translate "Origine" %}</th><th scope="col"><span class="sr-only">{% translate "Téléchargement" %}</span></th></tr></thead>
+  <tbody>{% for e in exports %}<tr><td data-libelle="{% translate 'Généré le' %}">{{ e.genere_le|date:"j M Y, H:i" }}</td><td data-libelle="{% translate 'Indicateurs' %}">{{ e.vue }}</td><td class="num" data-libelle="{% translate 'Période' %}">{{ e.debut|date:"j M Y" }} → {{ e.fin|date:"j M Y" }}</td><td data-libelle="{% translate 'Format' %}">{{ e.format|upper }} · {{ e.taille|filesizeformat }}</td><td data-libelle="{% translate 'Origine' %}">{% if e.planifie %}{% translate "planifié" %}{% else %}{{ e.genere_par.get_username|default:"—" }}{% endif %}</td><td><a class="btn btn--discret btn--compact" href="{% url 'workshop:rapport_export' e.pk %}">{% translate "Télécharger" %}</a></td></tr>{% empty %}<tr><td colspan="6" class="etat-vide">{% translate "Aucun export." %}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

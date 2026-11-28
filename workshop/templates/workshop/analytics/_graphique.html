@@ -1,0 +1,12 @@
+{% load i18n %}{% comment %}Graphique en barres SVG : accessible (rôle img, titre, description), interactif au clavier et au toucher (T023), avec tableau équivalent.{% endcomment %}
+{% with etiquettes=serie.0 valeurs=serie.1 %}
+<figure class="graphique" data-graphique>
+  <figcaption class="titre-edito t-m">{{ serie.3 }}</figcaption>
+  <div class="graphique-zone" role="img" aria-label="{{ serie.3 }}. {% blocktranslate with n=valeurs|length m=serie_max %}{{ n }} valeurs, maximum {{ m }}.{% endblocktranslate %}">
+    <ul class="graphique-barres" style="--n: {{ valeurs|length }}">{% for e in etiquettes %}{% with v=valeurs|slice:forloop.counter0|first %}<li><button type="button" class="barre" data-valeur="{{ v }}" data-etiquette="{{ e }}" style="--h: {% if serie_max %}{% widthratio v serie_max 100 %}{% else %}0{% endif %}%" aria-label="{{ e }} : {{ v }} {{ serie.2 }}"><span class="sr-only">{{ e }} : {{ v }}</span></button></li>{% endwith %}{% endfor %}</ul>
+  </div>
+  <p class="graphique-lecture num" data-lecture aria-live="polite">{% translate "Survolez ou touchez une barre pour lire sa valeur." %}</p>
+  <details><summary>{% translate "Voir les données (tableau)" %}</summary>
+    <table class="tableau"><caption class="sr-only">{{ serie.3 }}</caption><thead><tr><th scope="col">{% translate "Libellé" %}</th><th scope="col">{% translate "Valeur" %} {{ serie.2 }}</th></tr></thead><tbody>{% for e in etiquettes %}<tr><th scope="row">{{ e }}</th><td class="num">{% with v=valeurs|slice:forloop.counter0|first %}{{ v }}{% endwith %}</td></tr>{% endfor %}</tbody></table></details>
+</figure>
+{% endwith %}

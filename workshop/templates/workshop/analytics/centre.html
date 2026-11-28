@@ -1,0 +1,8 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Centre de rapports" %}{% endblock %}
+{% block fil %}{% translate "Rapports" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Centre de rapports" %}</h1><p class="petit texte-sourdine">{% translate "Les rapports reprennent exactement les indicateurs affichés. Fichiers privés ; aucun envoi par e-mail tant que le service n’est pas activé." %}</p></div><div class="actions"><a class="btn" href="{% url 'workshop:rapports_generer' %}">{% translate "Générer un rapport" %}</a><a class="btn btn--discret" href="{% url 'workshop:rapports_planifies' %}">{% blocktranslate with n=planifies %}Planifiés ({{ n }}){% endblocktranslate %}</a></div></div>
+<section class="panneau marge-haut"><header><h2>{% translate "Rapports disponibles" %}</h2></header><div class="corps"><ul class="liste-regles">{% for cle, libelle in types %}<li><a href="{% url 'workshop:rapports_generer' %}?vue={{ cle }}">{{ libelle }}</a></li>{% endfor %}</ul></div></section>
+<section class="panneau marge-haut"><header><h2>{% translate "Derniers exports" %}</h2><a class="petit" href="{% url 'workshop:rapports_historique' %}">{% translate "Tout l’historique" %}</a></header><div class="corps"><ul>{% for e in recents %}<li><a href="{% url 'workshop:rapport_export' e.pk %}">{{ e.vue }} {{ e.debut|date:"j M" }} → {{ e.fin|date:"j M Y" }} ({{ e.format|upper }})</a></li>{% empty %}<li class="etat-vide">{% translate "Aucun export." %}</li>{% endfor %}</ul></div></section>
+{% endblock %}

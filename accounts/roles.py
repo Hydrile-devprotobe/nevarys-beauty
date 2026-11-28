@@ -28,6 +28,7 @@ PERMISSIONS = [
     ("voir_crm", _("Voir les fiches clients et leurs notes (CRM)")),
     ("voir_agregats_crm", _("Voir les segments et préférences clients (agrégats)")),
     ("gerer_promotions", _("Créer et gérer les promotions, codes et bannières")),
+    ("voir_analytics", _("Consulter les analyses et générer des rapports (Direction)")),
     ("gerer_contenus", _("Rédiger, planifier et publier les contenus éditoriaux")),
     ("gerer_faq", _("Tenir la base de connaissances FAQ")),
     ("gerer_messagerie", _("Répondre aux clients : messagerie, tickets et satisfaction")),

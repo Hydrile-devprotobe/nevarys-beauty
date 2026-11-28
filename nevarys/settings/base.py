@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "giftcards",
     "messaging",
     "contents",
+    "analytics",
     "storefront",
     "workshop",
 ]
@@ -294,3 +295,6 @@ NEVARYS_MESSAGES_PAR_HEURE = 6  # ouvertures de conversation par heure et par ad
 # Contenus éditoriaux (D11) : vidéos hébergées par NÉVARYS (MP4 ou WebM), hors espace public, servies avec Range.
 NEVARYS_VIDEOS_ROOT = Path(env("NEVARYS_VIDEOS_ROOT", str(BASE_DIR / "var" / "videos")))
 NEVARYS_VIDEO_MAX_OCTETS = 80 * 1024 * 1024
+
+# Rapports (D12) : fichiers générés, privés, servis aux seules personnes autorisées.
+NEVARYS_RAPPORTS_ROOT = Path(env("NEVARYS_RAPPORTS_ROOT", str(BASE_DIR / "var" / "rapports")))

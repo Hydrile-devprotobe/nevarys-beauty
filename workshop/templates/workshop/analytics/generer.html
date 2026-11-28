@@ -1,0 +1,10 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Générer un rapport" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:rapports' %}">{% translate "Rapports" %}</a> › {% translate "Générer" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Générer un rapport" %}</h1></div></div>
+<form method="post" class="pile marge-haut" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <section class="panneau"><div class="corps grille-champs deux">{% include "workshop/catalogue/_champ.html" with champ=form.vue %}{% include "workshop/catalogue/_champ.html" with champ=form.format %}{% include "workshop/catalogue/_champ.html" with champ=form.du %}{% include "workshop/catalogue/_champ.html" with champ=form.au %}</div></section>
+  <div><button class="btn" type="submit">{% translate "Générer" %}</button></div></form>
+{% endblock %}

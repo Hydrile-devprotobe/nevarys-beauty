@@ -232,3 +232,14 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Page À propos** : si l'équipe n'a pas publié son texte, BEAUTY affiche un message honnête « en cours de rédaction » (aucun texte inventé).
 - **Permissions** : `gerer_contenus` (Catalogue et Communication, Direction), `gerer_faq` (Catalogue, Logistique, Direction).
 - **Migrations** : `contents.0001`, `accounts.0008`, `operations.0017`. **Tests** : 17 nouveaux ; Chromium `node scripts/interface-audit/contenus.js` 14/14 dont 16 largeurs. Captures `docs/v7/captures/d11-*.png`.
+
+## Lot D12 — Analytics et rapports (session 4)
+
+- **Éléments** : W080, W137–W150, T023 → *complet testé* (16). Registre : 265/344 (77 %), suite complète 821 tests verts — **le jalon intermédiaire de 258/344 est dépassé**.
+- **Indicateurs définis par écrit** (`analytics/services.py`, `DEFINITIONS`, affichés sur la page) : CA brut = sous-total + livraison des commandes payées de marchandises ; remises ; remboursements ; CA net = brut − remises − remboursements ; encaissé Mobile Money ; part réglée par carte cadeau ; panier moyen ; **cartes cadeaux vendues comptées à part** (passif, jamais dans le CA).
+- **Réconciliation financière** : somme des totaux de commandes payées (toutes natures) comparée à la somme des paiements vérifiés ; l'écart est affiché (doit être 0) et testé, y compris avec remise, carte cadeau, remboursement et achat de carte.
+- **Analyses** : vue d'ensemble, ventes, commandes, produits, clients (nouveaux / récurrents), géographie, stocks (instantané), paiements, fidélité (points, parrainage, cartes), conversions (panier → commande → paiement), performance des campagnes (par code promotionnel ; **limite annoncée** : pas de suivi UTM relié aux commandes, aucun traceur).
+- **Graphique accessible et interactif (T023)** : barres SVG/CSS avec rôle `img`, libellé complet, chaque barre atteignable au clavier, valeur lue en zone `aria-live`, tableau équivalent repliable, `prefers-reduced-motion` respecté.
+- **Rapports** : CSV (UTF-8, séparateur « ; », neutralisation des formules) et PDF, fichiers privés sous nom opaque, téléchargement tracé ; génération manuelle, **planifiée** hebdomadaire/mensuelle (tâche de fond à 6 h, sans rafale de rattrapage) ; historique. **Aucun envoi par e-mail** (SMTP non activé).
+- **Permissions** : `voir_analytics` (Direction) ; performance des campagnes ouverte à `gerer_campagnes` (Catalogue et Communication).
+- **Migrations** : `analytics.0001`, `accounts.0009`, `operations.0018`. **Tests** : 18 nouveaux ; Chromium `node scripts/interface-audit/analytics.js` 20/20 dont 16 largeurs. Captures `docs/v7/captures/d12-*.png`.
