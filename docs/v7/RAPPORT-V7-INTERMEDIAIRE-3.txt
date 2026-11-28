@@ -1,0 +1,258 @@
+NÉVARYS — RAPPORT D'AVANCEMENT V7 N° 3
+Branche : claude/nevarys-cameroun-b2c-fnskkl
+Date : 28 novembre 2026
+Objet : suite de la production V7 après la validation du bilan intermédiaire n° 2
+
+======================================================================
+1. EN BREF
+======================================================================
+
+- Registre des 344 éléments : 265 « complet testé » (77 %), contre 193 au bilan n° 2.
+  Le jalon intermédiaire de 258/344 (75 %) est dépassé de 7 éléments.
+  Ce jalon n'est pas une limite : il reste 79 éléments à produire ou à fermer (§ 7).
+- Sept domaines livrés dans l'ordre fixé : D06 Promotions, D07 NÉVARYS PRIVILÈGE, D08 Parrainage,
+  D09 Cartes cadeaux, D10 Messagerie et notifications, D11 Contenus éditoriaux, D12 Analytics et rapports.
+- Tests automatisés : 821 verts (622 au bilan n° 2, soit +199). Couverture mesurée : 93 %.
+  Contrôles Chromium des nouveaux lots : 115 vérifications, toutes vertes.
+- Le push autorisé (7 commits) a été fait et la CI est verte (voir § 2).
+- Rien n'a été poussé depuis : 11 commits locaux attendent votre autorisation (§ 3).
+- Aucune fusion, aucun déploiement, aucune reconstruction ni publication d'APK, aucune activation de
+  service externe, aucun paiement réel, aucun remboursement ni prélèvement automatique.
+- Non faits : D14, D15, D19, D18/L8 (application mobile) et les éléments indépendants. Le mobile est à 0 sur 12.
+
+Cette session s'est arrêtée après D12 pour livrer ce rapport ; ce n'est pas un choix de réduction de
+périmètre. La suite est décrite au § 9.
+
+======================================================================
+2. PUSH AUTORISÉ ET CI
+======================================================================
+
+Vous avez autorisé exclusivement le push des sept commits b6364cd, 8ab752f, ef6ff34, e7cb0da, da9663a,
+0925c9a, cfe9e91. Ils sont sur GitHub. La CI (run n° 29, commit cfe9e91) s'est terminée avec le résultat
+« success ». Aucune correction n'a donc été nécessaire et aucun test n'a été modifié pour l'obtenir.
+
+Après ce push, quelques corrections de comptage ont été faites localement (commit 13a936e), puis les lots
+décrits ci-dessous. Rien de tout cela n'est sur GitHub.
+
+======================================================================
+3. COMMITS LOCAUX NON POUSSÉS (en attente de votre autorisation)
+======================================================================
+
+fed4ba9  Rapport d'avancement n° 2 (txt)
+13a936e  Fiabilisation du registre (193/344), colonne mobile, réconciliation des 96 absents
+d4cf72f  D06 promotions, codes, ventes flash, bannières
+61ac6ca  D07 NÉVARYS PRIVILÈGE
+8107fbc  D08 parrainage
+0bd6b6c  D09 cartes cadeaux
+6e97e9a  D10 messagerie, tickets, notifications, satisfaction
+ff2f545  Comparatif des prestataires SMTP, IA et push
+9457cf2  D11 contenus éditoriaux
+4889983  D12 analytics et rapports
+(+ le commit de ce rapport)
+
+Je demande l'autorisation de pousser ces commits, puis de vérifier la CI. Je ne pousserai rien sans votre accord.
+
+======================================================================
+4. FIABILITÉ DU REGISTRE (exigence du bilan n° 2)
+======================================================================
+
+- Le compte corrigé du bilan n° 2 était 193/344 (et non 195) : B071 et W099 avaient été surestimés et
+  sont repassés « partiel ». Ils le restent aujourd'hui.
+- Les 96 « absents » ont été rapprochés du registre nominatif par domaine (aucun chevauchement entre
+  les domaines et les éléments indépendants).
+- B071 : le justificatif de commande reste provisoire et ne vaut pas facture fiscale ; il n'est donc pas
+  « complet » tant que la validation fiscale n'a pas eu lieu.
+- Une colonne « mobile » distingue l'API disponible de l'interface réellement développée et testée.
+  Aucune interface mobile n'est comptée dans les 265.
+- Les fonctions qui dépendent de l'e-mail sont annotées. Elles ne sont pas présentées comme pleinement
+  opérationnelles : voir § 8.
+- Les paramètres commerciaux provisoires restent des valeurs de recette configurables (§ 6).
+
+Répartition actuelle (complet testé / cible) :
+  BEAUTY       99 / 122  (81 %)
+  WORKSHOP    148 / 180  (82 %)
+  MOBILE        0 /  12  ( 0 %)
+  TRANSVERSAL  18 /  30  (60 %)
+  TOTAL       265 / 344  (77 %)
+
+Un élément n'est compté « complet testé » que s'il a une preuve (rendu ou action réelle), des tests et, s'il
+est protégé, une vérification de permission.
+
+======================================================================
+5. LOTS LIVRÉS DANS CETTE SESSION
+======================================================================
+
+--- D06 Promotions, codes, ventes flash, bannières (8 éléments) ---------------------------------------
+Éléments : B048, B094, B095, W074 à W078.
+Règles : types code, automatique, flash ; pourcentage ou montant ; plafond ; panier minimum ;
+catégories et produits visés ; période ; limites globale et par client (comptées dynamiquement, hors commandes
+échouées, expirées ou annulées, sous verrou à la création de commande) ; cumul interdit par défaut (une
+seule promotion, la plus avantageuse) ; remise jamais supérieure au sous-total (contrainte en base) ; taxes
+recalculées sur le net ; validation de la Direction au-delà de 20 % ; essais de code limités par IP.
+BEAUTY : champ code au panier, /promotions/, détail, prix barré, compte à rebours piloté par le serveur,
+bannière. WORKSHOP : liste, création, activation, validation Direction, suspension, codes, ventes flash,
+bannières.
+Tests : 44. Chromium : 19/19. Migrations : promotions 0001, orders 0005, accounts, operations.
+
+--- D07 NÉVARYS PRIVILÈGE (13 éléments) ------------------------------------------------------------------
+Éléments : B088 à B093, W069, W081 à W086.
+Valeurs de recette (modifiables par la Direction, modifications auditées) : 100 FCFA éligibles = 1 point ;
+1 point = 5 FCFA ; validité 12 mois ; niveaux Essentiel < 100 000, Silver 100 000-249 999, Gold 250 000-499 999,
+Platinum >= 500 000 FCFA sur 12 mois glissants.
+Règles : crédit après livraison, un seul gain par commande (contrainte en base) ; points en lots utilisés par
+échéance ; expiration par tâche idempotente ; retrait proportionnel au remboursement (dette absorbée par les
+gains suivants, solde jamais négatif) ; échange contre un bon personnel à usage unique ; ajustement motivé de
+la Direction ; offres VIP réservées à un niveau.
+Le programme est FERMÉ par défaut : aucun point n'est crédité tant que la Direction ne l'ouvre pas (action
+explicite, confirmée, tracée, réversible). C'est la traduction de la décision « activation commerciale après
+validation des marges et conséquences comptables ». BEAUTY l'annonce honnêtement.
+Tests : 32. Chromium : 17/17.
+
+--- D08 Parrainage (4 éléments) -----------------------------------------------------------------------
+Éléments : B096, B097, W087, W088.
+Valeurs de recette : 200 points au parrain + 200 au filleul ; 10 récompenses de parrain par an au maximum.
+Règles : récompense à la première commande payée ET livrée du filleul ; un seul parrain par filleul ;
+auto-parrainage refusé (contrainte en base) ; filleul ayant acheté avant son inscription refusé ; signaux de
+comptes multiples (téléphone ou e-mail communs) : aucun crédit, décision de la Direction ; plafond annuel ;
+annulation des deux récompenses au remboursement intégral. Fermé par défaut.
+Tests : 23. Chromium : 12/12.
+
+--- D09 Cartes cadeaux (6 éléments) ------------------------------------------------------------------
+Éléments : B098, B099, B100, W089, W090, W091.
+Valeurs de recette : 5 000, 10 000, 25 000, 50 000, 75 000, 100 000 FCFA (modifiables) ; validité 12 mois,
+toujours annoncée « sous réserve de validation juridique ».
+Règles : achat numérique par le même paiement hébergé vérifié ; carte activée seulement après paiement
+vérifié ; code stocké sous forme d'empreinte (le clair n'existe que jusqu'à ce que le propriétaire confirme
+l'avoir noté, ou 7 jours), jamais affiché au WORKSHOP, régénération par la Direction ; solde transactionnel,
+utilisation partielle sous verrou ; commande entièrement couverte par la carte payée sans Mobile Money ;
+restitution automatique si la commande n'aboutit pas ; l'achat d'une carte ne donne ni points ni parrainage et
+n'entre pas dans le chiffre d'affaires. Aucune restriction définitive de remboursement.
+Tests : 37. Chromium : 16/16.
+Ce lot a modifié le tunnel de commande (nouveaux champs et contraintes sur la commande) ; la suite
+complète de non-régression est restée verte.
+
+--- D10 Messagerie, tickets, notifications, satisfaction (12 éléments) ------------------------------
+Éléments : B101, B102, B103, B104, B107, W079, W120, W121, W122, W123, W129, W166.
+Valeurs de recette : réponse cible 24 heures ouvrées (un jour ouvré, lundi-vendredi, heure de Douala) ;
+pièces jointes JPEG, PNG, PDF, 5 Mo, 3 par message.
+Pièces jointes : validées côté serveur avant toute écriture (taille, signature réelle, image décodable, PDF
+sans contenu actif), stockées hors espace public, servies seulement aux personnes autorisées.
+Notifications : internes au compte client (événements de commande, réponses de l'équipe) ; campagnes
+d'actualités limitées aux clients consentants ; paramètres de la Direction. AUCUN e-mail ni push n'est
+envoyé (SMTP non activé, push non configuré), et l'écran de paramètres le dit.
+Tests : 27. Chromium : 17/17.
+
+--- D11 Contenus éditoriaux (13 éléments) ----------------------------------------------------------
+Éléments : B106, B108, B109, B110, B111, W128, W130 à W136.
+Règles : aucun contenu planifié ou publié sans droits vérifiés (contrainte en base et contrôle) ;
+publication immédiate ou planifiée ; texte toujours échappé ; vidéos hébergées par NÉVARYS (MP4 ou WebM,
+80 Mo, flux avec requêtes Range, aucun iframe externe) ; FAQ ; vues comptées par session, sans traceur.
+La page À propos affiche « en cours de rédaction » tant que l'équipe n'a pas publié son texte : aucun texte
+n'a été inventé.
+Tests : 17. Chromium : 14/14.
+
+--- D12 Analytics et rapports (16 éléments) -------------------------------------------------------
+Éléments : W080, W137 à W150, T023.
+Indicateurs définis par écrit et affichés sur la page : CA brut, remises, remboursements, CA net, encaissé
+Mobile Money, part réglée par carte cadeau, panier moyen, cartes cadeaux vendues (comptées à part).
+Réconciliation : le total des commandes payées est comparé aux paiements vérifiés ; l'écart est affiché
+(il doit être 0) et testé dans plusieurs situations (carte cadeau, remboursement, achat de carte, écart volontaire, commandes annulées ou impayées exclues).
+Onze analyses ; graphique en barres accessible et interactif (rôle img, clavier, zone aria-live, tableau
+équivalent) ; rapports CSV et PDF privés, génération manuelle ou planifiée (tâche de fond), historique.
+Limite annoncée : la performance des campagnes se mesure par code promotionnel ; le suivi UTM n'est pas
+relié aux commandes (aucun traceur).
+Tests : 18. Chromium : 20/20.
+
+======================================================================
+6. PARAMÈTRES PROVISOIRES (valeurs de recette, pas des engagements)
+======================================================================
+
+Tous sont modifiables par la Direction ou par réglage et restent à valider avant toute ouverture commerciale :
+seuil de validation des promotions (20 %) ; points (100 FCFA = 1 point, 1 point = 5 FCFA, 12 mois) ; niveaux ;
+parrainage (200 + 200, 10 par an) ; montants des cartes cadeaux et validité 12 mois (sous réserve juridique) ;
+réponse cible 24 heures ouvrées. Le programme de points et le parrainage sont fermés tant que la Direction ne
+les ouvre pas.
+
+======================================================================
+7. CE QUI RESTE (79 éléments sur 344)
+======================================================================
+
+44 partiels, 25 absents, 3 bloqués, 7 non testés. Par domaine :
+  D14 Supervision                    5   (W173 à W177)
+  D15 Logistique avancée             5   (B053, W025, W044, W046, W051)
+  D19 Textes légaux et cookies       6   (B112 à B117 ; B117 reste dans les 344)
+  D18 / L8 Application mobile        8 + les 12 éléments MOBILE (aucune interface mobile n'est comptée)
+  D01 comptes (finitions)            6   (B008 à B012, B086)
+  D04 / D05 / D13 / D17              1 chacun (B030 assistant IA bloqué, W099, W167, B071)
+  Indépendants et transversaux      45   (dont des partiels : W104 à W116 financier, T006, T010, T014, ...)
+
+Bloqués : B030 (assistant IA : aucune IA activée), M001 et M002 (push : aucun fournisseur activé).
+Non testés : B001, B120, W006, W179, M005, M009, T003.
+
+======================================================================
+8. ÉLÉMENTS DÉPENDANT DE SERVICES EXTERNES (non présentés comme opérationnels)
+======================================================================
+
+- E-mail : toutes les fonctions qui enverraient un message (réponses de la messagerie, codes de carte cadeau
+  au destinataire, rappels, rapports) passent aujourd'hui par un lien privé, une notification interne ou
+  l'historique. Elles ne seront pleinement opérationnelles qu'après activation et recette réelle du SMTP.
+- IA et push : non activés. Le comparatif des candidats est dans docs/v7/11-COMPARATIF-PRESTATAIRES.md
+  (coûts, prérequis, disponibilité au Cameroun, implications). Je n'ai pas pu vérifier les prix en ligne : tout
+  chiffre est marqué « à vérifier » et rien ne doit être budgété sans vérification.
+- Notch Pay : aucun prélèvement automatique ni remboursement automatique ; les remboursements restent manuels
+  et tracés tant que le contrat n'est pas confirmé.
+
+======================================================================
+9. SUITE PROPOSÉE (dans l'ordre que vous avez fixé)
+======================================================================
+
+D14 Supervision -> D15 Logistique avancée -> D19 Textes légaux et cookies -> D18 et L8 Application mobile
+(expérience native cohérente avec BEAUTY, préparation des tests sur appareils Android et iOS) -> éléments
+indépendants et transversaux. Les parties indépendantes avancent avec les adaptateurs simulés, sans attendre
+vos décisions sur les services externes.
+
+======================================================================
+10. QUALITÉ, SÉCURITÉ ET RESPONSIVE
+======================================================================
+
+- Chaque lot : lint (ruff), migrations vérifiées, suite complète de non-régression, contrôle Chromium, captures
+  (168 fichiers dans docs/v7/captures), registre mis à jour, journal docs/v7/ETAT.md.
+- Contraintes en base pour les règles critiques (remise bornée, un seul gain par commande, droits vérifiés
+  avant publication, solde de carte borné, note de satisfaction de 1 à 5, etc.).
+- Aucun secret affiché ; codes de cartes en empreinte ; pièces jointes et rapports privés ; téléchargements
+  en pièce jointe avec en-têtes de sécurité ; essais de codes limités par IP.
+- Responsive : chaque nouvelle page a été contrôlée sur 16 largeurs (320 à 1920 px) sans défilement
+  horizontal ; cet audit a détecté et fait corriger deux débordements réels pendant le lot D09.
+  RÉSERVE : le référentiel prévoit 21 dimensions. Les 16 largeurs ci-dessus sont celles de mes scripts de lot ;
+  je n'ai pas rejoué l'audit complet à 21 dimensions (scripts/responsive/audit.js) sur les pages nouvelles.
+  C'est la première chose que je ferai au prochain lot.
+- Une modification de CSS global (retour à la ligne des rangées de formulaires) a été faite pendant D09 ;
+  les audits D06, D07 et D08 ont été rejoués et sont restés verts.
+
+======================================================================
+11. LIMITES ET POINTS DE VIGILANCE
+======================================================================
+
+- Aucune interface mobile native n'a été développée dans cette session : la colonne « mobile » du registre
+  indique, pour chaque lot, que l'interface mobile relève de D18/L8.
+- Un remboursement manuel d'une commande réglée en partie par carte cadeau ne recrédite pas la carte
+  automatiquement (ajustement motivé par la Direction). Un remboursement par API (non activé) qui échouerait
+  ne restituerait pas automatiquement les points de fidélité.
+- Les achats d'invités sans compte vérifié ne cumulent pas de points. Pas de détection de comptes multiples
+  par adresse IP ni empreinte d'appareil (données personnelles, non validées).
+- Les vidéos sont limitées à 80 Mo ; au-delà, un hébergement dédié serait à étudier.
+- L'audit navigateur utilise un paiement simulé : aucun paiement réel n'a été effectué.
+
+======================================================================
+12. DÉCISIONS ET AUTORISATIONS DEMANDÉES
+======================================================================
+
+1. Autoriser le push des commits locaux listés au § 3 (je vérifierai ensuite la CI et corrigerai sans affaiblir
+   un seul test en cas d'échec).
+2. Confirmer la poursuite dans l'ordre D14, D15, D19, D18/L8, puis indépendants.
+3. Services externes (non bloquant pour la production) : choix du SMTP de recette, souhait ou non d'une IA
+   d'assistance rédactionnelle, fournisseur push et plateformes ciblées (voir le comparatif).
+4. Validation des textes légaux et des paramètres commerciaux (§ 6) avant toute ouverture commerciale.
+
+Rapport établi à partir du registre docs/v7/inventaire-344.csv, du journal docs/v7/ETAT.md et des exécutions
+réelles des tests et des contrôles Chromium décrits ci-dessus.
