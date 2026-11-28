@@ -1,0 +1,229 @@
+NÉVARYS — V7 « PRODUCTION INTÉGRALE 344 »
+RAPPORT D'AVANCEMENT N° 2 (après le bilan intermédiaire validé à 144/344)
+Date : 28 novembre 2026
+Branche : claude/nevarys-cameroun-b2c-fnskkl
+
+======================================================================
+1. SYNTHÈSE
+======================================================================
+
+Éléments « complet testé » : 195 sur 344 (57 %).
+  - Au dernier bilan validé : 144. Depuis : +51 éléments (D04, D02, D13, D17, D05).
+  - Détail actuel : BEAUTY 76/122 (62 %) · WORKSHOP 102/180 (57 %) ·
+    MOBILE 0/12 (0 %) · TRANSVERSAL 17/30 (57 %).
+
+Autres statuts : 43 partiels · 96 absents · 3 bloqués · 7 non testés.
+
+Qualité (état au dernier lot, commit cfe9e91) :
+  - 622 tests Django verts, couverture 92 %, ruff propre, aucune migration manquante.
+  - Parcours navigateur (Chromium) existants : 43/43.
+  - Nouveaux parcours navigateur : D01 53/53 · D16 22/22 · D03 22/22 ·
+    D04 27/27 · D02 28/28 · D13 32/32 · D17 37/37 · D05 66/66.
+  - Captures à 320, 768 et 1440 px dans docs/v7/captures/ (préfixes d01- à d05-,
+    d13-, d16-, d17-).
+
+Respect des consignes permanentes : aucun push non autorisé, aucune fusion, aucun
+déploiement, aucune publication d'APK, aucun service externe activé, aucun
+paiement réel, aucune clé ni secret dans le dépôt.
+
+======================================================================
+2. ÉTAT DU DÉPÔT ET DE LA CI
+======================================================================
+
+Push autorisé par le propriétaire : les 6 commits du bilan intermédiaire.
+  - Poussés et sauvegardés à distance (tête distante = ca107fb).
+  - CI GitHub : VERTE (run 28, succès). Aucune régression à corriger.
+
+Commits locaux NON poussés (7) — en attente d'une autorisation explicite :
+  da9663a  V7 L3b (1/5) : socle coffrets et Box
+  0925c9a  V7 L3b (2-3/5) : abonnements manuels et pages BEAUTY
+  cfe9e91  V7 L3b (5/5) : WORKSHOP Box, abonnés, statistiques ; clôture du lot
+  e7cb0da  V7 L3a : D17 après-vente
+  ef6ff34  V7 L5b : D13 administration et SMTP préparé
+  8ab752f  V7 L5a : D02 CRM
+  b6364cd  V7 L2d : D04 favoris, recommandations, assistant IA préparé (inactif)
+Risque associé : 7 lots non encore validés par la CI distante. Recommandation :
+autoriser un push pour vérifier la CI avant de poursuivre.
+
+======================================================================
+3. LOTS LIVRÉS DEPUIS LE BILAN INTERMÉDIAIRE
+======================================================================
+
+--- L2d — D04 Favoris, recommandations, préparation IA (b6364cd) ---
+Identifiants complets : B029, B031, B032. B030 reste BLOQUÉ (voir §6).
+  - Favoris synchronisés web/mobile : cœur sur cartes et fiche, page
+    /compte/favoris/, API à jeton (POST/DELETE /api/account/token,
+    GET /api/favorites, PUT/DELETE /api/favorites/{slug}, idempotentes).
+  - Jeton d'application : empreinte SHA-256 stockée, 30 jours, révocable, invalidé
+    au changement de mot de passe ou à la suppression du compte.
+  - Recommandations déterministes (règle publique : co-achats payés, famille
+    olfactive, marque, catégorie), raisons affichées. Aucune IA, aucune donnée
+    envoyée à un tiers.
+  - Assistant IA : architecture et page /assistant/ préparées, AUCUN fournisseur
+    actif, aucune réponse simulée.
+  - Défauts trouvés par les tests et corrigés : favoris non effacés à la
+    suppression du compte ; favoris absents de l'export des données.
+  Tests : 40 + Chromium 27/27.
+
+--- L5a — D02 CRM (8ab752f) ---
+Identifiants complets : W061, W062, W063, W064, W065, W066, W067, W068.
+  - Contacts (e-mail ayant payé ou compte vérifié), chiffres recalculés depuis les
+    commandes payées, 6 segments (prospect, VIP, à réactiver, nouveau, fidèle,
+    occasionnel) à seuils configurables.
+  - Permissions : voir_crm (Direction) ; voir_agregats_crm (Direction + Catalogue,
+    sans donnée nominative) ; Logistique sans accès.
+  - Consultations et notes journalisées sans recopier de donnée personnelle.
+  - Suppression du compte client : notes effacées, profil clos définitivement.
+  Tests : 26 + Chromium 28/28.
+
+--- L5b — D13 Administration et SMTP préparé (ef6ff34) ---
+Identifiants complets : W161, W162, W168, W105, W172.
+W167 passe de « bloqué » à « partiel ».
+  - Pages WORKSHOP : informations d'entreprise, signature et logo, e-mails (lecture
+    seule), intégrations et API (modes et statuts), passerelle de paiement (lecture),
+    préférences d'affichage. Aucun secret visible (testé avec valeurs sentinelles).
+  - Pied de page BEAUTY enrichi : rien n'est affiché si non renseigné ; NIU et
+    RCCM jamais publiés avant validation du texte légal.
+  - SMTP transactionnel PRÉPARÉ SANS ACTIVATION : diagnostic hors ligne,
+    commande nevarys_smtp_diagnostic (envoi d'essai refusé sans --oui-envoi-reel,
+    hors mode SMTP ou si les contrôles échouent), procédure complète d'activation
+    et de retour arrière dans docs/v7/10-SMTP-ACTIVATION.md.
+  Tests : 30 + Chromium 32/32.
+
+--- L3a — D17 Annulations, retours, échanges, remboursements, facturation (e7cb0da) ---
+Identifiants complets : B071, B072, B073, B074, B075, B076, W055, W124, W126, W127.
+  - Annulation selon l'état réel : impayée (stock libéré, refus si le prestataire
+    indique un paiement réussi) ou payée avant préparation (remise en stock tracée,
+    remboursement manuel à effectuer). Refusée dès la préparation.
+  - Paiement arrivant après annulation : anomalie « à rembourser » (jamais de
+    réaffectation de stock).
+  - Retour guidé (quantités bornées, motifs), échange par retour puis nouvelle
+    commande (sans crédit automatique), demande de remboursement, suivi du SAV
+    visible du client. Remboursements manuels tracés ; API Notch Pay non utilisée.
+  - Justificatif de commande en PDF, sans dépendance : marqué « PROVISOIRE — ne vaut
+    pas facture fiscale », sans numéro de facture séquentiel, sans téléphone.
+  - Aucun délai de retour inventé (NEVARYS_RETOUR_JOURS = 0, non défini).
+  - WORKSHOP : file « Annulées », annulation par l'équipe avec motif, files SAV
+    (retours, échanges, remboursements, réclamations) avec compteurs.
+  - Incidents attrapés avant livraison : un gabarit en écrasait un autre (restauré) ;
+    texte contradictoire sur une commande annulée (corrigé et testé).
+  Tests : 44 + Chromium 37/37.
+
+--- L3b — D05 Coffrets, Box et abonnements (da9663a, 0925c9a, cfe9e91) ---
+Identifiants complets : B033 à B045 ; W092 à W103.
+  - Stock calculé d'après les composants (aucun stock propre pour un coffret/Box).
+  - Réservation transactionnelle par composant ; annulation, réaffectation et retour
+    inspecté par composant. Test de concurrence sur le dernier coffret.
+  - Configurateur de Box (exactement N articles au choix, validation serveur) ;
+    message cadeau borné et échappé.
+  - Abonnements mensuel / bimestriel / trimestriel à RENOUVELLEMENT MANUEL :
+    rappel par e-mail, règlement par le client via le paiement hébergé, suspension
+    automatique après un délai de grâce configurable (7 jours), reprise,
+    résiliation, modification pour les échéances futures.
+  - AUCUN prélèvement automatique (testé) : conforme à D05, en attente d'une
+    confirmation contractuelle de Notch Pay.
+  - WORKSHOP : gestion des offres, formules, abonnés, renouvellements, fins,
+    préparation avec liste de prélèvement, expédition, tableau de bord, statistiques.
+  - Permissions : voir_abonnes (Direction, Logistique), gerer_abonnes (Direction) ;
+    Catalogue gère l'offre et voit les agrégats sans voir les abonnés.
+  Tests : 113 + Chromium 66/66.
+
+======================================================================
+4. RAPPEL DES LOTS DU BILAN INTERMÉDIAIRE (déjà validés)
+======================================================================
+  D01 comptes clients (B007, B013, B052, B066, B070, B078–B085, B087 complets ;
+      6 partiels, voir §6) · D16 marques/familles/filtres/meilleures ventes
+      (B019, B022, W020) · D03 avis clients (B027, B028).
+
+======================================================================
+5. RESTE À PRODUIRE (96 absents) PAR DOMAINE
+======================================================================
+  D06 Promotions : 8        D07 Fidélité/VIP : 13     D08 Parrainage : 4
+  D09 Cartes cadeaux : 6    D10 Messagerie/SAV/e-mails : 12
+  D11 Contenus éditoriaux : 13   D12 Statistiques/exports : 16
+  D14 Supervision : 5       D15 Inventaire/retrait : 5   D18 Mobile : 8
+  D19 Pages légales : 6 (dont B117, cookies et données)
+  D01 : 6 (partiels, SMTP)  D04 : 1 (B030 bloqué)  D13 : 1 (W167 partiel)
+  Éléments indépendants : 45 (dont 43 partiels à compléter et 7 « non testés »
+  à vérifier : pages d'erreur 500, session expirée, éléments mobiles sur appareil).
+
+Ordre de production fixé par le propriétaire (inchangé) :
+  D06 → D07 → D08 → D09 → autres domaines et indépendants ;
+  adaptation seulement sur dépendance technique réelle, avec justification.
+Dépendances techniques connues : D07 dépend de D06 (déjà acquise : ordre respecté),
+D08 dépend de D07, D18 (push) dépend de D10, L8 (mobile) après les API web.
+
+======================================================================
+6. BLOCAGES RÉELS ET ÉLÉMENTS NON COMPLETS
+======================================================================
+
+6.1 SMTP transactionnel (décision et accord du propriétaire requis)
+  Éléments concernés : B008, B009, B010, B011, B012, B086 (partiels), W167 (partiel).
+  Cause : aucune preuve de remise réelle d'un code par e-mail (SMTP non activé,
+  conformément à D13). En recette le code part vers la sortie console.
+  Pour lever : choisir un fournisseur ou relais SMTP et un domaine d'envoi, donner
+  l'accord d'activation distinct, suivre docs/v7/10-SMTP-ACTIVATION.md (DNS SPF/DKIM/
+  DMARC, secrets hors dépôt, autorisation de l'hôte sortant, essai contrôlé, preuve).
+
+6.2 Assistant IA — B030 BLOQUÉ
+  Interface et architecture prêtes, aucun fournisseur actif. Activation = autorisation
+  distincte du propriétaire (fournisseur, clé hors dépôt, revue de confidentialité).
+
+6.3 Push mobile — M001, M002 BLOQUÉS (D18)
+  Aucun fournisseur de push n'est défini ni activé (autorisation distincte requise).
+
+6.4 Validations juridiques et fiscales en attente (aucun texte présenté comme définitif)
+  - Facture PDF définitive (B071 est un justificatif PROVISOIRE).
+  - Délai de retour (NEVARYS_RETOUR_JOURS non défini).
+  - Durées de conservation des données clients (NEVARYS_CLIENT_CONSERVATION_
+    COMMANDES_JOURS à 0 : aucune anonymisation automatique des commandes).
+  - CGV, confidentialité, livraison, retours (B112, B114, B115, B116) et B117.
+  - Validité des cartes cadeaux (D09) et conditions du programme de fidélité (D07).
+
+6.5 Prélèvement automatique des abonnements
+  Volontairement absent : requiert une confirmation contractuelle de Notch Pay.
+
+6.6 Mobile (MOBILE 0/12)
+  Aucun élément mobile n'est « complet testé » : les API web nécessaires (compte,
+  jetons, favoris) sont prêtes ; les interfaces (favoris, coffrets, Box, abonnements,
+  connexion) relèvent du lot L8, sans reconstruction ni publication d'APK sans
+  autorisation distincte. Les éléments mobiles exigent aussi un test sur appareil.
+
+======================================================================
+7. RÉSERVES ET POINTS D'ATTENTION
+======================================================================
+  - Toutes les données de recette (marques, familles olfactives, coffrets, Box,
+    formules, prix) sont FICTIVES et propres à la base d'audit jetable. La
+    production devra saisir les vraies valeurs (rien n'est créé par le système).
+  - Calcul des agrégats CRM et des statistiques « à la volée » : suffisant en
+    recette, à matérialiser au-delà de quelques dizaines de milliers de contacts.
+  - Contenu mobile des coffrets/Box/abonnements non livré (voir 6.6).
+  - La base d'audit jetable s'épuise en stock à force de parcours d'achat ; elle est
+    réapprovisionnée avant chaque campagne (ce n'est pas une régression).
+  - Défauts attrapés par la suite de tests avant livraison (aucun n'a atteint un
+    commit) : voir les comptes rendus de lots dans docs/v7/ETAT.md.
+
+======================================================================
+8. DÉCISIONS ET AUTORISATIONS ATTENDUES DU PROPRIÉTAIRE
+======================================================================
+  1. Autoriser (ou non) le push des 7 commits locaux pour vérifier la CI.
+  2. Choisir le fournisseur SMTP et le domaine d'envoi, puis autoriser l'activation
+     (débloque 7 éléments).
+  3. Fournir ou valider les textes juridiques provisoires et les paramètres légaux
+     listés au §6.4.
+  4. Confirmer la suite : D06 (promotions) est le prochain lot dans l'ordre fixé.
+  5. Pour D18/L8 : autorisation distincte avant toute reconstruction ou publication
+     d'APK, et avant l'activation d'un fournisseur de push.
+
+======================================================================
+9. DOCUMENTS ET PREUVES
+======================================================================
+  Registre permanent des 344 éléments : docs/v7/inventaire-344.csv
+  Journal détaillé par lot, commandes et blocages : docs/v7/ETAT.md
+  Décisions validées D01–D19 : docs/v7/07-DECISIONS-VALIDEES.md
+  Plan des lots : docs/v7/08-PLAN-LOTS.md
+  Intégrations externes (aucune activée) : docs/v7/06-INTEGRATIONS-EXTERNES.md
+  Procédure d'activation SMTP : docs/v7/10-SMTP-ACTIVATION.md
+  Captures : docs/v7/captures/
+  Scripts de parcours : scripts/interface-audit/ (comptes.js, filtres.js, avis.js,
+  favoris.js, crm.js, reglages.js, apres_vente.js, box.js) et scripts/responsive/.
