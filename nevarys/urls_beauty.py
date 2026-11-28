@@ -4,7 +4,7 @@ from django.urls import include, path
 
 from boxes import views as box_views
 from contents import views as contents_views
-from core import api_catalogue, api_commandes, api_compte, api_mobile
+from core import api_box, api_catalogue, api_commandes, api_compte, api_mobile
 from core import views as core_views
 from customers import api as api_client
 from giftcards import views as cartes_views
@@ -98,6 +98,17 @@ urlpatterns = [
     path("api/orders/<str:reference>/refund-request", api_commandes.demande_remboursement, name="api_commande_remb"),
     path("api/orders/<str:reference>/reviews", api_commandes.avis, name="api_commande_avis"),
     path("api/orders/<str:reference>/receipt", api_commandes.justificatif, name="api_commande_recu"),
+    path("api/coffrets", api_box.coffrets, name="api_coffrets"),
+    path("api/coffrets/<slug:slug>", api_box.coffret, name="api_coffret"),
+    path("api/boxes", api_box.boxes, name="api_boxes"),
+    path("api/boxes/<slug:slug>", api_box.box, name="api_box"),
+    path("api/boxes/<slug:slug>/validate", api_box.box_valider, name="api_box_valider"),
+    path("api/subscriptions", api_box.abonnements, name="api_abonnements"),
+    path("api/subscriptions/<int:pk>", api_box.abonnement, name="api_abonnement"),
+    path("api/subscriptions/<int:pk>/suspend", api_box.suspendre, name="api_abonnement_suspendre"),
+    path("api/subscriptions/<int:pk>/resume", api_box.reprendre, name="api_abonnement_reprendre"),
+    path("api/subscriptions/<int:pk>/cancel", api_box.resilier, name="api_abonnement_resilier"),
+    path("api/subscriptions/<int:pk>/pay", api_box.payer, name="api_abonnement_payer"),
     path("api/home", api_catalogue.accueil, name="api_accueil"),
     path("api/filters", api_catalogue.filtres, name="api_filtres"),
     path("api/products", api_catalogue.produits, name="api_produits"),
