@@ -107,12 +107,12 @@
  {
   "nom": "Achat 360px : redirection vers la page du prestataire (simulé)",
   "ok": true,
-  "detail": "/paiement-simule/sim_6e39e53f8f66d5f8/"
+  "detail": "/paiement-simule/sim_680ce12455f10cf5/"
  },
  {
   "nom": "Achat 360px : retour et suivi « Paiement confirmé »",
   "ok": true,
-  "detail": "/suivi/VnuaSHDesgw_QSSaemCWH2u"
+  "detail": "/suivi/AmVObAZE3x2dSE4bU6bfxQb"
  },
  {
   "nom": "Achat 360px : aucune erreur JavaScript",
@@ -132,7 +132,7 @@
  {
   "nom": "WORKSHOP 360px : toutes les sections visibles dans le menu",
   "ok": true,
-  "detail": "13 entrées"
+  "detail": "15 entrées"
  },
  {
   "nom": "WORKSHOP 360px : navigation par le menu (Commandes)",

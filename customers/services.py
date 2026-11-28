@@ -304,6 +304,9 @@ def supprimer_compte(client):
     données de contact directes lorsque la durée de conservation configurée est dépassée (voir commande de purge)."""
     ancien_email = client.email
     with transaction.atomic():
+        from . import crm
+
+        crm.clore_profil(ancien_email)
         client.adresses.all().delete()
         client.favoris.all().delete()
         client.jetons.all().delete()

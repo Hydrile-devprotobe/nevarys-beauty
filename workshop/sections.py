@@ -43,6 +43,22 @@ SECTIONS = (
         vue="workshop:collections",
     ),
     Section(
+        "clients",
+        _("Clients"),
+        "utilisateur",
+        "accounts.voir_crm",
+        _("Fiches, historique d’achats, notes internes et clients VIP (Direction)."),
+        vue="workshop:clients",
+    ),
+    Section(
+        "segments",
+        _("Segments clients"),
+        "tableau",
+        "accounts.voir_agregats_crm",
+        _("Segmentation par montant, récence, fréquence et zone ; préférences agrégées."),
+        vue="workshop:segments",
+    ),
+    Section(
         "avis",
         _("Avis clients"),
         "info",

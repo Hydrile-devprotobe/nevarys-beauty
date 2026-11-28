@@ -25,6 +25,8 @@ PERMISSIONS = [
     ("voir_commandes", _("Voir les commandes")),
     ("voir_coordonnees_clients", _("Voir les coordonnées des clients")),
     ("traiter_expeditions", _("Préparer, expédier et traiter les retours")),
+    ("voir_crm", _("Voir les fiches clients et leurs notes (CRM)")),
+    ("voir_agregats_crm", _("Voir les segments et préférences clients (agrégats)")),
     ("rapprocher_paiements", _("Rapprocher les paiements")),
     ("rembourser", _("Lancer un remboursement")),
     ("gerer_reglages", _("Gérer les réglages (marchés, zones)")),
@@ -58,6 +60,7 @@ ROLES = {
             "publier_catalogue",
             "gerer_medias",
             "gerer_campagnes",
+            "voir_agregats_crm",
         )
     ],
     LOGISTIQUE: [

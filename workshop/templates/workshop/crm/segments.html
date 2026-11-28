@@ -1,0 +1,20 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Segments clients" %}{% endblock %}
+{% block fil %}{% translate "Segments clients" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Segments clients" %}</h1><p class="petit texte-sourdine">{% translate "Effectifs et montants par segment, sans donnée nominative. Segmentation par montant payé, récence, fréquence et zone." %}</p></div>
+  <div class="actions"><a class="btn btn--discret" href="{% url 'workshop:preferences_clients' %}">{% translate "Préférences agrégées" %}</a></div></div>
+<div class="panneau tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{% translate "Segments clients" %}</caption>
+  <thead><tr><th scope="col">{% translate "Segment" %}</th><th scope="col">{% translate "Définition" %}</th><th scope="col" class="nombre">{% translate "Clients" %}</th><th scope="col" class="nombre">{% translate "Total payé" %}</th><th scope="col" class="nombre">{% translate "Panier moyen" %}</th><th scope="col" class="nombre">{% translate "Avec compte" %}</th><th scope="col" class="nombre">{% translate "Actualités" %}</th></tr></thead>
+  <tbody>{% for s in segments %}<tr>
+    <th scope="row" data-libelle="{% translate 'Segment' %}">{% if peut_detail %}<a href="{% url 'workshop:clients' %}?segment={{ s.cle }}">{{ s.libelle }}</a>{% else %}{{ s.libelle }}{% endif %}</th>
+    <td data-libelle="{% translate 'Définition' %}" class="petit">{{ s.definition }}</td>
+    <td class="nombre" data-libelle="{% translate 'Clients' %}">{{ s.effectif }}</td>
+    <td class="nombre" data-libelle="{% translate 'Total payé' %}">{{ s.total|fcfa }}</td>
+    <td class="nombre" data-libelle="{% translate 'Panier moyen' %}">{{ s.panier_moyen|fcfa }}</td>
+    <td class="nombre" data-libelle="{% translate 'Avec compte' %}">{{ s.avec_compte }}</td>
+    <td class="nombre" data-libelle="{% translate 'Actualités' %}">{{ s.actualites }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

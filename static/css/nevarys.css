@@ -1061,3 +1061,5 @@ html { scrollbar-color: var(--nx-surface-4) var(--nx-surface-basse); }
 .favori-fiche { flex: none; }
 .raisons { padding: 0 16px; }
 @media (prefers-reduced-motion: reduce) { .favori-bouton, .favori-bouton:hover, .favori-bouton:active { transition: none; transform: none; } }
+
+.liste-nue { list-style: none; padding: 0; margin: 0; }

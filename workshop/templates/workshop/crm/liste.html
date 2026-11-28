@@ -1,0 +1,30 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block fil %}{{ titre }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{{ titre }}</h1><p class="petit texte-sourdine">{% if vip %}{{ definition }} {% translate "Indicateur d’analyse : aucun avantage commercial n’est activé." %}{% else %}{% translate "Clients ayant payé au moins une commande, et comptes vérifiés. Chiffres calculés depuis les commandes payées." %}{% endif %}</p></div>
+  {% if not vip %}<div class="actions"><a class="btn btn--discret" href="{% url 'workshop:segments' %}">{% translate "Segments" %}</a></div>{% endif %}</div>
+<form method="get" class="panneau filtres-crm" role="search" aria-label="{% translate 'Filtrer les clients' %}"><div class="corps grille-champs">
+  <div class="champ"><label for="q">{% translate "Nom ou e-mail" %}</label><input id="q" name="q" class="saisie" value="{{ recherche }}" maxlength="80"></div>
+  {% if not vip %}<div class="champ"><label for="segment">{% translate "Segment" %}</label><select id="segment" name="segment" class="saisie"><option value="">{% translate "Tous" %}</option>{% for cle, libelle in segments.items %}<option value="{{ cle }}"{% if segment == cle %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="champ"><label for="zone">{% translate "Zone" %}</label><select id="zone" name="zone" class="saisie"><option value="">{% translate "Toutes" %}</option>{% for z in zones %}<option value="{{ z }}"{% if zone == z %} selected{% endif %}>{{ z }}</option>{% endfor %}</select></div>
+  <div class="champ"><label for="compte">{% translate "Compte client" %}</label><select id="compte" name="compte" class="saisie"><option value="">{% translate "Indifférent" %}</option><option value="oui"{% if compte == "oui" %} selected{% endif %}>{% translate "Avec compte" %}</option><option value="non"{% if compte == "non" %} selected{% endif %}>{% translate "Sans compte" %}</option></select></div>
+  <div class="champ"><label for="actualites">{% translate "Actualités par e-mail" %}</label><select id="actualites" name="actualites" class="saisie"><option value="">{% translate "Indifférent" %}</option><option value="oui"{% if actualites == "oui" %} selected{% endif %}>{% translate "Consentement donné" %}</option></select></div>
+  <div class="champ"><label for="montant_min">{% translate "Payé sur 12 mois, au moins (FCFA)" %}</label><input id="montant_min" name="montant_min" class="saisie" type="number" min="0" step="1000" inputmode="numeric" value="{{ montant_min|default_if_none:'' }}"></div>
+  <div class="champ"><button class="btn" type="submit">{% translate "Filtrer" %}</button></div>
+</div></form>
+<p class="compte-resultats">{% blocktranslate count n=total %}{{ n }} client{% plural %}{{ n }} clients{% endblocktranslate %}</p>
+<div class="panneau tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{{ titre }}</caption>
+  <thead><tr><th scope="col">{% translate "Client" %}</th><th scope="col">{% translate "Segment" %}</th><th scope="col">{% translate "Zone" %}</th><th scope="col" class="nombre">{% translate "Commandes" %}</th><th scope="col" class="nombre">{% translate "Payé (12 mois)" %}</th><th scope="col">{% translate "Dernière commande" %}</th></tr></thead>
+  <tbody>{% for l in lignes %}<tr>
+    <td data-libelle="{% translate 'Client' %}"><a href="{% url 'workshop:client' l.contact.pk %}">{{ l.nom }}</a>{% if l.compte %} <span class="badge-role">{% translate "compte" %}</span>{% endif %}</td>
+    <td data-libelle="{% translate 'Segment' %}">{% for cle, libelle in segments.items %}{% if cle == l.segment %}{{ libelle }}{% endif %}{% endfor %}</td>
+    <td data-libelle="{% translate 'Zone' %}">{{ l.zone|default:"—" }}</td>
+    <td class="nombre" data-libelle="{% translate 'Commandes' %}">{{ l.nb }}</td>
+    <td class="nombre" data-libelle="{% translate 'Payé (12 mois)' %}">{{ l.total_12m|fcfa }}</td>
+    <td data-libelle="{% translate 'Dernière commande' %}">{% if l.derniere %}{{ l.derniere|date:"j M Y" }}{% else %}—{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="6">{% translate "Aucun client ne correspond à ces critères." %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if precedente or suivante %}<nav class="ligne-entre" aria-label="{% translate 'Pagination' %}">{% if precedente %}<a class="btn btn--discret btn--compact" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&amp;{% endif %}{% endfor %}page={{ precedente }}">{% translate "Précédents" %}</a>{% else %}<span></span>{% endif %}{% if suivante %}<a class="btn btn--discret btn--compact" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&amp;{% endif %}{% endfor %}page={{ suivante }}">{% translate "Suivants" %}</a>{% endif %}</nav>{% endif %}
+{% endblock %}

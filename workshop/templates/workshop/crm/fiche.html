@@ -1,0 +1,43 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{{ ligne.nom }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:clients' %}">{% translate "Clients" %}</a> › {{ ligne.nom }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{{ ligne.nom }}</h1><p class="petit texte-sourdine">{% for cle, libelle in segments.items %}{% if cle == ligne.segment %}<strong>{{ libelle }}</strong>{% endif %}{% endfor %} · {% if contact.client %}{% translate "compte client vérifié" %}{% else %}{% translate "client invité (sans compte)" %}{% endif %}</p></div>
+  <div class="actions"><a class="btn btn--discret" href="{% url 'workshop:client_historique' contact.pk %}">{% translate "Historique d’achats" %}</a></div></div>
+<div class="disposition-edition">
+  <div class="pile">
+    <section class="panneau" aria-labelledby="t-identite"><header><h2 id="t-identite">{% translate "Identité et chiffres" %}</h2></header><div class="corps">
+      <dl class="liste-definitions">
+        <div><dt>{% translate "E-mail" %}</dt><dd>{{ contact.email }}</dd></div>
+        {% if telephone %}<div><dt>{% translate "Téléphone de livraison" %}</dt><dd>{{ telephone }}</dd></div>{% endif %}
+        <div><dt>{% translate "Zone" %}</dt><dd>{{ ligne.zone|default:"—" }}</dd></div>
+        <div><dt>{% translate "Commandes payées" %}</dt><dd>{{ ligne.nb }}</dd></div>
+        <div><dt>{% translate "Total payé" %}</dt><dd>{{ ligne.total|fcfa }}</dd></div>
+        <div><dt>{% translate "Payé sur 12 mois" %}</dt><dd>{{ ligne.total_12m|fcfa }}</dd></div>
+        <div><dt>{% translate "Panier moyen" %}</dt><dd>{{ ligne.panier_moyen|fcfa }}</dd></div>
+        <div><dt>{% translate "Première commande" %}</dt><dd>{% if ligne.premiere %}{{ ligne.premiere|date:"j M Y" }}{% else %}—{% endif %}</dd></div>
+        <div><dt>{% translate "Dernière commande" %}</dt><dd>{% if ligne.derniere %}{{ ligne.derniere|date:"j M Y" }} ({{ ligne.jours }} {% translate "jours" %}){% else %}—{% endif %}</dd></div>
+        <div><dt>{% translate "Actualités par e-mail" %}</dt><dd>{% if ligne.actualites %}{% translate "Consentement donné" %}{% else %}{% translate "Non" %}{% endif %}</dd></div>
+      </dl></div></section>
+    <section class="panneau" aria-labelledby="t-pref"><header><h2 id="t-pref">{% translate "Préférences déduites" %}</h2></header><div class="corps">
+      <dl class="liste-definitions">
+        <div><dt>{% translate "Catégories" %}</dt><dd>{% for n, q in preferences.categories %}{{ n }} ({{ q }}){% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd></div>
+        <div><dt>{% translate "Marques" %}</dt><dd>{% for n, q in preferences.marques %}{{ n }} ({{ q }}){% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd></div>
+        <div><dt>{% translate "Familles olfactives" %}</dt><dd>{% for n, q in preferences.familles %}{{ n }} ({{ q }}){% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd></div>
+        <div><dt>{% translate "Produits les plus achetés" %}</dt><dd>{% for n, q in preferences.produits %}{{ n }} ({{ q }}){% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd></div>
+        <div><dt>{% translate "Favoris enregistrés" %}</dt><dd>{{ preferences.favoris }}</dd></div>
+      </dl></div></section>
+    <section class="panneau" aria-labelledby="t-inter"><header><h2 id="t-inter">{% translate "Historique des interactions" %}</h2></header><div class="corps">
+      <ol class="pile-s liste-nue">{% for date, genre, libelle in interactions %}<li class="ligne-entre"><span>{{ libelle }}</span><span class="petit texte-sourdine">{{ date|date:"j M Y, H:i" }}</span></li>{% empty %}<li class="texte-sourdine">{% translate "Aucune interaction enregistrée." %}</li>{% endfor %}</ol></div></section>
+  </div>
+  <aside class="pile">
+    <section class="panneau" aria-labelledby="t-notes"><header><h2 id="t-notes">{% translate "Notes internes" %}</h2></header><div class="corps pile">
+      <form method="post" action="{% url 'workshop:client_note' contact.pk %}" class="pile-s">{% csrf_token %}<div class="champ"><label for="texte">{% translate "Nouvelle note (visible de la Direction uniquement)" %}</label><textarea id="texte" name="texte" class="saisie" rows="3" maxlength="1000" required></textarea></div><button class="btn" type="submit">{% translate "Ajouter la note" %}</button></form>
+      <ul class="pile-s liste-nue">{% for n in notes %}<li class="carte pile-s"><p>{{ n.texte|linebreaksbr }}</p><div class="ligne-entre"><span class="tres-petit texte-sourdine">{{ n.auteur_libelle|default:"—" }} · {{ n.cree_le|date:"j M Y, H:i" }}</span>
+        <form method="post" action="{% url 'workshop:client_note_supprimer' contact.pk n.pk %}">{% csrf_token %}<button class="btn btn--discret btn--compact" type="submit" data-confirmer="{% translate 'La note sera supprimée définitivement. La suppression est journalisée.' %}" data-confirmer-titre="{% translate 'Supprimer cette note ?' %}" data-confirmer-libelle="{% translate 'Supprimer' %}" data-confirmer-danger>{% translate "Supprimer" %}</button></form></div></li>
+      {% empty %}<li class="texte-sourdine petit">{% translate "Aucune note." %}</li>{% endfor %}</ul>
+    </div></section>
+    <p class="tres-petit texte-sourdine">{% translate "La consultation de cette fiche est journalisée." %}</p>
+  </aside>
+</div>
+{% endblock %}

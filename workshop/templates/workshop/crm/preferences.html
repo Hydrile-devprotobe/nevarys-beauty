@@ -1,0 +1,12 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Préférences clients" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:segments' %}">{% translate "Segments clients" %}</a> › {% translate "Préférences" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Préférences clients (agrégées)" %}</h1><p class="petit texte-sourdine">{% blocktranslate with n=effectif %}Cumul des achats payés de {{ n }} contacts profilés. Aucune donnée nominative.{% endblocktranslate %}</p></div></div>
+<dl class="liste-definitions"><div><dt>{% translate "Comptes clients" %}</dt><dd>{{ pref.nb_comptes }}</dd></div><div><dt>{% translate "Consentements aux actualités" %}</dt><dd>{{ pref.nb_actualites }}</dd></div></dl>
+<div class="grille-champs">
+  <section class="panneau"><header><h2>{% translate "Catégories" %}</h2></header><div class="corps"><ol class="pile-s liste-nue">{% for n, q in pref.categories %}<li class="ligne-entre"><span>{{ n }}</span><span class="num">{{ q }}</span></li>{% empty %}<li class="texte-sourdine">—</li>{% endfor %}</ol></div></section>
+  <section class="panneau"><header><h2>{% translate "Marques" %}</h2></header><div class="corps"><ol class="pile-s liste-nue">{% for n, q in pref.marques %}<li class="ligne-entre"><span>{{ n }}</span><span class="num">{{ q }}</span></li>{% empty %}<li class="texte-sourdine">—</li>{% endfor %}</ol></div></section>
+  <section class="panneau"><header><h2>{% translate "Familles olfactives" %}</h2></header><div class="corps"><ol class="pile-s liste-nue">{% for n, q in pref.familles %}<li class="ligne-entre"><span>{{ n }}</span><span class="num">{{ q }}</span></li>{% empty %}<li class="texte-sourdine">—</li>{% endfor %}</ol></div></section>
+</div>
+{% endblock %}

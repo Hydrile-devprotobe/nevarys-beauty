@@ -251,3 +251,11 @@ NEVARYS_CLIENT_JETON_JOURS = env_int("NEVARYS_CLIENT_JETON_JOURS", 30)
 
 # Assistant IA (D04) : préparé, AUCUN fournisseur actif. Valeur vide = « aucun ». Activation : autorisation distincte.
 NEVARYS_ASSISTANT_FOURNISSEUR = env("NEVARYS_ASSISTANT_FOURNISSEUR", "")
+
+# --- CRM (D02) : seuils d'analyse, jamais un avantage commercial (D07 reste soumis à validation des marges) ---
+NEVARYS_CRM_SEUIL_VIP = env_int(
+    "NEVARYS_CRM_SEUIL_VIP", 250_000
+)  # FCFA payés sur 12 mois (aligné sur le niveau Gold de D07)
+NEVARYS_CRM_FIDELE_COMMANDES = env_int("NEVARYS_CRM_FIDELE_COMMANDES", 3)
+NEVARYS_CRM_NOUVEAU_JOURS = env_int("NEVARYS_CRM_NOUVEAU_JOURS", 30)
+NEVARYS_CRM_INACTIF_JOURS = env_int("NEVARYS_CRM_INACTIF_JOURS", 180)

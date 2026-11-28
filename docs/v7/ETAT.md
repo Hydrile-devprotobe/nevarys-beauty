@@ -126,3 +126,13 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Statuts** : B029, B031, B032 « complet testé » ; B030 « bloqué » (notes mises à jour).
 - Remarque mobile : l'interface des favoris dans l'application relève du lot L8 ; le contrat d'API est prêt.
 
+### Lot L5a — D02 CRM (session 3)
+- **Livré** : `Contact` (identité = e-mail ayant payé ou compte vérifié ; `profil_clos`) et `NoteContact` ; migrations additives `customers.0003`, `accounts.0002` (2 permissions), `operations.0009` ; `customers/crm.py` (agrégats recalculés depuis les commandes payées, segments, préférences, chronologie) ; `workshop/crm.py`.
+- **Permissions** : `voir_crm` (Direction : liste, fiche, notes, historique, VIP) ; `voir_agregats_crm` (Direction + Catalogue et Communication : segments et préférences **sans donnée nominative**) ; Logistique : aucun accès CRM (ses données de livraison restent dans les commandes).
+- **Journalisation** : `crm_acces` (liste avec filtres utilisés, fiche, historique) et `crm_note` (ajout, suppression) — jamais d'e-mail, de nom ni de texte de note recopié.
+- **RGPD** : la suppression du compte efface les notes et clôt le profil (plus de liste, segment ni fiche, même après une nouvelle commande) ; les commandes restent pour la comptabilité.
+- **Segments** : prospect, VIP (payé 12 mois ≥ 250 000 FCFA, indicateur d'analyse), à réactiver (> 180 j), nouveau (1 commande, < 30 j), fidèle (≥ 3), occasionnel ; seuils configurables.
+- **Limite connue** : calcul à la volée (suffisant en recette) ; à matérialiser au-delà de quelques dizaines de milliers de contacts. Aucun export CSV nominatif (non demandé par D02).
+- **Tests** : 26 nouveaux ; Chromium `node scripts/interface-audit/crm.js` (28/28). Suite complète 435 tests, couverture 91 %, parcours 43/43.
+- **Statuts** : W061 à W068 « complet testé ».
+

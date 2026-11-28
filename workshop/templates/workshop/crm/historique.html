@@ -1,0 +1,10 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Historique d’achats" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:clients' %}">{% translate "Clients" %}</a> › <a href="{% url 'workshop:client' contact.pk %}">{% translate "Fiche" %}</a> › {% translate "Historique d’achats" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Historique d’achats" %}</h1><p class="petit texte-sourdine">{% translate "Toutes les commandes passées avec cette adresse, payées ou non. Seules les commandes payées comptent dans les chiffres." %}</p></div></div>
+{% for c in commandes %}<section class="panneau" aria-label="{{ c.reference }}"><header><h2>{{ c.reference }}</h2><span class="petit">{{ c.cree_le|date:"j M Y, H:i" }} · {{ c.get_statut_paiement_display }} · {{ c.get_statut_logistique_display }}</span></header><div class="corps">
+  <ul class="pile-s petit liste-nue">{% for l in c.lignes.all %}<li class="ligne-entre"><span>{{ l.quantite }} × {{ l.produit_nom }} <span class="texte-sourdine">{{ l.variante_libelle }}</span></span><span class="num">{{ l.total|fcfa }}</span></li>{% endfor %}<li class="ligne-entre"><strong>{% translate "Total" %}</strong><strong class="num">{{ c.total|fcfa }}</strong></li></ul>
+  {% if perms.accounts.voir_commandes %}<a class="btn btn--discret btn--compact" href="{% url 'workshop:commande' c.pk %}">{% translate "Ouvrir la commande" %}</a>{% endif %}</div></section>
+{% empty %}<p class="texte-sourdine">{% translate "Aucune commande." %}</p>{% endfor %}
+{% endblock %}

@@ -4,6 +4,7 @@ Un client n'a jamais de rôle, de permission ni d'accès à WORKSHOP ou à l'adm
 hachés (hacheurs Django) ; les codes de vérification ne sont stockés que sous forme d'empreinte HMAC.
 """
 
+from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.db import models
 from django.utils import timezone
@@ -175,3 +176,40 @@ class JetonApi(models.Model):
 
     def __str__(self):
         return f"Jeton #{self.pk}"
+
+
+class Contact(models.Model):
+    """Identité CRM (D02) : une adresse e-mail ayant payé une commande ou titulaire d'un compte.
+
+    Les chiffres (commandes, montants, récence) ne sont jamais stockés : recalculés depuis les commandes payées.
+    `profil_clos` : le client a supprimé son compte, il n'est plus profilé (ni liste, ni segment, ni fiche).
+    """
+
+    email = models.EmailField(max_length=120, unique=True)
+    client = models.OneToOneField(Client, null=True, blank=True, on_delete=models.SET_NULL, related_name="contact")
+    profil_clos = models.BooleanField(default=False)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]
+
+    def __str__(self):
+        return f"Contact #{self.pk}"
+
+
+class NoteContact(models.Model):
+    """Note interne (Direction) : ajout et suppression tracés, jamais modifiée."""
+
+    contact = models.ForeignKey(Contact, on_delete=models.CASCADE, related_name="notes")
+    auteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    auteur_libelle = models.CharField(max_length=120, blank=True)
+    texte = models.TextField(max_length=1000)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-cree_le", "-id"]
+
+    def __str__(self):
+        return f"Note #{self.pk}"
