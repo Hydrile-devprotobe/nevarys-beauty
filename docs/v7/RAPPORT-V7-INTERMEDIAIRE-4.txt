@@ -1,0 +1,80 @@
+NÉVARYS — RAPPORT D'AVANCEMENT V7 N° 4
+=======================================
+Date : 2026-11-28
+Branche : claude/nevarys-cameroun-b2c-fnskkl
+Dernier commit local : 759cec9
+
+1. ÉTAT DU RÉFÉRENTIEL (scripts/v7/registre.py bilan)
+-----------------------------------------------------
+Cible : 344 éléments.
+
+| Espace    | Cible | Complet testé | Partiel | Absent | Bloqué | Non testé |
+|-----------|------:|--------------:|--------:|-------:|-------:|----------:|
+| BEAUTY    |   122 |           106 |      10 |      3 |      1 |         2 |
+| WORKSHOP  |   180 |           168 |       9 |      1 |      0 |         2 |
+| MOBILE    |    12 |             0 |       3 |      5 |      2 |         2 |
+| TRANSVERSAL | 30 |            18 |       7 |      4 |      0 |         1 |
+| TOTAL     |   344 |           292 |      29 |     13 |      3 |         7 |
+
+Avancement : 292/344 (85 %). Le jalon de 310/344 (90 %) n'est PAS atteint.
+Écart restant : 18 éléments. La V7 n'est pas terminée.
+
+Lecture honnête : "complet testé" signifie interface réalisée + fonctionnalité
+opérationnelle + tests automatisés. Aucun de ces 292 éléments n'a été validé
+sur appareil réel, et aucun service externe n'est activé.
+
+2. TRAVAUX DE CE BLOC
+---------------------
+Commits locaux (non poussés) :
+- ef68be6  D14 supervision, D15 logistique avancée, D19 espaces légaux (15 éléments)
+- cdc7e17  L8 audit financier, API mobile v1, matrice de registre, audit responsive 21 dimensions
+- d382952, eff96c9, 863ac70  correctifs du script de données d'audit responsive (syntaxe, lint)
+- 759cec9  finitions : bloc financier WORKSHOP, files de livraison, tableau SAV, collections
+
+Éléments fermés dans 759cec9 (12) :
+- W104, W106, W107, W113, W114, W116 : bloc financier (/finance/...) — tableau réconcilié,
+  transactions, remboursements, versements, historique mensuel avec export CSV.
+- W117 : tableau SAV (/sav/tableau/).
+- W050, W053, W054, W056 : files de livraison (en préparation, en route, livrées, bloquées).
+- B016 : index public des collections (/collections/).
+
+Tests : workshop/tests/test_finance_finitions.py (9 tests, OK).
+Suite complète : 903 tests OK, exécutée juste avant l'ajout du dernier test de file.
+Cette suite n'a pas été relancée en entier après ce dernier ajout.
+
+3. RESTE À PRODUIRE (52 éléments)
+---------------------------------
+Par domaine (registre) : D01 6, D04 1, D05 1, D13 1, D15 1, D17 1, D18 8,
+transversal indépendant 33.
+
+Priorités annoncées :
+- Mobile natif (M001–M012, B002–B004) : interface non développée. Seule l'API et
+  le client typé existent. Une API disponible n'est pas une interface mobile terminée.
+- Partiels dépendant d'un service externe (SMTP, IA, fiscal) : préparés, non activés.
+- Tests sur appareil réel Android/iOS : impossibles dans cet environnement.
+- Harmonisation visuelle Imperial Nocturne, passe animations et fluidité,
+  audit final du référentiel.
+
+4. CONTRAINTES RESPECTÉES
+-------------------------
+- Aucun push effectué depuis la dernière autorisation (11 commits listés).
+- Aucune fusion, aucun déploiement, aucune publication d'APK.
+- Aucun service externe activé, aucun paiement réel, aucune migration destructive.
+- Aucun remboursement ni prélèvement automatique via Notch Pay.
+
+5. COMMITS NON POUSSÉS EN ATTENTE D'AUTORISATION
+-----------------------------------------------
+ef68be6, cdc7e17, d382952, eff96c9, 863ac70, 759cec9 (6 commits).
+Un hook demande leur push. Il ne vaut pas autorisation : seule la validation
+explicite de l'utilisateur ouvre le push. Action requise : répondre
+« pousse-les » pour lancer le push, la vérification de CI et les corrections.
+
+6. PROCHAINES ÉTAPES
+--------------------
+1. Relancer la suite complète (903+ tests) et le lint.
+2. Passe de finitions sur les partiels restants indépendants.
+3. Mobile : écrans natifs (onboarding, connexion, catalogue, panier, paiement
+   Mobile Money, suivi, SAV, notifications, hors ligne, liens profonds).
+4. Harmonisation et animations, puis audit final du référentiel.
+5. Atteindre 310/344, puis poursuivre jusqu'à 344 sans déclarer la V7 terminée
+   tant que les 344 éléments ne sont pas validés.
