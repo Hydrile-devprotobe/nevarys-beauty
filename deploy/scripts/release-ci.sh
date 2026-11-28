@@ -71,6 +71,15 @@ fi
 compose exec -T web python manage.py nevarys_catalogue_initial --publier --remplacer-demo ||
   echo "catalogue initial non importé (marché ou zones à configurer)"
 
+# Comptes FICTIFS de recette (un par rôle + un client) : mots de passe temporaires renouvelés à chaque release,
+# écrits seulement dans un fichier lisible par root sur la VM (jamais dans les journaux du workflow).
+if [[ "$DEMO" == "true" ]]; then
+  install -d -m 0700 /var/lib/nevarys/acces
+  ( umask 077; compose exec -T web python manage.py nevarys_comptes_recette > /var/lib/nevarys/acces/comptes-recette.txt ) &&
+    journal "comptes de recette renouvelés : sudo cat /var/lib/nevarys/acces/comptes-recette.txt" ||
+    journal "comptes de recette non créés"
+fi
+
 # Contrôles complets (catalogue compris) après chargement éventuel.
 # shellcheck disable=SC1091
 source /opt/nevarys/deploy/scripts/lib.sh
