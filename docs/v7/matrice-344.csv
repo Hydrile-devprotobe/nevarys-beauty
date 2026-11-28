@@ -1,8 +1,8 @@
 id,espace,intitule,domaine,statut_global,interface_web,fonction_metier,api_mobile_disponible,interface_mobile,tests_automatises,tests_appareil_reel,dependance_externe,validation_commerciale_juridique
-B001,BEAUTY,Splash screen,indépendant,non testé,oui,non testée,non,non applicable ou spécifique,non,non réalisés,aucune,aucune requise connue
-B002,BEAUTY,Onboarding découverte,D18,absent,non,non,non,non applicable ou spécifique,non,non réalisés,aucune,aucune requise connue
-B003,BEAUTY,Onboarding achat en confiance,D18,absent,non,non,non,non applicable ou spécifique,non,non réalisés,aucune,aucune requise connue
-B004,BEAUTY,Onboarding fidélité,D18,absent,non,non,non,non applicable ou spécifique,non,non réalisés,aucune,aucune requise connue
+B001,BEAUTY,Splash screen,indépendant,non testé,oui,non testée,non,non applicable ou spécifique,partiels,non réalisés,aucune,aucune requise connue
+B002,BEAUTY,Onboarding découverte,D18,non testé,oui,non testée,non,non applicable ou spécifique,partiels,non réalisés,aucune,aucune requise connue
+B003,BEAUTY,Onboarding achat en confiance,D18,non testé,oui,non testée,non,non applicable ou spécifique,partiels,non réalisés,aucune,aucune requise connue
+B004,BEAUTY,Onboarding fidélité,D18,non testé,oui,non testée,non,non applicable ou spécifique,partiels,non réalisés,aucune,aucune requise connue
 B005,BEAUTY,Accueil desktop,indépendant,complet testé,oui,oui,non,non applicable ou spécifique,oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
 B006,BEAUTY,Accueil mobile,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
 B007,BEAUTY,Connexion,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
@@ -302,17 +302,17 @@ W178,WORKSHOP,404,indépendant,complet testé,oui,oui,non applicable,non applica
 W179,WORKSHOP,Erreur serveur,indépendant,non testé,oui,non testée,non applicable,non applicable (WORKSHOP),non,non applicable (WORKSHOP),aucune,aucune requise connue
 W180,WORKSHOP,Maintenance,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
 M001,MOBILE,Autorisation push,D18,bloqué,non applicable,non,non,élément mobile : voir statut,non,non réalisés,Push (aucun fournisseur activé),aucune requise connue
-M002,MOBILE,Paramètres push,D18,bloqué,non applicable,non,non,élément mobile : voir statut,non,non réalisés,Push (aucun fournisseur activé),aucune requise connue
-M003,MOBILE,Mise à jour disponible,D18,absent,non applicable,non,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
-M004,MOBILE,Mise à jour obligatoire,D18,absent,non applicable,non,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
-M005,MOBILE,Chargement application,indépendant,non testé,non applicable,non testée,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
-M006,MOBILE,Synchronisation,indépendant,partiel,non applicable,partielle,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
-M007,MOBILE,Hors connexion,indépendant,partiel,non applicable,partielle,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
-M008,MOBILE,Reconnexion,indépendant,partiel,non applicable,partielle,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
-M009,MOBILE,Retour navigateur paiement,indépendant,non testé,non applicable,non testée,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
-M010,MOBILE,Deep link,D18,absent,non applicable,non,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
-M011,MOBILE,Partage produit,indépendant,absent,non applicable,non,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
-M012,MOBILE,Paramètres application,indépendant,absent,non applicable,non,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
+M002,MOBILE,Paramètres push,D18,partiel,non applicable,partielle,non,élément mobile : voir statut,partiels,non réalisés,Push (aucun fournisseur activé),aucune requise connue
+M003,MOBILE,Mise à jour disponible,D18,partiel,non applicable,partielle,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
+M004,MOBILE,Mise à jour obligatoire,D18,non testé,non applicable,non testée,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
+M005,MOBILE,Chargement application,indépendant,non testé,non applicable,non testée,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
+M006,MOBILE,Synchronisation,indépendant,non testé,non applicable,non testée,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
+M007,MOBILE,Hors connexion,indépendant,non testé,non applicable,non testée,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
+M008,MOBILE,Reconnexion,indépendant,non testé,non applicable,non testée,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
+M009,MOBILE,Retour navigateur paiement,indépendant,non testé,non applicable,non testée,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
+M010,MOBILE,Deep link,D18,non testé,non applicable,non testée,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
+M011,MOBILE,Partage produit,indépendant,non testé,non applicable,non testée,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
+M012,MOBILE,Paramètres application,indépendant,non testé,non applicable,non testée,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
 T001,TRANSVERSAL,Navigation desktop,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
 T002,TRANSVERSAL,Navigation mobile,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
 T003,TRANSVERSAL,Navigation inférieure,indépendant,non testé,oui,non testée,non,absente (lot L8),non,non réalisés,aucune,aucune requise connue

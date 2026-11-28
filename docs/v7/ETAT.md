@@ -270,3 +270,12 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **W117** : `/sav/tableau/`. **B016** : `/collections/`.
 - Tests : `workshop/tests/test_finance_finitions.py` ; suite complète 903 tests OK avant ajout du dernier test de file.
 - Registre : 292/344 (85 %). Interface réalisée uniquement ; aucun appareil réel, aucun service externe activé.
+
+## Application mobile native (2026-11-28)
+
+45 écrans React Native (navigation native, 5 onglets) couvrant découverte, achat Mobile Money (invité et membre), coffrets, Box et
+abonnements manuels, PRIVILÈGE, parrainage, cartes cadeaux, messagerie, notifications, profil, adresses, confidentialité, hors connexion,
+liens profonds, partage. API v1 complétée (compte, catalogue, devis serveur, commandes, Box, services, appareils push préparés).
+Recette Chromium 21/21 + client/serveur 8/8 + 28 tests unitaires ; protocole d'appareils réels préparé, NON exécuté.
+Registre : 292/344 « complet testé » (inchangé : les éléments mobiles restent « non testé » faute d'appareil réel).
+Voir `15-RECETTE-MOBILE-APPAREILS.md` et `16-RECETTE-MOBILE-CHROMIUM.md`.

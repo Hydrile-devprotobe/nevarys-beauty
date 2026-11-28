@@ -32,17 +32,17 @@ Aucun : toutes les références de test citées existent dans le dépôt.
 - B071 Facture ou justificatif — **partiel** : justificatif de commande PDF PROVISOIRE disponible (client et WORKSHOP) ; facture fiscale 
 
 ### D18 (8)
-- B002 Onboarding découverte — **absent**
-- B003 Onboarding achat en confiance — **absent**
-- B004 Onboarding fidélité — **absent**
+- B002 Onboarding découverte — **non testé** : appareil réel non testé
+- B003 Onboarding achat en confiance — **non testé** : appareil réel non testé
+- B004 Onboarding fidélité — **non testé** : appareil réel non testé
 - M001 Autorisation push — **bloqué** : service de push et consentement non définis
-- M002 Paramètres push — **bloqué**
-- M003 Mise à jour disponible — **absent** : mécanisme de version à définir
-- M004 Mise à jour obligatoire — **absent**
-- M010 Deep link — **absent**
+- M002 Paramètres push — **partiel** : préférences et enregistrement préparés ; AUCUN envoi ni permission tant que le push n'est 
+- M003 Mise à jour disponible — **partiel** : info de version affichée ; invitation non bloquante à brancher sur la fiche de store
+- M004 Mise à jour obligatoire — **non testé** : écran bloquant non exercé sur appareil
+- M010 Deep link — **non testé** : liens universels : fichiers assetlinks/AASA à publier (déploiement non autorisé)
 
 ### indépendant (33)
-- B001 Splash screen — **non testé** : expo-splash-screen ; non vérifié sur appareil
+- B001 Splash screen — **non testé** : écran de lancement animé (statique si animations réduites) ; appareil réel non testé (docs
 - B063 Paiement annulé — **partiel** : état modélisé ; libellé client dédié à vérifier
 - B065 Reçu paiement — **partiel** : pas de page ni PDF de reçu
 - B120 Erreur serveur — **non testé** : gabarit relu, jamais provoqué en audit
@@ -56,13 +56,13 @@ Aucun : toutes les références de test citées existent dans le dépôt.
 - W170 Sécurité — **partiel**
 - W171 Profil professionnel — **partiel** : pas de profil modifiable
 - W179 Erreur serveur — **non testé**
-- M005 Chargement application — **non testé** : web émulé ; appareil réel non testé
-- M006 Synchronisation — **partiel** : pas de synchronisation automatique
-- M007 Hors connexion — **partiel** : pas de détection réseau native
-- M008 Reconnexion — **partiel**
-- M009 Retour navigateur paiement — **non testé** : relecture serveur testée en unitaire ; appareil non testé
-- M011 Partage produit — **absent** : partage natif d'un lien public
-- M012 Paramètres application — **absent**
+- M005 Chargement application — **non testé** : appareil réel non testé
+- M006 Synchronisation — **non testé** : appareil réel non testé
+- M007 Hors connexion — **non testé** : mode avion sur appareil non testé
+- M008 Reconnexion — **non testé** : appareil réel non testé
+- M009 Retour navigateur paiement — **non testé** : Custom Tabs / SFSafariViewController non testés
+- M011 Partage produit — **non testé** : feuille de partage native non testée
+- M012 Paramètres application — **non testé** : appareil réel non testé
 - T003 Navigation inférieure — **non testé** : web émulé
 - T006 Recherche globale — **partiel** : BEAUTY seulement ; WORKSHOP absent
 - T008 Panneau latéral — **absent**
