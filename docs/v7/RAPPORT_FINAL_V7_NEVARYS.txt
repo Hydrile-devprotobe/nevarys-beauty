@@ -201,11 +201,32 @@ Application : démarrage et FPS sur appareil non mesurés.
 2026-11-28 (local) : 989 tests Django OK ; ruff check et format OK ; makemigrations --check OK ;
 npm test 30/30 ; typecheck OK ; composants_v7.js 8/8 (Chromium) ; recette mobile Chromium natif.js 21/21 et
 api.recette 8/8 (session précédente, commit a179826) ; performance_v7.js (section 11).
-CI : __CI__
+CI (GitHub Actions, CI intégrée au workflow de déploiement) :
+- 85d92aa : Tests PostgreSQL 17, client mobile, Compose/Caddy, image + recette HTTP de production : SUCCÈS
+  (run https://github.com/Hydrile-devprotobe/nevarys-beauty/actions/runs/46167883046 — le job « Release sur la VM »
+  a échoué sur un défaut du script, corrigé en 46fd8fd).
+- 46fd8fd : CI complète SUCCÈS puis release SUCCÈS
+  (run https://github.com/Hydrile-devprotobe/nevarys-beauty/actions/runs/46168979221).
+Les runs « CI » déclenchés par push sur 85d92aa et 46fd8fd ont été annulés par le groupe de concurrence au profit
+de la CI intégrée au déploiement, qui a tourné sur les mêmes commits.
 
 13. DÉPLOIEMENT DE RECETTE
 --------------------------
-__DEPLOI__
+Run de déploiement : https://github.com/Hydrile-devprotobe/nevarys-beauty/actions/runs/46168979221 (2026-11-28, 17:21 UTC)
+Commit déployé : 46fd8fd718602cb8e87c281d95155d256e056c53
+Image : ghcr.io/hydrile-devprotobe/nevarys-beauty@sha256:3da91a33d8814023e4486e3d676fdd08666ec3bade719091ad3a2cd0205302eb
+- BEAUTY (recette)   : https://boutique.34-163-44-179.sslip.io/
+- WORKSHOP (recette) : https://nevarys.34-163-44-179.sslip.io/
+- API mobile         : https://boutique.34-163-44-179.sslip.io/api
+Contrôles exécutés par le workflow depuis Internet : BEAUTY / → 200, /api/catalog → 200, /healthz → 404 (sonde non
+exposée), WORKSHOP /comptes/connexion/ → 200 ; « contrôles complets : conformes » sur la VM ; conteneurs web,
+tâches, base et Caddy sains. Sauvegarde PostgreSQL prise avant migration (dernière : 2026-11-28T17:20:31Z).
+Migrations V7 appliquées sur la VM par le run précédent (46167883046, toutes « OK »).
+Environnement de RECETTE isolé : prestataire de paiement SIMULÉ, aucun paiement réel, MFA WORKSHOP actif.
+Remarque : depuis l'environnement de développement, le proxy refuse l'accès direct aux hôtes sslip.io ;
+la disponibilité est attestée par les contrôles du workflow ci-dessus, pas par une navigation de ma part.
+Point d'attention constaté dans les journaux : « 11 fiche(s) à vérifier restent en brouillon » (catalogue initial
+de la direction, à publier dans WORKSHOP après vérification des prix et du stock).
 
 14. APPLICATION ANDROID DE RECETTE
 ----------------------------------
