@@ -45,7 +45,7 @@ const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); consol
   async function etape(nom, fn) {
     if (arret) return;
     if (process.env.STOP_AFTER && resultats.length && resultats.at(-1).nom.startsWith(process.env.STOP_AFTER)) { arret = true; return; }
-    try { const d = await fn(); ok(nom, d); } catch (e) { ko(nom, String(e.message).split('\n')[0]); await photo(`ECHEC-${nom.replace(/\W+/g, '-')}`).catch(() => undefined); }
+    try { const d = await fn(); ok(nom, d); } catch (e) { ko(nom, String(e.message).split('\n')[0] + ' | écran : ' + (await p.locator('body').innerText().catch(() => '')).slice(0, 140).replace(/\n/g, ' / ')); await photo(`ECHEC-${nom.replace(/\W+/g, '-')}`).catch(() => undefined); }
   }
 
   await p.goto(B + '/');
