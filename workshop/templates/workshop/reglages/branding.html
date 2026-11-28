@@ -1,0 +1,8 @@
+{% extends "workshop/base.html" %}{% load i18n medias %}
+{% block titre %}{% translate "Signature et logo" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:reglages' %}">{% translate "Réglages" %}</a> › {% translate "Signature et logo" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Signature et logo" %}</h1><p class="petit texte-sourdine">{% translate "Le logo choisi remplace le logo statique au pied de BEAUTY uniquement s’il est publié avec ses droits. Le logo de l’en-tête et la charte Imperial Nocturne ne changent pas." %}</p></div></div>
+{% if profil.logo %}<section class="panneau" aria-labelledby="t-logo"><header><h2 id="t-logo">{% translate "Logo actuel" %}</h2></header><div class="corps"><div class="vignette vignette--grande">{% image_media profil.logo tailles="200px" %}</div><p class="petit texte-sourdine">{% translate "État de publication" %} : {{ profil.logo.get_statut_display }}</p></div></section>{% endif %}
+{% include "workshop/reglages/_formulaire.html" %}
+{% endblock %}

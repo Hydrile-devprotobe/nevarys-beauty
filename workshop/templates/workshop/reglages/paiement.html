@@ -1,0 +1,16 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Passerelle de paiement" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:reglages' %}">{% translate "Réglages" %}</a> › {% translate "Paiement" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Passerelle de paiement" %}</h1><p class="petit texte-sourdine">{% translate "Lecture seule : le mode vient de l’environnement du serveur. Les clés ne sont jamais affichées." %}</p></div>
+  {% if perms.accounts.rapprocher_paiements %}<div class="actions"><a class="btn btn--discret" href="{% url 'workshop:rapprochement' %}">{% translate "Rapprochement" %}</a></div>{% endif %}</div>
+<div class="disposition-deux">
+  <section class="panneau" aria-labelledby="t-pass"><header><h2 id="t-pass">{% translate "Configuration" %}</h2></header><div class="corps"><dl class="liste-definitions">
+    <div><dt>{% translate "Prestataire" %}</dt><dd>{{ paiement.fournisseur }}</dd></div>
+    <div><dt>{% translate "Mode" %}</dt><dd><span class="statut {% if paiement.mode == 'production' %}statut--ok{% elif paiement.mode == 'absent' %}statut--erreur{% else %}statut--attente{% endif %}">{{ paiement.libelle }}</span></dd></div>
+    <div><dt>{% translate "Clés configurées" %}</dt><dd>{% if paiement.cles_configurees %}{% translate "Oui (valeurs masquées)" %}{% else %}{% translate "Non" %}{% endif %}</dd></div>
+    <div><dt>{% translate "Notifications signées" %}</dt><dd>{% if paiement.webhook_secret %}{% translate "Secret configuré" %}{% else %}{% translate "Non configuré" %}{% endif %}</dd></div>
+  </dl><p class="tres-petit texte-sourdine">{% translate "Aucun débit réel sans autorisation explicite du propriétaire. Le prélèvement automatique des abonnements reste désactivé tant que Notch Pay ne l’a pas confirmé contractuellement." %}</p></div></section>
+  <section class="panneau" aria-labelledby="t-stat"><header><h2 id="t-stat">{% translate "Tentatives par statut" %}</h2></header><div class="corps"><ul class="pile-s liste-nue">{% for s in statuts %}<li class="ligne-entre"><span>{{ s.statut }}</span><span class="num">{{ s.n }}</span></li>{% empty %}<li class="texte-sourdine">{% translate "Aucune tentative." %}</li>{% endfor %}</ul></div></section>
+</div>
+{% endblock %}

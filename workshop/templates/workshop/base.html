@@ -6,7 +6,7 @@
   <script src="{% static 'js/workshop.js' %}" defer></script>
   <title>{% block titre %}{% translate "Tableau de bord" %}{% endblock %} · NÉVARYS WORKSHOP</title>
 </head>
-<body class="workshop">
+<body class="workshop"{% if affichage.densite == "compacte" %} data-densite="compacte"{% endif %}{% if affichage.animations_reduites %} data-animations="reduites"{% endif %}{% if affichage.texte_agrandi %} data-texte="grand"{% endif %}>
   {% include "includes/icones.html" %}
   <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>
   <div class="w-cadre">

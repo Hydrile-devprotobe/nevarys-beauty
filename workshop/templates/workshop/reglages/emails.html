@@ -1,0 +1,20 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Configuration des e-mails" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:reglages' %}">{% translate "Réglages" %}</a> › {% translate "E-mails" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Configuration des e-mails" %}</h1><p class="petit texte-sourdine">{% translate "Lecture seule. Aucun identifiant ni mot de passe n’est affiché ni modifiable ici : la configuration passe par l’environnement du serveur." %}</p></div></div>
+<div class="disposition-deux">
+  <section class="panneau" aria-labelledby="t-mode"><header><h2 id="t-mode">{% translate "Mode d’envoi" %}</h2></header><div class="corps">
+    <dl class="liste-definitions">
+      <div><dt>{% translate "Mode" %}</dt><dd><span class="statut {% if email.reel %}statut--ok{% else %}statut--attente{% endif %}">{{ email.libelle }}</span></dd></div>
+      <div><dt>{% translate "Expéditeur" %}</dt><dd>{{ email.expediteur }}</dd></div>
+      {% if email.hote %}<div><dt>{% translate "Serveur" %}</dt><dd>{{ email.hote }}:{{ email.port }}</dd></div>{% endif %}
+      <div><dt>{% translate "Prêt pour l’activation" %}</dt><dd>{% if email.pret %}<span class="statut statut--ok">{% translate "Oui" %}</span>{% else %}<span class="statut statut--attente">{% translate "Pas encore" %}</span>{% endif %}</dd></div>
+    </dl>
+    <p class="tres-petit texte-sourdine">{% translate "Aucun fournisseur n’est activé sans l’autorisation du propriétaire. Procédure : docs/v7/10-SMTP-ACTIVATION.md." %}</p></div></section>
+  <section class="panneau" aria-labelledby="t-controles"><header><h2 id="t-controles">{% translate "Contrôles de préparation" %}</h2></header><div class="corps">
+    <ul class="pile-s liste-nue">{% for c in email.controles %}<li class="ligne-entre"><span>{{ c.libelle }}</span>{% if c.ok %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% translate "Conforme" %}</span>{% else %}<span class="statut statut--neutre">{% translate "À fournir" %}</span>{% endif %}</li>{% endfor %}</ul></div></section>
+</div>
+<section class="panneau" aria-labelledby="t-file"><header><h2 id="t-file">{% translate "File des messages sortants" %}</h2></header><div class="corps">
+  <dl class="liste-definitions"><div><dt>{% translate "En attente" %}</dt><dd>{{ file.en_attente }}</dd></div><div><dt>{% translate "Envoyés (24 h)" %}</dt><dd>{{ file.envoyes_24h }}</dd></div><div><dt>{% translate "Échecs définitifs" %}</dt><dd>{{ file.echecs }}</dd></div></dl></div></section>
+{% endblock %}

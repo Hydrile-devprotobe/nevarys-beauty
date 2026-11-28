@@ -1,0 +1,7 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Informations de l’entreprise" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:reglages' %}">{% translate "Réglages" %}</a> › {% translate "Entreprise" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Informations de l’entreprise" %}</h1><p class="petit texte-sourdine">{% translate "Affichées au pied de BEAUTY et dans les e-mails. Un champ vide n’est pas affiché : rien n’est inventé. Chaque modification est journalisée." %}</p></div></div>
+{% include "workshop/reglages/_formulaire.html" %}
+{% endblock %}

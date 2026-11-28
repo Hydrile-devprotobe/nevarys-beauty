@@ -1063,3 +1063,11 @@ html { scrollbar-color: var(--nx-surface-4) var(--nx-surface-basse); }
 @media (prefers-reduced-motion: reduce) { .favori-bouton, .favori-bouton:hover, .favori-bouton:active { transition: none; transform: none; } }
 
 .liste-nue { list-style: none; padding: 0; margin: 0; }
+
+/* --- Entreprise et affichage (D13) --- */
+.logo-pied img { width: 160px; height: auto; }
+.coordonnees-entreprise { font-style: normal; line-height: 1.6; }
+.reseaux-pied { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+body.workshop[data-texte="grand"] { font-size: 1.125em; }
+body.workshop[data-densite="compacte"] .tableau th, body.workshop[data-densite="compacte"] .tableau td { padding-block: 6px; }
+body.workshop[data-animations="reduites"] *, body.workshop[data-animations="reduites"] *::before, body.workshop[data-animations="reduites"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

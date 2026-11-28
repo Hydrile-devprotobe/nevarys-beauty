@@ -55,8 +55,10 @@
     </section>
     <div class="interieur">
       <div class="pile-s">
-        <img src="{% static 'img/nevarys-beauty-ivoire.svg' %}" alt="NÉVARYS BEAUTY" width="160" height="44">
-        <p class="petit">{% translate "Soins, parfums et vestiaire au Cameroun. Prix en FCFA, taxes incluses." %}</p>
+        {% if logo_entreprise %}{% load medias %}<div class="logo-pied">{% image_media logo_entreprise tailles="160px" %}</div>{% else %}<img src="{% static 'img/nevarys-beauty-ivoire.svg' %}" alt="NÉVARYS BEAUTY" width="160" height="44">{% endif %}
+        <p class="petit">{% if entreprise.slogan %}{{ entreprise.slogan }}{% else %}{% translate "Soins, parfums et vestiaire au Cameroun. Prix en FCFA, taxes incluses." %}{% endif %}</p>
+        {% if entreprise.renseigne %}<address class="petit coordonnees-entreprise">{% if entreprise.nom_commercial %}<strong>{{ entreprise.nom_commercial }}</strong><br>{% endif %}{% if entreprise.adresse %}{{ entreprise.adresse }}{% if entreprise.ville %}, {{ entreprise.ville }}{% endif %}<br>{% endif %}{% if entreprise.email_contact %}<a href="mailto:{{ entreprise.email_contact }}">{{ entreprise.email_contact }}</a><br>{% endif %}{% if entreprise.telephone_contact %}<a href="tel:{{ entreprise.telephone_contact }}">{{ entreprise.telephone_contact }}</a><br>{% endif %}{% if entreprise.horaires %}{{ entreprise.horaires }}{% endif %}</address>
+        {% if entreprise.reseaux %}<ul class="liste-nue reseaux-pied">{% for nom, url in entreprise.reseaux %}<li><a href="{{ url }}" rel="noopener noreferrer" target="_blank">{{ nom }}</a></li>{% endfor %}</ul>{% endif %}{% endif %}
       </div>
       {% if categories_nav %}<div><h2 class="surtitre">{% translate "Boutique" %}</h2><ul>{% for c in categories_nav %}<li><a href="{% url 'boutique' %}?cat={{ c.slug }}">{{ c.nom }}</a></li>{% endfor %}{% if collection_nav %}<li><a href="{% url 'collection' collection_nav.slug %}">{{ collection_nav.nom }}</a></li>{% endif %}</ul></div>{% endif %}
       <div><h2 class="surtitre">{% translate "Commande" %}</h2><ul><li><a href="{% url 'retrouver' %}">{% translate "Suivre une commande" %}</a></li><li><a href="{% url 'panier' %}">{% translate "Panier" %}</a></li><li><a href="{% if request.client %}{% url 'compte' %}{% else %}{% url 'compte_inscription' %}{% endif %}">{% if request.client %}{% translate "Mon compte" %}{% else %}{% translate "Créer un compte" %}{% endif %}</a></li><li><a href="/application/">{% translate "Application Android" %}</a></li></ul></div>

@@ -1,0 +1,13 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Préférences d’affichage" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:reglages' %}">{% translate "Réglages" %}</a> › {% translate "Affichage" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Préférences d’affichage" %}</h1><p class="petit texte-sourdine">{% translate "Personnelles : elles ne concernent que votre compte et s’appliquent à tout WORKSHOP." %}</p></div></div>
+<form method="post" class="panneau" novalidate><div class="corps pile">
+  {% csrf_token %}
+  <fieldset class="champ"><legend class="legende">{{ form.densite.label }}</legend><div class="options">{% for radio in form.densite %}<label class="option" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div></fieldset>
+  <div class="champ"><label class="case">{{ form.animations_reduites }} <span>{{ form.animations_reduites.label }}</span></label></div>
+  <div class="champ"><label class="case">{{ form.texte_agrandi }} <span>{{ form.texte_agrandi.label }}</span></label></div>
+  <div class="ligne"><button class="btn" type="submit">{% translate "Enregistrer" %}</button><a class="btn btn--discret" href="{% url 'workshop:reglages' %}">{% translate "Retour" %}</a></div>
+</div></form>
+{% endblock %}

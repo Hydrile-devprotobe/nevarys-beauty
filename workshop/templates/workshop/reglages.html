@@ -53,4 +53,12 @@
   </table></div>
 </section>
 {% endif %}
+<section class="panneau" aria-labelledby="t-conf"><header><h2 id="t-conf">{% translate "Configuration de l’entreprise" %}</h2></header><div class="corps"><ul class="pile-s liste-nue">
+  <li><a href="{% url 'workshop:entreprise' %}">{% translate "Informations de l’entreprise" %}</a></li>
+  <li><a href="{% url 'workshop:branding' %}">{% translate "Signature et logo" %}</a></li>
+  <li><a href="{% url 'workshop:reglages_emails' %}">{% translate "Configuration des e-mails (lecture)" %}</a></li>
+  <li><a href="{% url 'workshop:integrations' %}">{% translate "Intégrations et API (modes et statuts)" %}</a></li>
+  <li><a href="{% url 'workshop:reglages_paiement' %}">{% translate "Passerelle de paiement (lecture)" %}</a></li>
+  <li><a href="{% url 'workshop:affichage' %}">{% translate "Mes préférences d’affichage" %}</a></li>
+</ul></div></section>
 {% endblock %}

@@ -1,4 +1,5 @@
 from accounts.roles import roles_de
+from entreprise.services import preference_de
 
 from .sections import sections_autorisees
 
@@ -12,4 +13,5 @@ def navigation(request):
         "sections": sections_autorisees(user),
         "roles": sorted(roles_de(user)),
         "peut_gerer_equipe": user.has_perm("accounts.gerer_equipe"),
+        "affichage": preference_de(user),
     }

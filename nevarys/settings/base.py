@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "customers",
     "reviews",
     "assistant",
+    "entreprise",
     "storefront",
     "workshop",
 ]

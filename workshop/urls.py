@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import avis, campagnes, catalogue, commandes, crm, medias, referentiels, reglages, stock, views
+from . import avis, campagnes, catalogue, commandes, crm, entreprise, medias, referentiels, reglages, stock, views
 
 app_name = "workshop"
 
@@ -24,6 +24,12 @@ urlpatterns = [
     path("clients/<int:pk>/commandes/", crm.historique, name="client_historique"),
     path("clients/<int:pk>/notes/", crm.note_ajouter, name="client_note"),
     path("clients/<int:pk>/notes/<int:note_pk>/supprimer/", crm.note_supprimer, name="client_note_supprimer"),
+    path("reglages/entreprise/", entreprise.entreprise, name="entreprise"),
+    path("reglages/branding/", entreprise.branding, name="branding"),
+    path("reglages/emails/", entreprise.emails, name="reglages_emails"),
+    path("reglages/integrations/", entreprise.integrations, name="integrations"),
+    path("reglages/paiement/", entreprise.paiement, name="reglages_paiement"),
+    path("reglages/affichage/", entreprise.affichage, name="affichage"),
     path("avis/", avis.liste, name="avis"),
     path("avis/<int:pk>/", avis.detail, name="avis_detail"),
     path("referentiels/", referentiels.liste, name="referentiels"),

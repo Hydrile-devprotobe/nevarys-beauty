@@ -1,0 +1,17 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Intégrations" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:reglages' %}">{% translate "Réglages" %}</a> › {% translate "Intégrations" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Intégrations et API" %}</h1><p class="petit texte-sourdine">{% translate "Modes et statuts uniquement. Aucune clé, aucun secret, aucun mot de passe technique n’est visible." %}</p></div>
+  <div class="actions"><a class="btn btn--discret" href="{% url 'workshop:reglages_paiement' %}">{% translate "Passerelle de paiement" %}</a></div></div>
+<div class="panneau tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{% translate "Intégrations" %}</caption>
+  <thead><tr><th scope="col">{% translate "Service" %}</th><th scope="col">{% translate "Mode" %}</th><th scope="col">{% translate "État" %}</th><th scope="col">{% translate "Note" %}</th></tr></thead>
+  <tbody>{% for i in integrations %}<tr>
+    <th scope="row" data-libelle="{% translate 'Service' %}">{{ i.nom }}</th>
+    <td data-libelle="{% translate 'Mode' %}">{{ i.mode }}</td>
+    <td data-libelle="{% translate 'État' %}">{% if i.actif %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% translate "Actif" %}</span>{% else %}<span class="statut statut--neutre">{% translate "Inactif" %}</span>{% endif %}</td>
+    <td data-libelle="{% translate 'Note' %}" class="petit">{{ i.note }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

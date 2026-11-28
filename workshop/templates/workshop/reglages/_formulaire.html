@@ -1,0 +1,7 @@
+{% load i18n %}
+<form method="post" class="panneau" novalidate><div class="corps pile">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  {% for champ in form %}{% include "workshop/catalogue/_champ.html" with champ=champ %}{% endfor %}
+  <div class="ligne"><button class="btn" type="submit">{% translate "Enregistrer" %}</button><a class="btn btn--discret" href="{% url 'workshop:reglages' %}">{% translate "Retour aux réglages" %}</a></div>
+</div></form>

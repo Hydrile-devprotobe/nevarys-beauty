@@ -136,3 +136,11 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Tests** : 26 nouveaux ; Chromium `node scripts/interface-audit/crm.js` (28/28). Suite complète 435 tests, couverture 91 %, parcours 43/43.
 - **Statuts** : W061 à W068 « complet testé ».
 
+### Lot L5b — D13 administration et SMTP préparé (session 3)
+- **Livré** : application `entreprise` (`ProfilEntreprise` unique, `PreferenceAffichage`) ; migrations additives `entreprise.0001`, `operations.0010` ; `entreprise/diagnostic.py` (modes et statuts sans secret) ; pages WORKSHOP `/reglages/entreprise|branding|emails|integrations|paiement|affichage/` ; pied de page BEAUTY enrichi (coordonnées, signature, logo publié, réseaux https) ; commande `nevarys_smtp_diagnostic`.
+- **SMTP** : préparé **sans activation** — procédure complète dans `docs/v7/10-SMTP-ACTIVATION.md` (DNS SPF/DKIM/DMARC, secrets hors dépôt, essai contrôlé avec `--oui-envoi-reel`, preuve, retour arrière). Aucun fournisseur choisi ni activé. Garde-fou : sans `EMAIL_HOST`, le mode reste console.
+- **Sécurité** : aucun secret, clé ni identifiant affiché (testé avec des valeurs sentinelles) ; liens sociaux https uniquement ; NIU et RCCM saisis mais jamais publiés avant validation du texte légal.
+- **Tests** : 30 nouveaux ; Chromium `node scripts/interface-audit/reglages.js` (32/32). Suite complète 465 tests, couverture 91 %, parcours 43/43.
+- **Statuts** : W161, W162, W168, W105, W172 « complet testé » ; **W167 « partiel »** (page et diagnostic prêts, envoi réel non prouvé). Les 6 éléments D01 restent « partiels » pour la même raison.
+- **Note d'environnement** : la base d'audit jetable s'épuise en stock à force de parcours d'achat (Kaly 03 à 0) ; réapprovisionner avec `ajuster` avant de relancer `parcours.js`. Ce n'est pas une régression.
+

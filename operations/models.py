@@ -46,6 +46,7 @@ class AuditEvent(models.Model):
         AVIS_REPONDU = "avis_repondu", _("Réponse à un avis")
         CRM_ACCES = "crm_acces", _("Consultation de données clients (CRM)")
         CRM_NOTE = "crm_note", _("Note client ajoutée ou supprimée")
+        ENTREPRISE_MODIFIEE = "entreprise_modifiee", _("Informations d'entreprise modifiées")
         CLIENT_INSCRIT = "client_inscrit", _("Compte client créé")
         CLIENT_VERIFIE = "client_verifie", _("E-mail client vérifié")
         CLIENT_MDP_MODIFIE = "client_mdp_modifie", _("Mot de passe client modifié")
