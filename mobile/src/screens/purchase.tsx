@@ -19,21 +19,18 @@ import { useSession } from '../state/session';
 import { Action, colors, Icon } from '../theme';
 import type { CheckoutRequest, Operator, OrderRef, PaymentStatus, Quote } from '../types';
 import { EmptyState, ErrorState, Skeleton, useToast } from '../ui/feedback';
-import { Badge, Card, Chip, Field, Group, Photo, Row, Screen, Section, T } from '../ui/kit';
+import { Badge, Card, Chip, Field, Group, Line, Photo, Row, Screen, Section, T } from '../ui/kit';
 import { Stepper } from '../ui/product';
 
 // --- Panier -------------------------------------------------------------------------------------------------------------
 function QuoteSummary({ quote, indicative }: { quote: Quote | null; indicative: number }) {
-  return <Card>
-    <Row title="Sous-total" value={fcfa(quote?.subtotal ?? indicative)} last />
-    {quote?.promotions.map((p, i) => <Row key={i} icon="tag" title={p.name} value={`− ${fcfa(p.amount)}`} last />)}
-    {quote && quote.giftCard && quote.giftCard.applied > 0 ? <Row icon="gift" title="Carte cadeau" value={`− ${fcfa(quote.giftCard.applied)}`} last /> : null}
-    {quote && quote.deliveryFee !== null ? <Row icon="truck" title="Livraison" subtitle={quote.deliveryDelay ?? undefined} value={fcfa(quote.deliveryFee)} last /> : null}
-    <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-      <T v="h3">{quote?.deliveryFee !== null && quote?.deliveryFee !== undefined ? 'Total à payer' : 'Total (hors livraison)'}</T>
-      <T v="price" accessibilityLiveRegion="polite" style={{ fontSize: 20 }}>{fcfa(quote ? quote.total : indicative)}</T>
-    </View>
+  return <Card style={{ gap: 10 }}>
+    <Line label="Sous-total" value={fcfa(quote?.subtotal ?? indicative)} />
+    {quote?.promotions.map((p, i) => <Line key={i} label={p.name} value={`− ${fcfa(p.amount)}`} tone="ok" />)}
+    {quote && quote.giftCard && quote.giftCard.applied > 0 ? <Line label="Carte cadeau" value={`− ${fcfa(quote.giftCard.applied)}`} tone="ok" /> : null}
+    {quote && quote.deliveryFee !== null ? <Line label="Livraison" sub={quote.deliveryDelay ?? undefined} value={fcfa(quote.deliveryFee)} /> : null}
+    <View style={{ height: 1, backgroundColor: colors.border }} />
+    <Line strong label={quote?.deliveryFee !== null && quote?.deliveryFee !== undefined ? 'Total à payer' : 'Total (hors livraison)'} value={fcfa(quote ? quote.total : indicative)} />
     {quote?.paidInFull ? <T v="small" color={colors.ok}>Intégralement réglé par votre carte cadeau : aucun paiement Mobile Money.</T> : null}
   </Card>;
 }
@@ -45,6 +42,7 @@ export function CartScreen() {
   const [promo, setPromo] = useState(cart.cart.promoCode);
   const [card, setCard] = useState('');
   const empty = cart.cart.lines.length === 0;
+  const promoApplied = !!cart.cart.promoCode && promo === cart.cart.promoCode && !!quote && !quote.promoError && quote.discount > 0;
 
   if (empty) return <Screen><EmptyState icon="bag" title="Votre panier est vide" text="Découvrez nos parfums, soins et coffrets : ils vous attendent."
     action="Découvrir la boutique" onAction={() => nav.navigate('Tabs', { screen: 'Shop' })} /></Screen>;
@@ -73,18 +71,14 @@ export function CartScreen() {
     </Card>)}
 
     <Section title="Code promotionnel">
-      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
-        <View style={{ flex: 1 }}><Field label="Code" value={promo} onChangeText={setPromo} autoCapitalize="characters" autoCorrect={false}
-          error={quote?.promoError ?? undefined} hint={quote && quote.discount > 0 ? `Remise appliquée : − ${fcfa(quote.discount)}` : undefined} /></View>
-        <Action quiet onPress={() => { cart.setPromo(promo); }}>{cart.cart.promoCode && promo === cart.cart.promoCode ? 'Appliqué' : 'Appliquer'}</Action>
-      </View>
+      <Field label="Code" value={promo} onChangeText={setPromo} autoCapitalize="characters" autoCorrect={false} returnKeyType="done" onSubmitEditing={() => cart.setPromo(promo)}
+        action={{ label: promoApplied ? 'Appliqué' : 'Appliquer', onPress: () => cart.setPromo(promo), disabled: promoApplied }}
+        error={quote?.promoError ?? undefined} hint={promoApplied ? `Remise appliquée : − ${fcfa(quote?.discount ?? 0)}` : undefined} />
     </Section>
     <Section title="Carte cadeau">
-      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
-        <View style={{ flex: 1 }}><Field label="Code de la carte" value={card} onChangeText={setCard} autoCapitalize="characters" autoCorrect={false} secret
-          error={quote?.giftCard?.error ?? undefined} hint={quote?.giftCard && !quote.giftCard.error ? `Solde utilisable : ${fcfa(quote.giftCard.balance)}` : 'Le code n’est pas conservé sur cet appareil.'} /></View>
-        <Action quiet onPress={() => cart.setGiftCard(card)}>{card ? 'Appliquer' : 'Retirer'}</Action>
-      </View>
+      <Field label="Code de la carte" value={card} onChangeText={setCard} autoCapitalize="characters" autoCorrect={false} secret returnKeyType="done" onSubmitEditing={() => cart.setGiftCard(card)}
+        action={{ label: cart.cart.giftCardCode && card === cart.cart.giftCardCode ? 'Retirer' : 'Appliquer', onPress: () => { if (cart.cart.giftCardCode && card === cart.cart.giftCardCode) { setCard(''); cart.setGiftCard(''); } else cart.setGiftCard(card); } }}
+        error={quote?.giftCard?.error ?? undefined} hint={quote?.giftCard && !quote.giftCard.error ? `Solde utilisable : ${fcfa(quote.giftCard.balance)}` : 'Le code n’est pas conservé sur cet appareil.'} />
     </Section>
     <QuoteSummary quote={quote} indicative={cart.subtotal} />
     {quote && quote.blocking ? <T color={colors.error}>Corrigez les articles signalés pour continuer.</T> : null}
@@ -135,6 +129,7 @@ export function CheckoutScreen({ navigation }: Props<'Checkout'>) {
         await clearAttempt(); setPending(null);
         if (e.code === 'promo') cart.setPromo('');
         if (e.code === 'carte') cart.setGiftCard('');
+        if (quote) cart.syncPrices(quote.lines);
         setError(errorMessage(e)); refresh(); haptic.error();
         const fields = Object.fromEntries(e.fields.map(f => [f, errorMessage(e)]));
         setErrors(fields);
@@ -162,7 +157,7 @@ export function CheckoutScreen({ navigation }: Props<'Checkout'>) {
       lines: toQuoteLines(cart.cart).map((l, i) => ({ ...l, expectedUnitAmount: cart.cart.lines[i].unitPrice })),
       customer: { name: form.name.trim(), phone: tel, area: form.area.trim(), landmark: form.landmark.trim(), email: form.email.trim().toLowerCase() },
       country: 'CM', currency: 'XAF', zoneId: zone.id, operator, expectedAmount: quote.total, acceptedTerms: true,
-      promoCode: cart.cart.promoCode || undefined, giftCardCode: cart.cart.giftCardCode || undefined,
+      promoCode: cart.cart.promoCode && !quote.promoError ? cart.cart.promoCode : undefined, giftCardCode: cart.cart.giftCardCode && !quote.giftCard?.error ? cart.cart.giftCardCode : undefined,
     };
     const attempt: Attempt = { key: randomUUID(), request, savedAt: Date.now() };
     await writeAttempt(attempt).catch(() => undefined);

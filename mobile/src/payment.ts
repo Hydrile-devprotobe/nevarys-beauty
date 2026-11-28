@@ -1,7 +1,7 @@
 // Ouverture sécurisée de la page de paiement du prestataire : HTTPS, sans port ni identifiants, hôte approuvé uniquement.
 // L'application ne collecte jamais de PIN ni de code d'autorisation Mobile Money.
 import * as WebBrowser from 'expo-web-browser';
-import { approvedPaymentUrl } from './api';
+import { approvedPaymentUrl } from './hosts.ts';
 import { apiRoot, paymentHosts } from './config';
 
 export function safePaymentUrl(url: string | null | undefined) {

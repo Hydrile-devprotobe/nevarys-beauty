@@ -72,7 +72,9 @@ export function ProductScreen({ route, navigation }: Props<'Product'>) {
   }, [p, navigation]);
 
   const variant = p?.variants.find(v => v.sku === sku);
-  const unit = variant?.promoAmount ?? variant?.amount ?? 0;
+  // Le panier garde le prix catalogue (c'est ce que le serveur contrôle) ; la promotion s'affiche en remise dans le devis.
+  const unit = variant?.amount ?? 0;
+  const shown = variant?.promoAmount ?? variant?.amount ?? 0;
   const ajouter = () => {
     if (!p || !variant || !variant.available) return;
     cart.add({ sku: variant.sku, productSlug: p.slug, name: p.name, label: variant.label, imageUrl: p.imageUrl, unitPrice: unit, quantity: qty });
@@ -84,7 +86,7 @@ export function ProductScreen({ route, navigation }: Props<'Product'>) {
     footer={p ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <Stepper value={qty} onChange={setQty} min={1} max={10} label={p.name} />
       <View style={{ flex: 1 }}><Action disabled={!variant?.available} onPress={ajouter}>
-        {variant?.available ? `Ajouter · ${fcfa(unit * qty)}` : 'Indisponible'}</Action></View>
+        {variant?.available ? `Ajouter · ${fcfa(shown * qty)}` : 'Indisponible'}</Action></View>
     </View> : undefined}>
     <Query q={q} skeleton={<SkeletonList n={3} height={220} />}>
       {d => <>

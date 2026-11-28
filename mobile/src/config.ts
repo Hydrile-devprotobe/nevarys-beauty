@@ -1,6 +1,6 @@
 // Configuration de l'application (variables EXPO_PUBLIC_* figées à la compilation). Aucun secret ici.
 import Constants from 'expo-constants';
-import { parseHosts } from './api';
+import { parseHosts } from './hosts.ts';
 
 const brut = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '') ?? '';
 /** Racine du serveur BEAUTY (sans `/api`) ; vide si l'application n'est pas reliée à une boutique. */

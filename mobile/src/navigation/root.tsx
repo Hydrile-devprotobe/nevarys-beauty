@@ -64,7 +64,7 @@ function MainTabs() {
   return <Tabs.Navigator screenOptions={({ route }) => ({
     headerShown: false,
     tabBarActiveTintColor: colors.gold, tabBarInactiveTintColor: colors.mauve,
-    tabBarStyle: { backgroundColor: colors.surfaceLow, borderTopColor: colors.border, height: 58 + insets.bottom, paddingBottom: insets.bottom + 4, paddingTop: 6 },
+    tabBarStyle: { backgroundColor: colors.surfaceLow, borderTopColor: colors.border, height: 72 + insets.bottom, paddingBottom: insets.bottom + 10, paddingTop: 8 },
     tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
     tabBarAllowFontScaling: true,
     tabBarIcon: ({ color, focused }) => <Icon name={tabIcons[route.name]} color={color} size={24} filled={false} {...(focused ? { size: 25 } : {})} />,

@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  addLine, emptyCart, indicativeSubtotal, itemCount, removeLine, restoreCart, setQuantity, type CartState, type NewLine,
+  addLine, applyQuotePrices, emptyCart, indicativeSubtotal, itemCount, removeLine, restoreCart, setQuantity, type CartState, type NewLine,
 } from '../cartLogic';
 
 const CART_KEY = 'nevarys.cart.v2';
@@ -13,6 +13,7 @@ type Ctx = {
   setPromo: (code: string) => void; setGiftCard: (code: string) => void; clear: () => void;
   /** Met le panier de côté puis le vide (commande créée) ; `restoreStash` le rend si le paiement échoue ou expire. */
   stash: () => void; restoreStash: () => Promise<boolean>;
+  syncPrices: (lines: { sku: string; unitPrice: number; available: boolean }[]) => void;
 };
 const CartContext = createContext<Ctx | null>(null);
 
@@ -40,6 +41,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => setCart(emptyCart), []);
   const cartRef = useRef(cart);
   cartRef.current = cart;
+  const syncPrices = useCallback((lines: { sku: string; unitPrice: number; available: boolean }[]) => setCart(s => applyQuotePrices(s, lines)), []);
   const stash = useCallback(() => {
     const { giftCardCode: _jamais, ...conservé } = cartRef.current;
     void AsyncStorage.setItem(STASH_KEY, JSON.stringify(conservé)).catch(() => undefined);
@@ -57,8 +59,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Ctx>(() => ({
-    cart, count: itemCount(cart), subtotal: indicativeSubtotal(cart), ready, add, setQty, remove, setPromo, setGiftCard, clear, stash, restoreStash,
-  }), [cart, ready, add, setQty, remove, setPromo, setGiftCard, clear, stash, restoreStash]);
+    cart, count: itemCount(cart), subtotal: indicativeSubtotal(cart), ready, add, setQty, remove, setPromo, setGiftCard, clear, stash, restoreStash, syncPrices,
+  }), [cart, ready, add, setQty, remove, setPromo, setGiftCard, clear, stash, restoreStash, syncPrices]);
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 

@@ -13,7 +13,7 @@ import { useSession } from '../state/session';
 import { Action, colors, Icon } from '../theme';
 import type { OrderDetail, OrderSummary, PaymentStatus, SupportType } from '../types';
 import { EmptyState, Query, SkeletonList, useConfirm, useToast } from '../ui/feedback';
-import { Badge, Card, Chip, Field, Group, Row, Screen, Section, Stars, T } from '../ui/kit';
+import { Badge, Card, Chip, Field, Group, Line, Row, Screen, Section, Stars, T } from '../ui/kit';
 import { Stepper } from '../ui/product';
 
 const PAIEMENT: Record<PaymentStatus, { label: string; tone: 'gold' | 'ok' | 'error' | 'muted' }> = {
@@ -113,12 +113,12 @@ export function OrderScreen({ route, navigation }: Props<'Order'>) {
           {l.review ? <View style={{ paddingHorizontal: 16, paddingBottom: 12, flexDirection: 'row', gap: 8, alignItems: 'center' }}><Stars value={l.review.rating} /><T v="small">{l.review.status === 'publie' ? 'Avis publié' : 'Avis en modération'}</T></View> : null}
         </View>)}</Group></Section>
 
-        <Section title="Montants"><Card>
-          <Row title="Sous-total" value={fcfa(o.amounts.subtotal)} last />
-          {o.amounts.discount ? <Row title={`Remise${o.amounts.promoCode ? ` (${o.amounts.promoCode})` : ''}`} value={`− ${fcfa(o.amounts.discount)}`} last /> : null}
-          {!o.digital ? <Row title="Livraison" value={fcfa(o.amounts.deliveryFee)} last /> : null}
-          {o.amounts.giftCard ? <Row title="Carte cadeau" value={`− ${fcfa(o.amounts.giftCard)}`} last /> : null}
-          <Row title="Payé par Mobile Money" value={fcfa(o.amounts.paidByMobileMoney)} last />
+        <Section title="Montants"><Card style={{ gap: 10 }}>
+          <Line label="Sous-total" value={fcfa(o.amounts.subtotal)} />
+          {o.amounts.discount ? <Line label={`Remise${o.amounts.promoCode ? ` (${o.amounts.promoCode})` : ''}`} value={`− ${fcfa(o.amounts.discount)}`} tone="ok" /> : null}
+          {!o.digital ? <Line label="Livraison" value={fcfa(o.amounts.deliveryFee)} /> : null}
+          {o.amounts.giftCard ? <Line label="Carte cadeau" value={`− ${fcfa(o.amounts.giftCard)}`} tone="ok" /> : null}
+          <Line strong label="Payé par Mobile Money" value={fcfa(o.amounts.paidByMobileMoney)} />
         </Card></Section>
 
         {!o.digital ? <Section title="Livraison"><Card>

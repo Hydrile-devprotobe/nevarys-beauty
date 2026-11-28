@@ -410,7 +410,7 @@ def creer_commande(
         operateur=operateur,
         sous_total=sous_total,
         remise=remise,
-        code_promo=(code_promo or "").strip().upper()[:30] if remise else "",
+        code_promo=evaluation.code[:30] if evaluation.code_applique else "",  # jamais un code non appliqué
         frais_livraison=zone.frais,
         taxes_incluses=taxes,
         carte_cadeau=carte_montant,

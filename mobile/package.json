@@ -7,8 +7,9 @@
     "start": "expo start",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
-    "test": "node --experimental-strip-types --test tests/api.unit.test.ts tests/layout.unit.test.ts tests/client.unit.test.ts tests/logique.unit.test.ts",
-    "test:recette": "node --experimental-strip-types --test --test-concurrency=1 tests/api.recette.test.ts"
+    "test:recette": "node --experimental-strip-types --test --test-concurrency=1 tests/api.recette.test.ts",
+    "test": "node --experimental-strip-types --test tests/hosts.unit.test.ts tests/layout.unit.test.ts tests/client.unit.test.ts tests/logique.unit.test.ts",
+    "recette:web": "node tests/web-recette/natif.js"
   },
   "engines": {
     "node": ">=22.13.0"
@@ -30,7 +31,6 @@
     "expo-font": "~57.0.4",
     "expo-haptics": "~57.0.3",
     "expo-linking": "~57.0.14",
-    "expo-local-authentication": "~57.0.3",
     "expo-network": "~57.0.3",
     "expo-notifications": "~57.0.25",
     "expo-secure-store": "~57.0.4",

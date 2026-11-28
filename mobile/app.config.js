@@ -37,9 +37,14 @@ if (isRelease && (
 const baseId = process.env.EXPO_PUBLIC_APP_ID || (isRecette ? 'com.nevarys.beauty' : 'com.nevarys.beauty.preview');
 const appId = isRecette ? `${baseId}.recette` : baseId;
 
+// Hôte de la boutique (liens https ouverts dans l'application). Le schéma `nevarys://` fonctionne sans aucune association de domaine ;
+// les liens universels exigent en plus la publication de assetlinks.json / apple-app-site-association sur le site (autorisation distincte).
+const boutiqueHost = (() => { try { return new URL(process.env.EXPO_PUBLIC_API_URL || '').hostname; } catch { return ''; } })();
+
 module.exports = {
   name: 'Névarys Beauty',
   slug: 'nevarys-beauty',
+  scheme: 'nevarys',
   owner: process.env.EXPO_OWNER || undefined,
   version: '1.0.0',
   // Rotation libre : paysage, tablettes, pliables et multifenêtre (Android 16 ignore de toute façon
@@ -51,9 +56,17 @@ module.exports = {
     bundleIdentifier: appId,
     supportsTablet: false,
     config: { usesNonExemptEncryption: false },
+    associatedDomains: boutiqueHost && !boutiqueHost.endsWith('.localhost') ? [`applinks:${boutiqueHost}`] : undefined,
   },
   android: {
     package: appId,
+    intentFilters: boutiqueHost && !boutiqueHost.endsWith('.localhost') ? [{
+      action: 'VIEW', autoVerify: true,
+      data: [{ scheme: 'https', host: boutiqueHost, pathPrefix: '/produit' }, { scheme: 'https', host: boutiqueHost, pathPrefix: '/collection' },
+        { scheme: 'https', host: boutiqueHost, pathPrefix: '/box' }, { scheme: 'https', host: boutiqueHost, pathPrefix: '/coffrets' },
+        { scheme: 'https', host: boutiqueHost, pathPrefix: '/parrainage' }],
+      category: ['BROWSABLE', 'DEFAULT'],
+    }] : undefined,
     // Builds Gradle de la CI : numéro croissant (run GitHub). EAS : version distante.
     versionCode: process.env.NEVARYS_VERSION_CODE ? Number(process.env.NEVARYS_VERSION_CODE) : undefined,
     adaptiveIcon: {

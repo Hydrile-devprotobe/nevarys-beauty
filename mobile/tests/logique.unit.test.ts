@@ -1,7 +1,7 @@
 // Tests unitaires : panier, liens profonds, messages d'erreur, formats.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addLine, emptyCart, indicativeSubtotal, itemCount, lineKey, QUANTITE_MAX, removeLine, restoreCart, setQuantity, toQuoteLines } from '../src/cartLogic.ts';
+import { addLine, applyQuotePrices, emptyCart, indicativeSubtotal, itemCount, lineKey, QUANTITE_MAX, removeLine, restoreCart, setQuantity, toQuoteLines } from '../src/cartLogic.ts';
 import { parseDeepLink, productShareUrl } from '../src/deepLinks.ts';
 import { errorMessage, fieldErrors } from '../src/errors.ts';
 import { dateFr, emailValide, fcfa, motDePasseAcceptable, phoneE164, pluriel } from '../src/format.ts';
@@ -95,4 +95,11 @@ test('formats : FCFA entier, dates, téléphone, e-mail, mot de passe', () => {
   assert.equal(motDePasseAcceptable('123456789012'), false);
   assert.equal(motDePasseAcceptable('court1'), false);
   assert.equal(pluriel(2, 'point'), '2 points');
+});
+
+test('prix alignés sur le devis serveur après un refus « prix modifié »', () => {
+  const s = addLine(emptyCart, { ...ligne, quantity: 1 });
+  const r = applyQuotePrices(s, [{ sku: 'A-1', unitPrice: 1500, available: true }, { sku: 'Z', unitPrice: 1, available: true }]);
+  assert.equal(r.lines[0].unitPrice, 1500);
+  assert.equal(applyQuotePrices(s, [{ sku: 'A-1', unitPrice: 1, available: false }]).lines[0].unitPrice, 1000);
 });

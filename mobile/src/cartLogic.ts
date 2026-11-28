@@ -82,3 +82,9 @@ export function restoreCart(raw: unknown): CartState {
     giftCardCode: '', // le code d'une carte cadeau n'est jamais conservé sur l'appareil
   };
 }
+
+/** Aligne les prix affichés sur ceux du serveur (après un refus « prix modifié ») ; les lignes indisponibles sont conservées. */
+export function applyQuotePrices(state: CartState, lines: { sku: string; unitPrice: number; available: boolean }[]): CartState {
+  const prix = new Map(lines.filter(l => l.available).map(l => [l.sku, l.unitPrice]));
+  return { ...state, lines: state.lines.map(l => prix.has(l.sku) ? { ...l, unitPrice: prix.get(l.sku) as number } : l) };
+}

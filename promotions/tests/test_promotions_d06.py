@@ -461,3 +461,21 @@ class WorkshopTests(Base):
 
     def test_rien_n_est_expose_cote_beauty(self):
         self.assertEqual(client_beauty().get("/promotions/nouvelle/").status_code, 404)
+
+
+class CodeEnregistreSeulementSiApplique(Base):
+    """Un code invalide saisi à côté d'une promotion automatique ne doit pas être mémorisé comme « code utilisé »."""
+
+    def test_code_inconnu_non_enregistre_quand_une_promotion_automatique_s_applique(self):
+        Promotion.objects.create(
+            nom="Auto", slug="auto", type="automatique", type_remise="pourcentage", valeur=10, statut="active"
+        )
+        c = self.commander(code="CODEBIDON")
+        self.assertGreater(c.remise, 0)
+        self.assertEqual(c.code_promo, "")
+
+    def test_code_valide_toujours_enregistre(self):
+        Promotion.objects.create(
+            nom="Dix", slug="dix", type="code", code="DIX", type_remise="pourcentage", valeur=10, statut="active"
+        )
+        self.assertEqual(self.commander(code="dix").code_promo, "DIX")

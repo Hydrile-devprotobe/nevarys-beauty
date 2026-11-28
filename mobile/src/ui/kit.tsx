@@ -91,6 +91,14 @@ export function Row({ title, subtitle, value, icon, onPress, destructive, badge,
     : <View style={style}>{body}</View>;
 }
 
+/** Ligne de récapitulatif (libellé à gauche, montant à droite) pour les cartes de totaux. */
+export function Line({ label, value, tone, sub, strong }: { label: string; value: string; tone?: 'ok'; sub?: string; strong?: boolean }) {
+  return <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+    <View style={{ flex: 1 }}><T v={strong ? 'h3' : 'body'} color={strong ? colors.text : colors.muted}>{label}</T>{sub ? <T v="small">{sub}</T> : null}</View>
+    <T v={strong ? 'price' : 'body'} color={tone === 'ok' ? colors.ok : strong ? undefined : colors.text} style={strong ? { fontSize: 20 } : { fontFamily: fonts.semibold }}>{value}</T>
+  </View>;
+}
+
 export function Group({ children }: { children: ReactNode }) {
   return <View style={styles.group}>{children}</View>;
 }
@@ -109,8 +117,10 @@ export function Badge({ children, tone = 'gold' }: { children: ReactNode; tone?:
   return <View style={[styles.pill, { backgroundColor: fond }]}><Text style={[styles.pillText, { color: texte }]} maxFontSizeMultiplier={1.4}>{children}</Text></View>;
 }
 
-type FieldProps = Omit<ComponentProps<typeof TextInput>, 'style'> & { label: string; error?: string; hint?: string; secret?: boolean; multiline?: boolean };
-export function Field({ label, error, hint, secret, multiline, ...rest }: FieldProps) {
+type FieldProps = Omit<ComponentProps<typeof TextInput>, 'style'> & {
+  label: string; error?: string; hint?: string; secret?: boolean; multiline?: boolean; action?: { label: string; onPress: () => void; disabled?: boolean };
+};
+export function Field({ label, error, hint, secret, multiline, action, ...rest }: FieldProps) {
   const [shown, setShown] = useState(false);
   const [focus, setFocus] = useState(false);
   return <View style={{ gap: 6 }}>
@@ -121,7 +131,9 @@ export function Field({ label, error, hint, secret, multiline, ...rest }: FieldP
         onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} maxFontSizeMultiplier={1.6}
         style={[styles.input, multiline && { minHeight: 96, paddingTop: 12 }]} {...rest} />
       {secret ? <Pressable accessibilityRole="button" accessibilityLabel={shown ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} hitSlop={8}
-        onPress={() => setShown(s => !s)} style={styles.minTouch}><Icon name={shown ? 'lock' : 'search'} size={18} color={colors.mauve} /></Pressable> : null}
+        onPress={() => setShown(s => !s)} style={styles.minTouch}><Icon name={shown ? 'eyeoff' : 'eye'} size={18} color={colors.mauve} /></Pressable> : null}
+      {action ? <Pressable accessibilityRole="button" accessibilityLabel={action.label} accessibilityState={{ disabled: !!action.disabled }} disabled={action.disabled} onPress={action.onPress} hitSlop={6}
+        style={[styles.minTouch, { paddingHorizontal: 6, opacity: action.disabled ? 0.45 : 1 }]}><T v="h3" color={colors.gold}>{action.label}</T></Pressable> : null}
     </View>
     {error ? <T v="small" color={colors.error} accessibilityLiveRegion="polite">{error}</T> : hint ? <T v="small">{hint}</T> : null}
   </View>;

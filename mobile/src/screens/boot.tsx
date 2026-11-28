@@ -42,7 +42,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   return <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + 16 }]}>
     <View style={{ alignItems: 'flex-end', paddingHorizontal: 20, minHeight: 48, justifyContent: 'center' }}>
       {!dernier ? <Pressable accessibilityRole="button" onPress={onDone} hitSlop={10} style={{ minHeight: 44, justifyContent: 'center' }}><T v="small" color={colors.gold}>Passer</T></Pressable> : null}</View>
-    <ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ flex: 1, alignSelf: 'center', width: largeur }}
+    <ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ flex: 1, alignSelf: 'center', width: largeur }} contentContainerStyle={{ flexGrow: 1 }}
       onMomentumScrollEnd={e => setIndex(Math.round(e.nativeEvent.contentOffset.x / largeur))}>
       {SLIDES.map((s, i) => <View key={i} style={{ width: largeur, paddingHorizontal: 32, alignItems: 'center', justifyContent: 'center', gap: 18 }} accessible accessibilityLabel={`${s.title}. ${s.text}. Page ${i + 1} sur ${SLIDES.length}`}>
         <View style={styles.badge}><Icon name={s.icon} size={44} color={colors.gold} /></View>
