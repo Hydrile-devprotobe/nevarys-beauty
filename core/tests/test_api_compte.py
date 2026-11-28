@@ -1,4 +1,4 @@
-"""API mobile v1 — compte : inscription, OTP, connexion, mot de passe, profil, adresses, confidentialité, configuration."""
+"""API mobile v1 — compte : inscription, OTP, connexion, mot de passe, profil, adresses, confidentialité, config."""
 
 import json
 
