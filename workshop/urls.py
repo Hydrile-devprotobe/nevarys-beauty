@@ -11,6 +11,7 @@ from . import (
     contenus,
     crm,
     entreprise,
+    equipe,
     fidelite,
     finance,
     logistique,
@@ -176,5 +177,9 @@ urlpatterns = [
     path("sav/", commandes.sav_liste, name="sav_liste"),
     path("sav/<str:numero>/", commandes.sav_detail, name="sav"),
     path("reglages/", reglages.reglages, name="reglages"),
+    path("securite/", equipe.securite, name="securite"),
+    path("securite/<int:pk>/mfa/", equipe.reinitialiser_mfa, name="securite_mfa"),
+    path("profil/", equipe.profil, name="profil"),
+    path("categories/", equipe.categories, name="categories"),
     path("<slug:cle>/", views.section, name="section"),
 ]

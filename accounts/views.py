@@ -59,7 +59,9 @@ def connexion(request):
         if suivant:
             request.session[CLE_SUIVANT] = suivant
         return _etape_mfa(request)
-    return render(request, "comptes/connexion.html", {"form": form, "next": suivant or ""})
+    # Arrivée depuis une page protégée (session expirée ou absente) : message explicite (W006).
+    expiree = request.method == "GET" and bool(suivant)
+    return render(request, "comptes/connexion.html", {"form": form, "next": suivant or "", "session_expiree": expiree})
 
 
 def _exiger_premiere_etape(request):

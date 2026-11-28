@@ -1,0 +1,19 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Équipe et sécurité" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Équipe et sécurité" %}</h1><p class="petit texte-sourdine">{% translate "Rôles et permissions en lecture (source : accounts/roles.py, revue en code). Récupération d'accès motivée et tracée." %}</p></div></div>
+<div class="avis {% if mfa_obligatoire %}avis--info{% else %}avis--attente{% endif %}" role="status">{% include "includes/icone.html" with nom="cadenas" %}<div>{% if mfa_obligatoire %}{% translate "Second facteur obligatoire sur WORKSHOP." %}{% else %}{% translate "Second facteur facultatif (recette). En production, il est obligatoire : le serveur refuse de démarrer sans lui." %}{% endif %}</div></div>
+<section class="panneau marge-haut"><header><h2>{% translate "Membres de l'équipe" %}</h2></header>
+<div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Membres" %}</caption>
+<thead><tr><th scope="col">{% translate "Compte" %}</th><th scope="col">{% translate "Rôles" %}</th><th scope="col">{% translate "Second facteur" %}</th><th scope="col">{% translate "Récupération d'accès" %}</th></tr></thead>
+<tbody>{% for m in membres %}<tr><th scope="row" data-libelle="{% translate 'Compte' %}">{{ m.user.email }}{% if not m.user.is_active %} <span class="statut statut--neutre">{% translate "inactif" %}</span>{% endif %}</th>
+<td data-libelle="{% translate 'Rôles' %}">{{ m.roles|join:", "|default:"—" }}</td>
+<td data-libelle="{% translate 'Second facteur' %}">{% if m.mfa %}<span class="statut statut--ok">{% translate "actif" %}</span> · {% blocktranslate count n=m.codes %}{{ n }} code{% plural %}{{ n }} codes{% endblocktranslate %}{% else %}<span class="statut statut--neutre">{% translate "non enrôlé" %}</span>{% endif %}</td>
+<td data-libelle="{% translate 'Récupération' %}">{% if m.user != user %}<form method="post" action="{% url 'workshop:securite_mfa' m.user.pk %}" class="ligne">{% csrf_token %}<label class="sr-only" for="motif-{{ m.user.pk }}">{% translate "Motif" %}</label><input id="motif-{{ m.user.pk }}" name="motif" class="saisie" placeholder="{% translate 'Motif (téléphone perdu…)' %}" required minlength="5" maxlength="200"><button class="btn btn--discret btn--compact" type="submit" data-confirmer="{% translate 'Réinitialiser le second facteur de ce compte ? Ses sessions seront fermées.' %}" data-confirmer-danger>{% translate "Réinitialiser le MFA" %}</button></form>{% else %}<span class="texte-sourdine petit">{% translate "votre compte" %}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panneau marge-haut"><header><h2>{% translate "Permissions par rôle" %}</h2></header>
+<div class="tableau-cadre"><table class="tableau"><caption class="sr-only">{% translate "Matrice des permissions" %}</caption>
+<thead><tr><th scope="col">{% translate "Permission" %}</th>{% for r in roles %}<th scope="col">{{ r }}</th>{% endfor %}</tr></thead>
+<tbody>{% for p in matrice %}<tr><th scope="row">{{ p.libelle }}</th>{% for ok in p.roles %}<td>{% if ok %}<span class="statut statut--ok">{% translate "oui" %}</span>{% else %}<span class="texte-sourdine">—</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>
+<section class="panneau marge-haut"><header><h2>{% translate "Journal de sécurité" %}</h2></header><div class="corps"><ul>
+{% for e in evenements %}<li class="petit">{{ e.cree_le|date:"j M Y, H:i" }} · {{ e.get_action_display }} · {{ e.acteur_libelle|default:"—" }}</li>{% empty %}<li class="etat-vide">{% translate "Aucun événement." %}</li>{% endfor %}</ul></div></section>
+{% endblock %}

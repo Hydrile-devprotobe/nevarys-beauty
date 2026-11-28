@@ -1,0 +1,15 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Mon profil" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Mon profil" %}</h1><p class="petit texte-sourdine">{{ user.email }} · {{ roles|join:", "|default:"—" }}</p></div></div>
+<div class="grille-champs deux marge-haut">
+<section class="panneau"><header><h2>{% translate "Identité" %}</h2></header><form method="post" class="corps pile-s">{% csrf_token %}<input type="hidden" name="action" value="profil">
+{% for champ in form %}<div class="champ"><label for="{{ champ.id_for_label }}">{{ champ.label }}</label>{{ champ }}{% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}</div>{% endfor %}
+<button class="btn" type="submit">{% translate "Enregistrer" %}</button></form></section>
+<section class="panneau"><header><h2>{% translate "Mot de passe" %}</h2></header><form method="post" class="corps pile-s">{% csrf_token %}<input type="hidden" name="action" value="mot_de_passe">
+{% for champ in mdp %}<div class="champ"><label for="{{ champ.id_for_label }}">{{ champ.label }}</label>{{ champ }}{% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}</div>{% endfor %}
+<button class="btn" type="submit">{% translate "Modifier le mot de passe" %}</button></form></section>
+</div>
+<section class="panneau marge-haut"><header><h2>{% translate "Second facteur" %}</h2></header><div class="corps"><p>{% if mfa_actif %}<span class="statut statut--ok">{% translate "actif" %}</span> · {% blocktranslate count n=codes %}{{ n }} code de secours{% plural %}{{ n }} codes de secours{% endblocktranslate %}{% else %}<span class="statut statut--neutre">{% translate "non enrôlé" %}</span>{% endif %}</p><p><a class="btn btn--discret" href="{% url 'comptes:gestion_mfa' %}">{% translate "Gérer mon second facteur" %}</a></p></div></section>
+<section class="panneau marge-haut"><header><h2>{% translate "Mon activité récente" %}</h2></header><div class="corps"><ul>{% for e in activite %}<li class="petit">{{ e.cree_le|date:"j M Y, H:i" }} · {{ e.get_action_display }}</li>{% empty %}<li class="etat-vide">{% translate "Aucune activité." %}</li>{% endfor %}</ul></div></section>
+{% endblock %}

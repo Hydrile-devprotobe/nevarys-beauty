@@ -5,6 +5,9 @@
   <p class="petit texte-sourdine">{% now "l j F Y" %} · {% translate "heure de Douala" %} · {% translate "Marché actif : Cameroun (CM)" %}</p>
 </div></div>
 {% if codes_restants < 3 %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% blocktranslate count n=codes_restants %}Il vous reste {{ n }} code de secours.{% plural %}Il vous reste {{ n }} codes de secours.{% endblocktranslate %}</strong><p><a href="{% url 'comptes:gestion_mfa' %}">{% translate "Régénérer mes codes" %}</a></p></div></div>{% endif %}
+{% if tuiles.alertes %}<section aria-labelledby="t-alertes" class="pile-s"><h2 id="t-alertes" class="sr-only">{% translate "Alertes" %}</h2>
+  {% for a in tuiles.alertes %}<div class="avis avis--{{ a.niveau }}" role="status">{% include "includes/icone.html" with nom="alerte" %}<div><a href="{{ a.url }}">{{ a.texte }}</a></div></div>{% endfor %}
+</section>{% endif %}
 {% if tuiles %}<section aria-labelledby="t-traiter">
   <h2 id="t-traiter" class="sr-only">{% translate "À traiter" %}</h2>
   <div class="indicateurs">
@@ -39,6 +42,9 @@
       {% if s.disponible %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% translate "Disponible" %}</span>{% else %}<span class="statut statut--neutre">{% blocktranslate with lot=s.lot %}Arrive au lot {{ lot }}{% endblocktranslate %}</span>{% endif %}
     </a>{% endfor %}
   </div>
+</section>
+<section class="panneau marge-haut" aria-labelledby="t-activites"><header><h2 id="t-activites">{% if perms.accounts.gerer_equipe %}{% translate "Activités récentes de l'équipe" %}{% else %}{% translate "Mes activités récentes" %}{% endif %}</h2></header>
+  <div class="corps"><ul>{% for e in activites %}<li class="petit">{{ e.cree_le|date:"j M, H:i" }} · {{ e.get_action_display }}{% if perms.accounts.gerer_equipe %} · {{ e.acteur_libelle|default:"—" }}{% endif %}</li>{% empty %}<li class="etat-vide">{% translate "Aucune activité récente." %}</li>{% endfor %}</ul></div>
 </section>
 <section class="panneau" aria-labelledby="t-acces"><header><h2 id="t-acces">{% translate "Votre accès" %}</h2></header>
   <div class="corps petit">

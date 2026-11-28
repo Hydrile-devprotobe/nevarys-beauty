@@ -14,6 +14,7 @@ class AuditEvent(models.Model):
         CODE_SECOURS_UTILISE = "code_secours_utilise", _("Code de secours utilisé")
         CODES_SECOURS_REGENERES = "codes_secours_regeneres", _("Codes de secours régénérés")
         MFA_REINITIALISE = "mfa_reinitialise", _("MFA réinitialisé")
+        MOT_DE_PASSE_MODIFIE = "mot_de_passe_modifie", _("Mot de passe d'équipe modifié")
         ROLES_MODIFIES = "roles_modifies", _("Rôles modifiés")
         PRODUIT_CREE = "produit_cree", _("Produit créé")
         PRODUIT_MODIFIE = "produit_modifie", _("Produit modifié")

@@ -1,0 +1,11 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Catégories" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Catégories" %}</h1><p class="petit texte-sourdine">{% translate "Classement du catalogue BEAUTY (navigation, filtres, recommandations)." %}</p></div></div>
+<section class="panneau marge-haut"><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Catégories" %}</caption>
+<thead><tr><th scope="col">{% translate "Ordre" %}</th><th scope="col">{% translate "Nom" %}</th><th scope="col">{% translate "Identifiant" %}</th><th scope="col">{% translate "Produits" %}</th></tr></thead>
+<tbody>{% for c in liste %}<tr><td class="num" data-libelle="{% translate 'Ordre' %}">{{ c.ordre }}</td><th scope="row" data-libelle="{% translate 'Nom' %}">{{ c.nom }}</th><td data-libelle="{% translate 'Identifiant' %}"><code>{{ c.slug }}</code></td><td class="num" data-libelle="{% translate 'Produits' %}">{{ c.n }}</td></tr>{% empty %}<tr><td colspan="4" class="etat-vide">{% translate "Aucune catégorie." %}</td></tr>{% endfor %}</tbody></table></div></section>
+{% if peut %}<section class="panneau marge-haut"><header><h2>{% translate "Nouvelle catégorie" %}</h2></header><form method="post" class="corps pile-s">{% csrf_token %}
+{% for champ in form %}<div class="champ"><label for="{{ champ.id_for_label }}">{{ champ.label }}</label>{{ champ }}{% for e in champ.errors %}<p class="erreur">{{ e }}</p>{% endfor %}</div>{% endfor %}
+<button class="btn" type="submit">{% translate "Créer la catégorie" %}</button></form></section>{% endif %}
+{% endblock %}
