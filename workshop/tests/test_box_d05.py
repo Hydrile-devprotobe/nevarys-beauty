@@ -113,12 +113,15 @@ class PermissionsTests(BaseBoxW):
         self.assertEqual(client_beauty().get("/box/abonnes/").status_code, 404)
 
     def test_menu_selon_le_role(self):
-        direction = connecte(DIRECTION).get("/").content.decode()
-        for lien in ("/box/", "/box/tableau/", "/box/abonnes/"):
-            self.assertIn(f'href="{lien}"', direction)
+        nav = connecte(DIRECTION)
+        self.assertIn('href="/box/"', nav.get("/").content.decode())  # entrée « Coffrets et Box » du menu
+        box = nav.get("/box/").content.decode()
+        for lien in ("/box/tableau/", "/box/abonnes/"):
+            self.assertIn(f'href="{lien}"', box)  # onglets de l'entrée
         cat = connecte(CATALOGUE, "c@nevarys.test").get("/").content.decode()
         self.assertIn('href="/box/"', cat)
         self.assertNotIn('href="/box/abonnes/"', cat)
+        self.assertNotIn('href="/box/abonnes/"', connecte(CATALOGUE, "c2@nevarys.test").get("/box/").content.decode())
 
 
 class GestionBoxTests(BaseBoxW):

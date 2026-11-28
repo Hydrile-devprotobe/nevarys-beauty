@@ -198,7 +198,8 @@ class PermissionsTests(BaseCrm):
         self.assertEqual(client_workshop().get("/clients/").status_code, 302)
 
     def test_menu_selon_le_role(self):
-        direction = connecte(DIRECTION, "d@nevarys.test").get("/").content.decode()
+        nav_direction = connecte(DIRECTION, "d@nevarys.test")
+        direction = nav_direction.get("/").content.decode() + nav_direction.get("/clients/").content.decode()
         catalogue_page = connecte(CATALOGUE, "c@nevarys.test").get("/").content.decode()
         self.assertIn('href="/clients/"', direction)
         self.assertIn('href="/clients/segments/"', direction)

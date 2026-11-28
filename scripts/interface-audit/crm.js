@@ -17,7 +17,7 @@ async function connecter(b, email) {
   const b = await chromium.launch({ args: ['--host-resolver-rules=MAP *.localhost 127.0.0.1'] });
   const [ctx, p] = await connecter(b, 'direction@nevarys.test');
   const erreurs = []; p.on('pageerror', e => erreurs.push(String(e)));
-  ok('menu Direction : Clients et Segments', await p.locator('.w-menu a', { hasText: 'Clients' }).count() >= 1 && await p.locator('.w-menu a[href="/clients/segments/"]').count() === 1);
+  ok('menu Direction : entrée Clients, onglet Segments', await p.locator('.w-menu a', { hasText: 'Clients' }).count() >= 1 && await (async () => { await p.goto(W + '/clients/'); return (await p.locator('nav.w-sections a[href="/clients/segments/"]').count()) === 1; })());
   await p.goto(W + '/clients/');
   const nb = await p.locator('tbody tr').count();
   ok('liste clients : lignes issues des commandes payées', nb >= 1, `${nb} ligne(s)`);

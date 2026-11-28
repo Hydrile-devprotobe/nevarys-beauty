@@ -1,0 +1,413 @@
+"""Menu WORKSHOP regroupé (refonte validée le 2026-11-28) : 8 groupes métier, une entrée par métier.
+
+Chaque entrée rassemble des sections existantes (workshop/sections.py) affichées en onglets : aucune adresse, aucune
+permission et aucune vue ne change. Une entrée n'apparaît que si l'utilisateur a le droit d'au moins un de ses
+onglets ; elle mène au premier onglet autorisé. Les compteurs « À traiter » ne lisent que des agrégats autorisés.
+"""
+
+from dataclasses import dataclass, field
+
+from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
+
+from .sections import PAR_CLE
+
+ACCUEIL = "tableau"
+
+
+@dataclass(frozen=True)
+class Entree:
+    cle: str
+    titre: str
+    icone: str
+    onglets: tuple  # (clé de section, libellé court)
+    compteur: str = ""  # clé de compteur « À traiter » (voir a_traiter)
+    barre: bool = True  # False : la page a déjà ses propres onglets (Box) ; l'entrée reste active pour ses sections
+
+
+@dataclass(frozen=True)
+class Groupe:
+    cle: str
+    titre: str
+    entrees: tuple = field(default_factory=tuple)
+
+
+MENU = (
+    Groupe(
+        "ventes",
+        _("Ventes"),
+        (
+            Entree(
+                "commandes",
+                _("Commandes"),
+                "suivi",
+                (("commandes", _("Commandes")), ("checklist", _("Préparation"))),
+                "commandes",
+            ),
+            Entree("clients", _("Clients"), "utilisateur", (("clients", _("Clients")), ("segments", _("Segments")))),
+        ),
+    ),
+    Groupe(
+        "service",
+        _("Service client"),
+        (
+            Entree(
+                "messages",
+                _("Messages et tickets"),
+                "info",
+                (
+                    ("messagerie", _("Messages")),
+                    ("tickets", _("Tickets")),
+                    ("satisfaction", _("Satisfaction")),
+                ),
+                "messages",
+            ),
+            Entree(
+                "sav", _("SAV et retours"), "demitour", (("sav", _("Demandes")), ("sav_tableau", _("Tableau"))), "sav"
+            ),
+            Entree("avis", _("Avis"), "info", (("avis", _("Modération")),), "avis"),
+        ),
+    ),
+    Groupe(
+        "catalogue",
+        _("Catalogue"),
+        (
+            Entree(
+                "produits",
+                _("Produits"),
+                "boutique",
+                (
+                    ("catalogue", _("Produits")),
+                    ("categories", _("Catégories")),
+                    ("referentiels", _("Marques et familles")),
+                    ("import_produits", _("Import CSV")),
+                ),
+            ),
+            Entree(
+                "box",
+                _("Coffrets et Box"),
+                "boite",
+                (
+                    ("box", _("Coffrets et Box")),
+                    ("abonnes", _("Abonnés")),
+                    ("abonnements", _("Statistiques")),
+                ),
+                barre=False,
+            ),
+            Entree("collections", _("Collections"), "image", (("collections", _("Collections")),)),
+            Entree("medias", _("Médias"), "image", (("medias", _("Médias")),)),
+        ),
+    ),
+    Groupe(
+        "stock",
+        _("Stock"),
+        (
+            Entree("stock", _("Stock"), "boite", (("stock", _("Stock")),), "stock"),
+            Entree(
+                "inventaire",
+                _("Inventaire et réappro"),
+                "tableau",
+                (("inventaire", _("Inventaire physique")), ("reappro", _("Réapprovisionnement"))),
+            ),
+        ),
+    ),
+    Groupe(
+        "marketing",
+        _("Marketing"),
+        (
+            Entree(
+                "promotions",
+                _("Promotions"),
+                "etiquette",
+                (
+                    ("promotions", _("Automatiques")),
+                    ("promotions_codes", _("Codes")),
+                    ("promotions_flash", _("Ventes flash")),
+                    ("offres_vip", _("Offres VIP")),
+                    ("performance_campagnes", _("Performance")),
+                ),
+                "promotions",
+            ),
+            Entree(
+                "mise_en_avant",
+                _("Mise en avant"),
+                "campagne",
+                (("campagnes", _("Campagnes d’accueil")), ("bannieres", _("Bannières"))),
+            ),
+            Entree(
+                "contenus",
+                _("Contenus"),
+                "image",
+                (
+                    ("contenus", _("Articles et tutoriels")),
+                    ("contenus_videos", _("Vidéos")),
+                    ("faq", _("FAQ")),
+                    ("contenus_planification", _("Planifiés")),
+                    ("contenus_publies", _("Publiés")),
+                    ("contenus_stats", _("Statistiques")),
+                ),
+            ),
+            Entree(
+                "notifications",
+                _("Notifications clients"),
+                "campagne",
+                (("notifications_marketing", _("Notifications")),),
+            ),
+        ),
+    ),
+    Groupe(
+        "fidelite",
+        _("Fidélité"),
+        (
+            Entree(
+                "privilege",
+                _("PRIVILÈGE"),
+                "etiquette",
+                (
+                    ("fidelite", _("Tableau")),
+                    ("fidelite_points", _("Membres et points")),
+                    ("fidelite_historique", _("Mouvements")),
+                    ("fidelite_niveaux", _("Niveaux")),
+                    ("fidelite_recompenses", _("Récompenses")),
+                    ("fidelite_parrainage", _("Parrainage")),
+                    ("fidelite_conversions", _("À examiner")),
+                    ("fidelite_regles", _("Règles")),
+                ),
+                "parrainages",
+            ),
+            Entree(
+                "cartes",
+                _("Cartes cadeaux"),
+                "etiquette",
+                (
+                    ("cartes_cadeaux", _("Cartes")),
+                    ("cartes_cadeaux_utilisations", _("Utilisations")),
+                    ("cartes_cadeaux_creer", _("Offrir une carte")),
+                ),
+            ),
+        ),
+    ),
+    Groupe(
+        "pilotage",
+        _("Pilotage"),
+        (
+            Entree(
+                "analytics",
+                _("Analytics"),
+                "tableau",
+                (
+                    ("analytics", _("Synthèse")),
+                    ("analytics_ventes", _("Ventes")),
+                    ("analytics_commandes", _("Commandes")),
+                    ("analytics_produits", _("Produits")),
+                    ("analytics_clients", _("Clients")),
+                    ("analytics_geographie", _("Géographie")),
+                    ("analytics_stocks", _("Stocks")),
+                    ("analytics_paiements", _("Paiements")),
+                    ("analytics_fidelite", _("Fidélité")),
+                    ("analytics_conversions", _("Conversions")),
+                ),
+            ),
+            Entree(
+                "finance",
+                _("Finance"),
+                "tableau",
+                (
+                    ("finance", _("Tableau")),
+                    ("finance_transactions", _("Transactions")),
+                    ("finance_remboursements", _("Remboursements")),
+                    ("finance_versements", _("Versements")),
+                    ("rapprochement", _("Rapprochement")),
+                    ("finance_historique", _("Historique")),
+                ),
+                "paiements",
+            ),
+            Entree(
+                "rapports",
+                _("Rapports"),
+                "tableau",
+                (
+                    ("rapports", _("Centre")),
+                    ("rapports_generer", _("Générer")),
+                    ("rapports_planifies", _("Planifiés")),
+                    ("rapports_historique", _("Historique")),
+                ),
+            ),
+        ),
+    ),
+    Groupe(
+        "administration",
+        _("Administration"),
+        (
+            Entree("securite", _("Équipe et sécurité"), "cadenas", (("securite", _("Équipe et sécurité")),)),
+            Entree(
+                "reglages",
+                _("Réglages"),
+                "reglages",
+                (
+                    ("reglages", _("Général")),
+                    ("parametres_logistique", _("Logistique")),
+                    ("parametres_notifications", _("Notifications")),
+                ),
+            ),
+            Entree(
+                "supervision",
+                _("Supervision"),
+                "bouclier",
+                (
+                    ("supervision", _("État des services")),
+                    ("supervision_taches", _("Tâches")),
+                    ("supervision_sortants", _("Messages sortants")),
+                    ("supervision_sauvegardes", _("Sauvegardes")),
+                    ("supervision_incidents", _("Incidents")),
+                ),
+            ),
+        ),
+    ),
+)
+
+# Sections hors barre latérale : profil (menu de l'utilisateur, en-tête).
+HORS_MENU = {"profil"}
+ENTREE_DE = {cle: e for g in MENU for e in g.entrees for cle, _l in e.onglets}
+
+
+def _autorise(user, cle):
+    return user.has_perm(PAR_CLE[cle].permission)
+
+
+def onglets_autorises(user, entree):
+    return [
+        {"cle": cle, "titre": titre, "url": PAR_CLE[cle].url} for cle, titre in entree.onglets if _autorise(user, cle)
+    ]
+
+
+def a_traiter(user):
+    """Actions en attente, chacune selon son droit. Retourne {clé: {nombre, texte, url, niveau}} (nombre > 0)."""
+    from django.utils.translation import ngettext as _n
+
+    res = {}
+
+    def ajouter(cle, nombre, texte, url, niveau="attente"):
+        if nombre:
+            res[cle] = {"nombre": nombre, "texte": texte, "url": url, "niveau": niveau}
+
+    if user.has_perm("accounts.voir_commandes"):
+        from orders.models import Commande, DemandeSAV, StatutLogistique, StatutPaiement, StatutSAV
+
+        n = Commande.objects.filter(
+            statut_paiement=StatutPaiement.PAYE,
+            annulee_le__isnull=True,
+            statut_logistique__in=[StatutLogistique.A_PREPARER, StatutLogistique.EN_PREPARATION],
+        ).count()
+        ajouter(
+            "commandes",
+            n,
+            _n("%(n)d commande à préparer", "%(n)d commandes à préparer", n) % {"n": n},
+            reverse("workshop:commandes"),
+        )
+        n = DemandeSAV.objects.exclude(statut__in=[StatutSAV.CLOTUREE, StatutSAV.REFUSEE]).count()
+        ajouter(
+            "sav",
+            n,
+            _n("%(n)d demande SAV ouverte", "%(n)d demandes SAV ouvertes", n) % {"n": n},
+            reverse("workshop:sav_tableau"),
+        )
+    if user.has_perm("accounts.rapprocher_paiements"):
+        from orders.models import Commande, StatutPaiement
+
+        n = Commande.objects.filter(statut_paiement=StatutPaiement.A_VERIFIER, annulee_le__isnull=True).count()
+        ajouter(
+            "paiements",
+            n,
+            _n("%(n)d paiement à vérifier", "%(n)d paiements à vérifier", n) % {"n": n},
+            reverse("workshop:commandes") + "?file=averifier",
+            "erreur",
+        )
+    if user.has_perm("accounts.gerer_messagerie"):
+        from messaging.models import Conversation, StatutConversation
+
+        n = Conversation.objects.filter(statut=StatutConversation.OUVERTE).count()
+        ajouter(
+            "messages",
+            n,
+            _n("%(n)d conversation ouverte", "%(n)d conversations ouvertes", n) % {"n": n},
+            reverse("workshop:messagerie") + "?statut=ouverte",
+        )
+    if user.has_perm("accounts.gerer_catalogue"):
+        from reviews.models import Avis, StatutAvis
+
+        n = Avis.objects.filter(statut=StatutAvis.EN_ATTENTE).count()
+        ajouter("avis", n, _n("%(n)d avis à modérer", "%(n)d avis à modérer", n) % {"n": n}, reverse("workshop:avis"))
+    if user.has_perm("accounts.valider_promotions"):
+        from promotions.models import Promotion, StatutPromotion
+
+        n = Promotion.objects.filter(statut=StatutPromotion.A_VALIDER).count()
+        ajouter(
+            "promotions",
+            n,
+            _n("%(n)d promotion à valider", "%(n)d promotions à valider", n) % {"n": n},
+            reverse("workshop:promotions"),
+        )
+    if user.has_perm("accounts.gerer_fidelite"):
+        from loyalty.models import Parrainage, StatutParrainage
+
+        n = Parrainage.objects.filter(statut=StatutParrainage.SUSPECT).count()
+        ajouter(
+            "parrainages",
+            n,
+            _n("%(n)d parrainage à examiner", "%(n)d parrainages à examiner", n) % {"n": n},
+            reverse("workshop:fidelite_conversions"),
+        )
+    if user.has_perm("accounts.voir_stock"):
+        from django.db.models import F
+
+        from catalog.models import Statut, Variante
+
+        n = Variante.objects.filter(
+            actif=True,
+            produit__statut=Statut.PUBLIE,
+            produit__nature="simple",
+            stock_physique__lte=F("stock_reserve") + F("seuil_alerte"),
+        ).count()
+        ajouter(
+            "stock",
+            n,
+            _n("%(n)d SKU en rupture ou stock bas", "%(n)d SKU en rupture ou stock bas", n) % {"n": n},
+            reverse("workshop:stock") + "?filtre=bas",
+        )
+    return res
+
+
+def menu_pour(user, actif, compteurs=None):
+    """Groupes et entrées visibles, entrée courante et ses onglets."""
+    compteurs = compteurs or {}
+    groupes, courante = [], None
+    for g in MENU:
+        entrees = []
+        for e in g.entrees:
+            onglets = onglets_autorises(user, e)
+            if not onglets:
+                continue
+            item = {
+                "cle": e.cle,
+                "titre": e.titre,
+                "icone": e.icone,
+                "url": onglets[0]["url"],
+                "description": PAR_CLE[onglets[0]["cle"]].description,
+                "onglets": onglets,
+                "actif": actif in {o["cle"] for o in onglets},
+                "compteur": compteurs.get(e.compteur, {}).get("nombre", 0) if e.compteur else 0,
+                "barre": e.barre and len(onglets) > 1,
+            }
+            if item["actif"]:
+                courante = item
+            entrees.append(item)
+        if entrees:
+            groupes.append(
+                {"cle": g.cle, "titre": g.titre, "entrees": entrees, "ouvert": any(x["actif"] for x in entrees)}
+            )
+    # Peu d'entrées (Logistique, Catalogue) : tout reste ouvert. Sinon seul le groupe courant (tout sur l'accueil).
+    total = sum(len(g["entrees"]) for g in groupes)
+    for g in groupes:
+        g["ouvert"] = g["ouvert"] or total <= 12 or actif in (None, ACCUEIL)
+    return groupes, courante

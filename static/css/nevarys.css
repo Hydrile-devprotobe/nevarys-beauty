@@ -1186,3 +1186,16 @@ body.panneau-actif { overflow: hidden; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
 body[data-animations="reduites"] .squelette, body[data-animations="reduites"] .toasts > li { animation: none; }
+
+/* Menu WORKSHOP regroupé (8 groupes métier) */
+.w-lateral .w-groupe { margin-top: 6px; }
+.w-lateral .w-groupe > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 36px; padding: 0 12px; border-radius: var(--r-m); color: var(--nx-or); font-size: 0.6875rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.w-lateral .w-groupe > summary::-webkit-details-marker { display: none; }
+.w-lateral .w-groupe > summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform var(--d-micro) var(--e-entree); }
+.w-lateral .w-groupe[open] > summary::after { transform: rotate(45deg); }
+.w-lateral .w-groupe > summary:hover { background: var(--nx-surface-2); }
+.w-lateral .w-groupe > summary:focus-visible { outline: 2px solid var(--nx-or); outline-offset: 2px; }
+.w-sections { margin-bottom: 16px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; }
+@media (prefers-reduced-motion: reduce) { .w-lateral .w-groupe > summary::after { transition: none; } }
+.w-contenu [data-a-traiter] ul { list-style: none; padding: 0; margin: 0; }
+.w-contenu [data-a-traiter] .avis { text-decoration: none; }

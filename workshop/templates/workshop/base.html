@@ -1,4 +1,4 @@
-{% load static i18n %}<!doctype html>
+{% load static i18n workshop_menu %}{% menu_workshop as menu %}<!doctype html>
 <html lang="{{ LANGUAGE_CODE|default:'fr' }}">
 <head>
   {% include "includes/tete.html" %}
@@ -13,11 +13,14 @@
     <nav class="w-lateral sur-prune" aria-label="{% translate 'Navigation WORKSHOP' %}">
       <a class="w-logo" href="{% url 'workshop:tableau' %}"><img src="{% static 'img/nevarys-workshop-ivoire.svg' %}" alt="{% translate 'NÉVARYS WORKSHOP — tableau de bord' %}" width="190" height="52"></a>
       <button class="w-bouton-menu" type="button" aria-expanded="false" aria-controls="w-menu" data-menu-bascule data-libelle-ouvrir="{% translate 'Menu' %}" data-libelle-fermer="{% translate 'Fermer' %}">{% include "includes/icone.html" with nom="menu" %}<span data-libelle-menu>{% translate "Menu" %}</span></button>
-      <div class="w-menu" id="w-menu" data-replie="true"><ul>
-        <li><a href="{% url 'workshop:tableau' %}"{% if actif == "tableau" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="tableau" %}{% translate "Tableau de bord" %}</a></li>
-        {% for s in sections %}<li><a href="{{ s.url }}"{% if actif == s.cle %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom=s.icone %}{{ s.titre }}</a></li>{% endfor %}
-        {% if peut_gerer_equipe %}<li><a href="{% url 'admin:index' %}">{% include "includes/icone.html" with nom="cadenas" %}{% translate "Équipe et journal" %}</a></li>{% endif %}
-      </ul></div>
+      <div class="w-menu" id="w-menu" data-replie="true">
+        <ul><li><a href="{% url 'workshop:tableau' %}"{% if actif == "tableau" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="tableau" %}{% translate "Accueil" %}{% if menu.a_traiter %}<span class="compteur"><span class="sr-only">{% translate "types d’actions à traiter" %} : </span>{{ menu.a_traiter|length }}</span>{% endif %}</a></li></ul>
+        {% for g in menu.groupes %}<details class="w-groupe" data-groupe="{{ g.cle }}"{% if g.ouvert %} open{% endif %}>
+          <summary>{{ g.titre }}</summary>
+          <ul>{% for e in g.entrees %}<li><a href="{{ e.url }}"{% if e.actif %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom=e.icone %}{{ e.titre }}{% if e.compteur %}<span class="compteur"><span class="sr-only">{% translate "à traiter" %} : </span>{{ e.compteur }}</span>{% endif %}</a></li>{% endfor %}
+          {% if g.cle == "administration" and peut_gerer_equipe %}<li><a href="{% url 'admin:index' %}">{% include "includes/icone.html" with nom="cadenas" %}{% translate "Administration avancée" %}</a></li>{% endif %}</ul>
+        </details>{% endfor %}
+      </div>
       {% if bandeau_environnement %}<p class="w-env"><strong>{{ bandeau_environnement }}</strong><span class="w-env-detail"><br>{% translate "Données fictives · aucun service réel" %}</span></p>{% endif %}
     </nav>
     <div class="w-principal">
@@ -32,12 +35,14 @@
         <div class="w-utilisateur">
           <span class="initiales" aria-hidden="true">{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}</span>
           <span>{{ user.get_full_name }}<br>{% for r in roles %}<span class="badge-role">{{ r }}</span> {% endfor %}</span>
+          <a class="btn-icone" href="{% url 'workshop:profil' %}"{% if actif == "profil" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="utilisateur" %}<span class="sr-only">{% translate "Mon profil" %}</span></a>
           <a class="btn-icone" href="{% url 'comptes:gestion_mfa' %}">{% include "includes/icone.html" with nom="bouclier" %}<span class="sr-only">{% translate "Mon second facteur" %}</span></a>
           <form method="post" action="{% url 'comptes:deconnexion' %}">{% csrf_token %}<button class="btn-icone" type="submit">{% include "includes/icone.html" with nom="sortie" %}<span class="sr-only">{% translate "Se déconnecter" %}</span></button></form>
         </div>
       </header>
       <main id="contenu" class="w-contenu" tabindex="-1">
         {% include "includes/messages.html" %}
+        {% if menu.courante.barre %}<nav class="onglets w-sections" aria-label="{% blocktranslate with t=menu.courante.titre %}Sections : {{ t }}{% endblocktranslate %}">{% for o in menu.courante.onglets %}<a href="{{ o.url }}"{% if o.cle == actif %} aria-current="page"{% endif %}>{{ o.titre }}</a>{% endfor %}</nav>{% endif %}
         {% block contenu %}{% endblock %}
       </main>
     </div>

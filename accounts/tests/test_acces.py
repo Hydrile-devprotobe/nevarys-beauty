@@ -248,7 +248,7 @@ class RolesTests(TestCase):
                 "/admin/operations/auditevent/": 200,
             },
         )
-        self.assertContains(client.get("/"), "Équipe et journal")
+        self.assertContains(client.get("/"), "Administration avancée")
 
     def test_matrice_catalogue(self):
         client = self._acces(
