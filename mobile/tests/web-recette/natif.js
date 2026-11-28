@@ -38,6 +38,7 @@ const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); consol
   const visible = loc => loc.filter({ visible: true }).first();
   const voir = (t, o = {}) => visible(p.getByText(t, { exact: o.exact ?? false })).waitFor({ timeout: o.timeout ?? 9000 });
   const touche = (t, exact = true) => visible(p.getByText(t, { exact })).click();
+  const bouton = re => visible(p.getByRole('button', { name: re })).click();
   const libelle = t => p.getByLabel(t).first();
   const photo = async nom => p.screenshot({ path: `${out}/${nom}.png` });
   let arret = false;
@@ -134,10 +135,10 @@ const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); consol
     await p.locator('[aria-label="Accueil"]').first().click();
     await p.getByRole('button', { name: /^Voir /i }).first().click(); await voir('Avis clients');
     await p.getByRole('button', { name: /Ajouter .* aux favoris/ }).first().click(); await voir('Ajouté à vos favoris');
-    await p.goBack(); await p.locator('[aria-label="Compte"]').first().click(); await touche('Mes favoris'); await voir('Parfums'); await photo('c5-favoris');
+    await p.goBack(); await p.locator('[aria-label="Compte"]').first().click(); await bouton(/^Mes favoris/); await voir('Afnan'); await photo('c5-favoris');
   });
   await etape('C6 adresses : ajout puis liste', async () => {
-    await p.goBack(); await touche('Mes adresses'); await touche('Ajouter une adresse'); await voir('Nom de l’adresse');
+    await p.goBack(); await bouton(/^Mes adresses/); await bouton(/^Ajouter une adresse/); await voir('Nom de l’adresse');
     await p.getByLabel('Nom de l’adresse').fill('Domicile'); await p.getByLabel('Destinataire').fill('Aïcha Ngono'); await p.getByLabel('Téléphone de livraison').fill('699000000');
     await p.getByText(/^Douala$/).click(); await touche('Akwa'); await touche('Enregistrer');
     await voir('Domicile'); await photo('c6-adresses');
@@ -148,7 +149,7 @@ const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); consol
   });
   await etape('C8 cartes cadeaux : ajout d’une carte offerte, solde, détail', async () => {
     const code = django(`from giftcards import services as c; from accounts.tests.outils import creer_compte; u=creer_compte(email="dir-${Date.now()}@example.com"); print("CODE=" + c.offrir(25000, u, "Recette")[1])`).match(/CODE=(\S+)/)[1];
-    await p.locator('[aria-label="Compte"]').first().click(); await touche('Cartes cadeaux'); await voir('Aucune carte pour le moment');
+    await p.locator('[aria-label="Compte"]').first().click(); await bouton(/^Cartes cadeaux/); await voir('Aucune carte pour le moment');
     await touche('Ajouter une carte reçue'); await p.getByLabel('Code de la carte').fill('FAUX-CODE-0000-0000'); await touche('Ajouter la carte'); await voir(/pas valable/);
     await p.getByLabel('Code de la carte').fill(code); await touche('Ajouter la carte'); await voir('25');
     await photo('c8-cartes');
@@ -164,7 +165,7 @@ const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); consol
     await touche('Confidentialité et données'); await voir('Supprimer mon compte'); await photo('c10-confidentialite');
   });
   await etape('C11 déconnexion puis reconnexion', async () => {
-    await p.goBack(); await p.goBack(); await touche('Se déconnecter'); await touche('Se déconnecter');
+    await p.goBack(); await p.goBack(); await bouton(/^Se déconnecter/); await touche('Se déconnecter');
     await voir('Votre espace NÉVARYS'); await touche('Se connecter');
     await p.getByLabel('Adresse e-mail').fill(email); await p.getByLabel('Mot de passe', { exact: true }).fill(MDP);
     await touche('Se connecter'); await voir('Bonjour', { timeout: 20000 });
@@ -172,7 +173,7 @@ const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); consol
 
   // --- Coffrets, Box et abonnements ---
   await etape('D1 coffret : contenu et ajout au panier', async () => {
-    await p.locator('[aria-label="Accueil"]').first().click(); await touche('Coffrets'); await p.getByRole('button', { name: /Coffret|coffret/ }).first().click();
+    await p.locator('[aria-label="Accueil"]').first().click(); await bouton(/^Coffrets/); await bouton(/coffret/i);
     await voir('Contenu du coffret'); await photo('d1-coffret'); await p.getByText(/^Ajouter au panier/).click(); await voir('ajouté au panier');
   });
   await etape('D2 Box : configurateur (exactement N articles), validation serveur', async () => {
