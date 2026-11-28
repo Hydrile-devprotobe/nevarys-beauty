@@ -170,7 +170,7 @@ const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); consol
     await touche('Confidentialité et données'); await voir('Supprimer mon compte'); await photo('c10-confidentialite');
   });
   await etape('C11 déconnexion puis reconnexion', async () => {
-    await onglet('Compte'); await bouton(/^Se déconnecter/); await touche('Se déconnecter');
+    await onglet('Compte'); await bouton(/^Se déconnecter/); await p.getByText('Se déconnecter', { exact: true }).last().click();
     await voir('Votre espace NÉVARYS'); await touche('Se connecter');
     await p.getByLabel('Adresse e-mail').fill(email); await p.getByLabel('Mot de passe', { exact: true }).fill(MDP);
     await touche('Se connecter'); await voir('Bonjour', { timeout: 20000 });
