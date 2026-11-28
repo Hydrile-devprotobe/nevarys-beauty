@@ -82,6 +82,7 @@ urlpatterns = [
     path("suivi/<str:jeton>/annuler/", apres_vente.annuler, name="annuler"),
     path("suivi/<str:jeton>/retour/<str:type_demande>/", apres_vente.retour, name="retour"),
     path("suivi/<str:jeton>/remboursement/", apres_vente.remboursement, name="remboursement"),
+    path("suivi/<str:jeton>/recu/", apres_vente.recu_paiement, name="recu_paiement"),
     path("suivi/<str:jeton>/justificatif.pdf", apres_vente.justificatif, name="justificatif"),
     path("aide/", achat.aide, name="aide"),
     path("legal/", legal.hub, name="legal"),

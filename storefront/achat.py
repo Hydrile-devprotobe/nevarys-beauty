@@ -26,7 +26,7 @@ from orders import services as commandes
 from orders.models import Commande, DemandeSAV, Politique, StatutPaiement, TypeSAV
 from payments import services as paiements
 from payments.fournisseurs import simule
-from payments.models import PaiementSimule, TentativePaiement
+from payments.models import PaiementSimule, StatutTentative, TentativePaiement
 from promotions import services as promos
 from reviews import services as avis_services
 
@@ -410,6 +410,7 @@ def suivi(request, jeton):
         return redirect("suivi", jeton=jeton)
     commande_obj.refresh_from_db()
     t = paiements.tentative_active(commande_obj)
+    derniere = t or commande_obj.tentatives.order_by("-cree_le", "-pk").first()
     reponse = render(
         request,
         "storefront/achat/suivi.html",
@@ -418,6 +419,11 @@ def suivi(request, jeton):
             "commande": commande_obj,
             "jeton": jeton,
             "tentative": t,
+            "paiement_annule": bool(
+                derniere
+                and derniere.statut == StatutTentative.ANNULEE
+                and commande_obj.statut_paiement != StatutPaiement.PAYE
+            ),
             "statut": STATUT_PUBLIC[commande_obj.statut_paiement],
             "livraison": LIVRAISON_PUBLIQUE.get(commande_obj.statut_logistique),
             "lignes": commande_obj.lignes.all(),

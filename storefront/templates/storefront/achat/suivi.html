@@ -12,11 +12,12 @@
         {% elif statut == "review" %}<div class="rond rond--verif">{% include "includes/icone.html" with nom="alerte" taille="l" %}</div>
         {% else %}<div class="rond rond--erreur">{% include "includes/icone.html" with nom="refus" taille="l" %}</div>{% endif %}
         <div class="pile-s">
-          <h2 class="titre-edito t-m">{% if commande.annulee_le %}{% translate "Commande annulée" %}{% else %}{{ commande.get_statut_paiement_display }}{% endif %}</h2>
+          <h2 class="titre-edito t-m">{% if commande.annulee_le %}{% translate "Commande annulée" %}{% elif paiement_annule %}{% translate "Paiement annulé" %}{% else %}{{ commande.get_statut_paiement_display }}{% endif %}</h2>
           {% if livraison %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="camion" %}{% if livraison == "preparing" %}{% translate "En préparation" %}{% elif livraison == "shipped" %}{% translate "Expédiée" %}{% else %}{% translate "Livrée" %}{% endif %}</span>{% endif %}
           {% if commande.annulee_le %}<p>{% translate "Cette commande a été annulée. Le détail et, le cas échéant, le remboursement à effectuer figurent plus bas." %}</p>
           {% elif statut == "pending" %}<p>{% blocktranslate with t=commande.total|fcfa op=operateur h=commande.reservation_expire_le|time:"H:i" %}Validez la demande de paiement de <strong>{{ t }}</strong> sur votre téléphone {{ op }}. Vos articles sont réservés jusqu’à {{ h }} (heure de Douala).{% endblocktranslate %}</p>
           {% elif statut == "paid" %}<p>{% blocktranslate with t=commande.total|fcfa op=operateur %}Merci. Le paiement de <strong>{{ t }}</strong> a été vérifié auprès de {{ op }}. Un reçu vous est envoyé par e-mail.{% endblocktranslate %}</p>
+          {% elif paiement_annule %}<p data-paiement-annule>{% blocktranslate with op=operateur %}Le paiement a été annulé sur {{ op }} : aucun montant n’a été prélevé. Vos articles ne sont plus réservés ; vous pouvez reprendre votre panier et payer à nouveau.{% endblocktranslate %}</p>
           {% elif statut == "failed" %}<p>{% blocktranslate with op=operateur %}{{ op }} n’a pas validé le paiement. Vos articles ne sont plus réservés ; vous pouvez reprendre votre panier.{% endblocktranslate %}</p>
           {% elif statut == "expired" %}<p>{% translate "Le délai de validation est dépassé. Aucun paiement n’a été confirmé et la réservation a été libérée." %}</p>
           {% else %}<p>{% translate "Notre équipe vérifie ce paiement avec le prestataire avant de préparer la commande." %} <strong>{% translate "Ne refaites pas de paiement." %}</strong> {% translate "Nous vous contactons sous 24 h ouvrées au numéro de livraison." %}</p>{% endif %}
@@ -57,7 +58,7 @@
         {% if peut_retour %}<a class="btn btn--discret btn--compact" href="{% url 'retour' jeton 'retour' %}">{% translate "Retourner un article" %}</a><a class="btn btn--discret btn--compact" href="{% url 'retour' jeton 'echange' %}">{% translate "Échanger un article" %}</a>{% endif %}
         {% if statut == "paid" and not commande.annulee_le %}<a class="btn btn--discret btn--compact" href="{% url 'remboursement' jeton %}">{% translate "Demander un remboursement" %}</a>{% endif %}
         {% if peut_annuler %}<a class="btn btn--discret btn--compact" href="{% url 'annuler' jeton %}">{% translate "Annuler la commande" %}</a>{% endif %}
-        {% if statut == "paid" %}<a class="btn btn--discret btn--compact" href="{% url 'justificatif' jeton %}">{% translate "Justificatif (PDF)" %}</a>{% endif %}
+        {% if statut == "paid" %}<a class="btn btn--discret btn--compact" href="{% url 'recu_paiement' jeton %}">{% translate "Reçu de paiement" %}</a><a class="btn btn--discret btn--compact" href="{% url 'justificatif' jeton %}">{% translate "Justificatif (PDF)" %}</a>{% endif %}
       </div>
       <a class="btn btn--discret" href="{% url 'sav' jeton %}">{% translate "Poser une question au service client" %}</a>
     </section>

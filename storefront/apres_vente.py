@@ -159,3 +159,24 @@ def justificatif(request, jeton):
     reponse["Content-Disposition"] = f'attachment; filename="justificatif-{commande.reference}.pdf"'
     reponse["Cache-Control"] = "private, no-store"
     return reponse
+
+
+@never_cache
+@require_http_methods(["GET"])
+def recu_paiement(request, jeton):
+    """Reçu de paiement (B065) : preuve de l'encaissement Mobile Money, imprimable. Ce n'est pas une facture fiscale."""
+    commande = _commande(jeton)
+    if commande.statut_paiement != StatutPaiement.PAYE:
+        raise Http404
+    tentative = commande.tentatives.filter(statut="reussie").order_by("-verifie_le", "-pk").first()
+    reponse = _rendu(
+        request,
+        "storefront/achat/recu.html",
+        commande,
+        jeton,
+        tentative=tentative,
+        entreprise=profil_public(),
+        operateur=commande.get_operateur_display(),
+    )
+    reponse["Cache-Control"] = "private, no-store"
+    return reponse

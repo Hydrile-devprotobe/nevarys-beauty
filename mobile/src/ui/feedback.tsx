@@ -1,7 +1,7 @@
 // Retours à l'utilisateur : toasts, confirmations, états vide / erreur / chargement, bandeau hors connexion.
 // Tout est annoncé aux lecteurs d'écran (live regions) ; les animations respectent « Réduire les animations ».
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, Modal, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { QueryState } from '../state/query';
 import { useOnline } from '../state/network';
@@ -107,6 +107,15 @@ export function OfflineBanner() {
   </View>;
 }
 
+/** M003 : invitation non bloquante ; l'installation passe par le lien de distribution de recette (aucune boutique publiée). */
+export function UpdateBanner({ version, onDismiss }: { version: string; onDismiss: () => void }) {
+  return <View style={styles.update} accessibilityRole="summary" accessibilityLiveRegion="polite">
+    <Icon name="info" size={16} color={colors.text} />
+    <Text style={styles.updateText} maxFontSizeMultiplier={1.4}>Version {version} disponible — installez-la depuis le lien de distribution NÉVARYS.</Text>
+    <Pressable onPress={onDismiss} accessibilityRole="button" accessibilityLabel="Masquer l'information de mise à jour" hitSlop={12} style={styles.updateClose}><Icon name="close" size={16} color={colors.text} /></Pressable>
+  </View>;
+}
+
 export function Skeleton({ height = 80, width = '100%', radius = 14 }: { height?: number; width?: number | `${number}%`; radius?: number }) {
   const reduce = useReduceMotion();
   const pulse = useRef(new Animated.Value(0.45)).current;
@@ -151,4 +160,7 @@ const styles = StyleSheet.create({
   stale: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.imperial, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: colors.border },
   offline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.gold, paddingHorizontal: 14, paddingBottom: 8 },
   offlineText: { color: colors.onGold, fontFamily: fonts.bold, fontSize: 12, flexShrink: 1 },
+  update: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surface3, paddingHorizontal: 14, paddingVertical: 8 },
+  updateText: { color: colors.text, fontFamily: fonts.bold, fontSize: 12, flex: 1 },
+  updateClose: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

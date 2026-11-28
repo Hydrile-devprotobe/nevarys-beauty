@@ -1,0 +1,33 @@
+{% extends "storefront/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% blocktranslate with ref=commande.reference %}Reçu de paiement {{ ref }}{% endblocktranslate %}{% endblock %}
+{% block canonique %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite recu-paiement">
+  <p class="surtitre marge-haut">{{ entreprise.nom_commercial|default:"NÉVARYS BEAUTY" }}</p>
+  <h1 class="titre-edito t-xl">{% translate "Reçu de paiement" %}</h1>
+  <div class="avis avis--info petit">{% include "includes/icone.html" with nom="info" %}<span>{% translate "Ce reçu atteste l’encaissement Mobile Money vérifié auprès du prestataire. Il ne constitue pas une facture fiscale." %}</span></div>
+  <section class="carte pile-s" aria-labelledby="recu-titre">
+    <h2 id="recu-titre" class="t-m">{% blocktranslate with ref=commande.reference %}Commande {{ ref }}{% endblocktranslate %}</h2>
+    <dl class="liste-definitions" data-recu>
+      <dt>{% translate "Montant encaissé" %}</dt><dd><strong data-recu-montant>{{ commande.total|fcfa }}</strong></dd>
+      {% if commande.carte_cadeau %}<dt>{% translate "Réglé par carte cadeau" %}</dt><dd>{{ commande.carte_cadeau|fcfa }}</dd>{% endif %}
+      <dt>{% translate "Moyen de paiement" %}</dt><dd>{{ operateur }}</dd>
+      <dt>{% translate "Date de confirmation" %}</dt><dd>{% if commande.paye_le %}{{ commande.paye_le|date:"j F Y, H:i" }} ({% translate "heure de Douala" %}){% else %}—{% endif %}</dd>
+      {% if tentative %}<dt>{% translate "Référence de transaction" %}</dt><dd><code>{{ tentative.reference_marchande }}</code></dd>{% endif %}
+      <dt>{% translate "Statut" %}</dt><dd><span class="statut statut--ok">{{ commande.get_statut_paiement_display }}</span></dd>
+    </dl>
+    <h3 class="t-s">{% translate "Détail" %}</h3>
+    <ul class="liste-simple petit">{% for l in commande.lignes.all %}<li>{{ l.quantite }} × {{ l.produit_nom }}{% if l.variante_libelle %} ({{ l.variante_libelle }}){% endif %} — {{ l.total|fcfa }}</li>{% endfor %}</ul>
+    <dl class="liste-definitions petit">
+      <dt>{% translate "Sous-total" %}</dt><dd>{{ commande.sous_total|fcfa }}</dd>
+      {% if commande.remise %}<dt>{% translate "Remise" %}</dt><dd>− {{ commande.remise|fcfa }}</dd>{% endif %}
+      <dt>{% translate "Livraison" %}</dt><dd>{{ commande.frais_livraison|fcfa }}</dd>
+    </dl>
+    {% if entreprise.raison_sociale %}<p class="tres-petit texte-sourdine">{{ entreprise.raison_sociale }}{% if entreprise.adresse %} · {{ entreprise.adresse }}{% endif %}{% if entreprise.ville %}, {{ entreprise.ville }}{% endif %}</p>{% endif %}
+  </section>
+  <div class="actions">
+    <a class="btn btn--discret" href="{% url 'suivi' jeton %}">{% translate "Retour au suivi" %}</a>
+    <a class="btn btn--discret" href="{% url 'justificatif' jeton %}">{% translate "Justificatif (PDF)" %}</a>
+  </div>
+</div>
+{% endblock %}
