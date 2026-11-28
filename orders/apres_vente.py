@@ -19,7 +19,7 @@ from inventory.models import TypeMouvement
 from operations.models import AuditEvent, journaliser
 from operations.outbox import mettre_en_file
 
-from .models import Commande, DemandeSAV, StatutLogistique, StatutPaiement, StatutSAV, TypeSAV
+from .models import Commande, DemandeSAV, StatutLogistique, StatutPaiement, StatutReservation, StatutSAV, TypeSAV
 from .services import ALPHABET, evenement
 
 MOTIFS_RETOUR = [
@@ -83,10 +83,13 @@ def annuler(commande, *, par, motif="", acteur=None):
         if payee:
             if c.statut_logistique != StatutLogistique.A_PREPARER:
                 raise ApresVenteRefuse(_l("La préparation a commencé : l'annulation n'est plus possible."))
-            for ligne in c.lignes.order_by("variante_id"):
+            # Remise en stock de ce qui a été réellement consommé (articles simples ou composants des coffrets).
+            for reservation in (
+                c.reservations.select_for_update().filter(statut=StatutReservation.CONVERTIE).order_by("variante_id")
+            ):
                 stock.ajuster(
-                    ligne.variante_id,
-                    ligne.quantite,
+                    reservation.variante_id,
+                    reservation.quantite,
                     TypeMouvement.ANNULATION,
                     f"Annulation de la commande {c.reference}",
                     auteur_libelle=libelle,

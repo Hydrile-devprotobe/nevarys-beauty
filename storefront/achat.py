@@ -86,6 +86,15 @@ def panier(request):
     )
 
 
+def _page_produit(produit):
+    """Adresse de la fiche : coffrets et Box ont leurs propres pages."""
+    if produit.nature == "coffret":
+        return reverse("coffret", args=[produit.slug])
+    if produit.nature == "box":
+        return reverse("box_detail", args=[produit.slug])
+    return reverse("produit", args=[produit.slug])
+
+
 @require_POST
 def panier_ajouter(request):
     marche = marche_actif()
@@ -97,7 +106,23 @@ def panier_ajouter(request):
     if variante.disponible < 1:
         messages.error(request, _("Cet article est en rupture de stock."))
         return redirect("produit", slug=variante.produit.slug)
-    commandes.ajouter_au_panier(commandes.panier_de_session(request.session, creer=True), variante)
+    selection = [x for x in request.POST.getlist("selection") if x][:20]
+    personnalisation = {
+        "message": request.POST.get("message_cadeau", ""),
+        "destinataire": request.POST.get("destinataire", ""),
+    }
+    try:
+        if selection or variante.composants.exists():
+            commandes.besoins_de(variante, 1, selection)  # sélection valide pour cet article, sinon refus explicite
+    except commandes.CommandeRefusee as refus:
+        messages.error(request, refus.message)
+        return redirect(_page_produit(variante.produit))
+    commandes.ajouter_au_panier(
+        commandes.panier_de_session(request.session, creer=True),
+        variante,
+        selection=selection,
+        personnalisation=personnalisation,
+    )
     messages.success(request, _("%(p)s ajouté au panier.") % {"p": variante.produit.nom})
     return redirect("panier")
 
@@ -214,7 +239,12 @@ def commande(request):
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         coordonnees = commandes.Coordonnees(d["nom"], d["telephone"], d["email"], d["zone"], d["quartier"], d["repere"])
-        demandes = [commandes.LigneDemandee(lg["variante"].sku, lg["quantite"], lg["prix"]) for lg in lignes]
+        demandes = [
+            commandes.LigneDemandee(
+                lg["variante"].sku, lg["quantite"], lg["prix"], tuple(lg["selection"]), lg["personnalisation"]
+            )
+            for lg in lignes
+        ]
         try:
             nouvelle = commandes.creer_commande(
                 marche,

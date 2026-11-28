@@ -32,7 +32,8 @@ def stock(request):
     recherche = request.GET.get("q", "").strip()[:60]
     qs = Variante.objects.select_related("produit", "produit__categorie").order_by("produit__nom", "ordre", "sku")
     if filtre in FILTRES:
-        qs = qs.filter(FILTRES[filtre], actif=True)
+        # Coffrets et Box n'ont pas de stock propre (calculé d'après leurs composants) : jamais en alerte.
+        qs = qs.filter(FILTRES[filtre], actif=True, produit__nature="simple")
     if recherche:
         qs = qs.filter(Q(sku__icontains=recherche) | Q(produit__nom__icontains=recherche))
     return render(

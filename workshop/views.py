@@ -36,7 +36,7 @@ def _indicateurs(user, maintenant):
         from catalog.models import Statut, Variante
 
         ruptures = Variante.objects.filter(
-            actif=True, produit__statut=Statut.PUBLIE, stock_physique__lte=F("stock_reserve")
+            actif=True, produit__statut=Statut.PUBLIE, produit__nature="simple", stock_physique__lte=F("stock_reserve")
         ).order_by("sku")
         tuiles["ruptures"] = {"nombre": ruptures.count(), "skus": list(ruptures.values_list("sku", flat=True)[:4])}
     if user.has_perm("accounts.gerer_campagnes"):

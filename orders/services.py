@@ -10,6 +10,7 @@ import hashlib
 import hmac
 import secrets
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -20,7 +21,7 @@ from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from catalog.models import ClasseFiscale, Prix, Statut, Variante, ZoneLivraison
+from catalog.models import ClasseFiscale, ComposantVariante, Prix, Statut, Variante, ZoneLivraison
 from catalog.templatetags.catalogue import fcfa
 from inventory.models import MouvementStock, TypeMouvement
 
@@ -65,6 +66,53 @@ class LigneDemandee:
     sku: str
     quantite: int
     prix_attendu: int | None = None
+    selection: tuple = ()  # Box configurable : SKU choisis
+    personnalisation: dict | None = None  # cadeau : message, destinataire
+
+
+def nettoyer_personnalisation(donnees):
+    """Message cadeau et destinataire : texte brut borné, jamais interprété comme du HTML."""
+    donnees = donnees or {}
+    message = " ".join(str(donnees.get("message", "")).split())[:200]
+    destinataire = " ".join(str(donnees.get("destinataire", "")).split())[:60]
+    return {k: v for k, v in (("message", message), ("destinataire", destinataire)) if v}
+
+
+def besoins_de(variante, quantite, selection=()):
+    """Unités de stock nécessaires par variante pour une ligne (Counter). Valide la sélection d'une Box configurable.
+
+    Un article simple consomme son propre stock ; un coffret ou une Box consomme celui de ses composants.
+    """
+    liens = list(variante.composants.select_related("composant"))
+    choisis = list(dict.fromkeys(selection or ()))
+    if not liens:
+        if choisis:
+            raise CommandeRefusee("coordonnees", _("Cet article ne propose pas de sélection."), {"lignes": "selection"})
+        return Counter({variante.pk: quantite})
+    n = variante.produit.nb_choix
+    options = {lien.composant.sku: lien for lien in liens if lien.optionnel}
+    if options and not n:
+        raise CommandeRefusee("stock", _("%(p)s n'est pas disponible.") % {"p": variante.produit.nom})
+    besoins = Counter()
+    for lien in liens:
+        if not lien.optionnel:
+            besoins[lien.composant_id] += lien.quantite * quantite
+    if n:
+        if len(choisis) != n or any(sku not in options for sku in choisis):
+            raise CommandeRefusee(
+                "coordonnees",
+                _("Choisissez exactement %(n)d articles pour %(p)s.") % {"n": n, "p": variante.produit.nom},
+                {"lignes": "selection"},
+            )
+        if quantite != 1:
+            raise CommandeRefusee(
+                "coordonnees", _("Une Box personnalisée se commande à l'unité."), {"lignes": "quantite"}
+            )
+        for sku in choisis:
+            besoins[options[sku].composant_id] += options[sku].quantite
+    elif choisis:
+        raise CommandeRefusee("coordonnees", _("Cet article ne propose pas de sélection."), {"lignes": "selection"})
+    return besoins
 
 
 # --- Jetons de suivi --------------------------------------------------------
@@ -153,12 +201,22 @@ def panier_de_session(session, creer=False):
     return panier
 
 
-def ajouter_au_panier(panier, variante, quantite=1):
+def ajouter_au_panier(panier, variante, quantite=1, selection=None, personnalisation=None):
     quantite = max(1, min(QUANTITE_MAX, quantite))
-    ligne, cree = LignePanier.objects.get_or_create(panier=panier, variante=variante, defaults={"quantite": quantite})
+    selection = list(dict.fromkeys(selection or ()))
+    perso = nettoyer_personnalisation(personnalisation)
+    ligne, cree = LignePanier.objects.get_or_create(
+        panier=panier,
+        variante=variante,
+        defaults={"quantite": quantite, "selection": selection, "personnalisation": perso},
+    )
     if not cree:
-        ligne.quantite = min(QUANTITE_MAX, ligne.quantite + quantite)
-        ligne.save(update_fields=["quantite"])
+        ligne.quantite = 1 if selection else min(QUANTITE_MAX, ligne.quantite + quantite)
+        if selection:
+            ligne.selection = selection  # une Box configurée remplace la précédente
+        if perso:
+            ligne.personnalisation = perso
+        ligne.save(update_fields=["quantite", "selection", "personnalisation"])
     return ligne
 
 
@@ -181,6 +239,8 @@ def lignes_du_panier(panier, marche):
                 "total": (prix or 0) * ligne.quantite,
                 "vendable": vendable,
                 "disponible": v.disponible,
+                "selection": ligne.selection,
+                "personnalisation": ligne.personnalisation,
             }
         )
     return resultat
@@ -191,7 +251,13 @@ def restaurer_panier(session, commande):
     panier = panier_de_session(session, creer=True)
     panier.lignes.all().delete()
     for ligne in commande.lignes.all():
-        LignePanier.objects.create(panier=panier, variante=ligne.variante, quantite=ligne.quantite)
+        LignePanier.objects.create(
+            panier=panier,
+            variante=ligne.variante,
+            quantite=ligne.quantite,
+            selection=ligne.selection,
+            personnalisation=ligne.personnalisation,
+        )
     return panier
 
 
@@ -241,18 +307,23 @@ def creer_commande(
     if not demandes:
         raise CommandeRefusee("coordonnees", _("Votre panier est vide."), {"lignes": "vide"})
 
-    # Verrous ordonnés par clé primaire : deux paniers ne s'interbloquent pas.
-    variantes = list(
-        Variante.objects.select_for_update()
-        .filter(sku__in=demandes)
+    # Verrous ordonnés par clé primaire (lignes ET composants) : deux paniers ne s'interbloquent pas.
+    lues = list(Variante.objects.filter(sku__in=demandes).select_related("produit__categorie"))
+    if len(lues) != len(demandes):
+        raise CommandeRefusee("stock", _("Un article n'est plus au catalogue."))
+    composants_ids = set(ComposantVariante.objects.filter(parent__in=lues).values_list("composant_id", flat=True))
+    verrouillees = {
+        v.pk: v
+        for v in Variante.objects.select_for_update()
+        .filter(pk__in={v.pk for v in lues} | composants_ids)
         .select_related("produit__categorie")
         .order_by("pk")
-    )
-    if len(variantes) != len(demandes):
-        raise CommandeRefusee("stock", _("Un article n'est plus au catalogue."))
+    }
+    variantes = sorted((verrouillees[v.pk] for v in lues), key=lambda v: v.pk)
     prix = dict(Prix.objects.filter(variante__in=variantes, marche=marche).values_list("variante_id", "montant"))
     taux = dict(ClasseFiscale.objects.filter(marche=marche).values_list("code", "taux_pb"))
     lignes_commande, sous_total, taxes = [], 0, 0
+    besoins_total = Counter()
     for v in variantes:
         demande = demandes[v.sku]
         produit = v.produit
@@ -262,23 +333,29 @@ def creer_commande(
             raise CommandeRefusee(
                 "prix", _("Le prix de %(p)s a changé : %(n)s.") % {"p": produit.nom, "n": fcfa(prix[v.pk])}
             )
-        if v.disponible < demande.quantite:
-            raise CommandeRefusee(
-                "stock", _("Stock insuffisant pour %(p)s %(v)s.") % {"p": produit.nom, "v": v.libelle}
-            )
-        autorisees = list(produit.zones_autorisees.values_list("pk", flat=True))
-        if autorisees and zone.pk not in autorisees:
-            raise CommandeRefusee(
-                "coordonnees",
-                _("%(p)s ne peut pas être livré à %(z)s.") % {"p": produit.nom, "z": zone.libelle},
-                {"zone": "non_autorisee"},
-            )
+        besoins = besoins_de(v, demande.quantite, demande.selection)
+        for composant_id, unites in besoins.items():
+            if verrouillees[composant_id].disponible < besoins_total[composant_id] + unites:
+                raise CommandeRefusee(
+                    "stock", _("Stock insuffisant pour %(p)s %(v)s.") % {"p": produit.nom, "v": v.libelle}
+                )
+        besoins_total.update(besoins)
+        # Transport : le produit vendu et chacun de ses composants doivent être livrables dans la zone.
+        a_verifier = [produit] + [verrouillees[c].produit for c in besoins if c != v.pk]
+        for concerne in a_verifier:
+            autorisees = list(concerne.zones_autorisees.values_list("pk", flat=True))
+            if autorisees and zone.pk not in autorisees:
+                raise CommandeRefusee(
+                    "coordonnees",
+                    _("%(p)s ne peut pas être livré à %(z)s.") % {"p": concerne.nom, "z": zone.libelle},
+                    {"zone": "non_autorisee"},
+                )
         total_ligne = prix[v.pk] * demande.quantite
         taux_pb = taux.get(produit.code_fiscal, 0)
         taxe = round(total_ligne * taux_pb / (10000 + taux_pb))
         sous_total += total_ligne
         taxes += taxe
-        lignes_commande.append((v, demande.quantite, prix[v.pk], taux_pb, taxe, total_ligne))
+        lignes_commande.append((v, demande, prix[v.pk], taux_pb, taxe, total_ligne))
     total = sous_total + zone.frais
     if total_attendu is not None and total_attendu != total:
         raise CommandeRefusee("prix", _("Le total a changé : %(t)s.") % {"t": fcfa(total)})
@@ -310,21 +387,25 @@ def creer_commande(
     )
     commande.jeton_empreinte = empreinte_jeton(jeton_de(commande))
     commande.save()
-    for v, quantite, prix_unitaire, taux_pb, taxe, total_ligne in lignes_commande:
+    for v, demande, prix_unitaire, taux_pb, taxe, total_ligne in lignes_commande:
         LigneCommande.objects.create(
             commande=commande,
             variante=v,
             sku=v.sku,
             produit_nom=v.produit.nom,
             variante_libelle=v.libelle,
-            quantite=quantite,
+            quantite=demande.quantite,
             prix_unitaire=prix_unitaire,
             taux_taxe_pb=taux_pb,
             taxe_incluse=taxe,
             total=total_ligne,
+            selection=list(dict.fromkeys(demande.selection or ())),
+            personnalisation=nettoyer_personnalisation(demande.personnalisation),
         )
-        Reservation.objects.create(commande=commande, variante=v, quantite=quantite)
-        Variante.objects.filter(pk=v.pk).update(stock_reserve=F("stock_reserve") + quantite)
+    # Une réservation par variante réellement consommée (articles simples ou composants), quantités agrégées.
+    for variante_id in sorted(besoins_total):
+        Reservation.objects.create(commande=commande, variante_id=variante_id, quantite=besoins_total[variante_id])
+        Variante.objects.filter(pk=variante_id).update(stock_reserve=F("stock_reserve") + besoins_total[variante_id])
     TentativePaiement.objects.create(
         commande=commande,
         reference_marchande=f"{commande.reference}-P1",
@@ -382,25 +463,26 @@ def liberer_reservations(commande):
 
 @transaction.atomic
 def reaffecter_stock(commande, acteur):
-    """Succès tardif : reprendre le stock disponible pour honorer la commande."""
+    """Succès tardif : reprendre le stock disponible pour honorer la commande (réservations libérées)."""
     commande = Commande.objects.select_for_update().get(pk=commande.pk)
     if commande.annulee_le:
         raise CommandeRefusee("annulee", _("Commande annulée : le stock ne peut pas être réaffecté."))
-    lignes = list(commande.lignes.order_by("variante_id"))
+    reservations = list(commande.reservations.select_for_update().order_by("variante_id"))
     variantes = {
         v.pk: v
         for v in Variante.objects.select_for_update()
-        .filter(pk__in=[ligne.variante_id for ligne in lignes])
+        .filter(pk__in=[r.variante_id for r in reservations])
         .order_by("pk")
     }
-    for ligne in lignes:
-        if variantes[ligne.variante_id].disponible < ligne.quantite:
-            raise CommandeRefusee("stock", _("Stock disponible insuffisant pour %(s)s.") % {"s": ligne.sku})
-    for ligne in lignes:
-        reservation = commande.reservations.get(variante_id=ligne.variante_id)
-        reservation.statut = StatutReservation.ACTIVE
-        reservation.save(update_fields=["statut", "maj_le"])
-        Variante.objects.filter(pk=ligne.variante_id).update(stock_reserve=F("stock_reserve") + ligne.quantite)
+    for r in reservations:
+        if variantes[r.variante_id].disponible < r.quantite:
+            raise CommandeRefusee(
+                "stock", _("Stock disponible insuffisant pour %(s)s.") % {"s": variantes[r.variante_id].sku}
+            )
+    for r in reservations:
+        r.statut = StatutReservation.ACTIVE
+        r.save(update_fields=["statut", "maj_le"])
+        Variante.objects.filter(pk=r.variante_id).update(stock_reserve=F("stock_reserve") + r.quantite)
     consommer_reservations(commande)
     commande.statut_paiement = StatutPaiement.PAYE
     commande.statut_logistique = StatutLogistique.A_PREPARER

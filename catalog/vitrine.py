@@ -17,6 +17,7 @@ from .models import (
     FamilleOlfactive,
     ImageProduit,
     Marque,
+    Nature,
     Prix,
     Produit,
     Statut,
@@ -56,11 +57,14 @@ def produits(
     famille_olfactive=None,
     prix_min=None,
     prix_max=None,
+    natures=(Nature.SIMPLE,),
 ):
+    """Produits vendus. Par défaut seuls les produits simples : coffrets et Box ont leurs propres pages."""
     if marche is None:
         return Produit.objects.none()
     qs = (
         Produit.objects.vendus(marche)
+        .filter(nature__in=natures)
         .select_related("categorie")
         .annotate(
             prix_min=Min("variantes__prix__montant", filter=_filtre_vendable(marche)),
@@ -110,7 +114,8 @@ def produit(marche, slug):
 
 def categories(marche):
     """Catégories qui comptent au moins un produit vendu."""
-    return Categorie.objects.filter(produits__in=Produit.objects.vendus(marche)).distinct().order_by("ordre", "nom")
+    vendus = Produit.objects.vendus(marche).filter(nature=Nature.SIMPLE)
+    return Categorie.objects.filter(produits__in=vendus).distinct().order_by("ordre", "nom")
 
 
 def marques(marche):

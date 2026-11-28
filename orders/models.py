@@ -26,6 +26,8 @@ class LignePanier(models.Model):
     panier = models.ForeignKey(Panier, on_delete=models.CASCADE, related_name="lignes")
     variante = models.ForeignKey("catalog.Variante", on_delete=models.CASCADE, related_name="+")
     quantite = models.PositiveSmallIntegerField(default=1)
+    selection = models.JSONField(default=list, blank=True)  # Box configurable : SKU choisis
+    personnalisation = models.JSONField(default=dict, blank=True)  # cadeau : message, destinataire
 
     class Meta:
         ordering = ["id"]
@@ -140,6 +142,8 @@ class LigneCommande(models.Model):
     taux_taxe_pb = models.PositiveIntegerField(default=0)
     taxe_incluse = models.PositiveIntegerField(default=0)
     total = models.PositiveIntegerField()
+    selection = models.JSONField(default=list, blank=True)
+    personnalisation = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ["id"]

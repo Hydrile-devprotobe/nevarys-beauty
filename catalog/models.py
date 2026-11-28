@@ -113,6 +113,13 @@ class Famille(models.TextChoices):
     COSMETIQUE = "cosmetique", _("Cosmétique")
     PARFUM = "parfum", _("Parfum")
     TEXTILE = "textile", _("Textile")
+    COMPOSE = "compose", _("Coffret ou Box (composé)")
+
+
+class Nature(models.TextChoices):
+    SIMPLE = "simple", _("Produit")
+    COFFRET = "coffret", _("Coffret")
+    BOX = "box", _("Box")
 
 
 class Categorie(models.Model):
@@ -202,6 +209,14 @@ class Produit(models.Model):
     description = models.TextField(_("description"), blank=True)
     usage = models.TextField(_("conseils d'utilisation"), blank=True)
     est_demo = models.BooleanField(_("fiche de démonstration"), default=False)
+    nature = models.CharField(_("nature"), max_length=8, choices=Nature.choices, default=Nature.SIMPLE, db_index=True)
+    nb_choix = models.PositiveSmallIntegerField(
+        _("articles à choisir (Box configurable)"),
+        default=0,
+        help_text=_(
+            "0 : composition fixe. Sinon le client choisit ce nombre d'articles parmi ceux marqués « au choix »."
+        ),
+    )
     marque = models.ForeignKey(
         Marque, null=True, blank=True, on_delete=models.PROTECT, related_name="produits", verbose_name=_("marque")
     )
@@ -309,8 +324,26 @@ class Variante(models.Model):
         return " · ".join(x for x in (self.contenance, self.taille, self.couleur) if x) or self.sku
 
     @property
+    def est_composee(self):
+        return self.composants.exists()
+
+    @property
     def disponible(self):
-        return max(0, self.stock_physique - self.stock_reserve)
+        """Stock vendable. Un coffret ou une Box se calcule d'après ses composants (aucun stock propre)."""
+        liens = list(self.composants.select_related("composant"))
+        if not liens:
+            return max(0, self.stock_physique - self.stock_reserve)
+        fixes = [lien for lien in liens if not lien.optionnel]
+        choix = [lien for lien in liens if lien.optionnel]
+        dispo = min((lien.composant.disponible // lien.quantite for lien in fixes), default=None)
+        if choix:
+            n = max(1, self.produit.nb_choix)
+            unites = [lien.composant.disponible // lien.quantite for lien in choix]
+            if sum(1 for u in unites if u >= 1) < min(n, len(choix)):
+                return 0
+            borne = sum(unites) // n
+            dispo = borne if dispo is None else min(dispo, borne)
+        return max(0, dispo or 0)
 
     @property
     def etat_stock(self):
@@ -397,3 +430,25 @@ class CollectionProduit(models.Model):
 
     def __str__(self):
         return f"{self.collection} · {self.produit}"
+
+
+class ComposantVariante(models.Model):
+    """Composition d'un coffret ou d'une Box : la variante vendue consomme ses composants (stock calculé)."""
+
+    parent = models.ForeignKey(Variante, on_delete=models.CASCADE, related_name="composants")
+    composant = models.ForeignKey(Variante, on_delete=models.PROTECT, related_name="utilise_dans")
+    quantite = models.PositiveSmallIntegerField(_("quantité par unité vendue"), default=1)
+    optionnel = models.BooleanField(
+        _("au choix du client"), default=False, help_text=_("Box configurable : le client choisit parmi ces articles.")
+    )
+
+    class Meta:
+        ordering = ["optionnel", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["parent", "composant"], name="composant_unique"),
+            models.CheckConstraint(condition=models.Q(quantite__gte=1), name="composant_quantite_positive"),
+            models.CheckConstraint(condition=~models.Q(parent=models.F("composant")), name="composant_distinct"),
+        ]
+
+    def __str__(self):
+        return f"{self.parent_id} ⊃ {self.quantite} × {self.composant_id}"

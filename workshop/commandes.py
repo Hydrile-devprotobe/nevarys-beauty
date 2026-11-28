@@ -430,6 +430,11 @@ def sav_detail(request, numero):
     )
 
 
+def av_besoins(ligne, quantite):
+    """Unités à remettre en stock par variante pour `quantite` unités retournées de cette ligne."""
+    return commandes.besoins_de(ligne.variante, quantite, ligne.selection)
+
+
 def _inspecter(demande, request):
     """Un retour ne revient en stock vendable qu'après inspection explicite."""
     if demande.statut != StatutSAV.RETOUR_RECU:
@@ -443,13 +448,15 @@ def _inspecter(demande, request):
         if quantite > ligne.quantite:
             raise ErreurDefinitive(_("Quantité supérieure à la quantité commandée."))
         if decision == "remettre":
-            stock.ajuster(
-                ligne.variante_id,
-                quantite,
-                TypeMouvement.RETOUR_INSPECTE,
-                f"{demande.numero} — retour inspecté (commande {demande.commande.reference})",
-                auteur=request.user,
-            )
+            # Un coffret ou une Box remet en stock chacun de ses composants ; un article simple, lui-même.
+            for variante_id, unites in sorted(av_besoins(ligne, quantite).items()):
+                stock.ajuster(
+                    variante_id,
+                    unites,
+                    TypeMouvement.RETOUR_INSPECTE,
+                    f"{demande.numero} — retour inspecté (commande {demande.commande.reference})",
+                    auteur=request.user,
+                )
         resultats.append(
             {
                 "sku": ligne.sku,
