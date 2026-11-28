@@ -112,6 +112,7 @@ export type SavTicket = { number: string; type: string; status: string };
 export type Level = { key: string; label: string; spent12m: number; next: string | null; remaining: number; progress: number };
 export type Loyalty = {
   open: boolean; balance: number; balanceValue: number; level: Level;
+  levels: { key: string; label: string; threshold: number; current: boolean }[];
   expiringSoon: { points: number; date: string | null };
   rules: { fcfaPerPoint: number; pointValue: number; validityMonths: number; minimumRedeem: number };
   rewards: { id: number; name: string; cost: number; value: number; minLevel: string }[];
@@ -132,6 +133,7 @@ export type ConversationDetail = Conversation & { messages: { from: string; text
 export type Promotion = { slug: string; name: string; description: string; type: string; discount: string; endsAt: string | null; code: string | null };
 export type FaqItem = { category: string; question: string; answer: string };
 export type Article = { slug: string; title: string; summary: string; type: string; publishedAt: string | null };
+export type ArticleDetail = Article & { body: string; imageUrl: string | null; hasVideo: boolean; webPath: string };
 export type PushCategory = 'orders' | 'delivery' | 'messages' | 'promotions' | 'loyalty';
 export type DeviceRegistration = { platform: string; categories: PushCategory[]; pushActive: boolean };
 

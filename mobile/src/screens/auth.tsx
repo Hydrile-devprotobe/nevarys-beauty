@@ -7,7 +7,7 @@ import { ApiError } from '../http';
 import { useCompleteAuth } from '../navigation/auth';
 import type { Props } from '../navigation/types';
 import { deviceLabel, useSession } from '../state/session';
-import { termsUrl } from '../commerce';
+import { termsUrl } from '../config';
 import { Action, colors } from '../theme';
 import { useToast } from '../ui/feedback';
 import { Card, Field, Screen, T } from '../ui/kit';

@@ -96,9 +96,18 @@ function useDebounced<T>(value: T, ms = 350) {
 }
 
 export function CatalogScreen({ route, navigation }: Props<'Catalog'>) {
+  return <CatalogView p={route.params} navigation={navigation} titled />;
+}
+
+/** Onglet Boutique : même catalogue, sans paramètres d'entrée. */
+export function ShopScreen() {
+  return <CatalogView p={undefined} navigation={useNav()} titled={false} />;
+}
+
+type CatalogParams = Props<'Catalog'>['route']['params'];
+function CatalogView({ p, navigation, titled }: { p: CatalogParams; navigation: ReturnType<typeof useNav>; titled: boolean }) {
   const { api } = useSession();
   const insets = useSafeAreaInsets();
-  const p = route.params;
   const [text, setText] = useState(p?.q ?? '');
   const q = useDebounced(text.trim());
   const [query, setQuery] = useState<ProductQuery>({ category: p?.category, brand: p?.brand, family: p?.family, sort: p?.sort });
@@ -114,7 +123,7 @@ export function CatalogScreen({ route, navigation }: Props<'Catalog'>) {
   const inputRef = useRef<TextInput>(null);
   const requête = useRef(0);
 
-  useEffect(() => { navigation.setOptions({ title: p?.title ?? 'Boutique' }); }, [navigation, p?.title]);
+  useEffect(() => { if (titled) navigation.setOptions({ title: p?.title ?? 'Boutique' }); }, [navigation, p?.title, titled]);
   useEffect(() => { if (p?.autofocus) setTimeout(() => inputRef.current?.focus(), 250); }, [p?.autofocus]);
 
   const charger = useCallback(async (nextPage: number) => {

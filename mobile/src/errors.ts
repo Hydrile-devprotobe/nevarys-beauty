@@ -1,5 +1,5 @@
 // Messages d'erreur lisibles (module pur, testé) : jamais de code technique ni de trace à l'écran.
-import { ApiError } from './http';
+import { ApiError } from './http.ts';
 
 const MESSAGES: Record<string, string> = {
   invalid_credentials: 'E-mail ou mot de passe incorrect.',

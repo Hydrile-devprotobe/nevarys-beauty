@@ -2,7 +2,7 @@
 import { randomUUID } from 'expo-crypto';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Switch, View } from 'react-native';
-import { termsUrl } from '../commerce';
+import { termsUrl } from '../config';
 import { toQuoteLines } from '../cartLogic';
 import { errorMessage } from '../errors';
 import { emailValide, fcfa, phoneE164 } from '../format';

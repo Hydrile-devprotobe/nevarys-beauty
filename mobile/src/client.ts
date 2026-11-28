@@ -1,8 +1,8 @@
 // Client typé de l'API mobile v1 : un point d'entrée par fonction. Module pur, testé sous Node avec un faux fetch.
 // L'identité vient du jeton ; aucune donnée d'un autre client n'est atteignable. Voir core/api_*.py côté serveur.
-import { withQuery, type Http } from './http';
+import { withQuery, type Http } from './http.ts';
 import type {
-  Address, AddressInput, AppConfig, AppNotification, Article, AuthSuccess, BoxDetail, BundleCard, CollectionCard,
+  Address, AddressInput, AppConfig, AppNotification, Article, ArticleDetail, AuthSuccess, BoxDetail, BundleCard, CollectionCard,
   Conversation, ConversationDetail, Customer, DeviceRegistration, FaqItem, Filters, GiftCard, GiftCardDetail, Home,
   Loyalty, OrderDetail, OrderRef, OrderSummary, ProductCard, ProductDetail, ProductPage, ProductQuery, Promotion,
   PushCategory, Quote, QuoteInput, Referral, ReturnInput, SavTicket, Subscription, SupportType, CheckoutRequest, ZonesCatalog,
@@ -104,6 +104,7 @@ export function createApi(http: Http) {
     reply: (id: number, text: string) => http.post<ConversationDetail>(`/messages/${id}`, { text }),
     faq: () => http.get<{ items: FaqItem[] }>('/content/faq', undefined, { anonymous: true }),
     articles: () => http.get<{ items: Article[] }>('/content/articles', undefined, { anonymous: true }),
+    article: (slug: string) => http.get<ArticleDetail>(`/content/articles/${encodeURIComponent(slug)}`, undefined, { anonymous: true }),
     devices: () => http.get<{ items: { platform: string; categories: PushCategory[]; appVersion: string }[]; pushActive: boolean }>('/devices'),
     registerDevice: (token: string, platform: 'android' | 'ios', appVersion: string, categories: PushCategory[]) =>
       http.post<DeviceRegistration>('/devices', { token, platform, appVersion, categories }),

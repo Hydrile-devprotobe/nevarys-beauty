@@ -8,7 +8,6 @@ export type Redirect = { name: keyof RootParams; params?: object } | undefined;
 
 export type RootParams = {
   Tabs: NavigatorScreenParams<TabParams> | undefined;
-  Onboarding: undefined;
   // Authentification
   Login: { redirect?: Redirect; reason?: string } | undefined;
   Register: { redirect?: Redirect } | undefined;
