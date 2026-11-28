@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "reviews",
     "assistant",
     "entreprise",
+    "boxes",
     "storefront",
     "workshop",
 ]
@@ -265,3 +266,8 @@ NEVARYS_CRM_INACTIF_JOURS = env_int("NEVARYS_CRM_INACTIF_JOURS", 180)
 # 0 = délai non défini : aucune limite appliquée, texte provisoire
 NEVARYS_RETOUR_JOURS = env_int("NEVARYS_RETOUR_JOURS", 0)
 NEVARYS_FACTURE_DEFINITIVE = env_bool("NEVARYS_FACTURE_DEFINITIVE", False)  # faux : justificatif marqué « provisoire »
+
+# --- Abonnements à renouvellement manuel (D05) ---
+NEVARYS_ABONNEMENT_GRACE_JOURS = env_int(
+    "NEVARYS_ABONNEMENT_GRACE_JOURS", 7
+)  # suspension automatique si l'échéance reste impayée

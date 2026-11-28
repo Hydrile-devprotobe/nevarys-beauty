@@ -1,0 +1,11 @@
+{% extends "customers/base_compte.html" %}{% load i18n catalogue %}
+{% block compte %}
+<ol class="etapes" aria-label="{% translate 'Étapes' %}"><li class="fait">1. {% translate "Contenu" %}</li><li class="fait">2. {% translate "Formule et livraison" %}</li><li class="fait">3. {% translate "Récapitulatif" %}</li><li aria-current="step">4. {% translate "Confirmation" %}</li></ol>
+<h1 class="titre-edito t-xl">{% translate "Abonnement enregistré" %}</h1>
+{% if abonnement.statut == "actif" %}<div class="avis avis--ok">{% include "includes/icone.html" with nom="ok" %}<div>{% translate "Votre premier paiement est confirmé : votre abonnement est actif." %}</div></div>
+{% elif abonnement.statut == "en_attente" %}<div class="avis avis--attente">{% include "includes/icone.html" with nom="horloge" %}<div>{% translate "Dernière étape : réglez la première échéance par Mobile Money pour activer l’abonnement. Vos articles sont réservés pendant le délai de paiement." %}</div></div>
+<form method="post" action="{% url 'compte_abonnement_payer' abonnement.pk %}">{% csrf_token %}<button class="btn btn--or" type="submit">{% translate "Payer la première échéance" %}</button></form>
+{% else %}<div class="avis avis--erreur">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Le premier paiement n’a pas abouti : l’abonnement n’a pas été activé et vos articles ne sont plus réservés." %}</div></div>{% endif %}
+<dl class="liste-definitions carte"><div><dt>{% translate "Box" %}</dt><dd>{{ abonnement.formule.box.nom }}</dd></div><div><dt>{% translate "Formule" %}</dt><dd>{{ abonnement.formule.libelle }}</dd></div>{% if abonnement.prochaine_echeance %}<div><dt>{% translate "Prochaine échéance" %}</dt><dd>{{ abonnement.prochaine_echeance|date:"j F Y" }}</dd></div>{% endif %}</dl>
+<a class="btn btn--discret" href="{% url 'compte_abonnement' abonnement.pk %}">{% translate "Gérer mon abonnement" %}</a>
+{% endblock %}

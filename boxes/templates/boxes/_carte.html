@@ -1,0 +1,13 @@
+{% load i18n medias catalogue %}<li class="carte-produit">
+  <a class="carte-lien" href="{% if f.produit.nature == 'box' %}{% url 'box_detail' f.produit.slug %}{% else %}{% url 'coffret' f.produit.slug %}{% endif %}">
+    <div class="visuel">{% image_media f.images.0 tailles="(min-width: 1024px) 33vw, 50vw" alt="" %}{% if not f.disponible %}<span class="badge-carte">{% translate "Rupture" %}</span>{% endif %}</div>
+    <div class="carte-corps">
+      <span class="categorie">{% if f.produit.nature == 'box' %}{% translate "Box" %}{% else %}{% translate "Coffret" %}{% endif %}</span>
+      <span class="nom">{{ f.produit.nom }}</span>
+      <span class="format">{% blocktranslate count n=f.fixes|length|add:f.choix|length %}{{ n }} article{% plural %}{{ n }} articles{% endblocktranslate %}{% if f.produit.nb_choix %} · {% blocktranslate with n=f.produit.nb_choix %}{{ n }} au choix{% endblocktranslate %}{% endif %}</span>
+      <span class="prix num">{{ f.prix|fcfa:marche.libelle_devise }}{% if f.formules %} <small>/ {% translate "livraison" %}</small>{% endif %}</span>
+      {% if not f.disponible %}<span class="dispo rupture">{% include "includes/icone.html" with nom="refus" taille="s" %}{% translate "Indisponible" %}</span>{% endif %}
+    </div>
+  </a>
+  {% if f.formules %}<p class="raisons tres-petit texte-sourdine">{% translate "Abonnement :" %} {% for fo in f.formules %}{{ fo.get_periodicite_display|lower }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+</li>

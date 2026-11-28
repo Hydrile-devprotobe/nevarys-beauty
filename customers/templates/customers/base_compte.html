@@ -6,6 +6,7 @@
     <p class="legende">{{ request.client.nom_affiche }}</p>
     <a href="{% url 'compte' %}"{% if section == "tableau" %} aria-current="page"{% endif %}>{% translate "Tableau de bord" %}</a>
     <a href="{% url 'compte_commandes' %}"{% if section == "commandes" %} aria-current="page"{% endif %}>{% translate "Mes commandes" %}</a>
+    <a href="{% url 'compte_abonnements' %}"{% if section == "abonnements" %} aria-current="page"{% endif %}>{% translate "Mes abonnements" %}</a>
     <a href="{% url 'compte_favoris' %}"{% if section == "favoris" %} aria-current="page"{% endif %}>{% translate "Mes favoris" %}</a>
     <a href="{% url 'compte_adresses' %}"{% if section == "adresses" %} aria-current="page"{% endif %}>{% translate "Mes adresses" %}</a>
     <a href="{% url 'compte_profil' %}"{% if section == "profil" %} aria-current="page"{% endif %}>{% translate "Mon profil" %}</a>

@@ -32,7 +32,9 @@ def mettre_en_file(type_message, cle_dedup, destinataire, **contexte):
 
 
 def _rendre(message):
-    if "client" in message.contexte:
+    if "abonnement" in message.contexte:
+        from boxes.messages import contexte_message
+    elif "client" in message.contexte:
         from customers.messages import contexte_message
     else:
         from orders.messages import contexte_message  # import tardif : évite une dépendance circulaire

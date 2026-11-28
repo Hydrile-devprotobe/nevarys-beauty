@@ -1,0 +1,5 @@
+{% autoescape off %}Bonjour {{ client.nom_affiche }},
+
+Votre abonnement « {{ box.nom }} » est résilié. Aucune échéance ne sera plus émise et rien ne sera prélevé.
+Merci de votre confiance.
+NÉVARYS BEAUTY{% endautoescape %}

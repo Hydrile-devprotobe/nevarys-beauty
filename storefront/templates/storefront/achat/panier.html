@@ -11,9 +11,9 @@
     {% if en_cours %}<div class="avis avis--info marge-haut" role="status">{% include "includes/icone.html" with nom="horloge" %}<div><strong>{% blocktranslate with ref=en_cours.reference %}Commande {{ ref }} : paiement en cours.{% endblocktranslate %}</strong><p>{% translate "Vérifiez son statut avant de payer à nouveau." %}</p><div class="actions-avis"><a class="btn btn--compact" href="{% url 'retrouver' %}">{% translate "Suivre le paiement" %}</a></div></div></div>{% endif %}
     <ul class="liste-panier">
       {% for lg in lignes %}<li class="ligne-panier">
-        <a href="{% url 'produit' lg.produit.slug %}" tabindex="-1" aria-hidden="true"><div class="visuel">{% image_media lg.produit.images.all.0.media tailles="84px" alt="" %}</div></a>
+        <a href="{% url_fiche lg.produit %}" tabindex="-1" aria-hidden="true"><div class="visuel">{% image_media lg.produit.images.all.0.media tailles="84px" alt="" %}</div></a>
         <div>
-          <a class="nom lien-sobre" href="{% url 'produit' lg.produit.slug %}">{{ lg.produit.nom }}</a>
+          <a class="nom lien-sobre" href="{% url_fiche lg.produit %}">{{ lg.produit.nom }}</a>{% if lg.selection %}<span class="tres-petit texte-sourdine">{% translate "Sélection :" %} {{ lg.selection|join:", " }}</span>{% endif %}{% if lg.personnalisation.message %}<span class="tres-petit texte-sourdine">{% translate "Carte cadeau :" %} « {{ lg.personnalisation.message }} »</span>{% endif %}
           <p class="petit texte-sourdine">{{ lg.variante.libelle }}{% if lg.prix %} · {{ lg.prix|fcfa }} {% translate "l’unité" %}{% endif %}</p>
           {% if not lg.vendable %}<p class="erreur-champ">{% include "includes/icone.html" with nom="refus" taille="s" %}{% translate "N’est plus en vente — retirez l’article pour continuer." %}</p>
           {% elif lg.disponible < lg.quantite %}<p class="erreur-champ">{% include "includes/icone.html" with nom="alerte" taille="s" %}{% blocktranslate count n=lg.disponible %}Seulement {{ n }} disponible.{% plural %}Seulement {{ n }} disponibles.{% endblocktranslate %}</p>{% endif %}

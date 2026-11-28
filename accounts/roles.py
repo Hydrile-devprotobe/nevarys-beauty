@@ -27,6 +27,8 @@ PERMISSIONS = [
     ("traiter_expeditions", _("Préparer, expédier et traiter les retours")),
     ("voir_crm", _("Voir les fiches clients et leurs notes (CRM)")),
     ("voir_agregats_crm", _("Voir les segments et préférences clients (agrégats)")),
+    ("voir_abonnes", _("Voir les abonnés et leurs échéances")),
+    ("gerer_abonnes", _("Suspendre, résilier ou relancer un abonnement")),
     ("rapprocher_paiements", _("Rapprocher les paiements")),
     ("rembourser", _("Lancer un remboursement")),
     ("gerer_reglages", _("Gérer les réglages (marchés, zones)")),
@@ -72,6 +74,7 @@ ROLES = {
             "voir_commandes",
             "voir_coordonnees_clients",
             "traiter_expeditions",
+            "voir_abonnes",
         )
     ],
 }

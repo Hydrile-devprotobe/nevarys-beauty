@@ -1,0 +1,7 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Box" %}{% endblock %}
+{% block contenu %}
+<div class="b-section entete-boutique"><h1 class="titre-edito t-xl">{% translate "Box" %}</h1><p class="texte-sourdine">{% translate "Achetez une Box à l’unité ou abonnez-vous : le renouvellement est manuel, rien n’est prélevé sans votre action." %}</p></div>
+{% if fiches %}<ul class="grille-produits">{% for f in fiches %}{% include "boxes/_carte.html" %}{% endfor %}</ul>
+{% else %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="boite" taille="l" %}</div><h2 class="titre-edito t-m">{% translate "Aucune Box pour le moment" %}</h2><p class="texte-sourdine">{% translate "Les Box seront proposées ici dès leur publication." %}</p><a class="btn btn--or" href="{% url 'boutique' %}">{% translate "Découvrir la boutique" %}</a></div>{% endif %}
+{% endblock %}

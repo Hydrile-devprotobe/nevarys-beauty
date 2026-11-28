@@ -14,6 +14,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections
 
+from boxes.services import cycle as boxes_cycle
 from operations.outbox import traiter_file
 from payments.services import reconcilier
 
@@ -36,6 +37,7 @@ class Command(BaseCommand):
             close_old_connections()
             try:
                 bilan = reconcilier()
+                bilan.update(boxes_cycle())  # abonnements : synchronisation, rappels, suspension des impayés
                 envoyes = traiter_file()
                 if any(bilan.values()) or envoyes:
                     journal.info("taches : %s, %s message(s) envoyé(s)", bilan, envoyes)

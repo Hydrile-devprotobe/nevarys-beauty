@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _
 
 from operations.models import AuditEvent, journaliser
 
-from .models import Famille, Prix, Produit, Statut, ZoneLivraison, marche_actif
+from .models import ComposantVariante, Famille, Prix, Produit, Statut, ZoneLivraison, marche_actif
 
 
 @dataclass(frozen=True)
@@ -69,6 +69,23 @@ def controles(produit, marche=None):
             Controle(_("Composition"), bool(produit.composition.strip())),
             Controle(_("Taille sur chaque variante"), bool(variantes) and all(v.taille for v in variantes)),
             Controle(_("Guide des mesures"), bool(produit.guide_mesures.strip())),
+        ]
+    if famille == Famille.COMPOSE:
+        liens = list(ComposantVariante.objects.filter(parent__produit=produit).select_related("composant__produit"))
+        fixes = [lien for lien in liens if not lien.optionnel]
+        choix = [lien for lien in liens if lien.optionnel]
+        liste += [
+            Controle(_("Composition renseignée (au moins un composant)"), bool(liens)),
+            Controle(
+                _("Chaque composant est un produit publié et en vente"),
+                bool(liens)
+                and all(lien.composant.actif and lien.composant.produit.statut == Statut.PUBLIE for lien in liens),
+            ),
+            Controle(
+                _("Box configurable : au moins autant d'articles au choix que d'articles à choisir"),
+                (not produit.nb_choix and not choix) or (bool(produit.nb_choix) and len(choix) >= produit.nb_choix),
+            ),
+            Controle(_("Au moins un article de composition fixe ou au choix"), bool(fixes or choix)),
         ]
     if settings.NEVARYS_ENV == "production":
         liste.append(

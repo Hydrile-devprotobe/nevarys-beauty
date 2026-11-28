@@ -1,0 +1,7 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Coffrets" %}{% endblock %}
+{% block contenu %}
+<div class="b-section entete-boutique"><h1 class="titre-edito t-xl">{% translate "Coffrets" %}</h1><p class="texte-sourdine">{% translate "Des sélections prêtes à offrir. Le stock est calculé d’après chaque composant." %}</p></div>
+{% if fiches %}<ul class="grille-produits">{% for f in fiches %}{% include "boxes/_carte.html" %}{% endfor %}</ul>
+{% else %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="boite" taille="l" %}</div><h2 class="titre-edito t-m">{% translate "Aucun coffret pour le moment" %}</h2><p class="texte-sourdine">{% translate "Les coffrets seront proposés ici dès leur publication." %}</p><a class="btn btn--or" href="{% url 'boutique' %}">{% translate "Découvrir la boutique" %}</a></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% autoescape off %}Bonjour {{ client.nom_affiche }},
+
+Votre abonnement « {{ box.nom }} » est suspendu ({{ abonnement.motif_fin }}). Aucune Box ne sera préparée et rien ne sera prélevé.
+Vous pouvez le reprendre à tout moment : {{ lien_abonnement }}
+NÉVARYS BEAUTY{% endautoescape %}

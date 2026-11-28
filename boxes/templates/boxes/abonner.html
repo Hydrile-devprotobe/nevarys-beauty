@@ -1,0 +1,25 @@
+{% extends "storefront/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Choisir une formule" %}{% endblock %}
+{% block canonique %}{% endblock %}
+{% block contenu %}
+<div class="colonnes-achat">
+  <form method="post" class="pile" novalidate>
+    {% csrf_token %}
+    <div><p class="surtitre">{{ produit.nom }}</p><h1 class="titre-edito t-xl">{% translate "Formule d’abonnement" %}</h1></div>
+    <ol class="etapes" aria-label="{% translate 'Étapes' %}"><li class="fait">1. {% translate "Contenu" %}</li><li aria-current="step">2. {% translate "Formule et livraison" %}</li><li>3. {% translate "Récapitulatif" %}</li><li>4. {% translate "Confirmation" %}</li></ol>
+    <div class="avis avis--info">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Renouvellement manuel : à chaque échéance nous vous prévenons et vous réglez par Mobile Money. Aucun prélèvement automatique. Suspension et résiliation à tout moment." %}</div></div>
+    {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div></div>{% endif %}
+    <fieldset class="champ"><legend class="legende">{{ form.formule.label }}</legend><div class="options options--cartes">{% for radio in form.formule %}<label class="option" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}<small>{{ prix|fcfa:marche.libelle_devise }}</small></span></label>{% endfor %}</div>{% for e in form.formule.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</fieldset>
+    {% if selection %}<p class="petit">{% translate "Votre sélection :" %} {{ selection|join:", " }} <a href="{% url 'box_configurer' produit.slug %}">{% translate "Modifier" %}</a></p>{% endif %}
+    <h2 class="titre-edito t-m">{% translate "Livraison" %}</h2>
+    {% include "storefront/achat/_champ.html" with champ=form.nom %}
+    {% include "storefront/achat/_champ.html" with champ=form.telephone %}
+    {% include "storefront/achat/_champ.html" with champ=form.zone %}
+    {% include "storefront/achat/_champ.html" with champ=form.quartier %}
+    {% include "storefront/achat/_champ.html" with champ=form.repere facultatif=True %}
+    <fieldset class="champ"><legend class="legende">{{ form.operateur.label }}</legend><div class="options">{% for radio in form.operateur %}<label class="option" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>{% for e in form.operateur.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</fieldset>
+    <div class="ligne envelopper"><button class="btn btn--or" type="submit">{% translate "Voir le récapitulatif" %}</button><a class="btn btn--discret" href="{% url 'box_detail' produit.slug %}">{% translate "Retour" %}</a></div>
+  </form>
+  <aside class="recap"><h2 class="titre-edito t-m">{{ produit.nom }}</h2><p class="num prix-fiche">{{ prix|fcfa:marche.libelle_devise }}</p><p class="petit texte-sourdine">{% translate "Prix par livraison, taxes incluses, livraison en sus selon la zone." %}</p></aside>
+</div>
+{% endblock %}

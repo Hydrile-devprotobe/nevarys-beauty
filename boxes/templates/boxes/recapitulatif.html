@@ -1,0 +1,20 @@
+{% extends "storefront/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Récapitulatif de l’abonnement" %}{% endblock %}
+{% block canonique %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <p class="surtitre marge-haut">{{ produit.nom }}</p><h1 class="titre-edito t-xl">{% translate "Récapitulatif de l’abonnement" %}</h1>
+  <ol class="etapes" aria-label="{% translate 'Étapes' %}"><li class="fait">1. {% translate "Contenu" %}</li><li class="fait">2. {% translate "Formule et livraison" %}</li><li aria-current="step">3. {% translate "Récapitulatif" %}</li><li>4. {% translate "Confirmation" %}</li></ol>
+  <dl class="liste-definitions carte">
+    <div><dt>{% translate "Formule" %}</dt><dd>{{ formule.libelle }} · {{ formule.get_periodicite_display|lower }}</dd></div>
+    <div><dt>{% translate "Prix par livraison" %}</dt><dd class="num">{{ prix|fcfa:marche.libelle_devise }}</dd></div>
+    <div><dt>{% translate "Frais de livraison" %}</dt><dd class="num">{{ zone.frais|fcfa:marche.libelle_devise }}</dd></div>
+    <div><dt>{% translate "Première échéance (aujourd’hui)" %}</dt><dd class="num">{{ prix|add:zone.frais|fcfa:marche.libelle_devise }}</dd></div>
+    {% if brouillon.selection %}<div><dt>{% translate "Sélection" %}</dt><dd>{{ brouillon.selection|join:", " }}</dd></div>{% endif %}
+    <div><dt>{% translate "Livraison" %}</dt><dd>{{ brouillon.adresse.nom }} · {{ brouillon.adresse.quartier }}, {{ zone.libelle }}</dd></div>
+    <div><dt>{% translate "Paiement" %}</dt><dd>{% if brouillon.operateur == "mtn" %}MTN MoMo{% else %}Orange Money{% endif %}</dd></div>
+  </dl>
+  <div class="avis avis--attente">{% include "includes/icone.html" with nom="info" %}<div>{% blocktranslate with j=formule.rappel_jours %}Aucun prélèvement automatique. Avant chaque échéance ({{ j }} jours avant) nous vous écrivons ; vous réglez vous-même. Faute de règlement après le délai de grâce, l’abonnement est suspendu — sans frais.{% endblocktranslate %}</div></div>
+  <form method="post" class="ligne envelopper">{% csrf_token %}<button class="btn btn--or" type="submit">{% translate "Confirmer l’abonnement" %}</button><a class="btn btn--discret" href="{% url 'box_abonner' formule.box.slug %}">{% translate "Modifier" %}</a></form>
+</div>
+{% endblock %}

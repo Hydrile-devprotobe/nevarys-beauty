@@ -1,0 +1,17 @@
+{% extends "customers/base_compte.html" %}{% load i18n catalogue %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{{ abonnement.formule.box.nom }}</h1>
+<p class="texte-sourdine">{{ abonnement.formule.libelle }} · <strong>{{ abonnement.get_statut_display }}</strong>{% if abonnement.motif_fin and abonnement.statut != "actif" %} · {{ abonnement.motif_fin }}{% endif %}</p>
+<div class="avis avis--info">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Renouvellement manuel : aucun prélèvement automatique. Vous réglez chaque échéance vous-même." %}</div></div>
+{% if ouverte and abonnement.statut in "actif,en_attente" %}
+<section class="carte pile-s" aria-labelledby="t-echeance"><h2 id="t-echeance" class="titre-edito t-m">{% translate "Échéance en cours" %}</h2>
+  <p>{% blocktranslate with d=ouverte.date_echeance|date:"j F Y" %}Échéance du {{ d }}.{% endblocktranslate %} {% if ouverte.statut == "en_retard" %}<strong>{% translate "En retard : réglez-la pour éviter la suspension." %}</strong>{% endif %}</p>
+  <form method="post" action="{% url 'compte_abonnement_payer' abonnement.pk %}">{% csrf_token %}<button class="btn btn--or" type="submit">{% translate "Régler l’échéance" %}</button></form></section>{% endif %}
+<section class="pile-s" aria-labelledby="t-hist"><h2 id="t-hist" class="titre-edito t-m">{% translate "Échéances" %}</h2>
+  <ul class="liste-nue pile-s">{% for e, jeton in echeances %}<li class="carte ligne-entre"><span>{% blocktranslate with n=e.numero d=e.date_echeance|date:"j M Y" %}N° {{ n }} · {{ d }}{% endblocktranslate %}</span><span class="petit">{% if e.statut == "payee" %}{% translate "Payée" %}{% elif e.statut == "a_venir" %}{% translate "À venir" %}{% elif e.statut == "en_retard" %}{% translate "En retard" %}{% elif e.statut == "en_cours" %}{% translate "Paiement en cours" %}{% elif e.statut == "impayee" %}{% translate "Non réglée" %}{% else %}{% translate "Annulée" %}{% endif %}{% if jeton %} · <a href="{% url 'suivi' jeton %}">{% translate "Commande" %}</a>{% endif %}</span></li>{% endfor %}</ul></section>
+{% if abonnement.ouvert %}<div class="ligne envelopper">
+  <a class="btn btn--discret" href="{% url 'compte_abonnement_modifier' abonnement.pk %}">{% translate "Modifier" %}</a>
+  {% if abonnement.statut == "actif" %}<form method="post" action="{% url 'compte_abonnement_suspendre' abonnement.pk %}">{% csrf_token %}<button class="btn btn--discret" type="submit" data-confirmer="{% translate 'Aucune échéance ne sera émise tant que l’abonnement est suspendu. Vous pourrez le reprendre à tout moment.' %}" data-confirmer-titre="{% translate 'Suspendre l’abonnement ?' %}" data-confirmer-libelle="{% translate 'Suspendre' %}">{% translate "Suspendre" %}</button></form>{% endif %}
+  {% if abonnement.statut == "suspendu" %}<form method="post" action="{% url 'compte_abonnement_reprendre' abonnement.pk %}">{% csrf_token %}<button class="btn btn--or" type="submit">{% translate "Reprendre" %}</button></form>{% endif %}
+  <a class="btn btn--discret" href="{% url 'compte_abonnement_resilier' abonnement.pk %}">{% translate "Résilier" %}</a></div>{% endif %}
+{% endblock %}

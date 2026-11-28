@@ -1,0 +1,25 @@
+{% extends "storefront/base.html" %}{% load i18n medias catalogue %}
+{% block titre %}{{ produit.nom }}{% endblock %}
+{% block description %}{{ produit.accroche|truncatechars:158 }}{% endblock %}
+{% block contenu %}
+<nav aria-label="{% translate 'Fil d’Ariane' %}" class="petit fil-ariane"><a href="{% url 'box_liste' %}">{% translate "Box" %}</a> › <span aria-current="page">{{ produit.nom }}</span></nav>
+<article class="fiche">
+  <div class="galerie"><div class="visuel">{% image_media images.0 tailles="(min-width: 1024px) 55vw, 100vw" prioritaire=True %}</div></div>
+  <div class="pile fiche-infos">
+    <div><p class="surtitre">{% translate "Box" %}</p><h1 class="titre-edito t-xl">{{ produit.nom }}</h1></div>
+    <p class="prix-fiche num"><span class="sr-only">{% translate "Prix par livraison" %} : </span>{{ prix|fcfa:marche.libelle_devise }}</p>
+    <p>{{ produit.accroche }}</p>
+    {% include "boxes/_composition.html" %}
+    {% if disponible %}
+    <section class="carte pile-s" aria-labelledby="t-achat"><h2 id="t-achat" class="titre-edito t-m">{% translate "Acheter une fois" %}</h2>
+      {% if produit.nb_choix %}<a class="btn btn--bloc" href="{% url 'box_configurer' produit.slug %}">{% translate "Composer ma Box" %}</a>
+      {% else %}<form method="post" action="{% url 'panier_ajouter' %}" class="form-achat">{% csrf_token %}<input type="hidden" name="sku" value="{{ variante.sku }}"><button class="btn btn--bloc" type="submit">{% include "includes/icone.html" with nom="panier" %}{% translate "Ajouter au panier" %}<span class="prix-bouton num"> · {{ prix|fcfa:marche.libelle_devise }}</span></button></form>{% endif %}
+    </section>
+    {% if formules %}<section class="carte pile-s" aria-labelledby="t-abo"><h2 id="t-abo" class="titre-edito t-m">{% translate "S’abonner" %}</h2>
+      <ul class="liste-nue pile-s">{% for fo in formules %}<li class="ligne-entre"><span>{{ fo.libelle }}</span><span class="num">{{ prix|fcfa:marche.libelle_devise }} / {{ fo.get_periodicite_display|lower }}</span></li>{% endfor %}</ul>
+      <p class="petit texte-sourdine">{% translate "Renouvellement manuel : nous vous rappelons l’échéance, vous réglez par Mobile Money. Suspension et résiliation à tout moment, aucun prélèvement automatique." %}</p>
+      <a class="btn btn--or btn--bloc" href="{% if produit.nb_choix %}{% url 'box_configurer' produit.slug %}{% else %}{% url 'box_abonner' produit.slug %}{% endif %}">{% translate "Choisir une formule" %}</a></section>{% endif %}
+    {% else %}<p class="dispo-fiche rupture" role="status">{% include "includes/icone.html" with nom="refus" %}{% translate "Cette Box est momentanément indisponible." %}</p>{% endif %}
+  </div>
+</article>
+{% endblock %}

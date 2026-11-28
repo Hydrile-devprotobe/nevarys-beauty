@@ -1,0 +1,9 @@
+{% autoescape off %}Bonjour {{ client.nom_affiche }},
+
+Votre abonnement « {{ box.nom }} » ({{ formule.get_periodicite_display|lower }}) arrive à échéance le {{ echeance.date_echeance|date:"j F Y" }}.
+
+Le renouvellement est MANUEL : aucun prélèvement n'est effectué sans votre action. Pour recevoir votre prochaine Box, réglez l'échéance depuis votre espace :
+{{ lien_abonnement }}
+
+Vous pouvez aussi suspendre ou résilier l'abonnement à tout moment depuis cette page.
+NÉVARYS BEAUTY{% endautoescape %}

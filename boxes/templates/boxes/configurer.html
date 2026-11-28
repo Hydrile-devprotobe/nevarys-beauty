@@ -1,0 +1,25 @@
+{% extends "storefront/base.html" %}{% load i18n medias catalogue %}
+{% block titre %}{% translate "Composer ma Box" %}{% endblock %}
+{% block canonique %}{% endblock %}
+{% block contenu %}
+<div class="colonnes-achat">
+  <form method="post" class="pile" novalidate data-configurateur data-max="{{ produit.nb_choix }}">
+    {% csrf_token %}
+    <div><p class="surtitre">{{ produit.nom }}</p><h1 class="titre-edito t-xl">{% translate "Composer ma Box" %}</h1></div>
+    <ol class="etapes" aria-label="{% translate 'Étapes' %}"><li aria-current="step">1. {% translate "Sélection" %}</li><li>2. {% translate "Cadeau" %}</li><li>3. {% translate "Achat ou abonnement" %}</li></ol>
+    {% if erreur %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{{ erreur }}</div></div>{% endif %}
+    {% if fixes %}<section class="carte pile-s"><h2 class="titre-edito t-m">{% translate "Toujours inclus" %}</h2><ul class="liste-nue">{% for l in fixes %}<li class="petit">{{ l.quantite }} × {{ l.composant.produit.nom }} <span class="texte-sourdine">{{ l.composant.libelle }}</span></li>{% endfor %}</ul></section>{% endif %}
+    <fieldset class="carte pile-s"><legend class="legende">{% blocktranslate with n=produit.nb_choix %}Choisissez exactement {{ n }} article(s){% endblocktranslate %}</legend>
+      <div class="options options--cartes">{% for l in choix %}<label class="option"><input type="checkbox" name="selection" value="{{ l.composant.sku }}"{% if l.composant.sku in choisis %} checked{% endif %}{% if not disponibles|get_item:l.composant.sku %} disabled{% endif %}><span>{{ l.composant.produit.nom }}<small>{{ l.composant.libelle }}{% if not disponibles|get_item:l.composant.sku %} · {% translate "épuisé" %}{% endif %}</small></span></label>{% endfor %}</div>
+      <p class="petit texte-sourdine" data-compteur role="status">{% blocktranslate with n=produit.nb_choix %}{{ n }} article(s) à choisir.{% endblocktranslate %}</p>
+    </fieldset>
+    <section class="carte pile-s" aria-labelledby="t-cadeau"><h2 id="t-cadeau" class="titre-edito t-m">{% translate "Cadeau (facultatif)" %}</h2>
+      <div class="champ"><label for="destinataire">{% translate "Destinataire" %}</label><input id="destinataire" name="destinataire" class="saisie" maxlength="60" value="{{ perso.destinataire }}" autocomplete="off"></div>
+      <div class="champ"><label for="message_cadeau">{% translate "Message (200 caractères maximum)" %}</label><textarea id="message_cadeau" name="message_cadeau" class="saisie" rows="3" maxlength="200">{{ perso.message }}</textarea></div></section>
+    <div class="ligne envelopper"><button class="btn btn--or" type="submit" name="action" value="panier">{% include "includes/icone.html" with nom="panier" %}{% translate "Acheter une fois" %}<span class="prix-bouton num"> · {{ prix|fcfa:marche.libelle_devise }}</span></button>
+      {% if produit.formules.exists %}<button class="btn btn--discret" type="submit" name="action" value="abonner">{% translate "M’abonner" %}</button>{% endif %}
+      <a class="btn btn--discret" href="{% url 'box_detail' produit.slug %}">{% translate "Retour" %}</a></div>
+  </form>
+  <aside class="recap"><h2 class="titre-edito t-m">{{ produit.nom }}</h2><p class="num prix-fiche">{{ prix|fcfa:marche.libelle_devise }}</p><p class="petit texte-sourdine">{% translate "Prix par livraison, taxes incluses." %}</p></aside>
+</div>
+{% endblock %}

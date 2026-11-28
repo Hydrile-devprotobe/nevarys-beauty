@@ -11,3 +11,18 @@ def fcfa(montant, libelle="FCFA"):
     if montant is None or montant == "":
         return ""
     return f"{int(montant):,}".replace(",", ESPACE_FINE) + " " + (libelle or "FCFA")
+
+
+@register.filter
+def get_item(dictionnaire, cle):
+    """Valeur d'un dictionnaire par clé dynamique (gabarits) ; faux si absente."""
+    return (dictionnaire or {}).get(cle, False)
+
+
+@register.simple_tag
+def url_fiche(produit):
+    """Adresse de la fiche publique : coffrets et Box ont leurs propres pages."""
+    from django.urls import reverse
+
+    nom = {"coffret": "coffret", "box": "box_detail"}.get(produit.nature, "produit")
+    return reverse(nom, args=[produit.slug])

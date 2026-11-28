@@ -1,0 +1,1 @@
+{% autoescape off %}Abonnement « {{ box.nom }} » résilié{% endautoescape %}

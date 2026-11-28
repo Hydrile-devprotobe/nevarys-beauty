@@ -49,6 +49,8 @@ class AuditEvent(models.Model):
         ENTREPRISE_MODIFIEE = "entreprise_modifiee", _("Informations d'entreprise modifiées")
         COMMANDE_ANNULEE = "commande_annulee", _("Commande annulée")
         SAV_DEPOSE = "sav_depose", _("Demande après-vente déposée")
+        ABONNEMENT = "abonnement", _("Abonnement modifié")
+        BOX_MODIFIEE = "box_modifiee", _("Coffret, Box ou formule modifié")
         CLIENT_INSCRIT = "client_inscrit", _("Compte client créé")
         CLIENT_VERIFIE = "client_verifie", _("E-mail client vérifié")
         CLIENT_MDP_MODIFIE = "client_mdp_modifie", _("Mot de passe client modifié")

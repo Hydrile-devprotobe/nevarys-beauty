@@ -1,0 +1,6 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Mes abonnements" %}</h1>
+{% for a in abonnements %}<a class="carte lien-carte ligne-entre" href="{% url 'compte_abonnement' a.pk %}"><span><strong>{{ a.formule.box.nom }}</strong><br><span class="petit texte-sourdine">{{ a.formule.libelle }}{% if a.prochaine_echeance %} · {% translate "prochaine échéance" %} {{ a.prochaine_echeance|date:"j M Y" }}{% endif %}</span></span><span class="petit">{{ a.get_statut_display }}</span></a>
+{% empty %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="boite" taille="l" %}</div><h2 class="titre-edito t-m">{% translate "Aucun abonnement" %}</h2><p class="texte-sourdine">{% translate "Abonnez-vous à une Box : renouvellement manuel, sans prélèvement automatique." %}</p><a class="btn btn--or" href="{% url 'box_liste' %}">{% translate "Découvrir les Box" %}</a></div>{% endfor %}
+{% endblock %}

@@ -2,6 +2,7 @@
 
 from django.urls import include, path
 
+from boxes import views as box_views
 from core import views as core_views
 from customers import api as api_client
 from reviews import views as avis
@@ -15,6 +16,21 @@ urlpatterns = [
     path("medias/", include("media.urls")),
     path("compte/", include("customers.urls")),
     path("assistant/", include("assistant.urls")),
+    path("coffrets/", box_views.coffrets, name="coffrets"),
+    path("coffrets/<slug:slug>/", box_views.coffret, name="coffret"),
+    path("box/", box_views.liste_box, name="box_liste"),
+    path("box/<slug:slug>/", box_views.box, name="box_detail"),
+    path("box/<slug:slug>/configurer/", box_views.configurer, name="box_configurer"),
+    path("box/<slug:slug>/abonner/", box_views.abonner, name="box_abonner"),
+    path("abonnement/recapitulatif/", box_views.recapitulatif, name="abonnement_recap"),
+    path("compte/abonnements/", box_views.liste_compte, name="compte_abonnements"),
+    path("compte/abonnements/<int:pk>/", box_views.detail_compte, name="compte_abonnement"),
+    path("compte/abonnements/<int:pk>/confirmation/", box_views.confirmation, name="compte_abonnement_confirmation"),
+    path("compte/abonnements/<int:pk>/payer/", box_views.payer, name="compte_abonnement_payer"),
+    path("compte/abonnements/<int:pk>/suspendre/", box_views.suspendre, name="compte_abonnement_suspendre"),
+    path("compte/abonnements/<int:pk>/reprendre/", box_views.reprendre, name="compte_abonnement_reprendre"),
+    path("compte/abonnements/<int:pk>/resilier/", box_views.resilier, name="compte_abonnement_resilier"),
+    path("compte/abonnements/<int:pk>/modifier/", box_views.modifier, name="compte_abonnement_modifier"),
     path("panier/", achat.panier, name="panier"),
     path("panier/ajouter/", achat.panier_ajouter, name="panier_ajouter"),
     path("panier/modifier/", achat.panier_modifier, name="panier_modifier"),

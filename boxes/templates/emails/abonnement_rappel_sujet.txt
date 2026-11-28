@@ -1,0 +1,1 @@
+{% autoescape off %}Votre Box {{ box.nom }} : échéance du {{ echeance.date_echeance|date:"j F" }}{% endautoescape %}

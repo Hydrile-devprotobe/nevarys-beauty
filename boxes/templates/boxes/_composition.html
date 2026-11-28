@@ -1,0 +1,5 @@
+{% load i18n %}<section class="pile-s" aria-labelledby="t-compo"><h2 id="t-compo" class="titre-edito t-m">{% translate "Composition" %}</h2>
+  <ul class="liste-nue pile-s">{% for l in fixes %}<li class="ligne-entre"><span>{{ l.quantite }} × {{ l.composant.produit.nom }} <span class="texte-sourdine">{{ l.composant.libelle }}</span></span></li>{% endfor %}</ul>
+  {% if choix %}<p class="petit texte-sourdine">{% blocktranslate with n=produit.nb_choix %}À composer : {{ n }} article(s) à choisir parmi :{% endblocktranslate %}</p>
+  <ul class="liste-nue pile-s">{% for l in choix %}<li class="petit">{{ l.quantite }} × {{ l.composant.produit.nom }} <span class="texte-sourdine">{{ l.composant.libelle }}</span></li>{% endfor %}</ul>{% endif %}
+</section>

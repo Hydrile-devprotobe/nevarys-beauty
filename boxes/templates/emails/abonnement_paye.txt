@@ -1,0 +1,6 @@
+{% autoescape off %}Bonjour {{ client.nom_affiche }},
+
+Le paiement de votre échéance du {{ echeance.date_echeance|date:"j F Y" }} est confirmé. Votre Box est en préparation.
+{% if abonnement.prochaine_echeance %}Prochaine échéance : {{ abonnement.prochaine_echeance|date:"j F Y" }} (renouvellement manuel : nous vous prévenons {{ formule.rappel_jours }} jours avant).
+{% endif %}Gérer l'abonnement : {{ lien_abonnement }}
+NÉVARYS BEAUTY{% endautoescape %}

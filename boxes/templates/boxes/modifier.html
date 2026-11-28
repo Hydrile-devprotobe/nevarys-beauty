@@ -1,0 +1,14 @@
+{% extends "customers/base_compte.html" %}{% load i18n catalogue %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Modifier l’abonnement" %}</h1>
+<p class="texte-sourdine">{% translate "Les changements s’appliquent aux prochaines échéances ; une commande déjà créée n’est pas modifiée." %}</p>
+<form method="post" class="carte pile" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div></div>{% endif %}
+  <fieldset class="champ"><legend class="legende">{{ form.formule.label }}</legend><div class="options options--cartes">{% for radio in form.formule %}<label class="option" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div></fieldset>
+  {% if produit.nb_choix %}<fieldset class="champ"><legend class="legende">{% blocktranslate with n=produit.nb_choix %}Mes {{ n }} article(s) au choix{% endblocktranslate %}</legend><div class="options options--cartes">{% for l in choix %}<label class="option"><input type="checkbox" name="selection" value="{{ l.composant.sku }}"{% if l.composant.sku in choisis %} checked{% endif %}><span>{{ l.composant.produit.nom }}<small>{{ l.composant.libelle }}</small></span></label>{% endfor %}</div></fieldset>{% endif %}
+  {% include "storefront/achat/_champ.html" with champ=form.quartier %}
+  {% include "storefront/achat/_champ.html" with champ=form.repere facultatif=True %}
+  <fieldset class="champ"><legend class="legende">{{ form.operateur.label }}</legend><div class="options">{% for radio in form.operateur %}<label class="option" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div></fieldset>
+  <div class="ligne envelopper"><button class="btn btn--or" type="submit">{% translate "Enregistrer" %}</button><a class="btn btn--discret" href="{% url 'compte_abonnement' abonnement.pk %}">{% translate "Annuler" %}</a></div>
+</form>
+{% endblock %}
