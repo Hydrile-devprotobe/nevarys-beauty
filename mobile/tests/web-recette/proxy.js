@@ -14,6 +14,6 @@ https.createServer({ key: fs.readFileSync(path.join(tls, 'tls.key')), cert: fs.r
   }
   const amont = http.request({ host: '127.0.0.1', port: Number(process.env.ORIGINE_PORT || 8000), path: req.url, method: req.method,
     headers: { ...req.headers, 'x-forwarded-proto': 'https' } }, r => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
-  amont.on('error', () => { res.writeHead(502); res.end(); });
+  amont.on('error', e => { console.log('amont :', req.method, req.url, e.message); if (!res.headersSent) res.writeHead(502); res.end(); });
   req.pipe(amont);
 }).listen(443, () => console.log('proxy prêt'));
