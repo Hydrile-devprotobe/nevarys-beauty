@@ -71,6 +71,9 @@ fi
 compose exec -T web python manage.py nevarys_catalogue_initial --publier --remplacer-demo ||
   echo "catalogue initial non importé (marché ou zones à configurer)"
 
+# shellcheck disable=SC1091
+source /opt/nevarys/deploy/scripts/lib.sh  # journal, controles_fonctionnels
+
 # Comptes FICTIFS de recette (un par rôle + un client) : mots de passe temporaires renouvelés à chaque release,
 # écrits seulement dans un fichier lisible par root sur la VM (jamais dans les journaux du workflow).
 if [[ "$DEMO" == "true" ]]; then
@@ -81,8 +84,6 @@ if [[ "$DEMO" == "true" ]]; then
 fi
 
 # Contrôles complets (catalogue compris) après chargement éventuel.
-# shellcheck disable=SC1091
-source /opt/nevarys/deploy/scripts/lib.sh
 set +u
 controles_fonctionnels || { journal "contrôles complets en échec : voir ci-dessus"; exit 1; }
 set -u
