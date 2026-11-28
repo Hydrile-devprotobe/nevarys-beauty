@@ -1,0 +1,1 @@
+{% load i18n %}<span class="etoiles" role="img" aria-label="{% blocktranslate %}{{ note }} sur 5{% endblocktranslate %}">{% for i in "12345" %}<span class="etoile{% if forloop.counter <= note %} pleine{% endif %}" aria-hidden="true">★</span>{% endfor %}</span>

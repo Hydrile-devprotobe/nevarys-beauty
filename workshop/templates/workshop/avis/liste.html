@@ -1,0 +1,22 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Avis clients" %}{% endblock %}
+{% block fil %}{% translate "Avis clients" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Avis clients" %}</h1><p class="petit texte-sourdine">{% translate "Chaque avis provient d’une commande payée et livrée. Rien n’est publié sans votre relecture." %}</p></div></div>
+<nav class="onglets" aria-label="{% translate 'Filtrer par état' %}">
+  {% for cle, libelle in statuts %}<a href="?statut={{ cle }}"{% if statut == cle %} aria-current="page"{% endif %}>{{ libelle }} <span class="petit">({% for k, n in compteurs.items %}{% if k == cle %}{{ n }}{% endif %}{% endfor %})</span></a>{% endfor %}
+  <a href="?statut=tous"{% if statut == "tous" %} aria-current="page"{% endif %}>{% translate "Tous" %}</a>
+</nav>
+<div class="panneau tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{% translate "Avis clients" %}</caption>
+  <thead><tr><th scope="col">{% translate "Produit" %}</th><th scope="col">{% translate "Note" %}</th><th scope="col">{% translate "Auteur" %}</th><th scope="col">{% translate "Déposé le" %}</th><th scope="col">{% translate "État" %}</th></tr></thead>
+  <tbody>{% for a in avis %}<tr>
+    <td data-libelle="{% translate 'Produit' %}"><a href="{% url 'workshop:avis_detail' a.pk %}">{{ a.produit.nom }}</a></td>
+    <td data-libelle="{% translate 'Note' %}" class="num">{{ a.note }}/5</td>
+    <td data-libelle="{% translate 'Auteur' %}">{{ a.auteur }}</td>
+    <td data-libelle="{% translate 'Déposé le' %}">{{ a.cree_le|date:"j M Y, H:i" }}</td>
+    <td data-libelle="{% translate 'État' %}">{{ a.get_statut_display }}{% if a.reponse %} · {% translate "répondu" %}{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="5">{% translate "Aucun avis dans cette vue." %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if precedente or suivante %}<nav class="ligne-entre" aria-label="{% translate 'Pagination' %}">{% if precedente %}<a class="btn btn--discret btn--compact" href="?statut={{ statut }}&amp;page={{ precedente }}">{% translate "Précédents" %}</a>{% else %}<span></span>{% endif %}{% if suivante %}<a class="btn btn--discret btn--compact" href="?statut={{ statut }}&amp;page={{ suivante }}">{% translate "Suivants" %}</a>{% endif %}</nav>{% endif %}
+{% endblock %}

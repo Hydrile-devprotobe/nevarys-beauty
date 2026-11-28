@@ -25,6 +25,7 @@ from orders.models import Commande, DemandeSAV, Politique, StatutPaiement, TypeS
 from payments import services as paiements
 from payments.fournisseurs import simule
 from payments.models import PaiementSimule, TentativePaiement
+from reviews import services as avis_services
 
 from .views import _contexte
 
@@ -336,6 +337,7 @@ def suivi(request, jeton):
             "statut": STATUT_PUBLIC[commande_obj.statut_paiement],
             "livraison": LIVRAISON_PUBLIQUE.get(commande_obj.statut_logistique),
             "lignes": commande_obj.lignes.all(),
+            "etat_lignes": avis_services.etat_des_lignes(commande_obj),
             "demandes": commande_obj.demandes_sav.all(),
             "evenements": commande_obj.evenements.all(),
             "noindex": True,

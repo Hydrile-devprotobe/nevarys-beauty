@@ -43,6 +43,14 @@ SECTIONS = (
         vue="workshop:collections",
     ),
     Section(
+        "avis",
+        _("Avis clients"),
+        "info",
+        "accounts.gerer_catalogue",
+        _("Modération des avis, réponse officielle et note moyenne."),
+        vue="workshop:avis",
+    ),
+    Section(
         "referentiels",
         _("Marques et familles"),
         "etiquette",

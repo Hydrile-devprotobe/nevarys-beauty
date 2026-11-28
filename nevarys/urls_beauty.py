@@ -3,6 +3,7 @@
 from django.urls import include, path
 
 from core import views as core_views
+from reviews import views as avis
 from storefront import achat, api, views
 
 urlpatterns = [
@@ -21,6 +22,7 @@ urlpatterns = [
     path("suivi/<str:jeton>/", achat.suivi, name="suivi"),
     path("suivi/<str:jeton>/statut/", achat.suivi_statut, name="suivi_statut"),
     path("suivi/<str:jeton>/sav/", achat.sav, name="sav"),
+    path("suivi/<str:jeton>/avis/<int:ligne_id>/", avis.deposer, name="avis_deposer"),
     path("aide/", achat.aide, name="aide"),
     path("paiement-simule/<str:reference>/", achat.paiement_simule, name="paiement_simule"),
     path("paiements/notifications/<slug:fournisseur>/", achat.notification, name="notification_paiement"),

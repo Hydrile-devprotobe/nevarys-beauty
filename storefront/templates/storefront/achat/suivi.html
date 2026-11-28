@@ -43,7 +43,9 @@
   </section>
   <aside class="recap" aria-labelledby="t-recap">
     <h2 id="t-recap" class="titre-edito t-m">{% translate "Récapitulatif" %}</h2>
-    <ul class="petit liste-recap">{% for l in lignes %}<li class="ligne-entre"><span>{{ l.quantite }} × {{ l.produit_nom }} <span class="texte-sourdine">{{ l.variante_libelle }}</span></span><span class="num">{{ l.total|fcfa }}</span></li>{% endfor %}</ul>
+    <ul class="petit liste-recap">{% for l, avis_ligne, peut_avis in etat_lignes %}<li class="pile-s"><div class="ligne-entre"><span>{{ l.quantite }} × {{ l.produit_nom }} <span class="texte-sourdine">{{ l.variante_libelle }}</span></span><span class="num">{{ l.total|fcfa }}</span></div>
+      {% if peut_avis %}<a class="btn btn--discret btn--compact" href="{% url 'avis_deposer' jeton l.pk %}">{% translate "Donner mon avis" %}</a>
+      {% elif avis_ligne %}<p class="tres-petit texte-sourdine">{% translate "Votre avis" %} : {{ avis_ligne.note }}/5 · {% if avis_ligne.statut == "publie" %}{% translate "publié" %}{% elif avis_ligne.statut == "en_attente" %}{% translate "en attente de relecture" %}{% else %}{% translate "non publié" %}{% if avis_ligne.motif %} ({{ avis_ligne.motif }}){% endif %}{% endif %}</p>{% endif %}</li>{% endfor %}</ul>
     <dl>
       <div><dt>{% blocktranslate with z=commande.zone_libelle %}Livraison · {{ z }}{% endblocktranslate %}</dt><dd class="num">{{ commande.frais_livraison|fcfa }}</dd></div>
       <div class="total"><dt>{% translate "Total" %}</dt><dd class="num">{{ commande.total|fcfa }}</dd></div>

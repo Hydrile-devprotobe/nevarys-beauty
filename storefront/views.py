@@ -1,5 +1,6 @@
 """NÉVARYS BEAUTY : pages publiques du catalogue et API mobile."""
 
+from django.conf import settings
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.cache import cache_control
@@ -9,6 +10,7 @@ from campaigns.services import campagne_affichee
 from catalog import vitrine
 from catalog.models import marche_actif
 from media.templatetags.medias import url_derive
+from reviews import services as avis_services
 
 
 def _diffusable(media):
@@ -178,6 +180,7 @@ def produit(request, slug):
         raise Http404
     variantes = obj.variantes_vendues
     choisie = _variante_choisie(variantes, request.GET.get("variante"))
+    moyenne, nb_avis = avis_services.resume(obj)
     return render(
         request,
         "storefront/produit.html",
@@ -189,6 +192,11 @@ def produit(request, slug):
             "images": [i.media for i in obj.images.all()],
             "zones": vitrine.zones(marche, obj),
             "noindex": "variante" in request.GET,
+            "avis": avis_services.publies(obj),
+            "moyenne": moyenne,
+            "moyenne_arrondie": round(moyenne) if moyenne else 0,
+            "nb_avis": nb_avis,
+            "minimum": settings.NEVARYS_AVIS_MINIMUM_MOYENNE,
             # « Complétez votre rituel » : autres articles réellement en vente de la même catégorie.
             "associes": [p for p in vitrine.produits(marche, categorie=obj.categorie) if p.pk != obj.pk][:4],
         },

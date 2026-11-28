@@ -1,0 +1,19 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Donner mon avis" %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <h1 class="titre-edito t-xl marge-haut">{% translate "Donner mon avis" %}</h1>
+  <p class="texte-sourdine">{% blocktranslate with p=ligne.produit_nom v=ligne.variante_libelle %}Article livré : {{ p }} ({{ v }}). Votre avis est relu avant publication.{% endblocktranslate %}</p>
+  <form method="post" class="carte pile" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div></div>{% endif %}
+    <fieldset class="champ"><legend class="legende">{{ form.note.label }}</legend>
+      <div class="options">{% for radio in form.note %}<label class="option" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
+      {% for e in form.note.errors %}<p class="erreur-champ" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}
+    </fieldset>
+    {% include "storefront/achat/_champ.html" with champ=form.titre facultatif=True %}
+    {% include "storefront/achat/_champ.html" with champ=form.texte facultatif=True %}
+    <div class="ligne-entre"><button class="btn btn--or" type="submit">{% translate "Envoyer mon avis" %}</button><a class="btn btn--discret" href="{% url 'suivi' jeton %}">{% translate "Annuler" %}</a></div>
+  </form>
+</div>
+{% endblock %}

@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "orders",
     "payments",
     "customers",
+    "reviews",
     "storefront",
     "workshop",
 ]
@@ -238,3 +239,8 @@ NEVARYS_CLIENT_CONNEXION_FENETRE_MIN = env_int("NEVARYS_CLIENT_CONNEXION_FENETRE
 NEVARYS_CLIENT_INACTIVITE_MINUTES = env_int("NEVARYS_CLIENT_INACTIVITE_MINUTES", 60)
 # Durées de conservation : 0 = non défini (rien n'est effacé). À fixer après validation juridique.
 NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS = env_int("NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS", 0)
+
+# --- Avis clients (D03) ------------------------------------------------------------------
+NEVARYS_AVIS_MINIMUM_MOYENNE = env_int(
+    "NEVARYS_AVIS_MINIMUM_MOYENNE", 3
+)  # avis publiés requis pour afficher une moyenne

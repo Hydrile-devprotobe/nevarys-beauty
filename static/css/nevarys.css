@@ -1041,3 +1041,11 @@ html { scrollbar-color: var(--nx-surface-4) var(--nx-surface-basse); }
 
 /* Sous 400 px : l'icône de suivi cède sa place au compte (le suivi reste dans le menu). */
 @media (max-width: 399.98px) { .btn-icone--suivi { display: none; } }
+
+/* --- Avis clients (D03) --- */
+.etoiles { display: inline-flex; gap: 2px; letter-spacing: 0; font-size: 1.125rem; line-height: 1; }
+.etoile { color: var(--nx-mauve); }
+.etoile.pleine { color: var(--nx-or); }
+.resume-avis { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 1.125rem; }
+.liste-avis { list-style: none; padding: 0; margin: 0; }
+.reponse-officielle { border-inline-start: 3px solid var(--nx-or); padding: 4px 0 4px 14px; background: rgba(212, 175, 55, .06); border-radius: 0 var(--r-m) var(--r-m) 0; }

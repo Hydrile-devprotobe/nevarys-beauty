@@ -42,6 +42,8 @@ class AuditEvent(models.Model):
         CAMPAGNE_PUBLIEE = "campagne_publiee", _("Campagne publiée")
         CAMPAGNE_RETIREE = "campagne_retiree", _("Campagne retirée")
         REFERENTIEL_MODIFIE = "referentiel_modifie", _("Marque ou famille olfactive modifiée")
+        AVIS_MODERE = "avis_modere", _("Avis modéré")
+        AVIS_REPONDU = "avis_repondu", _("Réponse à un avis")
         CLIENT_INSCRIT = "client_inscrit", _("Compte client créé")
         CLIENT_VERIFIE = "client_verifie", _("E-mail client vérifié")
         CLIENT_MDP_MODIFIE = "client_mdp_modifie", _("Mot de passe client modifié")

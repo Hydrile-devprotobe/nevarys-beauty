@@ -105,3 +105,10 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Défauts corrigés en route** : formulaire d'édition d'un référentiel vide (trouvé par le parcours Chromium) ; panneau de filtres collant plus haut que l'écran (désormais défilable) ; tests à fils qui ne fermaient pas leurs connexions (démontage de la base de test : `payments`, `inventory`).
 - Rappel : les marques et familles de la base d'audit sont fictives (« Marque démo A »…) ; la production doit saisir les vraies valeurs.
 
+### Lot L2c — D03 avis clients (session 3)
+- **Livré** : application `reviews` (`Avis` : une ligne de commande = un avis, note 1–5 contrainte en base, statuts en attente / publié / refusé / retiré, réponse officielle) ; migrations additives `reviews.0001`, `operations.0008`.
+- Règles : preuve d'achat = commande **payée et livrée** (invité par lien de suivi, ou compte rattaché) ; nom affiché « Prénom N. » (jamais nom complet, e-mail ni téléphone) ; contenu échappé ; moyenne affichée seulement à partir de `NEVARYS_AVIS_MINIMUM_MOYENNE` (3) avis **publiés** ; refus et retrait exigent un motif, visible du client sur son suivi ; réponse possible seulement sur un avis publié.
+- BEAUTY : `/suivi/<jeton>/avis/<ligne>/`, état de l'avis sur le suivi, section « Avis des clients » sur la fiche produit. WORKSHOP : `/avis/` (file filtrée, détail, publier / refuser / retirer / répondre, confirmations), audit `avis_modere` et `avis_repondu`.
+- **Tests** : 27 + Chromium `node scripts/interface-audit/avis.js` (22/22). Suite complète 369 tests, couverture 90 %.
+- **Statuts** : B027 et B028 passent « complet testé ». Pas de données structurées `aggregateRating` (à décider avec le juridique).
+
