@@ -5,7 +5,8 @@
 {% block contenu %}
 <div class="b-section entete-boutique"><h1 class="titre-edito t-xl">{% if categorie %}{{ categorie.nom }}{% else %}{% translate "Boutique" %}{% endif %}</h1></div>
 <div class="catalogue-disposition">
-  <form class="filtres" method="get" action="{% url 'boutique' %}" role="search" aria-label="{% translate 'Filtrer le catalogue' %}">
+  <button type="button" class="btn btn--discret bouton-panneau" data-panneau="filtres-catalogue">{% include "includes/icone.html" with nom="reglages" %}{% translate "Filtres et tri" %}</button>
+  <form id="filtres-catalogue" class="filtres panneau-mobile" tabindex="-1" method="get" action="{% url 'boutique' %}" role="search" aria-label="{% translate 'Filtrer le catalogue' %}">
     {% if categorie %}<input type="hidden" name="cat" value="{{ categorie.slug }}">{% endif %}
     <div class="recherche">{% include "includes/icone.html" with nom="recherche" %}<label class="sr-only" for="q">{% translate "Rechercher un produit" %}</label><input id="q" name="q" class="saisie" type="search" value="{{ recherche }}" placeholder="{% translate 'Rechercher un produit' %}" enterkeyhint="search"></div>
     <nav class="puces" aria-label="{% translate 'Catégories' %}">
@@ -20,6 +21,7 @@
     </fieldset>
     <label class="case"><input type="checkbox" name="dispo" value="1"{% if disponibles %} checked{% endif %} data-envoi-auto> <span>{% translate "Disponibles uniquement" %}</span></label>
     <div class="champ"><label for="tri">{% translate "Trier par" %}</label><div class="ligne-tri"><select id="tri" name="tri" class="saisie" data-envoi-auto>{% for cle, libelle in tris.items %}<option value="{{ cle }}"{% if cle == tri %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select><button class="btn btn--discret" type="submit">{% translate "Appliquer" %}</button></div></div>
+    <button type="button" class="btn btn--discret bouton-panneau" data-panneau-fermer>{% translate "Fermer" %}</button>
   </form>
   <section aria-labelledby="titre-resultats">
     {% if tri == "meilleures-ventes" %}<p class="petit texte-sourdine">{% blocktranslate %}Classement selon les quantités vendues au cours des {{ jours_ventes }} derniers jours (commandes payées uniquement).{% endblocktranslate %}</p>{% endif %}

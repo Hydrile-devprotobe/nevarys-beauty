@@ -45,6 +45,7 @@ def tableau(request):
             "a_verifier": Commande.objects.filter(statut_paiement=StatutPaiement.A_VERIFIER).count(),
             "remboursements_en_cours": Remboursement.objects.filter(statut=StatutRemboursement.DEMANDE).count(),
             "dernier_versement": Versement.objects.first(),
+            "definitions": services.DEFINITIONS,
         },
     )
 

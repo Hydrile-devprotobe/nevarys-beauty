@@ -23,6 +23,12 @@
     <div class="w-principal">
       <header class="w-haut">
         <nav class="fil" aria-label="{% translate 'Fil d’Ariane' %}">{% block fil %}{% translate "Tableau de bord" %}{% endblock %}</nav>
+        <button type="button" class="btn-icone" data-panneau="panneau-recherche">{% include "includes/icone.html" with nom="recherche" %}<span class="sr-only">{% translate "Recherche globale" %}</span></button>
+        <div id="panneau-recherche" class="panneau-lateral panneau-mobile" tabindex="-1" role="dialog" aria-label="{% translate 'Recherche globale' %}">
+          <form method="get" action="{% url 'workshop:recherche' %}" role="search" class="pile-s"><label for="q-global">{% translate "Rechercher dans WORKSHOP" %}</label><input id="q-global" name="q" type="search" class="saisie" minlength="2" maxlength="60" placeholder="{% translate 'Référence, SKU, e-mail…' %}"><button class="btn" type="submit">{% translate "Rechercher" %}</button></form>
+          <p class="petit texte-sourdine marge-haut">{% translate "Commandes, demandes SAV, produits, clients et cartes cadeaux, selon vos droits." %}</p>
+          <button type="button" class="btn btn--discret marge-haut" data-panneau-fermer>{% translate "Fermer" %}</button>
+        </div>
         <div class="w-utilisateur">
           <span class="initiales" aria-hidden="true">{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}</span>
           <span>{{ user.get_full_name }}<br>{% for r in roles %}<span class="badge-role">{{ r }}</span> {% endfor %}</span>

@@ -38,6 +38,22 @@ def _geometrie(serie):
     return {"barres": barres, "largeur": max(len(valeurs) * pas, pas)}
 
 
+def periodes_predefinies(aujourdhui=None):
+    """Préréglages du sélecteur de période (T029) : (libellé, début, fin), heure de Douala."""
+    from datetime import date
+
+    from django.utils import timezone
+
+    j = aujourdhui or timezone.localdate()
+    return [
+        ("7 jours", j - timedelta(days=6), j),
+        ("30 jours", j - timedelta(days=29), j),
+        ("90 jours", j - timedelta(days=89), j),
+        ("Mois en cours", j.replace(day=1), j),
+        ("Année en cours", date(j.year, 1, 1), j),
+    ]
+
+
 def _page(request, cle, actif):
     p = _periode(request)
     donnees = services.VUES[cle](p)
@@ -51,6 +67,8 @@ def _page(request, cle, actif):
             "d": donnees,
             "du": p[0],
             "au": p[1],
+            "presets": periodes_predefinies(),
+            "aujourdhui": timezone.localdate(),
             "reconciliation": services.reconciliation(p) if cle in ("apercu", "paiements") else None,
             "definitions": services.DEFINITIONS if cle == "apercu" else None,
             "serie_max": max(donnees["serie"][1]) if donnees["serie"] and donnees["serie"][1] else 0,

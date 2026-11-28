@@ -6,3 +6,8 @@
   .w-lateral .w-menu[data-replie="true"] { display: block; }
 }
 [data-menu-bascule] { display: none !important; }
+/* Sans JavaScript : filtres toujours visibles, aucun bouton de panneau inopérant. */
+.panneau-mobile { display: grid !important; position: static !important; }
+.bouton-panneau, .panneau-voile { display: none !important; }
+.panneau-lateral { display: none !important; }
+[data-panneau] { display: none !important; }

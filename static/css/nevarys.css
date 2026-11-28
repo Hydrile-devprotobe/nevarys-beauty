@@ -1146,3 +1146,43 @@ input[type="file"] { min-width: 0; max-width: 100%; }
 .barre-progression::-moz-progress-bar { background: var(--nx-or); border-radius: 999px; }
 .message--interne { border-style: dashed; }
 .surtitre a { display: inline-block; min-height: 24px; line-height: 24px; }
+
+/* --- V7 composants transversaux : toasts (T010), squelettes (T013/T014), infobulles (T019),
+   panneau latéral / feuille du bas (T008/T009), transitions de page (T030). Mouvement réduit respecté. --- */
+.toasts { position: fixed; z-index: 60; inset-inline: 16px; bottom: max(16px, env(safe-area-inset-bottom)); margin: 0 auto; max-width: 32rem; display: grid; gap: 8px; padding: 0; list-style: none; }
+.toasts > li { box-shadow: 0 12px 32px rgba(8, 4, 12, .45); animation: toast-entree .22s ease-out both; padding-inline-end: 44px; position: relative; }
+.toasts > li.toast-sortie { animation: toast-sortie .22s ease-in both; }
+.toast-fermer { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; min-width: 36px; min-height: 36px; border: 0; background: transparent; color: inherit; font-size: 1.25rem; cursor: pointer; border-radius: 8px; }
+.toast-fermer:focus-visible { outline: 2px solid var(--nx-or, #E6C477); }
+@keyframes toast-entree { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes toast-sortie { to { opacity: 0; transform: translateY(8px); } }
+.squelette { background: linear-gradient(100deg, rgba(255,255,255,.04) 20%, rgba(230,196,119,.12) 40%, rgba(255,255,255,.04) 60%) 0 0 / 200% 100%; animation: squelette 1.2s linear infinite; }
+.squelette img { opacity: 0; }
+@keyframes squelette { to { background-position: -200% 0; } }
+.infobulle { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; border-radius: 50%; border: 1px solid currentColor; font-size: .75rem; cursor: help; }
+.infobulle > [role="tooltip"] { position: absolute; z-index: 40; inset-block-end: calc(100% + 8px); inset-inline-start: 50%; transform: translateX(-50%); width: max-content; max-width: min(18rem, 80vw); padding: 8px 12px; border-radius: 10px; background: #251C2B; color: #FAF4FA; border: 1px solid rgba(230,196,119,.38); font-size: .8125rem; line-height: 1.4; text-align: start; opacity: 0; visibility: hidden; transition: opacity .16s ease; pointer-events: none; }
+.infobulle:hover > [role="tooltip"], .infobulle:focus-visible > [role="tooltip"], .infobulle:focus > [role="tooltip"] { opacity: 1; visibility: visible; }
+.bouton-panneau { display: none; }
+.panneau-voile { position: fixed; inset: 0; z-index: 49; background: rgba(8, 4, 12, .6); }
+@media (max-width: 899.98px) {
+  .bouton-panneau { display: inline-flex; }
+  .panneau-lateral:not(.panneau--ouvert) { display: none; }
+  .panneau-mobile { display: none; }
+  .panneau-mobile.panneau--ouvert { display: grid; position: fixed; z-index: 50; inset-inline: 0; bottom: 0; max-height: 85vh; overflow: auto; padding: 20px 16px max(20px, env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--nx-surface, #18101E); border: 1px solid rgba(230,196,119,.38); animation: feuille-entree .26s ease-out both; }
+  .panneau-mobile.panneau--ouvert::before { content: ""; width: 44px; height: 4px; border-radius: 2px; background: rgba(230,196,119,.38); justify-self: center; margin-bottom: 8px; }
+}
+@media (min-width: 900px) {
+  .panneau-lateral { display: none; }
+  .panneau-lateral.panneau--ouvert { display: block; position: fixed; z-index: 50; inset-block: 0; inset-inline-end: 0; width: min(28rem, 92vw); overflow: auto; padding: 24px; background: var(--nx-surface, #18101E); border-inline-start: 1px solid rgba(230,196,119,.38); animation: lateral-entree .26s ease-out both; }
+}
+@keyframes feuille-entree { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes lateral-entree { from { transform: translateX(100%); } to { transform: none; } }
+body.panneau-actif { overflow: hidden; }
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+@media (prefers-reduced-motion: reduce) {
+  .toasts > li, .toasts > li.toast-sortie, .panneau--ouvert { animation: none !important; }
+  .squelette { animation: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+body[data-animations="reduites"] .squelette, body[data-animations="reduites"] .toasts > li { animation: none; }

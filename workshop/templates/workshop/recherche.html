@@ -1,0 +1,11 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Recherche" %}{% endblock %}
+{% block fil %}{% translate "Recherche" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Recherche" %}</h1><p class="petit texte-sourdine">{% translate "Commandes, demandes SAV, produits, clients et cartes cadeaux, selon vos droits." %}</p></div></div>
+<form method="get" role="search" class="ligne marge-haut"><div class="champ"><label for="q-page">{% translate "Rechercher" %}</label><input id="q-page" name="q" type="search" class="saisie" value="{{ q }}" minlength="2" maxlength="60" autofocus></div><button class="btn" type="submit">{% translate "Rechercher" %}</button></form>
+{% if q|length >= 2 %}<p class="petit marge-haut" role="status">{% blocktranslate count n=total %}{{ n }} résultat pour « {{ q }} »{% plural %}{{ n }} résultats pour « {{ q }} »{% endblocktranslate %}</p>
+{% for titre, vue, items in rubriques %}{% if items %}<section class="panneau marge-haut"><header><h2>{{ titre }}</h2></header><ul class="corps">
+{% for id, libelle, detail in items %}<li><a href="{% url vue id %}">{{ libelle }}</a>{% if detail %} <span class="texte-sourdine petit">· {{ detail }}</span>{% endif %}</li>{% endfor %}</ul></section>{% endif %}{% endfor %}
+{% elif q %}<p class="petit marge-haut">{% translate "Saisissez au moins 2 caractères." %}</p>{% endif %}
+{% endblock %}
