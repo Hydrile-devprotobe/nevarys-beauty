@@ -1049,3 +1049,15 @@ html { scrollbar-color: var(--nx-surface-4) var(--nx-surface-basse); }
 .resume-avis { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 1.125rem; }
 .liste-avis { list-style: none; padding: 0; margin: 0; }
 .reponse-officielle { border-inline-start: 3px solid var(--nx-or); padding: 4px 0 4px 14px; background: rgba(212, 175, 55, .06); border-radius: 0 var(--r-m) var(--r-m) 0; }
+
+/* --- Favoris (D04) --- */
+.carte-produit { position: relative; }
+.favori-forme { position: absolute; top: 10px; right: 10px; z-index: 2; }
+.favori-bouton { display: inline-flex; align-items: center; justify-content: center; width: var(--cible, 44px); height: var(--cible, 44px); border-radius: 999px; border: 1px solid var(--nx-bord-or-faible); background: rgba(18, 10, 24, .72); color: var(--nx-or); cursor: pointer; backdrop-filter: blur(6px); transition: transform var(--d-micro) var(--e-entree), background-color var(--d-micro) var(--e-entree); }
+.favori-bouton:hover { transform: scale(1.06); background: rgba(18, 10, 24, .9); }
+.favori-bouton:active { transform: scale(.94); }
+.favori-bouton .ico { fill: none; stroke: currentColor; }
+.favori-bouton[aria-pressed="true"] .ico { fill: var(--nx-magenta, #e500a4); stroke: var(--nx-magenta, #e500a4); }
+.favori-fiche { flex: none; }
+.raisons { padding: 0 16px; }
+@media (prefers-reduced-motion: reduce) { .favori-bouton, .favori-bouton:hover, .favori-bouton:active { transition: none; transform: none; } }

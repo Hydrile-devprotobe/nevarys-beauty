@@ -7,7 +7,7 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
 from campaigns.services import campagne_affichee
-from catalog import vitrine
+from catalog import recommandations, vitrine
 from catalog.models import marche_actif
 from media.templatetags.medias import url_derive
 from reviews import services as avis_services
@@ -42,9 +42,16 @@ def _nb_panier(request):
     return sum(LignePanier.objects.filter(panier__cle=cle).values_list("quantite", flat=True)) if cle else 0
 
 
+def _favoris_ids(request):
+    from customers.services import ids_favoris  # import tardif : customers.views dépend de storefront.views
+
+    return ids_favoris(getattr(request, "client", None))
+
+
 def _contexte(request, **extra):
     marche = marche_actif()
     return {
+        "favoris_ids": _favoris_ids(request),
         "marche": marche,
         "nb_panier": _nb_panier(request),
         "categories_nav": vitrine.categories(marche) if marche else [],
@@ -197,8 +204,8 @@ def produit(request, slug):
             "moyenne_arrondie": round(moyenne) if moyenne else 0,
             "nb_avis": nb_avis,
             "minimum": settings.NEVARYS_AVIS_MINIMUM_MOYENNE,
-            # « Complétez votre rituel » : autres articles réellement en vente de la même catégorie.
-            "associes": [p for p in vitrine.produits(marche, categorie=obj.categorie) if p.pk != obj.pk][:4],
+            # « Complétez votre rituel » : recommandations déterministes (règle publique : catalog/recommandations.py).
+            "associes": recommandations.recommander(marche, produit=obj, limite=4),
         },
     )
 

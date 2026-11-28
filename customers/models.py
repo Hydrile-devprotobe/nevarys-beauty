@@ -142,3 +142,36 @@ class LimiteClient(models.Model):
 
     def __str__(self):
         return f"Limite {self.cle[:8]}"
+
+
+class Favori(models.Model):
+    """Produit favori d'un client, partagé entre le web et l'application (même compte, même liste)."""
+
+    client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="favoris")
+    produit = models.ForeignKey("catalog.Produit", on_delete=models.CASCADE, related_name="favoris")
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-cree_le", "-id"]
+        constraints = [models.UniqueConstraint(fields=["client", "produit"], name="favori_unique")]
+
+    def __str__(self):
+        return f"Favori #{self.pk}"
+
+
+class JetonApi(models.Model):
+    """Jeton d'accès de l'application : seule l'empreinte SHA-256 est stockée ; révocable ; durée limitée."""
+
+    client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="jetons")
+    empreinte = models.CharField(max_length=64, unique=True)
+    appareil = models.CharField(max_length=60, blank=True)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    expire_le = models.DateTimeField()
+    revoque_le = models.DateTimeField(null=True, blank=True)
+    version_session = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ["-cree_le"]
+
+    def __str__(self):
+        return f"Jeton #{self.pk}"

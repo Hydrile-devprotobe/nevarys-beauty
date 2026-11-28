@@ -112,3 +112,17 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Tests** : 27 + Chromium `node scripts/interface-audit/avis.js` (22/22). Suite complète 369 tests, couverture 90 %.
 - **Statuts** : B027 et B028 passent « complet testé ». Pas de données structurées `aggregateRating` (à décider avec le juridique).
 
+### Push autorisé et CI (session 3)
+- Le propriétaire a validé le bilan intermédiaire (D01, D03, D16 ; 144/344) et autorisé **uniquement** le push des six commits en attente : fait, branche distante = `ca107fb`, **CI verte** (run 28). Aucun nouveau push sans autorisation.
+- Ordre de production fixé par le propriétaire : D04, D02, D13 (SMTP), D17, D05, D06, D07, D08, D09, puis autres domaines et indépendants. Adaptation de l'ordre seulement sur dépendance technique réelle, justifiée ici.
+
+### Lot L2d — D04 favoris, recommandations, préparation IA (session 3)
+- **Livré** : `Favori` (unique par client et produit), `JetonApi` (empreinte SHA-256, expiration 30 j, révocable, invalidé au changement de mot de passe ou à la suppression du compte) ; migration additive `customers.0002`.
+- Web : cœur sur cartes et fiche (`aria-pressed`, clavier), `/compte/favoris/` (état vide, favoris retirés de la vente signalés), visiteur invité à se connecter. API : `POST|DELETE /api/account/token`, `GET /api/favorites`, `PUT|DELETE /api/favorites/{slug}` (idempotents, mêmes limitations d'essais que le web).
+- Recommandations : `catalog/recommandations.py`, règle publique et déterministe (co-achats payés +4 par commande plafonné à 5, famille olfactive +3, marque +2, catégorie +1 ; stock et vente exigés), raisons affichées.
+- Assistant IA : architecture et page **inactives** (voir `06-INTEGRATIONS-EXTERNES.md`). B030 reste « bloqué ».
+- **Défauts trouvés par les tests et corrigés** : favoris non effacés à la suppression du compte ; favoris absents de l'export des données.
+- **Tests** : 40 nouveaux ; Chromium `node scripts/interface-audit/favoris.js` (27/27). Suite complète 409 tests, couverture 91 %, parcours 43/43.
+- **Statuts** : B029, B031, B032 « complet testé » ; B030 « bloqué » (notes mises à jour).
+- Remarque mobile : l'interface des favoris dans l'application relève du lot L8 ; le contrat d'API est prêt.
+

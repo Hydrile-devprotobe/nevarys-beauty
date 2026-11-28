@@ -16,6 +16,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
+from catalog import recommandations, vitrine
+from catalog.models import Produit, marche_actif
 from core.reseau import ip_client
 from operations.models import AuditEvent, journaliser
 from orders.services import jeton_de
@@ -317,6 +319,7 @@ def tableau(request):
             "dernieres": list(commandes[:3]),
             "nb_commandes": commandes.count(),
             "nb_adresses": client.adresses.count(),
+            "nb_favoris": client.favoris.count(),
             "section": "tableau",
         },
     )
@@ -590,4 +593,40 @@ def commandes(request):
             "titre_page": _("Mes commandes"),
             "section": "commandes",
         },
+    )
+
+
+# --- Favoris (B031, B032) --------------------------------------------------------------------------------
+
+
+@never_cache
+@require_POST
+def favori_basculer(request):
+    """Bascule d'un favori. Un visiteur sans compte est invité à se connecter ; aucun état n'est conservé pour lui."""
+    marche = marche_actif()
+    produit = get_object_or_404(Produit.objects.vendus(marche), slug=request.POST.get("produit", ""))
+    retour = _suivant(request) or reverse("produit", args=[produit.slug])
+    if request.client is None:
+        messages.info(request, _("Connectez-vous ou créez un compte pour enregistrer vos favoris."))
+        return redirect(f"{reverse('compte_connexion')}?suivant={retour}")
+    if services.basculer_favori(request.client, produit):
+        messages.success(request, _("%(p)s ajouté à vos favoris.") % {"p": produit.nom})
+    else:
+        messages.success(request, _("%(p)s retiré de vos favoris.") % {"p": produit.nom})
+    return redirect(retour)
+
+
+@connexion_requise
+@require_http_methods(["GET"])
+def favoris(request):
+    marche = marche_actif()
+    ordre = {pk: i for i, pk in enumerate(request.client.favoris.values_list("produit_id", flat=True))}
+    liste = sorted(vitrine.produits(marche).filter(favoris__client=request.client), key=lambda p: ordre.get(p.pk, 0))
+    ids = set(ordre)
+    retires = len(ids) - len(liste)  # favoris dont la fiche n'est plus en vente
+    reco = recommandations.recommander(marche, client=request.client, limite=4)
+    return _page(
+        request,
+        "customers/favoris.html",
+        {"produits": liste, "retires": retires, "recos": reco, "titre_page": _("Mes favoris"), "section": "favoris"},
     )

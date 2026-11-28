@@ -26,6 +26,8 @@ from .models import (
     Client,
     CodeVerification,
     ConsentementClient,
+    Favori,
+    JetonApi,
     LimiteClient,
     ObjetCode,
     TypeConsentement,
@@ -303,6 +305,8 @@ def supprimer_compte(client):
     ancien_email = client.email
     with transaction.atomic():
         client.adresses.all().delete()
+        client.favoris.all().delete()
+        client.jetons.all().delete()
         client.codes.all().delete()
         client.consentements.all().delete()
         Commande.objects.filter(client=client).update(client=None)
@@ -374,6 +378,7 @@ def exporter_donnees(client):
             {"type": c.type, "accorde": c.accorde, "version": c.version, "date": c.cree_le.isoformat()}
             for c in client.consentements.all()
         ],
+        "favoris": [f.produit.slug for f in client.favoris.select_related("produit")],
         "commandes": [
             {
                 "reference": c.reference,
@@ -385,3 +390,70 @@ def exporter_donnees(client):
             for c in client.commandes.all()
         ],
     }
+
+
+# --- Favoris (D04) --------------------------------------------------------------------------------
+
+
+def ids_favoris(client):
+    return set(client.favoris.values_list("produit_id", flat=True)) if client is not None else set()
+
+
+def basculer_favori(client, produit):
+    """Ajoute ou retire le favori. Retourne True si le produit est désormais favori. Idempotent sous concurrence."""
+    with transaction.atomic():
+        supprimes = Favori.objects.filter(client=client, produit=produit).delete()[0]
+        if supprimes:
+            return False
+        try:
+            with transaction.atomic():
+                Favori.objects.create(client=client, produit=produit)
+        except IntegrityError:
+            pass  # créé en parallèle : l'état souhaité est atteint
+        return True
+
+
+def definir_favori(client, produit, voulu):
+    """Variante idempotente pour l'API : PUT/DELETE aboutissent toujours à l'état demandé."""
+    if voulu:
+        Favori.objects.get_or_create(client=client, produit=produit)
+    else:
+        Favori.objects.filter(client=client, produit=produit).delete()
+
+
+# --- Jetons d'accès de l'application ----------------------------------------------------------------
+
+
+def _empreinte_jeton(brut):
+    return hashlib.sha256(brut.encode()).hexdigest()
+
+
+def creer_jeton(client, appareil=""):
+    brut = secrets.token_urlsafe(32)
+    JetonApi.objects.create(
+        client=client,
+        empreinte=_empreinte_jeton(brut),
+        appareil=" ".join(appareil.split())[:60],
+        expire_le=timezone.now() + timedelta(days=settings.NEVARYS_CLIENT_JETON_JOURS),
+        version_session=client.version_session,
+    )
+    return brut
+
+
+def client_par_jeton(brut):
+    """Client du jeton, ou None : inconnu, expiré, révoqué, mot de passe changé depuis, compte supprimé."""
+    if not brut or len(brut) > 100:
+        return None
+    jeton = JetonApi.objects.select_related("client").filter(empreinte=_empreinte_jeton(brut)).first()
+    if jeton is None or jeton.revoque_le or jeton.expire_le <= timezone.now():
+        return None
+    client = jeton.client
+    if client.supprime_le or not client.verifie or jeton.version_session != client.version_session:
+        return None
+    return client
+
+
+def revoquer_jeton(brut):
+    return JetonApi.objects.filter(empreinte=_empreinte_jeton(brut), revoque_le__isnull=True).update(
+        revoque_le=timezone.now()
+    )

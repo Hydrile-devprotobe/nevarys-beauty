@@ -107,12 +107,12 @@
  {
   "nom": "Achat 360px : redirection vers la page du prestataire (simulé)",
   "ok": true,
-  "detail": "/paiement-simule/sim_5e2422e586532bf1/"
+  "detail": "/paiement-simule/sim_6e39e53f8f66d5f8/"
  },
  {
   "nom": "Achat 360px : retour et suivi « Paiement confirmé »",
   "ok": true,
-  "detail": "/suivi/la3VF1t3ggzkxyE5-gbUcmq"
+  "detail": "/suivi/VnuaSHDesgw_QSSaemCWH2u"
  },
  {
   "nom": "Achat 360px : aucune erreur JavaScript",

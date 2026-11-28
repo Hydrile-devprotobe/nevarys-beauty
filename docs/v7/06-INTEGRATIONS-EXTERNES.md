@@ -118,3 +118,10 @@ Déjà préparés (Google Cloud Storage, deux buckets ; sauvegarde vers un bucke
 5. Recette avec clés de **test** du prestataire uniquement ; résultats consignés.
 6. Politique de confidentialité mise à jour (D19) ; durée de conservation fixée.
 7. Votre autorisation distincte pour la production.
+
+## Assistant IA — état d'implémentation (D04, session 3)
+
+- Code : `assistant/` (contrat `Fournisseur`, fournisseur `aucun` seul disponible, contexte catalogue **sans donnée personnelle**, page `/assistant/`).
+- Réglage : `NEVARYS_ASSISTANT_FOURNISSEUR` (vide = aucun). Toute valeur inconnue retombe sur « aucun ».
+- Comportement : la page affiche « Fonction non activée », champs désactivés ; aucune question n'est traitée, conservée ni journalisée ; aucune réponse simulée.
+- Pour activer (autorisation distincte requise) : choisir le fournisseur, ajouter son adaptateur dans `assistant/fournisseurs.py`, stocker la clé hors dépôt (variable d'environnement de l'environnement), revue de confidentialité, tests de contrat, preuve réelle, puis passage de B030 de « bloqué » à « complet testé ».

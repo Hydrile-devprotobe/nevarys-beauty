@@ -3,6 +3,7 @@
 from django.urls import include, path
 
 from core import views as core_views
+from customers import api as api_client
 from reviews import views as avis
 from storefront import achat, api, views
 
@@ -13,6 +14,7 @@ urlpatterns = [
     path("produit/<slug:slug>/", views.produit, name="produit"),
     path("medias/", include("media.urls")),
     path("compte/", include("customers.urls")),
+    path("assistant/", include("assistant.urls")),
     path("panier/", achat.panier, name="panier"),
     path("panier/ajouter/", achat.panier_ajouter, name="panier_ajouter"),
     path("panier/modifier/", achat.panier_modifier, name="panier_modifier"),
@@ -27,6 +29,9 @@ urlpatterns = [
     path("paiement-simule/<str:reference>/", achat.paiement_simule, name="paiement_simule"),
     path("paiements/notifications/<slug:fournisseur>/", achat.notification, name="notification_paiement"),
     path("api/catalog", views.api_catalogue, name="api_catalogue"),
+    path("api/account/token", api_client.jeton, name="api_client_jeton"),
+    path("api/favorites", api_client.favoris, name="api_favoris"),
+    path("api/favorites/<slug:slug>", api_client.favori, name="api_favori"),
     path("api/checkouts", api.creer, name="api_checkouts"),
     path("api/checkouts/<uuid:identifiant>", api.lire, name="api_checkout"),
     path("robots.txt", views.robots, name="robots"),

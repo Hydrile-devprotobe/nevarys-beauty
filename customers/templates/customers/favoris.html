@@ -1,0 +1,10 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Mes favoris" %}</h1>
+{% if retires %}<div class="avis avis--info">{% include "includes/icone.html" with nom="info" %}<div>{% blocktranslate count n=retires %}{{ n }} favori n’est plus en vente et n’est pas affiché.{% plural %}{{ n }} favoris ne sont plus en vente et ne sont pas affichés.{% endblocktranslate %}</div></div>{% endif %}
+{% if produits %}<ul class="grille-produits">{% for p in produits %}{% include "storefront/_carte.html" with favori=True %}{% endfor %}</ul>
+{% else %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="coeur" taille="l" %}</div><h2 class="titre-edito t-m">{% translate "Aucun favori pour le moment" %}</h2><p class="texte-sourdine">{% translate "Touchez le cœur d’une fiche produit pour la retrouver ici, sur le site comme dans l’application." %}</p><a class="btn btn--or" href="{% url 'boutique' %}">{% translate "Découvrir la boutique" %}</a></div>{% endif %}
+{% if recos %}<section class="pile-s" aria-labelledby="t-reco"><h2 id="t-reco" class="titre-edito t-m">{% translate "Recommandé pour vous" %}</h2>
+  <p class="petit texte-sourdine">{% translate "Sélection fondée sur vos favoris et vos achats payés : même famille olfactive, même marque, même catégorie ou souvent achetés ensemble. Aucune donnée n’est envoyée à un tiers." %}</p>
+  <ul class="grille-produits">{% for p, raisons in recos %}{% include "storefront/_carte.html" %}{% endfor %}</ul></section>{% endif %}
+{% endblock %}

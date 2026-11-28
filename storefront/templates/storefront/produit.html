@@ -6,6 +6,6 @@
 {% include "reviews/_section.html" %}
 {% if associes %}<section class="b-section" aria-labelledby="titre-associes">
   <div class="titre-section"><div><p class="surtitre">{{ produit.categorie.nom }}</p><h2 id="titre-associes" class="titre-edito t-l titre-trait">{% translate "Complétez votre rituel" %}</h2></div><a class="btn--lien" href="{% url 'boutique' %}?cat={{ produit.categorie.slug }}">{% translate "Tout voir" %} {% include "includes/icone.html" with nom="fleche" taille="s" %}</a></div>
-  <ul class="grille-produits">{% for p in associes %}{% include "storefront/_carte.html" %}{% endfor %}</ul>
+  <ul class="grille-produits">{% for p, raisons in associes %}{% include "storefront/_carte.html" %}{% endfor %}</ul>
 </section>{% endif %}
 {% endblock %}

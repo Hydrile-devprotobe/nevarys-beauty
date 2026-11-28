@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "payments",
     "customers",
     "reviews",
+    "assistant",
     "storefront",
     "workshop",
 ]
@@ -244,3 +245,9 @@ NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS = env_int("NEVARYS_CLIENT_CONSERVATI
 NEVARYS_AVIS_MINIMUM_MOYENNE = env_int(
     "NEVARYS_AVIS_MINIMUM_MOYENNE", 3
 )  # avis publiés requis pour afficher une moyenne
+
+# Jeton d'accès de l'application (D04) : durée de vie en jours.
+NEVARYS_CLIENT_JETON_JOURS = env_int("NEVARYS_CLIENT_JETON_JOURS", 30)
+
+# Assistant IA (D04) : préparé, AUCUN fournisseur actif. Valeur vide = « aucun ». Activation : autorisation distincte.
+NEVARYS_ASSISTANT_FOURNISSEUR = env("NEVARYS_ASSISTANT_FOURNISSEUR", "")

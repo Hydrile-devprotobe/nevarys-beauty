@@ -27,4 +27,6 @@ urlpatterns = [
     path("confidentialite/suppression/", views.suppression, name="compte_suppression"),
     path("confidentialite/suppression/code/", views.suppression_code, name="compte_suppression_code"),
     path("commandes/", views.commandes, name="compte_commandes"),
+    path("favoris/", views.favoris, name="compte_favoris"),
+    path("favoris/basculer/", views.favori_basculer, name="favori_basculer"),
 ]
