@@ -24,6 +24,20 @@ def _periode(request):
     return services.periode(request.GET.get("du"), request.GET.get("au"))
 
 
+def _geometrie(serie):
+    """Barres du graphique (coordonnées SVG, hauteur 130) : aucune donnée de style en ligne."""
+    if not serie:
+        return {"barres": [], "largeur": 0}
+    etiquettes, valeurs = serie[0], serie[1]
+    maxi = max(valeurs) if valeurs and max(valeurs) > 0 else 1
+    pas = 20
+    barres = []
+    for i, (etiquette, valeur) in enumerate(zip(etiquettes, valeurs, strict=True)):
+        h = max(3, round(valeur * 120 / maxi))
+        barres.append({"x": i * pas + 3, "y": 125 - h, "w": pas - 6, "h": h, "valeur": valeur, "etiquette": etiquette})
+    return {"barres": barres, "largeur": max(len(valeurs) * pas, pas)}
+
+
 def _page(request, cle, actif):
     p = _periode(request)
     donnees = services.VUES[cle](p)
@@ -40,6 +54,7 @@ def _page(request, cle, actif):
             "reconciliation": services.reconciliation(p) if cle in ("apercu", "paiements") else None,
             "definitions": services.DEFINITIONS if cle == "apercu" else None,
             "serie_max": max(donnees["serie"][1]) if donnees["serie"] and donnees["serie"][1] else 0,
+            **_geometrie(donnees["serie"]),
         },
     )
 

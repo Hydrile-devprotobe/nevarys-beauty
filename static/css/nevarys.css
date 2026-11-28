@@ -311,7 +311,7 @@ dialog::backdrop { background: rgba(18, 10, 24, .72); }
 .b-annonce .operateurs .mtn { color: var(--nx-mtn); }
 .b-annonce .operateurs .orange { color: var(--nx-orange); }
 .b-annonce .operateurs .sep { color: var(--nx-sur-variante); }
-.b-entete > .interieur { max-width: var(--largeur-max); margin: 0 auto; height: 68px; padding: 0 var(--marge-d) 0 var(--marge-g); display: flex; align-items: center; gap: 12px; }
+.b-entete > .interieur { max-width: var(--largeur-max); margin: 0 auto; min-height: 68px; padding: 0 var(--marge-d) 0 var(--marge-g); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .b-logo { display: flex; align-items: center; min-height: var(--cible); margin-right: auto; flex: 0 1 168px; min-width: 112px; }
 .b-logo img { width: 100%; max-width: 168px; height: auto; }
 .b-nav { display: none; gap: 2px; margin-right: auto; }
@@ -1120,13 +1120,12 @@ body.workshop[data-animations="reduites"] *, body.workshop[data-animations="redu
 .faq-item summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
 .faq-item[open] { border-color: var(--nx-or); }
 
-/* --- Graphiques accessibles (D12, T023) --- */
+/* --- Graphiques accessibles (D12, T023) : SVG sans style en ligne (CSP) --- */
 .graphique { margin: 0; display: grid; gap: 10px; }
-.graphique-zone { overflow-x: auto; padding-bottom: 4px; }
-.graphique-barres { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(14px, 1fr)); gap: 4px; align-items: end; height: 180px; min-width: min(100%, calc(var(--n) * 18px)); }
-.graphique-barres li { height: 100%; display: flex; align-items: end; }
-.barre { width: 100%; height: max(var(--h), 3px); min-height: 3px; padding: 0; border: 0; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--nx-or), var(--nx-magenta-sombre, #c4008c)); cursor: pointer; transition: filter .15s ease, transform .15s ease; }
-.barre:hover, .barre:focus-visible { filter: brightness(1.25); outline: 2px solid var(--nx-blanc-soyeux, #fff); outline-offset: 2px; }
+.graphique-svg { width: 100%; height: 190px; display: block; border-radius: 10px; }
+.graphique-svg:focus-visible { outline: 2px solid var(--nx-or); outline-offset: 3px; }
+.barre { fill: var(--nx-or); transition: fill .15s ease, opacity .15s ease; opacity: .85; }
+.barre--active { fill: var(--nx-blanc-soyeux, #fff); opacity: 1; }
 .graphique-lecture { min-height: 1.6em; margin: 0; }
 @media (prefers-reduced-motion: reduce) { .barre { transition: none; } }
 
@@ -1140,3 +1139,10 @@ body.workshop[data-animations="reduites"] *, body.workshop[data-animations="redu
 code { overflow-wrap: anywhere; }
 .champ { min-width: 0; }
 input[type="file"] { min-width: 0; max-width: 100%; }
+
+.barre-progression { width: 100%; height: 10px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; accent-color: var(--nx-or); }
+.barre-progression::-webkit-progress-bar { background: rgba(255, 255, 255, .12); }
+.barre-progression::-webkit-progress-value { background: linear-gradient(90deg, var(--nx-magenta-sombre, #c4008c), var(--nx-or)); border-radius: 999px; }
+.barre-progression::-moz-progress-bar { background: var(--nx-or); border-radius: 999px; }
+.message--interne { border-style: dashed; }
+.surtitre a { display: inline-block; min-height: 24px; line-height: 24px; }

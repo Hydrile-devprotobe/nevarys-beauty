@@ -4,6 +4,7 @@ from django.urls import include, path
 
 from boxes import views as box_views
 from contents import views as contents_views
+from core import api_mobile
 from core import views as core_views
 from customers import api as api_client
 from giftcards import views as cartes_views
@@ -90,6 +91,17 @@ urlpatterns = [
     path("api/account/token", api_client.jeton, name="api_client_jeton"),
     path("api/favorites", api_client.favoris, name="api_favoris"),
     path("api/favorites/<slug:slug>", api_client.favori, name="api_favori"),
+    path("api/loyalty", api_mobile.fidelite_resume, name="api_fidelite"),
+    path("api/loyalty/redeem", api_mobile.fidelite_echange, name="api_fidelite_echange"),
+    path("api/referral", api_mobile.parrainage_resume, name="api_parrainage"),
+    path("api/gift-cards", api_mobile.cartes_liste, name="api_cartes"),
+    path("api/gift-cards/add", api_mobile.cartes_ajouter, name="api_cartes_ajouter"),
+    path("api/notifications", api_mobile.notifications, name="api_notifications"),
+    path("api/messages", api_mobile.messages_liste, name="api_messages"),
+    path("api/messages/<int:pk>", api_mobile.message_detail, name="api_message"),
+    path("api/promotions", api_mobile.promotions_publiques, name="api_promotions"),
+    path("api/content/faq", api_mobile.faq_publique, name="api_faq"),
+    path("api/content/articles", api_mobile.articles_publics, name="api_articles"),
     path("api/checkouts", api.creer, name="api_checkouts"),
     path("api/checkouts/<uuid:identifiant>", api.lire, name="api_checkout"),
     path("robots.txt", views.robots, name="robots"),

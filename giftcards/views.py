@@ -32,6 +32,13 @@ class AchatForm(forms.Form):
     email = forms.EmailField(label=_("Votre e-mail (reçu)"), max_length=120)
     telephone = forms.CharField(label=_("Votre téléphone Mobile Money"), max_length=20)
     operateur = forms.ChoiceField(label=_("Opérateur"), choices=[("mtn", "MTN MoMo"), ("orange", "Orange Money")])
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for champ in self.fields.values():
+            if not isinstance(champ.widget, forms.CheckboxInput):
+                champ.widget.attrs.setdefault("class", "saisie")
+
     cgv = forms.BooleanField(
         label=_("J’accepte les conditions de vente et la validité de la carte."),
         error_messages={"required": _("Acceptez les conditions pour continuer.")},

@@ -15,6 +15,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods
 
 from entreprise.services import profil_public
+from giftcards import services as cartes
 from inventory import services as stock
 from inventory.models import TypeMouvement
 from logistics import services as logistique
@@ -201,6 +202,17 @@ def detail(request, reference):
                         user.get_username(),
                     )
                     journaliser(AuditEvent.Action.ANOMALIE_RESOLUE, acteur=user, cible=commande, motif=motif[:200])
+            elif action == "restituer_carte":
+                if not user.has_perm("accounts.rembourser"):
+                    raise PermissionDenied
+                try:
+                    cartes.rembourser_sur_carte(
+                        commande, int(request.POST.get("montant_carte", "0")), user, request.POST.get("motif_carte", "")
+                    )
+                except (cartes.CarteRefusee, ValueError) as exc:
+                    raise ErreurDefinitive(
+                        str(exc) if isinstance(exc, cartes.CarteRefusee) else _("Montant invalide.")
+                    ) from exc
             elif action in ("rembourser", "verifier_remboursement"):
                 if not user.has_perm("accounts.rembourser"):
                     raise PermissionDenied
@@ -246,6 +258,7 @@ def detail(request, reference):
             "remboursement_du": av.remboursement_du(commande),
             "peut_rapprocher": user.has_perm("accounts.rapprocher_paiements"),
             "peut_rembourser": user.has_perm("accounts.rembourser") and t_payee is not None,
+            "carte_restituable": cartes.restituable(commande),
             "remboursable": (t_payee.montant - paiements.montant_rembourse(commande)) if t_payee else 0,
             "remboursement_api": bool(t_payee) and fournisseur(t_payee.fournisseur).remboursement_api,
             "expedition_form": expedition_form,

@@ -5,7 +5,7 @@
 {% if not parametres.parrainage_actif %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div><strong>{% translate "Le parrainage n’est pas encore ouvert." %}</strong> {% translate "Votre code est prêt ; il fonctionnera dès l’ouverture." %}</div></div>{% endif %}
 <section class="carte-fidelite" aria-labelledby="t-code"><p class="surtitre" id="t-code">{% translate "Votre code de parrainage" %}</p>
   <p class="solde-points num"><strong id="code-parrainage">{{ code }}</strong></p>
-  <div class="champ"><label for="lien-parrainage">{% translate "Votre lien à partager" %}</label><input id="lien-parrainage" class="saisie" readonly value="{{ adresse }}" onfocus="this.select()"></div>
+  <div class="champ"><label for="lien-parrainage">{% translate "Votre lien à partager" %}</label><input id="lien-parrainage" class="saisie" readonly value="{{ adresse }}" data-selectionner></div>
   <p class="petit"><button class="btn btn--discret btn--compact" type="button" data-copier="#lien-parrainage">{% include "includes/icone.html" with nom="copier" taille="s" %}{% translate "Copier le lien" %}</button></p></section>
 <section class="pile-s" aria-labelledby="t-regles-p"><h2 id="t-regles-p" class="titre-edito t-m">{% translate "Comment ça marche" %}</h2>
   <ul class="liste-regles">

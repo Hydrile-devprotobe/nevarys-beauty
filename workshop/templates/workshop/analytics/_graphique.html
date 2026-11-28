@@ -1,12 +1,12 @@
-{% load i18n %}{% comment %}Graphique en barres SVG : accessible (rôle img, titre, description), interactif au clavier et au toucher (T023), avec tableau équivalent.{% endcomment %}
+{% load i18n %}{% comment %}Graphique en barres SVG : accessible et interactif sans style en ligne (politique CSP). Un seul arrêt de tabulation ; flèches gauche/droite, Début/Fin ou survol/toucher pour lire une valeur ; tableau équivalent.{% endcomment %}
 {% with etiquettes=serie.0 valeurs=serie.1 %}
 <figure class="graphique" data-graphique>
   <figcaption class="titre-edito t-m">{{ serie.3 }}</figcaption>
-  <div class="graphique-zone" role="img" aria-label="{{ serie.3 }}. {% blocktranslate with n=valeurs|length m=serie_max %}{{ n }} valeurs, maximum {{ m }}.{% endblocktranslate %}">
-    <ul class="graphique-barres" style="--n: {{ valeurs|length }}">{% for e in etiquettes %}{% with v=valeurs|slice:forloop.counter0|first %}<li><button type="button" class="barre" data-valeur="{{ v }}" data-etiquette="{{ e }}" style="--h: {% if serie_max %}{% widthratio v serie_max 100 %}{% else %}0{% endif %}%" aria-label="{{ e }} : {{ v }} {{ serie.2 }}"><span class="sr-only">{{ e }} : {{ v }}</span></button></li>{% endwith %}{% endfor %}</ul>
-  </div>
-  <p class="graphique-lecture num" data-lecture aria-live="polite">{% translate "Survolez ou touchez une barre pour lire sa valeur." %}</p>
+  <svg class="graphique-svg" viewBox="0 0 {{ largeur }} 130" preserveAspectRatio="none" role="group" tabindex="0" aria-label="{{ serie.3 }}. {% blocktranslate with n=valeurs|length m=serie_max %}{{ n }} valeurs, maximum {{ m }}. Utilisez les flèches gauche et droite pour lire chaque valeur.{% endblocktranslate %}" data-barres>
+    {% for b in barres %}<rect class="barre" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2" data-valeur="{{ b.valeur }}" data-etiquette="{{ b.etiquette }}" data-unite="{{ serie.2 }}"><title>{{ b.etiquette }} : {{ b.valeur }} {{ serie.2 }}</title></rect>{% endfor %}
+  </svg>
+  <p class="graphique-lecture num" data-lecture aria-live="polite">{% translate "Flèches gauche et droite, survol ou toucher pour lire une valeur." %}</p>
   <details><summary>{% translate "Voir les données (tableau)" %}</summary>
-    <table class="tableau"><caption class="sr-only">{{ serie.3 }}</caption><thead><tr><th scope="col">{% translate "Libellé" %}</th><th scope="col">{% translate "Valeur" %} {{ serie.2 }}</th></tr></thead><tbody>{% for e in etiquettes %}<tr><th scope="row">{{ e }}</th><td class="num">{% with v=valeurs|slice:forloop.counter0|first %}{{ v }}{% endwith %}</td></tr>{% endfor %}</tbody></table></details>
+    <table class="tableau"><caption class="sr-only">{{ serie.3 }}</caption><thead><tr><th scope="col">{% translate "Libellé" %}</th><th scope="col">{% translate "Valeur" %} {{ serie.2 }}</th></tr></thead><tbody>{% for b in barres %}<tr><th scope="row">{{ b.etiquette }}</th><td class="num">{{ b.valeur }}</td></tr>{% endfor %}</tbody></table></details>
 </figure>
 {% endwith %}

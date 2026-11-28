@@ -56,13 +56,36 @@ const conserverSemantiqueTableaux = () => {
 };
 document.addEventListener("DOMContentLoaded", conserverSemantiqueTableaux);
 
-// Graphiques accessibles (T023) : lecture de la valeur au survol, au focus clavier et au toucher.
-document.addEventListener("focusin", (e) => lireBarre(e.target));
-document.addEventListener("mouseover", (e) => lireBarre(e.target));
-document.addEventListener("click", (e) => lireBarre(e.target));
-function lireBarre(cible) {
-  const barre = cible.closest && cible.closest(".barre");
-  if (!barre) return;
-  const lecture = barre.closest("[data-graphique]").querySelector("[data-lecture]");
-  lecture.textContent = `${barre.dataset.etiquette} : ${Number(barre.dataset.valeur).toLocaleString("fr-FR")}`;
-}
+// Graphiques accessibles (T023) : un seul arrêt de tabulation ; flèches, survol et toucher lisent les valeurs.
+(() => {
+  const graphiques = document.querySelectorAll("[data-graphique]");
+  graphiques.forEach((fig) => {
+    const svg = fig.querySelector("[data-barres]");
+    const lecture = fig.querySelector("[data-lecture]");
+    const barres = [...svg.querySelectorAll(".barre")];
+    if (!barres.length) return;
+    let courante = -1;
+    const montrer = (i) => {
+      if (i < 0 || i >= barres.length) return;
+      courante = i;
+      barres.forEach((b, k) => b.classList.toggle("barre--active", k === i));
+      const b = barres[i];
+      lecture.textContent = `${b.dataset.etiquette} : ${Number(b.dataset.valeur).toLocaleString("fr-FR")} ${b.dataset.unite || ""}`.trim();
+    };
+    const depuisPointeur = (e) => {
+      const r = svg.getBoundingClientRect();
+      montrer(Math.min(barres.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * barres.length))));
+    };
+    svg.addEventListener("keydown", (e) => {
+      const cible = { ArrowRight: courante + 1, ArrowLeft: courante < 0 ? 0 : courante - 1, Home: 0, End: barres.length - 1 }[e.key];
+      if (cible === undefined) return;
+      e.preventDefault();
+      montrer(Math.min(barres.length - 1, Math.max(0, cible)));
+    });
+    svg.addEventListener("pointermove", depuisPointeur);
+    svg.addEventListener("pointerdown", depuisPointeur);
+  });
+})();
+
+// Sélection du texte d'un champ en lecture seule (liens à copier), sans gestionnaire en ligne (CSP).
+document.addEventListener("focusin", (e) => { if (e.target.matches && e.target.matches("[data-selectionner]")) e.target.select(); });

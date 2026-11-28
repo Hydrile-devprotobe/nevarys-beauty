@@ -21,9 +21,9 @@ const CLES = ['ventes', 'commandes', 'produits', 'clients', 'geographie', 'stock
   ok('vue d’ensemble : indicateurs, définitions et réconciliation', /CA net/.test(await texte(d)) && /Définitions des indicateurs/.test(await texte(d)) && (/Réconcilié/.test(await texte(d)) || /Écart à examiner/.test(await texte(d))));
   await d.screenshot({ path: `${CAPT}/d12-analytics-1440.png`, fullPage: true });
   const barres = d.locator('.barre');
-  ok('graphique : rôle img et tableau équivalent', (await d.locator('[role=img]').count()) >= 1 && (await d.locator('details summary').count()) >= 1 && (await barres.count()) >= 7);
-  await barres.nth(2).focus();
-  ok('graphique interactif au clavier : lecture de la valeur', /:\s*[\d\s  ]+/.test(await d.textContent('[data-lecture]')) && !/Survolez/.test(await d.textContent('[data-lecture]')));
+  ok('graphique : groupe nommé, un seul arrêt de tabulation et tableau équivalent', (await d.locator('svg[role=group][tabindex="0"]').count()) >= 1 && (await d.locator('details summary').count()) >= 1 && (await barres.count()) >= 7 && (await d.locator('.barre[tabindex]').count()) === 0);
+  await d.locator('svg[data-barres]').focus(); await d.keyboard.press('ArrowRight'); await d.keyboard.press('ArrowRight');
+  ok('graphique interactif au clavier : lecture de la valeur', /:\s*[\d\s  ]+/.test(await d.textContent('[data-lecture]')) && !/Flèches/.test(await d.textContent('[data-lecture]')) && (await d.locator('.barre--active').count()) === 1);
   await d.locator('details summary').first().click(); await d.screenshot({ path: `${CAPT}/d12-graphique-tableau-1440.png` });
   for (const cle of CLES) { await d.goto(W + `/analytics/${cle}/`); ok(`analyse ${cle} accessible`, (await d.locator('h1').count()) === 1 && (await d.locator('.tuile').count()) >= 1); await d.screenshot({ path: `${CAPT}/d12-analyse-${cle}-1440.png`, fullPage: true }); }
   // période

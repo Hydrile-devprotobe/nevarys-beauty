@@ -8,6 +8,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.db.models import Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -148,26 +149,79 @@ def debiter(carte, montant, commande):
     return _mouvement(carte, TypeMouvementCarte.UTILISATION, -montant, commande=commande, motif=commande.reference)
 
 
+def _deja_restitue(commande, carte):
+    return (
+        MouvementCarte.objects.filter(carte=carte, commande=commande, type=TypeMouvementCarte.RESTITUTION).aggregate(
+            t=Sum("montant")
+        )["t"]
+        or 0
+    )
+
+
 def restituer(commande):
-    """La commande n'aboutit pas (échec, expiration, annulation) : la part réglée par carte revient sur la carte."""
+    """La commande n'aboutit pas (échec, expiration, annulation) : la part réglée par carte, **moins ce qui a déjà été
+    restitué** (automatiquement ou à la main), revient sur la carte. Rejouable sans double restitution."""
     if not getattr(commande, "carte_cadeau", 0):
         return 0
     rendu = 0
     for mouvement in MouvementCarte.objects.select_for_update().filter(
         commande=commande, type=TypeMouvementCarte.UTILISATION
     ):
-        if MouvementCarte.objects.filter(
-            carte=mouvement.carte, commande=commande, type=TypeMouvementCarte.RESTITUTION
-        ).exists():
-            continue
         carte = CarteCadeau.objects.select_for_update().get(pk=mouvement.carte_id)
-        carte.solde = min(carte.montant_initial, carte.solde - mouvement.montant)
+        reste = -mouvement.montant - _deja_restitue(commande, carte)
+        if reste <= 0:
+            continue
+        carte.solde = min(carte.montant_initial, carte.solde + reste)
         carte.save(update_fields=["solde"])
-        _mouvement(
-            carte, TypeMouvementCarte.RESTITUTION, -mouvement.montant, commande=commande, motif=commande.reference
-        )
-        rendu += -mouvement.montant
+        _mouvement(carte, TypeMouvementCarte.RESTITUTION, reste, commande=commande, motif=commande.reference)
+        rendu += reste
     return rendu
+
+
+@transaction.atomic
+def rembourser_sur_carte(commande, montant, acteur, motif):
+    """Remboursement MANUEL de la part réglée par carte (retour, geste) : transactionnel, plafonné au montant
+    réellement débité moins les restitutions déjà faites, verrouillé sur la commande et la carte, tracé.
+    Aucun flux Mobile Money."""
+    from orders.models import Commande
+
+    if not (motif or "").strip():
+        raise CarteRefusee(_("Le motif est obligatoire."))
+    commande = Commande.objects.select_for_update().get(pk=commande.pk)
+    mouvement = (
+        MouvementCarte.objects.select_for_update()
+        .filter(commande=commande, type=TypeMouvementCarte.UTILISATION)
+        .select_related("carte")
+        .first()
+    )
+    if mouvement is None:
+        raise CarteRefusee(_("Cette commande n'a pas été réglée par carte cadeau."))
+    carte = CarteCadeau.objects.select_for_update().get(pk=mouvement.carte_id)
+    reste = -mouvement.montant - _deja_restitue(commande, carte)
+    if montant <= 0 or montant > reste:
+        raise CarteRefusee(_("Montant invalide : %(r)d FCFA au plus restent restituables sur la carte.") % {"r": reste})
+    if carte.statut == StatutCarte.ANNULEE:
+        raise CarteRefusee(_("Cette carte est annulée : décision manuelle de la Direction."))
+    carte.solde = min(carte.montant_initial, carte.solde + montant)
+    carte.save(update_fields=["solde"])
+    _mouvement(carte, TypeMouvementCarte.RESTITUTION, montant, commande=commande, motif=motif, acteur=acteur)
+    journaliser(
+        AuditEvent.Action.CARTE_CADEAU,
+        acteur=acteur,
+        cible=carte,
+        evenement="restitution_manuelle",
+        montant=montant,
+        commande=commande.reference,
+    )
+    return reste - montant
+
+
+def restituable(commande):
+    """Reste restituable sur la carte pour cette commande (0 si aucune carte)."""
+    mouvement = MouvementCarte.objects.filter(commande=commande, type=TypeMouvementCarte.UTILISATION).first()
+    if mouvement is None:
+        return 0
+    return max(0, -mouvement.montant - _deja_restitue(commande, mouvement.carte))
 
 
 # --- Achat ----------------------------------------------------------------------------------------------------------

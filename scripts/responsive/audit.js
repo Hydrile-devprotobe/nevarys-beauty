@@ -21,6 +21,7 @@ const VIEWPORTS = [
 ];
 const CAPTURE_VP = new Set((process.env.CAPTURE || '360x640,768x1024,1440x900').split(','));
 
+const F7 = fs.existsSync(path.join(path.dirname(process.argv[2]), 'fixtures_v7.json')) ? JSON.parse(fs.readFileSync(path.join(path.dirname(process.argv[2]), 'fixtures_v7.json'), 'utf8')) : null;
 const PAGES = [
   // BEAUTY
   ['beauty-accueil', B + '/', 'beauty'],
@@ -82,7 +83,7 @@ const PAGES = [
   ['ws-admin-comptes', W + '/admin/accounts/user/', 'ws'],
   ['ws-admin-journal', W + '/admin/operations/auditevent/', 'ws'],
   ['ws-404', W + '/inexistant/xx/', 'ws'],
-].filter(p => !SEULES.length || SEULES.includes(p[0]));
+].concat(F7 ? require('./pages_v7.js')(F7, B, W) : []).filter(p => !SEULES.length || SEULES.includes(p[0]) || (process.env.V7 && p[0].startsWith('v7-')));
 
 async function connexion(browser, base, email) {
   const ctx = await browser.newContext();
@@ -99,6 +100,12 @@ async function connexion(browser, base, email) {
 async function etats(browser) {
   const r = { anonyme: undefined, beauty: undefined };
   r.ws = await connexion(browser, W, 'direction@nevarys.test');
+  {
+    const cc = await browser.newContext(); const pc = await cc.newPage();
+    await pc.goto(B + '/compte/connexion/'); await pc.fill('#id_email', 'audit-client@example.com'); await pc.fill('#id_mot_de_passe', 'Prune-et-Or-2026!');
+    await Promise.all([pc.waitForLoadState('load'), pc.click('main form button[type=submit]')]);
+    r.client = await cc.storageState(); await cc.close();
+  }
   r.enrole = await connexion(browser, W2, 'enrole@nevarys.test');
   r.verif = await connexion(browser, W2, 'direction@nevarys.test');
   const ctx = await browser.newContext();
@@ -122,7 +129,11 @@ const MESURE = () => {
     const t = (el.innerText || el.value || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 30);
     return t ? `${s} « ${t} »` : s;
   };
-  const visible = (el, st) => st.display !== 'none' && st.visibility !== 'hidden' && parseFloat(st.opacity) > 0.01;
+  const visible = (el, st) => {
+    if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) <= 0.01) return false;
+    const d = el.closest('details'); // contenu d'un accordéon fermé : non affiché, donc ni cible ni masquage
+    return !(d && !d.open && !(el.tagName === 'SUMMARY' || el.closest('summary')));
+  };
   const dansDefileur = (el) => {
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
       const o = getComputedStyle(p).overflowX;

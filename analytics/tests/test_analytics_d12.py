@@ -187,7 +187,9 @@ class WorkshopTests(Base):
         page = self.connecte(DIRECTION, "d1@example.com").get("/analytics/").content.decode()
         self.assertIn("Réconcilié", page)
         self.assertIn("Définitions des indicateurs", page)
-        self.assertIn('role="img"', page)
+        self.assertIn('role="group"', page)
+        self.assertIn("data-barres", page)
+        self.assertNotIn('style="', page)
         self.assertIn("Voir les données (tableau)", page)
         self.assertIn("data-graphique", page)
 

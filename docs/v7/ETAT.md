@@ -252,3 +252,10 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Responsive** : l'audit a détecté un vrai débordement (champ fichier à 320 px) et un texte technique long, corrigés dans le CSS global ; audit lot 3 : 20/20 sur 16 largeurs.
 - **Bilan** : registre 280/344 (81 %), suite complète 858 tests verts.
 - **Migrations** : `supervision.0001`, `logistics.0001`, `orders.0007`, `accounts`, `operations`. Captures `d14-*`, `d15-*`, `d19-*`.
+
+## Audit transversal (session 5)
+
+- **Audit financier** : restitution manuelle sur carte cadeau (transactionnelle, plafonnée au débit réel moins les restitutions déjà faites, verrouillée, tracée, action WORKSHOP réservée au droit « rembourser ») ; restitution automatique rendue robuste (ne rend que le reste) ; 14 tests dont **3 en concurrence réelle** (double dépense d'une carte, limite globale d'une promotion, double restitution simultanée). Aucune incohérence de montant trouvée.
+- **Registre** : `scripts/v7/matrice.py` génère `docs/v7/matrice-344.csv` (8 dimensions par élément : interface web, fonction métier, API mobile, interface mobile, tests automatisés, tests sur appareil, dépendance externe, validation commerciale/juridique) et `docs/v7/13-RECONCILIATION-REGISTRE.md` ; contrôle d'unicité des identifiants et des références de tests. Les 17 éléments vérifiés seulement par scripts Chromium manuels ont reçu des tests CI (14) ; **B118, T017, T028 restent « script Chromium seulement »**.
+- **API mobile v1** (`core/api_mobile.py`) : fidélité, échange de points, parrainage, cartes cadeaux, notifications, messagerie, promotions, FAQ, articles — 9 tests ; client typé `mobile/src/account.ts` — 6 tests Node ; **aucun écran mobile n'est développé** : API disponible ≠ interface mobile.
+- **Audit responsive 21 dimensions** : voir `docs/v7/14-AUDIT-RESPONSIVE-21.md` (8 défauts réels corrigés, garde-fou CSP permanent).

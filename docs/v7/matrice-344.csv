@@ -1,0 +1,345 @@
+id,espace,intitule,domaine,statut_global,interface_web,fonction_metier,api_mobile_disponible,interface_mobile,tests_automatises,tests_appareil_reel,dependance_externe,validation_commerciale_juridique
+B001,BEAUTY,Splash screen,indépendant,non testé,oui,non testée,non,non applicable ou spécifique,non,non réalisés,aucune,aucune requise connue
+B002,BEAUTY,Onboarding découverte,D18,absent,non,non,non,non applicable ou spécifique,non,non réalisés,aucune,aucune requise connue
+B003,BEAUTY,Onboarding achat en confiance,D18,absent,non,non,non,non applicable ou spécifique,non,non réalisés,aucune,aucune requise connue
+B004,BEAUTY,Onboarding fidélité,D18,absent,non,non,non,non applicable ou spécifique,non,non réalisés,aucune,aucune requise connue
+B005,BEAUTY,Accueil desktop,indépendant,complet testé,oui,oui,non,non applicable ou spécifique,oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B006,BEAUTY,Accueil mobile,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B007,BEAUTY,Connexion,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B008,BEAUTY,Inscription,D01,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+B009,BEAUTY,Mot de passe oublié,D01,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+B010,BEAUTY,Vérification OTP,D01,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+B011,BEAUTY,Réinitialisation mot de passe,D01,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+B012,BEAUTY,Inscription réussie,D01,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+B013,BEAUTY,Session expirée,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B014,BEAUTY,Catalogue général,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B015,BEAUTY,Catégories,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B016,BEAUTY,Collections,indépendant,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+B017,BEAUTY,Détail collection,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B018,BEAUTY,Nouveautés,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B019,BEAUTY,Meilleures ventes,D16,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B020,BEAUTY,Recherche,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B021,BEAUTY,Résultats recherche,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B022,BEAUTY,Filtres et tri,D16,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B023,BEAUTY,Recherche sans résultat,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B024,BEAUTY,Fiche produit,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B025,BEAUTY,Galerie et zoom,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B026,BEAUTY,Variantes,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B027,BEAUTY,Avis et évaluations,D03,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B028,BEAUTY,Rédaction avis,D03,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B029,BEAUTY,Recommandations personnalisées,D04,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B030,BEAUTY,Assistant IA,D04,bloqué,non,non,non,absente (lot L8),partiels,non réalisés,IA (aucun fournisseur activé),aucune requise connue
+B031,BEAUTY,Favoris,D04,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B032,BEAUTY,Favoris vides,D04,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B033,BEAUTY,Catalogue coffrets,D05,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B034,BEAUTY,Détail coffret,D05,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B035,BEAUTY,Catalogue Box,D05,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B036,BEAUTY,Détail Box,D05,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B037,BEAUTY,Configurateur Box,D05,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B038,BEAUTY,Sélection produits,D05,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B039,BEAUTY,Personnalisation cadeau,D05,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B040,BEAUTY,Formule abonnement,D05,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+B041,BEAUTY,Récapitulatif abonnement,D05,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+B042,BEAUTY,Confirmation abonnement,D05,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+B043,BEAUTY,Mes abonnements,D05,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+B044,BEAUTY,Modification ou suspension,D05,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+B045,BEAUTY,Résiliation,D05,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+B046,BEAUTY,Panier,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B047,BEAUTY,Panier vide,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B048,BEAUTY,Code promotionnel,D06,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider)
+B049,BEAUTY,Commande invité,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B050,BEAUTY,Coordonnées client,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B051,BEAUTY,Adresse livraison,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B052,BEAUTY,Ajout adresse,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B053,BEAUTY,Mode livraison,D15,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+B054,BEAUTY,Récapitulatif commande,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B055,BEAUTY,Moyen paiement,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B056,BEAUTY,Paiement Mobile Money,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,Notch Pay (paiement hébergé ; remboursement API non activé),aucune requise connue
+B057,BEAUTY,MTN MoMo,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,Notch Pay (paiement hébergé ; remboursement API non activé),aucune requise connue
+B058,BEAUTY,Orange Money,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,Notch Pay (paiement hébergé ; remboursement API non activé),aucune requise connue
+B059,BEAUTY,Paiement en cours,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,Notch Pay (paiement hébergé ; remboursement API non activé),aucune requise connue
+B060,BEAUTY,Paiement réussi,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,Notch Pay (paiement hébergé ; remboursement API non activé),aucune requise connue
+B061,BEAUTY,Paiement échoué,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,Notch Pay (paiement hébergé ; remboursement API non activé),aucune requise connue
+B062,BEAUTY,Paiement en attente,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,Notch Pay (paiement hébergé ; remboursement API non activé),aucune requise connue
+B063,BEAUTY,Paiement annulé,indépendant,partiel,partielle,partielle,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",partiels,non réalisés,Notch Pay (paiement hébergé ; remboursement API non activé),aucune requise connue
+B064,BEAUTY,Confirmation commande,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,Notch Pay (paiement hébergé ; remboursement API non activé),aucune requise connue
+B065,BEAUTY,Reçu paiement,indépendant,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,Notch Pay (paiement hébergé ; remboursement API non activé),aucune requise connue
+B066,BEAUTY,Mes commandes,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B067,BEAUTY,Détail commande,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B068,BEAUTY,Suivi commande,indépendant,complet testé,oui,oui,"catalogue, commande, jeton, favoris (API historique)","présente (V4–V5), non revérifiée sur appareil",oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B069,BEAUTY,Recherche commande invité,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B070,BEAUTY,Historique commandes,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B071,BEAUTY,Facture ou justificatif,D17,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,juridique / fiscale
+B072,BEAUTY,Annulation,D17,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),juridique / fiscale
+B073,BEAUTY,Retour,D17,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),juridique / fiscale
+B074,BEAUTY,Échange,D17,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),juridique / fiscale
+B075,BEAUTY,Remboursement,D17,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),juridique / fiscale
+B076,BEAUTY,Suivi SAV,D17,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),juridique / fiscale
+B077,BEAUTY,Confirmation SAV,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+B078,BEAUTY,Profil client,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B079,BEAUTY,Modification profil,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B080,BEAUTY,Carnet adresses,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B081,BEAUTY,Modification adresse,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B082,BEAUTY,Préférences,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B083,BEAUTY,Sécurité compte,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B084,BEAUTY,Modification mot de passe,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B085,BEAUTY,Confidentialité,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B086,BEAUTY,Suppression compte,D01,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+B087,BEAUTY,Confirmation déconnexion,D01,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B088,BEAUTY,Club fidélité,D07,complet testé,oui,oui,"fidélité (GET /api/loyalty, POST /api/loyalty/redeem)",absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider)
+B089,BEAUTY,Solde et historique points,D07,complet testé,oui,oui,"fidélité (GET /api/loyalty, POST /api/loyalty/redeem)",absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider)
+B090,BEAUTY,Niveaux VIP,D07,complet testé,oui,oui,"fidélité (GET /api/loyalty, POST /api/loyalty/redeem)",absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider)
+B091,BEAUTY,Catalogue récompenses,D07,complet testé,oui,oui,"fidélité (GET /api/loyalty, POST /api/loyalty/redeem)",absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider)
+B092,BEAUTY,Détail récompense,D07,complet testé,oui,oui,"fidélité (GET /api/loyalty, POST /api/loyalty/redeem)",absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider)
+B093,BEAUTY,Utilisation points,D07,complet testé,oui,oui,"fidélité (GET /api/loyalty, POST /api/loyalty/redeem)",absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider)
+B094,BEAUTY,Promotions,D06,complet testé,oui,oui,promotions (GET /api/promotions),absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider)
+B095,BEAUTY,Détail promotion,D06,complet testé,oui,oui,promotions (GET /api/promotions),absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider)
+B096,BEAUTY,Parrainage,D08,complet testé,oui,oui,parrainage (GET /api/referral),absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider)
+B097,BEAUTY,Historique parrainages,D08,complet testé,oui,oui,parrainage (GET /api/referral),absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider)
+B098,BEAUTY,Catalogue cartes cadeaux,D09,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider); juridique (validité des cartes cadeaux)
+B099,BEAUTY,Personnalisation carte cadeau,D09,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider); juridique (validité des cartes cadeaux)
+B100,BEAUTY,Mes cartes cadeaux,D09,complet testé,oui,oui,"cartes (GET /api/gift-cards, POST /api/gift-cards/add)",absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,commerciale (paramètres de recette à valider); juridique (validité des cartes cadeaux)
+B101,BEAUTY,Notifications,D10,complet testé,oui,oui,notifications (/api/notifications),absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+B102,BEAUTY,Détail notification,D10,complet testé,oui,oui,notifications (/api/notifications),absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+B103,BEAUTY,Messagerie client,D10,complet testé,oui,oui,messagerie (/api/messages),absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+B104,BEAUTY,Conversation support,D10,complet testé,oui,oui,messagerie (/api/messages),absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+B105,BEAUTY,Centre aide,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B106,BEAUTY,FAQ,D11,complet testé,oui,oui,FAQ (GET /api/content/faq),absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B107,BEAUTY,Contact,D10,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+B108,BEAUTY,Conseils et tutoriels,D11,complet testé,oui,oui,articles (GET /api/content/articles),absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B109,BEAUTY,Détail article,D11,complet testé,oui,oui,articles (GET /api/content/articles),absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B110,BEAUTY,Tutoriel vidéo,D11,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B111,BEAUTY,À propos,D11,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B112,BEAUTY,CGV,D19,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,juridique / fiscale
+B113,BEAUTY,CGU,D19,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,juridique / fiscale
+B114,BEAUTY,Confidentialité,D19,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,juridique / fiscale
+B115,BEAUTY,Politique livraison,D19,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,juridique / fiscale
+B116,BEAUTY,Politique retour remboursement,D19,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,juridique / fiscale
+B117,BEAUTY,Cookies,D19,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,juridique / fiscale
+B118,BEAUTY,Téléchargement application,indépendant,complet testé,oui,oui,non,non applicable ou spécifique,script Chromium seulement (hors CI),non réalisés,aucune,aucune requise connue
+B119,BEAUTY,404,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B120,BEAUTY,Erreur serveur,indépendant,non testé,oui,non testée,non,absente (lot L8),non,non réalisés,aucune,aucune requise connue
+B121,BEAUTY,Maintenance,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+B122,BEAUTY,Absence réseau,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+W001,WORKSHOP,Connexion professionnelle,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W002,WORKSHOP,Vérification deux étapes,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W003,WORKSHOP,Enrôlement MFA,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W004,WORKSHOP,Codes secours,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W005,WORKSHOP,Récupération accès,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W006,WORKSHOP,Session expirée,indépendant,non testé,oui,non testée,non applicable,non applicable (WORKSHOP),non,non applicable (WORKSHOP),aucune,aucune requise connue
+W007,WORKSHOP,Accès non autorisé,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W008,WORKSHOP,Dashboard général,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W009,WORKSHOP,Dashboard Direction,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W010,WORKSHOP,Dashboard Catalogue et Communication,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W011,WORKSHOP,Dashboard Logistique,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W012,WORKSHOP,Alertes,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W013,WORKSHOP,Activités récentes,indépendant,absent,non,non,non applicable,non applicable (WORKSHOP),non,non applicable (WORKSHOP),aucune,aucune requise connue
+W014,WORKSHOP,Catalogue produits,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W015,WORKSHOP,Ajouter produit,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W016,WORKSHOP,Modifier produit,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W017,WORKSHOP,Détail produit,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W018,WORKSHOP,Variantes prix publication,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W019,WORKSHOP,Catégories,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W020,WORKSHOP,Marques,D16,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W021,WORKSHOP,Brouillons,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W022,WORKSHOP,Produits publiés,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W023,WORKSHOP,Produits archivés,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W024,WORKSHOP,Contrôle publication,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W025,WORKSHOP,Import produits,D15,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W026,WORKSHOP,Export catalogue,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W027,WORKSHOP,Collections,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W028,WORKSHOP,Créer collection,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W029,WORKSHOP,Modifier collection,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W030,WORKSHOP,Médiathèque,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W031,WORKSHOP,Import médias,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W032,WORKSHOP,Détail métadonnées média,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W033,WORKSHOP,Droits et sources,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W034,WORKSHOP,Publication retrait médias,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W035,WORKSHOP,Stocks,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W036,WORKSHOP,Stock variante,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W037,WORKSHOP,Mouvements stock,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W038,WORKSHOP,Ajustement stock,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W039,WORKSHOP,Réception marchandises,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W040,WORKSHOP,Lots fournisseurs,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W041,WORKSHOP,Réservations,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W042,WORKSHOP,Alertes stock faible,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W043,WORKSHOP,Ruptures,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W044,WORKSHOP,Inventaire physique,D15,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W045,WORKSHOP,Historique ajustements,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W046,WORKSHOP,Réapprovisionnement,D15,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W047,WORKSHOP,Commandes,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W048,WORKSHOP,Détail commande,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W049,WORKSHOP,À préparer,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W050,WORKSHOP,En préparation,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W051,WORKSHOP,Checklist préparation,D15,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W052,WORKSHOP,Expédition,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W053,WORKSHOP,Suivi livraisons,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W054,WORKSHOP,Livrées,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W055,WORKSHOP,Annulées,D17,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,juridique / fiscale
+W056,WORKSHOP,Préparations bloquées,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W057,WORKSHOP,À vérifier,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W058,WORKSHOP,Historique événements,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W059,WORKSHOP,Zones livraison,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W060,WORKSHOP,Frais livraison,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W061,WORKSHOP,Clients,D02,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W062,WORKSHOP,Fiche client,D02,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W063,WORKSHOP,Historique achat,D02,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W064,WORKSHOP,Clients VIP,D02,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W065,WORKSHOP,Segmentation,D02,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W066,WORKSHOP,Préférences clients,D02,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W067,WORKSHOP,Notes internes,D02,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W068,WORKSHOP,Historique interactions,D02,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W069,WORKSHOP,Campagnes offres VIP,D07,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W070,WORKSHOP,Créer campagne,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W071,WORKSHOP,Modifier campagne,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W072,WORKSHOP,Calendrier campagnes,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W073,WORKSHOP,Aperçu campagne,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W074,WORKSHOP,Promotions,D06,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W075,WORKSHOP,Créer promotion,D06,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W076,WORKSHOP,Codes promotionnels,D06,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W077,WORKSHOP,Ventes flash,D06,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W078,WORKSHOP,Bannières,D06,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W079,WORKSHOP,Notifications marketing,D10,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+W080,WORKSHOP,Performance campagnes,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W081,WORKSHOP,Dashboard fidélité,D07,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W082,WORKSHOP,Règles fidélité,D07,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W083,WORKSHOP,Points,D07,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W084,WORKSHOP,Niveaux VIP,D07,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W085,WORKSHOP,Récompenses,D07,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W086,WORKSHOP,Historique transactions points,D07,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W087,WORKSHOP,Parrainage,D08,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W088,WORKSHOP,Conversions,D08,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider)
+W089,WORKSHOP,Cartes cadeaux,D09,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider); juridique (validité des cartes cadeaux)
+W090,WORKSHOP,Créer carte cadeau,D09,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider); juridique (validité des cartes cadeaux)
+W091,WORKSHOP,Historique utilisations,D09,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,commerciale (paramètres de recette à valider); juridique (validité des cartes cadeaux)
+W092,WORKSHOP,Dashboard abonnements,D05,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W093,WORKSHOP,Gestion Box,D05,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W094,WORKSHOP,Créer Box,D05,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W095,WORKSHOP,Modifier Box,D05,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W096,WORKSHOP,Formules,D05,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W097,WORKSHOP,Abonnés,D05,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W098,WORKSHOP,Détail abonnement,D05,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W099,WORKSHOP,Renouvellements,D05,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W100,WORKSHOP,Préparation Box,D05,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W101,WORKSHOP,Expédition Box,D05,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W102,WORKSHOP,Suspensions résiliations,D05,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W103,WORKSHOP,Statistiques abonnements,D05,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W104,WORKSHOP,Dashboard financier,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W105,WORKSHOP,Passerelles paiement,D13,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W106,WORKSHOP,Transactions,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W107,WORKSHOP,Détail transaction,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W108,WORKSHOP,Paiements attente,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W109,WORKSHOP,Paiements échoués,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W110,WORKSHOP,Anomalies paiement,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W111,WORKSHOP,Rapprochement,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W112,WORKSHOP,Import relevés,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W113,WORKSHOP,Détail versement,indépendant,absent,non,non,non applicable,non applicable (WORKSHOP),non,non applicable (WORKSHOP),aucune,aucune requise connue
+W114,WORKSHOP,Remboursements,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W115,WORKSHOP,Traitement remboursement,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W116,WORKSHOP,Historique financier,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W117,WORKSHOP,Dashboard SAV support,indépendant,absent,non,non,non applicable,non applicable (WORKSHOP),non,non applicable (WORKSHOP),aucune,aucune requise connue
+W118,WORKSHOP,Demandes SAV,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W119,WORKSHOP,Détail demande,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W120,WORKSHOP,Tickets,D10,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+W121,WORKSHOP,Détail ticket,D10,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+W122,WORKSHOP,Messagerie client,D10,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+W123,WORKSHOP,Conversation client,D10,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+W124,WORKSHOP,Retours,D17,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,juridique / fiscale
+W125,WORKSHOP,Inspection retours,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W126,WORKSHOP,Échanges,D17,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,juridique / fiscale
+W127,WORKSHOP,Réclamations,D17,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,juridique / fiscale
+W128,WORKSHOP,Base connaissances FAQ,D11,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W129,WORKSHOP,Satisfaction client,D10,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W130,WORKSHOP,Articles tutoriels,D11,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W131,WORKSHOP,Créer article,D11,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W132,WORKSHOP,Modifier article,D11,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W133,WORKSHOP,Vidéos,D11,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W134,WORKSHOP,Planification éditoriale,D11,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W135,WORKSHOP,Contenus publiés,D11,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W136,WORKSHOP,Statistiques contenus,D11,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W137,WORKSHOP,Analytics,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W138,WORKSHOP,Analyse ventes,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W139,WORKSHOP,Analyse commandes,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W140,WORKSHOP,Analyse produits,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W141,WORKSHOP,Analyse clients,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W142,WORKSHOP,Analyse géographique,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W143,WORKSHOP,Analyse stocks,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W144,WORKSHOP,Analyse paiements,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W145,WORKSHOP,Analyse fidélité,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W146,WORKSHOP,Analyse conversions,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W147,WORKSHOP,Centre rapports,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W148,WORKSHOP,Générer rapport,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W149,WORKSHOP,Planifier rapports,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W150,WORKSHOP,Historique exports,D12,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W151,WORKSHOP,Utilisateurs,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W152,WORKSHOP,Créer utilisateur,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W153,WORKSHOP,Modifier utilisateur,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W154,WORKSHOP,Rôles,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W155,WORKSHOP,Permissions,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W156,WORKSHOP,Réinitialisation MFA,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W157,WORKSHOP,Journal audit,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W158,WORKSHOP,Détail événement audit,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W159,WORKSHOP,Administration Django,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W160,WORKSHOP,Paramètres MFA,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W161,WORKSHOP,Informations entreprise,D13,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W162,WORKSHOP,Branding,D13,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W163,WORKSHOP,Marchés,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W164,WORKSHOP,Fiscalité,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W165,WORKSHOP,Devises,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W166,WORKSHOP,Paramètres notifications,D10,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W167,WORKSHOP,Configuration e-mails,D13,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),SMTP (e-mail non activé : repli par notification interne ou lien privé),aucune requise connue
+W168,WORKSHOP,Intégrations API,D13,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W169,WORKSHOP,Politiques CGV,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W170,WORKSHOP,Sécurité,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W171,WORKSHOP,Profil professionnel,indépendant,partiel,partielle,partielle,non applicable,non applicable (WORKSHOP),partiels,non applicable (WORKSHOP),aucune,aucune requise connue
+W172,WORKSHOP,Préférences affichage,D13,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W173,WORKSHOP,État services,D14,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W174,WORKSHOP,Tâches de fond,D14,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W175,WORKSHOP,Messages sortants,D14,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W176,WORKSHOP,Sauvegardes,D14,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W177,WORKSHOP,Incidents,D14,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W178,WORKSHOP,404,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+W179,WORKSHOP,Erreur serveur,indépendant,non testé,oui,non testée,non applicable,non applicable (WORKSHOP),non,non applicable (WORKSHOP),aucune,aucune requise connue
+W180,WORKSHOP,Maintenance,indépendant,complet testé,oui,oui,non applicable,non applicable (WORKSHOP),oui (CI : Django/Node),non applicable (WORKSHOP),aucune,aucune requise connue
+M001,MOBILE,Autorisation push,D18,bloqué,non applicable,non,non,élément mobile : voir statut,non,non réalisés,Push (aucun fournisseur activé),aucune requise connue
+M002,MOBILE,Paramètres push,D18,bloqué,non applicable,non,non,élément mobile : voir statut,non,non réalisés,Push (aucun fournisseur activé),aucune requise connue
+M003,MOBILE,Mise à jour disponible,D18,absent,non applicable,non,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
+M004,MOBILE,Mise à jour obligatoire,D18,absent,non applicable,non,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
+M005,MOBILE,Chargement application,indépendant,non testé,non applicable,non testée,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
+M006,MOBILE,Synchronisation,indépendant,partiel,non applicable,partielle,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
+M007,MOBILE,Hors connexion,indépendant,partiel,non applicable,partielle,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
+M008,MOBILE,Reconnexion,indépendant,partiel,non applicable,partielle,non,élément mobile : voir statut,partiels,non réalisés,aucune,aucune requise connue
+M009,MOBILE,Retour navigateur paiement,indépendant,non testé,non applicable,non testée,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
+M010,MOBILE,Deep link,D18,absent,non applicable,non,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
+M011,MOBILE,Partage produit,indépendant,absent,non applicable,non,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
+M012,MOBILE,Paramètres application,indépendant,absent,non applicable,non,non,élément mobile : voir statut,non,non réalisés,aucune,aucune requise connue
+T001,TRANSVERSAL,Navigation desktop,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T002,TRANSVERSAL,Navigation mobile,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T003,TRANSVERSAL,Navigation inférieure,indépendant,non testé,oui,non testée,non,absente (lot L8),non,non réalisés,aucune,aucune requise connue
+T004,TRANSVERSAL,Sidebar WORKSHOP,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T005,TRANSVERSAL,Menu utilisateur,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T006,TRANSVERSAL,Recherche globale,indépendant,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+T007,TRANSVERSAL,Modale,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T008,TRANSVERSAL,Panneau latéral,indépendant,absent,non,non,non,absente (lot L8),non,non réalisés,aucune,aucune requise connue
+T009,TRANSVERSAL,Bottom sheet,indépendant,absent,non,non,non,absente (lot L8),non,non réalisés,aucune,aucune requise connue
+T010,TRANSVERSAL,Toast,indépendant,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+T011,TRANSVERSAL,Confirmation action,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T012,TRANSVERSAL,Confirmation suppression,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T013,TRANSVERSAL,Skeleton,indépendant,absent,non,non,non,absente (lot L8),non,non réalisés,aucune,aucune requise connue
+T014,TRANSVERSAL,Chargement,indépendant,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+T015,TRANSVERSAL,État vide,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T016,TRANSVERSAL,Erreur,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T017,TRANSVERSAL,Succès,indépendant,complet testé,oui,oui,non,absente (lot L8),script Chromium seulement (hors CI),non réalisés,aucune,aucune requise connue
+T018,TRANSVERSAL,Avertissement,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T019,TRANSVERSAL,Infobulle,indépendant,absent,non,non,non,absente (lot L8),non,non réalisés,aucune,aucune requise connue
+T020,TRANSVERSAL,Sélecteur dates,indépendant,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+T021,TRANSVERSAL,Menu déroulant,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T022,TRANSVERSAL,Pagination,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T023,TRANSVERSAL,Graphique interactif,D12,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T024,TRANSVERSAL,Visionneuse images,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T025,TRANSVERSAL,Formulaire multi-étapes,indépendant,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+T026,TRANSVERSAL,Progression,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T027,TRANSVERSAL,Upload,indépendant,complet testé,oui,oui,non,absente (lot L8),oui (CI : Django/Node),non réalisés,aucune,aucune requise connue
+T028,TRANSVERSAL,Aperçu publication,indépendant,complet testé,oui,oui,non,absente (lot L8),script Chromium seulement (hors CI),non réalisés,aucune,aucune requise connue
+T029,TRANSVERSAL,Sélecteur période,indépendant,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue
+T030,TRANSVERSAL,Transition pages,indépendant,partiel,partielle,partielle,non,absente (lot L8),partiels,non réalisés,aucune,aucune requise connue

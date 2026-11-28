@@ -185,3 +185,6 @@ document.addEventListener("click", async (e) => {
   try { await navigator.clipboard.writeText(champ.value); bouton.lastChild.textContent = " Lien copié"; }
   catch { champ.select(); }
 });
+
+// Sélection du texte d'un champ en lecture seule (lien de parrainage), sans gestionnaire en ligne (CSP).
+document.addEventListener("focusin", (e) => { if (e.target.matches && e.target.matches("[data-selectionner]")) e.target.select(); });

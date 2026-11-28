@@ -10,7 +10,7 @@
     <p class="petit texte-sourdine">{% translate "Le destinataire n’est pas contacté par e-mail : vous recevez le code et le lui transmettez." %}</p></fieldset>
   <fieldset class="pile-s"><legend class="titre-edito t-m">{% translate "Vos coordonnées et paiement" %}</legend>
     {% include "storefront/achat/_champ.html" with champ=form.nom %}{% include "storefront/achat/_champ.html" with champ=form.email %}{% include "storefront/achat/_champ.html" with champ=form.telephone %}{% include "storefront/achat/_champ.html" with champ=form.operateur %}
-    {% include "storefront/achat/_champ.html" with champ=form.cgv %}</fieldset>
+    <div class="champ"><label class="case">{{ form.cgv }} <span>{% translate "J’accepte les conditions de vente et la validité de la carte." %} <a href="{% url 'legal_espace' 'cgv' %}" target="_blank" rel="noopener">{% translate "Lire les conditions" %}</a></span></label>{% for e in form.cgv.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</div></fieldset>
   <p class="petit texte-sourdine">{% blocktranslate with m=validite %}Valable {{ m }} mois à partir de l’activation (durée sous réserve de validation juridique). Aucune carte physique n’est expédiée.{% endblocktranslate %}</p>
   <div class="barre-achat"><div class="resume"><strong class="num">{{ montant|fcfa }}</strong><span>{% translate "À payer" %}</span></div><button class="btn btn--or" type="submit">{% translate "Payer par Mobile Money" %}</button></div>
 </form>

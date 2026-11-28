@@ -11,7 +11,7 @@
 <section class="pile-s" aria-labelledby="t-niveau">
   <h2 id="t-niveau" class="titre-edito t-m">{% blocktranslate with n=progression.libelle %}Niveau {{ n }}{% endblocktranslate %}</h2>
   <p class="petit texte-sourdine">{% blocktranslate with m=progression.montant|fcfa %}{{ m }} d’achats livrés sur les 12 derniers mois.{% endblocktranslate %}</p>
-  <div class="barre-progression" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progression.pourcentage }}" aria-label="{% translate 'Progression vers le niveau suivant' %}"><span style="width: {{ progression.pourcentage }}%"></span></div>
+  <progress class="barre-progression" max="100" value="{{ progression.pourcentage }}" aria-label="{% translate 'Progression vers le niveau suivant' %}">{{ progression.pourcentage }} %</progress>
   {% if progression.suivant %}<p class="petit">{% blocktranslate with r=progression.reste|fcfa s=progression.libelle_suivant %}Encore {{ r }} d’achats pour atteindre {{ s }}.{% endblocktranslate %}</p>{% else %}<p class="petit">{% translate "Vous avez atteint le niveau le plus élevé." %}</p>{% endif %}
 </section>
 <section class="pile-s" aria-labelledby="t-regles"><h2 id="t-regles" class="titre-edito t-m">{% translate "Comment ça marche" %}</h2>
