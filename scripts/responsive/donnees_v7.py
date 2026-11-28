@@ -12,8 +12,6 @@ from pathlib import Path
 from django.contrib.auth.hashers import make_password
 from django.utils import timezone
 
-from accounts.roles import DIRECTION
-from accounts.tests.outils import creer_compte
 from contents.models import Contenu, QuestionFAQ
 from customers.models import Client
 from giftcards import services as cartes
@@ -26,8 +24,10 @@ from orders.models import Politique, TypePolitique
 from promotions.models import Banniere, Promotion
 
 MDP = "Prune-et-Or-2026!"
-CORPS_ARTICLE = "## Étapes\n\nNettoyez puis hydratez avec douceur, matin et soir, pour une peau confortable.\n\n- Nettoyer\n- Hydrater"
-direction = creer_compte(email="direction@nevarys.test", role=DIRECTION) if False else None
+CORPS_ARTICLE = (
+    "## Étapes\n\nNettoyez puis hydratez avec douceur, matin et soir, pour une peau confortable."
+    "\n\n- Nettoyer\n- Hydrater"
+)
 from django.contrib.auth import get_user_model  # noqa: E402
 
 direction = get_user_model().objects.get(email="direction@nevarys.test")
