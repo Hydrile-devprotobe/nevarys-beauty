@@ -10,7 +10,6 @@ from customers import services as comptes
 from customers.tests.test_comptes import inscrit
 from giftcards import services as cartes
 from orders.models import Commande
-from payments import services as paiements
 from payments.tests.outils import catalogue, prestataire_repond
 from promotions.models import Promotion, StatutPromotion
 from reviews.models import Avis
