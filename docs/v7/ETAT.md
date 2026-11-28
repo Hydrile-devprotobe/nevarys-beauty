@@ -159,3 +159,13 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Tests** : 113 nouveaux ; Chromium `node scripts/interface-audit/box.js` (66/66). Suite complète 622 tests, couverture 92 %, parcours 43/43.
 - **Statuts** : B033–B045 et W092–W103 « complet testé ». Réserves : interface **mobile** des coffrets/Box/abonnements au lot L8 ; données de recette fictives (aucun prix, contenu ou formule réels) ; prélèvement automatique volontairement absent.
 
+### Fiabilisation du registre (session 4, demande du propriétaire du bilan n° 2)
+- **Push** : les 7 commits autorisés (b6364cd … cfe9e91) sont sur GitHub (tête distante cfe9e91) ; le commit du rapport (fed4ba9) n'a **pas** été poussé.
+- **Comptage corrigé : 193/344 (56 %)** au lieu de 195 :
+  - **B071** repasse « partiel » : le justificatif PDF est **provisoire** ; une facture fiscale définitive (numérotation séquentielle, mentions validées) n'existe pas.
+  - **W099** repasse « partiel » : le rappel d'échéance par e-mail dépend du SMTP non activé.
+  - B040–B045 et B072–B077 conservent leur statut (fonction principale sans e-mail) mais portent la note « notification e-mail : remise réelle non prouvée ».
+- **Réconciliation des 96 absents** (chaque élément a un seul domaine, aucun chevauchement) : D06 8 · D07 13 · D08 4 · D09 6 · D10 11 · D11 13 · D12 16 · D14 5 · D15 3 · D18 6 · D19 2 · indépendants 9 (W013, W113, W117, M011, M012, T008, T009, T013, T019). Le rapport n° 2 mélangeait « absents » et « restant à produire » (149 = absents + partiels + bloqués + non testés) : l'indicateur « restant à produire par domaine » de `registre.py bilan` compte tous les éléments non complets.
+- **Nouvelle colonne `mobile`** : distingue les API disponibles des interfaces mobiles développées. API prêtes : jeton client (B007), favoris (B031, B032). Interface présente mais non revérifiée sur appareil : 23 éléments du parcours d'achat de l'app V4–V5. Interface absente (lot L8) : 120 éléments. Aucune interface mobile n'est comptée « complet testé » tant qu'elle n'est pas testée sur appareil.
+- **Paramètres commerciaux** : tous restent des valeurs de recette configurables (seuil VIP, délai de grâce, fenêtre de rappel…) ; aucune activation commerciale.
+
