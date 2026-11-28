@@ -17,6 +17,7 @@ from storefront import achat, api, apres_vente, legal, views
 urlpatterns = [
     path("", views.accueil, name="accueil"),
     path("boutique/", views.boutique, name="boutique"),
+    path("collections/", views.collections, name="collections"),
     path("collection/<slug:slug>/", views.collection, name="collection"),
     path("produit/<slug:slug>/", views.produit, name="produit"),
     path("medias/", include("media.urls")),

@@ -1,0 +1,10 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Tableau SAV" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:sav_liste' %}">{% translate "SAV" %}</a> › {% translate "Tableau" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Tableau SAV" %}</h1></div><div class="actions"><a class="btn btn--discret" href="{% url 'workshop:sav_liste' %}">{% translate "Toutes les demandes" %}</a></div></div>
+<ul class="tuiles marge-haut"><li class="tuile"><p class="surtitre">{% translate "Demandes" %}</p><p class="num t-xl">{{ total }}</p></li><li class="tuile"><p class="surtitre">{% translate "Ouvertes" %}</p><p class="num t-xl">{{ ouvertes }}</p></li></ul>
+<section class="panneau marge-haut"><header><h2>{% translate "Par type" %}</h2></header><div class="corps"><ul>{% for libelle, n in par_type %}<li class="num">{{ libelle }} : {{ n }}</li>{% empty %}<li class="etat-vide">{% translate "Aucune demande." %}</li>{% endfor %}</ul></div></section>
+<section class="panneau marge-haut"><header><h2>{% translate "Par statut" %}</h2></header><div class="corps"><ul>{% for s, n in par_statut %}<li class="num">{{ s }} : {{ n }}</li>{% endfor %}</ul></div></section>
+<section class="panneau marge-haut"><header><h2>{% translate "Ouvertes depuis plus de 3 jours" %}</h2></header><div class="corps"><ul>{% for d in anciennes %}<li><a href="{% url 'workshop:sav' d.numero %}">{{ d.numero }}</a> · {{ d.commande.reference }} · {% blocktranslate with t=d.cree_le|timesince %}depuis {{ t }}{% endblocktranslate %}</li>{% empty %}<li class="etat-vide">{% translate "Aucune." %}</li>{% endfor %}</ul></div></section>
+{% endblock %}

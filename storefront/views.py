@@ -108,6 +108,15 @@ def univers_de(produits):
 
 
 @require_GET
+def collections(request):
+    contexte = _contexte(request)
+    liste = list(vitrine.collections_publiees()) if contexte["marche"] else []
+    return render(
+        request, "storefront/collections.html", {**contexte, "collections": liste, "titre_page": "Collections"}
+    )
+
+
+@require_GET
 def collection(request, slug):
     contexte = _contexte(request)
     obj, produits = vitrine.collection(contexte["marche"], slug)

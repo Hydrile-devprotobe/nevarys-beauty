@@ -1,0 +1,19 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Tableau financier" %}{% endblock %}
+{% block fil %}{% translate "Finance" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Tableau financier" %}</h1><p class="petit texte-sourdine">{% blocktranslate with a=p.0|date:"j M Y" b=p.1|date:"j M Y" %}30 derniers jours : du {{ a }} au {{ b }}. Mêmes définitions que les analyses.{% endblocktranslate %}</p></div><div class="actions"><a class="btn btn--discret" href="{% url 'workshop:finance_historique' %}">{% translate "Historique mensuel" %}</a><a class="btn btn--discret" href="{% url 'workshop:rapprochement' %}">{% translate "Rapprochement" %}</a></div></div>
+{% if r.ecart %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "Écart à examiner" %}</strong> : {{ r.ecart }} FCFA entre commandes payées ({{ r.attendu }}) et paiements vérifiés ({{ r.verifie }}).</div></div>{% else %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="ok" %}<div>{% translate "Réconcilié : commandes payées = paiements vérifiés sur la période." %}</div></div>{% endif %}
+<ul class="tuiles marge-haut">
+  <li class="tuile"><p class="surtitre">{% translate "CA brut" %}</p><p class="num t-xl">{{ f.brut|fcfa }}</p></li>
+  <li class="tuile"><p class="surtitre">{% translate "Remises" %}</p><p class="num t-xl">{{ f.remises|fcfa }}</p></li>
+  <li class="tuile"><p class="surtitre">{% translate "Remboursements" %}</p><p class="num t-xl">{{ f.rembourse|fcfa }}</p></li>
+  <li class="tuile"><p class="surtitre">{% translate "CA net" %}</p><p class="num t-xl">{{ f.net|fcfa }}</p></li>
+  <li class="tuile"><p class="surtitre">{% translate "Encaissé Mobile Money" %}</p><p class="num t-xl">{{ f.encaisse|fcfa }}</p></li>
+  <li class="tuile"><p class="surtitre">{% translate "Réglé par carte cadeau" %}</p><p class="num t-xl">{{ f.carte|fcfa }}</p></li>
+  <li class="tuile"><p class="surtitre">{% translate "À rapprocher" %}</p><p class="num t-xl"><a href="{% url 'workshop:finance_transactions' %}?statut=indeterminee">{{ a_rapprocher }}</a></p></li>
+  <li class="tuile"><p class="surtitre">{% translate "Commandes à vérifier" %}</p><p class="num t-xl"><a href="{% url 'workshop:commandes' %}?file=averifier">{{ a_verifier }}</a></p></li>
+  <li class="tuile"><p class="surtitre">{% translate "Remboursements demandés" %}</p><p class="num t-xl"><a href="{% url 'workshop:finance_remboursements' %}?statut=demande">{{ remboursements_en_cours }}</a></p></li>
+</ul>
+{% if dernier_versement %}<p class="petit marge-haut">{% translate "Dernier versement" %} : <a href="{% url 'workshop:finance_versement' dernier_versement.pk %}">{{ dernier_versement.reference }}</a> · {{ dernier_versement.date|date:"j M Y" }} · {{ dernier_versement.montant_net|fcfa }}</p>{% endif %}
+{% endblock %}

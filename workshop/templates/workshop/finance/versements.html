@@ -1,0 +1,8 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Versements" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:finance' %}">{% translate "Finance" %}</a> › {% translate "Versements" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Versements du prestataire" %}</h1><p class="petit texte-sourdine">{% translate "Relevés importés depuis le rapprochement." %}</p></div><div class="actions"><a class="btn btn--discret" href="{% url 'workshop:rapprochement' %}">{% translate "Importer un versement" %}</a></div></div>
+<section class="panneau marge-haut"><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Versements" %}</caption><thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Référence" %}</th><th scope="col">{% translate "Encaissements" %}</th><th scope="col">{% translate "Commissions" %}</th><th scope="col">{% translate "Versé" %}</th></tr></thead>
+  <tbody>{% for v in page.object_list %}<tr><td data-libelle="{% translate 'Date' %}">{{ v.date|date:"j M Y" }}</td><th scope="row" data-libelle="{% translate 'Référence' %}"><a href="{% url 'workshop:finance_versement' v.pk %}">{{ v.reference }}</a></th><td class="num" data-libelle="{% translate 'Encaissements' %}">{{ v.montant_brut|fcfa }}</td><td class="num" data-libelle="{% translate 'Commissions' %}">{{ v.commissions|fcfa }}</td><td class="num" data-libelle="{% translate 'Versé' %}">{{ v.montant_net|fcfa }}</td></tr>{% empty %}<tr><td colspan="5" class="etat-vide">{% translate "Aucun versement importé." %}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

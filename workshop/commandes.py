@@ -41,6 +41,10 @@ FILES_SAV = {
 }
 FILES = {
     "apreparer": Q(statut_logistique__in=[StatutLogistique.A_PREPARER, StatutLogistique.EN_PREPARATION]),
+    "enpreparation": Q(statut_logistique=StatutLogistique.EN_PREPARATION),
+    "enroute": Q(statut_logistique=StatutLogistique.EXPEDIEE),
+    "livrees": Q(statut_logistique=StatutLogistique.LIVREE),
+    "bloquees": Q(statut_logistique=StatutLogistique.BLOQUEE),
     "attente": Q(statut_paiement=StatutPaiement.EN_ATTENTE),
     "payees": Q(statut_paiement=StatutPaiement.PAYE, annulee_le__isnull=True),
     "averifier": Q(statut_paiement=StatutPaiement.A_VERIFIER),
@@ -51,6 +55,10 @@ FILES = {
 }
 LIBELLES_FILES = {
     "apreparer": _("À préparer"),
+    "enpreparation": _("En préparation"),
+    "enroute": _("En route (suivi des livraisons)"),
+    "livrees": _("Livrées"),
+    "bloquees": _("Préparations bloquées"),
     "attente": _("En attente de paiement"),
     "payees": _("Payées"),
     "averifier": _("À vérifier"),
@@ -81,6 +89,8 @@ def liste(request):
             "parametres": _parametres_sans_page(request),
             "file": file,
             "recherche": recherche,
+            "suivi": file in ("enroute", "livrees"),
+            "maintenant": timezone.now(),
             "files": [(k, LIBELLES_FILES[k], Commande.objects.filter(q).count()) for k, q in FILES.items()],
             "voir_coordonnees": request.user.has_perm("accounts.voir_coordonnees_clients"),
         },

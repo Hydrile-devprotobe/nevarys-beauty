@@ -259,3 +259,14 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Registre** : `scripts/v7/matrice.py` génère `docs/v7/matrice-344.csv` (8 dimensions par élément : interface web, fonction métier, API mobile, interface mobile, tests automatisés, tests sur appareil, dépendance externe, validation commerciale/juridique) et `docs/v7/13-RECONCILIATION-REGISTRE.md` ; contrôle d'unicité des identifiants et des références de tests. Les 17 éléments vérifiés seulement par scripts Chromium manuels ont reçu des tests CI (14) ; **B118, T017, T028 restent « script Chromium seulement »**.
 - **API mobile v1** (`core/api_mobile.py`) : fidélité, échange de points, parrainage, cartes cadeaux, notifications, messagerie, promotions, FAQ, articles — 9 tests ; client typé `mobile/src/account.ts` — 6 tests Node ; **aucun écran mobile n'est développé** : API disponible ≠ interface mobile.
 - **Audit responsive 21 dimensions** : voir `docs/v7/14-AUDIT-RESPONSIVE-21.md` (8 défauts réels corrigés, garde-fou CSP permanent).
+
+
+## Finitions des partiels — bloc financier, files de livraison, SAV, collections (2026-11-28)
+
+- **W104, W106, W107, W113, W114, W116** : `/finance/` (tableau 30 j réconcilié), `/finance/transactions/[<pk>/]`,
+  `/finance/remboursements/`, `/finance/versements/[<pk>/]`, `/finance/historique/` (+ CSV) — droit `rapprocher_paiements`,
+  aucune donnée personnelle, totaux mensuels sur toute la période avec les définitions d'analyse.
+- **W050, W053, W054, W056** : files `enpreparation`, `enroute`, `livrees`, `bloquees` dans `/commandes/`.
+- **W117** : `/sav/tableau/`. **B016** : `/collections/`.
+- Tests : `workshop/tests/test_finance_finitions.py` ; suite complète 903 tests OK avant ajout du dernier test de file.
+- Registre : 292/344 (85 %). Interface réalisée uniquement ; aucun appareil réel, aucun service externe activé.

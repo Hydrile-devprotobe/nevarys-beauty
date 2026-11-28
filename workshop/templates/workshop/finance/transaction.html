@@ -1,0 +1,15 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{{ t.reference_marchande }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:finance_transactions' %}">{% translate "Transactions" %}</a> › {{ t.reference_marchande }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><p>{{ t.get_statut_display }}</p><h1 class="marge-haut">{{ t.reference_marchande }}</h1></div></div>
+{% if ecart %}<div class="avis avis--attente" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "Montant constaté différent" %}</strong> : {{ t.montant_constate }} {{ t.devise_constatee }} ≠ {{ t.montant }} {{ t.devise }}.</div></div>{% endif %}
+<section class="panneau marge-haut"><div class="corps"><dl class="liste-def">
+  <div><dt>{% translate "Commande" %}</dt><dd><a href="{% url 'workshop:commande' t.commande.reference %}">{{ t.commande.reference }}</a></dd></div>
+  <div><dt>{% translate "Prestataire" %}</dt><dd>{{ t.fournisseur }}</dd></div><div><dt>{% translate "Référence prestataire" %}</dt><dd class="num">{{ t.reference_fournisseur|default:"—" }}</dd></div>
+  <div><dt>{% translate "Opérateur" %}</dt><dd>{{ t.operateur }}</dd></div><div><dt>{% translate "Montant demandé" %}</dt><dd class="num">{{ t.montant|fcfa }}</dd></div>
+  <div><dt>{% translate "Montant constaté" %}</dt><dd class="num">{% if t.montant_constate is not None %}{{ t.montant_constate|fcfa }}{% else %}—{% endif %}</dd></div>
+  <div><dt>{% translate "Créée le" %}</dt><dd>{{ t.cree_le|date:"j M Y, H:i:s" }}</dd></div><div><dt>{% translate "Vérifiée le" %}</dt><dd>{{ t.verifie_le|date:"j M Y, H:i:s"|default:"—" }}</dd></div>
+  <div><dt>{% translate "Erreur" %}</dt><dd>{{ t.erreur|default:"—" }}</dd></div></dl></div></section>
+<section class="panneau marge-haut"><header><h2>{% translate "Remboursements liés" %}</h2></header><div class="corps"><ul>{% for r in remboursements %}<li class="num">{{ r.cree_le|date:"j M Y" }} · {{ r.montant|fcfa }} · {{ r.get_statut_display }}</li>{% empty %}<li class="etat-vide">{% translate "Aucun." %}</li>{% endfor %}</ul></div></section>
+{% endblock %}

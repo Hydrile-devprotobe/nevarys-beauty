@@ -1,6 +1,6 @@
 # Réconciliation du registre (bilan n° 3, § 2)
 
-Généré par `scripts/v7/matrice.py` à partir de `inventaire-344.csv`. **280 / 344 éléments « complet testé »** ; 64 restent à finaliser (aucun n'est compté comme terminé).
+Généré par `scripts/v7/matrice.py` à partir de `inventaire-344.csv`. **292 / 344 éléments « complet testé »** ; 52 restent à finaliser (aucun n'est compté comme terminé).
 
 ## Éléments à revérifier parmi les « complet testé »
 
@@ -41,9 +41,8 @@ Aucun : toutes les références de test citées existent dans le dépôt.
 - M004 Mise à jour obligatoire — **absent**
 - M010 Deep link — **absent**
 
-### indépendant (45)
+### indépendant (33)
 - B001 Splash screen — **non testé** : expo-splash-screen ; non vérifié sur appareil
-- B016 Collections — **partiel** : pas d'index public des collections
 - B063 Paiement annulé — **partiel** : état modélisé ; libellé client dédié à vérifier
 - B065 Reçu paiement — **partiel** : pas de page ni PDF de reçu
 - B120 Erreur serveur — **non testé** : gabarit relu, jamais provoqué en audit
@@ -52,17 +51,6 @@ Aucun : toutes les références de test citées existent dans le dépôt.
 - W012 Alertes — **partiel** : paiements à vérifier, SAV ouverts, stock bas absents
 - W013 Activités récentes — **absent** : AuditEvent existe ; lecture filtrée par rôle
 - W019 Catégories — **partiel** : écran Catalogue dédié absent (décision de structure)
-- W050 En préparation — **partiel** : fusionnée avec « à préparer »
-- W053 Suivi livraisons — **partiel** : pas de suivi de livraison détaillé
-- W054 Livrées — **partiel** : regroupée avec les expédiées
-- W056 Préparations bloquées — **partiel** : statut géré ; file dédiée absente
-- W104 Dashboard financier — **partiel** : pas de tableau de bord financier dédié
-- W106 Transactions — **partiel** : pas de liste de toutes les tentatives
-- W107 Détail transaction — **partiel** : pas de page de transaction dédiée
-- W113 Détail versement — **absent** : modèle Versement existe
-- W114 Remboursements — **partiel** : visibles par commande seulement
-- W116 Historique financier — **partiel**
-- W117 Dashboard SAV support — **absent**
 - W155 Permissions — **partiel** : rôles figés dans accounts/roles.py ; lecture
 - W160 Paramètres MFA — **partiel** : pas de paramétrage
 - W170 Sécurité — **partiel**

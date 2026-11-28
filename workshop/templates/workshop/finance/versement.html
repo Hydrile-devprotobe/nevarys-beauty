@@ -1,0 +1,8 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{{ v.reference }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:finance_versements' %}">{% translate "Versements" %}</a> › {{ v.reference }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{{ v.reference }}</h1><p class="petit texte-sourdine">{{ v.fournisseur }} · {{ v.date|date:"j F Y" }}</p></div></div>
+{% if not coherent %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Incohérence : encaissements − commissions ≠ montant versé." %}</div></div>{% endif %}
+<section class="panneau marge-haut"><div class="corps"><dl class="liste-def"><div><dt>{% translate "Encaissements" %}</dt><dd class="num">{{ v.montant_brut|fcfa }}</dd></div><div><dt>{% translate "Commissions" %}</dt><dd class="num">{{ v.commissions|fcfa }} ({{ taux }} %)</dd></div><div><dt>{% translate "Montant versé" %}</dt><dd class="num">{{ v.montant_net|fcfa }}</dd></div><div><dt>{% translate "Importé le" %}</dt><dd>{{ v.importe_le|date:"j M Y, H:i" }} · {{ v.importe_par.get_username|default:"—" }}</dd></div></dl></div></section>
+{% endblock %}
