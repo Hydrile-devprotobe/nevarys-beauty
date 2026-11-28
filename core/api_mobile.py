@@ -298,11 +298,42 @@ def faq_publique(request):
 
 @never_cache
 @require_http_methods(["GET"])
+def article_detail(request, slug):
+    """Article ou tutoriel publié : texte et visuel. La vidéo se lit sur le site (droits vérifiés)."""
+    from contents.models import Contenu
+    from core.api_catalogue import _image
+
+    contenu = Contenu.objects.select_related("visuel").filter(slug=slug).first()
+    if contenu is None or not contenu.visible or contenu.type == TypeContenu.PAGE:
+        return _erreur(404, "not_found")
+    return JsonResponse(
+        {
+            "slug": contenu.slug,
+            "type": contenu.type,
+            "title": contenu.titre,
+            "summary": contenu.chapo,
+            "body": contenu.corps,
+            "imageUrl": _image(request, contenu.visuel, 960),
+            "publishedAt": _iso(contenu.publie_le),
+            "hasVideo": bool(contenu.video_cle),
+            "webPath": f"/conseils/{contenu.slug}/",
+        }
+    )
+
+
+@never_cache
+@require_http_methods(["GET"])
 def articles_publics(request):
     return JsonResponse(
         {
             "items": [
-                {"slug": c.slug, "type": c.type, "title": c.titre, "summary": c.chapo, "publishedAt": _iso(c.publie_le)}
+                {
+                    "slug": c.slug,
+                    "type": c.type,
+                    "title": c.titre,
+                    "summary": c.chapo,
+                    "publishedAt": _iso(c.publie_le),
+                }
                 for c in contenus.visibles().exclude(type=TypeContenu.PAGE)[:30]
             ]
         }

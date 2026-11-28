@@ -1,8 +1,10 @@
 """API mobile v1 : authentification par jeton, cloisonnement par client, validations, limites d'essais."""
 
 import json
+from datetime import timedelta
 
 from django.test import TestCase
+from django.utils import timezone
 
 from accounts.roles import DIRECTION
 from accounts.tests.outils import client_beauty, creer_compte
@@ -62,6 +64,22 @@ class AuthentificationTests(Base):
         self.assertEqual([q["question"] for q in faq], ["Délai ?"])
         self.assertEqual(self.api.get("/api/promotions").status_code, 200)
         self.assertEqual(self.api.get("/api/content/articles").status_code, 200)
+
+    def test_detail_d_un_article_publie_seulement(self):
+        publie = Contenu.objects.create(
+            type="article",
+            slug="routine-soir",
+            titre="Routine du soir",
+            chapo="Résumé",
+            corps="Texte complet.",
+            statut="publie",
+            publie_le=timezone.now() - timedelta(days=1),
+        )
+        Contenu.objects.create(type="article", slug="brouillon", titre="Brouillon", statut="brouillon")
+        r = self.api.get(f"/api/content/articles/{publie.slug}").json()
+        self.assertEqual((r["title"], r["body"], r["hasVideo"]), ("Routine du soir", "Texte complet.", False))
+        self.assertEqual(self.api.get("/api/content/articles/brouillon").status_code, 404)
+        self.assertEqual(self.api.get("/api/content/articles/inconnu").status_code, 404)
 
 
 class FideliteTests(Base):

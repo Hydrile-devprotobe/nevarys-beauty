@@ -148,6 +148,7 @@ urlpatterns = [
     path("api/promotions", api_mobile.promotions_publiques, name="api_promotions"),
     path("api/content/faq", api_mobile.faq_publique, name="api_faq"),
     path("api/content/articles", api_mobile.articles_publics, name="api_articles"),
+    path("api/content/articles/<slug:slug>", api_mobile.article_detail, name="api_article"),
     path("api/checkouts", api.creer, name="api_checkouts"),
     path("api/checkouts/<uuid:identifiant>", api.lire, name="api_checkout"),
     path("robots.txt", views.robots, name="robots"),
