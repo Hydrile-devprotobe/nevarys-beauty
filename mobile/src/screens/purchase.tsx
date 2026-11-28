@@ -12,6 +12,7 @@ import { useNav } from '../navigation/auth';
 import type { Props } from '../navigation/types';
 import { openPayment, safePaymentUrl } from '../payment';
 import { useCart } from '../state/cart';
+import { invalidate } from '../state/query';
 import { clearAttempt, readAttempt, track, writeAttempt, type Attempt } from '../state/checkoutStore';
 import { useQuery } from '../state/query';
 import { useQuote } from '../state/quote';
@@ -121,6 +122,7 @@ export function CheckoutScreen({ navigation }: Props<'Checkout'>) {
       await clearAttempt(); setPending(null);
       if (status !== 'member') await track(order);
       cart.stash();
+      invalidate('orders');
       haptic.success();
       navigation.replace('Payment', { order, kind: 'order' });
     } catch (e) {
@@ -242,6 +244,7 @@ export function PaymentScreen({ route, navigation }: Props<'Payment'>) {
   useEffect(() => {
     if (dernier.current === order.status) return;
     dernier.current = order.status;
+    invalidate('order');
     if (order.status === 'paid') { haptic.success(); toast('Paiement confirmé. Merci !'); } else if (order.status === 'failed' || order.status === 'expired') { haptic.error(); void cart.restoreStash(); }
   }, [order.status, toast, cart]);
 

@@ -1,6 +1,7 @@
 // Favoris synchronisés avec le compte (même liste que le web). Mise à jour optimiste, annulée si le serveur refuse.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useToast } from '../ui/feedback';
+import { invalidate } from './query';
 import { useSession } from './session';
 
 type Ctx = { has: (slug: string) => boolean; toggle: (slug: string) => Promise<boolean | 'auth'>; ready: boolean };
@@ -25,6 +26,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     setSlugs(s => { const n = new Set(s); if (voulu) n.add(slug); else n.delete(slug); return n; });
     try {
       await api.setFavorite(slug, voulu);
+      invalidate('favorites');
       toast(voulu ? 'Ajouté à vos favoris' : 'Retiré de vos favoris', 'ok');
       return voulu;
     } catch {

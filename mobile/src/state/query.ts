@@ -1,6 +1,7 @@
 // Lecture de données avec cache hors connexion : on affiche tout de suite la dernière réponse connue (même ancienne),
 // on la rafraîchit en arrière-plan, et on signale clairement quand elle n'a pas pu être mise à jour.
 // Les données privées sont cloisonnées par compte et effacées à la déconnexion (voir session.tsx).
+import { useIsFocused } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ApiError } from '../http';
@@ -79,6 +80,15 @@ export function useQuery<T>(key: string, fetcher: () => Promise<T>, options: { t
     // `load` change avec `data` : on ne relance pas la lecture à chaque mise à jour des données.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fullKey, enabled]);
+
+  // Retour sur l'écran (après une écriture ailleurs) : relecture si l'entrée a été invalidée ou a dépassé sa durée de validité.
+  const focused = useIsFocused();
+  const premier = useRef(true);
+  useEffect(() => {
+    if (premier.current) { premier.current = false; return; }
+    if (focused && enabled) void load(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focused]);
 
   const setData = useCallback((updater: (old: T | undefined) => T | undefined) => {
     setDataState(old => {
