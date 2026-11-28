@@ -1,6 +1,6 @@
 # Réconciliation du registre (bilan n° 3, § 2)
 
-Généré par `scripts/v7/matrice.py` à partir de `inventaire-344.csv`. **292 / 344 éléments « complet testé »** ; 52 restent à finaliser (aucun n'est compté comme terminé).
+Généré par `scripts/v7/matrice.py` à partir de `inventaire-344.csv`. **315 / 344 éléments « complet testé »** ; 29 restent à finaliser (aucun n'est compté comme terminé).
 
 ## Éléments à revérifier parmi les « complet testé »
 
@@ -37,25 +37,12 @@ Aucun : toutes les références de test citées existent dans le dépôt.
 - B004 Onboarding fidélité — **non testé** : appareil réel non testé
 - M001 Autorisation push — **bloqué** : service de push et consentement non définis
 - M002 Paramètres push — **partiel** : préférences et enregistrement préparés ; AUCUN envoi ni permission tant que le push n'est 
-- M003 Mise à jour disponible — **partiel** : info de version affichée ; invitation non bloquante à brancher sur la fiche de store
+- M003 Mise à jour disponible — **non testé** : UI réalisée et testée unitairement ; appareil réel non testé ; aucune fiche de store (publ
 - M004 Mise à jour obligatoire — **non testé** : écran bloquant non exercé sur appareil
 - M010 Deep link — **non testé** : liens universels : fichiers assetlinks/AASA à publier (déploiement non autorisé)
 
-### indépendant (33)
+### indépendant (10)
 - B001 Splash screen — **non testé** : écran de lancement animé (statique si animations réduites) ; appareil réel non testé (docs
-- B063 Paiement annulé — **partiel** : état modélisé ; libellé client dédié à vérifier
-- B065 Reçu paiement — **partiel** : pas de page ni PDF de reçu
-- B120 Erreur serveur — **non testé** : gabarit relu, jamais provoqué en audit
-- W005 Récupération accès — **partiel** : mot de passe oublié : procédure hors écran
-- W006 Session expirée — **non testé** : comportement Django ; message dédié à vérifier
-- W012 Alertes — **partiel** : paiements à vérifier, SAV ouverts, stock bas absents
-- W013 Activités récentes — **absent** : AuditEvent existe ; lecture filtrée par rôle
-- W019 Catégories — **partiel** : écran Catalogue dédié absent (décision de structure)
-- W155 Permissions — **partiel** : rôles figés dans accounts/roles.py ; lecture
-- W160 Paramètres MFA — **partiel** : pas de paramétrage
-- W170 Sécurité — **partiel**
-- W171 Profil professionnel — **partiel** : pas de profil modifiable
-- W179 Erreur serveur — **non testé**
 - M005 Chargement application — **non testé** : appareil réel non testé
 - M006 Synchronisation — **non testé** : appareil réel non testé
 - M007 Hors connexion — **non testé** : mode avion sur appareil non testé
@@ -64,16 +51,6 @@ Aucun : toutes les références de test citées existent dans le dépôt.
 - M011 Partage produit — **non testé** : feuille de partage native non testée
 - M012 Paramètres application — **non testé** : appareil réel non testé
 - T003 Navigation inférieure — **non testé** : web émulé
-- T006 Recherche globale — **partiel** : BEAUTY seulement ; WORKSHOP absent
-- T008 Panneau latéral — **absent**
-- T009 Bottom sheet — **absent**
-- T010 Toast — **partiel** : messages en haut de page, pas de toast
-- T013 Skeleton — **absent** : style présent, aucun usage ; erratum V6
-- T014 Chargement — **partiel** : aria-busy sur envoi (V6) ; spinner présent ; squelette : voir T013
-- T019 Infobulle — **absent**
-- T020 Sélecteur dates — **partiel**
 - T025 Formulaire multi-étapes — **partiel** : une seule page à blocs numérotés
-- T029 Sélecteur période — **partiel** : dates seules, pas de préréglages
-- T030 Transition pages — **partiel** : entrées animées ; pas de transition de page
 
 Contrôle d'unicité : 344 identifiants, 344 distincts.

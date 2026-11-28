@@ -1,5 +1,18 @@
 # ÉTAT V7 — reprise entre sessions
 
+## POINT DE REPRISE — V7 FINAL (2026-11-28)
+
+- Autorisation globale « NÉVARYS V7 FINAL » reçue : push sur la branche, CI, déploiement de **recette** (VM), APK de recette.
+  Toujours interdits : fusion dans main, production commerciale, Google Play / App Store, paiement réel, migration destructive.
+- Registre : **315/344 complet testé** (BEAUTY 109/122, WORKSHOP 178/180, MOBILE 0/12, TRANSVERSAL 28/30).
+  Restant nominatif : `python3 scripts/v7/registre.py bilan` puis section 5 de `RAPPORT_FINAL_V7_NEVARYS.txt`.
+- Restants = dépendances externes (SMTP : B008–B012, B086, W099, W167 ; IA : B030 ; push : M001, M002 ; point de retrait réel : B053 ;
+  facture fiscale : B071), appareils réels (B001–B004, M003–M012, T003) et T025 (formulaire multi-étapes, conversion volontairement non faite).
+- Recette : déploiement `deploiement-vm.yml` (donnees_demo=true) ; APK `android.yml` (publier_site=true). Comptes de test :
+  `sudo cat /var/lib/nevarys/acces/comptes-recette.txt` sur la VM (jamais dans Git ni dans les journaux).
+- Rapport final : `docs/v7/RAPPORT_FINAL_V7_NEVARYS.txt` ; performance : `docs/v7/17-PERFORMANCE-V7.md`.
+- Prochaine action si reprise : vérifier les derniers runs (CI, déploiement, Android) puis exécuter `docs/v7/15-RECETTE-MOBILE-APPAREILS.md` sur appareils réels.
+
 Dernière mise à jour : voir `git log -1 -- docs/v7/ETAT.md`. Ce fichier doit permettre de reprendre sans relire la conversation.
 
 ## Socle

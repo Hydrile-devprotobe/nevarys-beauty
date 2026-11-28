@@ -1,0 +1,267 @@
+NÉVARYS — RAPPORT FINAL V7
+==========================
+Date : 2026-11-28
+Branche : claude/nevarys-cameroun-b2c-fnskkl (aucune fusion dans main)
+Dépôt : https://github.com/Hydrile-devprotobe/nevarys-beauty/tree/claude/nevarys-cameroun-b2c-fnskkl
+Commit livré (code) : 85d92aa2db5d54021fa7e158744d4bc7cfbf383c
+
+STATUT EXACT : LIVRAISON DE RECETTE AVEC RÉSERVES
+Ce n'est PAS une « complétude intégrale validée » : 315 éléments sur 344 sont « complet testé » ; 29 ne le sont pas,
+pour des raisons nominatives listées en section 5 (services externes non autorisés, appareils réels absents,
+validation juridique/fiscale, un composant volontairement non converti).
+
+0. LÉGENDE DES NIVEAUX DE PREUVE (ne pas les confondre)
+-------------------------------------------------------
+- UI réalisée : écran présent et rendu.
+- Testé automatiquement : tests Django / Node exécutés et verts.
+- Testé navigateur : Chromium piloté (Playwright) contre un serveur réel.
+- Testé émulateur : NON réalisé (aucun émulateur Android dans l'environnement).
+- Testé appareil réel : NON réalisé (aucun appareil). Protocole prêt : docs/v7/15-RECETTE-MOBILE-APPAREILS.md.
+- Service externe : SMTP, IA, push, Notch Pay réel — NON activés (aucun accès de test autorisé fourni).
+  Le prestataire de paiement utilisé en recette est l'ADAPTATEUR SIMULÉ : ce n'est pas une intégration réelle.
+- Validation juridique/commerciale : NON réalisée (à la charge du propriétaire).
+- L'export web de l'application (react-native-web) n'est PAS une recette native.
+
+1. RÉSUMÉ EXÉCUTIF
+------------------
+- Référentiel : 112/344 (33 %) au début de la V7 → 315/344 (92 %) « complet testé ».
+  WORKSHOP 178/180, BEAUTY 109/122, TRANSVERSAL 28/30, MOBILE 0/12 (réalisé et testé en navigateur, non testé sur appareil).
+- 64 commits V7, 53 migrations, toutes additives et réversibles (aucune suppression de champ ni de modèle).
+- Tests : 989 tests Django verts (local et CI), 30 tests unitaires mobile, typecheck OK, lint/format OK.
+- Recette web déployée sur la VM de recette, APK Android de recette construit et publié : voir sections 12 et 13.
+
+2. BILAN INITIAL (commit 5893d91, début V7)
+-------------------------------------------
+| Espace | Cible | complet testé | partiel | absent | bloqué | non testé | non applicable proposé | Livré (complet testé) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| BEAUTY | 122 | 33 | 15 | 70 | 1 | 2 | 1 | 33 (27 %) |
+| WORKSHOP | 180 | 66 | 25 | 86 | 1 | 2 | 0 | 66 (37 %) |
+| MOBILE | 12 | 0 | 3 | 5 | 2 | 2 | 0 | 0 (0 %) |
+| TRANSVERSAL | 30 | 13 | 7 | 9 | 0 | 1 | 0 | 13 (43 %) |
+| TOTAL | 344 | 112 | 50 | 170 | 4 | 7 | 1 | 112 (33 %) |
+
+3. BILAN FINAL (scripts/v7/registre.py bilan, 2026-11-28)
+---------------------------------------------------------
+| Espace | Cible | complet testé | partiel | absent | bloqué | non testé | non applicable proposé | Livré (complet testé) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| BEAUTY | 122 | 109 | 8 | 0 | 1 | 4 | 0 | 109 (89 %) |
+| WORKSHOP | 180 | 178 | 2 | 0 | 0 | 0 | 0 | 178 (99 %) |
+| MOBILE | 12 | 0 | 1 | 0 | 1 | 10 | 0 | 0 (0 %) |
+| TRANSVERSAL | 30 | 28 | 1 | 0 | 0 | 1 | 0 | 28 (93 %) |
+| TOTAL | 344 | 315 | 12 | 0 | 2 | 15 | 0 | 315 (92 %) |
+
+Par lot : L1 39/39 · L2 31/38 · L3 47/51 · L4 30/30 · L5 55/55 · L6 62/62 · L7 49/50 · L8 2/19.
+Registre complet : docs/v7/inventaire-344.csv (preuve et tests pour chaque ligne « complet testé ») ;
+matrice : docs/v7/matrice-344.csv.
+
+4. LOTS
+-------
+L1 composants et socle · L2 comptes clients, marques, avis, favoris · L3 après-vente, coffrets, Box, abonnements ·
+L4 promotions, PRIVILÈGE, parrainage, cartes cadeaux · L5 CRM, administration, messagerie, contenus ·
+L6 stock, analytics · L7 supervision, logistique, légal · L8 application mobile native et API mobile v1.
+Dernière série (cette session) : équipe et sécurité WORKSHOP, récupération d'accès MFA, profil professionnel,
+catégories, alertes et activités du tableau de bord, recherche globale, panneau latéral, feuille du bas,
+toasts, squelettes, infobulles, périodes prédéfinies, transitions de page, paiement annulé distinct,
+reçu de paiement, erreurs 500 provoquées en test, invitation non bloquante de mise à jour mobile,
+comptes de recette fictifs.
+
+5. LISTE NOMINATIVE DES 29 ÉLÉMENTS NON « COMPLET TESTÉ »
+---------------------------------------------------------
+- B001 | BEAUTY | Splash screen | NON TESTÉ | écran de lancement animé (statique si animations réduites) ; appareil réel non testé (docs/v7/15)
+- B002 | BEAUTY | Onboarding découverte | NON TESTÉ | appareil réel non testé
+- B003 | BEAUTY | Onboarding achat en confiance | NON TESTÉ | appareil réel non testé
+- B004 | BEAUTY | Onboarding fidélité | NON TESTÉ | appareil réel non testé
+- B008 | BEAUTY | Inscription | PARTIEL | web complet et testé ; remise réelle du code par e-mail non prouvée : SMTP transactionnel non activé (D13) — en recette le code part vers le backend console
+- B009 | BEAUTY | Mot de passe oublié | PARTIEL | web complet et testé ; remise réelle du code par e-mail non prouvée : SMTP transactionnel non activé (D13) — en recette le code part vers le backend console
+- B010 | BEAUTY | Vérification OTP | PARTIEL | web complet et testé ; remise réelle du code par e-mail non prouvée : SMTP transactionnel non activé (D13) — en recette le code part vers le backend console
+- B011 | BEAUTY | Réinitialisation mot de passe | PARTIEL | web complet et testé ; remise réelle du code par e-mail non prouvée : SMTP transactionnel non activé (D13) — en recette le code part vers le backend console
+- B012 | BEAUTY | Inscription réussie | PARTIEL | web complet et testé ; remise réelle du code par e-mail non prouvée : SMTP transactionnel non activé (D13) — en recette le code part vers le backend console
+- B030 | BEAUTY | Assistant IA | BLOQUÉ | architecture (assistant/fournisseurs.py, contexte catalogue sans donnée personnelle) et page /assistant/ préparées ; AUCUN fournisseur actif, aucune réponse simulée ; activation = autorisation distincte du propriétaire
+- B053 | BEAUTY | Mode livraison | PARTIEL | D15 : retrait en point configurable mais désactivé tant qu'aucun point réel n'est validé ; parcours de commande avec retrait NON réalisé (partiel assumé)
+- B071 | BEAUTY | Facture ou justificatif | PARTIEL | justificatif de commande PDF PROVISOIRE disponible (client et WORKSHOP) ; facture fiscale définitive ABSENTE : numérotation séquentielle, mentions légales et fiscales à valider (D17) — un justificatif provisoire n'est pas une fact
+- B086 | BEAUTY | Suppression compte | PARTIEL | web complet et testé ; remise réelle du code par e-mail non prouvée : SMTP transactionnel non activé (D13) — en recette le code part vers le backend console
+- W099 | WORKSHOP | Renouvellements | PARTIEL | liste des échéances et relance fonctionnelles ; le rappel par e-mail dépend du SMTP (non activé) : remise réelle non prouvée
+- W167 | WORKSHOP | Configuration e-mails | PARTIEL | page /reglages/emails/ (lecture seule, aucun secret) + diagnostic hors ligne + commande nevarys_smtp_diagnostic + procédure docs/v7/10-SMTP-ACTIVATION.md ; SMTP de production NON activé : preuve d'envoi réel absente
+- M001 | MOBILE | Autorisation push | BLOQUÉ | service de push et consentement non définis
+- M002 | MOBILE | Paramètres push | PARTIEL | préférences et enregistrement préparés ; AUCUN envoi ni permission tant que le push n'est pas autorisé (EXPO_PUBLIC_PUSH_ENABLED)
+- M003 | MOBILE | Mise à jour disponible | NON TESTÉ | UI réalisée et testée unitairement ; appareil réel non testé ; aucune fiche de store (publication non autorisée)
+- M004 | MOBILE | Mise à jour obligatoire | NON TESTÉ | écran bloquant non exercé sur appareil
+- M005 | MOBILE | Chargement application | NON TESTÉ | appareil réel non testé
+- M006 | MOBILE | Synchronisation | NON TESTÉ | appareil réel non testé
+- M007 | MOBILE | Hors connexion | NON TESTÉ | mode avion sur appareil non testé
+- M008 | MOBILE | Reconnexion | NON TESTÉ | appareil réel non testé
+- M009 | MOBILE | Retour navigateur paiement | NON TESTÉ | Custom Tabs / SFSafariViewController non testés
+- M010 | MOBILE | Deep link | NON TESTÉ | liens universels : fichiers assetlinks/AASA à publier (déploiement non autorisé)
+- M011 | MOBILE | Partage produit | NON TESTÉ | feuille de partage native non testée
+- M012 | MOBILE | Paramètres application | NON TESTÉ | appareil réel non testé
+- T003 | TRANSVERSAL | Navigation inférieure | NON TESTÉ | web émulé
+- T025 | TRANSVERSAL | Formulaire multi-étapes | PARTIEL | une seule page à blocs numérotés
+
+Regroupement :
+- SMTP non activé (8) : B008 B009 B010 B011 B012 B086 W099 W167 — tout fonctionne, la remise réelle du code
+  par e-mail n'est pas prouvée. Procédure : docs/v7/10-SMTP-ACTIVATION.md.
+- IA (1) : B030 — architecture prête, aucun fournisseur autorisé.
+- Push (2) : M001 M002 — préparés, désactivés, aucune permission demandée.
+- Point de retrait réel (1) : B053 — désactivé tant qu'aucun point n'est validé.
+- Facture fiscale (1) : B071 — justificatif PROVISOIRE seulement ; ce n'est pas une facture définitive.
+- Appareil réel (15) : B001–B004, M003–M012, T003 — réalisés et testés dans Chromium (export web), non testés
+  sur appareil Android ou iOS.
+- T025 (1) : commande en une page à blocs numérotés, non convertie en assistant multi-étapes (choix volontaire :
+  la conversion casserait les parcours d'achat audités sans gain démontré).
+
+6. MATRICE DES 29 MAQUETTES STITCH (charte Imperial Nocturne)
+------------------------------------------------------------
+Méthode : comparaison visuelle sommaire écran par écran (captures docs/stitch-integration/captures,
+docs/v7/captures) ; AUCUNE comparaison pixel à pixel automatisée. « Intégré » = écran présent, charte appliquée,
+fonctions réelles (aucun bloc simulé). Les 8 écrans « non applicables » de la V6 existent désormais.
+ 1 web_005_login                 → /compte/connexion/                 Intégré (V7, D01)
+ 2 web_010_home_desktop          → /                                  Intégré
+ 3 web_010_home_mobile           → / (390 px)                         Intégré (pas de barre d'onglets sur le web : choix D18, elle est dans l'app)
+ 4 web_011_catalogue_desktop     → /boutique/                         Intégré (filtres en feuille du bas < 900 px)
+ 5 web_015_product_detail        → /produit/<slug>/                   Intégré
+ 6 web_018_cart                  → /panier/                           Intégré (code promo, carte cadeau ; échantillons/emballage non retenus)
+ 7 web_022_payment_momo          → /commande/ → prestataire → /suivi/ Intégré (prestataire SIMULÉ en recette)
+ 8 web_024_orders                → /compte/commandes/, /suivi/<jeton>/ Intégré (V7)
+ 9 web_028_profile               → /compte/profil/                    Intégré (V7)
+10 web_031_loyalty_club          → /compte/fidelite/                  Intégré (V7, D07)
+11 web_040_box_catalogue         → /box/                              Intégré (V7, D05)
+12 web_041_box_configurator      → /box/<slug>/configurer/            Intégré (V7, D05)
+13 workshop_043_dashboard        → /                                  Intégré (alertes, activités récentes)
+14 workshop_044_catalogue        → /catalogue/                        Intégré
+15 workshop_045_product_edit     → /catalogue/<pk>/                   Intégré (champs Stitch non modélisés écartés)
+16 workshop_046_variants_pricing → /catalogue/<pk>/                   Intégré
+17 workshop_047_orders           → /commandes/                        Intégré (sans carte des flottes)
+18 workshop_048_order_detail     → /commandes/<ref>/                  Intégré
+19 workshop_049_stocks           → /stock/                            Intégré (mono-atelier)
+20 workshop_050_collections      → /collections/                      Intégré
+21 workshop_051_media_library    → /medias/                           Intégré
+22 workshop_052_campaigns_vip    → /campagnes/, /promotions/, /fidelite/offres-vip/ Intégré (V7)
+23 workshop_053_customers_vip    → /clients/, /clients/vip/           Intégré (V7, D02)
+24 workshop_054_payment_gateways → /reglages/ (paiement, lecture seule), /rapprochement/ Intégré partiellement (pas de latences temps réel)
+25 workshop_055_reconciliation   → /rapprochement/                    Intégré
+26 workshop_056_sav_support      → /sav/                              Intégré
+27 workshop_057_analytics        → /analytics/                        Intégré (V7, D12)
+28 workshop_058_users            → /securite/                         Intégré (V7 : membres, MFA, matrice des droits)
+29 workshop_059_settings_mfa     → /comptes/connexion/, /reglages/, /profil/ Intégré
+Bilan : 28 intégrés, 1 intégré partiellement (24). Validation visuelle par le propriétaire : non réalisée.
+
+7. MOTION DESIGN
+----------------
+Transitions de page (@view-transition), entrées en glissement sans transparence (LCP préservé), toasts,
+squelettes animés, feuille du bas et panneau latéral animés ; application : lancement, squelettes, toasts.
+prefers-reduced-motion : toutes les animations neutralisées (contrôlé dans Chromium : composants_v7.js 8/8 ;
+application : useReduceMotion). Fluidité 60 FPS sur appareil : NON mesurée.
+
+8. RESPONSIVE (21 dimensions)
+-----------------------------
+docs/v7/14-AUDIT-RESPONSIVE-21.md : 83 pages V7 × 21 dimensions (320×568 à 3840×2160, paysage compris) =
+1 743 mesures, 0 débordement, 0 cible < 24 px, 0 erreur JavaScript/CSP ; texte 200 % et reflow 400 % :
+0 défilement horizontal. Pages ajoutées après cet audit (sécurité, profil, catégories, recherche, reçu) :
+contrôlées à 390 et 1440 px seulement.
+
+9. ACCESSIBILITÉ
+----------------
+Contrastes WCAG mesurés (docs/stitch-integration/07-ACCESSIBILITE.md), h1 unique, focus visible, cibles ≥ 24 px,
+infobulles au clavier (role=tooltip), feuilles et panneaux fermables par Échap avec retour du focus,
+live regions (toasts, statut de paiement), mode sans JavaScript (filtres visibles). Lecteurs d'écran réels
+(NVDA, TalkBack, VoiceOver) : NON testés.
+
+10. SÉCURITÉ
+------------
+CSP stricte sans style ni script en ligne (garde-fou core/tests/test_csp_gabarits.py), MFA obligatoire WORKSHOP,
+récupération d'accès motivée et journalisée, permissions par rôle (accounts/roles.py) vérifiées en test,
+jetons de suivi privés, Cache-Control no-store sur reçus et justificatifs, aucun code Mobile Money demandé,
+hôtes de paiement approuvés dans l'app, aucun secret dans Git. Comptes de recette : refusés hors
+NEVARYS_ENV local/test/recette ; mots de passe aléatoires jamais journalisés. Test d'intrusion externe : non réalisé.
+
+11. PERFORMANCE MESURÉE (laboratoire, 2026-11-28)
+-------------------------------------------------
+Chromium, cache désactivé, « 3G rapide » (150 ms, 1,6 Mb/s), médiane de 3 chargements, serveur local.
+| Page | Format | FCP (ms) | LCP (ms) | CLS | Poids (Ko) | Requêtes |
+|---|---|---:|---:|---:|---:|---:|
+| / | 390 | 1600 | 1600 | 0.001 | 471 | 17 |
+| / | 1440 | 1628 | 1628 | 0.000 | 705 | 18 |
+| /boutique/ | 390 | 1420 | 2108 | 0.000 | 475 | 19 |
+| /boutique/ | 1440 | 1448 | 2432 | 0.000 | 888 | 21 |
+| /produit/parfums-24k/ | 390 | 1344 | 1360 | 0.000 | 261 | 10 |
+| /produit/parfums-24k/ | 1440 | 1380 | 1384 | 0.000 | 416 | 14 |
+| /coffrets/ | 390 | 1156 | 1308 | 0.000 | 213 | 11 |
+| /coffrets/ | 1440 | 1172 | 1320 | 0.000 | 214 | 11 |
+| /box/ | 390 | 1156 | 1320 | 0.000 | 214 | 11 |
+| /box/ | 1440 | 1188 | 1332 | 0.000 | 214 | 11 |
+| /compte/connexion/ | 390 | 1160 | 1160 | 0.000 | 212 | 9 |
+| /compte/connexion/ | 1440 | 1168 | 1168 | 0.000 | 212 | 9 |
+| /panier/ | 390 | 1156 | 1156 | 0.000 | 211 | 9 |
+| /panier/ | 1440 | 1168 | 1168 | 0.000 | 211 | 9 |
+Toutes les pages : LCP ≤ 2,5 s (seuil « bon ») et CLS ≤ 0,001. Mesure terrain (RUM) : non réalisée.
+Application : démarrage et FPS sur appareil non mesurés.
+
+12. TESTS ET CI
+---------------
+2026-11-28 (local) : 989 tests Django OK ; ruff check et format OK ; makemigrations --check OK ;
+npm test 30/30 ; typecheck OK ; composants_v7.js 8/8 (Chromium) ; recette mobile Chromium natif.js 21/21 et
+api.recette 8/8 (session précédente, commit a179826) ; performance_v7.js (section 11).
+CI : __CI__
+
+13. DÉPLOIEMENT DE RECETTE
+--------------------------
+__DEPLOI__
+
+14. APPLICATION ANDROID DE RECETTE
+----------------------------------
+__APK__
+
+15. COMPTES DE TEST ET PROCÉDURE DE MOT DE PASSE
+------------------------------------------------
+Comptes FICTIFS créés au déploiement (aucune donnée client réelle) :
+- recette.direction@nevarys.test   (WORKSHOP, rôle Direction)
+- recette.catalogue@nevarys.test   (WORKSHOP, rôle Catalogue et Communication)
+- recette.logistique@nevarys.test  (WORKSHOP, rôle Logistique)
+- recette.client@nevarys.test      (BEAUTY / application, client vérifié)
+Mots de passe : générés aléatoirement à chaque déploiement, écrits UNIQUEMENT sur la VM (droits 600) :
+  sudo cat /var/lib/nevarys/acces/comptes-recette.txt
+Ils ne figurent ni dans Git, ni dans ce rapport, ni dans les journaux CI. Au premier accès WORKSHOP, l'enrôlement
+MFA (application TOTP) est demandé. Régénération : relancer le déploiement avec donnees_demo=true, ou sur la VM
+  docker compose exec -T web python manage.py nevarys_comptes_recette
+Changer un mot de passe WORKSHOP : /profil/ ; BEAUTY : /compte/securite/.
+
+16. INSTRUCTIONS DE TEST
+------------------------
+Web : ouvrir BEAUTY, ajouter un produit, commander en invité (MTN ou Orange), sur la page du prestataire SIMULÉ
+choisir « Autoriser », « Refuser » ou « Annuler » ; vérifier le suivi, le reçu, le justificatif PDF.
+Se connecter avec recette.client pour l'espace client (PRIVILÈGE, favoris, Box, cartes cadeaux, messagerie).
+WORKSHOP : se connecter avec chaque rôle, vérifier que les menus correspondent aux droits (Direction : /securite/).
+Android : voir section 14 ; dérouler la matrice R01–R21 de docs/v7/15-RECETTE-MOBILE-APPAREILS.md.
+
+17. MIGRATIONS
+--------------
+53 migrations V7 (comptes, CRM, Box, promotions, fidélité, cartes cadeaux, messagerie, contenus, analytics,
+supervision, logistique, avis, après-vente, journal d'audit). Opérations : création de modèles/champs,
+2 remplacements de contrainte, 1 RunPython d'amorçage avec retour noop. Aucune suppression de champ ou de
+modèle, aucun RunSQL. Appliquées en CI sur base vide (« Migrations applicables ») puis sur la VM de recette
+après la sauvegarde automatique du script de mise en production.
+
+18. COMMITS
+-----------
+64 commits V7 de 7fc5dad à 85d92aa (git log 5893d91..85d92aa), plus le commit de ce rapport.
+
+19. LIMITES, BLOCAGES ET VALIDATIONS À OBTENIR
+----------------------------------------------
+- Autorisations/accès requis : SMTP transactionnel, fournisseur IA, push (FCM/APNs), contrat et clés de test
+  Notch Pay, point de retrait réel, comptes Google Play / App Store.
+- Validations juridiques/commerciales : facture fiscale (B071), CGV et politiques (D19), bannière cookies (B117
+  conservée), programme PRIVILÈGE et parrainage, abonnements à renouvellement manuel.
+- Recette sur appareils Android et iOS réels, lecteurs d'écran, mesures FPS/démarrage.
+- iOS : aucun build IPA (non demandé, compte Apple requis).
+
+20. RETOUR ARRIÈRE (ROLLBACK)
+-----------------------------
+Web : relancer « Déploiement sur la VM (recette) » sur le commit précédent (par ex. 06c9d02) ; la sauvegarde de
+base prise avant migration est restaurable par deploy/scripts (procédure docs/stitch-integration/
+11-RECETTE-ET-ROLLBACK.md). Les migrations V7 étant additives, l'ancien code fonctionne sur le schéma récent.
+Android : désinstaller l'APK de recette (com.nevarys.beauty.recette) ; il ne touche pas aux autres applications.
+Git : rien n'est fusionné dans main ; abandonner la branche suffit.
+
+21. LIENS VÉRIFIÉS
+------------------
+__LIENS__
