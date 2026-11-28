@@ -3,7 +3,7 @@ NÉVARYS — RAPPORT FINAL V7
 Date : 2026-11-28
 Branche : claude/nevarys-cameroun-b2c-fnskkl (aucune fusion dans main)
 Dépôt : https://github.com/Hydrile-devprotobe/nevarys-beauty/tree/claude/nevarys-cameroun-b2c-fnskkl
-Commit livré (code) : 85d92aa2db5d54021fa7e158744d4bc7cfbf383c
+Code applicatif : 85d92aa · déployé en recette : 46fd8fd · APK : edb8457 · rapport : commit qui contient ce fichier
 
 STATUT EXACT : LIVRAISON DE RECETTE AVEC RÉSERVES
 Ce n'est PAS une « complétude intégrale validée » : 315 éléments sur 344 sont « complet testé » ; 29 ne le sont pas,
@@ -230,7 +230,22 @@ de la direction, à publier dans WORKSHOP après vérification des prix et du st
 
 14. APPLICATION ANDROID DE RECETTE
 ----------------------------------
-__APK__
+Run : https://github.com/Hydrile-devprotobe/nevarys-beauty/actions/runs/46170124611 (2026-11-28, 17:38 UTC), commit edb8457
+Version : 1.0.0 (build 6) · identifiant com.nevarys.beauty.recette · taille 51 Mo · API https://boutique.34-163-44-179.sslip.io/api
+SHA-256 de l'APK : 04c3a55f62e91a281289032ad8bd0c8a4679314cb138e3527b1732a958a03e1f
+Téléchargement :
+- page de recette : https://boutique.34-163-44-179.sslip.io/application/ (HTTP 200 contrôlé par le workflow)
+- artefact GitHub (connexion GitHub requise, conservé 30 jours) :
+  https://github.com/Hydrile-devprotobe/nevarys-beauty/actions/runs/46170124611/artifacts/15273743025
+Installation (Android 10 ou plus récent) :
+  1. Ouvrir la page de recette sur le téléphone, télécharger nevarys-beauty.apk.
+  2. Vérifier l'empreinte (facultatif, sur ordinateur) : sha256sum nevarys-beauty.apk → doit afficher la valeur ci-dessus.
+  3. Autoriser « Installer des applications inconnues » pour le navigateur, puis installer.
+  4. Se connecter avec recette.client@nevarys.test (mot de passe : voir section 15).
+Signature : clé de TEST du gabarit (APK de recette, non publiable sur Google Play). Aucun AAB produit (pas de keystore
+d'importation), aucune publication sur Google Play ni App Store. Notifications push désactivées.
+NON réalisé : installation et parcours sur un appareil réel ou un émulateur (aucun dans cet environnement).
+Un premier build (run 46167926625, build 5, commit 85d92aa) a aussi été publié ; il est remplacé par le build 6.
 
 15. COMPTES DE TEST ET PROCÉDURE DE MOT DE PASSE
 ------------------------------------------------
@@ -264,7 +279,8 @@ après la sauvegarde automatique du script de mise en production.
 
 18. COMMITS
 -----------
-64 commits V7 de 7fc5dad à 85d92aa (git log 5893d91..85d92aa), plus le commit de ce rapport.
+64 commits V7 de 7fc5dad à 85d92aa (git log 5893d91..85d92aa), puis e45f42e (performance, reprise), 46fd8fd
+(correctif du script de recette), edb8457 (empreinte APK dans le journal), 981d6b2 et le commit de ce rapport.
 
 19. LIMITES, BLOCAGES ET VALIDATIONS À OBTENIR
 ----------------------------------------------
@@ -285,4 +301,12 @@ Git : rien n'est fusionné dans main ; abandonner la branche suffit.
 
 21. LIENS VÉRIFIÉS
 ------------------
-__LIENS__
+Vérifiés par l'API GitHub ou par les contrôles des workflows (aucun lien inventé) :
+- Dépôt / branche : https://github.com/Hydrile-devprotobe/nevarys-beauty/tree/claude/nevarys-cameroun-b2c-fnskkl
+- CI verte (push, 981d6b2) : https://github.com/Hydrile-devprotobe/nevarys-beauty/actions/runs/46170171147
+- Déploiement de recette : https://github.com/Hydrile-devprotobe/nevarys-beauty/actions/runs/46168979221
+- APK : https://github.com/Hydrile-devprotobe/nevarys-beauty/actions/runs/46170124611
+- BEAUTY : https://boutique.34-163-44-179.sslip.io/  (200 depuis Internet, contrôle du workflow)
+- WORKSHOP : https://nevarys.34-163-44-179.sslip.io/  (/comptes/connexion/ → 200)
+- API : https://boutique.34-163-44-179.sslip.io/api  (/api/catalog → 200)
+- Page APK : https://boutique.34-163-44-179.sslip.io/application/  (200)

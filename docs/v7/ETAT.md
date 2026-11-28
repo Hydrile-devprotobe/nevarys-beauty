@@ -11,6 +11,8 @@
 - Recette : déploiement `deploiement-vm.yml` (donnees_demo=true) ; APK `android.yml` (publier_site=true). Comptes de test :
   `sudo cat /var/lib/nevarys/acces/comptes-recette.txt` sur la VM (jamais dans Git ni dans les journaux).
 - Rapport final : `docs/v7/RAPPORT_FINAL_V7_NEVARYS.txt` ; performance : `docs/v7/17-PERFORMANCE-V7.md`.
+- Vérifié le 2026-11-28 : déploiement run 46168979221 (succès, 46fd8fd), APK build 6 run 46170124611
+  (SHA-256 04c3a55f62e91a281289032ad8bd0c8a4679314cb138e3527b1732a958a03e1f), CI run 46170171147 (succès).
 - Prochaine action si reprise : vérifier les derniers runs (CI, déploiement, Android) puis exécuter `docs/v7/15-RECETTE-MOBILE-APPAREILS.md` sur appareils réels.
 
 Dernière mise à jour : voir `git log -1 -- docs/v7/ETAT.md`. Ce fichier doit permettre de reprendre sans relire la conversation.
