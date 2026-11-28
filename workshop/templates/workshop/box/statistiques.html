@@ -1,0 +1,13 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Statistiques des abonnements" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:box_tableau' %}">{% translate "Abonnements" %}</a> › {% translate "Statistiques" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Statistiques des abonnements" %}</h1></div></div>
+{% include "workshop/box/_onglets.html" with actif_box="statistiques" %}
+<section class="panneau" aria-labelledby="t-def"><header><h2 id="t-def">{% translate "Indicateurs et définitions" %}</h2></header><div class="corps"><dl class="liste-definitions">
+  <div><dt>{% translate "Taux de renouvellement (90 jours)" %}</dt><dd>{% if s.taux_renouvellement is not None %}{{ s.taux_renouvellement }} % <span class="petit texte-sourdine">({{ s.echeances_payees_90j }}/{{ s.echeances_echues_90j }})</span>{% else %}—{% endif %}</dd></div>
+  <div><dt>{% translate "Résiliations (30 jours)" %}</dt><dd>{{ s.resilies_30j }}{% if s.resiliation_30j_pct is not None %} <span class="petit texte-sourdine">({{ s.resiliation_30j_pct }} % des abonnés actifs ou résiliés)</span>{% endif %}</dd></div></dl>
+  <p class="tres-petit texte-sourdine">{% translate "Taux de renouvellement = échéances réglées / échéances échues non annulées sur les 90 derniers jours. Encaissé = total des commandes d’échéance payées, par mois de paiement." %}</p></div></section>
+<section class="panneau" aria-labelledby="t-enc"><header><h2 id="t-enc">{% translate "Encaissé par mois" %}</h2></header><div class="corps"><ul class="pile-s liste-nue">{% for mois, total in s.encaisse_par_mois %}<li class="ligne-entre"><span>{{ mois|date:"F Y" }}</span><span class="num">{{ total|fcfa }}</span></li>{% endfor %}</ul></div></section>
+<section class="panneau" aria-labelledby="t-form"><header><h2 id="t-form">{% translate "Par formule" %}</h2></header><div class="corps"><ul class="pile-s liste-nue">{% for f in s.formules %}<li class="ligne-entre"><span>{{ f.formule.box.nom }} · {{ f.formule.libelle }}</span><span class="num">{{ f.actifs }} {% translate "actifs" %} / {{ f.total }}</span></li>{% empty %}<li class="texte-sourdine">—</li>{% endfor %}</ul></div></section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{{ produit.nom }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:box_liste' %}">{% translate "Box et coffrets" %}</a> › {{ produit.nom }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{{ produit.nom }}</h1><p class="petit texte-sourdine">{{ produit.get_nature_display }} · {{ produit.get_statut_display }} · {% blocktranslate with n=disponible %}{{ n }} disponible(s) (calculé d’après les composants){% endblocktranslate %}</p></div>
+  <div class="actions"><a class="btn btn--discret" href="{% url 'workshop:produit' produit.pk %}">{% translate "Visuels et publication" %}</a></div></div>
+<div class="disposition-edition">
+  <form method="post" class="pile" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div></div>{% endif %}
+    {% if formset.non_form_errors %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% for e in formset.non_form_errors %}{{ e }} {% endfor %}</div></div>{% endif %}
+    <section class="panneau"><header><h2>{% translate "Fiche" %}</h2></header><div class="corps pile">
+      {% for champ in form %}{% include "workshop/catalogue/_champ.html" with champ=champ %}{% endfor %}</div></section>
+    <section class="panneau"><header><h2>{% translate "Composition" %}</h2></header><div class="corps pile">
+      <p class="petit texte-sourdine">{% translate "Chaque ligne consomme son stock à la commande. « Au choix du client » : Box configurable." %}</p>
+      {{ formset.management_form }}
+      <div class="tableau-cadre"><table class="tableau empilable"><thead><tr><th scope="col">{% translate "Article" %}</th><th scope="col" class="nombre">{% translate "Quantité" %}</th><th scope="col">{% translate "Au choix" %}</th><th scope="col">{% translate "Retirer" %}</th></tr></thead><tbody>
+      {% for f in formset %}<tr>{{ f.id }}
+        <td data-libelle="{% translate 'Article' %}"><label class="sr-only" for="{{ f.composant.id_for_label }}">{% translate "Article" %}</label>{{ f.composant }}{% for e in f.composant.errors %}<p class="erreur-champ">{{ e }}</p>{% endfor %}</td>
+        <td class="nombre" data-libelle="{% translate 'Quantité' %}">{{ f.quantite }}</td>
+        <td data-libelle="{% translate 'Au choix' %}"><label class="case case--compacte">{{ f.optionnel }}<span class="sr-only">{% translate "Au choix du client" %}</span></label></td>
+        <td data-libelle="{% translate 'Retirer' %}">{% if f.instance.pk %}<label class="case case--compacte">{{ f.DELETE }}<span class="sr-only">{% translate "Retirer de la composition" %}</span></label>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+      <div class="ligne"><button class="btn" type="submit">{% translate "Enregistrer" %}</button></div></div></section>
+  </form>
+  <aside class="pile">
+    <section class="panneau" aria-labelledby="t-ctrl"><header><h2 id="t-ctrl">{% translate "Contrôles de publication" %}</h2></header><div class="corps"><ul class="pile-s liste-nue">{% for c in controles %}<li class="ligne-entre"><span class="petit">{{ c.libelle }}</span>{% if c.ok %}<span class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}</span>{% else %}<span class="statut statut--erreur">{% translate "Manque" %}</span>{% endif %}</li>{% endfor %}</ul></div></section>
+    {% if formules or produit.nature == "box" %}<section class="panneau" aria-labelledby="t-form"><header><h2 id="t-form">{% translate "Formules d’abonnement" %}</h2><a href="{% url 'workshop:box_formules' %}">{% translate "Gérer" %}</a></header><div class="corps"><ul class="pile-s liste-nue">{% for f in formules %}<li class="petit">{{ f.libelle }} · {{ f.get_periodicite_display }}{% if not f.actif %} ({% translate "retirée" %}){% endif %}</li>{% empty %}<li class="petit texte-sourdine">{% translate "Aucune formule." %}</li>{% endfor %}</ul></div></section>{% endif %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Abonnements" %}{% endblock %}
+{% block fil %}{% translate "Abonnements" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Tableau de bord des abonnements" %}</h1><p class="petit texte-sourdine">{% translate "Agrégats sans donnée nominative. Renouvellement manuel : aucun prélèvement automatique." %}</p></div></div>
+{% include "workshop/box/_onglets.html" with actif_box="tableau" %}
+<dl class="liste-definitions"><div><dt>{% translate "Actifs" %}</dt><dd>{{ t.par_statut.actif }}</dd></div><div><dt>{% translate "En attente du premier paiement" %}</dt><dd>{{ t.par_statut.en_attente }}</dd></div><div><dt>{% translate "Suspendus" %}</dt><dd>{{ t.par_statut.suspendu }}</dd></div><div><dt>{% translate "Résiliés" %}</dt><dd>{{ t.par_statut.resilie }}</dd></div>
+<div><dt>{% translate "Échéances dans 7 jours" %}</dt><dd>{{ t.a_venir_7j }}</dd></div><div><dt>{% translate "Échéances dans 30 jours" %}</dt><dd>{{ t.a_venir_30j }}</dd></div><div><dt>{% translate "Échéances en retard" %}</dt><dd>{{ t.en_retard }}</dd></div><div><dt>{% translate "Rappels envoyés (échéances ouvertes)" %}</dt><dd>{{ t.rappels_envoyes }}</dd></div></dl>
+{% endblock %}

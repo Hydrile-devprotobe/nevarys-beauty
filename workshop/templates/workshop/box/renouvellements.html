@@ -1,0 +1,17 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Renouvellements" %}{% endblock %}
+{% block fil %}{% translate "Renouvellements" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Renouvellements" %}</h1><p class="petit texte-sourdine">{% translate "Échéances manuelles : le client règle lui-même. Aucun prélèvement automatique." %}</p></div></div>
+{% include "workshop/box/_onglets.html" with actif_box="renouvellements" %}
+<nav class="onglets" aria-label="{% translate 'État' %}">{% for v, l in etats %}<a href="?etat={{ v }}"{% if etat == v %} aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}</nav>
+<div class="panneau tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Renouvellements" %}</caption>
+  <thead><tr><th scope="col">{% translate "Échéance" %}</th><th scope="col">{% translate "Abonné" %}</th><th scope="col">{% translate "Box" %}</th><th scope="col">{% translate "État" %}</th><th scope="col">{% translate "Rappel" %}</th>{% if peut_gerer %}<th scope="col"><span class="sr-only">{% translate "Action" %}</span></th>{% endif %}</tr></thead>
+  <tbody>{% for e in echeances %}<tr>
+    <th scope="row" data-libelle="{% translate 'Échéance' %}">{{ e.date_echeance|date:"j M Y" }} <span class="petit texte-sourdine">N° {{ e.numero }}</span></th>
+    <td data-libelle="{% translate 'Abonné' %}"><a href="{% url 'workshop:abonne' e.abonnement_id %}">#{{ e.abonnement_id }}</a></td><td data-libelle="{% translate 'Box' %}">{{ e.abonnement.formule.box.nom }}</td>
+    <td data-libelle="{% translate 'État' %}">{{ e.statut }}</td><td data-libelle="{% translate 'Rappel' %}">{% if e.rappel_envoye_le %}{{ e.rappel_envoye_le|date:"j M" }}{% else %}—{% endif %}</td>
+    {% if peut_gerer %}<td>{% if not e.payee_le and not e.annulee_le %}<form method="post" action="{% url 'workshop:box_relancer' e.pk %}">{% csrf_token %}<button class="btn btn--discret btn--compact" type="submit">{% translate "Renvoyer le rappel" %}</button></form>{% endif %}</td>{% endif %}
+  </tr>{% empty %}<tr><td colspan="6">{% translate "Aucune échéance dans cette vue." %}</td></tr>{% endfor %}</tbody></table></div>
+{% include "workshop/_pagination.html" %}
+{% endblock %}

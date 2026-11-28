@@ -1,0 +1,20 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block fil %}{{ titre }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{{ titre }}</h1></div></div>
+{% include "workshop/box/_onglets.html" with actif_box=fins|yesno:"fins,abonnes" %}
+<form method="get" class="panneau" role="search"><div class="corps grille-champs">
+  <div class="champ"><label for="statut">{% translate "Statut" %}</label><select id="statut" name="statut" class="saisie"><option value="">{% translate "Tous" %}</option>{% for v, l in statuts %}<option value="{{ v }}"{% if statut == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="champ"><label for="formule">{% translate "Formule" %}</label><select id="formule" name="formule" class="saisie"><option value="">{% translate "Toutes" %}</option>{% for f in formules %}<option value="{{ f.pk }}"{% if formule == f.pk|stringformat:"d" %} selected{% endif %}>{{ f.box.nom }} · {{ f.libelle }}</option>{% endfor %}</select></div>
+  <div class="champ"><button class="btn" type="submit">{% translate "Filtrer" %}</button></div></div></form>
+<div class="panneau tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{{ titre }}</caption>
+  <thead><tr><th scope="col">{% translate "Abonné" %}</th><th scope="col">{% translate "Box" %}</th><th scope="col">{% translate "Formule" %}</th><th scope="col">{% translate "Statut" %}</th><th scope="col">{% translate "Prochaine échéance" %}</th>{% if fins %}<th scope="col">{% translate "Motif" %}</th>{% endif %}</tr></thead>
+  <tbody>{% for a in abonnes %}<tr>
+    <th scope="row" data-libelle="{% translate 'Abonné' %}"><a href="{% url 'workshop:abonne' a.pk %}">{{ a.client.nom_affiche }}</a></th>
+    <td data-libelle="{% translate 'Box' %}">{{ a.formule.box.nom }}</td><td data-libelle="{% translate 'Formule' %}">{{ a.formule.get_periodicite_display }}</td>
+    <td data-libelle="{% translate 'Statut' %}">{{ a.get_statut_display }}</td><td data-libelle="{% translate 'Prochaine échéance' %}">{% if a.prochaine_echeance %}{{ a.prochaine_echeance|date:"j M Y" }}{% else %}—{% endif %}</td>
+    {% if fins %}<td data-libelle="{% translate 'Motif' %}" class="petit">{{ a.motif_fin|default:"—" }}</td>{% endif %}
+  </tr>{% empty %}<tr><td colspan="6">{% translate "Aucun abonnement dans cette vue." %}</td></tr>{% endfor %}</tbody></table></div>
+{% include "workshop/_pagination.html" %}
+{% endblock %}

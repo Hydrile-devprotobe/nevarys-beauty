@@ -1,8 +1,11 @@
 """D05 — pages BEAUTY : coffrets, Box, configurateur, cadeau, souscription, espace abonnements."""
 
+from datetime import timedelta
+
 from django.core import mail
 from django.test import Client as Navigateur
 from django.test import TestCase
+from django.utils import timezone
 
 from accounts.tests.outils import client_beauty
 from boxes import services as bs
@@ -340,6 +343,17 @@ class EspaceAbonnementTests(BasePages):
         brut = Navigateur(enforce_csrf_checks=True, HTTP_HOST="beauty.localhost")
         brut.post("/compte/connexion/", {"email": "aicha@example.com", "mot_de_passe": MDP})
         self.assertEqual(brut.post(self.url + "suspendre/").status_code, 403)
+
+    def test_bouton_de_reglement_seulement_dans_la_fenetre(self):
+        page = self.nav.get(self.url).content.decode()
+        self.assertNotIn("Régler l’échéance", page)
+        self.assertIn("Vous pourrez régler cette échéance à partir du", page)
+        from boxes.models import Echeance
+
+        Echeance.objects.filter(abonnement=self.abonnement, numero=2).update(
+            date_echeance=timezone.localdate() + timedelta(days=2)
+        )
+        self.assertIn("Régler l’échéance", self.nav.get(self.url).content.decode())
 
     def test_paiement_de_l_echeance_pas_encore_ouverte_refuse(self):
         reponse = self.nav.post(self.url + "payer/", follow=True)

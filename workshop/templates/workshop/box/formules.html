@@ -1,0 +1,17 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Formules d’abonnement" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:box_liste' %}">{% translate "Box et coffrets" %}</a> › {% translate "Formules" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Formules d’abonnement" %}</h1><p class="petit texte-sourdine">{% translate "Périodicités mensuelle, bimestrielle et trimestrielle. Le prix par livraison est celui de la Box ; le renouvellement reste manuel." %}</p></div></div>
+{% include "workshop/box/_onglets.html" with actif_box="formules" %}
+<div class="panneau tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Formules" %}</caption>
+  <thead><tr><th scope="col">{% translate "Box" %}</th><th scope="col">{% translate "Formule" %}</th><th scope="col">{% translate "Périodicité" %}</th><th scope="col" class="nombre">{% translate "Rappel (jours)" %}</th><th scope="col">{% translate "Statut" %}</th><th scope="col"><span class="sr-only">{% translate "Action" %}</span></th></tr></thead>
+  <tbody>{% for f in formules %}<tr><th scope="row" data-libelle="{% translate 'Box' %}">{{ f.box.nom }}</th><td data-libelle="{% translate 'Formule' %}">{{ f.libelle }}</td><td data-libelle="{% translate 'Périodicité' %}">{{ f.get_periodicite_display }}</td><td class="nombre" data-libelle="{% translate 'Rappel (jours)' %}">{{ f.rappel_jours }}</td>
+    <td data-libelle="{% translate 'Statut' %}">{% if f.actif %}<span class="statut statut--ok">{% translate "Proposée" %}</span>{% else %}<span class="statut statut--neutre">{% translate "Retirée" %}</span>{% endif %}</td>
+    <td><form method="post" action="{% url 'workshop:box_formule_basculer' f.pk %}">{% csrf_token %}<button class="btn btn--discret btn--compact" type="submit"{% if f.actif %} data-confirmer="{% translate 'La formule ne sera plus proposée aux nouveaux clients. Les abonnés actuels sont conservés.' %}" data-confirmer-titre="{% translate 'Retirer la formule ?' %}" data-confirmer-libelle="{% translate 'Retirer' %}"{% endif %}>{% if f.actif %}{% translate "Retirer" %}{% else %}{% translate "Proposer" %}{% endif %}</button></form></td></tr>
+  {% empty %}<tr><td colspan="6">{% translate "Aucune formule." %}</td></tr>{% endfor %}</tbody></table></div>
+<form method="post" class="panneau" novalidate><header><h2>{% translate "Nouvelle formule" %}</h2></header><div class="corps pile">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="grille-champs">{% for champ in form %}{% include "workshop/catalogue/_champ.html" with champ=champ %}{% endfor %}</div>
+  <div class="ligne"><button class="btn" type="submit">{% translate "Créer la formule" %}</button></div></div></form>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Expédition des Box" %}{% endblock %}
+{% block fil %}{% translate "Expédition des Box" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Expédition des Box et coffrets" %}</h1></div></div>
+{% include "workshop/box/_onglets.html" with actif_box="expedition" %}
+<div class="panneau tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Expéditions" %}</caption>
+  <thead><tr><th scope="col">{% translate "Commande" %}</th><th scope="col">{% translate "Expédiée le" %}</th><th scope="col">{% translate "Transporteur" %}</th><th scope="col">{% translate "Suivi" %}</th></tr></thead>
+  <tbody>{% for c in commandes %}<tr><th scope="row" data-libelle="{% translate 'Commande' %}"><a href="{% url 'workshop:commande' c.reference %}">{{ c.reference }}</a></th><td data-libelle="{% translate 'Expédiée le' %}">{{ c.expediee_le|date:"j M Y"|default:"—" }}</td><td data-libelle="{% translate 'Transporteur' %}">{{ c.transporteur|default:"—" }}</td><td data-libelle="{% translate 'Suivi' %}">{{ c.numero_suivi|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="4">{% translate "Aucune Box ni coffret en cours d’expédition." %}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

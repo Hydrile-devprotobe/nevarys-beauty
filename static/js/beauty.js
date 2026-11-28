@@ -135,3 +135,23 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   const fermerBouton = (d) => d.querySelector(".visionneuse-barre button:last-child");
 })();
+
+// Configurateur de Box (D05) : compteur et blocage au-delà du nombre d'articles à choisir.
+// Amélioration progressive : le serveur reste la seule garantie (exactement N articles valides).
+(() => {
+  const formulaire = document.querySelector("[data-configurateur]");
+  if (!formulaire) return;
+  const maximum = parseInt(formulaire.dataset.max || "0", 10);
+  const cases = [...formulaire.querySelectorAll('input[type="checkbox"][name="selection"]')];
+  const compteur = formulaire.querySelector("[data-compteur]");
+  const maj = () => {
+    const choisis = cases.filter((c) => c.checked).length;
+    cases.forEach((c) => {
+      const epuise = c.dataset.epuise === "1";
+      c.disabled = epuise || (!c.checked && choisis >= maximum);
+    });
+    if (compteur) compteur.textContent = choisis === maximum ? `${choisis} sur ${maximum} choisi(s) : sélection complète.` : `${choisis} sur ${maximum} choisi(s).`;
+  };
+  cases.forEach((c) => { if (c.disabled) c.dataset.epuise = "1"; c.addEventListener("change", maj); });
+  maj();
+})();

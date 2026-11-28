@@ -1,0 +1,15 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Nouveau coffret ou Box" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:box_liste' %}">{% translate "Box et coffrets" %}</a> › {% translate "Nouveau" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Nouveau coffret ou Box" %}</h1><p class="petit texte-sourdine">{% translate "Créé en brouillon, invisible de BEAUTY. La composition, les visuels et les formules se renseignent ensuite. Aucun prix n’est inventé." %}</p></div></div>
+<form method="post" class="panneau" novalidate><div class="corps pile">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <fieldset class="champ"><legend class="legende">{{ form.nature.label }}</legend><div class="options">{% for radio in form.nature %}<label class="option" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>{% for e in form.nature.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</fieldset>
+  {% include "workshop/catalogue/_champ.html" with champ=form.nom %}
+  {% include "workshop/catalogue/_champ.html" with champ=form.accroche %}
+  {% include "workshop/catalogue/_champ.html" with champ=form.prix %}
+  {% include "workshop/catalogue/_champ.html" with champ=form.nb_choix %}
+  <div class="ligne"><button class="btn" type="submit">{% translate "Créer le brouillon" %}</button><a class="btn btn--discret" href="{% url 'workshop:box_liste' %}">{% translate "Annuler" %}</a></div>
+</div></form>
+{% endblock %}

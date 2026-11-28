@@ -1,0 +1,13 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Préparation des Box" %}{% endblock %}
+{% block fil %}{% translate "Préparation des Box" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Préparation des Box et coffrets" %}</h1><p class="petit texte-sourdine">{% translate "Commandes payées à préparer, avec la liste des articles à prélever. Les étapes (préparer, expédier) se font sur la fiche de la commande." %}</p></div></div>
+{% include "workshop/box/_onglets.html" with actif_box="preparation" %}
+{% for c, picking in commandes %}<section class="panneau" aria-label="{{ c.reference }}"><header><h2>{{ c.reference }}</h2><span class="petit">{{ c.get_statut_logistique_display }} · {{ c.paye_le|date:"j M Y" }}</span></header><div class="corps pile-s">
+  {% for p in picking %}<div class="carte pile-s"><p><strong>{{ p.ligne.quantite }} × {{ p.ligne.produit_nom }}</strong></p>
+    <ul class="liste-nue petit">{% for sku, libelle, n in p.items %}<li class="ligne-entre"><span>{{ libelle }} <span class="texte-sourdine">{{ sku }}</span></span><span class="num">× {{ n }}</span></li>{% empty %}<li class="texte-sourdine">{% translate "Composition indisponible : voir la fiche." %}</li>{% endfor %}</ul>
+    {% if p.ligne.personnalisation.message %}<p class="petit"><strong>{% translate "Carte cadeau" %}</strong>{% if p.ligne.personnalisation.destinataire %} ({% translate "pour" %} {{ p.ligne.personnalisation.destinataire }}){% endif %} : « {{ p.ligne.personnalisation.message }} »</p>{% endif %}</div>{% endfor %}
+  <a class="btn btn--discret btn--compact" href="{% url 'workshop:commande' c.reference %}">{% translate "Ouvrir la commande" %}</a></div></section>
+{% empty %}<div class="etat-vide"><h2>{% translate "Aucune Box ni coffret à préparer" %}</h2></div>{% endfor %}
+{% endblock %}

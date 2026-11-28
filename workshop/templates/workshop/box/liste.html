@@ -1,0 +1,20 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Box et coffrets" %}{% endblock %}
+{% block fil %}{% translate "Box et coffrets" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Box et coffrets" %}</h1><p class="petit texte-sourdine">{% translate "Le stock d’un coffret ou d’une Box est calculé d’après ses composants : il n’a pas de stock propre." %}</p></div><div class="actions"><a class="btn" href="{% url 'workshop:box_nouvelle' %}">{% include "includes/icone.html" with nom="plus" %}{% translate "Nouveau" %}</a></div></div>
+{% include "workshop/box/_onglets.html" with actif_box="liste" %}
+<div class="panneau tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{% translate "Box et coffrets" %}</caption>
+  <thead><tr><th scope="col">{% translate "Nom" %}</th><th scope="col">{% translate "Nature" %}</th><th scope="col">{% translate "Statut" %}</th><th scope="col" class="nombre">{% translate "Composants" %}</th><th scope="col" class="nombre">{% translate "Disponible (calculé)" %}</th><th scope="col" class="nombre">{% translate "Formules" %}</th><th scope="col" class="nombre">{% translate "Abonnés actifs" %}</th></tr></thead>
+  <tbody>{% for l in lignes %}<tr>
+    <th scope="row" data-libelle="{% translate 'Nom' %}"><a href="{% url 'workshop:box_modifier' l.produit.pk %}">{{ l.produit.nom }}</a></th>
+    <td data-libelle="{% translate 'Nature' %}">{{ l.produit.get_nature_display }}</td>
+    <td data-libelle="{% translate 'Statut' %}">{{ l.produit.get_statut_display }}</td>
+    <td class="nombre" data-libelle="{% translate 'Composants' %}">{{ l.composants }}</td>
+    <td class="nombre" data-libelle="{% translate 'Disponible (calculé)' %}">{{ l.disponible }}</td>
+    <td class="nombre" data-libelle="{% translate 'Formules' %}">{{ l.formules|default_if_none:"—" }}</td>
+    <td class="nombre" data-libelle="{% translate 'Abonnés actifs' %}">{{ l.abonnes|default_if_none:"—" }}</td>
+  </tr>{% empty %}<tr><td colspan="7">{% translate "Aucun coffret ni Box. Créez-en un pour composer une offre." %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

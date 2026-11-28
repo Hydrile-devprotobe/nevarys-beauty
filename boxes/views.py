@@ -1,9 +1,12 @@
 """BEAUTY — coffrets, Box, configurateur, abonnements (D05). Renouvellement manuel : le client règle chaque échéance."""
 
+from datetime import timedelta
+
 from django import forms
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _l
 from django.views.decorators.cache import never_cache
@@ -355,6 +358,8 @@ def liste_compte(request):
 @require_http_methods(["GET"])
 def detail_compte(request, pk):
     abonnement = bs.synchroniser(_abonnement_du_client(request, pk))
+    ouverte = abonnement.echeances.filter(payee_le__isnull=True, annulee_le__isnull=True).order_by("numero").first()
+    reglable_des = ouverte.date_echeance - timedelta(days=abonnement.formule.rappel_jours) if ouverte else None
     return render(
         request,
         "boxes/compte_detail.html",
@@ -369,9 +374,9 @@ def detail_compte(request, pk):
             "section": "abonnements",
             "actif": "compte",
             "noindex": True,
-            "ouverte": abonnement.echeances.filter(payee_le__isnull=True, annulee_le__isnull=True)
-            .order_by("numero")
-            .first(),
+            "ouverte": ouverte,
+            "reglable": bool(ouverte) and reglable_des <= timezone.localdate(),
+            "reglable_des": reglable_des,
         },
     )
 

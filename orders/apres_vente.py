@@ -65,6 +65,7 @@ def annuler(commande, *, par, motif="", acteur=None):
     motif = " ".join((motif or "").split())[:200]
     if par == "equipe" and not motif:
         raise ApresVenteRefuse(_l("Le motif est obligatoire."))
+    commande.refresh_from_db()  # jamais d'annulation sur une vue périmée de la commande
     ok, raison = peut_annuler(commande)
     if not ok:
         raise ApresVenteRefuse(raison)

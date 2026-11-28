@@ -1,0 +1,19 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Abonnement" %} #{{ abonnement.pk }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:box_abonnes' %}">{% translate "Abonnés" %}</a> › #{{ abonnement.pk }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{{ abonnement.formule.box.nom }}</h1><p class="petit texte-sourdine">{{ abonnement.client.nom_affiche }} · {{ abonnement.formule.libelle }} · <strong>{{ abonnement.get_statut_display }}</strong></p></div></div>
+<div class="disposition-edition"><div class="pile">
+  <section class="panneau" aria-labelledby="t-ech"><header><h2 id="t-ech">{% translate "Échéances" %}</h2></header><div class="corps"><ul class="pile-s liste-nue">{% for e in echeances %}<li class="ligne-entre"><span>N° {{ e.numero }} · {{ e.date_echeance|date:"j M Y" }}{% if e.commande %} · <a href="{% url 'workshop:commande' e.commande.reference %}">{{ e.commande.reference }}</a>{% endif %}</span><span class="petit">{{ e.statut }}</span></li>{% empty %}<li class="texte-sourdine">—</li>{% endfor %}</ul></div></section>
+  <section class="panneau" aria-labelledby="t-liv"><header><h2 id="t-liv">{% translate "Livraison et contenu" %}</h2></header><div class="corps"><dl class="liste-definitions">
+    {% if voir_coordonnees %}<div><dt>{% translate "Destinataire" %}</dt><dd>{{ abonnement.nom }} · {{ abonnement.telephone }}</dd></div>{% endif %}
+    <div><dt>{% translate "Adresse" %}</dt><dd>{{ abonnement.quartier }}, {{ abonnement.zone.libelle }}</dd></div>
+    <div><dt>{% translate "Opérateur" %}</dt><dd>{{ abonnement.operateur }}</dd></div>
+    {% if abonnement.selection %}<div><dt>{% translate "Sélection" %}</dt><dd>{{ abonnement.selection|join:", " }}</dd></div>{% endif %}
+    {% if abonnement.motif_fin %}<div><dt>{% translate "Motif" %}</dt><dd>{{ abonnement.motif_fin }}</dd></div>{% endif %}
+  </dl></div></section></div>
+  <aside class="pile">{% if peut_gerer and abonnement.ouvert %}<section class="panneau" aria-labelledby="t-act"><header><h2 id="t-act">{% translate "Actions" %}</h2></header><div class="corps pile">
+    {% if abonnement.statut == "actif" %}<form method="post" class="pile-s">{% csrf_token %}<input type="hidden" name="action" value="suspendre"><div class="champ"><label for="mot-s">{% translate "Motif" %}</label><input id="mot-s" name="motif" class="saisie" maxlength="120"></div><button class="btn btn--discret" type="submit" data-confirmer="{% translate 'Les échéances ouvertes sont annulées et le client est prévenu par e-mail.' %}" data-confirmer-titre="{% translate 'Suspendre cet abonnement ?' %}" data-confirmer-libelle="{% translate 'Suspendre' %}">{% translate "Suspendre" %}</button></form>{% endif %}
+    <form method="post" class="pile-s">{% csrf_token %}<input type="hidden" name="action" value="resilier"><div class="champ"><label for="mot-r">{% translate "Motif" %}</label><input id="mot-r" name="motif" class="saisie" maxlength="120"></div><button class="btn btn--discret" type="submit" data-confirmer="{% translate 'La résiliation est définitive et le client est prévenu par e-mail.' %}" data-confirmer-titre="{% translate 'Résilier cet abonnement ?' %}" data-confirmer-libelle="{% translate 'Résilier' %}" data-confirmer-danger>{% translate "Résilier" %}</button></form>
+  </div></section>{% endif %}</aside></div>
+{% endblock %}

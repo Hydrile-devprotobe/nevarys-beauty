@@ -1,6 +1,19 @@
 from django.urls import path
 
-from . import avis, campagnes, catalogue, commandes, crm, entreprise, medias, referentiels, reglages, stock, views
+from . import (
+    avis,
+    boxes,
+    campagnes,
+    catalogue,
+    commandes,
+    crm,
+    entreprise,
+    medias,
+    referentiels,
+    reglages,
+    stock,
+    views,
+)
 
 app_name = "workshop"
 
@@ -30,6 +43,20 @@ urlpatterns = [
     path("reglages/integrations/", entreprise.integrations, name="integrations"),
     path("reglages/paiement/", entreprise.paiement, name="reglages_paiement"),
     path("reglages/affichage/", entreprise.affichage, name="affichage"),
+    path("box/", boxes.liste, name="box_liste"),
+    path("box/nouvelle/", boxes.nouvelle, name="box_nouvelle"),
+    path("box/tableau/", boxes.tableau, name="box_tableau"),
+    path("box/statistiques/", boxes.statistiques, name="box_statistiques"),
+    path("box/formules/", boxes.formules, name="box_formules"),
+    path("box/formules/<int:pk>/basculer/", boxes.formule_basculer, name="box_formule_basculer"),
+    path("box/abonnes/", boxes.abonnes, name="box_abonnes"),
+    path("box/abonnes/<int:pk>/", boxes.abonne, name="abonne"),
+    path("box/renouvellements/", boxes.renouvellements, name="box_renouvellements"),
+    path("box/renouvellements/<int:pk>/relancer/", boxes.relancer, name="box_relancer"),
+    path("box/fins/", boxes.fins, name="box_fins"),
+    path("box/preparation/", boxes.preparation, name="box_preparation"),
+    path("box/expedition/", boxes.expedition, name="box_expedition"),
+    path("box/<int:pk>/", boxes.modifier, name="box_modifier"),
     path("avis/", avis.liste, name="avis"),
     path("avis/<int:pk>/", avis.detail, name="avis_detail"),
     path("referentiels/", referentiels.liste, name="referentiels"),
