@@ -1,0 +1,12 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Notifications marketing" %}{% endblock %}
+{% block fil %}{% translate "Notifications marketing" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Notifications marketing" %}</h1><p class="petit texte-sourdine">{% translate "Notification interne publiée dans le compte des clients qui ont accepté les actualités. Aucun e-mail ni push n’est envoyé." %}</p></div></div>
+{% if not actif_marketing %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Les notifications d’actualités sont désactivées par la Direction : aucune ne sera créée." %}</div></div>{% endif %}
+<form method="post" class="pile marge-haut" novalidate>{% csrf_token %}
+  <section class="panneau"><header><h2>{% translate "Nouvelle notification" %}</h2></header><div class="corps grille-champs deux">{% include "workshop/catalogue/_champ.html" with champ=form.titre %}{% include "workshop/catalogue/_champ.html" with champ=form.lien %}{% include "workshop/catalogue/_champ.html" with champ=form.texte %}</div></section>
+  <div><button class="btn" type="submit" data-confirmer="{% translate 'La notification est publiée tout de suite chez les clients concernés et ne peut pas être retirée.' %}" data-confirmer-titre="{% translate 'Publier la notification ?' %}" data-confirmer-libelle="{% translate 'Publier' %}">{% translate "Publier" %}</button></div></form>
+<section class="panneau marge-haut"><header><h2>{% translate "Historique" %}</h2></header><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Campagnes de notifications" %}</caption><thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Titre" %}</th><th scope="col">{% translate "Destinataires" %}</th><th scope="col">{% translate "Par" %}</th></tr></thead>
+  <tbody>{% for c in campagnes %}<tr><td data-libelle="{% translate 'Date' %}">{{ c.envoyee_le|date:"j M Y, H:i" }}</td><td data-libelle="{% translate 'Titre' %}">{{ c.titre }}</td><td class="num" data-libelle="{% translate 'Destinataires' %}">{{ c.destinataires }}</td><td data-libelle="{% translate 'Par' %}">{{ c.envoyee_par.get_username|default:"—" }}</td></tr>{% empty %}<tr><td colspan="4" class="etat-vide">{% translate "Aucune notification publiée." %}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

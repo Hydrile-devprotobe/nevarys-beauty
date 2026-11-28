@@ -26,9 +26,15 @@ def mettre_en_file(type_message, cle_dedup, destinataire, **contexte):
                 contexte=contexte,
                 prochain_essai=timezone.now(),
             )
-        return True
     except IntegrityError:
         return False  # intention déjà enregistrée
+    try:  # notification dans le compte du client : un échec ne doit jamais bloquer l'événement métier
+        from messaging.services import notifier_depuis_outbox
+
+        notifier_depuis_outbox(type_message, destinataire, cle_dedup)
+    except Exception:  # noqa: BLE001
+        journal.exception("notification interne non créée pour %s", cle_dedup)
+    return True
 
 
 def _rendre(message):

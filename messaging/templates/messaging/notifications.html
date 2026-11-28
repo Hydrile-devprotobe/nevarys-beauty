@@ -1,0 +1,8 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<div class="ligne-entre"><h1 class="titre-edito t-xl">{% translate "Notifications" %}</h1>{% if nb_non_lues %}<form method="post">{% csrf_token %}<button class="btn btn--discret btn--compact" name="action" value="tout_lire">{% translate "Tout marquer comme lu" %}</button></form>{% endif %}</div>
+<p class="petit texte-sourdine">{% translate "Notifications dans votre compte. Aucun e-mail ni notification push n’est envoyé pour l’instant." %}</p>
+{% if page.object_list %}<ul class="liste-conversations">{% for n in page.object_list %}<li{% if not n.lue_le %} class="non-lue"{% endif %}><a href="{% url 'compte_notification' n.pk %}"><strong>{% if not n.lue_le %}<span class="sr-only">{% translate "Non lue : " %}</span>● {% endif %}{{ n.titre }}</strong><span class="petit texte-sourdine">{{ n.get_type_display }} · {{ n.cree_le|date:"j M Y, H:i" }}</span></a></li>{% endfor %}</ul>
+{% if page.has_other_pages %}<nav class="ligne-entre" aria-label="{% translate 'Pagination' %}">{% if page.has_previous %}<a class="btn btn--discret btn--compact" href="?page={{ page.previous_page_number }}">{% translate "Précédentes" %}</a>{% else %}<span></span>{% endif %}{% if page.has_next %}<a class="btn btn--discret btn--compact" href="?page={{ page.next_page_number }}">{% translate "Suivantes" %}</a>{% endif %}</nav>{% endif %}
+{% else %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="info" taille="l" %}</div><h2 class="titre-edito t-m">{% translate "Aucune notification" %}</h2></div>{% endif %}
+{% endblock %}

@@ -1100,3 +1100,13 @@ body.workshop[data-animations="reduites"] *, body.workshop[data-animations="redu
 .grille-recompenses { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
 .carte-recompense { min-width: 0; padding: 16px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .12); display: grid; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { .barre-progression span { transition: none; } }
+
+/* --- Messagerie et notifications (D10) --- */
+.fil-messages { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.message { padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(35, 13, 48, .55); max-width: 46rem; overflow-wrap: anywhere; }
+.message--equipe { border-color: var(--nx-bord-or, rgba(212, 175, 55, .4)); margin-left: clamp(0px, 6vw, 48px); }
+.message--client { margin-right: clamp(0px, 6vw, 48px); }
+.pieces { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.liste-conversations { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.liste-conversations a { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12); text-decoration: none; min-height: 48px; }
+.liste-conversations li.non-lue a { border-color: var(--nx-or); }

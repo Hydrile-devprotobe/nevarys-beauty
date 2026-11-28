@@ -1,0 +1,7 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<p class="petit"><a href="{% url 'compte_notifications' %}">‹ {% translate "Notifications" %}</a></p>
+<h1 class="titre-edito t-xl">{{ n.titre }}</h1><p class="petit texte-sourdine">{{ n.get_type_display }} · {{ n.cree_le|date:"j F Y, H:i" }}</p>
+<p>{{ n.texte|default:"—" }}</p>
+{% if n.lien %}<p><a class="btn btn--or" href="{{ n.lien }}">{% translate "Ouvrir" %}</a></p>{% endif %}
+{% endblock %}

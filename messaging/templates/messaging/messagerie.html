@@ -1,0 +1,9 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<div class="ligne-entre"><h1 class="titre-edito t-xl">{% translate "Messagerie" %}</h1><a class="btn btn--or" href="{% url 'compte_message_nouveau' %}">{% include "includes/icone.html" with nom="plus" %}{% translate "Nouveau message" %}</a></div>
+<p class="texte-sourdine">{% translate "Réponse sous 24 heures ouvrées (lundi–vendredi, heure de Douala)." %}</p>
+{% if non_lus %}<p class="avis avis--info" role="status">{% blocktranslate count n=non_lus %}{{ n }} réponse non lue.{% plural %}{{ n }} réponses non lues.{% endblocktranslate %}</p>{% endif %}
+{% if page.object_list %}<ul class="liste-conversations">{% for c in page.object_list %}<li><a href="{% url 'compte_conversation' c.pk %}"><strong>{{ c.sujet }}</strong><span class="petit texte-sourdine">{{ c.get_categorie_display }} · {{ c.get_statut_display }} · {{ c.maj_le|date:"j M Y" }}</span></a></li>{% endfor %}</ul>
+{% if page.has_other_pages %}<nav class="ligne-entre" aria-label="{% translate 'Pagination' %}">{% if page.has_previous %}<a class="btn btn--discret btn--compact" href="?page={{ page.previous_page_number }}">{% translate "Précédentes" %}</a>{% else %}<span></span>{% endif %}{% if page.has_next %}<a class="btn btn--discret btn--compact" href="?page={{ page.next_page_number }}">{% translate "Suivantes" %}</a>{% endif %}</nav>{% endif %}
+{% else %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="info" taille="l" %}</div><h2 class="titre-edito t-m">{% translate "Aucune conversation" %}</h2><p class="texte-sourdine">{% translate "Posez une question ou signalez un problème de commande." %}</p></div>{% endif %}
+{% endblock %}

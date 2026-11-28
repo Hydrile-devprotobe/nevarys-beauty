@@ -1,0 +1,23 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{{ c.sujet }}{% endblock %}
+{% block fil %}<a href="{% if c.categorie == 'ticket' %}{% url 'workshop:tickets' %}{% else %}{% url 'workshop:messagerie' %}{% endif %}">{% if c.categorie == "ticket" %}{% translate "Tickets" %}{% else %}{% translate "Messagerie client" %}{% endif %}</a> › #{{ c.pk }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><p>{{ c.get_categorie_display }} · {{ c.get_statut_display }}{% if retard %} · <strong>{% translate "en retard" %}</strong>{% endif %}</p><h1 class="marge-haut">{{ c.sujet }}</h1><p class="petit texte-sourdine">{{ c.nom }} · {{ c.email }}{% if c.client %} · {% translate "compte client" %}{% else %} · {% translate "visiteur" %}{% endif %}{% if c.commande %} · <a href="{% url 'workshop:commande' c.commande.reference %}">{{ c.commande.reference }}</a>{% endif %}</p></div></div>
+<div class="disposition-edition marge-haut"><div class="pile">
+  <section class="panneau"><header><h2>{% translate "Échanges" %}</h2></header><div class="corps"><ol class="fil-messages">{% for m in fil %}<li class="message message--{{ m.auteur }}"{% if m.interne %} style="border-style:dashed"{% endif %}><p class="petit texte-sourdine">{% if m.interne %}{% translate "Note interne" %} · {% endif %}{% if m.auteur == "equipe" %}{{ m.utilisateur.get_username|default:"équipe" }}{% else %}{{ c.nom }}{% endif %} · {{ m.cree_le|date:"j M Y, H:i" }}</p><p>{{ m.texte|linebreaksbr }}</p>
+    {% if m.pieces.all %}<ul class="pieces">{% for pj in m.pieces.all %}<li><a href="{% url 'workshop:messagerie_piece' pj.pk %}">{{ pj.nom_original }} <span class="petit texte-sourdine">({{ pj.taille|filesizeformat }})</span></a></li>{% endfor %}</ul>{% endif %}</li>{% endfor %}</ol></div></section>
+  <section class="panneau"><header><h2>{% translate "Répondre" %}</h2></header><div class="corps">
+    <form method="post" enctype="multipart/form-data" class="pile" novalidate>{% csrf_token %}
+      {% if erreur %}<p class="erreur-champ" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ erreur }}</p>{% endif %}
+      <div class="champ"><label for="texte">{% translate "Message" %}</label><textarea id="texte" name="texte" class="saisie" rows="5" maxlength="2000" required></textarea></div>
+      <div class="champ"><label for="pieces">{% translate "Pièces jointes" %}</label><input id="pieces" name="pieces" type="file" class="saisie" multiple accept="image/jpeg,image/png,application/pdf"><span class="aide">{% translate "JPEG, PNG ou PDF, 5 Mo, 3 fichiers." %}</span></div>
+      <div class="ligne"><button class="btn" name="action" value="repondre">{% translate "Envoyer au client" %}</button><button class="btn btn--discret" name="action" value="note_interne">{% translate "Note interne" %}</button></div></form></div></section></div>
+  <aside class="pile"><section class="panneau"><header><h2>{% translate "Traitement" %}</h2></header><div class="corps pile-s">
+    {% if c.echeance_reponse %}<p class="petit num">{% blocktranslate with d=c.echeance_reponse|date:"j M Y, H:i" %}Réponse attendue avant le {{ d }}{% endblocktranslate %}</p>{% endif %}
+    <p class="petit">{% translate "Assigné à" %} : {{ c.assignee.get_username|default:"—" }}</p>
+    <form method="post" class="pile-s">{% csrf_token %}<button class="btn btn--discret btn--bloc" name="action" value="prendre">{% translate "Me l’assigner" %}</button>
+      {% if c.statut == "resolue" or c.statut == "fermee" %}<button class="btn btn--discret btn--bloc" name="action" value="rouvrir">{% translate "Rouvrir" %}</button>{% else %}<button class="btn btn--bloc" name="action" value="resoudre">{% translate "Marquer comme résolue" %}</button>{% endif %}
+      {% if c.statut != "fermee" %}<button class="btn btn--discret btn--bloc" name="action" value="fermer">{% translate "Fermer" %}</button>{% endif %}</form>
+    {% if c.satisfaction %}<p class="petit">{% blocktranslate with n=c.satisfaction.note %}Satisfaction : {{ n }}/5{% endblocktranslate %}{% if c.satisfaction.commentaire %} — {{ c.satisfaction.commentaire }}{% endif %}</p>{% endif %}
+  </div></section></aside></div>
+{% endblock %}

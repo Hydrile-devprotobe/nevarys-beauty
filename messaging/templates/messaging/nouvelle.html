@@ -1,0 +1,13 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<p class="petit"><a href="{% url 'compte_messagerie' %}">‹ {% translate "Messagerie" %}</a></p>
+<h1 class="titre-edito t-xl">{% translate "Nouveau message" %}</h1>
+<form method="post" enctype="multipart/form-data" class="pile" novalidate>{% csrf_token %}
+  <fieldset class="options"><legend class="legende">{% translate "Type de demande" %}</legend>
+    <label class="option"><input type="radio" name="categorie" value="message"{% if champs.categorie != "ticket" %} checked{% endif %}><span>{% translate "Une question" %}</span></label>
+    <label class="option"><input type="radio" name="categorie" value="ticket"{% if champs.categorie == "ticket" %} checked{% endif %}><span>{% translate "Un problème de commande" %}</span></label></fieldset>
+  <div class="champ"><label for="commande">{% translate "Commande concernée" %} <span class="facultatif">({% translate "obligatoire pour un problème de commande" %})</span></label><select id="commande" name="commande" class="saisie"><option value="">—</option>{% for c in commandes %}<option value="{{ c.reference }}"{% if champs.commande == c.reference %} selected{% endif %}>{{ c.reference }} · {{ c.cree_le|date:"j M Y" }}</option>{% endfor %}</select></div>
+  <div class="champ"><label for="sujet">{% translate "Sujet" %}</label><input id="sujet" name="sujet" class="saisie" maxlength="120" value="{{ champs.sujet }}" required></div>
+  {% include "messaging/_formulaire_message.html" %}
+  <button class="btn btn--or" type="submit">{% translate "Envoyer" %}</button></form>
+{% endblock %}

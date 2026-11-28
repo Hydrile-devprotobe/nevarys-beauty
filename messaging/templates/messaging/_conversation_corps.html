@@ -1,0 +1,15 @@
+{% load i18n %}{% if not invite %}<p class="petit"><a href="{% url 'compte_messagerie' %}">‹ {% translate "Messagerie" %}</a></p>{% endif %}
+<header class="pile-s"><p class="surtitre">{{ conversation.get_categorie_display }} · {{ conversation.get_statut_display }}</p><h1 class="titre-edito t-xl">{{ conversation.sujet }}</h1>
+  {% if conversation.commande %}<p class="petit">{% blocktranslate with r=conversation.commande.reference %}Commande {{ r }}{% endblocktranslate %}</p>{% endif %}
+  {% if invite %}<p class="petit texte-sourdine">{% translate "Conservez cette adresse : c’est votre lien privé vers cette conversation." %}</p>{% endif %}</header>
+{% include "messaging/_fil.html" %}
+{% if conversation.statut != "fermee" %}<form method="post" enctype="multipart/form-data" class="pile" novalidate aria-label="{% translate 'Répondre' %}">{% csrf_token %}
+  {% include "messaging/_formulaire_message.html" with libelle_texte=_("Votre réponse") %}
+  <button class="btn btn--or" type="submit">{% translate "Envoyer" %}</button></form>
+{% else %}<p class="avis avis--info">{% translate "Cette conversation est fermée. Ouvrez une nouvelle demande si besoin." %}</p>{% endif %}
+{% if peut_noter %}<section class="pile-s" aria-labelledby="t-note"><h2 id="t-note" class="titre-edito t-m">{% translate "Cette réponse vous a-t-elle aidé ?" %}</h2>
+  <form method="post" class="pile-s">{% csrf_token %}<input type="hidden" name="action" value="noter">
+    <fieldset class="options"><legend class="sr-only">{% translate "Note de 1 à 5" %}</legend>{% for n in "12345" %}<label class="option"><input type="radio" name="note" value="{{ n }}" required><span>{{ n }}/5</span></label>{% endfor %}</fieldset>
+    <div class="champ"><label for="commentaire">{% translate "Commentaire" %} <span class="facultatif">({% translate "facultatif" %})</span></label><textarea id="commentaire" name="commentaire" class="saisie" rows="2" maxlength="500"></textarea></div>
+    <button class="btn" type="submit">{% translate "Envoyer mon avis" %}</button></form></section>
+{% elif conversation.satisfaction %}<p class="petit texte-sourdine">{% blocktranslate with n=conversation.satisfaction.note %}Merci : vous avez donné {{ n }}/5.{% endblocktranslate %}</p>{% endif %}

@@ -7,6 +7,7 @@ from core import views as core_views
 from customers import api as api_client
 from giftcards import views as cartes_views
 from loyalty import views as fidelite_views
+from messaging import views as messaging_views
 from promotions import views as promo_views
 from reviews import views as avis
 from storefront import achat, api, apres_vente, views
@@ -29,6 +30,15 @@ urlpatterns = [
     path("box/<slug:slug>/configurer/", box_views.configurer, name="box_configurer"),
     path("box/<slug:slug>/abonner/", box_views.abonner, name="box_abonner"),
     path("abonnement/recapitulatif/", box_views.recapitulatif, name="abonnement_recap"),
+    path("contact/", messaging_views.contact, name="contact"),
+    path("contact/<str:jeton>/", messaging_views.contact_suivi, name="contact_suivi"),
+    path("contact/<str:jeton>/piece/<int:pk>/", messaging_views.contact_piece, name="contact_piece"),
+    path("compte/messagerie/", messaging_views.messagerie, name="compte_messagerie"),
+    path("compte/messagerie/nouvelle/", messaging_views.nouvelle, name="compte_message_nouveau"),
+    path("compte/messagerie/piece/<int:pk>/", messaging_views.piece, name="compte_piece"),
+    path("compte/messagerie/<int:pk>/", messaging_views.conversation, name="compte_conversation"),
+    path("compte/notifications/", messaging_views.notifications, name="compte_notifications"),
+    path("compte/notifications/<int:pk>/", messaging_views.notification, name="compte_notification"),
     path("cartes-cadeaux/", cartes_views.catalogue, name="cartes_cadeaux"),
     path("cartes-cadeaux/<int:montant>/", cartes_views.personnaliser, name="carte_personnaliser"),
     path("panier/carte/", cartes_views.panier_carte, name="panier_carte"),

@@ -1,0 +1,4 @@
+{% extends base_gabarit %}{% load i18n %}
+{% block titre %}{{ conversation.sujet }}{% endblock %}
+{% block contenu %}{% if invite %}<div class="pile">{% include "messaging/_conversation_corps.html" %}</div>{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block compte %}{% include "messaging/_conversation_corps.html" %}{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Satisfaction client" %}{% endblock %}
+{% block fil %}{% translate "Satisfaction" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Satisfaction client" %}</h1><p class="petit texte-sourdine">{% translate "Notes de 1 à 5 données après la résolution d’une demande." %}</p></div></div>
+<ul class="tuiles marge-haut"><li class="tuile"><p class="surtitre">{% translate "Note moyenne" %}</p><p class="num t-xl">{% if moyenne %}{{ moyenne }}/5{% else %}—{% endif %}</p><p class="petit texte-sourdine">{% blocktranslate with n=total %}{{ n }} avis{% endblocktranslate %}</p></li>
+  <li class="tuile"><p class="surtitre">{% translate "Première réponse sous 24 h ouvrées" %}</p><p class="num t-xl">{% if taux_24h is not None %}{{ taux_24h }} %{% else %}—{% endif %}</p><p class="petit texte-sourdine">{% blocktranslate with n=nb_repondues %}sur {{ n }} demandes répondues{% endblocktranslate %}</p></li></ul>
+<section class="panneau marge-haut"><header><h2>{% translate "Répartition" %}</h2></header><div class="corps"><ul>{% for n, nb in repartition %}<li class="num">{{ n }}/5 : {{ nb }}</li>{% endfor %}</ul></div></section>
+<section class="panneau marge-haut"><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Avis" %}</caption><thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Demande" %}</th><th scope="col">{% translate "Note" %}</th><th scope="col">{% translate "Commentaire" %}</th></tr></thead>
+  <tbody>{% for s in page.object_list %}<tr><td data-libelle="{% translate 'Date' %}">{{ s.cree_le|date:"j M Y" }}</td><td data-libelle="{% translate 'Demande' %}"><a href="{% url 'workshop:conversation' s.conversation_id %}">{{ s.conversation.sujet }}</a></td><td class="num" data-libelle="{% translate 'Note' %}">{{ s.note }}/5</td><td data-libelle="{% translate 'Commentaire' %}">{{ s.commentaire|default:"—" }}</td></tr>{% empty %}<tr><td colspan="4" class="etat-vide">{% translate "Aucun avis pour le moment." %}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

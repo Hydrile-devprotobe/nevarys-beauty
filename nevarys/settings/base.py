@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "promotions",
     "loyalty",
     "giftcards",
+    "messaging",
     "storefront",
     "workshop",
 ]
@@ -282,3 +283,9 @@ NEVARYS_PROMO_ESSAIS_CODE = env_int("NEVARYS_PROMO_ESSAIS_CODE", 10)  # essais d
 # Cartes cadeaux (D09) : valeurs de recette, validité sous réserve de validation juridique.
 NEVARYS_CARTE_VALIDITE_MOIS = 12
 NEVARYS_CARTE_ESSAIS_CODE = 10  # recherches de code par heure et par adresse IP
+
+# Messagerie (D10) : pièces jointes privées (JPEG, PNG, PDF ; 5 Mo), hors de l'espace public.
+NEVARYS_PIECES_ROOT = Path(env("NEVARYS_PIECES_ROOT", str(BASE_DIR / "var" / "pieces")))
+NEVARYS_PIECE_MAX_OCTETS = 5 * 1024 * 1024
+NEVARYS_PIECES_MAX_PAR_MESSAGE = 3
+NEVARYS_MESSAGES_PAR_HEURE = 6  # ouvertures de conversation par heure et par adresse IP

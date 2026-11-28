@@ -1,0 +1,14 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Nous contacter" %}{% endblock %}
+{% block contenu %}
+<header class="pile-s"><p class="surtitre">{% translate "Aide" %}</p><h1 class="titre-edito t-xl">{% translate "Nous contacter" %}</h1><p class="texte-sourdine">{% translate "Nous répondons sous 24 heures ouvrées (du lundi au vendredi, heure de Douala). Pour une commande, utilisez plutôt votre espace client." %}</p></header>
+<form method="post" enctype="multipart/form-data" class="pile marge-haut" novalidate>{% csrf_token %}
+  {% if request.client %}<p class="petit">{% blocktranslate with e=request.client.email %}Vous écrivez en tant que {{ e }}.{% endblocktranslate %}</p>
+  {% else %}<div class="champ"><label for="nom">{% translate "Votre nom" %}</label><input id="nom" name="nom" class="saisie" maxlength="96" value="{{ champs.nom }}" required></div>
+  <div class="champ"><label for="email">{% translate "Votre e-mail" %}</label><input id="email" name="email" type="email" class="saisie" maxlength="120" value="{{ champs.email }}" required></div>{% endif %}
+  <div class="champ"><label for="sujet">{% translate "Sujet" %}</label><input id="sujet" name="sujet" class="saisie" maxlength="120" value="{{ champs.sujet }}" required></div>
+  {% include "messaging/_formulaire_message.html" %}
+  <p class="petit texte-sourdine">{% translate "Aucune réponse n’est envoyée par e-mail pour l’instant : vous recevrez un lien privé pour suivre la conversation sur cette page." %}</p>
+  <button class="btn btn--or" type="submit">{% translate "Envoyer" %}</button>
+</form>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Paramètres de notifications" %}{% endblock %}
+{% block fil %}{% translate "Paramètres de notifications" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Paramètres de notifications" %}</h1><p class="petit texte-sourdine">{% translate "Notifications internes de l’espace client. Les canaux externes restent désactivés tant qu’ils ne sont pas validés." %}</p></div></div>
+<div class="disposition-edition marge-haut"><form method="post" class="pile" novalidate>{% csrf_token %}
+  <section class="panneau"><header><h2>{% translate "Notifications internes" %}</h2></header><div class="corps pile-s">{% include "workshop/catalogue/_champ.html" with champ=form.commandes_actives %}{% include "workshop/catalogue/_champ.html" with champ=form.messagerie_active %}{% include "workshop/catalogue/_champ.html" with champ=form.marketing_actif %}</div></section>
+  <div><button class="btn" type="submit">{% translate "Enregistrer" %}</button></div></form>
+  <aside class="pile"><section class="panneau"><header><h2>{% translate "Canaux externes" %}</h2></header><div class="corps pile-s">
+    <p><strong>{% translate "E-mail" %}</strong> : {{ email.libelle }}{% if not email.reel %} — {% translate "aucun envoi réel" %}{% endif %}</p>
+    <p><strong>{% translate "Notification push" %}</strong> : {% translate "non activée (préparation uniquement, aucun fournisseur configuré)" %}</p>
+    <p class="petit texte-sourdine">{% translate "Réponse cible aux clients : 24 heures ouvrées (lundi–vendredi, heure de Douala)." %}</p></div></section></aside></div>
+{% endblock %}
