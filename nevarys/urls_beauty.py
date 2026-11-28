@@ -4,7 +4,7 @@ from django.urls import include, path
 
 from boxes import views as box_views
 from contents import views as contents_views
-from core import api_compte, api_mobile
+from core import api_catalogue, api_compte, api_mobile
 from core import views as core_views
 from customers import api as api_client
 from giftcards import views as cartes_views
@@ -90,6 +90,13 @@ urlpatterns = [
     path("paiements/notifications/<slug:fournisseur>/", achat.notification, name="notification_paiement"),
     path("api/catalog", views.api_catalogue, name="api_catalogue"),
     path("api/app/config", api_compte.configuration, name="api_config"),
+    path("api/home", api_catalogue.accueil, name="api_accueil"),
+    path("api/filters", api_catalogue.filtres, name="api_filtres"),
+    path("api/products", api_catalogue.produits, name="api_produits"),
+    path("api/products/<slug:slug>", api_catalogue.produit, name="api_produit"),
+    path("api/collections", api_catalogue.collections, name="api_collections"),
+    path("api/collections/<slug:slug>", api_catalogue.collection, name="api_collection"),
+    path("api/recommendations", api_catalogue.recommandations_client, name="api_recommandations"),
     path("api/account/register", api_compte.inscription, name="api_inscription"),
     path("api/account/verify", api_compte.verification, name="api_verification"),
     path("api/account/resend", api_compte.renvoyer_code, name="api_renvoi"),
