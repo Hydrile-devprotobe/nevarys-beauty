@@ -17,6 +17,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from entreprise.services import profil_public
 from inventory import services as stock
 from inventory.models import TypeMouvement
+from logistics import services as logistique
 from loyalty import parrainage
 from loyalty import services as fidelite
 from operations.models import AuditEvent, journaliser
@@ -154,6 +155,10 @@ def detail(request, reference):
                     expedition_form = ExpeditionForm(request.POST, prefix="exp")
                     if not expedition_form.is_valid():
                         raise ErreurDefinitive(_("Indiquez le transporteur."))
+                    try:
+                        logistique.verifier_expedition(commande)  # checklist obligatoire si la Direction l'a décidé
+                    except logistique.LogistiqueRefusee as refus:
+                        raise ErreurDefinitive(str(refus)) from refus
                     _etape(
                         commande,
                         request,

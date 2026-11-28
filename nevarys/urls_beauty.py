@@ -11,7 +11,7 @@ from loyalty import views as fidelite_views
 from messaging import views as messaging_views
 from promotions import views as promo_views
 from reviews import views as avis
-from storefront import achat, api, apres_vente, views
+from storefront import achat, api, apres_vente, legal, views
 
 urlpatterns = [
     path("", views.accueil, name="accueil"),
@@ -82,6 +82,8 @@ urlpatterns = [
     path("suivi/<str:jeton>/remboursement/", apres_vente.remboursement, name="remboursement"),
     path("suivi/<str:jeton>/justificatif.pdf", apres_vente.justificatif, name="justificatif"),
     path("aide/", achat.aide, name="aide"),
+    path("legal/", legal.hub, name="legal"),
+    path("legal/<slug:cle>/", legal.espace, name="legal_espace"),
     path("paiement-simule/<str:reference>/", achat.paiement_simule, name="paiement_simule"),
     path("paiements/notifications/<slug:fournisseur>/", achat.notification, name="notification_paiement"),
     path("api/catalog", views.api_catalogue, name="api_catalogue"),

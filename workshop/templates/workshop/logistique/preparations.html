@@ -1,0 +1,8 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Checklist de préparation" %}{% endblock %}
+{% block fil %}{% translate "Checklist" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Checklist de préparation" %}</h1><p class="petit texte-sourdine">{% if obligatoire %}{% translate "Obligatoire : une commande ne peut pas être expédiée tant que sa checklist est incomplète." %}{% else %}{% translate "Facultative pour l’instant : la Direction peut la rendre obligatoire avant expédition." %}{% endif %}</p></div></div>
+<section class="panneau marge-haut"><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Commandes en préparation" %}</caption><thead><tr><th scope="col">{% translate "Commande" %}</th><th scope="col">{% translate "Payée le" %}</th><th scope="col">{% translate "Avancement" %}</th></tr></thead>
+  <tbody>{% for c, faits, total in lignes %}<tr><th scope="row" data-libelle="{% translate 'Commande' %}"><a href="{% url 'workshop:checklist' c.reference %}">{{ c.reference }}</a></th><td data-libelle="{% translate 'Payée le' %}">{{ c.paye_le|date:"j M Y, H:i" }}</td><td class="num" data-libelle="{% translate 'Avancement' %}">{{ faits }} / {{ total }}</td></tr>{% empty %}<tr><td colspan="3" class="etat-vide">{% translate "Aucune commande en préparation." %}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

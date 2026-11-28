@@ -1,0 +1,6 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Informations légales" %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite"><header class="pile-s"><p class="surtitre">NÉVARYS BEAUTY</p><h1 class="titre-edito t-xl">{% translate "Informations légales" %}</h1><p class="texte-sourdine">{% translate "Les textes marqués « provisoire » n’ont pas encore été validés juridiquement pour le Cameroun : ils sont publiés à titre d’information et peuvent changer." %}</p></header>
+<ul class="liste-conversations">{% for l in lignes %}<li><a href="{% url 'legal_espace' l.cle %}"><strong>{{ l.titre }}</strong><span class="petit texte-sourdine">{% if l.etat == "valide" %}{% translate "Texte validé" %} · {% blocktranslate with v=l.version %}version {{ v }}{% endblocktranslate %}{% elif l.etat == "provisoire" %}{% translate "Texte provisoire" %} · {% blocktranslate with v=l.version %}version {{ v }}{% endblocktranslate %}{% elif l.etat == "absent" %}{% translate "En cours de rédaction" %}{% else %}{% translate "Faits vérifiés sur le site" %}{% endif %}</span></a></li>{% endfor %}</ul></div>
+{% endblock %}

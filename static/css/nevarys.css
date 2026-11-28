@@ -1129,3 +1129,14 @@ body.workshop[data-animations="reduites"] *, body.workshop[data-animations="redu
 .barre:hover, .barre:focus-visible { filter: brightness(1.25); outline: 2px solid var(--nx-blanc-soyeux, #fff); outline-offset: 2px; }
 .graphique-lecture { min-height: 1.6em; margin: 0; }
 @media (prefers-reduced-motion: reduce) { .barre { transition: none; } }
+
+/* --- Supervision (D14) : états lisibles sans la couleur seule (forme + texte) --- */
+.liste-controles { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.controle { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12); overflow-wrap: anywhere; }
+.controle--alerte { border-color: #e0a100; }
+.controle-etat { min-width: 1.4em; text-align: center; }
+
+/* Texte technique long (noms de colonnes, codes) : jamais de défilement horizontal de la page. */
+code { overflow-wrap: anywhere; }
+.champ { min-width: 0; }
+input[type="file"] { min-width: 0; max-width: 100%; }

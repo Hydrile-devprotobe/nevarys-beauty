@@ -256,6 +256,7 @@ class TypePolitique(models.TextChoices):
     RETRACTATION = "retractation", _("Rétractation")
     LIVRAISON = "livraison", _("Livraison")
     CONFIDENTIALITE = "confidentialite", _("Confidentialité")
+    CGU = "cgu", _("Conditions générales d'utilisation")
 
 
 class Politique(models.Model):

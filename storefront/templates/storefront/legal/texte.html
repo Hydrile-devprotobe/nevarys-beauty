@@ -1,0 +1,10 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}
+<article class="pile colonne-etroite"><p class="petit"><a href="{% url 'legal' %}">‹ {% translate "Informations légales" %}</a></p><h1 class="titre-edito t-xl">{{ titre }}</h1>
+{% if politique %}{% if not politique.validee %}<p class="avis avis--attente" role="note">{% include "includes/icone.html" with nom="alerte" %}<span><strong>{% translate "Texte provisoire." %}</strong> {% translate "En attente de validation juridique pour le Cameroun ; il ne constitue pas une version définitive." %}</span></p>{% endif %}
+<p class="tres-petit texte-sourdine">{% blocktranslate with v=politique.version %}Version {{ v }}{% endblocktranslate %}{% if politique.validee %} · {% blocktranslate with d=politique.validee_le|date:"j F Y" p=politique.validee_par %}validée le {{ d }} par {{ p }}{% endblocktranslate %}{% endif %} · {% blocktranslate with d=politique.maj_le|date:"j F Y" %}mise à jour le {{ d }}{% endblocktranslate %}</p>
+<div class="texte-edito">{{ politique.contenu|linebreaks }}</div>
+{% else %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div><strong>{% translate "Ce texte est en cours de rédaction." %}</strong> {% translate "Il sera publié après validation juridique ; aucune version provisoire n’est affichée." %}</div></div>{% endif %}
+<p class="petit"><a href="{% url 'contact' %}">{% translate "Une question ? Écrivez-nous." %}</a></p></article>
+{% endblock %}

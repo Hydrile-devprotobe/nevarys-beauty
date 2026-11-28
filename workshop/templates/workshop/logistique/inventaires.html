@@ -1,0 +1,9 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Inventaire physique" %}{% endblock %}
+{% block fil %}{% translate "Inventaire" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Inventaire physique" %}</h1><p class="petit texte-sourdine">{% translate "Le stock n’est jamais écrasé : à la clôture, chaque écart devient un mouvement motivé et tracé." %}</p></div>
+  <div class="actions">{% if ouvert %}<a class="btn" href="{% url 'workshop:inventaire' ouvert.pk %}">{% translate "Reprendre l’inventaire en cours" %}</a>{% else %}<form method="post" class="ligne">{% csrf_token %}<div class="champ"><label for="note">{% translate "Note (périmètre)" %}</label><input id="note" name="note" class="saisie" maxlength="200"></div><button class="btn" type="submit">{% translate "Ouvrir un inventaire" %}</button></form>{% endif %}</div></div>
+<section class="panneau marge-haut"><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Inventaires" %}</caption><thead><tr><th scope="col">{% translate "Inventaire" %}</th><th scope="col">{% translate "Ouvert le" %}</th><th scope="col">{% translate "État" %}</th><th scope="col">{% translate "Clos le" %}</th></tr></thead>
+  <tbody>{% for i in liste %}<tr><th scope="row" data-libelle="{% translate 'Inventaire' %}"><a href="{% url 'workshop:inventaire' i.pk %}">#{{ i.pk }}</a> {{ i.note }}</th><td data-libelle="{% translate 'Ouvert le' %}">{{ i.cree_le|date:"j M Y, H:i" }}</td><td data-libelle="{% translate 'État' %}">{{ i.get_statut_display }}</td><td data-libelle="{% translate 'Clos le' %}">{{ i.clos_le|date:"j M Y, H:i"|default:"—" }}</td></tr>{% empty %}<tr><td colspan="4" class="etat-vide">{% translate "Aucun inventaire." %}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

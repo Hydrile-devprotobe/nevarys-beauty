@@ -57,6 +57,8 @@ class AuditEvent(models.Model):
         MESSAGERIE = "messagerie", _("Messagerie et notifications")
         CONTENU = "contenu", _("Contenu éditorial")
         RAPPORT = "rapport", _("Rapport")
+        SUPERVISION = "supervision", _("Supervision")
+        LOGISTIQUE = "logistique", _("Logistique avancée")
         CLIENT_INSCRIT = "client_inscrit", _("Compte client créé")
         CLIENT_VERIFIE = "client_verifie", _("E-mail client vérifié")
         CLIENT_MDP_MODIFIE = "client_mdp_modifie", _("Mot de passe client modifié")

@@ -61,6 +61,8 @@ INSTALLED_APPS = [
     "messaging",
     "contents",
     "analytics",
+    "supervision",
+    "logistics",
     "storefront",
     "workshop",
 ]

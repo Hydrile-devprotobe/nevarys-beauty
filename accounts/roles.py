@@ -28,6 +28,12 @@ PERMISSIONS = [
     ("voir_crm", _("Voir les fiches clients et leurs notes (CRM)")),
     ("voir_agregats_crm", _("Voir les segments et préférences clients (agrégats)")),
     ("gerer_promotions", _("Créer et gérer les promotions, codes et bannières")),
+    (
+        "voir_supervision",
+        _("Superviser la plateforme : services, tâches, messages sortants, sauvegardes, incidents (Direction)"),
+    ),
+    ("gerer_inventaire", _("Inventaire physique, réapprovisionnement et checklist de préparation")),
+    ("valider_inventaire", _("Valider les écarts d'inventaire au-delà du seuil (Direction)")),
     ("voir_analytics", _("Consulter les analyses et générer des rapports (Direction)")),
     ("gerer_contenus", _("Rédiger, planifier et publier les contenus éditoriaux")),
     ("gerer_faq", _("Tenir la base de connaissances FAQ")),
@@ -89,6 +95,7 @@ ROLES = {
             "voir_abonnes",
             "gerer_messagerie",
             "gerer_faq",
+            "gerer_inventaire",
         )
     ],
 }

@@ -1,0 +1,9 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "État des services" %}{% endblock %}
+{% block fil %}{% translate "Supervision" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "État des services" %}</h1><p class="petit texte-sourdine">{% translate "Mesures réelles prises à l’ouverture de la page. « Inconnu » signifie que le contrôle n’a pas pu être fait, jamais « normal »." %}</p></div></div>
+{% if e.alertes %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div>{% blocktranslate count n=e.alertes %}{{ n }} alerte à examiner.{% plural %}{{ n }} alertes à examiner.{% endblocktranslate %}</div></div>{% else %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="ok" %}<div>{% translate "Aucune alerte parmi les contrôles réalisés." %}</div></div>{% endif %}
+<section class="panneau marge-haut"><header><h2>{% translate "Contrôles" %}</h2></header><div class="corps"><ul class="liste-controles">{% for c in e.controles %}{% include "workshop/supervision/_controle.html" %}{% endfor %}</ul></div></section>
+<section class="panneau marge-haut"><header><h2>{% translate "Intégrations externes (mode et état seulement)" %}</h2></header><div class="corps"><ul class="liste-controles">{% for c in e.integrations %}{% include "workshop/supervision/_controle.html" %}{% endfor %}</ul></div></section>
+{% endblock %}

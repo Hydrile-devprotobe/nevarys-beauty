@@ -1,0 +1,10 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Import de produits" %}{% endblock %}
+{% block fil %}{% translate "Import de produits" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Import de produits" %}</h1><p class="petit texte-sourdine">{% translate "Aperçu obligatoire, tout ou rien, jamais de modification d’un produit existant, tout est créé en brouillon (la publication reste contrôlée)." %}</p></div></div>
+<form method="post" enctype="multipart/form-data" class="pile marge-haut" novalidate>{% csrf_token %}
+  <section class="panneau"><div class="corps pile">{% include "workshop/catalogue/_champ.html" with champ=form.fichier %}<p class="petit">{% translate "Colonnes, dans cet ordre" %} : <code>{{ colonnes|join:", " }}</code></p><p class="petit texte-sourdine">{% translate "Séparateur « ; » ou « , », 500 lignes et 2 Mo au plus. Plusieurs lignes de même identifiant (slug) = plusieurs variantes d’un produit." %}</p></div></section>
+  <div><button class="btn" type="submit">{% translate "Analyser le fichier" %}</button></div></form>
+<section class="panneau marge-haut"><header><h2>{% translate "Historique" %}</h2></header><div class="corps"><ul>{% for h in historique %}<li><a href="{% url 'workshop:import_apercu' h.pk %}">{{ h.nom_fichier }}</a> · {{ h.cree_le|date:"j M Y, H:i" }} · {{ h.statut }}</li>{% empty %}<li class="etat-vide">{% translate "Aucun import." %}</li>{% endfor %}</ul></div></section>
+{% endblock %}

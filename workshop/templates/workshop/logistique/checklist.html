@@ -1,0 +1,9 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Checklist" %} {{ commande.reference }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:checklist_liste' %}">{% translate "Checklist" %}</a> › {{ commande.reference }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{{ commande.reference }}</h1><p class="petit texte-sourdine">{% if complete %}{% translate "Checklist complète." %}{% else %}{% translate "Checklist incomplète." %}{% endif %} <a href="{% url 'workshop:commande' commande.reference %}">{% translate "Voir la commande" %}</a></p></div></div>
+<form method="post" class="pile marge-haut">{% csrf_token %}<section class="panneau"><header><h2>{% translate "Points de contrôle" %}</h2></header><div class="corps pile">
+  {% for cle, libelle, etat in points %}<label class="case"><input type="checkbox" name="{{ cle }}"{% if etat.fait %} checked{% endif %}{% if not modifiable %} disabled{% endif %}> <span>{{ libelle }}{% if etat.fait %} <span class="petit texte-sourdine">· {{ etat.par }}</span>{% endif %}</span></label>{% endfor %}</div></section>
+  {% if modifiable %}<div><button class="btn" type="submit">{% translate "Enregistrer" %}</button></div>{% else %}<p class="petit texte-sourdine">{% translate "La checklist n’est modifiable que pendant la préparation." %}</p>{% endif %}</form>
+{% endblock %}

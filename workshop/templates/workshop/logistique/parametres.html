@@ -1,0 +1,8 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Paramètres logistiques" %}{% endblock %}
+{% block fil %}{% translate "Paramètres logistiques" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Paramètres logistiques" %}</h1></div></div>
+<form method="post" class="pile marge-haut" novalidate>{% csrf_token %}<section class="panneau"><div class="corps pile">{% for c in form %}{% include "workshop/catalogue/_champ.html" with champ=c %}{% endfor %}
+  <p class="petit texte-sourdine">{% translate "Retrait en point : désactivé tant qu’aucun point de retrait réel n’est validé (aucune option n’est proposée aux clients)." %}</p></div></section><div><button class="btn" type="submit">{% translate "Enregistrer" %}</button></div></form>
+{% endblock %}
