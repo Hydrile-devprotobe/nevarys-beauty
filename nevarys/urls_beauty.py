@@ -4,7 +4,7 @@ from django.urls import include, path
 
 from boxes import views as box_views
 from contents import views as contents_views
-from core import api_mobile
+from core import api_compte, api_mobile
 from core import views as core_views
 from customers import api as api_client
 from giftcards import views as cartes_views
@@ -89,6 +89,19 @@ urlpatterns = [
     path("paiement-simule/<str:reference>/", achat.paiement_simule, name="paiement_simule"),
     path("paiements/notifications/<slug:fournisseur>/", achat.notification, name="notification_paiement"),
     path("api/catalog", views.api_catalogue, name="api_catalogue"),
+    path("api/app/config", api_compte.configuration, name="api_config"),
+    path("api/account/register", api_compte.inscription, name="api_inscription"),
+    path("api/account/verify", api_compte.verification, name="api_verification"),
+    path("api/account/resend", api_compte.renvoyer_code, name="api_renvoi"),
+    path("api/account/password/forgot", api_compte.mot_de_passe_oublie, name="api_mdp_oublie"),
+    path("api/account/password/reset", api_compte.mot_de_passe_reinitialiser, name="api_mdp_reinit"),
+    path("api/account/password", api_compte.mot_de_passe_changer, name="api_mdp_changer"),
+    path("api/account/profile", api_compte.profil, name="api_profil"),
+    path("api/account/addresses", api_compte.adresses, name="api_adresses"),
+    path("api/account/addresses/<int:pk>", api_compte.adresse, name="api_adresse"),
+    path("api/account/export", api_compte.export_donnees, name="api_export"),
+    path("api/account/delete/request", api_compte.suppression_demander, name="api_suppression_demande"),
+    path("api/account/delete", api_compte.suppression_confirmer, name="api_suppression"),
     path("api/account/token", api_client.jeton, name="api_client_jeton"),
     path("api/favorites", api_client.favoris, name="api_favoris"),
     path("api/favorites/<slug:slug>", api_client.favori, name="api_favori"),

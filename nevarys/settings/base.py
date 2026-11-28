@@ -300,3 +300,7 @@ NEVARYS_VIDEO_MAX_OCTETS = 80 * 1024 * 1024
 
 # Rapports (D12) : fichiers générés, privés, servis aux seules personnes autorisées.
 NEVARYS_RAPPORTS_ROOT = Path(env("NEVARYS_RAPPORTS_ROOT", str(BASE_DIR / "var" / "rapports")))
+
+# Politique de versions de l'appli mobile (GET /api/app/config) : sous le minimum, elle invite à mettre à jour.
+NEVARYS_APP_VERSION_MIN = env("NEVARYS_APP_VERSION_MIN", "1.0.0")
+NEVARYS_APP_VERSION_LATEST = env("NEVARYS_APP_VERSION_LATEST", "1.0.0")
