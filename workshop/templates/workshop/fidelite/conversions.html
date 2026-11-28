@@ -1,0 +1,15 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Conversions de parrainage" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:fidelite_parrainage' %}">{% translate "Parrainage" %}</a> › {% translate "Conversions" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Conversions de parrainage" %}</h1><p class="petit texte-sourdine">{% translate "Les parrainages présentant un signal de comptes multiples ne sont pas crédités : la Direction décide." %}</p></div></div>
+<section class="panneau" aria-labelledby="t-suspects"><header><h2 id="t-suspects">{% translate "À examiner" %}</h2></header><div class="corps pile">
+{% for p in suspects %}<article class="pile-s" aria-label="{{ p.filleul.email }}"><p><strong>{{ p.parrain.email }}</strong> → <strong>{{ p.filleul.email }}</strong> · {% blocktranslate with r=p.commande.reference %}commande {{ r }}{% endblocktranslate %}</p><p class="petit texte-sourdine">{% translate "Signaux" %} : {{ p.motif }}</p>
+  <form method="post" class="ligne">{% csrf_token %}<input type="hidden" name="pk" value="{{ p.pk }}"><div class="champ"><label for="motif-{{ p.pk }}">{% translate "Motif (refus)" %}</label><input id="motif-{{ p.pk }}" name="motif" class="saisie" maxlength="200"></div>
+    <button class="btn" name="decision" value="accepter" data-confirmer="{% translate 'Les points seront crédités au parrain et au filleul.' %}" data-confirmer-titre="{% translate 'Accepter ce parrainage ?' %}" data-confirmer-libelle="{% translate 'Accepter' %}">{% translate "Accepter" %}</button>
+    <button class="btn btn--discret" name="decision" value="refuser" data-confirmer="{% translate 'Aucun point ne sera crédité.' %}" data-confirmer-titre="{% translate 'Refuser ce parrainage ?' %}" data-confirmer-libelle="{% translate 'Refuser' %}" data-confirmer-danger>{% translate "Refuser" %}</button></form></article>
+{% empty %}<p class="etat-vide">{% translate "Aucun parrainage à examiner." %}</p>{% endfor %}</div></section>
+<section class="panneau marge-haut"><header><h2>{% translate "Décisions et conversions récentes" %}</h2></header><div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Conversions récentes" %}</caption>
+  <thead><tr><th scope="col">{% translate "Parrain" %}</th><th scope="col">{% translate "Filleul" %}</th><th scope="col">{% translate "État" %}</th><th scope="col">{% translate "Points" %}</th></tr></thead>
+  <tbody>{% for p in recents %}<tr><td data-libelle="{% translate 'Parrain' %}">{{ p.parrain.email }}</td><td data-libelle="{% translate 'Filleul' %}">{{ p.filleul.email }}</td><td data-libelle="{% translate 'État' %}">{{ p.get_statut_display }}{% if p.motif %} · {{ p.motif }}{% endif %}</td><td class="num" data-libelle="{% translate 'Points' %}">{{ p.points_parrain }} / {{ p.points_filleul }}</td></tr>{% empty %}<tr><td colspan="4" class="etat-vide">{% translate "Aucune conversion." %}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

@@ -171,6 +171,22 @@ SECTIONS = (
         vue="workshop:fidelite_historique",
     ),
     Section(
+        "fidelite_parrainage",
+        _("Parrainage"),
+        "utilisateur",
+        "accounts.gerer_fidelite",
+        _("Parrainages, filleuls, points distribués et taux de conversion."),
+        vue="workshop:fidelite_parrainage",
+    ),
+    Section(
+        "fidelite_conversions",
+        _("Conversions"),
+        "suivi",
+        "accounts.gerer_fidelite",
+        _("Parrainages à examiner (signaux de comptes multiples) et décisions récentes."),
+        vue="workshop:fidelite_conversions",
+    ),
+    Section(
         "offres_vip",
         _("Offres VIP"),
         "campagne",

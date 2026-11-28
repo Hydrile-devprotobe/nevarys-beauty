@@ -1,0 +1,20 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Parrainage" %}</h1>
+{% include "loyalty/_entete.html" with page_active="parrainage" %}
+{% if not parametres.parrainage_actif %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div><strong>{% translate "Le parrainage n’est pas encore ouvert." %}</strong> {% translate "Votre code est prêt ; il fonctionnera dès l’ouverture." %}</div></div>{% endif %}
+<section class="carte-fidelite" aria-labelledby="t-code"><p class="surtitre" id="t-code">{% translate "Votre code de parrainage" %}</p>
+  <p class="solde-points num"><strong id="code-parrainage">{{ code }}</strong></p>
+  <div class="champ"><label for="lien-parrainage">{% translate "Votre lien à partager" %}</label><input id="lien-parrainage" class="saisie" readonly value="{{ adresse }}" onfocus="this.select()"></div>
+  <p class="petit"><button class="btn btn--discret btn--compact" type="button" data-copier="#lien-parrainage">{% include "includes/icone.html" with nom="copier" taille="s" %}{% translate "Copier le lien" %}</button></p></section>
+<section class="pile-s" aria-labelledby="t-regles-p"><h2 id="t-regles-p" class="titre-edito t-m">{% translate "Comment ça marche" %}</h2>
+  <ul class="liste-regles">
+    <li>{% blocktranslate with a=parametres.points_parrain b=parametres.points_filleul %}Vous recevez {{ a }} points et votre filleul {{ b }} points.{% endblocktranslate %}</li>
+    <li>{% translate "Les points sont crédités quand la première commande de votre filleul est payée et livrée." %}</li>
+    <li>{% blocktranslate with n=parametres.parrainage_max_an %}Jusqu’à {{ n }} récompenses de parrain par an.{% endblocktranslate %}</li>
+    <li>{% translate "Les comptes multiples et l’auto-parrainage sont exclus ; en cas de remboursement de cette commande, les points sont retirés." %}</li>
+  </ul></section>
+<section class="pile-s" aria-labelledby="t-bilan"><h2 id="t-bilan" class="titre-edito t-m">{% translate "Votre bilan" %}</h2>
+  <dl class="liste-def"><div><dt>{% translate "Invités" %}</dt><dd class="num">{{ resume.invites }}</dd></div><div><dt>{% translate "Convertis" %}</dt><dd class="num">{{ resume.convertis }}</dd></div><div><dt>{% translate "En attente" %}</dt><dd class="num">{{ resume.en_attente }}</dd></div><div><dt>{% translate "Points gagnés" %}</dt><dd class="num">{{ resume.points_gagnes }}</dd></div><div><dt>{% translate "Récompenses restantes cette année" %}</dt><dd class="num">{{ resume.restantes }}</dd></div></dl>
+  <a class="btn btn--discret btn--compact" href="{% url 'parrainage_historique' %}">{% translate "Voir l’historique" %}</a></section>
+{% endblock %}

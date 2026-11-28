@@ -174,3 +174,13 @@ document.addEventListener("DOMContentLoaded", () => {
   maj();
   setInterval(maj, 1000);
 })();
+
+// Copie d'un lien (parrainage). Amélioration progressive : le champ reste sélectionnable à la main.
+document.addEventListener("click", async (e) => {
+  const bouton = e.target.closest("[data-copier]");
+  if (!bouton) return;
+  const champ = document.querySelector(bouton.dataset.copier);
+  if (!champ) return;
+  try { await navigator.clipboard.writeText(champ.value); bouton.lastChild.textContent = " Lien copié"; }
+  catch { champ.select(); }
+});

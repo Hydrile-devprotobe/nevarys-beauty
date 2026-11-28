@@ -28,6 +28,10 @@ class ParametresFidelite(models.Model):
     seuil_silver = models.PositiveIntegerField(_("seuil Silver (FCFA sur 12 mois)"), default=100000)
     seuil_gold = models.PositiveIntegerField(_("seuil Gold (FCFA sur 12 mois)"), default=250000)
     seuil_platinum = models.PositiveIntegerField(_("seuil Platinum (FCFA sur 12 mois)"), default=500000)
+    parrainage_actif = models.BooleanField(_("parrainage ouvert"), default=False)
+    points_parrain = models.PositiveIntegerField(_("points pour le parrain"), default=200)
+    points_filleul = models.PositiveIntegerField(_("points pour le filleul"), default=200)
+    parrainage_max_an = models.PositiveSmallIntegerField(_("récompenses maximum par parrain et par an"), default=10)
     conversion_minimum = models.PositiveIntegerField(_("points minimum par bon"), default=200)
     bon_validite_jours = models.PositiveSmallIntegerField(_("validité d'un bon (jours)"), default=90)
     maj_le = models.DateTimeField(auto_now=True)
@@ -65,6 +69,7 @@ class TypeTransaction(models.TextChoices):
     EXPIRATION = "expiration", _("Points expirés")
     RETRAIT = "retrait", _("Retrait (remboursement)")
     AJUSTEMENT = "ajustement", _("Ajustement de la Direction")
+    PARRAINAGE = "parrainage", _("Récompense de parrainage")
 
 
 class Recompense(models.Model):
@@ -99,6 +104,9 @@ class TransactionPoints(models.Model):
     dette = models.PositiveIntegerField(default=0)  # retrait non couvert par le solde, absorbé par les gains suivants
     expire_le = models.DateTimeField(null=True, blank=True)
     commande = models.ForeignKey("orders.Commande", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    parrainage = models.ForeignKey(
+        "loyalty.Parrainage", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     recompense = models.ForeignKey(Recompense, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     promotion = models.ForeignKey(
         "promotions.Promotion", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
@@ -120,7 +128,55 @@ class TransactionPoints(models.Model):
             models.CheckConstraint(
                 condition=~models.Q(type="gain") | models.Q(points__gt=0), name="fidelite_gain_positif"
             ),
+            # Une seule récompense par parrainage et par bénéficiaire (rejeu de la livraison sans doublon).
+            models.UniqueConstraint(
+                fields=["parrainage", "client"],
+                condition=models.Q(type="parrainage"),
+                name="fidelite_une_recompense_par_parrainage",
+            ),
         ]
 
     def __str__(self):
         return f"{self.client_id} {self.type} {self.points:+d}"
+
+
+class CodeParrainage(models.Model):
+    client = models.OneToOneField("customers.Client", on_delete=models.CASCADE, related_name="code_parrainage")
+    code = models.CharField(max_length=12, unique=True)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.code
+
+
+class StatutParrainage(models.TextChoices):
+    EN_ATTENTE = "en_attente", _("En attente de première commande")
+    CONVERTI = "converti", _("Converti")
+    SUSPECT = "suspect", _("À examiner")
+    REFUSE = "refuse", _("Refusé")
+    ANNULE = "annule", _("Annulé (remboursement)")
+
+
+class Parrainage(models.Model):
+    parrain = models.ForeignKey("customers.Client", on_delete=models.PROTECT, related_name="parrainages")
+    filleul = models.OneToOneField("customers.Client", on_delete=models.PROTECT, related_name="parrainage_recu")
+    statut = models.CharField(max_length=12, choices=StatutParrainage.choices, default=StatutParrainage.EN_ATTENTE)
+    commande = models.ForeignKey("orders.Commande", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    points_parrain = models.PositiveIntegerField(default=0)
+    points_filleul = models.PositiveIntegerField(default=0)
+    plafond_atteint = models.BooleanField(default=False)
+    motif = models.CharField(max_length=200, blank=True)
+    decide_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    cree_le = models.DateTimeField(auto_now_add=True)
+    converti_le = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-cree_le", "-id"]
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(parrain=models.F("filleul")), name="parrainage_pas_auto"),
+        ]
+
+    def __str__(self):
+        return f"{self.parrain_id} → {self.filleul_id} ({self.statut})"

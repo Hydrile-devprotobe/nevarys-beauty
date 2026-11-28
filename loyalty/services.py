@@ -20,7 +20,7 @@ from promotions.models import Promotion, StatutPromotion, TypePromotion, TypeRem
 
 from .models import RANG, Niveau, ParametresFidelite, TransactionPoints, TypeTransaction
 
-LOTS = [TypeTransaction.GAIN, TypeTransaction.AJUSTEMENT]
+LOTS = [TypeTransaction.GAIN, TypeTransaction.AJUSTEMENT, TypeTransaction.PARRAINAGE]
 
 
 def ajouter_mois(date, mois):
@@ -345,9 +345,9 @@ def expirer(maintenant=None):
     """Tâche planifiée, idempotente : les lots échus passent à zéro et laissent une trace d'expiration."""
     maintenant = maintenant or timezone.now()
     nombre = 0
-    for lot in TransactionPoints.objects.filter(
-        type__in=[TypeTransaction.GAIN, TypeTransaction.AJUSTEMENT], restant__gt=0, expire_le__lte=maintenant
-    ).select_related("client"):
+    for lot in TransactionPoints.objects.filter(type__in=LOTS, restant__gt=0, expire_le__lte=maintenant).select_related(
+        "client"
+    ):
         with transaction.atomic():
             verrou = TransactionPoints.objects.select_for_update().get(pk=lot.pk)
             if verrou.restant == 0:

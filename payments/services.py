@@ -417,9 +417,11 @@ def rembourser(commande, acteur, montant, motif, *, mode, moyen="", preuve=""):
         motif=motif[:200],
         preuve=preuve[:200],
     )
+    from loyalty import parrainage
     from loyalty import services as fidelite  # points PRIVILÈGE retirés au prorata, dans la même transaction
 
     fidelite.retirer_remboursement(commande)
+    parrainage.annuler_si_rembourse(commande)
     return remboursement
 
 

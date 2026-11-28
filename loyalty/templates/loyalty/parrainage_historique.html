@@ -1,0 +1,11 @@
+{% extends "customers/base_compte.html" %}{% load i18n %}
+{% block compte %}
+<h1 class="titre-edito t-xl">{% translate "Historique des parrainages" %}</h1>
+{% include "loyalty/_entete.html" with page_active="parrainage" %}
+<p class="petit"><a href="{% url 'parrainage' %}">‹ {% translate "Mon code de parrainage" %}</a></p>
+{% if lignes %}<div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Parrainages" %}</caption>
+  <thead><tr><th scope="col">{% translate "Invité le" %}</th><th scope="col">{% translate "Filleul" %}</th><th scope="col">{% translate "État" %}</th><th scope="col">{% translate "Points reçus" %}</th></tr></thead>
+  <tbody>{% for p, masque in lignes %}<tr><td data-libelle="{% translate 'Invité le' %}">{{ p.cree_le|date:"j M Y" }}</td><td data-libelle="{% translate 'Filleul' %}">{{ masque }}</td><td data-libelle="{% translate 'État' %}">{% if p.statut == "suspect" %}{% translate "En cours de vérification" %}{% else %}{{ p.get_statut_display }}{% endif %}{% if p.plafond_atteint %} · {% translate "plafond annuel atteint" %}{% endif %}</td><td class="num" data-libelle="{% translate 'Points reçus' %}">{{ p.points_parrain }}</td></tr>{% endfor %}</tbody></table></div>
+{% if page.has_other_pages %}<nav class="ligne-entre" aria-label="{% translate 'Pagination' %}">{% if page.has_previous %}<a class="btn btn--discret btn--compact" href="?page={{ page.previous_page_number }}">{% translate "Précédents" %}</a>{% else %}<span></span>{% endif %}{% if page.has_next %}<a class="btn btn--discret btn--compact" href="?page={{ page.next_page_number }}">{% translate "Suivants" %}</a>{% endif %}</nav>{% endif %}
+{% else %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="utilisateur" taille="l" %}</div><h2 class="titre-edito t-m">{% translate "Aucun parrainage pour le moment" %}</h2><p class="texte-sourdine">{% translate "Partagez votre lien : vos filleuls apparaîtront ici (adresse masquée)." %}</p></div>{% endif %}
+{% endblock %}

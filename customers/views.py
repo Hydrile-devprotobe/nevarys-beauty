@@ -100,6 +100,9 @@ def inscription(request):
                     for e in erreurs:
                         form.add_error(champ, e)
             else:
+                from loyalty import parrainage
+
+                parrainage.rattacher(d["email"], request.session.pop("code_parrain", ""))
                 request.session["client_attente"] = {
                     "email": d["email"].strip().lower(),
                     "objet": ObjetCode.INSCRIPTION,

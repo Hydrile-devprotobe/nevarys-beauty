@@ -191,3 +191,12 @@ Chaque élément livré : `python3 scripts/v7/registre.py maj <ID> statut_global
 - **Limites assumées** : les achats d'invités sans compte vérifié ne cumulent pas de points ; un remboursement par API (non activé) qui échouerait ne restituerait pas automatiquement les points ; les points d'un bon expiré ne sont pas restitués (annoncé au client). Interface mobile : lot D18/L8.
 - **Migrations** : `loyalty.0001`, `promotions.0002` (niveau_minimum, reserve_a), `accounts.0005` (permission gerer_fidelite), `operations.0014`.
 - **Tests** : 32 nouveaux (loyalty) ; Chromium `node scripts/interface-audit/fidelite.js` 17/17 dont 16 largeurs (5 pages BEAUTY, 7 pages WORKSHOP). Captures `docs/v7/captures/d07-*.png`.
+
+## Lot D08 — Parrainage (session 4)
+
+- **Éléments** : B096, B097, W087, W088 → *complet testé* (4). Registre : 218/344 (63 %), suite complète 722 tests verts.
+- **Valeurs de recette** (modifiables dans `/fidelite/regles/`, auditées) : 200 points parrain + 200 points filleul ; maximum 10 récompenses de parrain par an (12 mois glissants).
+- **Règles** : lien `/parrainage/<code>/` (session) → inscription ; rattachement à la création du compte ; **un seul parrain par filleul** (contrainte base) ; auto-parrainage refusé (contrainte base + contrôle d'e-mail) ; récompense à la **première commande payée ET livrée** du filleul ; un filleul ayant déjà acheté avant son inscription est refusé ; **signaux de comptes multiples** (téléphone ou e-mail communs avec le parrain) → statut « à examiner », aucun crédit, décision de la Direction ; plafond annuel (le filleul garde sa bienvenue, le parrain non, mention visible) ; **remboursement intégral** de la commande déclencheuse → retrait des deux récompenses (dette absorbée si déjà dépensées) ; récompenses = lots de points D07 expirables ; crédit idempotent (contrainte base).
+- **Fermé par défaut** : deux interrupteurs Direction (programme de points, parrainage), confirmations, audit.
+- **Limites assumées** : pas de détection par adresse IP ni empreinte d'appareil (données personnelles, non validées) ; un remboursement partiel n'annule pas le parrainage (les points d'achat D07 sont retirés au prorata) ; interface mobile : lot D18/L8.
+- **Migration** : `loyalty.0002`. **Tests** : 23 nouveaux (55 loyalty) ; Chromium `node scripts/interface-audit/parrainage.js` 12/12 dont 16 largeurs. Captures `docs/v7/captures/d08-*.png`.

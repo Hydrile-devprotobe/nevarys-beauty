@@ -3,6 +3,7 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
@@ -10,8 +11,9 @@ from django.views.decorators.http import require_http_methods
 from customers.views import _page, connexion_requise
 from promotions.models import Promotion, StatutPromotion
 
+from . import parrainage as parrainages
 from . import services
-from .models import RANG, Niveau, ParametresFidelite, Recompense, TransactionPoints
+from .models import RANG, Niveau, ParametresFidelite, Parrainage, Recompense, TransactionPoints
 
 
 def _contexte(request):
@@ -158,4 +160,56 @@ def utiliser(request):
             "saisi": request.POST.get("points", ""),
         },
         statut=422 if erreur else 200,
+    )
+
+
+@require_http_methods(["GET"])
+def invitation(request, code):
+    valide = parrainages.code_valide(code)
+    if valide and request.client is None and ParametresFidelite.charger().parrainage_actif:
+        request.session["code_parrain"] = valide
+        messages.info(request, _("Un proche vous invite. Créez votre compte : votre cadeau de bienvenue vous attend."))
+    return redirect("compte_inscription")
+
+
+@connexion_requise
+@require_http_methods(["GET"])
+def parrainage(request):
+    code = parrainages.code_de(request.client)
+    adresse = request.build_absolute_uri(reverse("parrainage_invitation", args=[code]))
+    return _page(
+        request,
+        "loyalty/parrainage.html",
+        {
+            **_contexte(request),
+            "section": "parrainage",
+            "titre_page": _("Parrainage"),
+            "code": code,
+            "adresse": adresse,
+            "resume": parrainages.resume(request.client),
+        },
+    )
+
+
+def _masque(email):
+    local, _a, domaine = email.partition("@")
+    return f"{local[:1]}***@{domaine[:1]}***{domaine[domaine.rfind('.') :]}" if domaine else f"{local[:1]}***"
+
+
+@connexion_requise
+@require_http_methods(["GET"])
+def parrainage_historique(request):
+    page = Paginator(Parrainage.objects.filter(parrain=request.client).select_related("filleul"), 15)
+    courante = page.get_page(request.GET.get("page"))
+    lignes = [(p, _masque(p.filleul.email)) for p in courante.object_list]
+    return _page(
+        request,
+        "loyalty/parrainage_historique.html",
+        {
+            **_contexte(request),
+            "section": "parrainage",
+            "titre_page": _("Historique des parrainages"),
+            "page": courante,
+            "lignes": lignes,
+        },
     )

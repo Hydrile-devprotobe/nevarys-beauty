@@ -9,8 +9,17 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 
 from customers.models import Client
+from loyalty import parrainage as parrainages
 from loyalty import services
-from loyalty.models import Niveau, ParametresFidelite, Recompense, TransactionPoints, TypeTransaction
+from loyalty.models import (
+    Niveau,
+    ParametresFidelite,
+    Parrainage,
+    Recompense,
+    StatutParrainage,
+    TransactionPoints,
+    TypeTransaction,
+)
 from operations.models import AuditEvent, journaliser
 from promotions.models import Promotion
 
@@ -61,20 +70,39 @@ def regles(request):
 @require_POST
 @permission(PERM)
 def activation(request):
-    """Ouverture commerciale : décision de la Direction, tracée, réversible (les points acquis sont conservés)."""
+    """Ouverture commerciale (points, parrainage) : décision de la Direction, tracée, réversible."""
+    action = request.POST.get("action", "")
+    if action not in ("ouvrir", "fermer", "parrainage_ouvrir", "parrainage_fermer"):
+        messages.error(request, _("Action inconnue."))
+        return redirect("workshop:fidelite_regles")
     with transaction.atomic():
         parametres = ParametresFidelite.objects.select_for_update().get_or_create(pk=1)[0]
-        parametres.actif = request.POST.get("action") == "ouvrir"
-        parametres.save(update_fields=["actif", "maj_le"])
-        journaliser(
-            AuditEvent.Action.FIDELITE, acteur=request.user, evenement="ouvert" if parametres.actif else "ferme"
-        )
-    messages.success(
-        request,
-        _("Programme ouvert : les prochaines livraisons créditent des points.")
-        if parametres.actif
-        else _("Programme fermé : plus aucun gain ni échange ; les points acquis sont conservés."),
-    )
+        if action.startswith("parrainage"):
+            parametres.parrainage_actif = action == "parrainage_ouvrir"
+            parametres.save(update_fields=["parrainage_actif", "maj_le"])
+            journaliser(
+                AuditEvent.Action.FIDELITE,
+                acteur=request.user,
+                evenement="parrainage_ouvert" if parametres.parrainage_actif else "parrainage_ferme",
+            )
+            messages.success(
+                request,
+                _("Parrainage ouvert : les nouveaux comptes peuvent être rattachés à un parrain.")
+                if parametres.parrainage_actif
+                else _("Parrainage fermé : plus de nouveau rattachement ; les parrainages en cours restent suivis."),
+            )
+        else:
+            parametres.actif = action == "ouvrir"
+            parametres.save(update_fields=["actif", "maj_le"])
+            journaliser(
+                AuditEvent.Action.FIDELITE, acteur=request.user, evenement="ouvert" if parametres.actif else "ferme"
+            )
+            messages.success(
+                request,
+                _("Programme ouvert : les prochaines livraisons créditent des points.")
+                if parametres.actif
+                else _("Programme fermé : plus aucun gain ni échange ; les points acquis sont conservés."),
+            )
     return redirect("workshop:fidelite_regles")
 
 
@@ -192,5 +220,64 @@ def offres_vip(request):
             "offres": offres,
             "parametres": ParametresFidelite.charger(),
             "niveaux": Niveau.choices[1:],
+        },
+    )
+
+
+@require_http_methods(["GET"])
+@permission(PERM)
+def parrainage(request):
+    qs = Parrainage.objects.select_related("parrain", "filleul")
+    statut = request.GET.get("statut", "")
+    if statut in StatutParrainage.values:
+        qs = qs.filter(statut=statut)
+    q = (request.GET.get("q") or "").strip()
+    if q:
+        qs = qs.filter(parrain__email__icontains=q) | qs.filter(filleul__email__icontains=q)
+    page = Paginator(qs, 30).get_page(request.GET.get("page"))
+    total = Parrainage.objects.count()
+    convertis = Parrainage.objects.filter(statut=StatutParrainage.CONVERTI)
+    return render(
+        request,
+        "workshop/fidelite/parrainage.html",
+        {
+            "actif": "fidelite_parrainage",
+            "page": page,
+            "statut": statut,
+            "q": q,
+            "statuts": StatutParrainage.choices,
+            "parametres": ParametresFidelite.charger(),
+            "total": total,
+            "nb_convertis": convertis.count(),
+            "taux": round(convertis.count() * 100 / total) if total else 0,
+            "points": sum(p.points_parrain + p.points_filleul for p in convertis),
+        },
+    )
+
+
+@require_http_methods(["GET", "POST"])
+@permission(PERM)
+def conversions(request):
+    if request.method == "POST":
+        parrainage_obj = get_object_or_404(Parrainage, pk=request.POST.get("pk"))
+        decision = request.POST.get("decision")
+        if decision not in ("accepter", "refuser") or parrainage_obj.statut != StatutParrainage.SUSPECT:
+            messages.error(request, _("Décision impossible pour l'état actuel du parrainage."))
+        else:
+            parrainages.decider(parrainage_obj, decision == "accepter", request.user, request.POST.get("motif", ""))
+            messages.success(request, _("Décision enregistrée."))
+        return redirect("workshop:fidelite_conversions")
+    return render(
+        request,
+        "workshop/fidelite/conversions.html",
+        {
+            "actif": "fidelite_conversions",
+            "suspects": Parrainage.objects.filter(statut=StatutParrainage.SUSPECT).select_related(
+                "parrain", "filleul", "commande"
+            ),
+            "recents": Parrainage.objects.exclude(
+                statut__in=[StatutParrainage.EN_ATTENTE, StatutParrainage.SUSPECT]
+            ).select_related("parrain", "filleul")[:30],
+            "parametres": ParametresFidelite.charger(),
         },
     )
