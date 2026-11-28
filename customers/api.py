@@ -10,7 +10,7 @@ Aucune donnée d'un autre client n'est jamais lue ni écrite : l'identité vient
 import json
 from functools import wraps
 
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -60,7 +60,7 @@ def _corps(request):
 def jeton(request):
     if request.method == "DELETE":
         services.revoquer_jeton(_jeton(request))
-        return JsonResponse({}, status=204)
+        return HttpResponse(status=204)
     donnees = _corps(request)
     if donnees is None or not isinstance(donnees.get("email"), str) or not isinstance(donnees.get("password"), str):
         return _erreur(422, "invalid_body")
@@ -112,7 +112,7 @@ def favori(request, slug):
             ancien = Produit.objects.filter(slug=slug).first()
             if ancien is not None:
                 services.definir_favori(request.client_api, ancien, False)
-            return JsonResponse({}, status=204)
+            return HttpResponse(status=204)
         return _erreur(404, "not_found")
     services.definir_favori(request.client_api, produit, request.method == "PUT")
     return JsonResponse({"slug": produit.slug, "favorite": request.method == "PUT"})

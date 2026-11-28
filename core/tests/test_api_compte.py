@@ -203,3 +203,11 @@ class ConfidentialiteEtConfigTests(Base):
         self.assertTrue(r["updateRequired"])
         self.assertFalse(self.api.get("/api/app/config", HTTP_X_APP_VERSION="1.0.0").json()["updateRequired"])
         self.assertFalse(self.api.get("/api/app/config").json()["updateRequired"])
+
+
+class Reponses204Tests(Base):
+    def test_un_204_n_a_jamais_de_corps(self):
+        """Un corps sur une réponse 204 casse les clients HTTP stricts (navigateurs, proxys)."""
+        jeton = self.compte()
+        reponse = self.api.delete("/api/account/token", HTTP_AUTHORIZATION=f"Bearer {jeton}")
+        self.assertEqual((reponse.status_code, reponse.content), (204, b""))

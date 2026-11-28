@@ -5,7 +5,7 @@ Réponses en camelCase, montants en FCFA entiers, dates ISO 8601."""
 from datetime import timedelta
 
 from django.conf import settings
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
@@ -176,7 +176,7 @@ def notifications(request):
     client = request.client_api
     if request.method == "POST":  # tout marquer comme lu
         Notification.objects.filter(client=client, lue_le__isnull=True).update(lue_le=timezone.now())
-        return JsonResponse({}, status=204)
+        return HttpResponse(status=204)
     qs = Notification.objects.filter(client=client)[:50]
     return JsonResponse(
         {

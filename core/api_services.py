@@ -3,7 +3,7 @@
 Aucun envoi push : l'enregistrement mémorise seulement l'appareil et les catégories acceptées. Un prestataire push ne
 sera activé qu'avec une autorisation distincte."""
 
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -165,4 +165,4 @@ def appareils(request):
 @require_http_methods(["DELETE"])
 def appareil(request, jeton):
     request.client_api.appareils_push.filter(jeton=jeton).delete()
-    return JsonResponse({}, status=204)
+    return HttpResponse(status=204)

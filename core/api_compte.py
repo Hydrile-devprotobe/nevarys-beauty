@@ -8,7 +8,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -364,7 +364,7 @@ def adresse(request, pk):
         return _erreur(404, "not_found")
     if request.method == "DELETE":
         services.supprimer_adresse(client, cible)
-        return JsonResponse({}, status=204)
+        return HttpResponse(status=204)
     donnees = _corps(request)
     if donnees is None:
         return _erreur(422, "invalid_body")
@@ -412,4 +412,4 @@ def suppression_confirmer(request):
     if resultat != services.RESULTAT_OK:
         return _erreur(422, _MESSAGES.get(resultat, "code_invalid"))
     services.supprimer_compte(client)
-    return JsonResponse({}, status=204)
+    return HttpResponse(status=204)
