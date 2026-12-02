@@ -4,8 +4,8 @@
   {
    "type": "couverture",
    "titre": "09 — Wireframes",
-   "soustitre": "NÉVARYS BEAUTY · boutique en ligne",
-   "note": "Dossier de wireframes · 2 décembre 2026"
+   "soustitre": "NÉVARYS BEAUTY — V7 EXISTANT — RÉFÉRENTIEL D'AUDIT",
+   "note": "Dossier de wireframes · 2 décembre 2026 · Représente la V7 en recette, pas la conception de la future V1"
   },
   {
    "type": "sommaire",
@@ -74,7 +74,7 @@
     "Couvrir les trois formats réels d'usage au Cameroun : mobile d'abord, tablette, ordinateur.",
     "Servir de référence commune à la direction, au design et au développement."
    ],
-   "encadre": "Méthode : les wireframes sont dérivés des pages réellement implémentées (V7), converties en niveaux de gris ; les images sont remplacées par des cadres barrés et les zones de premier niveau numérotées (Z1, Z2…)."
+   "encadre": "Méthode : les wireframes sont dérivés des pages réellement implémentées (V7), converties en niveaux de gris ; les images sont remplacées par des cadres barrés et les zones de premier niveau numérotées (Z1, Z2…). Ils représentent la V7 existante et servent de référentiel d'audit ; les variantes V02 et V03 de la page d'accueil sont des propositions non implémentées, soumises au choix du propriétaire."
   },
   {
    "type": "tableau",
@@ -1111,7 +1111,7 @@
     ],
     [
      "Poids sur mobile (3G)",
-     "Léger (mesuré : LCP 1,6 s)",
+     "Léger (mesuré en laboratoire le 28/11/2026 : LCP 1,6 s à 390 px)",
      "Moyen (8 visuels)",
      "Lourd (visuel plein écran)"
     ],
@@ -1329,7 +1329,7 @@
     ],
     [
      "Cibles de moins de 24 px",
-     "3 à 6 par page : liens de texte (bandeau, e-mail et téléphone du pied, fil d'Ariane)"
+     "3 à 5 par page : liens de texte (bandeau, e-mail et téléphone du pied, fil d'Ariane)"
     ]
    ]
   },
@@ -1403,10 +1403,10 @@
      "Réf.",
      "02/12/2026",
      "Version de référence",
-     "État en ligne en recette (V7), base de ce dossier : à valider par la direction."
+     "État en ligne en recette (V7) : référentiel d'audit. N'est pas la conception cible de la V1."
     ]
    ],
-   "note": "La « Version validée » ne l'est pas encore : elle le sera par votre accord sur ce dossier et sur le choix de variante."
+   "note": "Ce dossier est un référentiel d'audit de la V7 existante. Il n'est pas la conception de la future V1 : les wireframes cibles (minimalistes) seront conçus au LOT 01, après les décisions du propriétaire."
   },
   {
    "type": "tableau",
@@ -1420,7 +1420,7 @@
    "lignes": [
     [
      "PNG",
-     "38 wireframes pleine page, 10 composants, 3 variantes",
+     "38 wireframes pleine page, 11 composants, 3 variantes",
      "docs/09-wireframes/02 à 06"
     ],
     [

@@ -97,8 +97,8 @@ def ajouter(**d):
 ajouter(
     type="couverture",
     titre="09 — Wireframes",
-    soustitre="NÉVARYS BEAUTY · boutique en ligne",
-    note=f"Dossier de wireframes · {DATE}",
+    soustitre="NÉVARYS BEAUTY — V7 EXISTANT — RÉFÉRENTIEL D'AUDIT",
+    note=f"Dossier de wireframes · {DATE} · Représente la V7 en recette, pas la conception de la future V1",
 )
 ajouter(
     type="sommaire",
@@ -137,7 +137,9 @@ ajouter(
     ],
     encadre=(
         "Méthode : les wireframes sont dérivés des pages réellement implémentées (V7), converties en niveaux de "
-        "gris ; les images sont remplacées par des cadres barrés et les zones de premier niveau numérotées (Z1, Z2…)."
+        "gris ; les images sont remplacées par des cadres barrés et les zones de premier niveau numérotées (Z1, Z2…). "
+        "Ils représentent la V7 existante et servent de référentiel d'audit ; les variantes V02 et V03 de la page "
+        "d'accueil sont des propositions non implémentées, soumises au choix du propriétaire."
     ),
 )
 ajouter(
@@ -306,7 +308,12 @@ ajouter(
         ["Image de marque premium", "Forte", "Moyenne", "Très forte"],
         ["Accès rapide au produit", "Moyen (1 clic)", "Très rapide", "Moyen"],
         ["Mise en avant Box et fidélité", "Faible", "Faible", "Forte"],
-        ["Poids sur mobile (3G)", "Léger (mesuré : LCP 1,6 s)", "Moyen (8 visuels)", "Lourd (visuel plein écran)"],
+        [
+            "Poids sur mobile (3G)",
+            "Léger (mesuré en laboratoire le 28/11/2026 : LCP 1,6 s à 390 px)",
+            "Moyen (8 visuels)",
+            "Lourd (visuel plein écran)",
+        ],
         ["Effort de mise en œuvre", "Fait", "Faible (blocs existants)", "Moyen (nouveaux blocs)"],
         ["Recommandation", "Garder comme base", "Ajouter la recherche visible", "Réserver aux campagnes"],
     ],
@@ -381,7 +388,7 @@ ajouter(
         ["Même en-tête et même pied de page sur tous les gabarits", "Oui (gabarit commun)"],
         [
             "Cibles de moins de 24 px",
-            "3 à 6 par page : liens de texte (bandeau, e-mail et téléphone du pied, fil d'Ariane)",
+            "3 à 5 par page : liens de texte (bandeau, e-mail et téléphone du pied, fil d'Ariane)",
         ],
     ],
 )
@@ -443,12 +450,12 @@ ajouter(
             "Réf.",
             "02/12/2026",
             "Version de référence",
-            "État en ligne en recette (V7), base de ce dossier : à valider par la direction.",
+            "État en ligne en recette (V7) : référentiel d'audit. N'est pas la conception cible de la V1.",
         ],
     ],
     note=(
-        "La « Version validée » ne l'est pas encore : elle le sera "
-        "par votre accord sur ce dossier et sur le choix de variante."
+        "Ce dossier est un référentiel d'audit de la V7 existante. Il n'est pas la conception de la future V1 : "
+        "les wireframes cibles (minimalistes) seront conçus au LOT 01, après les décisions du propriétaire."
     ),
 )
 
@@ -459,7 +466,7 @@ ajouter(
     titre="Exports",
     entetes=["Format", "Contenu", "Emplacement"],
     lignes=[
-        ["PNG", "38 wireframes pleine page, 10 composants, 3 variantes", "docs/09-wireframes/02 à 06"],
+        ["PNG", "38 wireframes pleine page, 11 composants, 3 variantes", "docs/09-wireframes/02 à 06"],
         ["JPG", "Mêmes images, compressées pour le partage", "docs/09-wireframes/09-exports/jpg"],
         ["PDF", "Ce dossier, format paysage 16:9", "docs/09-wireframes/09-exports/pdf"],
         ["Présentation", "Ce dossier en PowerPoint modifiable", "docs/09-wireframes/09-exports/presentation"],
