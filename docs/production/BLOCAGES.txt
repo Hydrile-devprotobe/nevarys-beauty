@@ -1,0 +1,26 @@
+NÉVARYS BEAUTY — TRANSFORMATION V1 PRODUCTION — REGISTRE DES BLOCAGES
+=====================================================================
+Mis à jour : 2026-12-02 (LOT 00). Statuts : OUVERT / RÉSOLU / PARTIEL.
+
+B-01  RÉSOLU    Réseau de la session limité (3 domaines joignables sur une quarantaine) : 0 source lue par R4, R5, R6.
+                Résolution : 2 demandes d'autorisation validées par le propriétaire (36 domaines de documentation).
+                Reste : la modification vaut pour l'environnement personnel (toutes sessions futures) — à revoir.
+B-02  PARTIEL   Sites qui refusent la requête eux-mêmes (403) : www.gsma.com, unctad.org, radar.cloudflare.com, rm.coe.int ;
+                faq.whatsapp.com (page JavaScript, format wa.me non lu) ; baymard.com (mur d'accès sur le checkout
+                invité) ; ictpolicyafrica.org (429) ; PDF ANTIC et ART trop volumineux (interrompus).
+B-03  OUVERT    Loi 2024/017 sur la protection des données personnelles : non lue. Pour la vérifier : autoriser un site
+                officiel (Journal officiel, APDP, Présidence) ou fournir le texte.
+B-04  OUVERT    Aucune source lue sur : organisation d'un centre d'appels, dernier kilomètre à Douala et Yaoundé, taux
+                d'échec du paiement à la livraison, latence et points de présence en Afrique centrale, débit mobile
+                Cameroun. Voir RECHERCHE_R5, R6, R3b.
+B-05  OUVERT    CI rouge sur la branche (lint de scripts/wireframes) : correction non autorisée dans ce lot.
+                Il suffit d'autoriser un commit limité à ces scripts, ou leur retrait de la CI.
+B-06  OUVERT    Base de développement locale en retard de 2 migrations : non appliquées (hors périmètre).
+B-07  OUVERT    Réservation en moins de 60 secondes : seule une mesure scriptée est possible ; un test avec de vrais
+                utilisateurs exige des participants.
+B-08  OUVERT    Accès marchand (MTN, Orange, agrégateur) : le dossier est à préparer et à déposer par le propriétaire
+                (je ne crée aucun compte externe) ; échéance liée au lot 06.
+B-09  OUVERT    Aucun avis juridique : un juriste camerounais doit valider conditions, rétractation, données,
+                affiliation et décaissements.
+B-10  RÉSOLU    Limite d'utilisation du compte atteinte à ~12:25 UTC ; levée à 12:30 UTC ; agents repris.
+B-11  OUVERT    Plan GitHub du dépôt inconnu (environnements protégés) : à vérifier avant le lot 08.

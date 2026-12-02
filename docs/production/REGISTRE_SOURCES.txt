@@ -1,0 +1,189 @@
+NÉVARYS BEAUTY — TRANSFORMATION V1 PRODUCTION — REGISTRE DES SOURCES
+=====================================================================
+Mis à jour : 2026-12-02 (LOT 00). Date de consultation de toutes les sources : 2026-12-02.
+IMPORTANT : ce registre reprend mécaniquement les lignes des rapports de recherche qui contiennent une URL. Il mélange
+les sources lues et les tentatives inaccessibles ; l'état exact (lue en entier, lecture ciblée, inaccessible, non
+comptée) est dans la section « sources » de chaque rapport RECHERCHE_R*. Un extrait de moteur de recherche n'est jamais
+compté comme une lecture. Beaucoup de documentations ont été lues via leurs dépôts GitHub officiels (branche main/master,
+parfois au-delà de la version utilisée par le projet) : voir les limites de chaque rapport.
+
+Décompte déclaré par les agents (sources réellement lues) :
+  R1 24 pages / 14 organismes ; R1b 16 pages / 4 organismes ; R2 17 documents / 10 organismes ;
+  R3 24 documents / 12 organismes ; R3b 19 pages / 12 organismes ; R4 16 pages / 9 organismes ;
+  R5 13 pages / 9 organismes ; R6 15 documents / 13 organismes.
+Ces chiffres sont ceux des agents ; le coordinateur n'a pas relu chaque page.
+Lignes indexées ci-dessous : 158.
+
+### R1 — R1_analyste_depot.txt — 24 lignes contenant une URL (sources lues ET tentatives inaccessibles, selon la section du rapport)
+[R1] URL : https://github.com/HackSoftware/Django-Styleguide (contenu equivalent : https://raw.githubusercontent.com/HackSoftware/Django-Styleguide/master/README.md)
+[R1] URL : https://raw.githubusercontent.com/django/django/main/docs/internals/release-process.txt
+[R1] URL : https://raw.githubusercontent.com/django/django/main/docs/topics/migrations.txt
+[R1] URL : https://raw.githubusercontent.com/django/django/main/docs/howto/writing-migrations.txt
+[R1] URL : https://raw.githubusercontent.com/django/django/main/docs/topics/signals.txt
+[R1] URLs : https://raw.githubusercontent.com/django/django/main/docs/topics/checks.txt ; https://raw.githubusercontent.com/django/django/main/docs/howto/deployment/checklist.txt
+[R1] URL : https://raw.githubusercontent.com/django/django/main/docs/ref/applications.txt
+[R1] URL : https://raw.githubusercontent.com/python/peps/main/peps/pep-0387.rst
+[R1] URL : https://raw.githubusercontent.com/semver/semver/master/semver.md
+[R1] URLs : https://raw.githubusercontent.com/OWASP/ASVS/master/README.md ; .../5.0/en/0x11-V2-Validation-and-Business-Logic.md ; .../0x17-V8-Authorization.md ; .../0x22-V13-Configuration.md ; .../0x24-V15-Secure-Coding-and-Architecture.md (meme racine raw.githubusercontent.com/OWASP/ASVS/master/5.0/en/)
+[R1] URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Django_Security_Cheat_Sheet.md
+[R1] URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Django_REST_Framework_Cheat_Sheet.md
+[R1] URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.md
+[R1] URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Mobile_Application_Security_Cheat_Sheet.md
+[R1] URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Secrets_Management_Cheat_Sheet.md
+[R1] URL : https://raw.githubusercontent.com/google/eng-practices/master/review/reviewer/standard.md
+[R1] URLs : https://raw.githubusercontent.com/3YOURMIND/django-migration-linter/main/README.md ; .../docs/incompatibilities.md
+[R1] URL : https://raw.githubusercontent.com/rubik/radon/master/docs/intro.rst
+[R1] URL : https://raw.githubusercontent.com/jendrikseipp/vulture/main/README.md
+[R1] URL : https://raw.githubusercontent.com/open-feature/spec/main/README.md
+[R1] URL : https://raw.githubusercontent.com/Unleash/unleash/main/README.md
+[R1] URL : https://raw.githubusercontent.com/Flagsmith/flagsmith/main/README.md
+[R1] URL : https://raw.githubusercontent.com/django-waffle/django-waffle/master/README.rst
+[R1] URL : https://raw.githubusercontent.com/nedbat/coveragepy/master/README.rst
+
+### R1b — R1b_complement_depot.txt — 21 lignes contenant une URL (sources lues ET tentatives inaccessibles, selon la section du rapport)
+[R1b] URL : https://martinfowler.com/articles/feature-toggles.html
+[R1b] URL : https://martinfowler.com/bliki/StranglerFigApplication.html
+[R1b] URL : https://martinfowler.com/bliki/TechnicalDebt.html
+[R1b] URL : https://martinfowler.com/bliki/TechnicalDebtQuadrant.html
+[R1b] URL : https://docs.djangoproject.com/en/5.2/internals/release-process/
+[R1b] URL : https://docs.djangoproject.com/en/5.2/releases/5.2/
+[R1b] URL : https://docs.djangoproject.com/en/5.2/releases/
+[R1b] URL : https://docs.djangoproject.com/en/5.2/internals/deprecation/
+[R1b] URL : https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+[R1b] URL : https://docs.djangoproject.com/en/5.2/topics/security/
+[R1b] URL : https://docs.djangoproject.com/en/5.2/topics/migrations/
+[R1b] URL : https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html
+[R1b] URL : https://cheatsheetseries.owasp.org/cheatsheets/Django_Security_Cheat_Sheet.html
+[R1b] URLs : https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html ; https://owasp.org/www-project-top-ten/
+[R1b] URL : https://www.nist.gov/itl/executive-order-14028-improving-nations-cybersecurity/software-security-supply-chains-software-1
+[R1b] URL : https://www.nist.gov/publications/secure-software-development-framework-ssdf-version-11-recommendations-mitigating-risk
+[R1b] - https://www.djangoproject.com/download/ (calendrier officiel de support) - donc date exacte de fin de support de 5.2 non lue.
+[R1b] - https://owasp.org/www-project-application-security-verification-standard/ (page ASVS) ; github.com/OWASP/ASVS (HTTP 403).
+[R1b] - https://csrc.nist.gov/pubs/sp/800/218/final, https://csrc.nist.gov/publications/detail/sp/800-218/final, https://csrc.nist.gov/Projects/ssdf, https://nvlpubs.nist.gov/.../NIST.SP.800-218.pdf, https://doi.org/10.6028/NIST.SP.800-218, https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=934124 (texte integral du SSDF).
+[R1b] - https://endoflife.date/django.
+[R1b] - https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Cheat_Sheet.html : HTTP 404 (page inexistante sous ce nom ; pas un blocage).
+
+### R2 — R2_specialiste_donnees.txt — 22 lignes contenant une URL (sources lues ET tentatives inaccessibles, selon la section du rapport)
+[R2] URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/mvcc.sgml
+[R2] URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/ref/select.sgml
+[R2] URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/backup.sgml
+[R2] URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/ref/pg_dump.sgml
+[R2] URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/ref/pg_verifybackup.sgml
+[R2] URL : https://raw.githubusercontent.com/django/django/main/docs/ref/models/querysets.txt
+[R2] URL : https://raw.githubusercontent.com/django/django/main/docs/topics/db/transactions.txt
+[R2] URL : https://raw.githubusercontent.com/django/django/main/docs/ref/models/constraints.txt
+[R2] URL : https://raw.githubusercontent.com/django/django/main/docs/ref/contrib/postgres/constraints.txt
+[R2] URL : https://raw.githubusercontent.com/django/django/main/docs/topics/migrations.txt
+[R2] URL : https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/development/database/avoiding_downtime_in_migrations.md
+[R2] URL : https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/development/migration_style_guide.md
+[R2] URL : https://raw.githubusercontent.com/ankane/strong_migrations/master/README.md
+[R2] URL : https://raw.githubusercontent.com/tbicr/django-pg-zero-downtime-migrations/master/README.md
+[R2] URL : https://raw.githubusercontent.com/tigerbeetle/tigerbeetle/main/docs/coding/data-modeling.md
+[R2] URL : https://raw.githubusercontent.com/tigerbeetle/tigerbeetle/main/docs/coding/two-phase-transfers.md
+[R2] URLs : https://raw.githubusercontent.com/saleor/saleor/main/saleor/warehouse/reservations.py
+[R2] https://raw.githubusercontent.com/saleor/saleor/main/saleor/warehouse/models.py
+[R2] https://raw.githubusercontent.com/saleor/saleor/main/saleor/warehouse/lock_objects.py
+[R2] URL : https://raw.githubusercontent.com/ietf-wg-httpapi/idempotency/main/draft-ietf-httpapi-idempotency-key-header.md
+[R2] URL : https://raw.githubusercontent.com/pgbackrest/pgbackrest/main/doc/xml/user-guide.xml
+[R2] URL : https://raw.githubusercontent.com/formancehq/ledger/main/README.md
+
+### R3 — R3_specialiste_devops.txt — 24 lignes contenant une URL (sources lues ET tentatives inaccessibles, selon la section du rapport)
+[R3] URL : https://raw.githubusercontent.com/django/django/stable/5.2.x/docs/howto/deployment/checklist.txt
+[R3] URL : https://raw.githubusercontent.com/django/django/stable/5.2.x/docs/topics/security.txt
+[R3] URL : https://raw.githubusercontent.com/django/django/stable/5.2.x/docs/topics/migrations.txt
+[R3] URL : https://raw.githubusercontent.com/heroku/12factor/master/content/en/config.md
+[R3] URL : https://raw.githubusercontent.com/benoitc/gunicorn/master/docs/content/deploy.md
+[R3] URL : https://raw.githubusercontent.com/evansd/whitenoise/main/docs/django.rst
+[R3] URL : https://raw.githubusercontent.com/docker/docs/main/content/manuals/compose/how-tos/production.md
+[R3] URL : https://raw.githubusercontent.com/docker/docs/main/content/manuals/engine/security/_index.md
+[R3] URL : https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/automatic-https.md
+[R3] URL : https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/caddyfile/directives/reverse_proxy.md
+[R3] URL : https://raw.githubusercontent.com/github/docs/main/content/actions/reference/security/secure-use.md
+[R3] URL : https://raw.githubusercontent.com/github/docs/main/content/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments.md
+[R3] URL : https://raw.githubusercontent.com/github/docs/main/content/actions/concepts/security/openid-connect.md
+[R3] URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Docker_Security_Cheat_Sheet.md
+[R3] URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/CI_CD_Security_Cheat_Sheet.md
+[R3] URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Logging_Cheat_Sheet.md
+[R3] URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Secrets_Management_Cheat_Sheet.md
+[R3] URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Django_Security_Cheat_Sheet.md
+[R3] URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/backup.sgml
+[R3] URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/ref/pg_dump.sgml
+[R3] URL : https://cloud.google.com/about/locations (mis à jour d'après la page : "Last updated October 28, 2026")
+[R3] URL : https://raw.githubusercontent.com/awsdocs/amazon-ec2-user-guide/master/doc_source/using-regions-availability-zones.md
+[R3] URL : https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/cache/concepts/default-cache-behavior.mdx
+[R3] URL : https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/cache/how-to/tiered-cache.mdx
+
+### R3b — R3b_complement_devops.txt — 19 lignes contenant une URL (sources lues ET tentatives inaccessibles, selon la section du rapport)
+[R3b] https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+[R3b] https://docs.docker.com/compose/how-tos/production/
+[R3b] https://caddyserver.com/docs/automatic-https
+[R3b] https://caddyserver.com/docs/caddyfile/directives/reverse_proxy
+[R3b] https://docs.github.com/en/actions/reference/security/secure-use
+[R3b] https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+[R3b] https://www.postgresql.org/docs/current/backup-dump.html
+[R3b] https://www.postgresql.org/docs/current/continuous-archiving.html
+[R3b] https://www.itu.int/en/ITU-D/Statistics/Pages/stat/default.aspx
+[R3b] https://www.itu.int/itu-d/reports/statistics/facts-figures-2025/
+[R3b] https://datareportal.com/reports/digital-2026-cameroon
+[R3b] https://datareportal.com/reports/digital-2025-cameroon
+[R3b] https://gs.statcounter.com/browser-market-share/mobile/cameroon
+[R3b] https://almanac.httparchive.org/en/2024/page-weight
+[R3b] https://almanac.httparchive.org/en/2024/cdn
+[R3b] https://almanac.httparchive.org/en/2024/performance
+[R3b] https://web.dev/articles/rail
+[R3b] https://cloud.google.com/about/locations
+[R3b] https://www.worldbank.org/en/country/cameroon (redirigée vers /ext/en/country/cameroon)
+
+### R4 — R4_analyste_wireframes.txt — 18 lignes contenant une URL (sources lues ET tentatives inaccessibles, selon la section du rapport)
+[R4] S1. Understanding SC 2.5.8 Target Size (Minimum) - W3C (WAI) - https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html - date de publication non lue.
+[R4] S2. Understanding SC 3.3.8 Accessible Authentication (Minimum) - W3C - https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html - date non lue.
+[R4] S3. Understanding SC 3.3.7 Redundant Entry (Level A) - W3C - https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html - date non lue.
+[R4] S4. Understanding SC 1.4.3 Contrast (Minimum) - W3C - https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html - date non lue. (extraction ciblee)
+[R4] S5. Largest Contentful Paint (LCP) - web.dev (Google) - https://web.dev/articles/lcp - publie 2019-08-08, maj 2025-09-04.
+[R4] S6. Interaction to Next Paint (INP) - web.dev (Google) - https://web.dev/articles/inp - publie 2022-05-06, maj 2025-09-02.
+[R4] S7. Cumulative Layout Shift (CLS) - web.dev (Google) - https://web.dev/articles/cls - maj 2023-04-12.
+[R4] S8. Checkout Optimization: 5 Ways to Minimize Form Fields in Checkout - Baymard Institute - https://baymard.com/blog/checkout-flow-average-form-fields - publie 2024-06-26.
+[R4] S9. Tree Testing: Evaluate Menu Labels and Categories - Nielsen Norman Group - https://www.nngroup.com/articles/tree-testing/ - 2023-08-06, revu 2026-08-19.
+[R4] S10. Website Forms Usability: Top 10 Recommendations - Nielsen Norman Group - https://www.nngroup.com/articles/web-form-design/ - 2016-05-01.
+[R4] S11. Address pattern (Ask users for an address) - GOV.UK Design System (GDS) - https://design-system.service.gov.uk/patterns/addresses/ - date non lue. (extraction ciblee)
+[R4] S12. Text input component - GOV.UK Design System (GDS) - https://design-system.service.gov.uk/components/text-input/ - date non lue. (extraction ciblee)
+[R4] S13. autocomplete attribute - MDN Web Docs (Mozilla) - https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/autocomplete - date non lue.
+[R4] S14. Mobile Operating System Market Share Africa - StatCounter Global Stats - https://gs.statcounter.com/os-market-share/mobile/africa - novembre 2026.
+[R4] S15. Digital 2024: Cameroon - DataReportal (Kepios) - https://datareportal.com/reports/digital-2024-cameroon - 2024 (donnees janv. 2024). (extraction ciblee)
+[R4] S16. Web Almanac 2024 - Performance - HTTP Archive - https://almanac.httparchive.org/en/2024/performance - 2024. (extraction ciblee)
+[R4] - https://baymard.com/blog/guest-checkout : repond 200 mais ne renvoie qu'un mur d'acces (48 caracteres) ; non lue, donc pas de chiffre Baymard sur le checkout invite.
+[R4] - https://developer.mozilla.org/.../inputmode et https://www.w3.org/WAI/tutorials/forms/ : pages recuperees mais contenu trop mince/non exploite ; non comptees.
+
+### R5 — R5_analyste_parcours.txt — 14 lignes contenant une URL (sources lues ET tentatives inaccessibles, selon la section du rapport)
+[R5] S1. "Digital 2025: Cameroon" - DataReportal (Kepios, avec GSMA Intelligence, Ookla, Meta ads). Publication : 2025 (date exacte non relevée). URL : https://datareportal.com/reports/digital-2025-cameroon
+[R5] S2. "Mobile Operating System Market Share in Cameroon - November 2026" - StatCounter Global Stats. Publication : novembre 2026 (mise à jour mensuelle). URL : https://gs.statcounter.com/os-market-share/mobile/cameroon
+[R5] S3. "Cart Abandonment Rate: 50 Statistics (2026)" - Baymard Institute. Publication : page 2026 (études 2006-2025). URL : https://baymard.com/lists/cart-abandonment-rate
+[R5] S4. "Don't Force Users to Register Before They Can Buy" - Nielsen Norman Group. Publication : 2015-07-05. URL : https://www.nngroup.com/articles/optional-registration/
+[R5] S5. "Pricing on the WhatsApp Business Platform" (Meta for Developers) - Meta. Mise à jour affichée : 18 nov. 2026 ; tarifs en vigueur 1er oct. 2026. URL : https://developers.facebook.com/docs/whatsapp/pricing
+[R5] S6. "Service messages" (Meta for Developers, WhatsApp Business Platform). Date non relevée. URL : https://developers.facebook.com/docs/whatsapp/cloud-api/guides/send-messages
+[R5] S7. "QR Codes and Short Links" (Meta for Developers). Date non relevée. URL : https://developers.facebook.com/docs/whatsapp/business-management-api/qr-codes
+[R5] S8. "The Global Findex Database 2025" (page de présentation) - Banque mondiale. Publication : 2025. URL : https://www.worldbank.org/en/publication/globalfindex
+[R5] S9. "Cameroon Digital Economy Assessment - Country Diagnostic" (DE4A) - Banque mondiale. Publication : juin 2020. URL : https://thedocs.worldbank.org/en/doc/379941605627277587-0090022020/original/DE4ACameroonCountryDiagnosticJun26.pdf
+[R5] S10. "Women and E-commerce in Africa" (Digital2Equal) - IFC. Publication : 2021 (données ventes 2019-T3 2020). URL : https://www.ifc.org/content/dam/ifc/doc/mgrt/202105-digital2equal-women-and-e-commerce-africa.pdf
+[R5] S11. "Country Private Sector Diagnostic: Cameroon" - IFC. Publication : 2023 (indiquée par l'URL "2023-delta" ; données jusqu'à 2019). URL : https://www.ifc.org/content/dam/ifc/doc/2023-delta/cpsd-cameroon-en.pdf
+[R5] S12. "Mobile Money accounted for $2 trillion in transactions in 2025..." - GSMA Newsroom. Publication : 24 mars 2026 (rapport State of the Industry on Mobile Money 2026). URL : https://www.gsma.com/newsroom/press-release/mobile-money-accounted-for-2-trillion-in-transactions-in-2025-doubling-since-2021-as-active-accounts-continue
+[R5] S13. "The State of Broadband in Africa/Measuring digital development: Facts and Figures 2025 - Africa" (SDDT 2025) - UIT (ITU). Publication : 2025 (données 2024). URL : https://www.itu.int/itu-d/reports/statistics/wp-content/uploads/sites/5/2025/04/2500037E_SDDT_2025_Africa_FINAL.pdf
+[R5] Lu mais non exploitable : www.art.cm (page d'accueil du régulateur, 2 déc. 2026) : actualités (plan stratégique 2026-2030, appels d'offres), aucune statistique d'abonnés ou de débits sur la page. https://www.itu.int/en/ITU-D/Statistics/Pages/facts/default.aspx : liste de publications seulement.
+
+### R6 — R6_exploitation_commerciale.txt — 16 lignes contenant une URL (sources lues ET tentatives inaccessibles, selon la section du rapport)
+[R6] S1. Carts API (inventory modes, reservations) - commercetools - https://docs.commercetools.com/api/projects/carts - date de publication : non indiquee (documentation vivante).
+[R6] S2. Inventory API - commercetools - https://docs.commercetools.com/api/projects/inventory - date : non indiquee.
+[R6] S3. Managing limited inventory with Checkout Sessions - Stripe - https://docs.stripe.com/payments/checkout/managing-limited-inventory - date : non indiquee.
+[R6] S4. Accept an OXXO payment (voucher paye en especes) - Stripe - https://docs.stripe.com/payments/oxxo/accept-a-payment - date : non indiquee.
+[R6] S5. OAT-021 Denial of Inventory - OWASP (Automated Threats to Web Applications), lu via le depot GitHub officiel du projet - https://raw.githubusercontent.com/OWASP/www-project-automated-threats-to-web-applications/master/assets/oats/EN/OAT-021_Denial_of_Inventory.md (page du projet lue aussi : https://owasp.org/www-project-auto
+[R6] S6. SELECT ... FOR UPDATE / NOWAIT / SKIP LOCKED - PostgreSQL (documentation courante) - https://www.postgresql.org/docs/current/sql-select.html - date : non indiquee. Lecture partielle (section sur le verrouillage de lignes).
+[R6] S7. Cart Abandonment Rate: 50 Statistics (2026) - Baymard Institute - https://baymard.com/lists/cart-abandonment-rate - mise a jour 2026 (page indiquee "2026").
+[R6] S8. Digital 2024: Cameroon - DataReportal (Kepios) - https://datareportal.com/reports/digital-2024-cameroon - donnees de janvier 2024.
+[R6] S9. Cameroon Digital Economy Country Diagnostic (DE4A) - Banque mondiale - https://thedocs.worldbank.org/en/doc/379941605627277587-0090022020/original/DE4ACameroonCountryDiagnosticJun26.pdf - juin 2020 (donnees souvent de 2017-2018).
+[R6] S10. Women and e-commerce in Africa (Digital2Equal) - IFC (Groupe Banque mondiale) - https://www.ifc.org/content/dam/ifc/doc/mgrt/202105-digital2equal-women-and-e-commerce-africa.pdf - mai 2021 (d'apres l'URL ; la date n'a pas ete confirmee dans le texte lu).
+[R6] S11. Strategie nationale de commerce electronique pour le Cameroun - Secretariat du Commonwealth, publiee sur le site du MINCOMMERCE - https://www.mincommerce.gov.cm/sites/default/files/documents/strategie-nationale-du-commerce-electronique-cameroun.pdf - septembre 2019. Lecture partielle (document de plus de 9 000 lignes : sect
+[R6] S12. Loi n 2010/021 du 21 decembre 2010 regissant le commerce electronique au Cameroun - MINCOMMERCE (texte officiel PDF) - https://www.mincommerce.gov.cm/sites/default/files/documents/loi-n-2010-021-du-21-decembre-2010-regissant-le-commerce-electronique-au-cameroun.pdf - promulgation 21 decembre 2010. Texte lu en entier (48 art
+[R6] S13. Loi-cadre n 2011/012 du 6 mai 2011 portant protection du consommateur au Cameroun - ART (Agence de regulation des telecommunications), texte PDF - https://www.art.cm/sites/default/files/documents/loi_cadre_2011_012_06052011_protect_conso.pdf - 6 mai 2011. Lue en grande partie (articles 1 a 17 relus avec precision ; le reste
+[R6] S14. Textes du secteur des TIC - ANTIC (Agence nationale des technologies de l'information et de la communication, site officiel) - https://www.antic.cm/index.php/fr/info-tic/textes-du-secteur-des-tic.html - date : non indiquee.
+[R6] S15. Loi 2010/012 relative a la cybersecurite et a la cybercriminalite - copie de CIPIT / ICT Policy Africa (traduction anglaise) - https://ictpolicyafrica.org/fr/document/2xyan42talo - date : 21 decembre 2010 (texte). LECTURE PARTIELLE : seule la page 1 (sur 26) a pu etre lue (la pagination n'a pas fonctionne en lecture directe
+[R6] - www.ictpolicyafrica.org (avec www) : refuse par le proxy (403) ; version English de la loi 2010/012 (https://ictpolicyafrica.org/en/document/vmzclcxix2a) : HTTP 429 (trop de requetes) apres plusieurs essais ; cyrilla.org : recherches 404 ; page de la loi 2011/012 sur cyrilla non ouverte (doublon de S13).

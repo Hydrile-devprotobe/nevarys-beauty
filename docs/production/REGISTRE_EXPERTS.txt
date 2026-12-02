@@ -1,0 +1,21 @@
+NÉVARYS BEAUTY — TRANSFORMATION V1 PRODUCTION — REGISTRE DES EXPERTS ET SOUS-SPÉCIALISTES
+==========================================================================================
+Mis à jour : 2026-12-02 (LOT 00). Il s'agit de RÔLES FONCTIONNELS tenus par des agents d'intelligence artificielle ; aucune
+personne réelle n'est impliquée ni présentée comme telle. Imbrication d'agents impossible dans cet environnement
+(voir TEST_AGENTS_ET_SOUS_AGENTS) : un agent = un sous-spécialiste, tous sous la coordination de l'assistant.
+
+LOT 00 — ARCHITECTE PRINCIPAL
+  Analyste dépôt        : R1, R1b (recherche) ; A1a, A1b (audit)       — exécutés (R1 24 pages/14 organismes ; R1b 16 pages/4 organismes)
+  Spécialiste données   : R2 (recherche)                                — exécuté (17 documents/10 organismes)
+  Spécialiste DevOps    : R3, R3b (recherche)                           — exécutés (24 documents/12 organismes ; 19 pages/12 organismes)
+LOT 00 — RESPONSABLE PRODUIT
+  Analyste wireframes   : R4 (recherche), A4 (audit)                    — exécutés (R4 16 pages/9 organismes)
+  Analyste parcours     : R5 (recherche), A3 (audit)                    — exécutés (R5 13 pages/9 organismes)
+  Spécialiste exploitation commerciale : R6 (recherche), A1b, A3        — exécutés (R6 15 documents/13 organismes)
+LOT 00 — LEADS COMPLÉMENTAIRES (audit)
+  Lead administration (RBAC, interfaces de gestion, reporting) : A2    — exécuté
+  Lead opérations (centre d'appels, entrepôt, livraison urbaine) : A3  — exécuté
+TEST : T0 (imbrication et accès web)                                   — exécuté
+
+LOTS SUIVANTS (non démarrés) : 01 UX/UI ; 02 Commerce ; 03 Admin-équipe ; 04 Affiliation ; 05 Commissions ;
+06 Mobile Money ; 07 Sécurité-QA ; 08 Production.

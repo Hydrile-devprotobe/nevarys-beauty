@@ -1,0 +1,20 @@
+NÉVARYS BEAUTY — TRANSFORMATION V1 PRODUCTION — JOURNAL DES MODIFICATIONS
+=========================================================================
+2026-12-02 — LOT 00 (préparation, lecture seule sur le code métier)
+  + docs/production/ : DECISIONS, PROGRESS, CHANGELOG, RISQUES, BLOCAGES, REGISTRE_SOURCES, REGISTRE_EXPERTS
+  + docs/production/rapports/LOT_00/ : rapports individuels et rapport consolidé, index, archive ZIP
+  + Environnement (hors dépôt) : 36 domaines de documentation ajoutés à la liste réseau autorisée (2 demandes validées)
+  + Hors dépôt : sauvegarde vérifiée de la base locale (968 entrées lisibles), copie isolée « nevarys_lot00 » migrée
+  = Aucun fichier de code, de migration, de configuration ou de dépendance modifié ni ajouté par ce lot.
+
+ERRATA — erreurs de l'assistant relevées pendant le lot 00 (livrables antérieurs)
+  E-01  « 83 sections / 83 pages » (docs/v7/18-REFONTE-MENU-WORKSHOP.md et message du 28/11) : le dépôt compte 77 sections
+        (workshop/sections.py:28-645, audit A2). Le chiffre 83 était erroné. Les 77 sections sont toutes rangées une fois.
+  E-02  Dossier de wireframes (09-exports) : « 10 composants » est faux (11) ; « 3 à 6 cibles < 24 px » est faux
+        (3 à 5 selon 07-mesures-structurelles.json) ; la diapositive 60 cite « LCP 1,6 s mesuré » (mesure du 02/12,
+        docs/v7/17-PERFORMANCE-V7.md) alors que docs/stitch-integration/06-PERFORMANCE.md donne 2,03 s (mesure plus ancienne) :
+        deux mesures différentes à réconcilier. Le PDF est en 16:9 (pas A4). Non corrigés (dossier validé, hors périmètre).
+  E-03  Le commit 4074733 (wireframes) a rendu la CI rouge : lint E501 et format dans scripts/wireframes/assembler.py.
+        J'avais poussé ce commit sans lancer le lint sur ces scripts. Non corrigé dans ce lot (voir BLOCAGES B-05).
+  E-04  Décision de menu du 28/11 « paiement à la livraison : non » remplacée par la décision du propriétaire :
+        « à étudier, ni exclu ni activé » (DECISIONS DEC-014).

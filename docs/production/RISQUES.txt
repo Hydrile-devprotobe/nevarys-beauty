@@ -1,0 +1,58 @@
+NÉVARYS BEAUTY — TRANSFORMATION V1 PRODUCTION — REGISTRE DES RISQUES
+=====================================================================
+Mis à jour : 2026-12-02 (LOT 00). Sources : rapports du LOT 00 (docs/production/rapports/LOT_00/). Niveaux : C critique, E élevé,
+M moyen, F faible. Les références fichier:ligne sont celles des rapports d'audit (non revérifiées une à une).
+
+ID     Niv.  Risque                                                                       Preuve / rapport
+R-01   C     Le cœur de la V1 n'existe pas dans le code : réservation sans paiement, centre d'appels,   MATRICE_PRIORITES_V1 ;
+             commandes assistées, WhatsApp, vendeurs affiliés, liens personnels, attribution,         ANALYSE_COMMANDES_ASSISTEES
+             commissions, retraits Mobile Money (9 capacités ABSENTES sur 20). Aucune mention
+             « affili » dans le code ; Commande.canal = web ou app seulement (orders/models.py:60-63).
+R-02   C     Paiements Mobile Money : adaptateur par défaut SIMULÉ (nevarys/settings/base.py:210) ;    INVENTAIRE ; MATRICE_PRIORITES_V1
+             Notch Pay jamais validé sur compte réel ; MTN et Orange non intégrés en direct ;
+             l'interface fournisseur n'a aucune méthode de décaissement (payments/fournisseurs/base.py).
+R-03   E     E-mail obligatoire à la commande invitée (storefront/achat.py:189) alors que le SMTP de     CARTOGRAPHIE_PARCOURS ; INVENTAIRE
+             production et les SMS n'existent pas : le lien de suivi n'a pas de canal d'envoi fiable.
+R-04   E     Jeton de suivi : bonne conception (HMAC, empreinte stockée) mais sans expiration ni          CARTOGRAPHIE_PARCOURS
+             révocation ; une rotation de SECRET_KEY invalide tous les liens envoyés ; /suivi/<jeton>/
+             sans limitation de débit ; limiteur en cache local par processus (2 workers) ;
+             /contact/<jeton>/ non masqué dans le journal Gunicorn.
+R-05   E     Stock : blocage de 15 min conçu pour un paiement immédiat ; une commande « à vérifier »     CARTOGRAPHIE_PARCOURS
+             garde son stock réservé sans limite de temps (payments/services.py:125-133) ; lots
+             fournisseurs jamais décrémentés à la vente.
+R-06   E     Pas d'idempotence côté web ni de limitation de débit sur la création de commande web et      CARTOGRAPHIE_PARCOURS
+             sur POST /api/checkouts : double soumission et abus de réservation possibles.
+R-07   E     Rôles grossiers : 3 groupes (Direction = toutes permissions) ; pas de rôles administrateur,   AUDIT_MENUS_ADMINISTRATION
+             collaborateur, affilié ; pas de permission de lecture seule en finance ; un affilié ne peut
+             pas être un utilisateur WORKSHOP (exige is_staff, groupe et MFA).
+R-08   E     Couplage au total de chaque commande : cartes cadeaux, promotions, fidélité, parrainage        AUDIT_DECISIONS_V7
+             (orders/services.py, payments/services.py, contraintes SQL). Toute suppression exige une
+             autorisation distincte pour migration destructive.
+R-09   M     cycle_rapports est dans la boucle commune des tâches (nevarys_taches.py:48) : un échec    ANALYSE_WORKSHOP_BEAUTY
+             pourrait empêcher boxes_cycle et le traitement des messages sortants. NON EXÉCUTÉ.
+R-10   M     Rapports planifiés : aucun e-mail envoyé, fichiers jamais purgés.                          ANALYSE_WORKSHOP_BEAUTY
+R-11   E     La CI de la branche est ROUGE depuis le commit 4074733 (33 lignes trop longues et un       RAPPORT_ETAT_REFERENCE_TECHNIQUE
+             format dans scripts/wireframes/assembler.py, ajouté par l'assistant avant le LOT 00).
+             Non corrigé : hors périmètre du lot 00 (autorisation de commit limitée aux documents).
+R-12   M     La base de développement locale a 2 migrations en retard (messaging.0002, operations.0021). RAPPORT_ETAT_REFERENCE_TECHNIQUE
+             Non appliquées (hors périmètre). Sur la copie isolée, elles s'appliquent sans erreur.
+R-13   E     Droit : la loi 2024 sur les données personnelles n'a pas pu être lue (aucune source officielle); RECHERCHE_R6
+             délais de rétractation divergents (15 j loi 2010/021 art. 20 ; 14 j loi 2011/012 art. 7) ;
+             application aux commandes par téléphone/WhatsApp à trancher (art. 12 al. 4) ; parfums descellés.
+             Ce n'est pas un avis juridique : un juriste camerounais doit valider.
+R-14   M     Données de marché anciennes ou absentes : paiement à la livraison (2018-2021), Mobile Money   RECHERCHE_R5 ; R3b
+             (2017-2018), aucun débit mobile ni latence pour le Cameroun ; aucune donnée Douala/Yaoundé.
+             Toute décision d'hébergement exige des mesures réelles depuis des réseaux camerounais.
+R-15   M     Aucune donnée d'usage réel (pas de production) : la simplification repose sur le raisonnement. AUDIT_DECISIONS_V7
+R-16   M     Les wireframes sont dérivés de la V7 (référence circulaire) ; le dossier contient 3 erreurs     ANALYSE_WIREFRAMES_VS_EXISTANT
+             factuelles à corriger (composants 10→11 ; cibles 3–6→3–5 ; mention « version validée »).
+R-17   M     Parcours : e-mail et opérateur obligatoires, pas de prénom séparé, quantité seulement au      CARTOGRAPHIE_PARCOURS
+             panier, panier obligatoire : 3 écrans et 8-9 interactions pour acheter ; objectif < 60 s non mesuré
+             avec de vrais utilisateurs.
+R-18   M     Environnements protégés GitHub : sur dépôt privé, relecteurs requis réservés aux plans payants  RECHERCHE_R3b
+             (plan du dépôt à vérifier).
+R-19   F     Application mobile : 0/12 éléments testés sur appareil réel ; classée priorité 2.              AUDIT_DECISIONS_V7
+R-20   M     Autorisation réseau : 36 domaines de documentation ont été ajoutés à l'environnement          BLOCAGES
+             PERSONNEL (valable pour toutes les sessions futures). À retirer si non souhaité.
+R-21   M     Limite d'utilisation du compte (5 h) atteinte pendant le lot ; coût d'environ 2,6 millions de  TEST_AGENTS
+             jetons pour le lot 00 : à anticiper pour les lots suivants.
