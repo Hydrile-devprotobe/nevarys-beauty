@@ -1,0 +1,177 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — Recherche — analyste parcours
+==============================================================================
+Date de génération  : 2026-12-02 (UTC)
+Mission             : LOT 00 — architecture logicielle, audit technique et gouvernance de projet
+Expert principal    : Architecte principal / Responsable produit
+Sous-spécialistes   : voir le contenu
+Exécution           : agents spécialisés réels (un seul niveau, sous la coordination de l'assistant)
+Statut du rapport   : voir le contenu
+Contenu             : texte de l'agent repris tel quel, sans réécriture (R5_analyste_parcours.txt, R5_analyste_parcours_tentative1_reseau_bloque.txt)
+Règle               : rien n'est présenté comme vérifié sans preuve ; les mentions NON VÉRIFIÉ sont conservées.
+==============================================================================
+
+----- Source : R5_analyste_parcours.txt -----
+
+RAPPORT R5 - ANALYSTE PARCOURS - LOT 00 NEVARYS BEAUTY
+Date de consultation de toutes les sources : 2026-12-02. Recherche documentaire uniquement (dépôt non audité, rien modifié).
+
+1. OBJECTIF
+Établir ce que disent des sources fiables sur : (1) WhatsApp commerce/service client ; (2) Mobile Money et inclusion financière au Cameroun ; (3) équipements, Android, connexions ; (4) abandon de panier et compte obligatoire ; (5) réservation sans paiement, confiance, paiement à la livraison en Afrique. Distinction Cameroun / Afrique subsaharienne (ASS) / monde.
+
+2. SOURCES LUES (pages réellement ouvertes ; 13 pages, 9 organismes)
+Mention : "lu" = texte intégral récupéré et passages pertinents relus. Les extraits de moteur de recherche ne sont pas utilisés comme preuve (voir section 6 pour les éléments non vérifiés).
+
+S1. "Digital 2025: Cameroon" - DataReportal (Kepios, avec GSMA Intelligence, Ookla, Meta ads). Publication : 2025 (date exacte non relevée). URL : https://datareportal.com/reports/digital-2025-cameroon
+ Constats (janvier 2025, Cameroun) : population 29,5 M ; 60,2 % urbaine ; âge médian 18 ans ; 25,5 M connexions mobiles cellulaires (86,3 % de la population, avec doublons possibles) ; 83,6 % des connexions "large bande" (3G/4G/5G), à ne pas lire comme usage data ; 12,4 M internautes = 41,9 % (stable sur un an, 58,1 % hors ligne) ; 5,45 M identités de réseaux sociaux = 18,5 % de la population (35,4 % des 18+) ; 58,3 % hommes ; débit médian FIXE Ookla 9,48 Mbps (-8,3 % sur 12 mois) - pas de débit mobile relevé. DataReportal avertit que les chiffres sociaux sont revus/corrigés d'une année à l'autre.
+ Applicabilité : cadrage de la cible (moins de la moitié des habitants en ligne ; Douala/Yaoundé = urbain, probablement mieux connecté que la moyenne nationale, non prouvé ici).
+
+S2. "Mobile Operating System Market Share in Cameroon - November 2026" - StatCounter Global Stats. Publication : novembre 2026 (mise à jour mensuelle). URL : https://gs.statcounter.com/os-market-share/mobile/cameroon
+ Constats (trafic web mesuré, nov. 2026) : Android 84,07 % ; iOS 15,83 % ; Windows 0,08 % ; KaiOS 0,02 % ; Linux 0,01 %. Méthode : parts de pages vues sur les sites du réseau StatCounter, pas parc d'appareils ni population.
+ Applicabilité : concevoir Android-first ; iOS non négligeable (environ 1 visite sur 6.5 en trafic web) ; KaiOS/feature phones quasi absents du trafic web.
+
+S3. "Cart Abandonment Rate: 50 Statistics (2026)" - Baymard Institute. Publication : page 2026 (études 2006-2025). URL : https://baymard.com/lists/cart-abandonment-rate
+ Constats (monde, surtout USA/UE) : taux moyen d'abandon 70,22 % (moyenne non pondérée de 50 études, fourchette 55-84 %). Enquête sur adultes e-acheteurs US : 42 % ont déjà abandonné "juste pour regarder" ; hors ce segment, raisons : 40 % coûts supplémentaires trop élevés, 20 % livraison trop lente, 19 % pas confiance pour donner sa carte, 18 % le site exigeait de créer un compte, 17 % checkout trop long/compliqué, 12 % impossible de voir le coût total d'avance, 9 % pas assez de moyens de paiement. Checkout US moyen : 23,48 éléments de formulaire contre 12-14 idéal. Baymard affirme que l'abandon est plus risqué sur mobile (formulaires) sans chiffre donné sur cette page. Conseils : coût total tôt, achat invité, moins de champs.
+ Applicabilité : bonne preuve que le compte obligatoire coûte (18 %) mais mesure US/UE ; non transposable en pourcentage au Cameroun.
+
+S4. "Don't Force Users to Register Before They Can Buy" - Nielsen Norman Group. Publication : 2015-07-05. URL : https://www.nngroup.com/articles/optional-registration/
+ Constats (qualitatif, tests utilisateurs) : l'inscription obligatoire est une plainte récurrente ; seul élément non déjà demandé au checkout = le mot de passe ; recommander achat invité avec création de compte optionnelle (y compris après l'achat), en l'annonçant avant le checkout. Pas de chiffre sur cette page. Ancienneté : 11 ans.
+ Applicabilité : soutient directement "compte facultatif" et suivi sans compte.
+
+S5. "Pricing on the WhatsApp Business Platform" (Meta for Developers) - Meta. Mise à jour affichée : 18 nov. 2026 ; tarifs en vigueur 1er oct. 2026. URL : https://developers.facebook.com/docs/whatsapp/pricing
+ Constats : facturation par message depuis le 1er juil. 2025 ; messages de l'utilisateur vers l'entreprise gratuits ; messages hors modèle (texte libre) possibles seulement dans la fenêtre de service de 24 h qui s'ouvre/se renouvelle à chaque message de l'utilisateur ; hors fenêtre, modèles (templates) catégorisés marketing/utilitaire/authentification (payants) ; messages de service ; fenêtre d'entrée gratuite (ex. publicité "click to WhatsApp") ; 47 marchés tarifaires (Cameroun rate card non relevée - non vérifié).
+ Applicabilité : un centre d'appels répondant en WhatsApp dans les 24 h après le message client est gratuit/service ; relances proactives (confirmation, suivi) exigent des modèles approuvés et payants (coût Cameroun à vérifier).
+
+S6. "Service messages" (Meta for Developers, WhatsApp Business Platform). Date non relevée. URL : https://developers.facebook.com/docs/whatsapp/cloud-api/guides/send-messages
+ Lecture limitée : seule la navigation/structure (catégories de modèles : marketing, utilitaire dont réservation/appointment, authentification, catalogue) a été exploitable ; je ne m'appuie sur S5 pour la règle des 24 h.
+ Applicabilité : faible (confirme l'existence de modèles utilitaires pour réservations).
+
+S7. "QR Codes and Short Links" (Meta for Developers). Date non relevée. URL : https://developers.facebook.com/docs/whatsapp/business-management-api/qr-codes
+ Constats : codes QR/liens courts (wa.me/message/...) ouvrent une conversation sans saisir de numéro ; message prérempli jusqu'à 140 caractères ; 2 000 codes/liens max par numéro ; pas d'analytique sur ces liens (confidentialité). Modifiables/supprimables.
+ Applicabilité : liens de commande/affiliation par WhatsApp : message prérempli limité à 140 caractères pour QR/short link ; attribution d'un vendeur affilié ne peut pas compter sur l'analytique native.
+ Note : la page du Centre d'aide "How to use click to chat" (format wa.me/numéro?text=) n'a pas pu être lue (voir inaccessibles).
+
+S8. "The Global Findex Database 2025" (page de présentation) - Banque mondiale. Publication : 2025. URL : https://www.worldbank.org/en/publication/globalfindex
+ Constats lus : 79 % des adultes dans le monde ont un compte ; 40 % des adultes des économies en développement ont épargné dans un compte financier en 2024 (+16 points depuis 2021) ; la mobile money et les comptes numériques sont présentés comme moteurs ; nouveau "Digital Connectivity Tracker". Aucune donnée Cameroun sur cette page ; pages /Data et /Report : 404 ou sans contenu utile.
+ Applicabilité : contexte mondial seulement.
+
+S9. "Cameroon Digital Economy Assessment - Country Diagnostic" (DE4A) - Banque mondiale. Publication : juin 2020. URL : https://thedocs.worldbank.org/en/doc/379941605627277587-0090022020/original/DE4ACameroonCountryDiagnosticJun26.pdf
+ Constats (Cameroun, données 2014-2018, anciennes) : comptes mobile money détenus par 15,1 % des adultes (Findex 2017 ; Gabon 43,6 %, Côte d'Ivoire 38,9 %, Sénégal 31,8 %) ; accès aux services financiers 34,6 % en 2017 ; 0,5 % des Camerounais ont une carte de crédit, 2 % ont fait/reçu des paiements mobiles, 0,7 % achètent/payent des factures en ligne (We Are Social/GSMA, janv. 2018) ; Jumia collectait 90 % des paiements après livraison en espèces et 10 % électroniquement (2018) ; les plateformes e-commerce butent sur la confiance, l'accès au mobile money et la logistique.
+ Applicabilité : indique la prépondérance historique du paiement en espèces à la livraison ; données de 2017-2018, à ne pas présenter comme actuelles.
+
+S10. "Women and E-commerce in Africa" (Digital2Equal) - IFC. Publication : 2021 (données ventes 2019-T3 2020). URL : https://www.ifc.org/content/dam/ifc/doc/mgrt/202105-digital2equal-women-and-e-commerce-africa.pdf
+ Constats (Afrique, e-commerce 2020) : les commandes sont "overwhelmingly" réglées en paiement à la livraison (COD), avec implications (efficacité, sécurité, retours) ; lien avec 57 % d'adultes non bancarisés/sous-servis (Goldstein 2019) ; 28 % des Africains utilisent internet en 2020 (UIT 2020) ; logistique de dernier kilomètre difficile (adresses non universelles) ; le "social commerce" (Facebook, WhatsApp) est défini et analysé comme canal de vente. Pas de pourcentage COD chiffré relevé sur les passages lus.
+ Applicabilité : soutient l'option paiement à la livraison/réservation avec confirmation d'appel ; adresses = renseigner un repère/localisation.
+
+S11. "Country Private Sector Diagnostic: Cameroon" - IFC. Publication : 2023 (indiquée par l'URL "2023-delta" ; données jusqu'à 2019). URL : https://www.ifc.org/content/dam/ifc/doc/2023-delta/cpsd-cameroon-en.pdf
+ Constats (Cameroun, 2013-2019) : connexions mobiles passées de 71 % (2013) à 81 % (2019) de la population ; internet de 10 % à 23 % (2019) ; couverture haut débit mobile élevée mais abonnement faible : abordabilité et culture numérique = principaux freins ; classé 23e sur 27 pays africains en abordabilité internet (2017) ; opérateurs Orange, MTN, Viettel, CAMTEL ; comptes bancaires 27 % des adultes, 44 % avec établissements non bancaires (2018) ; comptes de monnaie électronique 6,1 M en 2018 (45 % des adultes selon le texte), 82 % avec au moins une transaction mensuelle ; valeur des transactions mobile money passée de 3 444 à 6 469 Md FCFA (2017-2018, 30 % du PIB) ; Findex 2017 : 35 % d'adultes ont un compte ; e-commerce "en difficulté" (retrait d'opérateurs).
+ Applicabilité : le Mobile Money est la principale voie de paiement électronique ; chiffres antérieurs à 2020 (écart de 5-7 ans avec Findex 2025).
+
+S12. "Mobile Money accounted for $2 trillion in transactions in 2025..." - GSMA Newsroom. Publication : 24 mars 2026 (rapport State of the Industry on Mobile Money 2026). URL : https://www.gsma.com/newsroom/press-release/mobile-money-accounted-for-2-trillion-in-transactions-in-2025-doubling-since-2021-as-active-accounts-continue-to-grow/
+ Constats (monde, 2025) : plus de 2 000 Md USD de transactions ; 2,3 Md de comptes enregistrés (+268 M) ; comptes actifs 30 jours +15 % à 593 M ; la plupart des nouveaux comptes viennent d'Afrique subsaharienne ; usage mensuel = 25,7 % des comptes, donc près de 75 % inactifs mensuellement ; fraude répandue ; taxes de transaction poussent certains vers le cash. Aucune donnée Cameroun sur cette page.
+ Applicabilité : contexte ASS/monde ; prudence sur inscrits vs actifs.
+
+S13. "The State of Broadband in Africa/Measuring digital development: Facts and Figures 2025 - Africa" (SDDT 2025) - UIT (ITU). Publication : 2025 (données 2024). URL : https://www.itu.int/itu-d/reports/statistics/wp-content/uploads/sites/5/2025/04/2500037E_SDDT_2025_Africa_FINAL.pdf
+ Constats (région Afrique, 2024) : haut débit mobile couvre 86 % de la population ; 4G 70 %, 16 % encore en 3G ; usage d'internet 38 % contre 68 % monde ; 4G/5G surtout urbaines ; forfait 2 Go = 4,2 % du RNB par habitant (médiane) contre cible 2 %. Les valeurs spécifiques au Cameroun sont dans des graphiques non extractibles par texte ; aucun chiffre Cameroun avancé.
+ Applicabilité : écart couverture/usage en ASS ; implique pages légères.
+
+Lu mais non exploitable : www.art.cm (page d'accueil du régulateur, 2 déc. 2026) : actualités (plan stratégique 2026-2030, appels d'offres), aucune statistique d'abonnés ou de débits sur la page. https://www.itu.int/en/ITU-D/Statistics/Pages/facts/default.aspx : liste de publications seulement.
+
+Nombre : 13 pages lues utilement (S1-S13) ; 9 organismes distincts : Kepios/DataReportal, StatCounter, Baymard, NN/g, Meta, Banque mondiale, IFC, GSMA, UIT. (IFC et Banque mondiale = deux organismes du même groupe ; comptés séparément car rapports indépendants, mais données de base Findex partagées.) Objectif de 10 sources atteint.
+
+3. SOURCES INACCESSIBLES OU NON EXPLOITABLES
+- faq.whatsapp.com (How to use click to chat, /5913398998672934, et /425247423114725) : page JavaScript, texte récupéré = titre seulement (52-72 caractères). Non lue : le format wa.me/numéro?text= n'est donc pas vérifié par lecture (seulement connu par ailleurs ; ne pas traiter comme fait sourcé).
+- Application WhatsApp Business (fonctions catalogue, messages d'absence, étiquettes) : aucune page de l'aide lue.
+- data.worldbank.org, digitalfinance.worldbank.org, openknowledge.worldbank.org : proxy refuse (403, hôtes non autorisés). Donc aucun chiffre Findex 2024 Cameroun lu.
+- worldbank.org/en/publication/globalfindex/Data et /Report : 404 ou page sans contenu ; microdata.worldbank.org non essayé.
+- www.gsma.com/sotir/ : 403 (Cloudflare), pas de rapport complet GSMA ; seules pages de presse lues. Pas de donnée GSMA Cameroun.
+- art.cm sans www : 403 proxy. www.art.cm : lu mais sans statistiques (observatoire non retrouvé).
+- almanac.httparchive.org/en/2024/mobile-web, nngroup.com/articles/checkout-usability, ifc.org e-conomy Africa 2020 : 404 (URL devinée).
+- Non tentés faute de temps : web.dev, ictpolicyafrica.org, cyrilla.org, antic.cm, mincommerce.gov.cm, UIT Facts and Figures 2026. Impact : aucune source locale sur débits mobiles réels au Cameroun, ni sur la réglementation e-commerce actuelle.
+
+4. MATRICE DE TRIANGULATION
+Thème A - Android dominant au Cameroun : StatCounter (84,07 %, nov. 2026, trafic web) seul chiffre direct. DataReportal : connexions mobiles, pas de parc par OS. Statut : source unique faisant autorité pour l'OS, divergence impossible à tester ; confiance moyenne-haute pour "Android majoritaire".
+Thème B - Internet partiellement adopté : DataReportal (41,9 % début 2025, Cameroun) ; IFC CPSD (23 % en 2019, Cameroun) ; UIT (38 % Afrique 2024) ; IFC 2021 (28 % Afrique 2020). 3-4 organismes concordants sur "minorité à moitié de la population en ligne" ; années/méthodes différentes (début 2025 vs 2019 ; Afrique vs Cameroun). Cohérent sur la tendance ; écart absolu non réconciliable.
+Thème C - Écart couverture / usage : UIT (86 % couverture haut débit mobile vs 38 % usage, Afrique 2024) ; IFC CPSD (couverture élevée, abonnement 23 %, abordabilité en cause, Cameroun 2019) ; DataReportal (83,6 % connexions large bande vs 41,9 % internautes). 3 organismes concordants.
+Thème D - Mobile Money comme voie principale de paiement numérique : Banque mondiale DE4A (15,1 % adultes, 2017), IFC CPSD (e-money 45 % des adultes en 2018 selon texte vs Findex 35 % comptes 2017), GSMA (ASS moteur, 25,7 % comptes actifs mensuels, monde 2025), Banque mondiale Findex page (monde). Divergence : 15,1 % (adultes avec compte mobile money, Findex 2017) vs 45 % (comptes e-money enregistrés/adultes, 2018, source Conseil national du crédit) : définitions différentes (comptes enregistrés vs adultes détenteurs), à ne pas comparer. Aucun chiffre Cameroun récent lu. Statut : divergence + données anciennes.
+Thème E - Paiement à la livraison dominant : Banque mondiale (Jumia Cameroun 90 % post-livraison, 2018) ; IFC 2021 (Afrique "overwhelmingly" COD, 2020). 2 organismes, concordants, anciens. Pas de source 2025-2026 : confiance moyenne sur l'ancienneté.
+Thème F - Compte obligatoire = frein : Baymard (18 % des abandonneurs hors "je regarde", US) ; NN/g (qualitatif 2015, recommande achat invité). 2 organismes concordants ; périmètre US/UE, aucun test Afrique.
+Thème G - WhatsApp (liens, fenêtre 24 h, coûts) : Meta seul (3 pages d'un même organisme) = source unique faisant autorité ; aucune étude d'usage indépendante sur WhatsApp commerce Afrique lue (IFC 2021 le cite comme "social commerce" sans chiffre extrait). DataReportal : 5,45 M identités sociales (Facebook comme plateforme majeure).
+Thème H - Réservation sans paiement/pré-commande : aucune source lue ne traite directement de la réservation sans paiement ; seulement inférence à partir de COD et de méfiance (IFC, Banque mondiale). Statut : lacune.
+
+5. CONCLUSIONS ET NIVEAU DE CONFIANCE
+1. Android domine le trafic web mobile au Cameroun (84,07 %, nov. 2026) avec iOS à 15,83 % ; concevoir pour Android d'abord mais ne pas exclure iOS. Confiance : moyenne-haute (source unique, mesure de trafic web).
+2. Moins de la moitié de la population est en ligne (41,9 %, début 2025 ; 38 % en Afrique 2024) alors que la couverture mobile haut débit est bien plus large : le frein est le coût et l'usage, pas seulement le réseau. Conséquence : parcours légers, peu de données, fonctionnant aussi par téléphone/WhatsApp. Confiance : moyenne-haute sur la direction, faible sur les valeurs urbaines Douala/Yaoundé (non lues).
+3. Le paiement à la livraison/en espèces était largement dominant dans l'e-commerce camerounais et africain (Jumia 90 % en 2018 ; Afrique 2020) ; les sources sont anciennes. Une offre de réservation sans paiement confirmée par appel est cohérente avec cette réalité, mais aucune source lue ne la mesure. Confiance : moyenne pour le constat, faible pour l'effet de la réservation.
+4. Mobile Money est la voie de paiement numérique crédible, mais les comptes enregistrés surestiment l'usage actif (monde 2025 : 25,7 % actifs mensuels ; Cameroun : aucune donnée récente lue). Ne pas supposer que tous les clients pourront payer par MTN/Orange Money ; garder une alternative. Confiance : moyenne.
+5. L'inscription obligatoire fait partie des causes d'abandon (18 % des abandons hors navigation, enquête US citée par Baymard) et NN/g recommande l'achat invité : le compte facultatif est conforme aux preuves, sans chiffre local. Confiance : haute pour la direction, faible pour l'ampleur au Cameroun.
+6. Côté WhatsApp : réponses libres gratuites seulement dans la fenêtre de 24 h après un message client ; relances sortantes = modèles approuvés payants ; messages utilisateur vers entreprise gratuits ; codes QR/liens courts limités à 140 caractères préremplis et sans analytique. Confiance : haute (documentation officielle) sur ces règles, mais tarif Cameroun et format wa.me non vérifiés.
+7. Réduire le formulaire, afficher le coût total et le délai tôt : Baymard (40 % coûts, 12 % total non visible, 17 % checkout long). Confiance : moyenne (US/UE).
+8. Les adresses non standardisées compliquent la livraison (IFC 2021) : prévoir quartier/repère/localisation partagée et confirmation d'adresse par appel. Confiance : moyenne.
+
+6. LIMITES ET CONTRADICTIONS
+- Dates : Cameroun mobile money/COD = 2017-2019 (Banque mondiale 2020, IFC 2023 sur données 2019) ; DataReportal = début 2025 ; StatCounter = nov. 2026 ; UIT = 2024 ; Baymard = 2006-2025. Écarts de 5 à 9 ans, ne pas mélanger.
+- Méthodes : StatCounter = trafic web, DataReportal = estimations modélisées (connexions avec doublons ; internautes avec délai de publication) ; Baymard = moyenne non pondérée d'études majoritairement US/UE ; Findex = enquête ménages adultes 15+.
+- Non lu et non utilisé : les résumés de moteur de recherche mentionnaient pour le Cameroun un taux de comptes de 60,9 % en 2024 et un doublement des paiements marchands numériques (Findex 2025) ; je n'ai PAS lu la page source, donc ces chiffres sont à traiter comme non vérifiés. Même remarque pour 4G ~70-71 % en Afrique (UIT : lu 70 % dans le PDF) ; l'UIT Facts and Figures 2026 (internet 42 % Afrique) n'a pas été ouvert.
+- Pas de données Cameroun sur : débit mobile médian (seul le fixe 9,48 Mbps lu), parts de smartphones vs téléphones simples, taux de possession de téléphone, usage de WhatsApp par les acheteurs, confiance dans la réservation sans paiement, frais Mobile Money.
+- Contradiction apparente : 15,1 % (Findex 2017) vs 45 % (e-money 2018) ; définitions différentes.
+- GSMA et ITU : sites partiellement bloqués ; aucune donnée Cameroun directe de ces organismes.
+
+7. CONSTATS À CONFRONTER AU CODE (pour un audit ultérieur)
+- Achat invité : le checkout fonctionne-t-il sans compte ? Le compte est-il proposé après la commande ? (NN/g, Baymard)
+- Nombre de champs du formulaire de commande (cible 12-14 éléments, Baymard) ; coût total et frais de livraison visibles avant la validation.
+- Parcours Android/mobile d'abord : poids de page, images, formulaires adaptés ; test sur iOS aussi (15,8 %).
+- Lien de commande WhatsApp : format du lien (wa.me avec texte), longueur du message prérempli (140 caractères si QR/lien court Meta), identifiant du vendeur affilié inclus dans le texte (pas d'analytique native).
+- Relances WhatsApp sortantes : usage de modèles approuvés vs messages libres dans la fenêtre de 24 h ; coût des modèles selon le tarif Cameroun (à vérifier).
+- Réservation sans paiement : message clair sur le statut "à confirmer par appel", délai de rappel, expiration ; option de paiement à la livraison.
+- Mobile Money : présence d'une alternative si MTN/Orange échoue ou si le client n'a pas de compte actif ; états d'échec/délai de paiement.
+- Adresse : champs repère/quartier/téléphone ; confirmation par appel.
+- Suivi par lien privé : fonctionne sans compte et sans application.
+
+----- Source : R5_analyste_parcours_tentative1_reseau_bloque.txt -----
+
+RAPPORT R5 - ANALYSTE PARCOURS (LOT 00, NEVARYS BEAUTY)
+Date de consultation : 2026-12-02
+
+1. OBJECTIF
+Recherche documentaire sur 5 axes : WhatsApp commerce, Mobile Money/inclusion financiere Cameroun, equipements/connexions mobiles Cameroun, abandon de panier et compte obligatoire, reservation sans paiement/confiance/paiement a la livraison en Afrique.
+
+2. SOURCES LUES
+Nombre de sources reellement lues en entier : 0 (zero).
+Aucune page n'a pu etre ouverte : le proxy du reseau de la session refuse toute connexion sortante (CONNECT 403 ; WebFetch : ENOTFOUND, hote hors des domaines autorises).
+Les extraits renvoyes par WebSearch (titres de pages microdata.worldbank.org, etc.) NE COMPTENT PAS comme lecture et ne sont donc pas utilises comme preuve.
+
+3. SOURCES TENTEES INACCESSIBLES (13)
+1. faq.whatsapp.com (WhatsApp FAQ, liens wa.me) - WebFetch ENOTFOUND ; curl 403
+2. www.gsma.com/sotir (GSMA State of the Industry Report) - ENOTFOUND ; curl 403
+3. datareportal.com/reports/digital-2025-cameroon (DataReportal/Kepios) - ENOTFOUND ; curl 403
+4. gs.statcounter.com (StatCounter, OS mobile Cameroun) - ENOTFOUND
+5. baymard.com/lists/cart-abandonment-rate (Baymard Institute) - ENOTFOUND ; curl 403
+6. www.worldbank.org (Global Findex) - curl 403
+7. unctad.org (CNUCED e-commerce) - curl 403
+8. www.ifc.org (IFC) - curl 403
+9. www.itu.int (UIT) - curl 403
+10. thedocs.worldbank.org/.../SSA-Mobile-Money-Note.pdf (Banque mondiale, note Mobile Money ASS) - curl 403
+11. microdata.worldbank.org/catalog/7880 (Findex 2025 microdonnees) - curl 403
+12. fred.stlouisfed.org/data/CMRFCMAAANUM (comptes Mobile Money actifs Cameroun, FMI FAS) - curl 403
+13. (non tentes faute de resolution reseau : art.cm, BEAC/COBAC, Meta business docs ; meme blocage probable)
+
+4. MATRICE DE TRIANGULATION
+Aucune conclusion ne peut etre triangulee : 0 source lue. Pour chaque axe (1 a 5) : AUCUNE DONNEE VERIFIEE.
+
+5. CONCLUSIONS
+Aucune conclusion chiffree n'est fournie (regle : aucun chiffre qui ne vienne d'une page lue).
+Pistes non verifiees (a traiter comme hypotheses, pas comme faits) :
+- H1 : WhatsApp tres repandu en Afrique francophone ; lien wa.me?text= permet un message prerempli (a verifier dans la doc Meta).
+- H2 : Mobile Money (MTN MoMo, Orange Money) pese davantage que les cartes bancaires au Cameroun (a verifier GSMA/Findex 2025).
+- H3 : Android largement majoritaire au Cameroun (a verifier StatCounter).
+- H4 : la creation de compte obligatoire figure parmi les causes d'abandon de panier (a verifier Baymard).
+- H5 : le paiement a la livraison/reservation sans paiement reduit la barriere de confiance (a verifier CNUCED/IFC).
+Seul element lu en extrait de moteur (non compte, non fiable) : les microdonnees Findex 2025 Cameroun sont non ponderees et ne sont pas des statistiques de population.
+
+6. LIMITES ET CONTRADICTIONS
+Blocage reseau total : la fiabilite de ce lot de recherche est nulle ; il doit etre refait apres autorisation des domaines (faq.whatsapp.com, developers.facebook.com, gsma.com, datareportal.com, gs.statcounter.com, baymard.com, worldbank.org, thedocs.worldbank.org, unctad.org, ifc.org, itu.int, art.cm).
+Ecarts de dates/methodes : non evaluables.
+
+7. CONSTATS A CONFRONTER AU CODE
+Aucun constat documentaire valide. A faire apres relecture : parcours sans compte obligatoire, lien wa.me prerempli, Mobile Money MTN/Orange, poids de page/legerete pour mobiles Android milieu de gamme, suivi par lien prive.

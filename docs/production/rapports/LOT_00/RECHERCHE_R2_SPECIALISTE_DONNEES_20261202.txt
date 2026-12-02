@@ -1,0 +1,374 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — Recherche — spécialiste données
+==============================================================================
+Date de génération  : 2026-12-02 (UTC)
+Mission             : LOT 00 — architecture logicielle, audit technique et gouvernance de projet
+Expert principal    : Architecte principal / Responsable produit
+Sous-spécialistes   : voir le contenu
+Exécution           : agents spécialisés réels (un seul niveau, sous la coordination de l'assistant)
+Statut du rapport   : voir le contenu
+Contenu             : texte de l'agent repris tel quel, sans réécriture (R2_specialiste_donnees.txt)
+Règle               : rien n'est présenté comme vérifié sans preuve ; les mentions NON VÉRIFIÉ sont conservées.
+==============================================================================
+
+----- Source : R2_specialiste_donnees.txt -----
+
+LOT 00 - R2 - SPECIALISTE DONNEES (PostgreSQL, modelisation transactionnelle, sauvegardes)
+Projet : NEVARYS BEAUTY (Django 5.2 / PostgreSQL). Date de consultation : 2026-12-02.
+Perimetre : recherche documentaire uniquement, aucun audit du depot.
+
+======================================================================
+1. OBJECTIF
+======================================================================
+Repondre, avec des sources reellement lues, a cinq questions :
+(1) concurrence sur stocks et reservations avec expiration ; (2) registre financier
+append-only a ecritures compensatoires ; (3) migrations Django/PostgreSQL sans
+interruption (expand/contract) ; (4) sauvegarde/restauration PostgreSQL testees ;
+(5) protection des donnees personnelles au Cameroun (loi recente ?) avec le RGPD en
+reference comparative.
+
+Methode et contrainte reseau : le proxy de la session n'autorise que GitHub
+(raw.githubusercontent.com, api.github.com), gitlab.com, pypi.org et registry.npmjs.org.
+Tous les sites web "classiques" (postgresql.org, docs.djangoproject.com, stripe.com,
+moderntreasury.com, brandur.org, cnil.fr, eur-lex, antic.cm, etc.) sont refuses (403 du
+proxy ou echec de resolution DNS). J'ai donc lu les sources PRIMAIRES hebergees sur ces
+plateformes : le texte source de la documentation officielle PostgreSQL (fichiers .sgml du
+depot postgres/postgres), le texte source de la doc Django (depot django/django), la doc de
+developpement de GitLab, etc. Les pages ont ete telechargees en entier (curl) et lues par
+extraits cibles (grep + lecture des sections pertinentes) ; je n'ai pas relu chaque page
+mot a mot (certaines font 100 000+ caracteres) : j'ai lu en entier les sections citees.
+
+======================================================================
+2. SOURCES REELLEMENT LUES (10 organismes independants ; 17 documents)
+======================================================================
+Regle : un organisme = une source independante pour la triangulation. Les documents
+supplementaires d'un meme organisme sont listes en sous-numeros (a, b, c...).
+Date de consultation de toutes les sources : 2026-12-02. Les dates de publication ne sont
+pas affichees dans les fichiers (branche master/main, version courante) : "non datee,
+branche courante".
+
+S1. PostgreSQL Global Development Group (documentation officielle, texte source SGML)
+ a. "Chapter 13. Concurrency Control" (mvcc.sgml, isolation des transactions)
+    URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/mvcc.sgml
+    Constat : en Read Committed, un UPDATE concurrent revoit la version mise a jour de la
+    ligne ciblee, ce qui convient pour des cas simples (exemple de virement de compte) mais
+    le mode est "unsuitable for commands that involve complex search conditions". Les
+    niveaux Repeatable Read et Serializable obligent l'application a etre prete a RETENTER
+    les transactions apres echec de serialisation ("Serialization Failure Handling" ; il peut
+    aussi etre judicieux de retenter les deadlocks).
+ b. "SELECT" (ref/select.sgml, clause de verrouillage)
+    URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/ref/select.sgml
+    Constat : FOR UPDATE / NO KEY UPDATE / SHARE / KEY SHARE ; NOWAIT leve une erreur au
+    lieu d'attendre ; SKIP LOCKED saute les lignes verrouillees, ce qui "provides an
+    inconsistent view of the data, so this is not suitable for general purpose work, but can
+    be used to avoid lock contention with multiple consumers accessing a queue-like table".
+ c. "Backup and Restore" (backup.sgml : dump SQL, sauvegarde au niveau fichier, archivage continu/PITR)
+    URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/backup.sgml
+    Constat : l'archivage continu repose sur archive_command et une sauvegarde de base
+    (pg_basebackup) ; la recuperation exige restore_command ; "Archive commands ... should
+    generally be designed to refuse to overwrite any pre-existing archive file" et il est
+    "advisable to test your proposed archive library" ; l'intervalle entre sauvegardes de base
+    determine le stockage WAL et la duree de rejeu a la restauration.
+ d. "pg_dump" (ref/pg_dump.sgml)
+    URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/ref/pg_dump.sgml
+    Constat : pg_dump fait des exports coherents sans bloquer lecteurs/ecrivains, MAIS "except
+    in simple cases, pg_dump is generally not the right choice for taking regular backups of
+    production databases" ; il ne dump qu'une base (roles/tablespaces : pg_dumpall) ; formats
+    custom/directory pour pg_restore selectif.
+ e. "pg_verifybackup" (ref/pg_verifybackup.sgml)
+    URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/ref/pg_verifybackup.sgml
+    Constat : verifie l'integrite d'une sauvegarde pg_basebackup contre backup_manifest, mais
+    "does not and cannot include every check" d'un serveur reel : il faut "still perform test
+    restores and verify that the resulting databases work as expected".
+ Applicabilite : socle faisant autorite pour verrous, isolation, PITR, test de restauration.
+ Non specifique Afrique ; le choix du stockage hors site est a l'operateur.
+
+S2. Django Software Foundation (documentation officielle Django, texte source RST, branche main)
+ a. QuerySet API reference, section select_for_update()
+    URL : https://raw.githubusercontent.com/django/django/main/docs/ref/models/querysets.txt
+    Constat : select_for_update(nowait, skip_locked, of, no_key) verrouille jusqu'a la fin de
+    la transaction ; no_key=True est reserve a PostgreSQL ; evalue en autocommit sur un backend
+    qui le supporte, cela leve TransactionManagementError ; avertissement : un TestCase
+    enveloppe le test dans une transaction et masque cette erreur, d'ou TransactionTestCase
+    pour tester les verrous.
+ b. "Database transactions" (atomic, ATOMIC_REQUESTS, durable)
+    URL : https://raw.githubusercontent.com/django/django/main/docs/topics/db/transactions.txt
+    Constat : mode autocommit par defaut ; transaction.atomic() ; durable=True garantit un
+    bloc atomic de plus haut niveau (RuntimeError s'il est imbrique) ; ATOMIC_REQUESTS
+    enveloppe chaque vue.
+ c. "Constraints reference" (CheckConstraint, UniqueConstraint)
+    URL : https://raw.githubusercontent.com/django/django/main/docs/ref/models/constraints.txt
+    Constat : UniqueConstraint accepte condition= (contrainte unique PARTIELLE, exemple "un
+    seul brouillon par utilisateur"), deferrable, nulls_distinct ; CheckConstraint(condition=Q(...))
+    (parametre nomme condition dans la version courante).
+ d. Contraintes PostgreSQL (ExclusionConstraint)
+    URL : https://raw.githubusercontent.com/django/django/main/docs/ref/contrib/postgres/constraints.txt
+    Constat : ExclusionConstraint (extension btree_gist requise pour melanger egalite et
+    chevauchement de plages) permet d'interdire des chevauchements.
+ e. "Migrations"
+    URL : https://raw.githubusercontent.com/django/django/main/docs/topics/migrations.txt
+    Constat : une migration est transactionnelle sous PostgreSQL ; atomic = False pour les
+    opera. non transactionnelles ; RunPython pour les migrations de donnees ; certaines
+    migrations sont irreversibles (IrreversibleError) ; squash possible.
+ Applicabilite : API directement utilisable dans le projet (Django 5.2).
+
+S3. GitLab Inc. (documentation de developpement, depot gitlab-org/gitlab)
+ a. "Avoiding downtime in migrations"
+    URL : https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/development/database/avoiding_downtime_in_migrations.md
+    Constat : suppression de colonne en trois etapes sur trois releases (ignorer la colonne /
+    supprimer / retirer la regle), car la suppression "is a destructive operation that can't be
+    rolled back easily" ; renommage = migration regulière + migration post-deploiement ;
+    ajout de NOT NULL seulement APRES le deploiement du code (post-migration) ; gros volumes :
+    migrations de fond par lots plutot que copie en une transaction ; index ajoutes avec
+    add_concurrent_index.
+ b. "Migration style guide"
+    URL : https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/development/migration_style_guide.md
+    Constat : migrations post-deploiement limitees (<= 10 minutes) ; statement_timeout de 15 s
+    en production, desactive localement et par helper pour CREATE INDEX CONCURRENTLY ; usage
+    de disable_ddl_transaction! ; certaines migrations de donnees non reversibles.
+ Applicabilite : methode expand/contract eprouvee a grande echelle (Rails, mais la methode
+ est transposable a Django).
+
+S4. Andrew Kane / projet strong_migrations (mainteneur individuel, communaute Rails)
+    "Strong Migrations" README
+    URL : https://raw.githubusercontent.com/ankane/strong_migrations/master/README.md
+    Constat : (PostgreSQL) ajouter un index sans CONCURRENTLY bloque les ecritures ; une
+    contrainte CHECK est ajoutee sans validation (validate: false) puis validee dans une
+    migration separee ; supprimer une colonne exige d'abord que l'application l'ignore, deploiement,
+    puis suppression ; backfill de donnees dans une migration separee.
+ Applicabilite : memes motifs que S3, confirmes par un outil independant. Ecosysteme Rails,
+ non Django (voir S5).
+
+S5. tbicr / django-pg-zero-downtime-migrations (projet communautaire Django)
+    README
+    URL : https://raw.githubusercontent.com/tbicr/django-pg-zero-downtime-migrations/master/README.md
+    Constat : backend Django qui applique lock_timeout et statement_timeout (exemple '2s')
+    aux instructions demandant un verrou ACCESS EXCLUSIVE ; tableau d'operations dangereuses
+    et alternatives : ADD CONSTRAINT CHECK / FOREIGN KEY => NOT VALID puis VALIDATE ;
+    CREATE INDEX => CREATE INDEX CONCURRENTLY ; UNIQUE/PRIMARY KEY => index concurrent puis
+    "ADD CONSTRAINT ... USING INDEX".
+ Applicabilite : outil tiers directement pour Django ; a evaluer (maintenance, compatibilite
+ Django 5.2 non verifiee ici).
+
+S6. TigerBeetle, Inc. (documentation d'une base de donnees financiere open source)
+ a. "Data Modeling"
+    URL : https://raw.githubusercontent.com/tigerbeetle/tigerbeetle/main/docs/coding/data-modeling.md
+    Constat : comptes et transferts sont immuables une fois crees ; solde = debits - credits
+    cumules (calcule, jamais edite) ; montants en entiers dans la plus petite unite ;
+    "Asset Scales Cannot Be Easily Changed" ; l'id sert de CLE D'IDEMPOTENCE (un retry apres
+    reponse perdue ne doit pas transferer deux fois) ; drapeaux d'invariants (ex. debits ne
+    depassant pas les credits) pour interdire un solde negatif.
+ b. "Two-Phase Transfers"
+    URL : https://raw.githubusercontent.com/tigerbeetle/tigerbeetle/main/docs/coding/two-phase-transfers.md
+    Constat : reservation (pending) puis post / void / expiration par timeout ; un pending ne peut
+    etre resolu qu'une fois ; "All Transfers Are Immutable" : resoudre un pending cree un NOUVEAU
+    transfert qui reference le premier (pending_id) au lieu de le modifier ; le montant reserve
+    garantit que la seconde etape ne casse pas les invariants.
+ Applicabilite : modele conceptuel tres proche des besoins (reservation avec expiration,
+ commissions en attente vs disponibles). Attention : produit vendeur, non PostgreSQL ; on en
+ retient le MODELE, pas l'outil.
+
+S7. Saleor Commerce (plateforme e-commerce Django/PostgreSQL open source, code)
+    warehouse/reservations.py, warehouse/models.py, warehouse/lock_objects.py
+    URLs : https://raw.githubusercontent.com/saleor/saleor/main/saleor/warehouse/reservations.py
+           https://raw.githubusercontent.com/saleor/saleor/main/saleor/warehouse/models.py
+           https://raw.githubusercontent.com/saleor/saleor/main/saleor/warehouse/lock_objects.py
+    Constat : reservation de stock dans une transaction atomique ; verrouillage des lignes de
+    stock par select_for_update(of=("self")) avec ORDER BY pk (ordre deterministe, evite les
+    deadlocks) ; table Reservation (checkout_line, stock, quantity_reserved, reserved_until,
+    unique_together + index sur checkout_line/reserved_until) ; la disponibilite est calculee en
+    ignorant les reservations expirees (reserved_until > now) et en deduisant les allocations ;
+    une reservation sans paiement expire "passivement" (pas de purge necessaire pour la
+    justesse). Stock.quantity est un entier modifiable avec F() (pas de registre append-only).
+ Applicabilite : implementation de reference en Django pour le point (1).
+
+S8. IETF HTTPAPI Working Group (brouillon draft-ietf-httpapi-idempotency-key-header)
+    URL : https://raw.githubusercontent.com/ietf-wg-httpapi/idempotency/main/draft-ietf-httpapi-idempotency-key-header.md
+    Constat : cle d'idempotence unique par requete, UUID recommande ; empreinte (fingerprint)
+    du corps pour detecter la reutilisation avec une charge differente (422) ; requete
+    concurrente avec meme cle => 409 ; retry apres fin => reponse coherente avec l'originale ;
+    expiration des cles a definir et documenter.
+ Applicabilite : s'applique aux API de paiement et webhooks Mobile Money (rejeu). Statut : brouillon,
+ non final (version "latest").
+
+S9. Projet pgBackRest (documentation utilisateur, source XML)
+    URL : https://raw.githubusercontent.com/pgbackrest/pgbackrest/main/doc/xml/user-guide.xml
+    Constat : sauvegardes full/differential/incremental, archive_command via archive-push,
+    retention (repo1-retention-full, expiration des WAL), PITR par temps / lsn / xid, restauration
+    delta ; chiffrement du depot (cipher) possible ; l'expiration agressive des archives peut
+    casser la continuite du PITR (option dry-run pour verifier).
+ Applicabilite : outil mature pour sauvegarde/PITR vers stockage objet (S3 compatible) ;
+ pertinent si l'hebergeur est un VPS ; non pertinent sur base geree qui impose son outil.
+
+S10. Formance (editeur du ledger open source "ledger v3")
+    URL : https://raw.githubusercontent.com/formancehq/ledger/main/README.md
+    Constat : met en avant le support natif de cles d'idempotence pour retries surs et la signature
+    de requetes ; n'aborde pas l'immutabilite dans le README (recherche de mots-cles sans
+    resultat). Utilise surtout comme corroboration de l'idempotence comme exigence standard des
+    registres ; sa valeur pour l'append-only est faible, ne pas la surinterpreter.
+
+======================================================================
+3. SOURCES TENTEES, INACCESSIBLES (proxy 403 / DNS non autorise)
+======================================================================
+Nombre de tentatives inaccessibles distinctes : 29 (par curl ou WebFetch). Principales :
+ - postgresql.org (pages /docs/current/...) : 403 proxy ; contournee via le depot GitHub.
+ - docs.djangoproject.com : 403 ; contournee via django/django.
+ - stripe.com/blog/idempotency ; brandur.org/idempotency-keys ; moderntreasury.com (article
+   "enforcing immutability in your double-entry ledger") : 403 -> pas de lecture ; impact :
+   aucune publication d'ingenierie Stripe/Modern Treasury/Square lue ; les constats ledger
+   reposent sur TigerBeetle (source unique) + PostgreSQL.
+ - Cameroun : antic.cm, prc.cm, minpostel.gov.cm, minfi.gov.cm, droitmediasfinance.com,
+   digitalbusiness.africa, cio-mag.com, dlapiperdataprotection.com, mofo.com, pollicy.org,
+   africanlii.org, afapdp.org, officielcm.com : inaccessibles.
+ - RGPD / autorites : eur-lex.europa.eu, gdpr-info.eu, cnil.fr, edpb.europa.eu,
+   commission.europa.eu, legifrance, iapp.org : inaccessibles.
+ - Autres : wikipedia, martinfowler.com, developer.squareup.com, cybertec, crunchydata,
+   enterprisedb, wiki.postgresql.org, docs.aws.amazon.com, learn.microsoft.com,
+   cloud.google.com/sql (pages docs), arxiv.org, dl.acm.org, medium.com, dev.to,
+   stackoverflow.com : inaccessibles.
+ - Faux departs GitHub : django-pg-zero-downtime-migrations README.rst (404, le fichier est
+   README.md : repris en S5).
+Impact : points (5) non couvert par une lecture ; point (2) base sur peu de sources ; pas de
+source academique.
+
+======================================================================
+4. MATRICE DE TRIANGULATION
+======================================================================
+(Organismes independants entre parentheses ; S1..S10 selon la section 2.)
+
+C1. Pour un stock reserve sous concurrence : transaction courte + verrou de ligne
+    (SELECT ... FOR UPDATE) sur la ligne de stock, avec ordre de verrouillage deterministe.
+    Sources : S1 (PostgreSQL : Read Committed re-evalue la ligne verrouillee ; FOR UPDATE),
+    S2 (Django : select_for_update(of=...), exige atomic), S7 (Saleor : select_for_update + order_by pk).
+    Niveau : 3 organismes -> TRIANGULE.
+
+C2. SKIP LOCKED convient aux files de travail (ex. purge/traitement d'expirations par plusieurs
+    workers), PAS au controle de stock ou a la lecture generale.
+    Sources : S1 (texte explicite "not suitable for general purpose work... queue-like table"),
+    S2 (Django expose skip_locked). Niveau : 2 organismes ; l'avertissement vient d'une seule
+    source faisant autorite (PostgreSQL).
+
+C3. Reservation sans paiement = ligne de reservation avec echeance (reserved_until) ; la
+    disponibilite = stock - allocations - reservations non expirees ; l'expiration est passive
+    (filtre sur l'echeance), le nettoyage est un entretien.
+    Sources : S7 (Saleor, implementation), S6 (TigerBeetle : pending + timeout, expiration
+    automatique, resolution unique). Niveau : 2 organismes, implementations differentes,
+    concordance conceptuelle -> TRIANGULE PARTIELLEMENT (2/3).
+
+C4. Idempotence : cle fournie par le client/evenement, unique ; reutilisation avec charge
+    differente = erreur ; concurrence = conflit ; contrainte UNIQUE en base comme garde-fou final.
+    Sources : S8 (IETF), S6 (TigerBeetle : id = cle d'idempotence), S10 (Formance : cles
+    d'idempotence), S1 (violation d'unicite concurrente levee, MERGE/INSERT, voir mvcc.sgml).
+    Niveau : 3 organismes -> TRIANGULE (le choix "UNIQUE en base" est une inference d'ingenierie).
+
+C5. Les invariants se declarent dans la base : CHECK (quantite >= 0) et UNIQUE partiel
+    (condition=), plutot que dans le seul code applicatif.
+    Sources : S2 (Django constraints : CheckConstraint, UniqueConstraint(condition=)),
+    S6 (TigerBeetle : invariants de solde dans le moteur), S5/S4 (modalites de pose sans blocage :
+    NOT VALID / validate). Niveau : 3 organismes (S2, S6, S4/S5) -> TRIANGULE.
+
+C6. Registre financier append-only : ecritures immuables, solde calcule (somme), corrections par
+    ecriture compensatoire/nouvelle ecriture, reservations resolues par une nouvelle ecriture qui
+    reference l'originale.
+    Sources : S6 (TigerBeetle) uniquement avec preuve directe. S10 (Formance) n'apporte pas
+    d'enonce d'immutabilite. Niveau : SOURCE UNIQUE FAISANT AUTORITE pour le modele (produit
+    specialise) ; les articles Stripe / Modern Treasury n'ont pas pu etre lus. Confiance moyenne.
+    La mise en oeuvre sous PostgreSQL (interdire UPDATE/DELETE par triggers/permissions) N'EST PAS
+    documentee par une source lue : c'est une recommandation d'ingenierie a valider (voir 7).
+
+C7. Migrations sans interruption : expand/contract (ajouter nullable -> backfill -> contrainte ->
+    retirer l'ancien apres deploiement), index CONCURRENTLY, CHECK/FK en NOT VALID puis VALIDATE,
+    lock_timeout/statement_timeout, jamais de DROP dans la meme release que le changement de code.
+    Sources : S3 (GitLab), S4 (strong_migrations), S5 (django-pg-zero-downtime). Niveau : 3
+    organismes independants -> TRIANGULE. S2e (Django) confirme migrations transactionnelles,
+    atomic=False, irreversibles.
+
+C8. Sauvegarde : pg_dump seul n'est pas adapte aux sauvegardes regulieres de production ;
+    privilegier sauvegarde de base + archivage WAL (PITR) ; tester la restauration (pg_verifybackup
+    ne suffit pas).
+    Sources : S1 (d,c,e : trois pages d'un meme organisme), S9 (pgBackRest : PITR, retention,
+    risque d'expiration des archives). Niveau : 2 organismes -> PARTIEL. Les tests de restauration
+    sont recommandes explicitement par PostgreSQL ; pgBackRest ne l'enonce pas dans les extraits
+    lus (je n'ai pas relu la commande "verify").
+
+C9. Protection des donnees au Cameroun / RGPD : AUCUNE source lue. Voir section 6.
+
+======================================================================
+5. CONCLUSIONS (avec confiance)
+======================================================================
+1. Verrouillage des stocks : dans une transaction atomic courte, verrouiller les lignes de stock
+   concernees par select_for_update(of=("self",)) triees par cle primaire, puis creer les
+   reservations ; Read Committed (defaut) suffit si le verrou de ligne protege la decision ;
+   Serializable n'est pas necessaire mais impose des retries s'il est choisi. Confiance : ELEVEE
+   (PostgreSQL, Django, Saleor).
+2. SKIP LOCKED : reserver aux workers de traitement (expiration, envoi), pas au controle de stock.
+   Confiance : ELEVEE (texte explicite PostgreSQL).
+3. Reservation avec expiration : table de reservations avec reserved_until, disponibilite calculee
+   en excluant les expirees ; l'expiration est correcte meme si la purge echoue ; un job de nettoyage
+   est un complement. Confiance : MOYENNE a ELEVEE (Saleor + TigerBeetle concordants, mais 2 sources).
+4. Idempotence : cle unique stockee avec empreinte de la requete ; contrainte UNIQUE en base ;
+   meme cle + charge differente = refus ; requete concurrente = conflit. S'applique aux webhooks de
+   paiement et aux retraits. Confiance : ELEVEE sur le principe (brouillon IETF, a ne pas citer
+   comme norme finale).
+5. Registre append-only : ecritures immuables, soldes derives, corrections compensatoires, etats
+   "en attente" / "disponible" modelises par des ecritures separees (pending puis post/void
+   referencant l'original). Confiance : MOYENNE (source unique faisant autorite, TigerBeetle) ;
+   mise en oeuvre PostgreSQL non couverte par les sources lues.
+6. Migrations : expand/contract en au moins deux deploiements, index CONCURRENTLY
+   (atomic=False dans la migration Django), CHECK/FK en NOT VALID puis VALIDATE, timeouts de
+   verrou ; ne jamais supprimer/renommer dans la meme release. Confiance : ELEVEE.
+7. Sauvegardes : pg_dump = complement (export logique), pas la strategie principale ; viser base
+   backup + WAL archives (PITR), refus d'ecraser les archives, test de restauration periodique
+   (la verification d'integrite ne remplace pas la restauration reelle). Confiance : ELEVEE sur
+   les principes (documentation officielle), MOYENNE sur le choix d'outil (pgBackRest convient mais
+   depend de l'hebergement).
+8. Donnees personnelles Cameroun : NON VERIFIE par lecture. Des extraits de moteur de recherche
+   (non comptes comme sources) indiquent une loi n° 2024/017 portant protection des donnees a
+   caractere personnel, promulguee le 23 decembre 2024, creant une Autorite de protection des
+   donnees (APDP), avec une periode transitoire de 18 mois et une entree en vigueur annoncee au
+   23 juin 2026 ; un extrait DLA Piper indiquerait que le decret d'application n'etait pas encore
+   adopte. Confiance : FAIBLE ; a verifier sur le texte officiel avant toute decision.
+
+======================================================================
+6. LIMITES ET CONTRADICTIONS
+======================================================================
+- Reseau : seuls GitHub/GitLab accessibles ; aucune publication d'ingenierie Stripe, Square,
+  Modern Treasury, aucun article academique, aucune autorite (ANTIC, CNIL, EDPB), aucun texte
+  du RGPD. Le point (5) n'est PAS couvert par une lecture : l'information sur la loi 2024/017 vient
+  uniquement d'extraits de recherche (titres/resumes de pages), non lus, donc exclus du decompte
+  des sources. Seul le fait que ces extraits se recoupent (plusieurs titres independants parlent
+  de la loi du 23 decembre 2024 et d'une entree en vigueur en juin 2026) donne un indice, pas une
+  preuve. Le contenu detaille (droits, base legale, transferts, declaration/autorisation, sanctions,
+  delai de conservation) n'a PAS ete lu : ne pas l'inventer. Comparaison RGPD : non effectuee.
+- Divergence possible : extrait DLA Piper (decret non adopte) vs entree en vigueur annoncee en juin
+  2026 ; peut refleter des dates differentes ; non tranche.
+- Les sources S1 a S2 sont lues dans leur code source (.sgml/.txt), branche courante ; les numeros
+  de version exacts (PostgreSQL 18 ? Django 6 ?) ne sont pas affiches dans ces fichiers ; les docs lues sont celles
+  de la branche main de Django (au-dela de 5.2) : verifier chaque parametre cite contre la doc 5.2
+  (non verifie ici ; je crois, sans l'avoir lu, que condition= remplace check= depuis 5.1).
+- Outils Rails (S3, S4) : methode transposable, pas de code Django.
+- TigerBeetle et Formance sont des produits specialises, pas PostgreSQL ; Saleor est un exemple de
+  code, pas une norme.
+- S8 est un brouillon IETF, non finalise.
+- Aucune source lue sur : isolation SERIALIZABLE en pratique sur un e-commerce, contraintes
+  d'exclusion pour des fenetres de reservation, triggers d'interdiction d'UPDATE/DELETE, sauvegardes
+  chiffrees et hebergement hors site en contexte africain (cout/latence), Mobile Money (webhooks).
+
+======================================================================
+7. CONSTATS A CONFRONTER AU CODE (a verifier ensuite dans /home/user/nevarys-beauty)
+======================================================================
+1. Les decrements de stock utilisent-ils select_for_update dans transaction.atomic, ou un
+   read-modify-write (stock.quantity -= n; save()) ? Y a-t-il un CHECK (quantite >= 0) ?
+2. Existe-t-il un modele de reservation avec echeance, et une disponibilite calculee en excluant les
+   reservations expirees ? Y a-t-il un job de purge ?
+3. Les verrous sont-ils pris dans un ordre deterministe (tri par pk) pour eviter les deadlocks ?
+4. Les webhooks/paiements ont-ils une cle d'idempotence avec contrainte UNIQUE en base ?
+5. Les soldes (commissions en attente / disponibles) sont-ils des colonnes modifiables ou derives
+   d'un registre ? Des UPDATE/DELETE sur le registre sont-ils possibles (permissions, triggers) ?
+6. Les migrations existantes ajoutent-elles des index/contraintes de maniere bloquante (sans
+   CONCURRENTLY, sans NOT VALID) ? Y a-t-il des suppression/renommages de colonnes en une etape ?
+7. Existe-t-il une strategie de sauvegarde (pg_dump ou PITR), un script de restauration et un test
+   de restauration date ?
+8. Quelles donnees personnelles sont collectees (nom, telephone Mobile Money, adresse) ; existe-t-il
+   une politique de conservation et un mecanisme d'effacement/anonymisation compatible avec un
+   registre append-only ? (a rapprocher du texte de la loi 2024/017 apres lecture officielle)

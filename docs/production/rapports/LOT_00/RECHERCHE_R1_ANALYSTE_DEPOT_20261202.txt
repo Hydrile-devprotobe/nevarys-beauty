@@ -1,0 +1,451 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — Recherche — analyste dépôt
+==============================================================================
+Date de génération  : 2026-12-02 (UTC)
+Mission             : LOT 00 — architecture logicielle, audit technique et gouvernance de projet
+Expert principal    : Architecte principal / Responsable produit
+Sous-spécialistes   : voir le contenu
+Exécution           : agents spécialisés réels (un seul niveau, sous la coordination de l'assistant)
+Statut du rapport   : voir le contenu
+Contenu             : texte de l'agent repris tel quel, sans réécriture (R1_analyste_depot.txt, R1b_complement_depot.txt)
+Règle               : rien n'est présenté comme vérifié sans preuve ; les mentions NON VÉRIFIÉ sont conservées.
+==============================================================================
+
+----- Source : R1_analyste_depot.txt -----
+
+R1 - ANALYSTE DEPOT (recherche documentaire) - LOT 00 NEVARYS BEAUTY
+Date de consultation de toutes les sources : 2026-12-02
+Auteur : sous-specialiste "Analyste depot" (architecture / audit Django). Recherche documentaire uniquement ; le depot n'a pas ete audite ni modifie.
+
+======================================================================
+1. OBJECTIF
+======================================================================
+Identifier les methodes et criteres reconnus pour (a) auditer un monolithe Django modulaire (~28 apps), (b) mesurer la dette technique, (c) decider de conserver / simplifier / rendre facultatif / masquer / reporter / supprimer une fonctionnalite sans risque (feature flags, deprecation, strangler fig, migrations expand/contract, organisation des apps, couplage, couverture de tests, securite applicative).
+
+Resume honnete de la couverture : le proxy de la session n'autorise que raw.githubusercontent.com, pypi.org et (via l'outil WebFetch) une partie de github.com. Tous les sites cites en piste (martinfowler.com, docs.djangoproject.com, owasp.org, cheatsheetseries.owasp.org, research.google, ACM/IEEE, etc.) sont bloques. J'ai donc lu les sources "au plus pres de la source" via les depots GitHub officiels (django/django, OWASP/ASVS, OWASP/CheatSheetSeries, python/peps, etc.). CONSEQUENCE MAJEURE : aucune source lue ne traite directement du "strangler fig", de la definition/quadrants de la dette technique (Fowler, Google, ACM/IEEE) ni du cycle de vie des feature toggles au sens de Fowler. Ces points sont signales comme LACUNES (section 6) et ne sont PAS completes de memoire.
+
+======================================================================
+2. SOURCES LUES (numerotees)
+======================================================================
+Convention : "Lecture" = integrale / partielle (avec ce qui a ete effectivement lu). Les pages Django sont celles de la branche `main` du depot django/django (docs/*.txt, source reST des docs), PAS la version 5.2 stable : certaines mentions (ex. Django 6.x, cycle annuel "Django 2028") ne concernent pas Django 5.2. Date de publication : seulement quand elle apparait dans la page lue ; sinon "non indiquee".
+Organisme d'origine entre parentheses (sert a la triangulation).
+
+S1. Django Styleguide - README (HackSoft)  [Organisme : HackSoft]
+ URL : https://github.com/HackSoftware/Django-Styleguide  (contenu equivalent : https://raw.githubusercontent.com/HackSoftware/Django-Styleguide/master/README.md)
+ Date : non indiquee. Consultee 2026-12-02. Lecture : 100 000 des 104 829 caracteres, via l'outil WebFetch (resume genere par modele, pas lecture brute personnelle) ; les ~4 800 derniers caracteres non lus.
+ Constat cle : la logique metier doit vivre dans des "services" (ecriture/effets de bord) et "selectors" (lecture), pas dans vues/serializers/forms, ni dans save(), managers ou signals ; les APIs sont fines (une API par operation, serializers d'entree/sortie distincts) ; les taches Celery ne sont que des interfaces vers les services ; les integrations s'activent par un booleen de settings alimente par variables d'environnement ; signals deconseilles pour structurer le domaine ; tests cibles sur les services.
+ Applicabilite : donne une grille de lecture pour juger si les 28 apps sont decouplees (logique dans services/selectors vs dans signals/save/vues) et pour decider "simplifier" (B). Le guide est une opinion d'une societe de conseil, pas un standard.
+
+S2. Django - "Django's release process" (docs/internals/release-process.txt)  [Organisme : Django Software Foundation (DSF)]
+ URL : https://raw.githubusercontent.com/django/django/main/docs/internals/release-process.txt
+ Date : non indiquee (branche main, mentionne Django 6.2 et le futur cycle "Django 2028"). Consultee 2026-12-02. Lecture : environ les 7 000 premiers caracteres sur 16 757 (glossaire, numerotation, cadence, politique de deprecation, versions supportees).
+ Constat cle : politique de deprecation explicite : une fonctionnalite deprecee en A.x continue de fonctionner dans toutes les A.x en emettant des avertissements ; elle est retiree en B.0 (ou B.1), "over at least 2 feature releases" ; les avertissements sont silencieux par defaut et activables par `python -Wd`. Les LTS recoivent correctifs de securite 3 ans. Les corrections de securite/perte de donnees sont appliquees a toutes les branches supportees.
+ Applicabilite : modele de reference pour une depreciation par etapes (avertir -> maintenir -> retirer) ; aussi rappel de maintenir Django sur une version supportee (le projet est en 5.2 ; la page lue ne precise pas la fin de support de 5.2 - a verifier sur la page de telechargement Django).
+
+S3. Django - Migrations (guide thematique, docs/topics/migrations.txt)  [Organisme : DSF]
+ URL : https://raw.githubusercontent.com/django/django/main/docs/topics/migrations.txt
+ Date : non indiquee. Consultee 2026-12-02. Lecture : partielle (introduction "migrations = controle de version du schema", section "Version control", transactions, reversibilite/IrreversibleError, data migrations, squashing complet) ; les autres sections survolees uniquement.
+ Constat cle : les migrations sont comparables a un systeme de versions du schema, commitees avec le code ; une migration contenant une operation irreversible leve IrreversibleError au retour arriere ; une RunPython sans reverse_code est irreversible ; squashing recommande avec ce processus : squasher en gardant les anciens fichiers, livrer, attendre que tous les environnements soient a jour, puis supprimer les anciens fichiers dans une seconde livraison.
+ Applicabilite : ce processus en deux livraisons est l'analogue Django de "expand/contract" pour la dette de migrations accumulee par 28 apps ; important avant toute suppression de modele/app.
+
+S4. Django - "How to create database migrations" (docs/howto/writing-migrations.txt)  [Organisme : DSF]
+ URL : https://raw.githubusercontent.com/django/django/main/docs/howto/writing-migrations.txt
+ Date : non indiquee. Consultee 2026-12-02. Lecture : integrale (15 557 octets).
+ Constat cle : ajouter un champ unique non nul sur une table remplie se fait en plusieurs migrations (ajouter nullable -> peupler par RunPython -> resserrer la contrainte) ; il existe une condition de course si des objets sont crees pendant la migration ; migrations non atomiques (atomic = False) et par lots pour les grosses tables ; la page decrit aussi comment migrer des donnees d'une app tierce vers une autre en gerant la dependance conditionnelle ("if old app installed") afin de pouvoir ensuite supprimer l'ancienne app ; changer un ManyToMany en "through" exige SeparateDatabaseAndState pour ne pas perdre les relations.
+ Applicabilite : recette concrete de l'etape "expand" (ajout nullable) et de la migration de donnees avant retrait d'une app (decision F) ; SeparateDatabaseAndState utile pour retirer un modele du code sans toucher la table immediatement.
+
+S5. Django - Signals (docs/topics/signals.txt)  [Organisme : DSF]
+ URL : https://raw.githubusercontent.com/django/django/main/docs/topics/signals.txt
+ Date : non indiquee. Consultee 2026-12-02. Lecture : debut de la page (~40 premieres lignes) incluant l'avertissement ; reste non lu.
+ Constat cle : avertissement officiel : "Signals give the appearance of loose coupling, but they can quickly lead to code that is hard to understand, adjust and debug."
+ Applicabilite : critere d'audit du couplage cache entre apps (receivers de signaux post_save, etc.) - a recenser dans le depot avant de masquer/supprimer une app.
+
+S6. Django - System check framework (docs/topics/checks.txt) et liste de controle de deploiement (docs/howto/deployment/checklist.txt)  [Organisme : DSF]
+ URLs : https://raw.githubusercontent.com/django/django/main/docs/topics/checks.txt ; https://raw.githubusercontent.com/django/django/main/docs/howto/deployment/checklist.txt
+ Date : non indiquee. Consultee 2026-12-02. Lecture : checks.txt ~40 premieres lignes ; checklist uniquement les lignes contenant "deploy" (pas lue en entier).
+ Constat cle : `manage.py check` est un jeu de controles statiques extensible (les controles ne tournent PAS dans la pile WSGI de production, ils doivent etre lances explicitement) ; `manage.py check --deploy` valide les parametres de production.
+ Applicabilite : sert d'outil d'audit automatisable et de garde-fou ("custom checks") pour interdire qu'une fonctionnalite desactivee reste referencee.
+
+S7. Django - Applications (docs/ref/applications.txt)  [Organisme : DSF]
+ URL : https://raw.githubusercontent.com/django/django/main/docs/ref/applications.txt
+ Date : non indiquee. Consultee 2026-12-02. Lecture : debut (~60 lignes : definition projet/application) ; reste non lu.
+ Constat cle : une "application" est un package fournissant un ensemble de fonctionnalites (modeles, vues, templates, URLs, middleware...) relie au projet par INSTALLED_APPS et d'autres mecanismes (URLconf, MIDDLEWARE) ; il n'existe pas d'objet "Application" - c'est un jeu de code interagissant avec le framework.
+ Applicabilite : "masquer/desactiver" une app revient a la retirer de INSTALLED_APPS ET de URLconf/MIDDLEWARE/templates : il faut inventorier tous ces points d'accroche. La page lue ne donne pas de critere de taille/decoupage des apps.
+
+S8. PEP 387 - Backwards Compatibility Policy  [Organisme : Python Software Foundation / equipe de developpement CPython]
+ URL : https://raw.githubusercontent.com/python/peps/main/peps/pep-0387.rst
+ Date : creee 2009-06-18 ; dernier changelog 2025-01-27 (periode de deprecation preferee : 5 ans). Consultee 2026-12-02. Lecture : integrale (9 243 octets).
+ Constat cle : processus en etapes : discuter, ajouter un avertissement, attendre au moins deux versions mineures, recueillir les retours, puis retirer ; "soft deprecation" = API documentee et testee mais deconseillee pour le nouveau code, sans avertissement a l'execution ni retrait programme ; des exceptions raccourcissent le delai pour les fonctions "dangerously broken or insecure". Un ecart de comportement ne doit pas etre introduit sans passage par la deprecation.
+ Applicabilite : fournit le vocabulaire "soft deprecation" (equivalent de D masquer sans supprimer) vs "hard deprecation" (E/F) et la regle d'exception securite. Concerne des API publiques de langage ; le transposer a un produit interne est une ANALOGIE, non une prescription de la source.
+
+S9. Semantic Versioning 2.0.0 (semver.md)  [Organisme : projet SemVer (Tom Preston-Werner et contributeurs)]
+ URL : https://raw.githubusercontent.com/semver/semver/master/semver.md
+ Date : version 2.0.0 (date de publication non lue dans l'extrait). Consultee 2026-12-02. Lecture : section de FAQ sur la deprecation (lignes 313-330) et passages mentionnant "deprecat" ; le reste de la specification n'a pas ete relu en detail.
+ Constat cle : pour deprecier, (1) mettre a jour la documentation, (2) publier une version mineure portant la deprecation ; il doit exister au moins une version mineure avec la deprecation avant le retrait en version majeure.
+ Applicabilite : concerne surtout l'API mobile / API publique du projet (clients installes qui ne se mettent pas a jour immediatement) : ne pas retirer un endpoint sans cycle de deprecation visible. Convergence avec S2 et S8.
+
+S10. OWASP ASVS 5.0 - README et chapitres V2 (Validation et logique metier), V8 (Autorisation), V13 (Configuration), V15 (Codage securise et architecture)  [Organisme : OWASP Foundation]
+ URLs : https://raw.githubusercontent.com/OWASP/ASVS/master/README.md ; .../5.0/en/0x11-V2-Validation-and-Business-Logic.md ; .../0x17-V8-Authorization.md ; .../0x22-V13-Configuration.md ; .../0x24-V15-Secure-Coding-and-Architecture.md  (meme racine raw.githubusercontent.com/OWASP/ASVS/master/5.0/en/)
+ Date : ASVS 5.0.0 de mai 2025 ("released live at Global AppSec EU Barcelona 2025") ; la branche master peut contenir des modifications non publiees. Consultee 2026-12-02. Lecture : README ~5 000 premiers caracteres ; V2 quasi integral ; V8 environ 4 000 premiers caracteres ; V13 ~60 premieres lignes ; V15 ~80 premieres lignes.
+ Constat cle : (V2) flux metier sequentiels sans saut d'etape (2.3.1, niveau 1) ; operations metier transactionnelles tout-ou-rien (2.3.3, niveau 2) ; verrous metier pour les ressources en quantite limitee "such as theater seats or delivery slots" (2.3.4, niveau 2) ; anti-automatisation (2.4.1, niveau 2) ; approbation multi-utilisateurs des flux a forte valeur, par exemple gros transferts d'argent (2.3.5, niveau 3). (V8) controle d'acces au niveau fonction et donnee (IDOR/BOLA) applique cote serveur (8.2.1, 8.2.2, 8.3.1, niveau 1). (V13) debug desactive en production (13.4.2), gestion de secrets (13.3.x), liste blanche de services externes. (V15) 15.2.3 : "the production environment only includes functionality that is required ... and does not expose extraneous functionality such as test code, sample snippets, and development functionality" ; 15.1.2 inventaire SBOM des librairies ; 15.2.1 pas de composants depassant les delais de remediation ; 15.3.1/15.3.3 limiter les champs retournes et la mass assignment.
+ Applicabilite : critere securite pour trier les fonctionnalites : tout ce qui touche argent (commissions, retraits Mobile Money) releve de V2.3 (transaction, verrou, approbation) ; 15.2.3 appuie directement la decision de masquer/retirer le code non necessaire en production. Les niveaux 1/2/3 aident a calibrer l'effort pour une V1.
+
+S11. OWASP Cheat Sheet - Django Security  [Organisme : OWASP Foundation]
+ URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Django_Security_Cheat_Sheet.md
+ Date : non indiquee (mentionne Django 6.0 et sa CSP integree). Consultee 2026-12-02. Lecture : ~9 000 premiers caracteres sur 16 049 (recommandations generales, authentification, gestion de cle, en-tetes, debut CSP) ; fin non lue.
+ Constat cle : garder Django et dependances a jour ; jamais DEBUG=True en production ; valeurs de production par defaut dans settings et lecture de SECRET_KEY / ALLOWED_HOSTS depuis l'environnement sans valeur par defaut ; limitation de debit via django-ratelimit ou django-axes ; SecurityMiddleware, X_FRAME_OPTIONS, HSTS, CSP ; rotation de la SECRET_KEY avec impact sur sessions et jetons de reinitialisation.
+ Applicabilite : liste de verification directe pour l'audit du settings Django et du portail WORKSHOP (authentification interne).
+
+S12. OWASP Cheat Sheet - Django REST Framework (DRF)  [Organisme : OWASP Foundation]
+ URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Django_REST_Framework_Cheat_Sheet.md
+ Date : non indiquee. Consultee 2026-12-02. Lecture : ~7 000 premiers caracteres sur 12 978.
+ Constat cle : par defaut DRF utilise AllowAny (tout le monde peut acceder a toutes les vues tant que DEFAULT_PERMISSION_CLASSES n'est pas change), aucun throttling, pagination desactivee ; verifier check_object_permissions si get_object est surcharge (BOLA) ; allowlist explicite des champs de serializer (eviter exclude et fields="__all__") ; le throttling DRF "n'est pas une defense de securite" contre brute force/DoS et doit etre complete au niveau proxy/passerelle.
+ Applicabilite : checklist pour l'API mobile et les API internes ; lien avec V8/V15.3 de l'ASVS.
+
+S13. OWASP Cheat Sheet - Vulnerable Dependency Management  [Organisme : OWASP Foundation]
+ URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.md
+ Date : non indiquee. Consultee 2026-12-02. Lecture : ~5 000 premiers caracteres sur 24 725 (contexte, divulgation, decision d'acceptation de risque) ; la partie outils/procedure non lue.
+ Constat cle : l'analyse automatique des dependances devrait commencer des la naissance du projet, car l'ajouter tard impose un effort considerable ; l'acceptation d'un risque revient a la direction du risque/securite, pas a l'equipe de developpement seule.
+ Applicabilite : chaque app/dependance conservee a un cout securite ; retirer une fonctionnalite reduit la surface de dependances.
+
+S14. OWASP Cheat Sheet - Mobile Application Security  [Organisme : OWASP Foundation]
+ URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Mobile_Application_Security_Cheat_Sheet.md
+ Date : non indiquee. Consultee 2026-12-02. Lecture : sections "Don't Trust the Client", "Sensitive Operations", "Supply Chain" (~lignes 38-119) ; reste non lu.
+ Constat cle : toute verification cote client peut etre contournee et doit etre refaite cote serveur ; reauthentification pour operations sensibles ; jetons revocables propres a l'appareil plutot que mot de passe stocke ; ne pas authentifier par identifiants d'appareil falsifiables.
+ Applicabilite : API mobile (retraits, informations de paiement) - a confronter au code.
+
+S15. OWASP Cheat Sheet - Secrets Management  [Organisme : OWASP Foundation]
+ URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Secrets_Management_Cheat_Sheet.md
+ Date : non indiquee. Consultee 2026-12-02. Lecture : table des matieres et section 2.7 "Secret Lifecycle" ; le reste (56 028 octets) non lu en detail.
+ Constat cle : cycle de vie des secrets : creation par CSPRNG, distribution par canal protege, rotation automatisee des cles API, revocation immediate quand une charge de travail est dechargee, expiration.
+ Applicabilite : cles Mobile Money / webhooks de paiement : lors d'un retrait de fonctionnalite, revoquer les secrets associes. Source de faible poids (lecture partielle).
+
+S16. Google Engineering Practices - "The Standard of Code Review"  [Organisme : Google]
+ URL : https://raw.githubusercontent.com/google/eng-practices/master/review/reviewer/standard.md
+ Date : non indiquee. Consultee 2026-12-02. Lecture : integrale (5 745 octets).
+ Constat cle : l'objectif de la revue est que la "sante globale du code" s'ameliore dans le temps ; principe : approuver ce qui ameliore la sante du code meme imparfait ("continuous improvement" plutot que perfection) ; "Technical facts and data overrule opinions and personal preferences" ; un relecteur peut refuser une fonctionnalite qu'il ne veut pas dans son systeme meme bien concue ; les bases de code se degradent "through small decreases in code health over time", surtout sous contrainte de delai.
+ Applicabilite : critere de decision et de gouvernance de la revue A-F (preuves/donnees avant opinions, amelioration incrementale). Cette page ne definit pas la dette technique ni ne propose de metrique.
+
+S17. django-migration-linter - README et docs/incompatibilities.md  [Organisme : projet communautaire (David Wobrock, cree chez 3YOURMIND)]
+ URLs : https://raw.githubusercontent.com/3YOURMIND/django-migration-linter/main/README.md ; .../docs/incompatibilities.md
+ Date : non indiquee. Consultee 2026-12-02. Lecture : README integral ; incompatibilities.md ~3 500 premiers caracteres.
+ Constat cle : l'outil detecte les migrations "backward incompatible" qui casseraient un ancien code encore deploye : colonne NOT NULL sans defaut, suppression de colonne (DROP_COLUMN), suppression de table (DROP_TABLE), renommage de colonne/table, ajout de contrainte unique, alteration de colonne ; avertit sur les RunPython sans migration inverse ; s'integre en CI (`lintmigrations`) ou a `makemigrations --lint`.
+ Applicabilite : outil concret pour appliquer "expand puis contract" : supprimer une colonne/table n'est autorise que dans la deuxieme livraison, quand plus aucun code ne la lit. Le terme "expand/contract" n'apparait pas dans les pages lues ; la correspondance est mon interpretation.
+
+S18. Radon - Introduction to Code Metrics  [Organisme : projet Radon (Michele Lacchia et contributeurs)]
+ URL : https://raw.githubusercontent.com/rubik/radon/master/docs/intro.rst
+ Date : non indiquee. Consultee 2026-12-02. Lecture : ~4 500 premiers caracteres sur 6 855 (complexite cyclomatique, indice de maintenabilite, metriques brutes).
+ Constat cle : complexite cyclomatique = nombre de decisions + 1 (chemins independants), utile comme guide pour tester la logique conditionnelle ; indice de maintenabilite calcule a partir de SLOC, complexite cyclomatique et volume de Halstead, mais l'outil lui-meme le qualifie de metrique "still very experimental" a ne pas prendre trop au serieux.
+ Applicabilite : donne des metriques objectives pour classer les apps (complexite par app) sans pretendre mesurer la "dette" a elle seule.
+
+S19. Vulture - detection de code mort  [Organisme : projet Vulture (Jendrik Seipp)]
+ URL : https://raw.githubusercontent.com/jendrikseipp/vulture/main/README.md
+ Date : non indiquee. Consultee 2026-12-02. Lecture : ~4 500 premiers caracteres sur 12 887.
+ Constat cle : trouve le code inutilise ; chaque fragment a un niveau de confiance de 60 % a 100 % (60 % pour fonctions/classes/attributs, 90 % imports, 100 % code inatteignable) ; a cause du dynamisme de Python, du code appele implicitement peut etre signale comme inutilise ; pour des faux positifs, utiliser des "whitelists" ; l'executer sur la bibliotheque ET la suite de tests permet de trouver du code non teste.
+ Applicabilite : tres pertinent pour Django (URLs, admin, signaux, taches Celery, templates appellent le code de maniere implicite -> faux positifs probables) : le resultat est un indice, pas une preuve de suppression possible.
+
+S20. OpenFeature - Specification (README du depot)  [Organisme : OpenFeature / CNCF]
+ URL : https://raw.githubusercontent.com/open-feature/spec/main/README.md
+ Date : non indiquee. Consultee 2026-12-02. Lecture : integrale du README (3 899 octets) ; la specification d'evaluation (01-flag-evaluation.md) a ete telechargee mais non lue.
+ Constat cle : specification ouverte d'une API neutre pour le feature flagging, independante du fournisseur ; le SDK n'implemente pas la logique d'evaluation elle-meme, il s'interface avec un moteur externe ; principes : API simple, faible dependance, extensibilite.
+ Applicabilite : reperes pour ne pas coupler le code produit a un fournisseur de flags ; pour une V1 minimaliste un simple modele de parametres suffit probablement (inference).
+
+S21. Unleash - README du depot  [Organisme : Unleash (editeur de plateforme de feature flags, source commerciale/OSS)]
+ URL : https://raw.githubusercontent.com/Unleash/unleash/main/README.md
+ Date : non indiquee. Consultee 2026-12-02. Lecture : partielle - lignes citant "feature flag", "kill switch", "technical debt" et "stale flags" ; le README n'a pas ete lu en entier.
+ Constat cle : met en avant les "kill switches" et des fonctions de "insights for managing technical debt" et de suivi des "stale flags" (flags perimes) ; la page renvoie pour le detail a la documentation Unleash (docs.getunleash.io), non accessible ; le README liste aussi un lien vers l'article "FeatureToggle" de Martin Fowler, que je n'ai pas pu lire.
+ Applicabilite : confirme qu'un flag est une dette a suivre (inventaire, peremption) ; source a conflit d'interets commercial, faible poids.
+
+S22. Flagsmith - README du depot  [Organisme : Flagsmith (editeur)]
+ URL : https://raw.githubusercontent.com/Flagsmith/flagsmith/main/README.md
+ Date : non indiquee. Consultee 2026-12-02. Lecture : lignes 1-30 environ (description du produit).
+ Constat cle : activer/desactiver des fonctionnalites a distance, par environnement ou segment d'utilisateurs, sans nouveau deploiement ; mentionne l'alignement avec OpenFeature pour eviter l'enfermement chez un fournisseur.
+ Applicabilite : illustre le besoin "C rendre facultative" sans redeploiement. Source commerciale, faible poids.
+
+S23. django-waffle - README  [Organisme : projet django-waffle]
+ URL : https://raw.githubusercontent.com/django-waffle/django-waffle/master/README.rst
+ Date : non indiquee. Consultee 2026-12-02. Lecture : integrale (1 055 octets) - tres succinct.
+ Constat cle : django-waffle est une bibliotheque de "feature flipper" pour Django permettant de definir les conditions d'activation d'un flag ; la documentation detaillee est ailleurs (waffle.readthedocs.io, non accessible).
+ Applicabilite : l'ecosysteme Django dispose de bibliotheques de flags (preuve d'existence) ; la page lue ne donne pas de details d'usage ni de recommandation. Je n'ai lu ni waffle.readthedocs.io ni django-flags (page PyPI accessible mais non exploitee).
+
+S24. coverage.py - README  [Organisme : projet Coverage.py (Ned Batchelder)]
+ URL : https://raw.githubusercontent.com/nedbat/coveragepy/master/README.rst
+ Date : non indiquee. Consultee 2026-12-02. Lecture : integrale (4 860 octets) mais contenu limite.
+ Constat cle : mesure la couverture de code pendant l'execution des tests (lignes executees vs executables) ; mentionne la regle de contribution "Include tests but don't over-mock". Aucun seuil de couverture n'est recommande dans la page lue.
+ Applicabilite : mesurer la couverture par app avant de decider ; la page ne fournit pas de critere de decision. Source de faible poids.
+
+TOTAL : 24 pages lues (dont plusieurs partiellement), provenant de 14 organismes/projets independants : DSF (S2-S7), HackSoft (S1), PSF (S8), SemVer (S9), OWASP (S10-S15), Google (S16), projet migration-linter (S17), Radon (S18), Vulture (S19), OpenFeature/CNCF (S20), Unleash (S21), Flagsmith (S22), django-waffle (S23), Coverage.py (S24).
+Remarque : pour la triangulation, les pages d'un meme organisme (DSF x6, OWASP x6) comptent chacune pour UNE seule source indépendante. Sources de forte valeur probante : S2, S3, S4, S8, S10, S12, S16 et S17. Sources de faible poids (lecture partielle, README commercial ou tres succinct) : S9, S15, S21, S22, S23, S24.
+
+======================================================================
+3. SOURCES TENTEES INACCESSIBLES (proxy : "CONNECT tunnel failed, response 403" ou resolution DNS refusee)
+======================================================================
+Nombre : 48 hotes bloques + 2 URLs GitHub refusees (HTTP 403) = 50 tentatives.
+Hotes bloques (consultation 2026-12-02) :
+ martinfowler.com (feature-toggles, StranglerFigApplication, TechnicalDebt, TechnicalDebtQuadrant, DeprecatedFeature : 5 URLs, meme hote) ; docs.djangoproject.com (topics/migrations, internals/deprecation) ; cheatsheetseries.owasp.org ; owasp.org ; research.google ; sre.google ; arxiv.org ; en.wikipedia.org ; www.wikipedia.org ; learn.microsoft.com (pattern Strangler Fig Azure) ; docs.aws.amazon.com (Strangler Fig AWS) ; openfeature.dev ; www.sonarsource.com ; trunkbaseddevelopment.com ; 12factor.net ; semver.org ; keepachangelog.com ; docs.python.org ; django-waffle.readthedocs.io ; coverage.readthedocs.io ; bandit.readthedocs.io ; django-flags.readthedocs.io ; docs.pytest.org ; peps.python.org ; www.python.org ; www.cisa.gov ; csrc.nist.gov ; docs.github.com ; gitlab.com ; medium.com ; dev.to ; www.thoughtworks.com ; queue.acm.org ; dl.acm.org ; ieeexplore.ieee.org ; www.cs.cmu.edu ; www.atlassian.com ; launchdarkly.com ; docs.flagsmith.com ; docs.getunleash.io ; unleash.github.io ; www.postgresql.org ; www.bcb.gov.cm ; www.gsma.com ; hal.science ; zenodo.org ; www.semanticscholar.org.
+URLs GitHub refusees : api.github.com/repos/django/django (403) ; github.com/OWASP/CheatSheetSeries (403) ; github.com/.../raw/... de HackSoft (403 via curl, mais la page github.com/HackSoftware/Django-Styleguide a pu etre lue via WebFetch).
+Chemins raw.githubusercontent.com inexistants (404, pas des blocages) : MicrosoftDocs/architecture-center (strangler-fig, feature-flag, anti-corruption-layer, plusieurs chemins), Unleash/unleash-docs (technical-debt, feature-flag-best-practices), trunkbaseddevelopment, kubernetes/website deprecation-policy, 12factor, etc. Des fichiers de 14 octets ("404: Not Found") ont ete telecharges et ecartes (ils ne comptent pas).
+Impact : voir section 6.
+
+======================================================================
+4. MATRICE DE TRIANGULATION
+======================================================================
+Legende : "orgs" = nombre d'organismes independants ayant ete lus sur la conclusion. Rappel : DSF et OWASP comptent chacun pour 1.
+
+T1. Deprecier par etapes et periode d'annonce avant retrait (soft deprecation -> avertissement -> retrait)
+ Sources : S2 (DSF), S8 (PSF), S9 (SemVer) ; orgs = 3, independants, convergents.
+ Niveau : ELEVE pour la pratique ; REMARQUE : ces trois sources visent des API publiques de bibliotheques/langage ; la transposition a un produit (fonctionnalite interne) est une analogie.
+ Divergence de duree : Django >= 2 versions de fonctionnalites ; PEP 387 >= 2 versions mineures, 5 ans preferes ; SemVer >= 1 version mineure. Aucune duree n'est transposable a un cycle de produit sans adaptation.
+
+T2. Pour supprimer du schema/donnees : etapes separees, migrations reversibles ou controlees, nettoyage seulement apres deploiement complet
+ Sources : S3 (DSF : squashing en deux livraisons ; IrreversibleError), S4 (DSF : AddField nullable -> RunPython -> contrainte ; app a retirer), S17 (migration-linter : DROP_COLUMN/DROP_TABLE/RENAME/NOT NULL signales comme incompatibles). orgs = 2 (DSF, projet migration-linter).
+ Niveau : MOYEN-ELEVE (pratiques concordantes, mais seulement 2 organismes ; le nom "expand/contract" n'apparait dans aucune page lue ; la correspondance est mon interpretation).
+
+T3. Exposer/masquer des fonctionnalites par parametrage plutot que par suppression de code (flags/booleens d'integration)
+ Sources : S1 (HackSoft : integrations activees par booleen de settings via variables d'environnement), S20 (OpenFeature : API neutre de flags), S22 (Flagsmith : activation a distance sans deploiement), S21 (Unleash : kill switches), S23 (waffle). orgs = 5.
+ Niveau : MOYEN : les 5 sources confirment l'existence et l'usage, mais 3 sont des editeurs et aucune ne donne de critere d'arbitrage ; la gestion du cycle de vie des flags (types de toggles, suppression des flags perimes) est seulement evoquee par S21 (README : "stale flags", "technical debt") et le texte de reference de Fowler n'a PAS pu etre lu. Conclusion "un flag est lui-meme une dette a suivre" : appuyee par S21 seul, FAIBLE a MOYEN.
+
+T4. Logique metier dans une couche services/selectors, APIs minces ; signaux deconseilles pour structurer le domaine
+ Sources : S1 (HackSoft), S5 (DSF : avertissement officiel sur les signaux), S7 (DSF : app = ensemble de fonctionnalites relie par INSTALLED_APPS/URLconf/MIDDLEWARE). orgs = 2 pour le point "signaux" (HackSoft + DSF) ; "services/selectors" = source unique (HackSoft, opinion de praticien, pas un standard).
+ Niveau : signaux : MOYEN-ELEVE ; services/selectors : MOYEN (source unique, faisant autorite dans la communaute Django mais non normative).
+
+T5. Mesurer la dette/qualite par metriques outillees ET jugement fonde sur des donnees
+ Sources : S18 (Radon : complexite cyclomatique ; indice de maintenabilite "experimental"), S19 (Vulture : code mort avec niveaux de confiance et faux positifs), S24 (Coverage.py : mesure de couverture), S16 (Google : "data overrule opinions", amelioration continue de la sante du code). orgs = 4.
+ Niveau : MOYEN : convergence qualitative, mais AUCUN cadre de definition de la dette technique (Fowler, ACM/IEEE, Google research) n'a ete lu ; aucun seuil quantitatif n'est fourni par les sources ; chaque outil previent lui-meme de ses limites (S18, S19).
+
+T6. Surface d'attaque : ne garder en production que les fonctionnalites necessaires ; configuration securisee par defaut
+ Sources : S10 (OWASP ASVS 15.2.3, 13.4.2), S11 (OWASP Django), S12 (OWASP DRF : AllowAny par defaut), S13 (OWASP dependances) ; toutes OWASP (orgs = 1) ; recoupement partiel par S6 (DSF : `check --deploy`) et S2 (DSF : suivre les versions supportees). orgs = 2 (OWASP, DSF).
+ Niveau : ELEVE pour la valeur de l'autorite OWASP (source unique faisant autorite) ; MOYEN pour la triangulation independante.
+
+T7. Flux d'argent et ressources limitees : transactions, verrous, anti-automatisation, approbation des flux a forte valeur, controle d'acces objet par objet cote serveur
+ Sources : S10 (ASVS V2.3.x, V2.4.1, V8.2.2/8.3.1), S12 (DRF : BOLA), S14 (Mobile : ne pas faire confiance au client, reauthentification pour operations sensibles). orgs = 1 (OWASP) ; S4 (DSF) rappelle seulement les conditions de course dans les migrations, pas dans la logique metier.
+ Niveau : "source unique faisant autorite" (OWASP, ASVS 5.0.0). Aucune source lue ne traite des exigences specifiques aux Mobile Money.
+
+T8. Decision A/B/C/D/E/F (conserver / simplifier / facultatif / masquer / reporter / supprimer)
+ Sources : aucune source lue ne propose ce cadre. Il est un LIVRABLE a construire par l'Architecte ; les elements ci-dessus (T1-T7) en fournissent les ingredients. Niveau : non applicable (pas de triangulation possible).
+
+T9. Strangler fig / remplacement incremental d'un module
+ Sources : AUCUNE page lue (martinfowler.com, learn.microsoft.com, docs.aws bloques). Seule analogie indirecte : S4 (migrer les donnees d'une app a une autre avant de retirer l'ancienne) et S3. Niveau : NON ETABLI par mes lectures.
+
+T10. Dette technique : definition et quadrants (Fowler/Cunningham), etudes ACM/IEEE/Google
+ Sources : AUCUNE lue. Niveau : NON ETABLI.
+
+======================================================================
+5. CONCLUSIONS (avec niveau de confiance)
+======================================================================
+C1. Ne retirer une fonctionnalite qu'apres une phase de deprecation visible : d'abord "soft deprecation" (documentee, plus de nouvelle evolution, sans suppression) puis avertissement/annonce, periode d'attente, retrait. Les trois references independantes (Django, PEP 387, SemVer) convergent. S'applique en particulier a l'API mobile et aux integrations Mobile Money. Exception explicite acceptee pour les fonctions dangereuses ou non securisees (PEP 387). Confiance : ELEVEE (pratique), MOYENNE (transposition produit).
+
+C2. Les suppressions de schema se font en deux temps : on d'abord cesse d'utiliser (code, contraintes NOT NULL relachees, ajouts nullable), on migre/depuis les donnees, et seulement dans une livraison ulterieure on supprime (colonne, table, migration). Django documente exactement ce rythme pour le squashing (garder les anciens fichiers jusqu'a ce que tous les environnements soient a jour) et pour l'ajout de champs ; django-migration-linter detecte en CI les DROP/RENAME/NOT NULL incompatibles. Utiliser SeparateDatabaseAndState pour retirer un modele du code sans toucher la table. Confiance : MOYENNE a ELEVEE (2 organismes, pratique coherente ; terme "expand/contract" non vu dans les sources).
+
+C3. "Masquer/desactiver" (D) et "rendre facultatif" (C) s'implementent par parametrage : un booleen de settings alimente par l'environnement (HackSoft), ou un flag runtime (waffle, Unleash, Flagsmith, OpenFeature). Cela ne suffit pas : pour une app Django il faut aussi la sortir de INSTALLED_APPS, URLconf, MIDDLEWARE et des templates (Django, S7), sinon la surface d'attaque reste (ASVS 15.2.3). Tout flag doit avoir un proprietaire et une date de suppression (indice : Unleash suit les "stale flags") - mais le texte de Fowler sur les toggles n'a pas pu etre lu. Confiance : MOYENNE (FAIBLE pour la gouvernance du cycle de vie des flags).
+
+C4. Couplage et organisation : signaux et logique dans save()/vues/serializers cachent les dependances entre apps (Django lui-meme avertit sur les signaux) ; la structure services/selectors rend les flux tracables et testables (HackSoft). Pour decider si une app est retirable, inventorier signaux, imports croises, FK inter-apps, taches Celery, URLs et templates. Confiance : MOYENNE-ELEVEE (signaux), MOYENNE (services/selectors, source unique non normative).
+
+C5. Mesurer avant de decider, mais sans sur-interpreter : complexite cyclomatique (Radon), code mort a niveau de confiance (Vulture - faux positifs attendus avec le code appele implicitement dans Django), couverture (Coverage.py), plus la regle de revue "les faits et donnees priment sur les opinions" et "amelioration continue" (Google). Aucun seuil quantitatif n'est donne par les sources lues : ils devront etre fixes localement. Confiance : MOYENNE.
+
+C6. Critere securite pour la V1 : appliquer ASVS 5.0 niveaux 1-2 aux flux d'argent (commandes sans compte, commissions, retraits Mobile Money) : sequence des etapes sans saut (2.3.1), transactions tout-ou-rien (2.3.3), verrous sur ressources limitees (2.3.4), anti-automatisation (2.4.1), controle d'acces objet cote serveur (8.2.2, 8.3.1) ; le niveau 3 (approbation multi-utilisateurs 2.3.5) est un candidat pour les retraits importants. Pour DRF : changer DEFAULT_PERMISSION_CLASSES (AllowAny par defaut), allowlist des champs, throttling complete par le proxy. Confiance : ELEVEE sur le contenu de la norme (source unique faisant autorite), non verifiee sur le code.
+
+C7. Reduire la surface = reduire le risque : ASVS 15.2.3 (n'exposer en production que les fonctions necessaires), inventaire SBOM (15.1.2), delais de remediation des composants (15.2.1), dependances analysees des le debut (OWASP Vulnerable Dependency). Une fonctionnalite F (supprimable) ou D (masquee) reduit donc directement la surface. Confiance : MOYENNE-ELEVEE (OWASP seul, applique logiquement).
+
+C8. Le cadre de decision A-F doit etre construit par la revue elle-meme : aucune source lue ne le fournit ; combiner (i) usage reel / valeur business, (ii) cout de maintenance (complexite, couverture, couplage), (iii) risque securite/financier, (iv) reversibilite (migrations, API), (v) cout de sortie. C'est une SYNTHESE de ma part a partir de C1-C7, pas une affirmation des sources. Confiance : FAIBLE-MOYENNE (inference).
+
+Contexte africain / Cameroun : aucune des pages lues ne traite de Mobile Money, de reseaux a faible debit, de reglementation camerounaise ni de paiements locaux ; ASVS 2.3.4 cite des "delivery slots" mais sans contexte regional. Les recommandations de securite sont universelles ; la validation de la conformite locale (BEAC/COBAC, protection des donnees) n'est PAS couverte par ces lectures.
+
+======================================================================
+6. LIMITES ET CONTRADICTIONS
+======================================================================
+- Blocage du proxy : seuls raw.githubusercontent.com, pypi.org et une partie de github.com (WebFetch) sont accessibles. Les sources de reference demandees (Fowler : feature toggles, strangler fig, dette technique ; docs.djangoproject.com ; owasp.org ; publications Google/ThoughtWorks/ACM/IEEE) n'ont pas pu etre lues. Impact sur la fiabilite : les conclusions sur strangler fig (T9) et sur la dette technique conceptuelle (T10) ne sont PAS etablies ; la gouvernance du cycle de vie des feature toggles n'est que partiellement couverte. L'Architecte ne doit pas considerer ces points comme documentes par ce rapport. Il faudrait autoriser martinfowler.com, docs.djangoproject.com, owasp.org, learn.microsoft.com et sre.google/research.google pour completer.
+- Version Django : les pages Django lues sont celles de la branche main (docs mentionnant Django 6.x/2028), pas de la version 5.2 du projet. La mecanique des migrations et des signaux est stable, mais la politique de versions supportees et la date de fin de support de 5.2 n'ont pas ete verifiees (page de telechargement djangoproject.com non lue).
+- HackSoft (S1) lu via l'outil WebFetch, c'est-a-dire un resume produit par un modele sur le texte de la page (100 000/104 829 caracteres) ; fidelite eventuellement imparfaite. A recouper avec le README brut (telecharge en local mais non relu integralement par moi).
+- Beaucoup de lectures sont partielles (S2, S3, S6, S7, S9, S10-S15, S18, S19, S21, S22) : les passages non lus peuvent contenir des nuances ou des contradictions non vues.
+- S21 et S22 (Unleash, Flagsmith) sont des editeurs : interet commercial a promouvoir les flags ; leurs README ne contiennent pas de critere de decision. S23 et S24 sont tres succincts.
+- Divergences : (a) durees de deprecation differentes entre Django (>= 2 versions), PEP 387 (>= 2 versions mineures, 5 ans preferes depuis 2025) et SemVer (>= 1 version mineure) ; (b) HackSoft deconseille les signaux sauf cas particuliers alors que Django les documente comme mecanisme de decouplage tout en avertissant du risque : pas de contradiction stricte mais un arbitrage ; (c) OWASP DRF indique que le throttling DRF n'est pas une defense de securite, alors que d'autres guides le recommandent comme premiere ligne : a prendre en compte (jamais seul).
+- Dates : la plupart des pages ne portent pas de date de publication lisible ; seules sont connues : PEP 387 (2009, mise a jour 2025-01-27) et ASVS 5.0.0 (mai 2025).
+- Independance : S2-S7 sont toutes DSF ; S10-S15 sont toutes OWASP : elles ne triangulent pas entre elles.
+- Le cadre "A-F" de la revue n'existe dans aucune source lue.
+
+======================================================================
+7. CONSTATS A CONFRONTER AU CODE (a verifier dans /home/user/nevarys-beauty ; rien n'a ete verifie dans le depot par ce rapport)
+======================================================================
+Questions/hypotheses issues des sources, a tester par l'Analyste de code :
+1. Settings : DEBUG, SECRET_KEY et ALLOWED_HOSTS lus depuis l'environnement sans valeur par defaut ? `python manage.py check --deploy` passe-t-il ? (S11, S6, ASVS 13.4.2).
+2. DRF : DEFAULT_PERMISSION_CLASSES (AllowAny par defaut), DEFAULT_THROTTLE_CLASSES, pagination, serializers avec `fields = "__all__"` ou `exclude`, get_object surcharge sans check_object_permissions (S12 ; ASVS 8.2.2, 15.3.1, 15.3.3).
+3. Flux d'argent (commissions, retraits Mobile Money, commandes/reservations sans compte) : transactions atomiques, verrous (select_for_update) sur stock/creneaux, idempotence des webhooks, ordre des etapes impose cote serveur, limites par utilisateur, approbation des gros retraits (ASVS 2.3.1-2.3.5, 2.4.1).
+4. Authentification des portails WORKSHOP et API mobile : brute force (django-axes / ratelimit), jetons revocables, reauthentification pour operations sensibles (S11, S14).
+5. Couplage : receivers de signaux (post_save...), logique dans save()/serializers/vues, imports circulaires entre les ~28 apps, FK inter-apps, taches Celery appelant des modeles directement (S1, S5).
+6. Points d'accroche par app : INSTALLED_APPS, URLconf, MIDDLEWARE, templates, taches planifiees, commandes de gestion, admin - necessaires pour "masquer/desactiver" proprement (S7).
+7. Flags/parametres existants : booleens de settings, modeles de configuration en base, bibliotheque de flags (waffle/flags) ; proprietaire et date de suppression de chacun ; flags perimes (S1, S21, S23).
+8. Migrations : nombre par app, presence de RunPython sans reverse_code, de DROP/RENAME/NOT NULL (django-migration-linter), de squashed_migrations, de dependances croisees entre apps (S3, S4, S17).
+9. Mesures : couverture par app (coverage.py), complexite (radon), code mort (vulture, en tenant compte des faux positifs Django), dependances vulnerables (pip-audit ou equivalent ; SBOM) (S18, S19, S24, S13, ASVS 15.1.2).
+10. API mobile : versionnement et politique de deprecation des endpoints (S9, S8), clients installes qui ne se mettent pas a jour.
+11. Version de Django (5.2) et de DRF/Celery : date de fin de support de Django 5.2 a verifier sur la page de telechargement officielle (S2).
+12. Secrets des fournisseurs Mobile Money : lieu de stockage, rotation, revocation en cas de desactivation d'une integration (S15, ASVS 13.3).
+
+----- Source : R1b_complement_depot.txt -----
+
+R1b - COMPLEMENT DE RECHERCHE "ANALYSTE DEPOT" - LOT 00 NEVARYS BEAUTY
+Date de consultation de toutes les sources : 2026-12-02
+Complete R1_analyste_depot.txt. Recherche documentaire uniquement ; /home/user/nevarys-beauty n'a pas ete audite ni modifie.
+Methode : curl -sS -L (proxy autorisant desormais martinfowler.com, docs.djangoproject.com, cheatsheetseries.owasp.org, owasp.org en partie, www.nist.gov), HTML converti en texte par python3 -I, puis lu. Textes dans scratchpad/r1b/txt/. Les "lectures partielles" sont signalees.
+
+=====================================================================
+1. SOURCES LUES (numerotees B1..B14)
+=====================================================================
+Organismes : Martin Fowler / Thoughtworks (martinfowler.com), Django Software Foundation (DSF), OWASP Foundation, NIST (U.S. Dept. of Commerce). 4 organismes.
+
+B1. "Feature Toggles (aka Feature Flags)" - Pete Hodgson, publie sur martinfowler.com (Thoughtworks)
+ URL : https://martinfowler.com/articles/feature-toggles.html
+ Date : 9 octobre 2017 (serie initiale janvier-fevrier 2016). Consulte 2026-12-02.
+ Lecture : environ 85 % (debut a "Avoiding conditionals", puis sections "Prefer static configuration", "Feature toggles introduce validation complexity", "Toggles at the edge/core", "Managing the carrying cost" ; la partie "Toggle Configuration" (hardcode/fichier/BD/distribue) n'a ete parcourue que par mots-cles).
+ Constat cle : categories de toggles selon longevite et dynamisme : Release (transitoires, "pas plus d'une semaine ou deux" en general), Experiment, Ops (surtout courts, mais quelques "kill switches" de longue duree), Permissioning (peuvent durer des annees). "Les toggles introduisent de la complexite" ; il faut "aussi viser a limiter leur nombre". Les equipes avisees traitent les flags comme un INVENTAIRE avec un COUT DE PORTAGE : tache de retrait au backlog a la creation, dates d'expiration, "time bombs" (test qui echoue ou application qui refuse de demarrer si un flag depasse sa date), plafond du nombre de flags. Decoupler le point de decision de la logique de decision (FeatureDecisions) et inverser la decision (injection de config). Placer les toggles "a la peripherie" (rendu HTML/UI) pour les flags par requete ; "dans le coeur" pour les flags techniques. Convention : Off = comportement existant, On = nouveau. Il faut tester la configuration de production attendue + le repli, pas toutes les combinaisons. Cite Knight Capital (460 M$) comme cas d'ecole d'une mauvaise gestion de flags.
+ Applicabilite : fonde la gouvernance des flags pour "masquer/rendre facultatif" (proprietaire, date d'expiration, inventaire borne). Comble la lacune T3 de R1.
+
+B2. "Strangler Fig" - Martin Fowler (martinfowler.com)
+ URL : https://martinfowler.com/bliki/StranglerFigApplication.html
+ Date : 22 aout 2024 (article original 2004 "Strangler Application"). Consulte 2026-12-02. Lecture : integrale.
+ Constat cle : modernisation graduelle plutot que remplacement integral ("ce plan simple echoue le plus souvent") ; commencer par de petits ajouts construits a cote de l'ancien code, puis deplacer des comportements ; quatre activites (Cartwright, Horn, Lewis) : comprendre les resultats vises ; decider comment decouper ; livrer les parties ; changer l'organisation (sans ordre impose). Il faut identifier des "coutures" (seams) ; l'architecture de transition qui disparaitra n'est pas un gaspillage car "le risque reduit et la valeur precoce l'emportent" ; investissement et retours "graduels et visibles". Fowler note que beaucoup de comportements de l'ancien systeme "ne sont pas vraiment voulus".
+ Applicabilite : cadre pour une evolution incrementale de modules du monolithe plutot qu'une reecriture ; pertinent seulement si un module est remplace (pas pour une simple suppression). Comble T9 de R1.
+
+B3. "Technical Debt" - Martin Fowler (martinfowler.com)
+ URL : https://martinfowler.com/bliki/TechnicalDebt.html
+ Date : 21 mai 2019 (publie a l'origine le 1er octobre 2003, reecrit en avril 2019). Consulte 2026-12-02. Lecture : integrale.
+ Constat cle : la dette technique est une METAPHORE (Ward Cunningham) : la "cruft" (defauts de qualite interne) ; l'effort supplementaire pour ajouter des fonctionnalites est l'INTERET payant la dette (exemple : 4 jours vs 6 jours). Les couts ne sont pas mesurables objectivement ("CannotMeasureProductivity") : seulement estimables, avec une faible precision. Rembourser graduellement ; l'interet n'est paye que lorsqu'on modifie la zone : le code crufty mais STABLE peut etre laisse tel quel, alors que les zones tres actives exigent "zero tolerance". Prendre de la dette pour aller vite ne tient que sous la "design payoff line", atteinte en semaines et non en mois.
+ Applicabilite : justifie de prioriser la dette par frequence de modification (couplee a Vulture/Radon/Coverage de R1), et de ne pas supprimer par principe du code stable et peu touche. Comble T10 de R1 (definition).
+
+B4. "Technical Debt Quadrant" - Martin Fowler (martinfowler.com)
+ URL : https://martinfowler.com/bliki/TechnicalDebtQuadrant.html
+ Date : 14 octobre 2009 (republie le 19 novembre 2014). Consulte 2026-12-02. Lecture : integrale.
+ Constat cle : quadrant imprudent/prudent x delibere/involontaire : "la distinction utile n'est pas dette / non-dette mais dette prudente / imprudente". Une dette prudente prise pour une livraison peut ne pas valoir d'etre remboursee si les interets sont faibles (partie rarement touchee). La dette "prudente-involontaire" (on apprend en programmant, la bonne conception n'apparait qu'apres) est inevitable meme pour d'excellentes equipes. Le "quick and dirty" est generalement imprudent car on sous-estime la design payoff line.
+ Applicabilite : classe les ecarts trouves (delibere/involontaire, prudent/imprudent) ; evite de tout qualifier de "faute". Comble T10.
+
+B5. "Django's release process" - documentation Django 5.2 officielle (DSF)
+ URL : https://docs.djangoproject.com/en/5.2/internals/release-process/
+ Date : non indiquee dans la page. Consulte 2026-12-02. Lecture : integrale (texte de 12 359 caracteres).
+ Constat cle : releases de fonctionnalites environ tous les huit mois ; versions LTS = correctifs de securite et de perte de donnees "pour une periode garantie, typiquement trois ans" ; politique de deprecation : une fonctionnalite deprecee en A.x fonctionne dans tous les A.x en levant des avertissements ; retiree en B.0, ou B.1 si deprecee dans le dernier A.x, "sur au moins 2 releases de fonctionnalites" ; avertissements silencieux par defaut, activables par `python -Wd` ; les correctifs de securite/perte de donnees sont appliques a la branche main, aux deux dernieres releases de fonctionnalites et aux LTS supportees ; "should I upgrade to the latest patch release? -> toujours oui". La page renvoie a la page de telechargement pour l'etat exact du support.
+ Applicabilite : confirme S2 de R1 sur la version 5.2 stable (et plus seulement sur la branche main).
+
+B6. "Django 5.2 release notes" (releases/5.2) - DSF
+ URL : https://docs.djangoproject.com/en/5.2/releases/5.2/
+ Date : 2 avril 2025 (date de la release 5.2 portee par la page). Consulte 2026-12-02. Lecture : partielle (introduction, compatibilite Python, debut des nouveautes, retraits ; le detail des fonctions non relu).
+ Constat cle : "Django 5.2 est designee release a support long terme (LTS). Elle recevra des mises a jour de securite pendant au moins trois ans apres sa publication. Le support de la LTS precedente, Django 4.2, prendra fin en avril 2026." Compatible Python 3.10 a 3.14 (a partir de 5.2.8). Donc 5.2 : fin de support de securite attendue au plus tot vers AVRIL 2028 (calcul : 2 avril 2025 + au moins 3 ans ; la date exacte figure sur la page de telechargement, NON accessible - djangoproject.com/download renvoie 403 proxy).
+ Applicabilite : repond a la verification n.11 de R1 : la version 5.2 du depot est supportee aujourd'hui (2 decembre 2026) ; la LTS precedente 4.2 est deja hors support depuis avril 2026.
+
+B7. "Release notes" (index des versions) - DSF
+ URL : https://docs.djangoproject.com/en/5.2/releases/
+ Date : non indiquee. Consulte 2026-12-02. Lecture : section 5.2 de l'index (liste de patchs) ; reste survole.
+ Constat cle : l'index liste les notes jusqu'a "Django 5.2.20" et mentionne les branches de docs 6.0 et 6.1 ; il existe donc au moins 20 patchs de securite/bugs de 5.2 au 2026-12-02 (le texte ne dit pas lesquels sont de securite).
+ Applicabilite : le depot doit suivre le DERNIER patch 5.2.x (regle B5) ; a verifier dans requirements (pas verifie ici).
+
+B8. "Django deprecation timeline" (internals/deprecation) - DSF
+ URL : https://docs.djangoproject.com/en/5.2/internals/deprecation/
+ Date : non indiquee. Consulte 2026-12-02. Lecture : partielle (en-tetes 6.1, 6.0, 5.1... et premiers retraits de 6.1 et 6.0 ; le reste de la liste non relu).
+ Constat cle : le calendrier est organise par version de retrait (6.1, 6.0, 5.1, 5.0, ...) ; 6.1 retirera notamment le repli `request.user` de `auth.login()`, l'argument `all` de `staticfiles.finders.find()`, etc. ; 6.0 retire des elements decrits en 5.0. Le calendrier ne retire rien de 5.2 avant la 6.x.
+ Applicabilite : outil pour preparer la montee vers 6.x (a la fin de la LTS) : lancer les tests avec `python -Wd` et traiter les RemovedInDjango60/61Warning. Je n'ai PAS croise ces retraits avec le code du depot.
+
+B9. "Deployment checklist" - DSF
+ URL : https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+ Date : non indiquee. Consulte 2026-12-02. Lecture : environ 80 % (de l'introduction a "Customize the default error views").
+ Constat cle : lancer `manage.py check --deploy` ; ne pas utiliser `runserver` en production ; SECRET_KEY longue, secrete, hors du depot, lue de l'environnement (`os.environ["SECRET_KEY"]`), `SECRET_KEY_FALLBACKS` pour la rotation (a purger rapidement) ; "You must never enable debug in production" ; ALLOWED_HOSTS obligatoire quand DEBUG=False ; protection des mots de passe de la base comme SECRET_KEY ; sauvegardes de base ("si vous n'avez pas de sauvegardes, faites-le tout de suite") ; MEDIA : fichiers televerses non fiables, ne jamais les interpreter ; HTTPS integral, CSRF_COOKIE_SECURE et SESSION_COOKIE_SECURE ; nettoyer les sessions en base ; revoir LOGGING ; surveillance d'erreurs (Sentry cite) plutot que courriels.
+ Applicabilite : checklist directe pour la verification n.1 de R1 ; confirme S6/S11.
+
+B10. "Security in Django" (topics/security) - DSF
+ URL : https://docs.djangoproject.com/en/5.2/topics/security/
+ Date : non indiquee. Consulte 2026-12-02. Lecture : environ 65 % (XSS, CSRF, injection SQL, clickjacking, SSL/HTTPS, validation du Host, Referrer, COOP, sessions, debut des televersements).
+ Constat cle : toujours assainir les entrees ; echappement des templates non infaillible (is_safe, mark_safe, autoescape off) ; "Be very careful with marking views with csrf_exempt" ; requetes parametrees protegent de l'injection SQL mais raw()/extra()/RawSQL "sparingly" ; X-Frame-Options ; HTTPS, SECURE_SSL_REDIRECT, cookies secure, HSTS ; ALLOWED_HOSTS explicite ; les televersements doivent etre limites en taille cote serveur web.
+ Applicabilite : criteres precis pour l'audit de code (grep csrf_exempt, raw(), mark_safe) - non executes ici.
+
+B11. "Migrations" (topics/migrations) - DSF (version 5.2)
+ URL : https://docs.djangoproject.com/en/5.2/topics/migrations/
+ Date : non indiquee. Consulte 2026-12-02. Lecture : partielle (introduction "systeme de controle de version pour la base", IrreversibleError, references a des fonctions/champs historiques, retrait des champs personnalises avec system_check_deprecated_details puis system_check_removed_details, debut des migrations de donnees).
+ Constat cle : (a) "pensez aux migrations comme un systeme de controle de version de votre base" ; (b) une migration avec operation irreversible (ex. RunSQL DROP TABLE sans inverse) leve IrreversibleError au retour arriere ; (c) pour retirer un champ personnalise : le deprecier via le cadre de system checks, puis, apres "une periode de deprecation de votre choix (deux ou trois releases pour Django)", le declarer retire, en gardant un "stub" tant que des migrations historiques le referencent ; apres squash et suppression des anciennes migrations, on peut le retirer completement ; (d) il faut garder les classes de base referencees par des migrations tant que celles-ci existent.
+ Applicabilite : confirme S3 de R1 sur 5.2 ; ajoute que retirer une app ou un champ implique de traiter les references dans les migrations historiques (point non couvert dans R1).
+
+B12. OWASP Cheat Sheet "Transaction Authorization"
+ URL : https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html
+ Date : non indiquee. Consulte 2026-12-02. Lecture : environ 90 % (principes fonctionnels 1.1-1.5, non fonctionnels 2.1-2.10, debut des remarques).
+ Constat cle : "What You See Is What You Sign" (l'utilisateur confirme les donnees significatives, p. ex. compte cible et montant) ; autorisation et donnees de transaction generees et appliquees COTE SERVEUR (2.1, 2.3) ; ordre sequentiel obligatoire des etapes de la transaction, sans saut ni ecrasement (2.5) ; toute modification des donnees apres saisie doit invalider l'autorisation et etre journalisee comme attaque (2.6) ; garde finale avant execution contre TOCTOU (2.8) ; credentials d'autorisation limites dans le temps (2.9), uniques par operation (2.10) et a usage unique : verifier atomiquement "non utilise" puis marquer "utilise" (1.5) ; limiter les essais, puis redemarrer le processus (2.4) ; authentification distincte de l'autorisation de transaction (1.4) ; changement de methode/jeton d'autorisation autorise par la methode actuelle (1.2, 1.3). La page laisse hors perimetre quelles transactions doivent etre autorisees (analyse de risque propre a l'application).
+ Applicabilite : checklist directe pour les retraits Mobile Money, commissions et paiements : OTP/confirmation a usage unique, atomicite, anti-rejeu, ordre des etats. Complete ASVS V2.3 de R1 (S10) avec un 2e document OWASP precis.
+
+B13. OWASP Cheat Sheet "Django Security"
+ URL : https://cheatsheetseries.owasp.org/cheatsheets/Django_Security_Cheat_Sheet.html
+ Date : non indiquee. Consulte 2026-12-02. Lecture : environ 45 % (recommandations generales, authentification, gestion de la cle, debut des en-tetes) ; le reste (CSP, etc.) n'a pas ete relu.
+ Constat cle : memes recommandations que S11 de R1 (version web, texte equivalent) : mettre a jour Django et dependances, jamais DEBUG en production, valeurs de production par defaut, SECRET_KEY/ALLOWED_HOSTS lus de l'environnement sans valeur de repli (le demarrage echoue s'ils manquent), django-ratelimit ou django-axes, validateurs de mots de passe, SECRET_KEY >= 50 caracteres via get_random_secret_key(), rotation avec impact sur sessions et jetons de reinitialisation, SecurityMiddleware, SECURE_REFERRER_POLICY ne pas durcir a no-referrer (casse le CSRF).
+ Applicabilite : confirme S11 ; apport nouveau : l'avertissement sur no-referrer vs CSRF.
+
+B14. OWASP Cheat Sheet "Logging" ; OWASP Top 10 (page projet)
+ URLs : https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html ; https://owasp.org/www-project-top-ten/
+ Date : Top 10 : "version la plus recente OWASP Top 10 2025" (page indiquant (c) 2026) ; Logging : non indiquee. Consulte 2026-12-02. Lecture : Logging partielle (introduction, objectifs d'audit, journaux d'audit vs journaux de securite, donnees a ne pas journaliser, protection des journaux) ; Top 10 : page projet seulement (pas le detail des 10 risques).
+ Constat cle : les pistes d'audit transactionnelles sont habituellement separees des journaux d'evenements de securite ; "ne pas journaliser trop, ni trop peu" ; ne pas journaliser de donnees de cartes bancaires ou de comptes bancaires ; assainir pour eviter l'injection de journaux ; proteger les journaux contre la falsification et detecter l'arret de la journalisation.
+ Applicabilite : fixe des criteres pour l'audit des journaux de commissions/retraits (journal d'audit financier distinct, sans secrets).
+
+B15. NIST - "Software Security in Supply Chains: SBOM" (EO 14028) 
+ URL : https://www.nist.gov/itl/executive-order-14028-improving-nations-cybersecurity/software-security-supply-chains-software-1
+ Date : non indiquee dans le texte extrait. Consulte 2026-12-02. Lecture : integrale du corps de page.
+ Constat cle : definition d'un SBOM (EO 14028 sec. 10(j)) ; un SBOM complete mais ne remplace pas la gestion des vulnerabilites ni l'evaluation des fournisseurs ; "les SBOM generes apres coup peuvent ne pas reproduire la liste des dependances utilisee a la compilation" ; formats acceptes : SPDX, CycloneDX, SWID ; capacites fondamentales / de maintien / d'amelioration ; renvoie a SP 800-161r1 et SP 800-218 pour une approche fondee sur le risque.
+ Applicabilite : s'applique a la future production d'un inventaire de dependances (cf. ASVS 15.1.2 dans R1). Le cadre est ECRIT pour les acquereurs federaux americains : transposition par analogie.
+
+B16. NIST SP 800-218 (SSDF v1.1) - page de notice de la publication
+ URL : https://www.nist.gov/publications/secure-software-development-framework-ssdf-version-11-recommendations-mitigating-risk
+ Date : publie le 3 fevrier 2022 (mis a jour le 29 novembre 2022). Auteurs : K. Scarfone, M. Souppaya, D. Dodson. Consulte 2026-12-02. Lecture : page de notice (resume et metadonnees) UNIQUEMENT ; le texte de la SP 800-218 (pratiques PO/PS/PW/RV et taches) n'a PAS ete lu.
+ Constat cle (resume NIST) : le SSDF est "un ensemble de base de pratiques de developpement securise de haut niveau" integrables a tout cycle de vie de developpement, pour reduire le nombre de vulnerabilites, attenuer l'impact de celles non detectees et traiter leurs causes racines ; il fournit un vocabulaire commun.
+ Applicabilite : cadre de gouvernance de haut niveau ; AUCUNE exigence precise du SSDF ne peut etre citee a partir de cette lecture. Source de poids faible pour la presente revue.
+
+Nombre : 16 pages ouvertes (B1-B16) dont 12 lues pour l'essentiel (B1-B5, B9, B12 integrales ou quasi ; B6-B8, B10, B11, B13, B14 partielles) et 2 notices NIST de portee limitee (B15 lue, B16 resume seul). Les pages demandees ont toutes ete lues sauf : owasp.org ASVS, SP 800-218 texte.
+
+=====================================================================
+2. SOURCES INACCESSIBLES (consultation 2026-12-02, "CONNECT tunnel failed, response 403")
+=====================================================================
+- https://www.djangoproject.com/download/ (calendrier officiel de support) - donc date exacte de fin de support de 5.2 non lue.
+- https://owasp.org/www-project-application-security-verification-standard/ (page ASVS) ; github.com/OWASP/ASVS (HTTP 403).
+- https://csrc.nist.gov/pubs/sp/800/218/final, https://csrc.nist.gov/publications/detail/sp/800-218/final, https://csrc.nist.gov/Projects/ssdf, https://nvlpubs.nist.gov/.../NIST.SP.800-218.pdf, https://doi.org/10.6028/NIST.SP.800-218, https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=934124 (texte integral du SSDF).
+- https://endoflife.date/django.
+- https://cheatsheetseries.owasp.org/cheatsheets/Business_Logic_Cheat_Sheet.html : HTTP 404 (page inexistante sous ce nom ; pas un blocage).
+- Telecharge mais NON lu (non compte) : OWASP Session Management Cheat Sheet.
+(ASVS 5.0 reste lu uniquement via S10 de R1, depot GitHub brut.)
+
+=====================================================================
+3. TRIANGULATION
+=====================================================================
+T-a. Gouvernance des feature flags (inventaire, expiration, plafond) : B1 (Fowler/Hodgson) ; R1 S21 (Unleash : stale flags) ; R1 S1 (HackSoft : booleens de settings). Organismes independants : 3 mais B1 seul est methodologique -> confiance MOYENNE-ELEVEE ; fait etabli par une source faisant autorite (Fowler).
+T-b. Deprecation par etapes : B5 (Django 5.2) + B11 (Django, deux a trois releases pour retirer un champ) ; R1 S8 (PSF), S9 (SemVer). 3 organismes (DSF, PSF, SemVer) : ELEVEE. B5 confirme S2 sur 5.2.
+T-c. Dette technique comme estimation par interet payable et non mesure objective : B3, B4 (Fowler) ; R1 S16 (Google : donnees avant opinions), S18 (Radon : indice de maintenabilite "experimental"), S19 (Vulture). Fowler dit explicitement que les couts ne sont pas objectivement mesurables : coherent avec les mises en garde de Radon/Vulture. Confiance MOYENNE ; la definition vient de source unique faisant autorite (Fowler/Cunningham).
+T-d. Remplacement incremental (strangler fig) : B2 seule (Fowler/Thoughtworks) ; R1 n'avait que des analogies (S3, S4 DSF). "Source unique faisant autorite".
+T-e. Securite des flux financiers : B12 (OWASP Transaction Authorization) + R1 S10 (ASVS V2) : meme organisme (OWASP) -> 1 organisme ; B9/B10 (DSF) couvrent HTTPS, secrets, debug mais pas la logique metier ; B14 (OWASP) pour journaux. Donc "source unique faisant autorite (OWASP)" pour la logique de transaction ; NIST (B15/B16) n'apporte pas d'exigence precise ici.
+T-f. Configuration de production : B9, B10 (DSF) + B13 (OWASP) + R1 S11 : 2 organismes concordants (DSF, OWASP) : ELEVEE.
+T-g. Inventaire des dependances/SBOM : B15 (NIST) + R1 S10 (ASVS 15.1.2) + R1 S13 (OWASP dependances) : 2 organismes (NIST, OWASP) : MOYENNE-ELEVEE.
+
+=====================================================================
+4. CONCLUSIONS CLES (avec confiance)
+=====================================================================
+K1. Django 5.2 est une LTS publiee le 2 avril 2025, avec correctifs de securite "au moins trois ans" (>= avril 2028) ; 4.2 est hors support depuis avril 2026. Le projet est donc sur une version supportee a la date du jour, a condition de suivre le dernier patch 5.2.x (au moins 5.2.20 existe). Confiance : ELEVEE (DSF, source officielle) ; date exacte non lue (page de telechargement bloquee).
+K2. Un flag est de la dette a gerer : inventaire, proprietaire, date d'expiration ou plafond ; types distincts (release / ops-kill switch / permissioning) a durees de vie differentes. Pour NEVARYS : "masquer / rendre facultatif" doit s'accompagner d'une date de revue, sous peine de creer de nouvelles couches mortes. Confiance : MOYENNE-ELEVEE (Fowler/Hodgson article ; la regle "une a deux semaines" vise les release toggles, pas les flags produit).
+K3. Strangler fig = modernisation par petits increments avec "coutures" ; ne s'applique qu'au remplacement d'un module, pas a une suppression. Evite la reecriture complete ("echoue le plus souvent"). Confiance : MOYENNE-ELEVEE (source unique faisant autorite).
+K4. La dette technique se priorise par le cout d'interet (frequence de modification) ; le code stable mais laid peut etre laisse ; classer par prudent/imprudent et delibere/involontaire. Aucune mesure objective n'existe selon Fowler : les metriques (Radon, Vulture, couverture) restent des indices. Confiance : MOYENNE-ELEVEE.
+K5. Retirer un champ/modele/app : deprecier d'abord (system checks), conserver les stubs tant que des migrations historiques les referencent, squasher en deux livraisons, retirer ensuite. Confiance : ELEVEE (DSF 5.2).
+K6. Flux d'argent : appliquer au minimum, a chaque retrait/paiement, autorisation cote serveur, etat sequentiel, credential a usage unique et limite dans le temps, garde finale avant execution (TOCTOU), journal d'audit financier distinct. Confiance : ELEVEE sur la norme (OWASP), non verifiee sur le code.
+K7. Le NIST n'a pu etre exploite que de facon limitee (SBOM : principes ; SSDF : resume). Aucune conclusion normative issue du SSDF n'est retenue. Confiance : FAIBLE pour tout ce qui en dependrait.
+
+=====================================================================
+5. IMPACT SUR R1 (confirme / nuance / contredit)
+=====================================================================
+CONFIRME
+- C1 (deprecation par etapes) : confirme et renforce par la doc Django 5.2 (B5, B11 : "au moins 2 releases", "deux ou trois releases" pour un champ).
+- C2 (suppression en deux temps, squash) : confirme par B11 ; ajoute la mecanique system_check_deprecated_details/removed_details et le maintien de stubs.
+- C6/C7 (securite, surface d'attaque, config de production) : confirmes par B9, B10, B13 (DSF + OWASP).
+- Verification n.11 de R1 (fin de support 5.2) : RESOLUE en partie : LTS, 3 ans minimum depuis le 2 avril 2025 (B6) ; date exacte non lue.
+COMBLE (lacunes declarees en R1 section 6)
+- T9 strangler fig : desormais documente (B2).
+- T10 dette technique : definition, interet/principal, quadrant (B3, B4).
+- T3/C3 gouvernance des flags : desormais appuyee sur B1 (inventaire, expiration, plafond), plus seulement sur Unleash.
+NUANCE
+- C3 : R1 disait "tout flag doit avoir un proprietaire et une date de suppression" comme indice faible ; B1 le confirme pour les flags de release/ops, mais precise que les flags de permission ou "kill switch" peuvent etre durables : l'expiration systematique est a moduler par type de flag.
+- C5 : R1 proposait des seuils a fixer localement ; Fowler (B3) ajoute que la priorite se juge a la frequence de modification, pas a la seule laideur : ne pas supprimer/refondre du code stable sans benefice.
+- C8 (cadre A-F) : toujours AUCUN cadre equivalent dans les sources ; B3/B4 fournissent des criteres (interet paye, prudent/imprudent) et B2 un critere (remplacer par increments), mais le cadre reste une synthese de l'equipe.
+- Pour S11 : version web OWASP lue ; apport nouveau sur SECURE_REFERRER_POLICY (ne pas passer a no-referrer).
+CONTREDIT
+- Rien de contradictoire avec les conclusions de R1 n'a ete releve dans les pages lues. Les pages Django de R1 portaient sur la branche main ; B5/B11 sur 5.2 confirment les memes regles.
+NON COUVERT / A NE PAS PRESUMER
+- ASVS : pas relu sur owasp.org (reste S10, GitHub brut).
+- NIST SSDF : texte non lu.
+- Aucune des sources n'aborde Mobile Money, contexte camerounais ou conformite locale (BEAC/COBAC) ; ce manque de R1 demeure.
+- Rien n'a ete verifie dans le code du depot.

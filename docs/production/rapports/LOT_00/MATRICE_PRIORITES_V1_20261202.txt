@@ -1,0 +1,233 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — Matrice des priorités V1 (priorités 1, 2 et 3) et statut des 20 capacités du socle
+==============================================================================
+Date de génération  : 2026-12-02 (UTC)
+Mission             : LOT 00 — architecture logicielle, audit technique et gouvernance de projet
+Expert principal    : Architecte principal
+Sous-spécialistes   : Analyste dépôt ; spécialiste exploitation commerciale
+Exécution           : agents spécialisés réels (un seul niveau, sous la coordination de l'assistant)
+Statut du rapport   : PASS (propositions à valider ; aucun test exécuté par l'agent)
+Contenu             : texte de l'agent repris tel quel, sans réécriture (A1a_priorites.txt)
+Règle               : rien n'est présenté comme vérifié sans preuve ; les mentions NON VÉRIFIÉ sont conservées.
+==============================================================================
+
+----- Source : A1a_priorites.txt -----
+
+NÉVARYS BEAUTY — LOT 00 — A1a : CAPACITÉS PRIORITÉ 1 ET PRIORISATION PROPOSÉE
+Date : 2 décembre 2026 — Lecture seule — Preuves = fichier:ligne réellement lus. « NON VÉRIFIÉ » = non constaté. Aucun test n'a été exécuté dans ce lot :
+« test qui l'exerce » signifie « test présent dans le dépôt » (nom cité), pas « test réussi aujourd'hui » (le rapport docs/v7/RAPPORT_FINAL_V7_NEVARYS.txt:30 annonce 989 tests verts au 28/11/2026).
+Légende : OPÉRATIONNEL = code réel + test présent ; PARTIEL ; SIMULÉ = adaptateur factice/non branché à un vrai prestataire ; ABSENT.
+
+=====================================================================================================================
+2. CAPACITÉS PRIORITÉ 1 (SOCLE V1) — STATUT
+=====================================================================================================================
+
+SYNTHÈSE (20 capacités, une étiquette chacune)
+  OPÉRATIONNEL (7) : boutique publique, catalogue, produits et variantes, commandes, clients (compte facultatif + suivi par lien), administration, sécurité (avec réserves)
+  PARTIEL      (3) : stocks, livraisons, finance
+  SIMULÉ       (1) : paiements Mobile Money MTN/Orange (adaptateur Notch Pay écrit mais jamais validé ; simulateur en recette)
+  ABSENT       (9) : réservations sans paiement, centre d'appels, commandes assistées, WhatsApp, vendeurs affiliés, liens personnels, attribution des ventes, commissions, retraits/décaissements Mobile Money
+
+---------------------------------------------------------------------------------------------------------------------
+N°  Capacité                           Statut          Résumé
+--  ---------------------------------  --------------  --------------------------------------------------------------------------------------------
+ 1  Boutique publique                  OPÉRATIONNEL    Accueil, boutique, collections, produit, filtres, tri, SEO, légal, aide (urls_beauty.py:18-40, 91+)
+ 2  Catalogue                          OPÉRATIONNEL    Catégories, marques, familles, collections, publication, export CSV, import contrôlé
+ 3  Produits et variantes              OPÉRATIONNEL    Produit/Variante/Prix/ImageProduit/ComposantVariante ; SKU, prix entier, fiche cosmétique
+ 4  Stocks                             PARTIEL         Réservation + mouvements append-only OK ; lots non décrémentés à la vente
+ 5  Réservations sans paiement         ABSENT          Seule existe la réservation de STOCK 15 min liée à un paiement Mobile Money immédiat
+ 6  Commandes                          OPÉRATIONNEL    Panier, commande invitée, idempotence, statuts, annulation, SAV ; canaux limités à web/app
+ 7  Clients (compte facultatif, lien)  OPÉRATIONNEL    Invité par défaut + compte OTP e-mail ; suivi par jeton ; réserve : e-mail obligatoire
+ 8  Centre d'appels                    ABSENT          Aucun modèle, rôle, écran ni journal d'appel
+ 9  Commandes assistées (téléphone)    ABSENT          Canal = web|app seulement ; aucun écran WORKSHOP de saisie de commande
+10  WhatsApp                           ABSENT          Seulement une URL de profil dans le pied de page ; aucun wa.me / message prérempli
+11  Livraisons                         PARTIEL         Zones+frais fixes+délai texte ; statuts et transporteur libre ; ni affectation ni preuve
+12  Vendeurs affiliés                  ABSENT          grep « affili » = 0 fichier
+13  Liens personnels                   ABSENT          Seulement lien de parrainage CLIENT (code 8 car.) et UTM de campagnes
+14  Attribution des ventes             ABSENT          Aucune capture de ?ref/UTM sur la commande ; Commande n'a pas de champ de source
+15  Commissions                        ABSENT          « commission » = frais du prestataire de paiement uniquement
+16  Paiements Mobile Money (MTN/Orange) SIMULÉ         Adaptateur Notch Pay réel non validé ; recette = simulateur ; signature+idempotence présentes
+17  Retraits / décaissements MoMo      ABSENT          Aucune méthode de transfert sortant dans l'interface fournisseur
+18  Administration                     OPÉRATIONNEL    WORKSHOP 154 routes, menu 8 groupes, Django admin restreint, équipe/MFA
+19  Finance                            PARTIEL         Encaissements, remboursements, versements importés, rapprochement ; dépenses et clôture absentes
+20  Sécurité                           OPÉRATIONNEL*   MFA TOTP, 3 rôles, 59 actions d'audit, CSP stricte ; débit en cache local, rôles grossiers (*réserves)
+---------------------------------------------------------------------------------------------------------------------
+(La sécurité est comptée en un bloc ; MFA, rôles, journal, limitation de débit et CSP sont détaillés au point 20.)
+
+=====================================================================================================================
+DÉTAIL PAR CAPACITÉ
+=====================================================================================================================
+
+[1] BOUTIQUE PUBLIQUE — OPÉRATIONNEL
+Preuves : routes nevarys/urls_beauty.py:18-23 (accueil, boutique, collections, collection, produit), :36-40 (conseils, FAQ, à propos), :88-91 (aide, légal) ; vues storefront/views.py ;
+  filtres marque/famille/prix/tri meilleures ventes (docs/v7/ETAT.md, lot L2b ; storefront/tests/test_filtres_d16.py, 21 tests) ; charte Imperial Nocturne
+  (storefront/tests/test_imperial_nocturne.py, 9 tests) ; vitrine (storefront/tests/test_vitrine.py, 9) ; cookies/traceurs (test_cookies_traceurs.py, 10) ;
+  légal (storefront/legal.py, test_legal_d19.py, 6). CSP stricte core/middleware.py:3-15.
+Écarts V1 : (a) politiques légales « validée juridiquement » encore à valider (orders/models.py:271) ; (b) pas de lien WhatsApp/appel d'accueil (cf. [10]) ;
+  (c) mono-marché « cm » (settings/base.py:30) : conforme à la V1 ; (d) interface « premium minimaliste » : large surface (Box, cartes cadeaux, PRIVILÈGE, conseils, assistant) en
+  tension avec « simplicité » (cf. point 3).
+
+[2] CATALOGUE — OPÉRATIONNEL
+Preuves : catalog/models.py (Marche, ZoneLivraison:88, Categorie, Marque, FamilleOlfactive, Produit:192, Collection) ; publication.py ; vitrine.py ; WORKSHOP /catalogue/ (9 routes),
+  /referentiels/, /collections/, /categories/, export CSV (docs/v7/ETAT.md lot « nouveautés, export »), /import-produits/ (logistics/models.py ImportProduits). Tests : catalog/tests/test_catalogue.py (19),
+  workshop/tests/test_catalogue_workshop.py, test_referentiels_d16.py.
+Écarts V1 : aucune gestion de prix de revient/marge visible dans le modèle Prix (NON VÉRIFIÉ : catalog/models.py:359 lu en en-tête seulement) ; données de recette fictives.
+
+[3] PRODUITS ET VARIANTES — OPÉRATIONNEL
+Preuves : Produit (catalog/models.py:192), Variante (:277) avec stock_physique/stock_reserve non éditables (:294-295), contraintes en base (:308-311), Prix (:359). SKU unique insensible à la casse,
+  prix entier strictement positif, stock jamais négatif, cosmétique exige INCI/précautions (catalog/tests/test_catalogue.py:19-75). Composants de coffret (ComposantVariante).
+Écarts V1 : produits textiles/parfums/cosmétiques par « Famille » (catalog/models.py:112-117) : acceptable ; pas de prix par canal (affilié/assisté) ni de remise vendeur.
+
+[4] STOCKS — PARTIEL
+Réel : réservation transactionnelle (orders/services.py:430-445 crée Reservation ; unique commande/variante orders/models.py:191) ; consommation au paiement vérifié avec MouvementStock VENTE
+  (orders/services.py:481-501) ; libération (:504-517) ; réaffectation sur succès tardif (:521-547) ; mouvements append-only typés (inventory/models.py:33-76) ; ajustement motivé, refus sous le réservé
+  (inventory/services.py:21-48) ; stock bas/rupture/lots/réservations en WORKSHOP (ETAT.md lot L6 ; workshop/tests/test_stock_v7.py, 8 tests) ; inventaire physique + réappro suggéré (logistics).
+Tests : payments/tests/test_scenarios.py:33 test_deux_acheteurs_sur_le_dernier_sku, :61 test_succes_mtn_puis_orange_sans_double_destockage, test_reservation_de_stock_liberee_a_l_echec_du_paiement_et_pas_deux_fois ;
+  inventory/tests/test_stock.py (6 dont concurrence « deux sorties simultanées du dernier article »).
+Écarts V1 : LOTS : quantite_restante jamais décrémentée à la vente (grep : création seule, inventory/services.py:62 ; vente sans lot orders/services.py:489-497) -> pas de FEFO ni de traçabilité lot/commande ;
+  réservation limitée à 15 min (settings/base.py:212) : adaptée au paiement immédiat, pas à une réservation longue ; pas de multi-entrepôt (NON VÉRIFIÉ, absent du modèle).
+
+[5] RÉSERVATIONS SANS PAIEMENT — ABSENT
+Recherche : « reservation » = 24 fichiers : tous relatifs à la réservation de stock liée à une commande payante (orders/models.py:183-195 ; orders/services.py:422,444). Aucune commande « à payer à la livraison / au retrait / par téléphone » :
+  grep « paiement à la livraison|contre-remboursement|COD » = 0 hors code non pertinent ; Commande.operateur est obligatoire (orders/models.py:95 ; storefront/achat.py:194-198) ; StatutPaiement ne comporte aucun mode « à régler plus tard » (orders/models.py:43-48).
+  Retrait en point : paramètre retrait_actif (logistics/models.py:21) sans aucune utilisation côté commande (grep retrait_actif : seulement workshop/logistique.py:268).
+Écart V1 : à concevoir (réservation avec durée, confirmation téléphonique/WhatsApp, annulation automatique, impact stock).
+
+[6] COMMANDES — OPÉRATIONNEL
+Preuves : creer_commande (orders/services.py:280-470) avec idempotence (cle_idempotence orders/models.py:75 ; orders/services.py:289,418), prix et totaux figés (LigneCommande orders/models.py:151-163),
+  panier session (orders/services.py:195-260), statuts paiement/logistique (orders/models.py:43-58), journal d'événements (:197-204), annulation, SAV/retour/remboursement par lien (urls_beauty.py:81-87), API mobile /api/checkouts (:153).
+Tests : storefront/tests/test_achat.py (12 : parcours complet, double soumission, 409/422, total modifié), orders/tests/* (72), core/tests/test_api_commandes.py (19), payments/tests/test_scenarios.py (concurrence, succès tardif).
+Écarts V1 : canal Canal = web|app (orders/models.py:60-63) : pas de « telephone », « whatsapp », « affilie » ; e-mail obligatoire (storefront/achat.py:189) ; paiement Mobile Money obligatoire.
+
+[7] CLIENTS — COMPTE FACULTATIF, SUIVI PAR LIEN PRIVÉ — OPÉRATIONNEL (avec réserve e-mail)
+Preuves : commande invitée sans compte (Commande.client nullable, orders/models.py:111) ; jeton de suivi opaque, empreinte seule stockée (orders/services.py:121-146 ; models.py:73-74) ; page /suivi/<jeton>/ (urls_beauty.py:78-87) ;
+  « retrouver » par référence + téléphone avec limitation 5 essais/15 min (storefront/achat.py:462-482) ; compte facultatif OTP e-mail HMAC, 5 essais, usage unique, anti-énumération, session séparée (docs/v7/ETAT.md lot L2a ; customers/models.py:137 LimiteClient) ;
+  RGPD : export, suppression, purge (customers/management). Tests : customers/tests/test_comptes.py (62 selon ETAT.md), storefront/tests/test_achat.py:65 test_retrouver_par_reference_et_telephone, core/tests/test_api_compte.py (18).
+Écarts V1 : le lien de suivi n'est transmis que par e-mail/affichage écran (SMTP de production absent : docs/v7/06-INTEGRATIONS-EXTERNES.md §2.2) ; aucun envoi SMS/WhatsApp du lien ; OTP e-mail seulement (§2.1).
+
+[8] CENTRE D'APPELS — ABSENT
+Recherche : « appel/call » (43 fichiers « appel » = verbe/nom courant ; 460 « call » = Python) ; aucun modèle d'appel, de file, de script, de rappel, de journal d'appel ni de rôle. messaging.Conversation/Ticket existe (messaging/models.py, 8 modèles)
+  pour la messagerie/ticket e-mail interne (/messagerie/, /tickets/ en WORKSHOP) : c'est du support asynchrone, pas un centre d'appels. Aucun numéro d'accueil téléphonique affiché (design/prototype/js/beauty.js:470 : « +237 6•• à définir » = prototype seulement).
+Écart V1 : tout est à construire (fiche appel, rappel client, lien vers commande, rôle « Téléconseiller », journal).
+
+[9] COMMANDES ASSISTÉES (TÉLÉPHONE) — ABSENT
+Recherche : « prise de commande|télévente|saisie commande » = 0. Aucune vue WORKSHOP ne crée une commande (workshop/commandes.py : préparer/expédier/livrer/annuler/vérifier/réaffecter/clôturer/restituer carte/rembourser, l.158-229). creer_commande (orders/services.py:280) est réutilisable
+  mais construit pour un acheteur web (session, CGU, e-mail). Paiement : lien hébergé Notch Pay à ouvrir sur le téléphone du client (payments/fournisseurs/notchpay.py:114-141) — possible techniquement pour une commande assistée mais rien n'est branché.
+Écart V1 : écran de saisie assistée, canal « telephone »/« whatsapp », envoi du lien de paiement et du lien de suivi, gestion des moyens de paiement (MoMo « push » USSD : NON VÉRIFIÉ chez Notch Pay).
+
+[10] WHATSAPP — ABSENT
+Recherche : « whatsapp » 7 fichiers, « wa.me » 3 fichiers (tous hors code actif : prototype design/, scripts, docs). Seulement : champ entreprise.lien_whatsapp (entreprise/models.py:27, validé https entreprise/forms.py:68-69), affiché en pied de page (storefront/templates/storefront/base.html:62),
+  et canal « whatsapp » de campagne avec utm_medium=messaging (campaigns/models.py:37,47 ; campaigns/tests/test_campagnes.py:210-219). docs/v7/06-INTEGRATIONS-EXTERNES.md:§2.6 propose un lien wa.me « option minimale » NON construite.
+Écart V1 : partage produit/panier par WhatsApp, messages préremplis (wa.me/?text=…), bouton « commander par WhatsApp », modèles de messages pour l'équipe, suivi des conversations : tout à construire.
+
+[11] LIVRAISONS — PARTIEL
+Réel : ZoneLivraison (marché, libellé, frais entier, délai texte, quartiers JSON, validée, active) (catalog/models.py:88-98) ; frais appliqués à la commande (orders/models.py:98 ; StatutLogistique orders/models.py:51-58) ; transitions préparer/expédier/livrer avec
+  transporteur et numéro de suivi libres (workshop/commandes.py:158-182 ; orders/models.py:119-122) ; checklist de préparation (logistics/models.py:41-55) ; files « en route/livrées » (workshop/commandes.py:46-60) ; points PRIVILÈGE et parrainage déclenchés à la livraison (:143-144).
+  Tests : orders/tests, workshop/tests/test_commandes_workshop.py, logistics/tests/test_logistique_d15.py (19), workshop/tests/test_finance_finitions.py:83 test_files_de_livraison ; catalog test zone autorisée (orders/tests/test_composition_d05.py:237).
+Absent : tarifs par poids/distance/quartier, livreur (grep « livreur » = seulement une aide de formulaire, storefront/achat.py:181), affectation/tournée, preuve de livraison (photo, signature, code de remise), échec de livraison/reprogrammation, encaissement à la livraison, retrait en point (inutilisé, cf. [5]).
+Écart V1 : définir zones/tarifs réels de Douala/Yaoundé (zones « validée par la logistique » : catalog/models.py:95 ; données démo : :98), affectation et preuve.
+
+[12] VENDEURS AFFILIÉS — ABSENT
+Recherche : « affili » = 0 fichier (py, html, md, ts, tsx). Aucun modèle Affilie/Vendeur, aucun rôle, aucun portail, aucune inscription, aucun KYC. Rôles WORKSHOP = Direction, Catalogue et Communication, Logistique (accounts/roles.py:11-13) ; comptes clients sans rôle commercial (customers/models.py).
+Écart V1 : application « affiliation » complète (profil, validation, conditions, tableau de bord, relevés).
+
+[13] LIENS PERSONNELS — ABSENT
+Existant voisin : lien de parrainage client /parrainage/<code>/ (urls_beauty.py:62 ; CodeParrainage code 8 car. loyalty/models.py:143-149 ; code_de loyalty/parrainage.py:25+) ; liens UTM de campagne (campaigns). Ils ne sont ni persistants au niveau commande ni rattachés à un vendeur.
+  Le code de parrainage ne s'applique qu'à l'inscription d'un FILLEUL (OneToOne filleul, loyalty/models.py:162) et récompense en points (loyalty/parrainage.py:1-5), après première commande payée et livrée.
+Écart V1 : lien personnel par affilié (ex. /r/<code>), cookie/session de référence, QR/partage, liens produit/collection personnalisés. NB : tout cookie de référence est à arbitrer vis-à-vis de l'audit « 2 cookies techniques, 0 traceur » (docs/v7/05-AUDIT-COOKIES-TRACEURS.md).
+
+[14] ATTRIBUTION DES VENTES — ABSENT
+Recherche : « attribution/utm_/ref= » dans le code applicatif : seulement le calcul des UTM d'une campagne (workshop/formulaires.py:382-400 ; campaigns/models.py) et « une seule attribution par commande » de points (loyalty/models.py:124). La Commande ne porte aucun champ source/affilié/campagne (orders/models.py:70-122, relu).
+Écart V1 : champ d'attribution sur Commande figé à la création, règle (dernier clic/premier clic, durée), gestion des conflits, commandes assistées attribuées à un affilié par code.
+
+[15] COMMISSIONS — ABSENT
+Recherche : « commission » = 13 fichiers, tous relatifs aux FRAIS DU PRESTATAIRE de paiement (Versement.commissions payments/models.py:106 ; LigneVersement.commission :131 ; workshop/finance.py:130-138 ; docs README.md:142, RUNBOOK.md:191,289 ; CADRAGE-NEVARYS.md:94).
+Aucun taux, barème, accumulation, validation (après livraison/délai de retour), solde d'affilié, ni écriture en finance. Le remboursement existant sait annuler les points/parrainage/cartes (payments/services.py:428-435) — patron réutilisable pour annuler une commission.
+Écart V1 : modèle Commission (statut, montant FCFA, commande, affilié), règles de gain et de rétractation, plafonds, anti-fraude (auto-achat), intégration au remboursement.
+
+[16] PAIEMENTS MOBILE MONEY (MTN, ORANGE) — SIMULÉ (code réel écrit mais non validé chez le prestataire)
+Réel dans le code : interface Fournisseur (payments/fournisseurs/base.py:55-78) ; adaptateur Notch Pay (payments/fournisseurs/notchpay.py) : POST /payments page hébergée avec locked_channel cm.mtn / cm.orange (l.61, 114-141), GET par référence marchande (l.143-152),
+  DELETE annulation (l.154-157), 409 = idempotence documentée (l.137-140), erreurs incertaines vs définitives (l.99-103) ; SIGNATURE webhook HMAC-SHA256 hex comparaison à temps constant (l.159-164) ; webhook /paiements/notifications/<fournisseur>/ csrf_exempt, 403 si signature invalide
+  (storefront/achat.py:614-621 ; payments/services.py:237-244) ; DÉDUPLICATION par EvenementPaiement.cle_dedup unique (payments/models.py:62 ; services.py:262-269 -> 200 « doublon ») ; le corps de notification n'est jamais cru : le statut est relu chez le prestataire (services.py:279) ;
+  montant constaté vs attendu (montant_constate, models.py:34) ; réconciliation périodique reconcilier() (services.py:282) via nevarys_taches ; une seule tentative active par commande.
+Tests (présents) : payments/tests/test_notchpay.py (initialisation, 409, timeouts/5xx, signature HMAC l.131, annulation, remboursement API désactivé) ; payments/tests/test_scenarios.py (deux acheteurs, MTN puis Orange, refus sur chaque opérateur, notification absente/rejouée/désordonnée l.126-147,
+  signature invalide l.147, succès tardif, montant incohérent) ; payments/tests/test_audit_financier.py ; mobile : core/tests/test_api_commandes.py.
+Pourquoi « SIMULÉ » : la valeur par défaut est « simule » (nevarys/settings/base.py:210), la recette l'utilise (production.py:52-53), les tests n'appellent aucun service réel (06-INTEGRATIONS-EXTERNES.md §1) ; ETAT.md:12 « paiement réel » interdit ; aucun compte marchand activé ; les noms de champs et statuts Notch Pay viennent de la lecture de documentation du 22/11/2026, non confirmés par un appel sandbox (NON VÉRIFIÉ).
+  MTN et Orange ne sont pas intégrés directement (aucun appel MTN MoMo API / Orange Money WebPay dans le dépôt).
+Écarts V1 : validation sandbox puis production Notch Pay ; vérification des webhooks réels (en-tête « x-notch-signature » supposé : notchpay.py:160) ; paiement à partir du numéro saisi (USSD push) : NON VÉRIFIÉ ; plafonds/commissions opérateur ; intégration d'un second prestataire (CinetPay évoqué CADRAGE-NEVARYS.md:94, non codé).
+
+[17] RETRAITS / DÉCAISSEMENTS MOBILE MONEY — ABSENT
+Recherche : « payout » = 0 fichier ; « withdraw » = 3 fichiers (hors code de décaissement) ; « transfer » = 29 fichiers (HTTP Transfer-Encoding/bibliothèques) ; « retrait » = 33 fichiers (retrait en point de vente, retrait de points, retrait d'un avis/de consentement). La classe Fournisseur n'expose pas de méthode de transfert sortant :
+  initier/consulter/annuler/verifier_signature/lire_notification/rembourser seulement (payments/fournisseurs/base.py:55-78). Le « Remboursement » (payments/models.py:152) restitue au client, en mode API (non activé) ou MANUEL avec preuve (payments/services.py:380-436) — il n'existe ni bénéficiaire (affilié), ni numéro MoMo, ni file d'approbation, ni double validation, ni plafond, ni rapprochement des transferts.
+  « Versement » (payments/models.py:99-121) = relevé importé des fonds versés à l'entreprise, par CSV (payments/services.py:458+), sans lien avec des décaissements.
+Écart V1 : fournisseur de transfert (Notch Pay « transfers » ou autre : NON VÉRIFIÉ), modèle DemandeRetrait/Décaissement (statuts, approbation 4 yeux, idempotence, signature des notifications sortantes), seuils anti-fraude, journal, rapprochement.
+
+[18] ADMINISTRATION — OPÉRATIONNEL
+Preuves : portail WORKSHOP séparé par hôte (nevarys/urls_workshop.py:1-24 ; accounts/middleware.py:31-55), 154 routes dans workshop/urls.py, menu en 8 groupes (docs/v7/18-REFONTE-MENU-WORKSHOP.md ; workshop/menu.py), équipe/rôles/MFA (workshop/equipe.py ; accounts/mfa.py), supervision (6 routes), réglages marchés/zones (workshop/reglages.py),
+  Django admin limité (accounts/admin_site.py ; test « le formulaire d'administration n'est jamais servi » accounts/tests/test_acces.py:40). Tests : workshop/tests (138 : tableau, commandes, catalogue, équipe/sécurité, finance, menu, stock, crm, box…).
+Écarts V1 : pas de zone d'administration affiliés/centre d'appels/décaissements ; permissions par rôle à étendre (cf. [20]).
+
+[19] FINANCE — PARTIEL
+Réel : encaissements/transactions (workshop/finance.py:55-98), remboursements plafonnés, tracés avec motif et preuve, manuel ou API (payments/services.py:380-436 ; payments/tests/test_scenarios.py « test_deux_restitutions_manuelles_simultanees_ne_depassent_pas_le_plafond », « test_remboursement_mobile_money_ne_depasse_jamais_le_montant_reellement_paye »),
+  versements importés par CSV avec contrôle brut − commissions = net (payments/models.py:116 contrainte ; services.py:458-506 ; test « test_import_versement_et_rapprochement »), rapprochement tentatives/versements (services.py:508+ ; workshop/commandes.py rapprochement), historique mensuel (workshop/finance.py:143-225), tableau SAV, audit financier (payments/tests/test_audit_financier.py), cartes cadeaux (soldes, mouvements), journal d'audit REMBOURSEMENT (payments/services.py:417-426).
+Absent : DÉPENSES (grep « dépense » = « dépenses client » du CRM/PRIVILÈGE, aucune dépense d'entreprise), journal comptable/grand livre, clôture de période, caisse/espèces, TVA déclarable (classe fiscale existe : catalog.ClasseFiscale ; facture fiscale B071 externe), commissions et décaissements (cf. [15], [17]), export comptable.
+Écarts V1 : « finance centralisée » = ajouter dépenses, commissions, décaissements, soldes d'affiliés, clôtures et exports ; rattacher chaque flux (encaissement, remboursement, commission, retrait) à un compte unique.
+
+[20] SÉCURITÉ — OPÉRATIONNEL AVEC RÉSERVES
+ - MFA : TOTP obligatoire pour le personnel (settings/base.py:134 ; accounts/middleware.py:51-52 ; accounts/mfa.py:23-100 : codes de secours, fenêtre d'enrôlement 24 h, réinitialisation). Option « recette seulement » MfaFacultatifMiddleware (accounts/middleware.py:58-77) interdite en production (settings/base.py:133 commentaire). Tests : accounts/tests/test_acces.py (code faux puis temporisation :107, code de secours :122, enrôlement :162-203, sans MFA aucun accès :193). OPÉRATIONNEL.
+   Clients : pas de MFA (OTP e-mail à la connexion seulement) — acceptable pour la V1 ; affiliés/retraits : MFA à exiger (ABSENT).
+ - RÔLES : 3 groupes (accounts/roles.py:11-13), 31 permissions (roles.py:16-45), matrice Direction testée (accounts/tests/test_acces.py:237 test_matrice_direction ; workshop/tests/test_equipe_securite.py). Réserve : Direction = toutes permissions ; pas de séparation finance/affiliation/centre d'appels. PARTIEL pour V1.
+ - JOURNAL D'AUDIT : AuditEvent à 59 actions (operations/models.py:6-12, journaliser :95) : connexion, remboursement, CRM, avis, anomalies… append-only ; consultable en WORKSHOP (view_auditevent pour Direction, accounts/roles.py:61). Pas de journal des appels/affiliés. OPÉRATIONNEL pour le périmètre existant. Limite : export CSV catalogue n'écrit pas d'événement (docs/v7/ETAT.md, lot L1).
+ - LIMITATION DE DÉBIT : comptes clients en base, par e-mail et IP (customers/services.py:54-79 ; LimiteClient models.py:137) ; connexion personnel (accounts/views.py:77 « Trop d'essais ») ; « retrouver » 5 essais/15 min en cache (storefront/achat.py:466-479). RÉSERVE : CACHES = LocMem (settings/base.py:222) et 2 workers Gunicorn (deploy/gunicorn.conf.py:6) => plafonds non partagés ; aucune limitation globale des endpoints /api/ ni du webhook : NON VÉRIFIÉ. PARTIEL.
+ - CSP : politique stricte sans « unsafe-inline » ni script externe (core/middleware.py:3-15), Permissions-Policy, X-Robots-Tag/no-store sur WORKSHOP (:26-30) ; tests core/tests/test_csp_gabarits.py (3), storefront/tests/test_cookies_traceurs.py (10). OPÉRATIONNEL. Réserve : un lien/redirection vers la page hébergée Notch Pay (hotes_paiement=pay.notchpay.co, notchpay.py:66) : form-action 'self' (:11) compatible avec redirection serveur, NON VÉRIFIÉ pour un POST direct.
+ - Autres : hôtes séparés BEAUTY/WORKSHOP, ALLOWED_HOSTS/sondes (core/tests/test_hotes.py, 14), jeton de suivi haché, OTP haché HMAC, en-têtes no-store sur pages sensibles (docs/v7/ETAT.md L2a).
+
+=====================================================================================================================
+3. PRIORISATION PROPOSÉE DES AUTRES FONCTIONNALITÉS EXISTANTES
+=====================================================================================================================
+Principe : la V1 Cameroun vend des produits par Mobile Money avec téléphone/WhatsApp, affiliés natifs et finance centrale. Priorité 1 = indispensable à ce flux ; Priorité 2 = utile sans coût de simplicité ; Priorité 3 =
+masquer/désactiver/reporter après validation. Aucune suppression sans validation du Propriétaire. Les volumes cités sont ceux du point 1 (lignes hors tests, tests).
+
+Fonction (app)                        Taille (lignes/tests)  Priorité  Justification
+------------------------------------  ---------------------  --------  ------------------------------------------------------------------------------
+Panier + commande invitée (orders,    1314 / 72              P1        Cœur commercial ; à étendre aux canaux téléphone/WhatsApp/affilié.
+ storefront)
+SAV, retours, annulation par lien     inclus orders          P1        Obligation de confiance et remboursement tracé ; déjà testé (orders/tests/test_apres_vente_d17.py, 44).
+Messagerie / tickets (messaging)      772 / 27               P2        Support asynchrone utile ; peut servir de journal d'interactions du centre d'appels. À simplifier (satisfaction, campagnes de notification -> P3).
+Notifications internes/clients        inclus messaging       P2        Utiles pour statut commande ; dépendent du SMTP. Passer à SMS/WhatsApp avant e-mail : à décider.
+CRM (customers.Contact, workshop/crm) inclus customers      P2        Nécessaire au centre d'appels (fiche client, notes) ; segments VIP/occasionnel : P3. Garder voir_crm limité (RGPD).
+PRIVILÈGE fidélité (loyalty)          1092 / 55              P3        Points, niveaux, expiration : complexe, sans lien avec l'objectif V1 ; recoupe affiliation/commissions et promotions. Masquer au lancement.
+Parrainage client en points           inclus loyalty         P3        Doublonne le futur réseau d'affiliés (liens personnels + commissions) ; à fusionner ou retirer après validation pour éviter deux systèmes de lien/récompense. Réutiliser le code anti-fraude (auto-parrainage).
+Cartes cadeaux (giftcards)            769 / 37               P2->P3    Mode de paiement partiel couplé à commandes/paiements/remboursements (payments/services.py:431-435) ; complexité financière élevée. Reporter après V1 sauf demande commerciale forte.
+Box et abonnements (boxes)            1078 / 56              P3        Renouvellement MANUEL (boxes/models.py:1), prélèvement récurrent non disponible (06 §2.4 bis). 14 routes WORKSHOP + 12 BEAUTY + 8 API. Reporter ; masquer la navigation.
+Coffrets / compositions (catalog     inclus catalog, orders  P2        Coffrets de produits = vente à valeur ajoutée sans abonnement (ComposantVariante). Garder si le catalogue en contient.
+ ComposantVariante)
+Avis clients (reviews)                249 / 27               P2        Preuve sociale utile, modération simple ; coûte peu. Après livraison fonctionnelle.
+Favoris (customers.Favori)            inclus customers       P3        Exige un compte (en tension avec « sans compte ») ; faible valeur V1.
+Recommandations (catalog/             inclus catalog         P3        Règles déterministes simples (co-achats) ; utile mais non essentiel ; masquer.
+ recommandations.py)
+Assistant IA (assistant)              104 / 0                P3        Aucun fournisseur actif, aucun test, réponse « indisponible » (assistant/fournisseurs.py:31-38) ; retirer de la navigation/URL jusqu'à décision.
+Contenus éditoriaux, FAQ, À propos    373 / 17               P2        FAQ et À propos = confiance (P1 pour FAQ livraison/paiement) ; articles « conseils » et vidéo : P3.
+ (contents)
+Campagnes (campaigns)                 399 / 17               P2        Liens UTM utiles pour le marketing ; à relier à l'attribution affiliés/WhatsApp (canal « whatsapp » existant campaigns/models.py:37).
+Promotions, codes, bannières          477 / 47               P2        Codes promo utiles ; PROMOTIONS à plafonner (valider_promotions) ; articulation code affilié/code promo à définir.
+ (promotions)
+Analytics/rapports (analytics)        620 / 18               P2        Mesure serveur sans traceur : rapports commandes/produits/zones utiles ; rapports planifiés/exports : P3. Y ajouter ventes par affilié.
+Supervision (supervision)             253 / 12               P2        Sondes, sauvegardes, incidents, tâches : nécessaires à l'exploitation réelle (webhooks de paiement, outbox).
+Médias (media)                        838 / 21               P1/P2     Traitement d'image sécurisé nécessaire aux fiches produit (P1) ; fonctionnalités avancées (dérivés multiples) P2.
+Logistique avancée (logistics)        539 / 19               P2        Inventaire physique, réappro, checklist : utiles ; import produits P2 ; retrait en point : P3 (inutilisé).
+Entreprise / réglages (entreprise)    414 / 30               P1        Profil, liens sociaux (dont WhatsApp), diagnostic ; à enrichir (numéro d'appel/WhatsApp).
+Application mobile Expo (mobile/)     3977 / 38              P3 (V1)   MOBILE 0/12 testé sur appareil (ETAT.md:11) ; la V1 Cameroun est web mobile first + WhatsApp ; l'APK dépend de push/SMTP non prêts. Reporter la publication ; conserver l'API /api/* car utile (63 routes).
+API mobile (core/api_*)               2173 / 104             P2        Surface de 63 routes à restreindre (n'exposer que catalogue, devis, commande) ; réutilisable par un front affilié ; le reste P3.
+Push mobile (AppareilPush)            --                     P3        Aucun envoi serveur ; jetons seulement (messaging/models.py:157).
+Catalogue marques/familles/filtres    inclus catalog         P2        Utile pour parfums ; peu de risque ; garder.
+ (D16)
+Marchés multiples (catalog.Marche)    inclus catalog         P3        Mono-marché « cm » ; garder le modèle, masquer tout sélecteur.
+Équipe/MFA/audit (accounts,           1026+250 / 41          P1        Socle de sécurité ; à étendre (nouveaux rôles : téléconseiller, finance, affiliation).
+ operations)
+Django admin                          --                     P2        Restreint ; à conserver pour les référentiels (Direction).
+
+Fonctionnalités MANQUANTES à ajouter (rappel, hors périmètre « existant ») : affiliation (liens, attribution, commissions), décaissements MoMo, centre d'appels, commandes assistées, WhatsApp, réservations sans paiement, dépenses/clôture finance, preuve de livraison. Elles sont P1 au titre du cadrage V1.
+
+Recommandation d'ordre (à valider par l'Architecte principal) : 1) valider Notch Pay (sandbox -> production) et SMTP/SMS ; 2) canaux téléphone/WhatsApp + commande assistée + réservation sans paiement ; 3) affiliation + attribution + commissions ; 4) décaissements MoMo avec double validation ;
+5) finance centrale (dépenses, soldes, clôtures) ; 6) livraison (zones réelles, preuve) ; 7) masquer/désactiver P3 (PRIVILÈGE, parrainage, Box, assistant, favoris, recommandations, mobile) puis retirer après validation.

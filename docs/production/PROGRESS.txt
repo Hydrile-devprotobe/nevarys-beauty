@@ -1,0 +1,32 @@
+NÉVARYS BEAUTY — TRANSFORMATION V1 PRODUCTION — AVANCEMENT GLOBAL
+=================================================================
+Dernière mise à jour : 2026-12-02 (fin du LOT 00). Fichier maintenu à chaque tâche et à chaque lot.
+Règle : un seul lot à la fois ; validation explicite du propriétaire entre deux lots.
+
+LOT     INTITULÉ                               STATUT                                              RAPPORTS
+00      Préparation, audit, gouvernance        PARTIELLEMENT TERMINÉ — CORRECTIONS NÉCESSAIRES     rapports/LOT_00/ (18 rapports + index + ZIP)
+01      UX/UI minimaliste                      NON DÉMARRÉ (attend la validation du lot 00)        —
+02      Commerce, stocks, commandes            NON DÉMARRÉ                                         —
+03      Administration, équipe, centre d'appels NON DÉMARRÉ                                        —
+04      Affiliation                            NON DÉMARRÉ                                         —
+05      Commissions                            NON DÉMARRÉ                                         —
+06      Mobile Money (paiements, retraits)     NON DÉMARRÉ                                         —
+07      Sécurité et QA                         NON DÉMARRÉ                                         —
+08      Production                             NON DÉMARRÉ (bascule publique : autorisation distincte) —
+
+LOT 00 — CE QUI EST FAIT
+  - État de référence technique réel : 994 tests Django OK, migrations cohérentes, sauvegarde et restauration de base testées,
+    369 contrôles navigateur OK (2 échecs ; 4 scripts à rendre reproductibles).
+  - Audit : 20 capacités du socle V1 (7 opérationnelles, 3 partielles, 1 simulée, 9 absentes) ; décisions D01 à D19 classées A à F ;
+    menus et quatre éléments WORKSHOP ; parcours ; commandes assistées ; 69 diapositives de wireframes.
+  - Recherche : 6 sous-spécialités ont lu au moins 10 sources chacune (R1 24 pages, R2 17, R3 24, R4 16, R5 13, R6 15 + compléments).
+  - Test réel des agents : un seul niveau possible, coût et limites documentés.
+LOT 00 — CE QUI RESTE (décisions et corrections, voir RAPPORT_CONSOLIDE_LOT_00 section 9)
+  - 13 décisions du propriétaire (D-1 à D-13).
+  - CI rouge (lint de scripts/wireframes) ; scripts de recette navigateur non reproductibles ; loi 2024 non lue ;
+    thèmes sans source (centre d'appels, dernier kilomètre, latence Cameroun) ; mesure du temps de réservation avec utilisateurs.
+RISQUES CRITIQUES : cœur V1 absent (R-01) ; Mobile Money simulé et sans décaissement (R-02).
+PROCHAINE ACTION : validation du lot 00 par le propriétaire, puis autorisation du lot 01 (avec branche dédiée au code).
+REPRISE DANS UNE NOUVELLE SESSION : lire DECISIONS.txt, RISQUES.txt, BLOCAGES.txt puis RAPPORT_CONSOLIDE_LOT_00.
+Environnement : PostgreSQL local s'arrête à chaque session (service postgresql start) ; réseau limité aux domaines autorisés
+(36 ajoutés le 2026-12-02) ; suite Django en série uniquement (~11 min).

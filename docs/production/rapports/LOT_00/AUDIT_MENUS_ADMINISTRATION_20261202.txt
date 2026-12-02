@@ -1,0 +1,546 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — Audit des menus et de l'administration
+==============================================================================
+Date de génération  : 2026-12-02 (UTC)
+Mission             : LOT 00 — architecture logicielle, audit technique et gouvernance de projet
+Expert principal    : Lead administration
+Sous-spécialistes   : Spécialiste RBAC ; spécialiste interfaces de gestion
+Exécution           : agents spécialisés réels (un seul niveau, sous la coordination de l'assistant)
+Statut du rapport   : PASS (pas de rendu navigateur par l'agent)
+Contenu             : texte de l'agent repris tel quel, sans réécriture (A2_menus.txt)
+Règle               : rien n'est présenté comme vérifié sans preuve ; les mentions NON VÉRIFIÉ sont conservées.
+==============================================================================
+
+----- Source : A2_menus.txt -----
+
+NÉVARYS BEAUTY — LOT 00 — LEAD ADMINISTRATION — PARTIE A : MENUS ET ADMINISTRATION
+Date de l'audit : 2 décembre 2026. Dépôt /home/user/nevarys-beauty, branche claude/nevarys-cameroun-b2c-fnskkl.
+Mode : LECTURE SEULE (aucun fichier du dépôt modifié, aucune migration, aucun test ni serveur lancé).
+Convention : « fichier:ligne » = lu pendant l'audit. « NON VÉRIFIÉ » = non établi par lecture. Fréquences d'usage réelles :
+non mesurables (aucune donnée de production) ; seuls des raisonnements sont donnés.
+Abréviations de rôles : D = Direction, C = Catalogue et Communication, L = Logistique (accounts/roles.py:10-13).
+
+=====================================================================================================================
+0. ÉCARTS ENTRE L'ÉNONCÉ ET LE DÉPÔT (à lire d'abord)
+=====================================================================================================================
+0.1 « 83 sections » : le dépôt en déclare 77 (workshop/sections.py:28-645 ; 77 occurrences de Section(...)). 76 sont rangées
+    dans le menu, plus « profil » (HORS_MENU, workshop/menu.py:270 ; sections.py:557-564). Le chiffre 83 n'est PAS
+    reproduit. Hypothèse (non prouvée) : 77 + les 6 sous-pages de réglages qui ont une route mais pas de Section
+    (workshop/urls.py:51-56 : entreprise, branding, emails, integrations, paiement, affichage ; liens dans
+    workshop/templates/workshop/reglages.html:57-62). L'analyse ci-dessous couvre les 77 sections + ces 6 sous-pages.
+0.2 « 8 groupes et 23 entrées » : CONFIRMÉ (workshop/menu.py:35-267 ; test workshop/tests/test_menu_regroupe.py:19-27).
+    76 onglets au total (calcul sur menu.py).
+0.3 « Affiliés, retraits, commissions, centre d'appels, livraisons » : AUCUN de ces modules n'existe dans WORKSHOP
+    (preuves au §3). Seule une partie « livraison » existe (statuts logistiques + transporteur saisi à la main).
+0.4 « Réservation » : dans le code, une réservation est une RÉSERVATION DE STOCK automatique liée à une commande
+    (orders/models.py:177-195, Commande.reservation_expire_le orders/models.py:107). Il n'existe PAS de module de
+    réservation/rendez-vous à traiter par une personne. La boutique BEAUTY est un parcours d'achat (panier, commande,
+    paiement Mobile Money), pas un agenda. Voir §3 action 4 et le fichier BEAUTY.
+
+=====================================================================================================================
+1. CARTOGRAPHIE COMPLÈTE DES MENUS
+=====================================================================================================================
+1.1 WORKSHOP — structure technique
+- Source des groupes/entrées/onglets : workshop/menu.py (MENU, lignes 35-267 ; dataclasses Entree/Groupe lignes 18-32).
+- Chaque onglet = une Section (workshop/sections.py) portant sa permission serveur (Section.permission, ligne 14).
+  Une entrée apparaît si l'utilisateur a le droit d'au moins un onglet (menu.py:278-281, 381-413) et mène au premier
+  onglet autorisé (menu.py:395).
+- Le gabarit workshop/templates/workshop/base.html : barre latérale (l.13-26) avec « Accueil » (l.17), 8 <details> repliables
+  (l.18-22), lien « Administration avancée » (Django admin) ajouté dans le groupe Administration si gerer_equipe (l.21) ;
+  en-tête (l.27-): fil d'Ariane, recherche globale (l.29-34), nom + badges de rôles, icônes profil / second facteur /
+  déconnexion (l.35-43) ; barre d'onglets de l'entrée courante (l.45) ; bandeau d'environnement (l.24).
+- Ouverture des groupes (menu.py:409-412) : tout est ouvert sur l'accueil ; sinon seul le groupe courant, sauf si
+  l'utilisateur a 12 entrées ou moins.
+- Bloc « À traiter » de l'accueil (menu.py:284-378) : 8 compteurs, chacun selon sa permission : commandes à préparer,
+  SAV ouverts, paiements à vérifier, conversations ouvertes, avis à modérer, promotions à valider, parrainages à
+  examiner, SKU en rupture/stock bas. AUCUN compteur de supervision (voir_supervision absent de menu.py) : une alerte
+  de supervision (tâches arrêtées, sauvegarde absente, messages en échec) n'est visible que dans l'entrée Supervision.
+- Accueil (workshop/views.py:66-77 et templates/workshop/tableau.html) : À traiter, 4 tuiles (à préparer, payées 7 j,
+  ruptures, campagne), « Vos espaces » (grille reprenant les entrées du menu), activités récentes, « Votre accès ».
+- Section catch-all « <slug:cle>/ » (workshop/urls.py:186, views.py:80-87) : sert les « modules à venir » ; aucune
+  section n'a vue=None aujourd'hui (toutes ont une vue), donc la route répond toujours 404 : code mort.
+
+1.2 WORKSHOP — table groupes > entrées > onglets > permission > rôles actuels (D/C/L = droit présent : D, C, L ; « - » absent)
+(table générée à partir de menu.py et sections.py ; URLs lues dans workshop/urls.py)
+
+GROUPE Ventes (ventes)
+  ENTREE Commandes [commandes] — 2 onglet(s)
+     - Commandes                    clé=commandes                  url=/commandes/                        perm=accounts.voir_commandes            D/C/L=D-L
+     - Préparation                  clé=checklist                  url=/preparation/                      perm=accounts.gerer_inventaire          D/C/L=D-L
+  ENTREE Clients [clients] — 2 onglet(s)
+     - Clients                      clé=clients                    url=/clients/                          perm=accounts.voir_crm                  D/C/L=D--
+     - Segments                     clé=segments                   url=/clients/segments/                 perm=accounts.voir_agregats_crm         D/C/L=DC-
+GROUPE Service client (service)
+  ENTREE Messages et tickets [messages] — 3 onglet(s)
+     - Messages                     clé=messagerie                 url=/messagerie/                       perm=accounts.gerer_messagerie          D/C/L=D-L
+     - Tickets                      clé=tickets                    url=/tickets/                          perm=accounts.gerer_messagerie          D/C/L=D-L
+     - Satisfaction                 clé=satisfaction               url=/satisfaction/                     perm=accounts.gerer_messagerie          D/C/L=D-L
+  ENTREE SAV et retours [sav] — 2 onglet(s)
+     - Demandes                     clé=sav                        url=/sav/                              perm=accounts.voir_commandes            D/C/L=D-L
+     - Tableau                      clé=sav_tableau                url=/sav/tableau/                      perm=accounts.voir_commandes            D/C/L=D-L
+  ENTREE Avis [avis] — 1 onglet(s)
+     - Modération                   clé=avis                       url=/avis/                             perm=accounts.gerer_catalogue           D/C/L=DC-
+GROUPE Catalogue (catalogue)
+  ENTREE Produits [produits] — 4 onglet(s)
+     - Produits                     clé=catalogue                  url=/catalogue/                        perm=accounts.gerer_catalogue           D/C/L=DC-
+     - Catégories                   clé=categories                 url=/categories/                       perm=catalog.view_categorie             D/C/L=D--
+     - Marques et familles          clé=referentiels               url=/referentiels/                     perm=accounts.gerer_catalogue           D/C/L=DC-
+     - Import CSV                   clé=import_produits            url=/import-produits/                  perm=accounts.gerer_catalogue           D/C/L=DC-
+  ENTREE Coffrets et Box [box] — 3 onglet(s)
+     - Coffrets et Box              clé=box                        url=/box/                              perm=accounts.gerer_catalogue           D/C/L=DC-
+     - Abonnés                      clé=abonnes                    url=/box/abonnes/                      perm=accounts.voir_abonnes              D/C/L=D-L
+     - Statistiques                 clé=abonnements                url=/box/tableau/                      perm=accounts.voir_agregats_crm         D/C/L=DC-
+  ENTREE Collections [collections] — 1 onglet(s)
+     - Collections                  clé=collections                url=/collections/                      perm=accounts.gerer_catalogue           D/C/L=DC-
+  ENTREE Médias [medias] — 1 onglet(s)
+     - Médias                       clé=medias                     url=/medias/                           perm=accounts.gerer_medias              D/C/L=DC-
+GROUPE Stock (stock)
+  ENTREE Stock [stock] — 1 onglet(s)
+     - Stock                        clé=stock                      url=/stock/                            perm=accounts.voir_stock                D/C/L=D-L
+  ENTREE Inventaire et réappro [inventaire] — 2 onglet(s)
+     - Inventaire physique          clé=inventaire                 url=/inventaire/                       perm=accounts.gerer_inventaire          D/C/L=D-L
+     - Réapprovisionnement          clé=reappro                    url=/reapprovisionnement/              perm=accounts.gerer_inventaire          D/C/L=D-L
+GROUPE Marketing (marketing)
+  ENTREE Promotions [promotions] — 5 onglet(s)
+     - Automatiques                 clé=promotions                 url=/promotions/                       perm=accounts.gerer_promotions          D/C/L=DC-
+     - Codes                        clé=promotions_codes           url=/promotions/codes/                 perm=accounts.gerer_promotions          D/C/L=DC-
+     - Ventes flash                 clé=promotions_flash           url=/promotions/flash/                 perm=accounts.gerer_promotions          D/C/L=DC-
+     - Offres VIP                   clé=offres_vip                 url=/fidelite/offres-vip/              perm=accounts.gerer_promotions          D/C/L=DC-
+     - Performance                  clé=performance_campagnes      url=/analytics/campagnes/              perm=accounts.gerer_campagnes           D/C/L=DC-
+  ENTREE Mise en avant [mise_en_avant] — 2 onglet(s)
+     - Campagnes d’accueil          clé=campagnes                  url=/campagnes/                        perm=accounts.gerer_campagnes           D/C/L=DC-
+     - Bannières                    clé=bannieres                  url=/promotions/bannieres/             perm=accounts.gerer_promotions          D/C/L=DC-
+  ENTREE Contenus [contenus] — 6 onglet(s)
+     - Articles et tutoriels        clé=contenus                   url=/contenus/                         perm=accounts.gerer_contenus            D/C/L=DC-
+     - Vidéos                       clé=contenus_videos            url=/contenus/videos/                  perm=accounts.gerer_contenus            D/C/L=DC-
+     - FAQ                          clé=faq                        url=/faq-interne/                      perm=accounts.gerer_faq                 D/C/L=DCL
+     - Planifiés                    clé=contenus_planification     url=/contenus/planification/           perm=accounts.gerer_contenus            D/C/L=DC-
+     - Publiés                      clé=contenus_publies           url=/contenus/publies/                 perm=accounts.gerer_contenus            D/C/L=DC-
+     - Statistiques                 clé=contenus_stats             url=/contenus/statistiques/            perm=accounts.gerer_contenus            D/C/L=DC-
+  ENTREE Notifications clients [notifications] — 1 onglet(s)
+     - Notifications                clé=notifications_marketing    url=/notifications/marketing/          perm=accounts.gerer_campagnes           D/C/L=DC-
+GROUPE Fidélité (fidelite)
+  ENTREE PRIVILÈGE [privilege] — 8 onglet(s)
+     - Tableau                      clé=fidelite                   url=/fidelite/                         perm=accounts.gerer_fidelite            D/C/L=D--
+     - Membres et points            clé=fidelite_points            url=/fidelite/points/                  perm=accounts.gerer_fidelite            D/C/L=D--
+     - Mouvements                   clé=fidelite_historique        url=/fidelite/historique/              perm=accounts.gerer_fidelite            D/C/L=D--
+     - Niveaux                      clé=fidelite_niveaux           url=/fidelite/niveaux/                 perm=accounts.gerer_fidelite            D/C/L=D--
+     - Récompenses                  clé=fidelite_recompenses       url=/fidelite/recompenses/             perm=accounts.gerer_fidelite            D/C/L=D--
+     - Parrainage                   clé=fidelite_parrainage        url=/fidelite/parrainage/              perm=accounts.gerer_fidelite            D/C/L=D--
+     - À examiner                   clé=fidelite_conversions       url=/fidelite/parrainage/conversions/  perm=accounts.gerer_fidelite            D/C/L=D--
+     - Règles                       clé=fidelite_regles            url=/fidelite/regles/                  perm=accounts.gerer_fidelite            D/C/L=D--
+  ENTREE Cartes cadeaux [cartes] — 3 onglet(s)
+     - Cartes                       clé=cartes_cadeaux             url=/cartes-cadeaux/                   perm=accounts.gerer_cartes_cadeaux      D/C/L=D--
+     - Utilisations                 clé=cartes_cadeaux_utilisations url=/cartes-cadeaux/utilisations/      perm=accounts.gerer_cartes_cadeaux      D/C/L=D--
+     - Offrir une carte             clé=cartes_cadeaux_creer       url=/cartes-cadeaux/nouvelle/          perm=accounts.gerer_cartes_cadeaux      D/C/L=D--
+GROUPE Pilotage (pilotage)
+  ENTREE Analytics [analytics] — 10 onglet(s)
+     - Synthèse                     clé=analytics                  url=/analytics/                        perm=accounts.voir_analytics            D/C/L=D--
+     - Ventes                       clé=analytics_ventes           url=/analytics/ventes/                 perm=accounts.voir_analytics            D/C/L=D--
+     - Commandes                    clé=analytics_commandes        url=/analytics/commandes/              perm=accounts.voir_analytics            D/C/L=D--
+     - Produits                     clé=analytics_produits         url=/analytics/produits/               perm=accounts.voir_analytics            D/C/L=D--
+     - Clients                      clé=analytics_clients          url=/analytics/clients/                perm=accounts.voir_analytics            D/C/L=D--
+     - Géographie                   clé=analytics_geographie       url=/analytics/geographie/             perm=accounts.voir_analytics            D/C/L=D--
+     - Stocks                       clé=analytics_stocks           url=/analytics/stocks/                 perm=accounts.voir_analytics            D/C/L=D--
+     - Paiements                    clé=analytics_paiements        url=/analytics/paiements/              perm=accounts.voir_analytics            D/C/L=D--
+     - Fidélité                     clé=analytics_fidelite         url=/analytics/fidelite/               perm=accounts.voir_analytics            D/C/L=D--
+     - Conversions                  clé=analytics_conversions      url=/analytics/conversions/            perm=accounts.voir_analytics            D/C/L=D--
+  ENTREE Finance [finance] — 6 onglet(s)
+     - Tableau                      clé=finance                    url=/finance/                          perm=accounts.rapprocher_paiements      D/C/L=D--
+     - Transactions                 clé=finance_transactions       url=/finance/transactions/             perm=accounts.rapprocher_paiements      D/C/L=D--
+     - Remboursements               clé=finance_remboursements     url=/finance/remboursements/           perm=accounts.rapprocher_paiements      D/C/L=D--
+     - Versements                   clé=finance_versements         url=/finance/versements/               perm=accounts.rapprocher_paiements      D/C/L=D--
+     - Rapprochement                clé=rapprochement              url=/rapprochement/                    perm=accounts.rapprocher_paiements      D/C/L=D--
+     - Historique                   clé=finance_historique         url=/finance/historique/               perm=accounts.rapprocher_paiements      D/C/L=D--
+  ENTREE Rapports [rapports] — 4 onglet(s)
+     - Centre                       clé=rapports                   url=/rapports/                         perm=accounts.voir_analytics            D/C/L=D--
+     - Générer                      clé=rapports_generer           url=/rapports/generer/                 perm=accounts.voir_analytics            D/C/L=D--
+     - Planifiés                    clé=rapports_planifies         url=/rapports/planifies/               perm=accounts.voir_analytics            D/C/L=D--
+     - Historique                   clé=rapports_historique        url=/rapports/historique/              perm=accounts.voir_analytics            D/C/L=D--
+GROUPE Administration (administration)
+  ENTREE Équipe et sécurité [securite] — 1 onglet(s)
+     - Équipe et sécurité           clé=securite                   url=/securite/                         perm=accounts.gerer_equipe              D/C/L=D--
+  ENTREE Réglages [reglages] — 3 onglet(s)
+     - Général                      clé=reglages                   url=/reglages/                         perm=accounts.gerer_reglages            D/C/L=D--
+     - Logistique                   clé=parametres_logistique      url=/logistique/parametres/            perm=accounts.valider_inventaire        D/C/L=D--
+     - Notifications                clé=parametres_notifications   url=/notifications/parametres/         perm=accounts.gerer_notifications       D/C/L=D--
+  ENTREE Supervision [supervision] — 5 onglet(s)
+     - État des services            clé=supervision                url=/supervision/                      perm=accounts.voir_supervision          D/C/L=D--
+     - Tâches                       clé=supervision_taches         url=/supervision/taches/               perm=accounts.voir_supervision          D/C/L=D--
+     - Messages sortants            clé=supervision_sortants       url=/supervision/messages/             perm=accounts.voir_supervision          D/C/L=D--
+     - Sauvegardes                  clé=supervision_sauvegardes    url=/supervision/sauvegardes/          perm=accounts.voir_supervision          D/C/L=D--
+     - Incidents                    clé=supervision_incidents      url=/supervision/incidents/            perm=accounts.voir_supervision          D/C/L=D--
+TOTAL entrées=23 onglets=76
+
+1.3 WORKSHOP — ce que voit chaque rôle ACTUEL (calcul sur menu.py + sections.py + accounts/roles.py:54-101)
+- Direction : 8 groupes, 23 entrées, 76 onglets (toutes les permissions métier, accounts/roles.py:55 « _TOUTES » ; plus
+  catalog.view_categorie pour l'onglet Catégories, roles.py:67-70). Seul rôle à voir Clients nominatifs, Fidélité, Cartes
+  cadeaux, Analytics, Finance, Rapports, Administration.
+- Catalogue et Communication : 4 groupes (Ventes réduit à Segments, Service client réduit à Avis, Catalogue, Marketing),
+  10 entrées, 23 onglets. Pas de Stock, pas de Commandes, pas de Catégories (catalog.view_categorie absente de
+  roles.py:72-85) : il ne voit donc PAS la liste des catégories qu'il doit choisir à la création d'un produit en page
+  dédiée, mais le formulaire de création lui propose le choix (NouveauProduitForm, workshop/formulaires.py:41-44).
+- Logistique : 5 groupes, 7 entrées, 12 onglets (Commandes + Préparation, Messages et tickets, SAV, Abonnés, Stock,
+  Inventaire et réappro, FAQ). Pas de modification du catalogue, pas de prix, pas de finance.
+- Un compte superutilisateur SANS rôle n'a aucun accès WORKSHOP (accounts/roles.py:123-134 ; middleware
+  accounts/middleware.py:53-54 → page 403 workshop/sans_role.html).
+- Les trois vues d'ensemble de Stock (mouvements, réservations, lots) ne sont pas dans le menu : elles se trouvent dans la
+  barre interne workshop/templates/workshop/stock/_onglets.html:2-5.
+- Sous-pages non rangées dans le menu (accessibles par liens internes) : Box (nouvelle, statistiques, formules, renouvellements,
+  fins, préparation, expédition : workshop/urls.py:58-69), clients/vip et clients/preferences (urls.py:44,46), fiche client,
+  réglages entreprise/branding/e-mails/intégrations/paiement/affichage (urls.py:51-56), recherche globale (urls.py:181).
+
+1.4 NAVIGATION BEAUTY (boutique publique) — storefront/templates/storefront/base.html
+Surface : nevarys/urls_beauty.py (« Aucune route staff ici », ligne 1).
+- Bandeau d'annonce (banniere_active, core/context_processors.py:19-21) : texte + lien libre, base.html:17.
+- Bande d'information (l.18-21) : « Livraison par zone », « Prix en FCFA », logos MTN MoMo / Orange Money (non cliquables).
+- En-tête (l.22-35) : logo (→ accueil) ; nav principale (l.24-28) = Boutique + 1 collection mise en avant + TOUTES les
+  catégories (storefront/views.py:58-59) ; recherche produit (l.29) ; pastille « FCFA · XAF » (l.30, non cliquable) ;
+  icônes : suivi de commande (l.31), compte / connexion (l.32), panier + compteur (l.33), bouton menu (l.34).
+- Menu mobile (l.36-44) : recherche, Boutique, collection, catégories, « Suivre une commande », compte/connexion,
+  « Livraison, retours et conditions ».
+- Pied de page (l.47-72) : bloc réassurance (4 puces non cliquables, l.48-56) ; identité de l'entreprise (adresse, e-mail,
+  téléphone `tel:`, horaires, réseaux dont WhatsApp si renseigné : l.57-63 ; entreprise/models.py:27,47-58) ; colonne
+  « Boutique » (catégories + collection, l.64) ; colonne « Commande » : Coffrets, Box et abonnements, Suivre une commande,
+  Panier, Mon compte / Créer un compte, « Application Android » (lien en dur /application/, servi par
+  deploy/Caddyfile:74-87, l.65) ; colonne « Renseignements » : Livraison/retours/conditions, Nous contacter,
+  Informations légales, Cookies et données (l.66).
+- Liens de compte (customers/templates/customers/base_compte.html:5-22) : 15 liens + déconnexion : Tableau de bord, Mes
+  commandes, Mes abonnements, NÉVARYS PRIVILÈGE, Messagerie, Notifications, Cartes cadeaux, Parrainage, Mes favoris, Mes
+  adresses, Mon profil, Préférences, Sécurité, Confidentialité et données, Se déconnecter.
+- Pages publiques SANS lien depuis l'en-tête ni le pied de page (recherche de href/url dans les gabarits non-workshop,
+  aucune occurrence hors fil d'Ariane interne) : /conseils/ (urls_beauty.py:36-38), /faq/ (l.39), /a-propos/ (l.40),
+  /promotions/ (l.26 ; lien seulement via la bannière libre), /cartes-cadeaux/ (l.50). Détail dans A2_workshop_beauty.txt.
+
+=====================================================================================================================
+2. MAPPING DES SECTIONS VERS LES 7 RUBRIQUES CIBLES
+=====================================================================================================================
+Base : les 77 sections réellement déclarées (pas 83, voir §0.1). « principal » = usage quotidien probable (raisonné, non
+mesuré) ; « secondaire » = avancé, à garder à un clic de plus. Chaque section est classée une seule fois (vérifié par script :
+77 clés uniques = 77 sections).
+
+Rubriques cibles : Accueil · Produits · Commandes · Finance · Affiliés · Équipe · Paramètres.
+
+ACCUEIL — 1 section(s) (principales 0, secondaires 1)
+     [secondaire] profil                       Mon profil
+PRODUITS — 17 section(s) (principales 2, secondaires 15)
+     [principal] catalogue                    Catalogue
+     [principal] stock                        Stock
+     [secondaire] categories                   Catégories
+     [secondaire] referentiels                 Marques et familles
+     [secondaire] import_produits              Import de produits
+     [secondaire] collections                  Collections
+     [secondaire] medias                       Médias
+     [secondaire] box                          Box et coffrets
+     [secondaire] abonnements                  Abonnements
+     [secondaire] inventaire                   Inventaire physique
+     [secondaire] reappro                      Réapprovisionnement
+     [secondaire] promotions                   Promotions
+     [secondaire] promotions_codes             Codes promotionnels
+     [secondaire] promotions_flash             Ventes flash
+     [secondaire] offres_vip                   Offres VIP
+     [secondaire] bannieres                    Bannières
+     [secondaire] campagnes                    Campagnes
+COMMANDES — 11 section(s) (principales 4, secondaires 7)
+     [principal] commandes                    Commandes
+     [principal] checklist                    Checklist de préparation
+     [principal] sav                          SAV et retours
+     [principal] sav_tableau                  Tableau SAV
+     [secondaire] tickets                      Tickets
+     [secondaire] messagerie                   Messagerie client
+     [secondaire] satisfaction                 Satisfaction
+     [secondaire] avis                         Avis clients
+     [secondaire] clients                      Clients
+     [secondaire] segments                     Segments clients
+     [secondaire] abonnes                      Abonnés
+FINANCE — 24 section(s) (principales 6, secondaires 18)
+     [principal] finance                      Tableau financier
+     [principal] finance_transactions         Transactions
+     [principal] finance_remboursements       Remboursements
+     [principal] finance_versements           Versements
+     [principal] rapprochement                Rapprochement
+     [principal] finance_historique           Historique financier
+     [secondaire] analytics                    Analytics
+     [secondaire] analytics_ventes             Analyse des ventes
+     [secondaire] analytics_commandes          Analyse des commandes
+     [secondaire] analytics_produits           Analyse des produits
+     [secondaire] analytics_clients            Analyse des clients
+     [secondaire] analytics_geographie         Analyse géographique
+     [secondaire] analytics_stocks             Analyse des stocks
+     [secondaire] analytics_paiements          Analyse des paiements
+     [secondaire] analytics_fidelite           Analyse de la fidélité
+     [secondaire] analytics_conversions        Analyse des conversions
+     [secondaire] performance_campagnes        Performance des campagnes
+     [secondaire] rapports                     Centre de rapports
+     [secondaire] rapports_generer             Générer un rapport
+     [secondaire] rapports_planifies           Rapports planifiés
+     [secondaire] rapports_historique          Historique des exports
+     [secondaire] cartes_cadeaux               Cartes cadeaux
+     [secondaire] cartes_cadeaux_utilisations  Utilisations de cartes
+     [secondaire] cartes_cadeaux_creer         Créer une carte cadeau
+AFFILIES (module absent ; 8 sections de fidélité clients rattachées faute de mieux) — 8 section(s) (principales 0, secondaires 8)
+     [secondaire] fidelite                     PRIVILÈGE
+     [secondaire] fidelite_points              Points clients
+     [secondaire] fidelite_historique          Transactions de points
+     [secondaire] fidelite_niveaux             Niveaux VIP
+     [secondaire] fidelite_recompenses         Récompenses
+     [secondaire] fidelite_regles              Règles PRIVILÈGE
+     [secondaire] fidelite_parrainage          Parrainage
+     [secondaire] fidelite_conversions         Conversions
+EQUIPE — 1 section(s) (principales 1, secondaires 0)
+     [principal] securite                     Équipe et sécurité
+PARAMETRES — 8 section(s) (principales 3, secondaires 5)
+     [principal] reglages                     Réglages
+     [principal] parametres_logistique        Paramètres logistiques
+     [principal] parametres_notifications     Paramètres de notifications
+     [secondaire] supervision                  État des services
+     [secondaire] supervision_taches           Tâches de fond
+     [secondaire] supervision_sortants         Messages sortants
+     [secondaire] supervision_sauvegardes      Sauvegardes
+     [secondaire] supervision_incidents        Incidents
+SANS PLACE NETTE (contenus et notifications) — 7 section(s) (principales 0, secondaires 7)
+     [secondaire] contenus                     Articles et tutoriels
+     [secondaire] contenus_videos              Vidéos
+     [secondaire] contenus_planification       Planification éditoriale
+     [secondaire] contenus_publies             Contenus publiés
+     [secondaire] contenus_stats               Statistiques des contenus
+     [secondaire] faq                          Base de connaissances FAQ
+     [secondaire] notifications_marketing      Notifications marketing
+TOTAL 77 sections
+
+2.1 Lecture du mapping
+- Place naturelle et complète : Commandes (11), Finance (6 principales) et Équipe (1), Paramètres réglages (3).
+- Rangé « faute de mieux » (à valider par le propriétaire) :
+  * Produits > secondaire : promotions (4 onglets), bannières, campagnes d'accueil, inventaire, réappro, Box, collections,
+    médias : 15 sections. Rien dans les 7 rubriques ne parle de marketing ; elles sont rattachées à « Produits » parce
+    qu'elles agissent sur prix, vitrine et fiches.
+  * Finance > secondaire : 10 onglets Analytics, Performance des campagnes, 4 Rapports, 3 Cartes cadeaux : 18 sections
+    (analyse et valeur stockée, pas des actions quotidiennes).
+  * Paramètres > secondaire : Supervision (5 onglets). Doit rester accessible aux personnes autorisées (voir §5 et le
+    fichier BEAUTY/B).
+- SANS PLACE NETTE : 7 sections éditoriales (Articles, Vidéos, Planifiés, Publiés, Statistiques des contenus, FAQ,
+  Notifications marketing) ; les 7 rubriques n'ont pas de « contenu et communication ». À décider : sous-menu « Avancé » de
+  Produits, ou de Paramètres.
+- Rubrique AFFILIÉS : AUCUNE section existante ne correspond (gestion de vendeurs, commissions, retraits). Les 8 sections
+  PRIVILÈGE (fidélité et parrainage de CLIENTS : points, niveaux, récompenses ; workshop/sections.py:125-188) y sont posées
+  provisoirement MAIS ne répondent à aucun des trois besoins (gérer des vendeurs, valider des commissions, autoriser des
+  retraits). Le parrainage actuel crédite des POINTS, pas de l'argent (loyalty/models.py:160-173). Les confondre
+  exposerait à une erreur de lecture (« commission » ≠ points). Recommandation : ne pas fusionner ; créer un module distinct
+  puis y renvoyer éventuellement la fidélité en secondaire.
+- Sous-pages de réglages (6, urls.py:51-56) : toutes → Paramètres (Informations de l'entreprise, Signature et logo, E-mails
+  (lecture), Intégrations, Passerelle de paiement (lecture), Préférences d'affichage). « Mes préférences d'affichage »
+  (affichage) est personnelle : à ranger avec le profil (Accueil/en-tête), pas dans les paramètres de l'entreprise.
+- Ce qui MANQUE par rapport à la cible (aucune route, aucun modèle, aucune permission) : Affiliés (vendeurs, ventes
+  attribuées, commissions, retraits), Centre d'appels (file d'appels, journal d'appel, rappel), Livraisons (livreur,
+  tournée, preuve de remise, échec/nouvelle tentative : annoncés « à planifier » dans docs/v7/18-REFONTE-MENU-WORKSHOP.md:77-81).
+  Vérification : recherche de « affili*, centre d'appel, livreur » dans les .py/.html du dépôt hors tests, migrations,
+  node_modules, .venv : seules occurrences = « livreur » dans un texte d'aide d'adresse (storefront/achat.py:181) et des
+  scripts de documentation ; « retrait » = retrait de visuel (media/services.py:82), d'avis (reviews/services.py:73-77),
+  de points (loyalty/models.py:70) et « retrait en point » désactivé (logistics/models.py:21). « commission » = frais du
+  prestataire de paiement (payments/models.py:106,131 ; workshop/finance.py:130).
+- Ce qui existe mais n'est pas dans la liste cible : Fidélité/Cartes cadeaux (valeur monétaire et points), Messagerie/SAV
+  (service client), Analytics, Rapports, Supervision, Contenus. La refonte en 7 rubriques ne supprime rien : elle déplace.
+
+=====================================================================================================================
+3. LES 10 ACTIONS QUOTIDIENNES — CHEMIN ACTUEL, CLICS, CHAMPS, EXISTENCE
+=====================================================================================================================
+Méthode : clics comptés sur ordinateur depuis l'accueil, barre latérale dépliée (tous les groupes sont ouverts sur l'accueil :
+workshop/menu.py:409-412) ; +1 clic sur mobile (bouton « Menu », base.html:15). Un « champ » = un champ à renseigner
+(les menus déroulants et cases comptent). « Droit » = permission serveur actuelle. Fréquence d'usage : non mesurable ;
+raisonnement : actions de gestion courante d'une boutique en ligne.
+
+[1] AJOUTER UN PRODUIT — EXISTE
+  Chemin : Accueil > Produits (1) > « Nouveau produit » (2, workshop/templates/workshop/catalogue/liste.html:7) > étape brouillon
+  (3 champs : nom, catégorie, accroche ; NouveauProduitForm, workshop/formulaires.py:41-44 ; vue catalogue.py:164-176) >
+  [Créer] (3) > page fiche : [Enregistrer] fiche + variantes (4 ; catalogue.py:239-278) > [Ajouter un visuel] (5, POST séparé
+  catalogue.py:281-310, 4 champs + fichier : formulaires.py:224-232) > [Publier] (6, catalogue.py:393-404 ; produit.html:75-76).
+  Clics : 6 sur 3 pages. Champs jusqu'à la publication : ≈ 14 (cosmétique : 3 + fonction, INCI, précautions, dossier
+  fournisseur, SKU, contenance, prix + 4 de visuel) à ≈ 16 (parfum : + concentration, notes, zones de transport) ; la liste
+  de contrôle est dans catalog/publication.py:30-90. Exigences réglementaires (INCI, droits d'image) : à ne pas supprimer,
+  mais un « brouillon rapide » existe déjà (étape 1).
+  Droit : gerer_catalogue + publier_catalogue (D, C ; roles.py:72-85). Journal : PRODUIT_CREE (operations/models.py:19).
+  Verdict : fonction réelle, mais pas « extrêmement simple » : 6 clics, 3 écrans, ~15 champs dont du jargon (INCI, dossier
+  fournisseur).
+
+[2] MODIFIER UN PRIX — EXISTE, RÉSERVÉE À LA DIRECTION
+  Chemin : Accueil > Produits (1) > clic sur le produit (2) > champ « Prix TTC (FCFA) » de la ligne de variante > [Enregistrer] (3).
+  1 champ utile (formulaires.py:171 ; les autres champs de la page sont déjà remplis). Trois clics.
+  Droit : modifier_prix, seulement D (accounts/roles.py:20 et _TOUTES l.52 ; absent de C et L l.72-100). Sans ce droit le champ est
+  désactivé (formulaires.py:193-195, « Modifiable par la Direction »). Une fiche publiée incomplète refuse l'enregistrement
+  (workshop/catalogue.py:218 et 250 : FicheIncomplete) : un changement de prix peut échouer pour une raison étrangère au prix.
+  Journal : PRIX_MODIFIE avec ancien et nouveau prix (catalogue.py:228-237).
+  Verdict : simple pour l'administrateur, impossible pour un collaborateur.
+
+[3] GÉRER UN STOCK — EXISTE
+  Chemin : Accueil > Stock (1) > clic sur le SKU (2) > formulaire « Ajuster » : type, quantité (+/−), motif (3 champs) >
+  [Enregistrer] (3) ; ou réception de lot : numéro, fournisseur, quantité, péremption (4 champs). Vue workshop/stock.py:52-96 ;
+  formulaires.py:245-271. Alerte « stock bas » sur l'accueil (menu.py:361-377).
+  Droit : voir_stock (D, L) ; ajuster_stock (D, L ; roles.py:24, 91). C ne voit pas le stock (roles.py:72-85).
+  Verdict : existe, 3 clics, 3 champs ; pas d'ajustement en ligne depuis la liste (aucun formulaire dans la liste : NON
+  VÉRIFIÉ sur stock/liste.html, vérifié seulement que la saisie est sur la page du SKU).
+
+[4] TRAITER UNE RÉSERVATION — FONCTION ABSENTE EN TANT QUE TELLE
+  Une « réservation » ici est une réservation de STOCK créée automatiquement avec la commande (orders/models.py:177-195 ;
+  expire à Commande.reservation_expire_le l.107). La vue Stock > Réservations est en lecture seule
+  (workshop/stock.py:153-175, docstring « aucune donnée personnelle »). Seule action humaine : « réaffecter le stock » d'une
+  commande en anomalie (workshop/commandes.py:198-200), réservée à rapprocher_paiements (D). Il n'existe ni rendez-vous, ni
+  réservation de service, ni file « réservations à traiter ».
+  Chemin de lecture : Accueil > Stock (1) > onglet Réservations (2) : 2 clics, 0 champ, aucune action.
+  Verdict : si « réservation » désigne le traitement d'une commande en attente de préparation, c'est l'action [6].
+  Sinon : ABSENT. À faire trancher par le propriétaire (voir BEAUTY : aucun parcours de réservation de service).
+
+[5] CONFIRMER UNE COMMANDE — PARTIELLE (confirmation automatique par le paiement)
+  Il n'existe pas d'étape « confirmation » faite par une personne. La commande passe « Paiement confirmé » par le retour de
+  l'opérateur (orders/models.py:43-48 ; route de notification nevarys/urls_beauty.py:91).
+  Un paiement douteux (« à vérifier ») se traite à la main : Accueil > Commandes (1) > file « À vérifier » ou compteur
+  « paiements à vérifier » (menu.py:315-325, lien /commandes/?file=averifier) > commande (2) > [Vérifier] (3, commandes.py:195-197).
+  Droit : rapprocher_paiements : D uniquement. Aucun appel au client avant confirmation, aucun champ « note d'appel ».
+  Verdict : « confirmer par téléphone/WhatsApp » n'existe pas.
+
+[6] ORGANISER UNE LIVRAISON — PARTIELLE (statuts, sans organisation)
+  Chemin : Accueil > Commandes (1 ; la file par défaut est « À préparer », commandes.py:75) > commande (2) > [Préparer] (3) >
+  [Expédier] avec 2 champs : transporteur (obligatoire, texte libre) et n° de suivi (4) > [Marquer livrée] (5) ; chaque
+  étape se fait COMMANDE PAR COMMANDE (aucune case à cocher ni action groupée : liste.html sans checkbox, 0 occurrence).
+  Code : commandes.py:159-182, ExpeditionForm commandes.py:100-105, champs Commande.transporteur/numero_suivi
+  orders/models.py:119-120. Contrôle de checklist éventuel (workshop/logistique.py, verifier_expedition).
+  ABSENT : affectation d'un livreur, tournée ou regroupement par quartier, preuve de remise, échec et nouvelle tentative
+  (annoncés comme « Étape 3, à planifier », docs/v7/18-REFONTE-MENU-WORKSHOP.md:77-81).
+  Droit : traiter_expeditions (D, L). L'adresse et le téléphone sont masqués sans voir_coordonnees_clients
+  (commandes/detail.html:53 ; C ne les a pas).
+
+[7] CONSULTER LES ENCAISSEMENTS — EXISTE, RÉSERVÉ À LA DIRECTION
+  Chemin : Accueil > Finance (1) : la tuile « Encaissé Mobile Money » est immédiatement visible (workshop/finance.py:29-50 ;
+  templates/workshop/finance/tableau.html). 1 clic, 0 champ. Détail : onglets Transactions, Remboursements, Versements,
+  Rapprochement, Historique (menu.py:211-224).
+  Droit : rapprocher_paiements, D uniquement (aucune permission de LECTURE seule : sections.py:501-540 attache la même
+  permission d'écriture à toutes les pages finance). Un comptable en lecture seule n'est pas possible aujourd'hui.
+
+[8] GÉRER LES VENDEURS AFFILIÉS — ABSENT
+  Aucun modèle, route, section ni permission. Preuve : recherche « affili » sans résultat métier (§2.1) ; liste des routes
+  workshop/urls.py:32-186 ; liste des permissions accounts/roles.py:16-51.
+
+[9] VALIDER LES COMMISSIONS — ABSENT
+  Aucune commission de vendeur. « commissions » = frais du prestataire de paiement sur les versements (payments/models.py:106,131).
+
+[10] AUTORISER LES RETRAITS — ABSENT
+  Aucun retrait de fonds ni portefeuille. Aucune permission « autoriser_retraits ». Le « retrait » du code désigne des retraits de
+  contenus, de points ou un point de retrait désactivé (§2.1).
+
+Actions rapides demandées (appel, WhatsApp, confirmation, préparation, livraison) :
+- Appel : le téléphone du client s'affiche en TEXTE (workshop/templates/workshop/commandes/detail.html:53), sans lien « tel: » ;
+  aucun `tel:` ni `wa.me` dans workshop/templates (recherche vide). Seul le pied de page BEAUTY a un lien tel: pour
+  l'entreprise (storefront/base.html:61).
+- WhatsApp : lien WhatsApp de l'entreprise dans le pied BEAUTY si renseigné (entreprise/models.py:27, 48-58 ; base.html:62).
+  Pas de WhatsApp côté équipe. La commande assistée par WhatsApp est « reportée » (docs/v7/18-REFONTE-MENU-WORKSHOP.md:81).
+- Confirmation : voir [5]. Préparation : existe (bouton Préparer + Checklist). Livraison : voir [6].
+Synthèse des 10 actions : 4 existent pleinement (1 ajouter un produit, 2 modifier un prix, 3 gérer un stock, 7 consulter les
+encaissements) ; 2 sont partielles (5 confirmer : automatique par le paiement, sans appel client ; 6 organiser une livraison :
+statuts sans organisation) ; 1 est ambiguë/absente en tant que telle (4 réservation) ; 3 sont absentes (8 vendeurs affiliés,
+9 commissions, 10 retraits). Centre d'appels, appel et WhatsApp équipe : absents.
+Clics depuis l'accueil (ordinateur) : encaissements 1 ; prix 3 ; stock 3 ; produit 6 ; préparation/livraison 3 à 5 par commande.
+
+=====================================================================================================================
+4. PROPOSITION DE RÔLES CIBLES (SANS RIEN CHANGER) — MOINDRE PRIVILÈGE
+=====================================================================================================================
+État actuel : 3 groupes, 31 permissions métier (accounts/roles.py:16-51) ; Direction = les 31 + comptes + politiques + marché
+(roles.py:54-71) ; C = 9 ; L = 10 (roles.py:72-100). Un rôle est OBLIGATOIRE même pour un superutilisateur (roles.py:123-134).
+Les noms de rôles servent de clé : NOMS (roles.py:13), 51 fichiers Python les importent (recherche DIRECTION|CATALOGUE|
+LOGISTIQUE), groupes recréés après chaque migrate (accounts/apps.py:7-18).
+
+Constats de sur-privilège actuels :
+- La Direction cumule tout : gestion d'équipe, remboursements, réglages, supervision, prix, fidélité. Pas de rôle
+  intermédiaire entre « tout » et « opérationnel ».
+- Aucune permission de lecture seule pour la finance (voir §3 [7]) ni pour la supervision.
+- modifier_prix et rapprocher_paiements, indispensables au quotidien, ne sont pas délégables sans donner tout le reste.
+- Aucun accès « collaborateur » généraliste : L ne peut pas toucher au catalogue, C ne voit ni stock ni commandes.
+
+Rôles cibles proposés (4) :
+1) ADMINISTRATEUR GÉNÉRAL = Direction actuelle (31 permissions) + nouvelles permissions ci-dessous. Seul rôle à avoir :
+   gerer_equipe, voir_supervision, gerer_reglages, gerer_notifications, valider_inventaire, rembourser, et la future
+   autoriser_retraits. Seul à accéder à « Administration avancée » (base.html:21) et à ouvrir le MFA d'un autre membre
+   (workshop/equipe.py:68-86).
+2) ADMINISTRATEUR = gestion quotidienne : gerer_catalogue, publier_catalogue, modifier_prix, gerer_medias, gerer_campagnes,
+   gerer_promotions, valider_promotions, gerer_contenus, gerer_faq, voir_stock, ajuster_stock, gerer_inventaire,
+   voir_commandes, voir_coordonnees_clients, traiter_expeditions, gerer_messagerie, voir_crm, voir_agregats_crm,
+   voir_abonnes, gerer_abonnes, gerer_cartes_cadeaux, gerer_fidelite, voir_analytics, rapprocher_paiements + nouvelles
+   (gerer_affilies, valider_commissions, gerer_livraisons, traiter_appels, voir_finance). NE reçoit PAS : gerer_equipe,
+   voir_supervision, gerer_reglages, gerer_notifications, valider_inventaire, rembourser, autoriser_retraits.
+3) COLLABORATEUR = rôle de base opérationnel, en deux profils additifs (on conserve les groupes actuels C et L, renommés dans
+   l'interface, au lieu de les fusionner : une fusion donnerait à tout collaborateur les droits catalogue ET logistique,
+   donc plus de privilèges que nécessaire) :
+   - Profil « Vente et livraison » (= L actuel + traiter_appels, gerer_livraisons) ;
+   - Profil « Catalogue et communication » (= C actuel). Pas de modifier_prix, pas de finance.
+   Un collaborateur ne voit les coordonnées clients que si voir_coordonnees_clients (garder pour « Vente et livraison »).
+4) AFFILIÉ = PAS un rôle WORKSHOP. a_acces_workshop exige is_staff + groupe + MFA (roles.py:123-134 ; middleware
+   accounts/middleware.py:44-54). Un affilié est un vendeur externe : il lui faut un espace séparé (sur la surface BEAUTY,
+   « Aucune route staff ici », urls_beauty.py:1) qui n'expose QUE ses propres ventes attribuées, ses commissions et ses
+   demandes de retrait (contrôle d'objet, pas de permission de modèle). Ne pas lui donner is_staff.
+
+Nouvelles permissions à définir (rien n'existe aujourd'hui) : voir_finance (lecture seule), gerer_affilies,
+valider_commissions, autoriser_retraits (séparation des tâches : celui qui valide une commission n'autorise pas son retrait),
+traiter_appels, gerer_livraisons. Chaque nouvelle action monétaire doit être journalisée (AuditEvent, operations/models.py:9-66).
+Correspondance action → rôle : ajouter produit (Admin, Collab-Catalogue), modifier prix (Admin, AG), stock (Admin, Collab-Vente),
+réservation/préparation/livraison (Admin, Collab-Vente), confirmer commande/vérifier paiement (Admin), encaissements (Admin en
+lecture, AG), vendeurs affiliés (Admin), commissions (Admin valide, AG), retraits (AG seul).
+Réserve : toute modification de rôles passe par accounts/roles.py puis nevarys_synchroniser_roles (roles.py:1-6) et change les
+tests listés au §5. NON VÉRIFIÉ : migration de comptes existants vers les nouveaux noms.
+
+=====================================================================================================================
+5. RISQUES D'UN REGROUPEMENT EN 7 RUBRIQUES (TESTS ET URL EXISTANTS)
+=====================================================================================================================
+Bonne nouvelle structurelle : le menu n'est qu'une couche de présentation. Aucune adresse ne dépend du menu (docs/v7/18 l.11-13 :
+« Aucune adresse, aucune permission et aucune vue ne change ») ; chaque vue pose elle-même sa permission (@permission,
+workshop/catalogue.py:39-50). Regrouper en 7 rubriques en ne touchant QUE menu.py ne casse aucune URL ni aucune permission.
+
+Ce qui casse si on change menu.py / base.html / tableau.html :
+R1. workshop/tests/test_menu_regroupe.py (5 tests) fige : la liste exacte des 8 clés de groupes (l.23-24), 23 entrées (l.30),
+    ENTREE_DE["finance_versements"].cle == "finance" (l.31), 8 « w-groupe » (l.42), ≤ 25 liens (l.44), « Vos espaces » (l.45),
+    href="/profil/" (l.46), absence de groupes pour L/C (l.49-62), onglets de la Finance et groupe « pilotage » ouvert / « marketing »
+    non ouvert (l.64-72), compteur « SAV et retours<span class="compteur"> » (l.83), « Rien en attente » (l.86). Réécriture
+    obligatoire de ce fichier si le nombre de groupes passe de 8 à 7.
+R2. accounts/tests/test_acces.py:251 (« Administration avancée » sur l'accueil) ; test_acces.py 29 tests de matrice d'accès par
+    rôle ; accounts/tests/test_administration.py (10 tests, importe CATALOGUE/DIRECTION/LOGISTIQUE/ROLES, l.13). Toute
+    modification de rôles (§4) casse ces tests.
+R3. 51 fichiers Python importent les constantes de rôles ; 41 fichiers de tests utilisent client_workshop ; ≈ 31 fichiers de tests
+    appellent en dur des chemins WORKSHOP (comptage approximatif par motif ; ≈ 586 occurrences de chemins littéraux).
+    Aucun de ces chemins ne change si l'on garde les URL.
+R4. Scripts de recette navigateur (non lancés ici) : scripts/interface-audit/menu_v7.js (13 contrôles : 8 groupes l.21, ≤ 25 liens l.23,
+    entrée « Finance » avec 6 onglets l.27-29, groupes Pilotage/Marketing l.30, bouton Menu 390 px l.39-41, libellé « PRIVILÈGE » l.42),
+    scripts/responsive/parcours.js:97-113 (liens du menu, « Commandes », bouton Menu), scripts/interface-audit/crm.js:20,70 (sélecteur
+    `.w-menu a`, texte « Clients », absence de `.w-menu a[href="/clients/"]` pour C), scripts/responsive/pages_v7.js:39-45
+    (liste d'URL). Les libellés d'entrée (« Finance », « Commandes », « PRIVILÈGE », « Clients ») sont des CLÉS de tests : ne pas
+    renommer sans mettre à jour.
+R5. Le champ `actif` posé par chaque vue (ex. "finance_versements", "contenus_publies") sert à marquer l'entrée courante
+    (menu.py:398). Une section oubliée dans le nouveau mapping rendrait l'entrée non active sans erreur visible (le test
+    « chaque section rangée une seule fois » l.21-31 la détecterait seulement si conservé).
+R6. Compteurs « À traiter » : associés par clé à une entrée (Entree.compteur, menu.py:24). Déplacer l'entrée sans sa clé efface
+    le compteur sans erreur.
+R7. Barre d'onglets : une entrée avec barre=False (Box, menu.py:95) a ses propres onglets internes ; la regrouper avec d'autres
+    onglets crée une double barre.
+R8. Mobile : 76 onglets en 7 rubriques donneraient des barres d'onglets de 24 à 30 entrées (rubrique Finance : 24 sections).
+    Le test responsive 360/390 px (parcours.js, menu_v7.js:43) vérifie l'absence de débordement ; une rubrique trop chargée
+    imposerait des sous-groupes (principal / secondaire) plutôt que des onglets à plat.
+R9. Accessibilité et sécurité : le test test_chaque_role_ne_voit_que_ses_groupes_et_l_adresse_directe_reste_protegee
+    (test_menu_regroupe.py:49-62, finance 403 pour L) protège le principe « masquer ne donne pas accès » ; à conserver tel quel.
+    Masquer une section (ex. Supervision) ne supprime pas sa route ni sa permission (workshop/urls.py:129-134 ; voir_supervision) ;
+    mais l'accueil n'affiche AUCUN signal de supervision (menu.py:284-378), donc masquer l'entrée sans ajouter un signal sur
+    l'accueil de l'administrateur général rend les alertes critiques invisibles (contraire à l'exigence).
+R10. Documentation et recette : docs/v7/18-REFONTE-MENU-WORKSHOP.md, docs/interface-audit/01-ETAT-INITIAL.md et 08-CHANGELOG.md
+    (références à data-groupe / w-menu) deviendraient obsolètes. Captures docs/v7/captures/menu-v7-*.png à refaire.
+R11. Règle de prudence : ne pas dépendre de « 12 entrées ou moins = tout ouvert » (menu.py:411-412) ; avec 7 rubriques et un menu plat
+    cette logique de repli devient inutile mais le test menu (l.71-72) la fige.
+Recommandation d'implémentation (non faite) : traiter les 7 rubriques comme une SECONDE vue du même MENU (nouveau tuple, mêmes
+Section, mêmes clés `actif`), conserver ENTREE_DE/PAR_CLE, ajouter un test de couverture « 77 sections rangées une fois » pour
+le nouveau menu, garder l'ancien en repli le temps de la recette.
+
+=====================================================================================================================
+6. CE QU'IL FAUT RETENIR (RÉSUMÉ)
+=====================================================================================================================
+- 77 sections (pas 83), 23 entrées, 8 groupes, 76 onglets. Mapping : 7 rubriques couvrent les 77 sections, MAIS 15 (fidélité 8,
+  contenus et notifications 7) n'ont pas de place naturelle et la rubrique Affiliés est VIDE (module à créer).
+- Actions quotidiennes : 3 sur 10 absentes (vendeurs affiliés, commissions, retraits), 1 ambiguë (réservation), 1 partielle
+  (confirmation sans appel), livraison sans organisation ; appel et WhatsApp inexistants côté équipe.
+- Trois contraintes de rôles : modifier_prix et finance exigent la Direction ; pas de lecture seule finance ; l'affilié ne peut pas
+  être un rôle WORKSHOP.
+- Le regroupement est faisable sans toucher aux URL ni aux permissions ; le vrai coût est la réécriture de test_menu_regroupe.py,
+  des scripts de recette de menu et la décision sur le signal de supervision à l'accueil.

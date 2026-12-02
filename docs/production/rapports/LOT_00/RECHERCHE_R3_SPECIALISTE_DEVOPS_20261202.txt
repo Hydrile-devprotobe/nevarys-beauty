@@ -1,0 +1,360 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — Recherche — spécialiste DevOps
+==============================================================================
+Date de génération  : 2026-12-02 (UTC)
+Mission             : LOT 00 — architecture logicielle, audit technique et gouvernance de projet
+Expert principal    : Architecte principal / Responsable produit
+Sous-spécialistes   : voir le contenu
+Exécution           : agents spécialisés réels (un seul niveau, sous la coordination de l'assistant)
+Statut du rapport   : voir le contenu
+Contenu             : texte de l'agent repris tel quel, sans réécriture (R3_specialiste_devops.txt, R3b_complement_devops.txt)
+Règle               : rien n'est présenté comme vérifié sans preuve ; les mentions NON VÉRIFIÉ sont conservées.
+==============================================================================
+
+----- Source : R3_specialiste_devops.txt -----
+
+RAPPORT R3 - SOUS-SPECIALISTE DEVOPS (CI/CD, déploiement, exploitation)
+LOT 00 - NÉVARYS BEAUTY - Date de consultation : 2026-12-02
+Méthode : recherche documentaire uniquement (le dépôt n'a pas été audité).
+
+======================================================================
+1. OBJECTIF
+======================================================================
+Identifier les pratiques reconnues pour : (1) déploiement sécurisé de Django (checklist officielle, 12-factor, Gunicorn/WhiteNoise) ; (2) Docker/Compose en production et Caddy HTTPS automatique ; (3) durcissement de GitHub Actions ; (4) CI/CD, migrations et retour arrière ; (5) sauvegardes/restaurations, supervision, alertes ; (6) hébergement et latence pour des utilisateurs au Cameroun.
+
+Contrainte d'accès réseau (importante pour la fiabilité) : le proxy de la session bloque (403 / ENOTFOUND) la quasi-totalité des sites web éditeurs (docs.djangoproject.com, docs.docker.com, caddyserver.com, docs.github.com, postgresql.org, owasp.org, 12factor.net, Cloudflare, Ookla, ITU, GSMA, NIST...). Seuls ont été accessibles raw.githubusercontent.com (sources des documentations officielles hébergées dans les dépôts GitHub des projets) et cloud.google.com/about/locations. Les textes lus sont donc les sources Markdown/RST/SGML des documentations officielles, branche master/main/stable-5.2.x au 2026-12-02 (versions publiées ou à venir, pas toujours identiques au site publié). Les pages longues ont été extraites en texte puis lues par sections ciblées (recherche par mots-clés et lecture des passages), pas intégralement ligne à ligne ; les pages courtes (Compose prod, Gunicorn, 12-factor, WhiteNoise, checklist Django) ont été lues en grande partie en entier.
+
+======================================================================
+2. SOURCES LUES (24 documents, 12 organismes indépendants)
+======================================================================
+Pour chaque source : consultée le 2026-12-02. Date de publication : généralement non affichée (doc "vivante" ; état de la branche à la consultation) sauf mention contraire. Les URL sont celles réellement lues (dépôt officiel du projet).
+
+--- Django (organisme : Django Software Foundation) ---
+S1. Django 5.2 - "Deployment checklist" - DSF
+ URL : https://raw.githubusercontent.com/django/django/stable/5.2.x/docs/howto/deployment/checklist.txt
+ Constat : exécuter `manage.py check --deploy` sur les réglages de production ; ne jamais activer DEBUG ; SECRET_KEY longue, aléatoire, hors dépôt, rotation possible via SECRET_KEY_FALLBACKS ; ALLOWED_HOSTS obligatoire et le serveur web frontal doit aussi valider l'hôte ; mots de passe BD protégés comme la SECRET_KEY ; "If you haven't set up backups for your database, do it right now!" ; STATIC_ROOT + collectstatic ; médias utilisateurs non fiables ; CONN_MAX_AGE (connexions persistantes) ; LOGGING/ADMINS/outil de suivi d'erreurs type Sentry.
+ Applicabilité : cadre de référence direct pour les réglages de production Django ; CONN_MAX_AGE et cache de sessions concernent la performance.
+S2. Django 5.2 - "Security in Django" - DSF (MÊME ORGANISME que S1, S3)
+ URL : https://raw.githubusercontent.com/django/django/stable/5.2.x/docs/topics/security.txt
+ Constat : derrière HTTPS, définir SECURE_PROXY_SSL_HEADER avec précaution (risque CSRF si mal fait), SECURE_SSL_REDIRECT, CSRF_COOKIE_SECURE/SESSION_COOKIE_SECURE, HSTS ; protection clickjacking et CSRF activées par défaut.
+ Applicabilité : Caddy termine TLS devant Django en conteneur -> SECURE_PROXY_SSL_HEADER pertinent.
+S3. Django 5.2 - "Migrations" - DSF (même organisme)
+ URL : https://raw.githubusercontent.com/django/django/stable/5.2.x/docs/topics/migrations.txt
+ Constat : sur PostgreSQL les migrations s'exécutent dans une transaction (DDL transactionnel) sauf atomic=False ; une migration peut être inversée (`migrate app <précédente>`), mais est irréversible si elle contient une opération irréversible (IrreversibleError, ex. RunPython sans reverse_code) ; les verrous de schéma ne sont pas garantis absents.
+ Applicabilité : le retour arrière applicatif doit tenir compte des migrations irréversibles ; la restauration de sauvegarde est le filet ultime.
+
+--- 12-factor (organisme : projet Twelve-Factor / Heroku, A. Wiggins) ---
+S4. The Twelve-Factor App - III. Config
+ URL : https://raw.githubusercontent.com/heroku/12factor/master/content/en/config.md
+ Constat : stricte séparation configuration/code ; config dans des variables d'environnement, jamais en constantes dans le code ; test décisif : le code pourrait-il devenir open source sans exposer d'identifiants ; ne pas grouper en "environnements" nommés.
+ Applicabilité : cohérent avec S1 et S18 ; ne dit rien sur les secrets en clair dans l'environnement du conteneur (voir divergence, section 6).
+
+--- Gunicorn (organisme : projet Gunicorn, B. Chesneau) ---
+S5. Gunicorn - "Deploying Gunicorn"
+ URL : https://raw.githubusercontent.com/benoitc/gunicorn/master/docs/content/deploy.md
+ Constat : "We strongly recommend running Gunicorn behind a proxy server" ; avec les workers synchrones par défaut le proxy doit mettre en tampon les clients lents, sinon Gunicorn est vulnérable au déni de service ; exemples systemd (Type=notify), logs, rotation par SIGUSR1.
+ Applicabilité : fort pour des utilisateurs mobiles lents (clients lents = cas d'usage réel) ; la doc cite Nginx ; elle ne se prononce pas sur Caddy (l'équivalence de buffering de Caddy n'est pas vérifiée ici = hypothèse à tester).
+
+--- WhiteNoise (organisme : projet WhiteNoise, D. Evans) ---
+S6. WhiteNoise - "Using WhiteNoise with Django"
+ URL : https://raw.githubusercontent.com/evansd/whitenoise/main/docs/django.rst
+ Constat : middleware placé juste après SecurityMiddleware ; backend CompressedManifestStaticFilesStorage = compression + noms hachés cachables "pour toujours" ; Brotli supporté (pip install whitenoise[brotli]), servi seulement aux navigateurs qui le demandent et uniquement sur HTTPS ; compatible avec un CDN placé devant.
+ Applicabilité : réduit les octets sur réseaux mobiles ; un CDN devant WhiteNoise est le schéma documenté.
+
+--- Docker (organisme : Docker Inc.) ---
+S7. Docker docs - "Use Compose in production"
+ URL : https://raw.githubusercontent.com/docker/docs/main/content/manuals/compose/how-tos/production.md
+ Constat : fichier Compose de production séparé (`-f compose.yaml -f compose.production.yaml`) ; retirer les montages de code ; `restart: always` ; adapter ports, variables, journalisation ; déploiement d'un service : `docker compose build web` puis `up --no-deps -d web` ; Compose sur un seul serveur est présenté comme "la façon la plus simple".
+ Applicabilité : valide le modèle "Compose sur une VM" ; le redéploiement ainsi décrit n'est pas sans interruption (non précisé par la doc).
+S8. Docker Engine - "Docker security"
+ URL : https://raw.githubusercontent.com/docker/docs/main/content/manuals/engine/security/_index.md
+ Constat : le démon Docker requiert root sauf mode rootless ; surface d'attaque du démon ; API HTTP sans TLS non permise ; capacités Linux restreintes par défaut.
+ Applicabilité : ne pas exposer le démon ; accès SSH/VM à restreindre. (Même organisme que S7.)
+
+--- Caddy (organisme : projet Caddy / Light Code Labs) ---
+S9. Caddy - "Automatic HTTPS"
+ URL : https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/automatic-https.md
+ Constat : certificats publics via Let's Encrypt/ZeroSSL, renouvellement et redirection HTTP->HTTPS automatiques ; conditions : DNS public vers le serveur, ports 80 et 443 ouverts, répertoire de données persistant et inscriptible ($HOME/data) ; en test, utiliser l'endpoint staging d'ACME sinon limites de débit pouvant bloquer jusqu'à une semaine ; en cas d'échec, bascule Let's Encrypt/ZeroSSL avec reprises.
+ Applicabilité : en conteneur, le volume des données Caddy doit être persistant (sinon réémission à chaque recréation, risque de limites de débit).
+S10. Caddy - directive reverse_proxy
+ URL : https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/caddyfile/directives/reverse_proxy.md
+ Constat : health checks actifs (health_uri, health_interval défaut 30 s), flush_interval, politique de répartition, en-têtes. (Même organisme que S9.)
+ Applicabilité : health check applicatif utilisable pour la supervision ; n'établit pas à lui seul la compression ni le buffering côté clients.
+
+--- GitHub (organisme : GitHub / Microsoft) ---
+S11. GitHub Docs - "Secure use reference" (durcissement Actions)
+ URL : https://raw.githubusercontent.com/github/docs/main/content/actions/reference/security/secure-use.md
+ Constat : moindre privilège (tout utilisateur avec accès en écriture lit les secrets du dépôt ; limiter les permissions de GITHUB_TOKEN) ; épingler les actions sur un SHA de commit complet ; passer les entrées non fiables par une variable d'environnement intermédiaire (injection de script) ; éviter pull_request_target/workflow_run avec du code non fiable ; CODEOWNERS sur .github/workflows ; Dependabot pour les actions ; rotation et audit des secrets ; relecteurs requis pour les secrets d'environnement ; ne pas utiliser de données structurées (JSON) comme secret.
+ Applicabilité : cœur du durcissement CI/CD.
+S12. GitHub Docs - "Managing environments for deployment" (même organisme que S11, S13)
+ URL : https://raw.githubusercontent.com/github/docs/main/content/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments.md
+ Constat : environnements avec relecteurs requis (jusqu'à 6, option "Prevent self-review"), minuteur, restriction de branches/tags de déploiement, désactivation du contournement par les administrateurs, secrets d'environnement accessibles seulement après validation des règles. Limite de plan : les environnements sur dépôt privé exigent GitHub Pro/Team (les comptes gratuits : dépôts publics seulement).
+ Applicabilité : déploiement manuel contrôlé = environnement "production" avec relecteur ; vérifier le plan du dépôt.
+S13. GitHub Docs - "OpenID Connect" (même organisme)
+ URL : https://raw.githubusercontent.com/github/docs/main/content/actions/concepts/security/openid-connect.md
+ Constat : OIDC permet d'échanger des jetons de courte durée avec un fournisseur cloud, sans stocker d'identifiants cloud longue durée comme secrets GitHub.
+ Applicabilité : pertinent seulement si le déploiement passe par un fournisseur cloud compatible OIDC ; pour une VM accessible en SSH, ce n'est pas directement applicable (hypothèse).
+
+--- OWASP (organisme : OWASP Foundation) ---
+S14. OWASP Docker Security Cheat Sheet
+ URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Docker_Security_Cheat_Sheet.md
+ Constat : ne pas exposer le socket Docker ; conteneur sous utilisateur non privilégié (USER) ; système de fichiers en lecture seule ; scan d'images dans la CI et lint (USER défini, image de base épinglée, COPY plutôt que ADD) ; secrets de build via BuildKit secret mounts (pas ARG/ENV) ; les secrets Compose basés sur fichiers ne sont pas chiffrés ; chaîne d'approvisionnement : provenance, SBOM, signature, registre de confiance.
+S15. OWASP CI/CD Security Cheat Sheet (même organisme que S14)
+ URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/CI_CD_Security_Cheat_Sheet.md
+ Constat : "Require manual approval and review before triggering production deployment" ; ne pas utiliser --privileged ; SAST/DAST/scan dans le pipeline ; secrets : identifiants temporaires ; moindre privilège ; gestion du cycle de vie des identités ; journalisation du CI centralisée.
+S16. OWASP Logging Cheat Sheet (même organisme)
+ URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Logging_Cheat_Sheet.md
+ Constat : journaliser échecs d'authentification, de validation, accès aux données sensibles ; surveillance, alertes et rapports dimensionnés dès la conception ; métriques de performance (délais, timeouts) distinctes des journaux de sécurité.
+S17. OWASP Secrets Management Cheat Sheet (même organisme)
+ URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Secrets_Management_Cheat_Sheet.md
+ Constat : moindre privilège, rotation automatisée avec motifs de rotation à double identifiant, audit, distribution par canal chiffré.
+S18. OWASP Django Security Cheat Sheet (même organisme)
+ URL : https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Django_Security_Cheat_Sheet.md
+ Constat : jamais DEBUG en production ; valeurs de production par défaut dans settings ; SECRET_KEY et ALLOWED_HOSTS depuis l'environnement ; HSTS, politique de référent ; limitation de débit (django_ratelimit, django-axes) ; mises à jour de Django et dépendances.
+ Note d'indépendance : S14 à S18 = un seul organisme (OWASP) pour la triangulation.
+
+--- PostgreSQL (organisme : PostgreSQL Global Development Group) ---
+S19. PostgreSQL (dépôt postgres/postgres, master) - chapitre "Backup and Restore"
+ URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/backup.sgml
+ Constat : pg_dump produit un instantané cohérent sans bloquer, rechargeable vers des versions plus récentes ; le dump texte se restaure avec psql (utiliser ON_ERROR_STOP et/ou --single-transaction pour éviter une restauration partielle) ; format custom (-Fc) restauré avec pg_restore (restauration sélective, parallèle -j) ; sauvegarde de niveau fichier et archivage continu WAL/PITR : très dépendants de la version du serveur ; PITR nécessite base backup + archives WAL + restore_command + recovery.signal.
+ Note : la page décrit COMMENT restaurer mais n'impose pas de "test régulier de restauration" (cette exigence ne vient pas de cette page ; voir section 6).
+S20. PostgreSQL - référence pg_dump (même organisme)
+ URL : https://raw.githubusercontent.com/postgres/postgres/master/doc/src/sgml/ref/pg_dump.sgml
+ Constat : formats plain/custom/directory/tar, compression, instantané cohérent, rôles/tablespaces globaux non inclus (pg_dumpall --globals-only à prévoir).
+
+--- Hébergement / latence (Google, AWS, Cloudflare) ---
+S21. Google Cloud - "Global Locations - Regions & Zones" - Google
+ URL : https://cloud.google.com/about/locations (mis à jour d'après la page : "Last updated October 28, 2026")
+ Constat : 43 régions, 130 zones, plus de 200 emplacements de bordure (edge) ; la version texte extraite ne cite aucune région africaine nommée (la carte est illustrative, non lisible ici).
+ Applicabilité : n'établit RIEN de précis sur l'Afrique centrale ; ne pas conclure sur la région africaine de Google à partir de cette lecture.
+S22. AWS EC2 User Guide - "Regions and Zones" (dépôt awsdocs, version archivée) - Amazon
+ URL : https://raw.githubusercontent.com/awsdocs/amazon-ec2-user-guide/master/doc_source/using-regions-availability-zones.md
+ Constat : le tableau liste af-south-1 "Africa (Cape Town)" avec statut d'activation "Required" (région à activer explicitement) ; des frais s'appliquent aux transferts entre régions ; les régions sont isolées sans réplication automatique ; existence de Local Zones.
+ Limite : documentation archivée (dépôt non maintenu, date non vérifiée) ; confirme l'existence de la région du Cap mais pas l'état actuel ni les tarifs.
+S23. Cloudflare Docs - "Default cache behavior" - Cloudflare
+ URL : https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/cache/concepts/default-cache-behavior.mdx
+ Constat : par défaut Cloudflare met en cache selon l'extension de fichier (CSS, JS, images, polices WOFF2...) et PAS le HTML/JSON ; ne met pas en cache en présence de Set-Cookie, Cache-Control private/no-store, ou méthode non GET ; respecte les en-têtes de cache de l'origine ; verrou de cache anti-requêtes simultanées.
+S24. Cloudflare Docs - "Tiered Cache" (même organisme que S23)
+ URL : https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/cache/how-to/tiered-cache.mdx
+ Constat : Tiered Cache réduit les requêtes vers l'origine en hiérarchisant les centres de données ; disponible sur tous les plans (Smart Topology incluse en Free) ; topologie Generic Global et Custom réservées à Enterprise.
+ Applicabilité : un CDN devant WhiteNoise réduit la charge sur une origine éloignée ; la doc Cloudflare ne donne PAS ici la liste des points de présence en Afrique centrale ni la latence vers le Cameroun.
+
+Nombre de documents réellement lus : 24 ; organismes indépendants : 12 (DSF, Twelve-Factor, Gunicorn, WhiteNoise, Docker, Caddy, GitHub, OWASP, PostgreSQL, Google, AWS, Cloudflare). Seuil de 10 sources atteint pour les volets 1 à 5 ; le volet 6 (Afrique) reste très insuffisamment sourcé (voir section 6).
+
+======================================================================
+3. SOURCES TENTÉES - INACCESSIBLES (proxy 403 "CONNECT tunnel failed" ou ENOTFOUND)
+======================================================================
+Total : 38 hôtes/pages inaccessibles (non comptés comme lus).
+- docs.djangoproject.com (checklist, migrations) -> remplacé par S1-S3 via le dépôt django/django
+- 12factor.net -> remplacé par S4 (dépôt heroku/12factor)
+- docs.gunicorn.org -> remplacé par S5 (dépôt)
+- whitenoise.readthedocs.io -> remplacé par S6 (dépôt)
+- docs.docker.com (compose/production) -> remplacé par S7-S8 (dépôt docker/docs)
+- caddyserver.com (docs) -> remplacé par S9-S10 (dépôt caddyserver/website)
+- docs.github.com (hardening, secrets, environnements) -> remplacé par S11-S13 (dépôt github/docs) ; la page "using secrets" du dépôt a donné 404 (chemin deviné incorrect)
+- cheatsheetseries.owasp.org / owasp.org -> remplacé par S14-S18 (dépôt)
+- www.postgresql.org (continuous-archiving, backup-dump) -> remplacé par S19-S20 (dépôt)
+- blog.cloudflare.com, radar.cloudflare.com, www.cloudflare.com, developers.cloudflare.com -> partiellement remplacé par S23-S24 (dépôt cloudflare-docs) ; AUCUNE donnée de mesure Radar obtenue
+- www.speedtest.net, www.ookla.com (indice mondial Cameroun) : INACCESSIBLE, sans alternative
+- www.itu.int, www.gsma.com, data.worldbank.org, datareportal.com, blog.apnic.net, www.internetsociety.org, www.afrinic.net : INACCESSIBLES, sans alternative
+- csrc.nist.gov, nvlpubs.nist.gov, www.nist.gov, pages.nist.gov, www.cisecurity.org, www.cisa.gov, www.ncsc.gov.uk : INACCESSIBLES (aucune lecture NIST ni CIS)
+- aws.amazon.com, docs.aws.amazon.com, azure.microsoft.com, learn.microsoft.com, developers.google.com, www.digitalocean.com, www.hetzner.com, www.oracle.com (403) : INACCESSIBLES
+- cloud.google.com/compute/docs/regions-zones, cloud.google.com/docs/geography-and-regions, cloud.google.com/cdn/docs/locations : 403
+- letsencrypt.org, docs.sentry.io, prometheus.io, grafana.com, sre.google, en.wikipedia.org, developer.mozilla.org, web.dev, datatracker.ietf.org : INACCESSIBLES
+- MicrosoftDocs/azure-docs (chemin deviné regions-list.md) : 404
+Impact : voir section 6.
+
+======================================================================
+4. MATRICE DE TRIANGULATION
+======================================================================
+Légende : organismes indépendants cités entre parenthèses. Une conclusion à 3 organismes ou plus = "triangulée".
+
+C1. Secrets hors du code (variables d'environnement/fichiers, jamais commités), DEBUG désactivé, ALLOWED_HOSTS strict, check --deploy.
+ S1 (DSF), S4 (12-factor), S18 (OWASP), S17 (OWASP), S11 (GitHub), S14 (OWASP).
+ Organismes indépendants : DSF, 12-factor, OWASP, GitHub = 4. TRIANGULÉE.
+
+C2. Les actions GitHub doivent être épinglées sur un SHA complet, GITHUB_TOKEN en moindre privilège, entrées non fiables via variables intermédiaires.
+ S11 (GitHub) ; S15 (OWASP) confirme moindre privilège et revue des changements de pipeline, mais ne cite pas explicitement l'épinglage SHA dans les passages lus ; S14 (OWASP) confirme l'épinglage de versions pour les images/paquets.
+ Épinglage SHA d'actions : source unique faisant autorité (GitHub). Moindre privilège : 2 organismes (GitHub, OWASP) - confiance moyenne à élevée.
+
+C3. Déploiement en production manuel et contrôlé (approbation avant mise en production, environnements protégés, secrets d'environnement).
+ S12 (GitHub), S15 (OWASP : "Require manual approval and review before triggering production deployment"), S11 (GitHub). 2 organismes (GitHub, OWASP). Pas de troisième source indépendante lue. Confiance élevée mais "2 organismes".
+
+C4. HTTPS : Caddy gère certificats et redirection automatiquement ; exigences ports 80/443 et stockage persistant ; Django doit être configuré pour le proxy TLS.
+ S9, S10 (Caddy), S1/S2 (DSF : redirection HTTPS, cookies sécurisés, SECURE_PROXY_SSL_HEADER, HSTS), S18 (OWASP : HSTS).
+ Organismes : Caddy, DSF, OWASP = 3. TRIANGULÉE (la persistance des données Caddy : source unique faisant autorité, Caddy).
+
+C5. Conteneurs : utilisateur non root, fichiers en lecture seule si possible, ne pas exposer le démon, scan d'images en CI, secrets de build via BuildKit.
+ S14 (OWASP), S8 (Docker), S7 (Docker : retrait des montages de code, restart policy). 2 organismes (OWASP, Docker). Confiance élevée, 2 sources.
+
+C6. Compose sur un hôte unique est un schéma supporté pour la production, avec fichier de surcharge de production et redémarrage automatique.
+ S7 (Docker). Source unique faisant autorité (Docker). Le modèle de redéploiement documenté (`up --no-deps -d`) ne promet pas l'absence d'interruption : "non documenté", pas affirmé.
+
+C7. Gunicorn derrière un proxy qui met en tampon les clients lents (important pour réseaux mobiles lents).
+ S5 (Gunicorn) seule ; S1 (DSF) renvoie vers des serveurs WSGI sans détailler. Source unique faisant autorité pour la mise en garde ; l'équivalence pour Caddy n'est pas établie.
+
+C8. Statiques : WhiteNoise avec compression/Brotli et noms hachés à cache longue durée ; CDN devant possible.
+ S6 (WhiteNoise), S1 (DSF : STATIC_ROOT/collectstatic), S23 (Cloudflare : le cache CDN par extension respecte les en-têtes d'origine). Organismes : WhiteNoise, DSF, Cloudflare = 3 (les liens entre ces trois pages sont cohérents mais ne portent pas sur la même affirmation exacte). Confiance moyenne à élevée.
+
+C9. Migrations : transactionnelles sur PostgreSQL, inversibles sauf opérations irréversibles ; donc retour arrière = code + migration inverse + sauvegarde.
+ S3 (DSF) pour l'inversibilité ; S1 (DSF) et S19 (PostgreSQL) pour les sauvegardes ; S7 (Docker) pour le redéploiement d'image. Organismes : DSF, PostgreSQL, Docker. Pour la règle "migrations inversibles/irréversibles" : source unique faisant autorité (DSF). La stratégie de compatibilité N-1 (migrations additives puis nettoyage) n'est pas dans les pages lues : hypothèse de bonne pratique, non sourcée.
+
+C10. Sauvegardes : pg_dump (format custom) pour des sauvegardes logiques portables ; PITR/WAL pour la restauration à un instant ; sauvegarde BD obligatoire.
+ S19, S20 (PostgreSQL) ; S1 (DSF : "set up backups"). 2 organismes (PostgreSQL, DSF).
+ Exigence de TEST de restauration : AUCUNE des pages lues ne la formule comme une règle. C'est une bonne pratique répandue mais NON sourcée par ce rapport (hypothèse).
+
+C11. Journalisation, supervision, alertes : journaliser authentification/validation, définir alertes dès la conception ; suivi d'erreurs (Sentry) ; health checks.
+ S16 (OWASP), S1 (DSF : LOGGING, ADMINS, Sentry), S10 (Caddy : health checks), S5 (Gunicorn : logs). 4 organismes. TRIANGULÉE pour le principe ; aucun seuil d'alerte chiffré dans les sources.
+
+C12. Chaîne d'approvisionnement (SBOM, signature, provenance, registre de confiance) et gestion de secrets par OIDC/jetons courts.
+ S14 (OWASP), S13 (GitHub), S17 (OWASP), S15 (OWASP). Organismes : OWASP, GitHub = 2. Confiance moyenne.
+
+C13. Hébergement : une région cloud africaine existe (AWS af-south-1, Le Cap, à activer) ; un CDN réduit la charge d'origine.
+ S22 (AWS), S23-S24 (Cloudflare), S21 (Google : non concluant). Latence réelle vers le Cameroun : AUCUNE source lue. Divergence/lacune : voir section 6.
+
+======================================================================
+5. CONCLUSIONS (avec niveau de confiance)
+======================================================================
+K1. Réglages Django de production : suivre la checklist officielle et lancer `check --deploy` en CI sur les vrais réglages de production ; SECRET_KEY/mots de passe BD en variables ou fichiers hors dépôt ; DEBUG faux ; ALLOWED_HOSTS strict ; cookies sécurisés, redirection HTTPS, HSTS, SECURE_PROXY_SSL_HEADER configuré avec soin derrière Caddy. Confiance : ÉLEVÉE (4 organismes : DSF, 12-factor, OWASP, GitHub ; Caddy pour l'aspect TLS).
+K2. GitHub Actions : permissions minimales sur GITHUB_TOKEN, épinglage des actions tierces sur SHA complet, aucune interpolation directe d'entrées non fiables dans les scripts shell, CODEOWNERS sur .github/workflows, Dependabot pour les actions, éviter pull_request_target avec du code non fiable. Confiance : ÉLEVÉE pour le contenu (source GitHub, autorité), MOYENNE pour la triangulation (OWASP confirme le principe général, pas l'épinglage SHA lu).
+K3. Déploiement en production : déclenchement manuel contrôlé via un environnement GitHub "production" avec relecteur requis, restriction de branche/tag, secrets de déploiement placés dans cet environnement ; sous réserve du plan GitHub (les environnements sur dépôt privé exigent un plan payant selon S12). Confiance : ÉLEVÉE (GitHub + OWASP) ; contrainte de plan à vérifier côté projet.
+K4. Docker/Compose/Caddy : Compose sur une VM est un modèle supporté ; fichier de production séparé, pas de montage du code, politique de redémarrage, conteneur non root, image de base et dépendances épinglées, scan d'images en CI, démon non exposé. Caddy : ports 80/443 ouverts, volume de données persistant, endpoint ACME staging pour les tests, DNS correct. Confiance : ÉLEVÉE pour Caddy (source unique faisant autorité mais très précise), MOYENNE à ÉLEVÉE pour Docker/OWASP (2 organismes).
+K5. Migrations et retour arrière : sur PostgreSQL, les migrations Django sont transactionnelles ; l'inversion est possible sauf opérations irréversibles ; un retour arrière en production doit donc combiner image précédente, éventuelle migration inverse et, en dernier recours, restauration de sauvegarde. Les migrations compatibles avec l'ancienne version du code (déploiement en deux temps) sont une recommandation raisonnable mais non sourcée ici. Confiance : MOYENNE (source unique faisant autorité pour l'inversibilité ; le reste est hypothèse).
+K6. Sauvegardes : pg_dump (format custom -Fc) pour les copies logiques, PITR par archivage WAL si une perte de données minimale est visée ; restaurer avec ON_ERROR_STOP/--single-transaction ; prévoir les rôles globaux ; stocker les copies hors de la VM. Le principe de "restauration testée" est une bonne pratique mais n'est pas formulé comme règle dans les pages lues. Confiance : ÉLEVÉE pour les techniques PostgreSQL (source officielle), FAIBLE à MOYENNE pour la périodicité/test (non sourcés).
+K7. Performance pour mobiles lents : WhiteNoise avec CompressedManifestStaticFilesStorage et Brotli (HTTPS) pour réduire les octets et permettre un cache long ; Gunicorn derrière un proxy qui met en tampon les clients lents (S5 le cite pour les workers synchrones) ; CDN devant l'origine pour les statiques (Cloudflare met en cache par extension, pas le HTML par défaut). Confiance : MOYENNE (chaque fait est sourcé individuellement, mais l'effet réel sur des utilisateurs camerounais n'est pas mesuré).
+K8. Hébergement et latence Cameroun : FAIT sourcé : AWS propose une région africaine (Le Cap, af-south-1, à activer explicitement) et facture le transfert inter-régions (S22, documentation archivée). HYPOTHÈSES non sourcées : la région africaine (Afrique du Sud) serait plus proche du Cameroun qu'Europe/US en latence réseau ; un CDN avec points de présence en Afrique réduirait la latence ; les coûts et la disponibilité de points de présence en Afrique centrale sont inconnus. Aucune mesure (Radar, Ookla, GSMA, ITU) n'a pu être lue. Confiance : FAIBLE pour toute décision d'hébergement ; une mesure réelle (tests depuis des réseaux mobiles locaux) est nécessaire.
+
+======================================================================
+6. LIMITES ET CONTRADICTIONS
+======================================================================
+- Blocage réseau : sites officiels inaccessibles ; lecture via dépôts GitHub (branches master/main). Les textes peuvent contenir des directives de templating (ex. `{% data variables... %}` dans GitHub Docs) et refléter des versions plus récentes ou différentes du site publié.
+- Aucun document NIST/CIS lu (pistes demandées) : aucune comparaison avec ces référentiels.
+- Contexte africain : aucune source de mesure lue (Cloudflare Radar, Ookla, GSMA, ITU, APNIC inaccessibles). Les affirmations sur latences, qualité des réseaux mobiles, coûts de données, points de présence en Afrique centrale/de l'Ouest NE SONT PAS sourcées dans ce rapport. S21 (Google) ne cite aucune région africaine dans le texte extrait (inconclusif, pas une preuve d'absence). S22 (AWS) est une copie archivée du guide EC2 : confirme l'existence de af-south-1 à une date indéterminée.
+- Fiabilité : les 24 documents proviennent de 12 organismes mais surtout de documentation éditeur ; peu de sources "indépendantes critiques" (retours d'expérience, audits). Les volets 1 à 5 sont bien couverts ; le volet 6 non.
+- Divergence mineure : 12-factor recommande les variables d'environnement pour la config ; Django/OWASP admettent aussi les fichiers (S1 : fichier de secret ; S14 : secrets Compose basés sur fichiers non chiffrés) et S17 recommande la rotation et la gestion centralisée. Une variable d'environnement de conteneur peut apparaître dans `docker inspect` : ce point précis n'est pas affirmé par une source lue (ne pas l'utiliser comme fait).
+- Compose : S7 présente le redéploiement `up --no-deps -d` mais ne documente pas l'absence d'interruption ; toute affirmation de "zéro interruption" serait une hypothèse.
+- Gunicorn : S5 cite Nginx et non Caddy ; le comportement de mise en tampon de Caddy n'est pas établi par les pages lues.
+- Dates : la plupart des pages sont des documents vivants sans date de publication ; seule S21 affiche une date de mise à jour (28 octobre 2026).
+
+======================================================================
+7. CONSTATS À CONFRONTER AU CODE (aucun audit réalisé ici)
+======================================================================
+1. settings de production : DEBUG, SECRET_KEY, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, SECURE_PROXY_SSL_HEADER, SECURE_SSL_REDIRECT, cookies Secure, HSTS ; `manage.py check --deploy` exécuté en CI avec les réglages de production ?
+2. Workflows GitHub : bloc `permissions:` minimal par job ; actions épinglées sur SHA complet ; usage de `${{ github.event... }}` dans des `run:` ; présence de pull_request_target ; CODEOWNERS sur .github/workflows ; Dependabot pour github-actions.
+3. Déploiement : environnement GitHub "production" avec relecteur requis et restriction de branche ; déclenchement manuel (workflow_dispatch) ; secrets dans l'environnement et non au niveau dépôt ; plan GitHub compatible avec les environnements sur dépôt privé.
+4. Dockerfile/Compose : USER non root, image de base épinglée (idéalement par digest), pas de secrets via ARG/ENV, `restart` défini, volume persistant pour les données Caddy (/data) et pour PostgreSQL, ports exposés limités (80/443), absence de montage du code, health checks, scan d'images en CI.
+5. Caddyfile : domaine public, redirection HTTP->HTTPS, en-têtes de sécurité, compression, health check, passage correct de X-Forwarded-Proto, mise en tampon des clients lents devant Gunicorn (à tester).
+6. Gunicorn : type de workers, nombre, timeouts, journaux ; comportement face à des clients mobiles lents.
+7. Statiques : WhiteNoise placé après SecurityMiddleware, CompressedManifestStaticFilesStorage, Brotli installé, en-têtes de cache longs ; média utilisateurs servis sans exécution.
+8. Migrations : étape `migrate` dans le déploiement, migrations irréversibles (RunPython sans reverse), plan de retour arrière écrit, CONN_MAX_AGE.
+9. Sauvegardes : outil et fréquence (pg_dump -Fc / WAL), chiffrement et stockage hors VM, rôles globaux, procédure de restauration documentée ET exécutée sur un environnement de test ; supervision/alertes (disponibilité, disque, échec de sauvegarde, erreurs 5xx).
+10. Hébergement : région/fournisseur de la VM de recette et de la production ; présence d'un CDN ; plan de mesure de latence réelle depuis le Cameroun (non sourcé ici).
+
+----- Source : R3b_complement_devops.txt -----
+
+RAPPORT R3b - COMPLÉMENT DEVOPS (sites officiels, connectivité Cameroun, hébergement/CDN)
+LOT 00 - NÉVARYS BEAUTY - Consultation : 2026-12-02 - Dépôt non audité, rien modifié.
+
+MÉTHODE ET HONNÊTETÉ
+Les sites officiels ont été récupérés cette fois par curl (HTTP 200) puis convertis en texte (python). Les pages ont été lues par extraction texte, avec lecture complète des pages courtes (Compose prod, checklist Django, environnements GitHub, pg_dump) et lecture par sections ciblées (mots-clés + passages) pour les pages longues (Caddy, secure-use GitHub, PostgreSQL PITR, Web Almanac, DataReportal). Les pages sont des documents vivants : pas de date de publication, sauf mention.
+
+1. SOURCES LUES (19 pages, 12 organismes)
+Chaque entrée : consultée le 2026-12-02.
+
+S1. Deployment checklist (Django 5.2) - Django Software Foundation
+ https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+ Constat : manage.py check --deploy ; jamais DEBUG en production ; ALLOWED_HOSTS indispensable si DEBUG=False ; SECRET_KEY_FALLBACKS pour la rotation (retirer les anciennes clés ensuite) ; "If you haven't set up backups for your database, do it right now!" ; HTTPS sur tout le site, le serveur web doit rediriger HTTP vers HTTPS ; CONN_MAX_AGE ; suivi d'erreurs type Sentry.
+ Applicabilité : cadre direct. CONFIRME R3 (S1 de R3).
+S2. Use Compose in production - Docker Inc.
+ https://docs.docker.com/compose/how-tos/production/
+ Constat : le plus simple est un serveur unique ; retirer les montages de code ; ports/variables différents ; restart: always "pour éviter l'indisponibilité" ; fichier compose.production.yaml en surcharge (-f) ; redéploiement `docker compose build web` puis `up --no-deps -d web` ; hôte distant via DOCKER_HOST/TLS. Aucune promesse de zéro interruption.
+ CONFIRME R3 (S7) ; la page publiée est plus courte que le source GitHub, mêmes points.
+S3. Automatic HTTPS - Caddy
+ https://caddyserver.com/docs/automatic-https
+ Constat : certificats via Let's Encrypt/ZeroSSL, renouvelés, redirection HTTP->HTTPS ; conditions : DNS public, ports 80 et 443 ouverts, répertoire de données inscriptible ET persistant ; en test, utiliser le staging ACME (limites pouvant bloquer jusqu'à une semaine) ; en cas d'échec bascule Let's Encrypt/ZeroSSL ; défaut : $HOME doit être persistant. CONFIRME R3 (S9).
+S4. reverse_proxy - Caddy
+ https://caddyserver.com/docs/caddyfile/directives/reverse_proxy
+ Constat NOUVEAU : "By default, the proxy partially buffers the response for wire efficiency" ; request_buffers : lire le corps de requête dans un tampon avant l'amont, décrit comme "very inefficient", à n'utiliser que si l'amont l'exige ; response_buffers "à éviter si possible" ; par défaut aucun tampon de requête. X-Forwarded-For/Proto/Host posés par le proxy ; valeurs entrantes ignorées sauf trusted_proxies (obligatoire si un CDN est devant Caddy) ; la page signale un risque d'usurpation de X-Forwarded-For avec Cloudflare devant Caddy. health_uri pour contrôles actifs.
+ NUANCE R3 (C7/K7) : R3 supposait que Caddy "met en tampon les clients lents" comme Nginx ; la page ne l'affirme PAS pour les requêtes (tampon de requête désactivé par défaut) ; seule la réponse est "partiellement" mise en tampon. L'hypothèse reste NON démontrée ; à tester (voir sections 5-6).
+S5. Security in GitHub Actions - Secure use reference - GitHub
+ https://docs.github.com/en/actions/reference/security/secure-use
+ Constat : moindre privilège, GITHUB_TOKEN en lecture seule par défaut puis élévation par job ; tout accès en écriture lit les secrets du dépôt ; épingler les actions sur un SHA complet (la page indique aussi que les "workflow dependency lockfiles" sont la protection la plus forte et supplantent l'épinglage SHA pour les dépôts qui les adoptent - élément NOUVEAU) ; entrée non fiable via variable d'environnement intermédiaire ; éviter pull_request_target/workflow_run avec du code non fiable ; CODEOWNERS sur .github/workflows ; Dependabot ; OIDC ; Scorecards ; pas de données structurées (JSON) comme secret ; runners auto-hébergés à éviter sur dépôt public. CONFIRME R3 (S11) et l'enrichit.
+S6. Managing environments for deployment - GitHub
+ https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+ Constat : relecteurs requis (jusqu'à 6, un seul suffit), "Prevent self-review", wait timer, désactivation du contournement admin, restriction des branches ; secrets d'environnement accessibles après validation des règles ; dépôts privés : GitHub Pro (compte perso) ou Team/Enterprise ; sur Free/Pro/Team, relecteurs requis et wait timer seulement pour dépôts PUBLICS (formulation de la page) ; un workflow qui cite un environnement inexistant le crée sans protection. 
+ NUANCE R3 (S12/K3) : la page précise que les règles comme relecteurs requis/wait timer sur dépôt privé exigent en pratique un plan supérieur (Enterprise) ; R3 disait seulement "Pro/Team". À vérifier selon le plan réel du dépôt.
+S7. Backup and Restore : SQL Dump - PostgreSQL Global Development Group
+ https://www.postgresql.org/docs/current/backup-dump.html
+ Constat : pg_dump = instantané cohérent, ne bloque pas ; rechargeable vers versions plus récentes ; psql avec ON_ERROR_STOP ou --single-transaction (sinon base partiellement restaurée) ; rôles propriétaires doivent exister avant restauration ; pg_dump n'inclut pas rôles/tablespaces, pg_dumpall --globals-only les sauve. CONFIRME R3 (S19-S20).
+S8. Continuous Archiving and PITR - PostgreSQL (même organisme)
+ https://www.postgresql.org/docs/current/continuous-archiving.html
+ Constat : base backup + WAL continus ; restaurable à tout instant ; cluster entier seulement ; "set up and test your procedure for archiving WAL files before you take your first base backup" ; archive_command doit refuser d'écraser ; stockage important. NUANCE R3 (C10) : la page recommande de TESTER la procédure d'archivage WAL ; ce n'est pas une règle générale de "test de restauration" mais s'en rapproche (confiance moyenne).
+S9. ITU Statistics - ITU (UIT)
+ https://www.itu.int/en/ITU-D/Statistics/Pages/stat/default.aspx
+ Constat : ITU estime que 76 % de la population mondiale est en ligne en 2026 (74 % en 2025), 2 milliards hors ligne ; indicateurs disponibles : couverture mobile haut débit, trafic. Aucune donnée Cameroun dans le texte (données dans DataHub, non lu).
+S10. Measuring digital development: Facts and Figures 2025 - ITU
+ https://www.itu.int/itu-d/reports/statistics/facts-figures-2025/
+ Constat : couverture mobile haut débit "presque universelle" à l'échelle mondiale mais écarts de qualité et d'accessibilité financière ; 5G concentrée dans les pays à revenu élevé ; 2,2 milliards hors ligne. Aucune donnée spécifique Cameroun/Afrique centrale dans le texte lu.
+S11. Digital 2026: Cameroon - DataReportal (Kepios/DataReportal ; données GSMA Intelligence, Ookla)
+ https://datareportal.com/reports/digital-2026-cameroon
+ Constat (fin 2025) : 29,0 M de connexions mobiles cellulaires (96,4 % de la population, certaines voix/SMS seulement) ; 87,5 % des connexions sont "haut débit" (3G/4G/5G) selon GSMA Intelligence ; 12,6 M d'internautes, pénétration 41,9 % (58,1 % hors ligne, chiffre possiblement sous-estimé selon la page) ; débit fixe médian en téléchargement 11,01 Mbps (Ookla, +10,9 % sur 12 mois à août 2025) ; Facebook 5,90 M d'utilisateurs, Instagram 611 000 ; âge médian 18 ans. La page ne donne PAS de débit mobile ni de latence.
+S12. Digital 2025: Cameroon - DataReportal
+ https://datareportal.com/reports/digital-2025-cameroon
+ Constat : 12,4 M d'internautes (41,9 %), débit fixe médian 9,48 Mbps début 2025. La page 2026 avertit de ne pas calculer des évolutions à partir de rapports aux périodes différentes.
+S13. Mobile Browser Market Share in Cameroon (novembre 2026) - StatCounter Global Stats
+ https://gs.statcounter.com/browser-market-share/mobile/cameroon
+ Constat : Chrome 82,36 %, Safari 12,09 %, Opera 3,25 %, Samsung Internet 1,27 %, UC Browser 0,4 %, Firefox 0,37 % (navigateurs mobiles). Les graphiques exigent JavaScript : seuls les chiffres du texte statique ont été lus (OS non lu). Applicabilité : cible de test navigateur (Chrome/Android quasi certain, mais non établi ici pour l'OS).
+S14. Web Almanac 2024 - Page Weight - HTTP Archive
+ https://almanac.httparchive.org/en/2024/page-weight
+ Constat : page mobile médiane 66 requêtes (22 JS, 16 images) ; le poids pèse davantage sur connexions mobiles lentes ou plafonnées. Données mondiales, pas Cameroun.
+S15. Web Almanac 2024 - CDN - HTTP Archive
+ https://almanac.httparchive.org/en/2024/cdn
+ Constat : Cloudflare sert 55 % des requêtes HTML via CDN, Google 23 %, CloudFront 6 % ; négociation TLS médiane mobile : 196 ms via CDN contre 316 ms depuis l'origine (p90 : 256 vs 451 ms) ; Brotli majoritaire sur Cloudflare/Google. Mesures mondiales (CrUX), non ventilées pour le Cameroun.
+S16. Web Almanac 2024 - Performance - HTTP Archive
+ https://almanac.httparchive.org/en/2024/performance
+ Constat : TTFB "bon" (seuil 800 ms) pour 42 % des sites mobiles en 2024 ; le TTFB est la plus grande composante du LCP ; latence de connexion et délai serveur dominants. Mondial.
+S17. Optimize / RAIL (Measure performance with the RAIL model) - web.dev (Google)
+ https://web.dev/articles/rail
+ Constat : au-delà de 1 s les utilisateurs perdent le fil ; sur mobile avec 3G lente, 5 s est un objectif réaliste ; la connexion "effective" est souvent bien plus lente que la génération annoncée (perte de paquets). Page ancienne (modèle RAIL) mais exacte comme repère.
+S18. Global Locations - Regions & Zones - Google Cloud (mis à jour le 28 octobre 2026)
+ https://cloud.google.com/about/locations
+ Constat : 43 régions, 130 zones ; le texte extrait ne nomme aucune région africaine ; inconclusif (carte non lisible). Identique à R3 (S21).
+S19. Cameroon - World Bank Group
+ https://www.worldbank.org/en/country/cameroon (redirigée vers /ext/en/country/cameroon)
+ Constat : la page n'expose en texte que les intitulés d'indicateurs (dont "Percentage of individuals using the internet (ITU)") et des actualités ; aucune valeur chiffrée lue. Sans utilité quantitative.
+Total : 19 pages, 12 organismes (DSF, Docker, Caddy, GitHub, PostgreSQL, ITU, Kepios/DataReportal, StatCounter, HTTP Archive, Google web.dev, Google Cloud, Banque mondiale).
+
+2. SOURCES INACCESSIBLES (échec réseau/proxy ou 403) 
+- docs.aws.amazon.com (régions), aws.amazon.com, developers.cloudflare.com/network, www.cloudflare.com/network, azure.microsoft.com, www.hetzner.com, docs.digitalocean.com : aucune connexion (000).
+- radar.cloudflare.com, www.gsma.com, unctad.org : 403 comme prévu.
+- blog.apnic.net, www.internetsociety.org, pulse.internetsociety.org, www.peeringdb.com, www.packetclearinghouse.org, www.afrinic.net : aucune connexion (hors liste autorisée).
+- data.worldbank.org, datahub.itu.int : échec (403/000).
+Non tentés ou non faits : www.nist.gov, owasp.org (déjà couverts via dépôt par R3), pages Caddy "caddyfile/directives/encode" (compression), documentation fournisseurs de câbles/IXP. Pages longues non lues intégralement : voir méthode.
+
+3. FAITS SOURCÉS (résumé)
+F1 Checklist Django, Compose prod, Caddy HTTPS, GitHub Actions (durcissement, environnements), PostgreSQL pg_dump/PITR : confirmés sur sites officiels (S1-S8).
+F2 Cameroun (fin 2025) : 12,6 M d'internautes, 41,9 %, 29,0 M de connexions mobiles dont 87,5 % 3G/4G/5G, médian fixe 11,01 Mbps (S11). 
+F3 Chrome = 82,36 % des navigateurs mobiles au Cameroun en novembre 2026 (S13).
+F4 Mondial : un CDN réduit la négociation TLS mobile médiane de 316 à 196 ms (S15) ; TTFB principal contributeur du LCP (S16) ; la connexion effective est plus lente que la génération annoncée (S17).
+F5 Caddy ne met pas en tampon les requêtes par défaut ; la réponse est partiellement mise en tampon (S4).
+
+4. HYPOTHÈSES / NON ÉTABLI (aucune source lue)
+- Latence réelle vers le Cameroun depuis une région cloud ou un CDN donné : AUCUNE donnée lue.
+- Débits et qualité du mobile (4G réelle, perte de paquets, latence) au Cameroun : non lus (Ookla mobile, GSMA, Radar inaccessibles ; DataReportal ne cite que le fixe).
+- Points de présence CDN et régions cloud en Afrique centrale : non vérifiés (docs fournisseurs inaccessibles hors Google, qui est inconclusif). La région AWS af-south-1 (Le Cap) reste connue uniquement par la copie archivée lue par R3 ; non reconfirmée.
+- Infrastructure (câbles sous-marins, IXP camerounais) : aucune page lue.
+- L'effet des gains mondiaux de S15 au Cameroun est une extrapolation.
+
+5. CONCLUSIONS ET CONFIANCE
+C1 Volets 1 à 5 de R3 confirmés par les sites officiels. Confiance ÉLEVÉE.
+C2 Caddy : ne pas présumer qu'il protège Gunicorn des clients lents ; tester avec un client lent simulé ou prévoir workers asynchrones/gthread (cette dernière piste n'est pas sourcée ici). Confiance MOYENNE (la page est factuelle mais n'évoque pas le cas Gunicorn).
+C3 Si un CDN est placé devant Caddy, configurer trusted_proxies (S4). Confiance ÉLEVÉE.
+C4 Environnements GitHub : vérifier le plan réel avant de compter sur relecteurs requis en dépôt privé. Confiance ÉLEVÉE sur le texte, plan inconnu.
+C5 Marché cible : 41,9 % d'internautes, population jeune, Chrome majoritaire sur mobile : conception sobre en octets recommandée par les principes S14/S17 ; le seuil de poids exact n'est pas sourcé. Confiance MOYENNE.
+C6 Aucune recommandation d'hébergement n'est possible sans mesure réelle depuis des réseaux camerounais (mobile et fixe, plusieurs opérateurs) : tester TTFB, TLS et débit vers plusieurs candidats (VM Europe, Afrique du Sud, CDN) avant de choisir. Confiance ÉLEVÉE sur la nécessité de mesurer, FAIBLE sur tout choix.
+
+6. IMPACT SUR R3
+- Confirme : K1, K2, K3 (avec nuance de plan), K4, K6 techniques, C9/C10 en partie.
+- Nuance : C7/K7 (tampon de Caddy non établi ; S4) ; C10 (S8 recommande de tester l'archivage WAL) ; C2 (lockfiles de dépendances de workflows, mention nouvelle ; épinglage SHA reste valable) ; K3 (plan).
+- Ne contredit aucune conclusion de R3.
+- Volet 6 de R3 : partiellement comblé (contexte national, navigateurs, repères CDN mondiaux), mais K8 reste valable : confiance FAIBLE pour tout choix d'hébergement ; régions/PoP africains non vérifiés sur sites officiels.

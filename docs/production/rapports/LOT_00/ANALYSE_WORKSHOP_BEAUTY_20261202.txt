@@ -1,0 +1,330 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — Analyse WORKSHOP / BEAUTY : incidents, conversions, rapports planifiés, filtres de contenus
+==============================================================================
+Date de génération  : 2026-12-02 (UTC)
+Mission             : LOT 00 — architecture logicielle, audit technique et gouvernance de projet
+Expert principal    : Lead administration
+Sous-spécialistes   : Spécialiste reporting ; spécialiste interfaces de gestion
+Exécution           : agents spécialisés réels (un seul niveau, sous la coordination de l'assistant)
+Statut du rapport   : PASS (fréquences d'usage non mesurables)
+Contenu             : texte de l'agent repris tel quel, sans réécriture (A2_workshop_beauty.txt)
+Règle               : rien n'est présenté comme vérifié sans preuve ; les mentions NON VÉRIFIÉ sont conservées.
+==============================================================================
+
+----- Source : A2_workshop_beauty.txt -----
+
+NÉVARYS BEAUTY — LOT 00 — LEAD ADMINISTRATION — PARTIE B : QUATRE ÉLÉMENTS WORKSHOP + MENU BEAUTY PUBLIC
+Date de l'audit : 2 décembre 2026. Dépôt /home/user/nevarys-beauty, branche claude/nevarys-cameroun-b2c-fnskkl.
+Mode : LECTURE SEULE. Rien n'a été modifié, supprimé, migré ni lancé (ni tests, ni serveur).
+Convention : « fichier:ligne » = lu pendant l'audit ; « NON VÉRIFIÉ » = non établi par lecture. Aucune fréquence d'usage réelle
+n'existe (aucune donnée de production) : elles sont « non mesurables » et seulement raisonnées.
+Rappel de la décision attendue par élément : conserver, simplifier, regrouper, masquer, désactiver, supprimer après validation.
+Les quatre éléments figurent déjà dans « En attente de votre accord explicite » (docs/v7/18-REFONTE-MENU-WORKSHOP.md:70-75).
+
+=====================================================================================================================
+TABLEAU DE SYNTHÈSE DES DÉCISIONS (détail argumenté plus bas)
+=====================================================================================================================
+ Élément                      Décision recommandée                                          Suppression ?
+ B1 Incidents (registre)      CONSERVER et REGROUPER sous Paramètres > Surveillance          Non (sécurité/traçabilité)
+                              (réservé administrateur général) ; SIMPLIFIER la saisie
+ B2 Conversions (analytics)   SIMPLIFIER (retirer ou corriger l'étape « Panier ») puis       Non (partagé : rapports, tests)
+                              REGROUPER dans Finance > Analyses (secondaire)
+ B3 Rapports planifiés        MASQUER l'onglet (code et route gardés) et PROTÉGER la          « Supprimer après validation »
+                              boucle de tâches ; DÉSACTIVER si une planification existe       seulement si l'envoi par e-mail
+                                                                                              n'est jamais activé
+ B4 Filtres de contenus       REGROUPER : une seule liste « Contenus » avec filtre État       Non (adresses conservées)
+                              + colonne Vues ; 3 onglets retirés du menu
+
+=====================================================================================================================
+B1. INCIDENTS (SUPERVISION, REGISTRE SAISI À LA MAIN)
+=====================================================================================================================
+Localisation
+- Modèles : supervision/models.py:44-54 (Gravité, StatutIncident), :56-76 (Incident : titre, gravité, statut, description,
+  impact, cause, ouvert_par, ouvert_le, resolu_le), :78-88 (MiseAJourIncident : texte 500 car., auteur). Migration unique
+  supervision/migrations/0001_initial.py (partagée avec PassageTache et SauvegardeDeclaree).
+- Docstring explicite : « Incident saisi à la main : rien n'est détecté ni créé automatiquement » (supervision/models.py:57).
+- Vues : workshop/supervision.py:138-142 (IncidentForm : titre, gravité, description, impact), :145-173 (liste + création),
+  :176-202 (fiche : note, surveiller, résoudre, rouvrir). Permission : voir_supervision (supervision.py:19).
+- Routes : workshop/urls.py:133-134 (/supervision/incidents/ et /supervision/incidents/<pk>/).
+- Menu / section : workshop/sections.py:453-460 ; workshop/menu.py:262 (dernier onglet de l'entrée Supervision, groupe
+  Administration).
+- Gabarits : workshop/templates/workshop/supervision/incidents.html (10 lignes) et incident.html (11 lignes).
+- Tâches de fond : AUCUNE (ni création automatique, ni relance, ni e-mail).
+Dépendances et références croisées
+- Aucune clé étrangère entrante : `grep` de « Incident » hors supervision/ et workshop/supervision.py ne trouve que des
+  scripts de documentation (scripts/v7/ecrire_fiche_decisions.py:205-207, 368). Pas de signal, pas d'alerte sur l'accueil
+  (le compteur « À traiter » ne lit pas la supervision : workshop/menu.py:284-378), pas d'exposition mobile.
+- Écrit dans le journal d'audit : AuditEvent.Action.SUPERVISION lors de l'ouverture, du changement d'état
+  (workshop/supervision.py:153-155, 196-198).
+- L'état global compte les alertes d'infrastructure mais PAS les incidents ouverts (supervision/services.py:136-142) ; le
+  nombre d'incidents ouverts n'apparaît que dans la page des incidents (workshop/supervision.py:171).
+Tests existants
+- supervision/tests/test_supervision_d14.py:142-166 (cycle de vie : ouverture, note, surveillance, résolution, réouverture),
+  :168-171 (aucun incident automatique), :86-100 (403 pour Catalogue et Logistique sur les 5 pages dont /supervision/incidents/).
+  2 tests propres sur 12 + 1 test d'accès partagé.
+Utilité réelle
+- Seul endroit du système où une personne peut consigner un incident avec impact, cause et chronologie. Les événements
+  automatiques sont dans AuditEvent (operations/models.py:9-66) et dans l'état des services (supervision/services.py), mais ils
+  ne racontent pas « ce qui s'est passé, pourquoi, quand résolu ». Pour les incidents de sécurité, c'est le seul support
+  narratif ; l'exigence du Prompt Master V2 impose de les garder accessibles aux personnes autorisées.
+- Limite : saisie libre, déclenchée par une personne ; aucune alerte si l'on oublie de le tenir ; aucune ouverture
+  automatique à partir des alertes de supervision.
+Fréquence d'usage probable (raisonnée, non mesurable)
+- Rare et en rafales (un incident de paiement ou de livraison par mois ou moins pour une jeune boutique) ; consultation
+  rarissime hors crise. Un petit registre papier/WhatsApp concurrence ce module : risque de sous-utilisation.
+Complexité et coût de maintenance
+- ≈ 120 lignes (33 de modèle, 65 de vues, 21 de gabarits) + 2 tests. Aucune tâche de fond. Coût faible. Un seul risque :
+  texte libre pouvant contenir des données personnelles (aucune mise en garde dans le formulaire : NON VÉRIFIÉ sur le gabarit).
+Risques de masquage / suppression
+- Masquer l'onglet seul (menu.py:262) ne supprime ni la route (urls.py:133-134) ni la permission : l'accès direct reste protégé
+  (test_direction_seule, test_supervision_d14.py:86-100). Risque réel : un incident de sécurité ne serait plus saisi si
+  l'onglet n'est plus trouvé par l'administrateur général.
+- Supprimer : perte de données si des incidents existent (migration de suppression de deux tables) ; perte du fil
+  historique ; contrevient à « incidents de sécurité accessibles ».
+Mécanismes de sécurité / traçabilité À CONSERVER
+- Modèles Incident et MiseAJourIncident (traçabilité), la permission voir_supervision, l'écriture AuditEvent SUPERVISION, le
+  test « aucun incident automatique » (garde contre un faux « tout va bien »), les 3 autres onglets de supervision (État des
+  services, Tâches de fond, Messages sortants, Sauvegardes) et le journal de sécurité (workshop/equipe.py:24-65).
+DÉCISION : CONSERVER et REGROUPER (rubrique Paramètres > Surveillance, accessible au seul administrateur général) ;
+SIMPLIFIER la saisie (titre, gravité, description ; « impact » facultatif). Ne PAS supprimer. Complément à étudier par le
+propriétaire : afficher sur l'accueil de l'administrateur général un signal « incidents ouverts / alertes de supervision »
+(aujourd'hui absent), sinon masquer la supervision rendrait les alertes invisibles.
+Si le propriétaire demande malgré tout la suppression : « supprimer après validation » avec export préalable des tables,
+conservation des événements AuditEvent, et décision explicite sur le suivi des incidents de sécurité (autre support).
+
+=====================================================================================================================
+B2. CONVERSIONS (ANALYTICS : ENTONNOIR PANIER / COMMANDE / PAIEMENT)
+=====================================================================================================================
+Localisation
+- Calcul : analytics/services.py:381-399 (fonction conversions) ; enregistrée dans VUES (l.429-440, entrée l.439) et LIBELLES (l.442-, entrée l.452).
+  Modèles lus : orders.Panier (orders/models.py:13-22), orders.Commande, via analytics/services.py:59-67 (payees).
+- Vue : workshop/analytics.py:99 (conversions = _vue_analytics("conversions", "analytics_conversions")) ; route workshop/urls.py:122
+  (/analytics/conversions/) ; section workshop/sections.py:373-380 (permission voir_analytics : Direction seule) ;
+  menu workshop/menu.py:208 (dixième onglet d'Analytics).
+- Gabarit : partagé workshop/templates/workshop/analytics/vue.html (13 lignes) et _graphique.html. Aucun gabarit propre.
+- Tâche de fond : aucune par elle-même ; mais la vue est incluse dans les exports CSV/PDF (analytics/services.py:466-503) et dans
+  les rapports planifiés possibles (PlanifierForm utilise services.LIBELLES, workshop/analytics.py:199-203).
+Ce qui est mesuré
+- « Paniers créés » = Panier.objects.filter(cree_le dans la période).count() ; « Commandes créées » = Commande (non numériques) créées
+  dans la période ; « Commandes payées » = payées dans la période (payees(p)). Pourcentages : panier→commande et commande→paiement
+  (analytics/services.py:383-394). Note affichée : « Mesure côté serveur : les visites de pages ne sont pas suivies (aucun traceur) »
+  (l.398).
+Vérification de la donnée panier (demandée par docs/v7/18-REFONTE-MENU-WORKSHOP.md:73) — RÉSULTAT : donnée INSUFFISANTE pour
+l'étape Panier.
+ a) Un Panier est un conteneur lié à la SESSION, créé au premier ajout (orders/services.py:195-201) et JAMAIS supprimé : après une
+    commande seules les lignes sont effacées (storefront/achat.py:314 « panier_obj.lignes.all().delete() ») ; la clé de session
+    persiste, donc le même Panier est réutilisé pour l'achat suivant de la même session. « Paniers créés » sous-estime les
+    intentions d'achat répétées.
+ b) Les commandes de l'application mobile (canal « app ») naissent via l'API sans Panier (storefront/api.py:93-118, canal « app »
+    l.117) ; elles sont comptées dans « Commandes créées » mais jamais dans « Paniers créés » : le ratio panier→commande peut
+    dépasser 100 % ou être faussé.
+ c) Aucune purge de la table Panier (aucun delete dans le code hors lignes) : croissance continue, sans impact fonctionnel
+    à petite échelle, mais le comptage dépend de ce stock historique.
+ d) Aucun test ne vérifie les valeurs de l'entonnoir : le test général parcourt seulement toutes les vues sans erreur
+    (analytics/tests/test_analytics_d12.py:110-118) et vérifie le 200/403 (l.156-183, « conversions » l.171).
+ L'étape Commande→paiement repose uniquement sur Commande (fiable) ; elle recoupe analytics_paiements (analytics/services.py:319-348)
+ et analytics_commandes (l.194-216).
+Utilité réelle
+- Faible à moyenne : une jeune boutique mobile money a besoin d'un seul chiffre simple (commandes créées vs payées). L'étape panier
+  est trompeuse en l'état. Sans suivi de visites (volontairement absent), l'entonnoir n'a que 3 marches.
+Fréquence d'usage probable : hebdomadaire ou mensuelle, Direction seule (non mesurable).
+Complexité et coût : très faible (≈ 20 lignes de service, 0 modèle, 0 gabarit propre) ; le coût est dans la confiance accordée au chiffre.
+Tests existants : analytics/tests/test_analytics_d12.py:110-118 et 156-183 ; scripts/interface-audit/analytics.js:15 ;
+  scripts/responsive/pages_v7.js:44 (parcours navigateur, non lancés ici).
+Risques de masquage / suppression
+- La clé « conversions » est dans VUES : la retirer casse les exports et le test de boucle (analytics_d12 l.110-118), le test
+  de droits (l.171), les scripts de recette et la liste des rapports planifiables. Masquer seulement l'onglet (menu.py:208) est sans risque.
+Mécanismes à conserver : aucune sécurité ici ; conserver la permission voir_analytics et le principe « aucun traceur de visite ».
+DÉCISION : SIMPLIFIER puis REGROUPER. Simplifier = ne garder que « commandes créées → commandes payées » ou restreindre les deux
+termes au canal web ; supprimer la ligne « Panier → commande (%) » tant qu'elle mélange web et application. Regrouper = sous
+Finance > Analyses (rubrique « secondaire »), pas à la racine. Ne pas supprimer la vue (partagée avec exports et tests).
+
+=====================================================================================================================
+B3. RAPPORTS PLANIFIÉS (ANALYTICS / RAPPORTS)
+=====================================================================================================================
+Localisation
+- Modèles : analytics/models.py:18-37 (RapportPlanifie : vue, format csv/pdf, fréquence hebdo/mensuel, jours 1-366, actif,
+  prochain_le, dernier_le, cree_par) et :39-57 (ExportRapport : historique des fichiers).
+- Service : analytics/services.py:508-528 (generer) et :531-554 (cycle : génère les rapports échus, reprogramme, rattrapage sans rafale).
+- Tâche de fond : payments/management/commands/nevarys_taches.py:48 (bilan.update(cycle_rapports())) dans la boucle commune
+  lancée toutes les 20 s (compose.yaml:55-59).
+- Vues : workshop/analytics.py:196-254 (PlanifierForm : 4 champs ; création à 6 h le lendemain ; pause, suppression).
+  Routes : workshop/urls.py:124-128. Section : sections.py:405-412 ; menu.py:233 (« Planifiés » dans l'entrée Rapports).
+- Gabarit : workshop/templates/workshop/analytics/planifies.html (10 lignes) ; centre.html affiche le nombre de planifications actives
+  (workshop/analytics.py:142).
+- Stockage : fichiers privés sous NEVARYS_RAPPORTS_ROOT (nevarys/settings/base.py:302), nommés par UUID opaque (analytics/services.py:514-519).
+Dépendances et références croisées
+- Dépend de analytics.services.VUES (donc des 11 vues d'analyse), de loyalty.services.ajouter_mois (analytics/services.py:533 ;
+  calcul de dates mensuelles), de pdf (en_pdf).
+- La boucle de tâches ENCHAÎNE : réconciliation paiements, expiration points, expiration cartes, rapports, abonnements, file de
+  messages (nevarys_taches.py:45-50). Une exception dans cycle_rapports arrête le passage AVANT boxes_cycle et traiter_file : un
+  rapport planifié qui échoue de façon durable (disque plein, erreur PDF, dossier non inscriptible) bloque à chaque passage
+  l'envoi des messages sortants et les abonnements (cycle() n'a pas de try/except par rapport : analytics/services.py:539-541, et
+  prochain_le n'avance qu'après une génération réussie l.542-551). Constat par lecture ; NON VÉRIFIÉ par exécution.
+  L'effet est visible dans supervision (Tâches de fond : dernier passage en échec) mais pas sur l'accueil.
+- Aucun e-mail : le gabarit le dit (planifies.html:5 « Aucun e-mail n'est envoyé ») ; le service ne fait qu'écrire un fichier et une ligne
+  ExportRapport. Les fichiers ne sont JAMAIS purgés (aucun unlink dans analytics/ ni workshop/analytics.py).
+- Supervision lit l'existence du dossier rapports (supervision/services.py:83).
+Tests existants
+- analytics/tests/test_analytics_d12.py:144-153 (cycle : un seul rapport, pas de rafale, inactif ignoré), :225-240 (création, pause,
+  validation jours=0, suppression), :171-175 (200 pour Direction, 403 pour C et L), :196-215 (génération et téléchargement tracés).
+  Aucun test d'échec du cycle ni de purge.
+Utilité réelle
+- Faible tant que rien n'est envoyé : le rapport se dépose dans l'Historique que personne ne consulte spontanément. La génération
+  manuelle (« Générer ») donne le même contenu à la demande (workshop/analytics.py:149-170). Un propriétaire non technicien ne
+  « planifie » pas un export ; il attend de recevoir un message.
+Fréquence d'usage probable : quasi nulle tant que l'e-mail ou le WhatsApp ne livre pas le rapport (non mesurable) ; au mieux 1 à 3
+  planifications créées une fois.
+Complexité et coût : 2 tables, 1 formulaire, 55 lignes de vue, 25 de service, une pièce dans la boucle critique, croissance
+  disque sans purge. Coût moyen pour un bénéfice faible.
+Risques de masquage / suppression
+- Masquer l'onglet (menu.py:233) : sans effet sur les planifications déjà créées, qui continuent de tourner et de produire des
+  fichiers (aucun effet visible) ; si le propriétaire veut les arrêter il faut les mettre en pause AVANT de masquer (planifies.html).
+- Supprimer : migration de suppression de RapportPlanifie (ExportRapport.planifie passe à NULL, analytics/models.py:50-52 SET_NULL), retrait
+  de la ligne nevarys_taches.py:48, suppression du test l.144-153 et l.225-240 et du paramètre « planifié » de analytics.js:42.
+  Risque : retirer cycle_rapports modifie la structure du bilan lu par supervision (bilan JSON, supervision/models.py:11-16).
+Mécanismes de sécurité / traçabilité à CONSERVER
+- Journalisation AuditEvent.RAPPORT sur planification, pause, suppression, génération et téléchargement (workshop/analytics.py:217-243) ;
+  fichiers privés à nom opaque (jamais servis en statique) ; permission voir_analytics ; l'historique des exports et son téléchargement
+  contrôlé (workshop/analytics.py:172-186).
+DÉCISION : MASQUER l'onglet « Planifiés » (code, route, permission et tests conservés) ET PROTÉGER la boucle commune (un échec de
+rapport ne doit pas bloquer l'envoi des messages : isoler cycle_rapports dans un try/except, ou le retirer de la chaîne tant qu'il
+est masqué). Si aucune planification n'existe en production, DÉSACTIVER (retirer l'appel nevarys_taches.py:48). « Supprimer après
+validation » uniquement si l'envoi par e-mail ne sera jamais activé ; avant cela, exporter les planifications existantes. Cette décision
+est conforme au point « Masquer les rapports planifiés tant que l'envoi d'e-mails n'est pas activé » (docs/v7/18-REFONTE-MENU-WORKSHOP.md:74).
+
+=====================================================================================================================
+B4. FILTRES DE CONTENUS (PLANIFIÉS / PUBLIÉS / STATISTIQUES)
+=====================================================================================================================
+Localisation
+- Modèle : contents/models.py:24-64 (Contenu : statut brouillon/planifié/publié/archivé, publie_le, vues, droits_verifies ; contrainte
+  « publié/planifié exige droits_verifies » l.49-54 ; propriété visible l.59-64).
+- Services : contents/services.py (publier, depublier ; visibles() ; compter_vue ; statistiques() à partir de la ligne 91).
+- Vues : workshop/contenus.py:82-112 — publies (l.82-87 : statuts publie + planifie), planification (l.90-104 : planifiés + brouillons),
+  statistiques (l.107-112). Routes : workshop/urls.py:107-109. Sections : sections.py:269-292 ; menu.py:145-147 (3 onglets sur 6 de
+  l'entrée « Contenus »).
+- Gabarits : publies.html (10 lignes, IDENTIQUE à liste.html : mêmes colonnes Titre, Type, État, Publication, Vues), planification.html
+  (8 lignes), statistiques.html (9 lignes).
+- Tâches de fond : AUCUNE. La publication planifiée n'a pas de job : un contenu « planifié » devient visible quand publie_le est passé,
+  calculé à la lecture (contents/models.py:60-64 ; contents/services.py visibles()). Son statut reste « planifié » même après
+  l'échéance ; c'est pourquoi l'onglet « Publiés » regroupe publié ET planifié (sections.py:281-282 : « en ligne ou planifiés »).
+Dépendances et références croisées
+- Public : contents/views.py:20-47 (liste, détail avec compter_vue), API mobile core/api_mobile.py:307-341 (articles) et FAQ.
+- IMPORTANT (lien avec BEAUTY) : les pages publiques /conseils/, /faq/ et /a-propos/ (nevarys/urls_beauty.py:36-40) ne sont liées ni
+  dans l'en-tête ni dans le pied de page (voir section « Menu BEAUTY public ») : le compteur de vues de ces contenus (donc les
+  Statistiques) dépend d'un trafic qui ne peut arriver que par lien direct ou par l'application mobile.
+Tests existants
+- contents/tests/test_contenus_d11.py:190-204 (droits : /contenus/publies/, /contenus/planification/, /contenus/statistiques/),
+  :206-233 (création, contrôle de publication, planification, présence sous « publiés »), :269-272 (statistiques). Les tests utilisent
+  les adresses, pas les onglets : conserver les routes suffit.
+Utilité réelle
+- Planifiés : utile seulement si l'équipe programme des contenus à l'avance (probable ≤ 1 fois par semaine, non mesurable).
+- Publiés : redondant : la liste « Articles et tutoriels » montre déjà État, Publication et Vues (liste.html:6) ; la différence
+  est un filtre sur le statut.
+- Statistiques : total de vues, répartition par type, top 10, publiés/brouillons/planifiés (contents/services.py:91-104). Valeur faible
+  tant que le trafic public est quasi nul et que la page n'est pas liée.
+Fréquence d'usage probable : faible et intermittente (rédacteurs : à chaque publication ; stats : rarement). Non mesurable.
+Complexité et coût : faible (3 vues de 6 à 25 lignes, 3 gabarits ≈ 27 lignes, 0 tâche de fond). Le coût est cognitif : 6 onglets pour
+  un seul sujet dans une administration censée être « extrêmement simple » ; 7 sections de contenus sans rubrique cible
+  (A2_menus.txt §2.1).
+Risques de masquage / suppression
+- Retirer les 3 onglets du menu (menu.py:145-147) sans toucher aux routes : zéro risque pour les tests (qui appellent les adresses)
+  mais les clés `actif` ("contenus_planification", "contenus_publies", "contenus_stats") doivent rester rangées, sinon le test
+  « chaque section rangée une seule fois » échoue (workshop/tests/test_menu_regroupe.py:21-31) ; et l'entrée courante ne serait plus
+  marquée active sur ces pages.
+- Transformer en filtres : ajouter un paramètre `?etat=` à la liste et conserver /contenus/publies/ et /contenus/planification/
+  (redirection ou même vue) pour ne pas casser contents/tests (l.195-197, 228, 233).
+- Supprimer les statistiques : perte du comptage visible ; le compteur `vues` (modèle) est écrit par le public (compter_vue) indépendamment.
+Mécanismes de sécurité / traçabilité à CONSERVER
+- La contrainte base « publié/planifié exige droits_verifies » (contents/models.py:49-54) ; le contrôle de publication
+  (contents/services.py controles/publier) ; l'écriture AuditEvent.CONTENU à chaque publication, planification, dépublication,
+  archivage (contents/services.py:61, 68-70) ; l'échappement du HTML (test l.54-61) ; la limite d'une vue par session (compter_vue).
+DÉCISION : REGROUPER (c'est exactement l'option « filtres et colonne » du propriétaire) : une liste « Contenus » avec filtre
+État (Tous / Brouillons / Planifiés / Publiés) et colonne Vues ; « Statistiques » réduites à un bandeau (vues totales, top 3) ou
+masquées ; les 3 onglets sortent du menu, les 3 adresses restent. Aucune suppression.
+
+=====================================================================================================================
+SÉCURITÉ ET TRAÇABILITÉ : CE QUE LE MASQUAGE NE DOIT PAS TOUCHER (RAPPEL TRANSVERSE)
+=====================================================================================================================
+Masquer un menu ne supprime ni la route, ni la permission, ni l'écriture au journal. À garder accessible aux personnes autorisées
+(administrateur général) :
+- Journal d'audit : operations/models.py:6-66 (66 actions tracées) ; page sécurité workshop/equipe.py:38-65 avec ACTIONS_SECURITE
+  (l.24-33 : connexion, déconnexion, MFA activé/réinitialisé, compte créé, mot de passe modifié, code de secours utilisé, rôles modifiés).
+- Supervision : état des services (base, migrations, tâches, messages sortants, sauvegardes, stockage, intégrations : supervision/services.py:19-142),
+  battement de la boucle (PassageTache, services.py:145-158), file de messages sortants avec relance et abandon tracés
+  (workshop/supervision.py:53-96), déclaration de sauvegarde (l.99-135).
+- Santé HTTP : /healthz et /readyz (nevarys/urls_workshop.py:10-11).
+- MFA obligatoire pour toute route WORKSHOP (accounts/middleware.py:31-55) ; réinitialisation MFA motivée et tracée (workshop/equipe.py:68-86).
+- Journaux techniques de processus (logging « nevarys.taches ») : écrits en sortie du conteneur (nevarys_taches.py:28-30, 54-55), AUCUN écran
+  WORKSHOP ne les affiche ; seul le résumé par passage est visible (Supervision > Tâches). À signaler si « journaux techniques accessibles »
+  doit être lu comme « consultables dans l'interface » : ce n'est pas le cas aujourd'hui.
+- Constat : aucune alerte critique n'est poussée à l'accueil (workshop/menu.py:284-378 sans voir_supervision) ; si Supervision descend dans
+  Paramètres, prévoir un signal d'alerte sur l'accueil de l'administrateur général.
+
+=====================================================================================================================
+MENU BEAUTY PUBLIC — PARCOURS DE RÉSERVATION EN MOINS D'UNE MINUTE
+=====================================================================================================================
+Cadrage : BEAUTY n'a pas de module de réservation de service ou de rendez-vous. Une « réservation » est ici l'achat qui réserve le stock
+(orders/models.py:107, 177-195) ; le parcours à évaluer est donc : trouver un produit, l'ajouter, saisir la livraison, payer en Mobile Money.
+Source : storefront/templates/storefront/base.html, urls_beauty.py, achat.py, gabarits liés. Non rendu à l'écran : mise en page 390 px NON VÉRIFIÉE.
+
+Parcours le plus court (lecture du code) :
+ 1. Accueil : la sélection affiche des cartes produit avec bouton « Ajouter » si une seule variante et du stock
+    (storefront/templates/storefront/_accueil_contenu.html:24 ; _carte.html:15). Clic 1 « Ajouter » → panier (achat.py:124-153).
+    Produit à plusieurs variantes : clic 1 produit, choix de variante, clic 2 « Ajouter » (_fiche.html:26).
+ 2. Panier : clic « Continuer vers la livraison » (panier.html:55) → clic 2 (ou 3).
+ 3. Livraison et paiement (achat.py:174-215 ; commande.html) : 8 champs — ville (radio), quartier, repère (facultatif), nom, téléphone,
+    e-mail, opérateur (radio), CGV (case) ; achat SANS compte possible (commande.html:13-14) ; préremplissage si compte connecté avec
+    adresse (achat.py:217-240). Clic « Payer » → redirection vers l'opérateur (achat.py:322-323), validation sur le téléphone.
+ Bilan : 3 à 4 clics, 7 champs obligatoires pour un invité, 1 validation téléphone. « Moins d'une minute » dépend de la saisie des champs :
+ plausible pour un compte avec adresse enregistrée, tendu pour un invité sur mobile ; non mesuré (aucune donnée).
+
+Éléments de navigation SUPERFLUS (pour ce parcours)
+ S1. Pastille « FCFA · XAF » dans l'en-tête (base.html:30) : non cliquable, répète l'information déjà donnée par la bande d'annonce (l.18-21) et
+     le pied de page (l.60, 69-70).
+ S2. Triple répétition « Livraison par zone » / Mobile Money : bande d'annonce (l.19-20), bloc réassurance du pied (l.48-56), bas de pied
+     (l.69-70). Une seule occurrence en haut suffit.
+ S3. Catégories répétées trois fois : en-tête (l.27), menu mobile (l.40), pied (l.64) ; le nombre de catégories n'est pas borné
+     (storefront/views.py:58-59, vitrine.categories : nombre NON VÉRIFIÉ) : risque de débordement de l'en-tête.
+ S4. « Application Android » rangée dans la colonne « Commande » du pied (l.65) : ce n'est pas une étape de commande. Lien codé en dur
+     /application/, servi par le proxy (deploy/Caddyfile:74-87) et NON déclaré dans nevarys/urls_beauty.py : hors Caddy (développement,
+     tests), l'adresse n'a pas de vue (NON VÉRIFIÉ à l'exécution).
+ S5. Menu mobile identique à la navigation de bureau, avec en plus « Livraison, retours et conditions » (l.43) déjà dans le pied : pas de
+     hiérarchie « acheter d'abord ».
+ S6. Menu de compte : 15 liens (customers/templates/customers/base_compte.html:5-21) dont Préférences, Sécurité, Confidentialité, Parrainage,
+     Cartes cadeaux, Notifications ; pour un acheteur occasionnel seuls Mes commandes, Mes adresses et Profil comptent. À regrouper
+     (« Mes achats », « Mon profil », « Plus »).
+ S7. Icônes sans texte visible : suivi (l.31), compte (l.32), panier (l.33) ont un libellé réservé aux lecteurs d'écran (« sr-only ») ;
+     pour un public non technicien, une icône seule est ambiguë (suivi de commande surtout).
+
+Éléments de navigation MANQUANTS
+ M1. Aucun lien public vers /promotions/ (urls_beauty.py:26), /conseils/ (l.36), /faq/ (l.39), /a-propos/ (l.40), /cartes-cadeaux/ (l.50) ni
+     depuis l'en-tête ni depuis le pied (recherche de href/url dans les gabarits non-workshop : seulement des liens de retour internes aux
+     pages de ces modules). Le travail de WORKSHOP (contenus, FAQ, promotions, cartes cadeaux) est donc publiquement invisible, sauf lien de
+     bannière libre (base.html:17) ou application mobile (core/api_mobile.py:307-341).
+ M2. Aucun accès direct « Appeler / WhatsApp » en tête de page : le téléphone et WhatsApp n'apparaissent que dans le pied, et seulement si
+     le profil d'entreprise est renseigné (base.html:61-62 ; entreprise/models.py:27, 48-58). Pour un client qui préfère réserver au
+     téléphone, aucun chemin visible. (La commande assistée WhatsApp est « reportée » par le propriétaire,
+     docs/v7/18-REFONTE-MENU-WORKSHOP.md:81 ; ce point ne la réactive pas : il s'agit seulement d'un lien de contact.)
+ M3. « Coffrets » et « Box et abonnements » ne sont que dans le pied (l.65), pas dans l'en-tête ni le menu mobile ; or ce sont des
+     produits phares (WORKSHOP leur consacre une entrée).
+ M4. « Nous contacter » seulement dans le pied (l.66) ; pas de lien « Aide » en en-tête ni sur le panier (l'aide livraison/retours existe :
+     /aide/ urls_beauty.py:87).
+ M5. Pas d'indicateur d'étapes sur le parcours (panier → livraison → paiement) dans la navigation ; la page commande a un numérotage
+     « 1 Livraison » (commande.html:19) mais pas de fil de parcours global : NON VÉRIFIÉ sur la page panier.
+ M6. Aucun lien « Continuer mes achats » visible depuis l'en-tête du panier hors logo : NON VÉRIFIÉ (panier.html non lu en entier).
+
+PROPOSITION D'ARCHITECTURE PUBLIQUE (non appliquée)
+ En-tête (5 liens) : Boutique · Coffrets et Box · Promotions (si une promotion est active) · Aide · icônes AVEC texte « Ma commande »,
+ « Compte », « Panier (n) ». Un seul lien contact d'urgence « Appeler / WhatsApp » si renseigné.
+ Pied de page : Boutique (catégories), Conseils, FAQ, À propos, Cartes cadeaux, Suivre une commande, Contact, Légal, Cookies, Application Android.
+ Retirer : pastille FCFA de l'en-tête, répétitions de réassurance, catégories dupliquées du pied si l'en-tête les liste déjà.
+ Menu mobile : Boutique, Coffrets et Box, Ma commande, Compte, Aide, plus recherche en tête.
+
+=====================================================================================================================
+BLOCAGES / LIMITES
+=====================================================================================================================
+- Aucun blocage technique. Limites : pas de rendu navigateur ni d'exécution (consigne lecture seule) ; pas de mesure d'usage ; comptes de
+  catégories non vérifiés ; « 83 sections » non reproduit (77 trouvées, voir A2_menus.txt §0.1).
+- Les affirmations « NON VÉRIFIÉ » ci-dessus doivent être reprises par un test réel avant décision (notamment : effet d'une exception
+  dans cycle_rapports sur la boucle de tâches ; nombre de catégories affichées ; présence d'une vue pour /application/ hors Caddy).

@@ -1,0 +1,591 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — Audit des décisions V7 D01 à D19
+==============================================================================
+Date de génération  : 2026-12-02 (UTC)
+Mission             : LOT 00 — architecture logicielle, audit technique et gouvernance de projet
+Expert principal    : Responsable produit
+Sous-spécialistes   : Spécialiste exploitation commerciale ; analyste dépôt
+Exécution           : agents spécialisés réels (un seul niveau, sous la coordination de l'assistant)
+Statut du rapport   : PASS (lecture du code ; usage réel non mesurable)
+Contenu             : texte de l'agent repris tel quel, sans réécriture (A1b_decisions.txt)
+Règle               : rien n'est présenté comme vérifié sans preuve ; les mentions NON VÉRIFIÉ sont conservées.
+==============================================================================
+
+----- Source : A1b_decisions.txt -----
+
+NÉVARYS BEAUTY — LOT 00 — A1b : FICHES D01 À D19 (audit en lecture seule)
+Date : 2 décembre 2026 — Dépôt : /home/user/nevarys-beauty — Branche : claude/nevarys-cameroun-b2c-fnskkl
+Auteur : spécialiste exploitation commerciale / analyste dépôt. Aucune modification du dépôt, aucune migration, aucun test exécuté.
+Aucune suppression n'est effectuée : tout ce qui suit est une RECOMMANDATION soumise à validation du propriétaire.
+
+======================================================================================================
+0. MÉTHODE, LÉGENDE, LIMITES
+======================================================================================================
+- Sources lues : docs/v7/decisions-D01-D19-validees.txt (fait foi), 07-DECISIONS-VALIDEES.md, 08-PLAN-LOTS.md, inventaire-344.csv
+  (colonnes domaine/statut_*), 17-PERFORMANCE-V7.md, ETAT.md (extraits), puis le code cité ligne par ligne (fichier:ligne).
+- « LOC » = lignes Python hors migrations et hors tests, comptées par wc -l le 2/12/2026. « Tests » = lignes des fichiers de tests
+  de l'application et nombre de « def test_ » comptés par grep (ils n'ont PAS été exécutés : une suite est en cours).
+- « Registre » = statut_global dans inventaire-344.csv. Calculé : sur les 344 éléments, 315 « complet testé », 15 « non testé »,
+  12 « partiel », 2 « bloqué » (315 + 15 + 12 + 2 = 344). Les D01..D19 couvrent 174 éléments (20+8+2+4+25+8+13+4+6+12+13+16+6+5+5+3+10+8+6).
+- « Usage réel » : NON MESURABLE (aucune donnée de production ; docs/v7/17-PERFORMANCE-V7.md ne mesure que des pages en laboratoire,
+  Chromium « 3G rapide », serveur local). L'utilité commerciale ci-dessous est un RAISONNEMENT, pas une mesure.
+- Catégories : A CONSERVER · B SIMPLIFIER · C RENDRE FACULTATIVE · D MASQUER OU DÉSACTIVER · E REPORTER · F SUPPRIMER APRÈS VALIDATION.
+- Priorités : 1 = V1 production (boutique, catalogue, stocks, réservations sans paiement confirmées par centre d'appels, commandes,
+  centre d'appels, commandes assistées, WhatsApp, livraisons, affiliés, liens personnels, attribution, commissions, paiements ET
+  retraits Mobile Money, administration, finance, sécurité) ; 2 = complémentaire à valeur démontrable ; 3 = non essentiel.
+- « NON VÉRIFIÉ » = je n'ai pas lu le code correspondant ou la grep n'a rien établi ; ce n'est pas une preuve d'absence.
+
+======================================================================================================
+1. CONSTATS TRANSVERSAUX (valables pour plusieurs fiches)
+======================================================================================================
+T1. LE CŒUR DE LA V1 « NOUVELLE ORIENTATION » N'EXISTE PAS DANS LE DÉPÔT (recherche par mots-clés sur *.py et *.html, hors .venv,
+    node_modules, tests, migrations) :
+    - vendeurs affiliés / liens personnels / attribution : aucune occurrence de « affili » dans le code Python ou les gabarits du dépôt
+      (les seules occurrences sont des licences Meta dans mobile/node_modules). Aucun rôle correspondant : accounts/roles.py:54-100
+      ne définit que DIRECTION, CATALOGUE, LOGISTIQUE (lecture jusqu'à la ligne 100 ; autres rôles éventuels NON VÉRIFIÉ au-delà).
+    - commissions d'affiliés : « commission » n'apparaît que pour les commissions du PRESTATAIRE DE PAIEMENT (payments/models.py:99-110
+      Versement.commissions ; workshop/finance.py:130). Rien pour des commissions de vendeurs.
+    - retraits Mobile Money : l'interface prestataire payments/fournisseurs/base.py:53-75 expose initier, consulter, annuler,
+      verifier_signature, lire_notification, rembourser. Aucune méthode de décaissement/versement vers un tiers. Un « retrait » dans le code
+      désigne autre chose (retrait en point de livraison, logistics/models.py:21 ; retrait d'un avis, reviews/services.py:73).
+    - centre d'appels, commande assistée, réservation sans paiement confirmée par téléphone : aucune occurrence de « centre d'appel »
+      ni « call center ». Commande.canal n'admet que WEB et APP (orders/models.py:60-63). La classe orders.Reservation
+      (orders/models.py:183-194) est un blocage de stock automatique, qui expire après NEVARYS_RESERVATION_MINUTES = 15
+      (nevarys/settings/base.py:212) ; ce n'est pas la « réservation confirmée par le centre d'appels ».
+    - WhatsApp : un seul champ URL d'affichage (entreprise/models.py:27 lien_whatsapp, forms.py:22). Aucune commande ni message par WhatsApp.
+    => Les 19 décisions sont des modules AUTOUR d'un cœur marchand qui, lui, ne couvre que : achat web/app, paiement Mobile Money
+       hébergé (Notch Pay + simulé), livraison, finance de rapprochement. Les éléments P1 manquants sont à créer (hors périmètre A1b).
+T2. LE TUNNEL D'ACHAT EST « PAIEMENT D'ABORD » ET EXIGE UN E-MAIL. creer_commande (orders/services.py:280-301) refuse une commande sans
+    opérateur Mobile Money valide (:299-301) ; valider_coordonnees (orders/services.py:165-189) exige ville desservie, quartier connu,
+    téléphone, nom ET e-mail valide (:184-186). Commande.email n'est pas facultatif (orders/models.py:90). Pour un marché où le
+    téléphone/WhatsApp prime sur l'e-mail, c'est une friction (écran, champ, abandon) : à lever en P1 (hors D01 mais lié).
+T3. COMPTE : OTP PAR E-MAIL (customers/services.py:94-146, 6 chiffres, 10 min, 5 essais : nevarys/settings/base.py:246-247) alors que
+    l'envoi réel d'e-mails n'est pas activé (SMTP non activé : registre B008..B012, B086, W099, W167 « partiel »). En recette, le code
+    transite hors de l'e-mail (inventaire-344.csv notes). Aucun canal téléphone/WhatsApp/SMS pour l'OTP.
+T4. COUPLAGE AU TUNNEL DE COMMANDE (important pour toute désactivation) : orders/services.py importe promotions (:366, :441) et
+    giftcards (:389-390, :449, :516) ; payments/services.py appelle giftcards (:181, :433), loyalty.retirer_remboursement (:429) et
+    loyalty.parrainage.annuler_si_rembourse (:430) ; orders.Commande porte carte_cadeau, numerique, remise, code_promo (orders/models.py:100-103)
+    et 3 CheckConstraint dont total = sous_total − remise − carte_cadeau + frais (orders/models.py:129-144) ; orders/apres_vente.py:104
+    restitue la carte cadeau. Retirer D09/D06 touche donc le calcul du total de CHAQUE commande.
+T5. SURFACE : urls_beauty.py déclare 140 routes (comptées), dont 63 sous /api/ ; workshop/urls.py 154 routes (comptées). Environ 44 routes
+    publiques non API portent sur compte, box, coffrets, cartes cadeaux, parrainage, abonnements, conseils, contact, promotions, assistant (comptage par préfixe). Application mobile : 4 284 lignes TS/TSX (mobile/src), 10 écrans = 2 083 lignes.
+T6. CHARGE PAR PAGE : core/context_processors.py:16-21 exécute à chaque rendu profil_public(), logo_public() et
+    promotions.services.banniere_active() (promotions/services.py:228-236, une requête sur Banniere avec select_related) ; mise en cache
+    NON VÉRIFIÉE. Mesures de laboratoire existantes (docs/v7/17-PERFORMANCE-V7.md) : accueil 390 px = 1 600 ms FCP/LCP, 471 Ko, 17 requêtes ;
+    /boutique/ 390 px = LCP 2 108 ms, 475 Ko, 19 requêtes ; /panier/ 390 px = 211 Ko, 9 requêtes. Aucune mesure terrain.
+T7. DONNÉES : aucune donnée de production ; les migrations des domaines sont additives (08-PLAN-LOTS.md). Donc le coût de suppression en
+    DONNÉES est faible aujourd'hui (rien à migrer), mais il croîtra dès la première commande réelle : décider AVANT l'ouverture.
+
+======================================================================================================
+2. FICHES D01 À D19
+======================================================================================================
+
+------------------------------------------------------------------------------------------------------
+D01 — COMPTES CLIENTS (option A+)
+------------------------------------------------------------------------------------------------------
+Objectif initial (verbatim résumé) : compte facultatif, achat invité conservé, inscription e-mail + mot de passe, OTP e-mail (6 chiffres,
+  10 min, 5 essais), téléphone facultatif ; authentification indépendante de WORKSHOP ; rattachement sécurisé des commandes invitées ;
+  suppression et anonymisation selon obligations légales ; durées de conservation configurables, soumises à validation juridique.
+État d'implémentation : application customers (compte) : models.py 215 ; services.py 463 ; views.py 635 ; forms.py 210 ; api.py 133 ;
+  middleware.py 38 ; urls.py 32 ; commande nevarys_purge_clients 51 ≈ 1 800 LOC hors CRM (crm.py 306 compté en D02) ; core/api_compte.py 406 ;
+  23 gabarits (273 lignes) ; 3 migrations (customers) ; tests test_comptes.py 683 lignes (102 tests dans customers au total, favoris inclus).
+  Modèles : Client, AdresseClient, ConsentementClient, CodeVerification, LimiteClient, JetonApi (customers/models.py:18-181).
+  Routes web : 26 sous /compte/ (customers/urls.py) ; API : /api/account/* (register, verify, resend, password/*, profile, addresses,
+  export, delete/*, token) (urls_beauty.py). Rattachement : customers/services.py:231 rattacher_commandes_invitees ; Commande.client FK
+  nullable SET_NULL (orders/models.py:111-113). Registre : 20 éléments = 14 complet testé + 6 partiel (B008-B012, B086 : e-mail réel non prouvé).
+  Défaut de conception relevé : CodeVerification et OTP supposent un e-mail ; la table Client impose e-mail unique non vide
+  (customers/models.py:19) -> pas de compte « téléphone seul ».
+Utilité commerciale réelle : le compte n'est PAS nécessaire pour vendre (achat invité déjà conservé, orders/models.py:111 client nullable ;
+  suivi par lien privé /suivi/<jeton>/). Il sert l'historique, les adresses enregistrées, les points/abonnements/cartes (qui en dépendent).
+  Usage non mesurable. Sans D05/D07/D08/D09, le compte perd l'essentiel de sa raison d'être.
+Valeur client : modérée (retrouver ses commandes, gagner du temps au 2e achat). Le lien de suivi couvre déjà le besoin vital.
+Valeur administration : modérée (rattachement des commandes, base CRM) ; coût : modération, support « code non reçu » (en l'absence de SMTP).
+Parcours utilisateur : inscription = e-mail, mot de passe, (prénom, nom), consentements, saisie OTP (≥3 écrans) ; connexion ; 1 écran de
+  vérification. Aucun écran obligatoire ajouté à l'achat invité (confirmé par client nullable). Écran « rattachement » : automatique.
+Performance : middleware client sur chaque requête (customers/middleware.py, 38 lignes ; contenu NON VÉRIFIÉ en détail) ; limites par
+  compteur en base (LimiteClient, customers/services.py:49-80 -> écritures à chaque tentative). JS : aucun lu.
+Maintenance : élevée (sécurité sensible : hachage, énumération, sessions, purge RGPD). 3 migrations, tests nombreux, dépendance e-mail
+  (SMTP non activé). La commande de purge (nevarys_purge_clients) est une charge d'exploitation.
+Dépendances : orders (Commande.client), loyalty/giftcards/boxes/messaging/reviews/favoris (FK vers Client, la plupart PROTECT ou CASCADE),
+  mobile (/api/account/*, /api/account/token : 8 appels dans mobile/src), CRM (customers.Contact, crm.py).
+Risques de suppression : FORTS (Client est référencé par 9 applications ; PROTECT dans loyalty). Aucune suppression recommandée ; ajustement par évolution.
+Compatibilité nouvelle vision : COMPATIBLE sur le principe (compte facultatif, achat invité) ; INCOMPATIBLE sur le canal : e-mail comme
+  identifiant unique et obligatoire (T2, T3). Un acheteur camerounais sans e-mail actif est bloqué à l'achat ET au compte.
+Recommandation : GARDER le compte facultatif et ne jamais l'imposer. SIMPLIFIER : (1) rendre l'e-mail FACULTATIF à la commande invitée
+  (identifiant = téléphone) ; (2) reporter l'OTP par e-mail et préparer un OTP téléphone/WhatsApp (fournisseur à valider) ; (3) cacher les
+  sous-écrans non essentiels (préférences, sécurité détaillée) derrière « Mon compte » ; (4) ne PAS lier de récompenses au compte.
+Catégorie : B SIMPLIFIER — Priorité : 2 (compte) ; sous-volet « achat invité sans e-mail » : 1.
+Ce que la nouvelle orientation change : le compte devient un confort ; la clé d'identité de la V1 est le TÉLÉPHONE (commande assistée,
+  centre d'appels, WhatsApp, retraits Mobile Money). D01 doit s'aligner, pas l'inverse.
+
+------------------------------------------------------------------------------------------------------
+D02 — CRM (A puis B)
+------------------------------------------------------------------------------------------------------
+Objectif : CRM consolidé puis enrichi des comptes ; segmentation montant/récence/fréquence/zone ; Direction : fiches et notes ;
+  Catalogue/Communication : agrégats ; Logistique : données de livraison uniquement ; journalisation des accès sensibles.
+État : customers/crm.py 306 LOC (segments : prospect, vip, à réactiver, nouveau, fidèle, occasionnel : crm.py:1-37) ; workshop/crm.py 195 LOC ;
+  5 gabarits WORKSHOP (115 lignes) ; modèles Contact (customers/models.py:181-197, e-mail unique) et NoteContact (:200) ; routes WORKSHOP
+  clients/, clients/vip/, clients/segments/, clients/preferences/, clients/<pk>/ (+commandes, notes) (workshop/urls.py:43-51).
+  Calcul à la volée, rien stocké (customers/crm.py:3-8) ; « à matérialiser au-delà de quelques dizaines de milliers de contacts ».
+  Registre : 8/8 complet testé. Tests dédiés : NON VÉRIFIÉ (couverts dans customers/tests, non isolés).
+Utilité commerciale : FORTE pour le centre d'appels et la V1 (retrouver un client, historique, notes, relance). La segmentation VIP/à
+  réactiver a une valeur de relance, mais seulement si une action (WhatsApp, appel) la suit.
+Valeur client : indirecte (service plus personnel). Valeur administration : élevée (fiche + historique + notes = outil du centre d'appels).
+Parcours : aucun écran client ajouté. Interne seulement.
+Performance : agrégation sur commandes à chaque affichage (crm.py:134-173 lignes()) ; acceptable petit volume, limite documentée dans le code.
+Maintenance : modérée (301 lignes de logique de segments + 195 de vues) ; seuils paramétrés (settings/base.py:266-271).
+Dépendances : orders (Commande, DemandeSAV), reviews.Avis (crm.py import), customers.Client ; permissions voir_agregats_crm (accounts/roles.py:29, :83).
+Risques de suppression : faibles côté données (calculé) mais Contact/NoteContact contiennent des notes saisies : à conserver si supprimé.
+Compatibilité : COMPATIBLE ; mais l'identité est l'e-mail (Contact.email unique, models.py:188) -> clé à passer au TÉLÉPHONE pour le centre d'appels.
+Recommandation : GARDER liste + fiche + notes + historique ; MASQUER VIP/segments marketing/préférences agrégées tant qu'aucune action
+  commerciale n'existe ; ré-indexer par téléphone ; matérialiser seulement si volume le justifie.
+Catégorie : B SIMPLIFIER — Priorité : 2 (fiche client/notes/historique pour centre d'appels : 1 si le centre d'appels est livré).
+Ce qui change : le CRM devient la « fiche appelant » du centre d'appels ; la segmentation marketing passe en P3.
+
+------------------------------------------------------------------------------------------------------
+D03 — AVIS CLIENTS (A et B)
+------------------------------------------------------------------------------------------------------
+Objectif : avis connectés et invités avec preuve d'achat ; commande livrée obligatoire ; note 1-5 ; un avis par ligne livrée ;
+  modération avant publication ; réponse officielle ; moyenne dès 3 avis publiés.
+État : reviews 249 LOC (models 46, services 107, views 50, forms 39), 3 gabarits ; workshop/avis.py 75 + 2 gabarits (51 lignes) ; 1 migration ;
+  tests 295 lignes / 27 tests. Modèle Avis : OneToOne vers LigneCommande (reviews/models.py:17), note 1..5 (:23), statut EN_ATTENTE par défaut
+  (:26). Routes : suivi/<jeton>/avis/<ligne_id>/ (urls_beauty.py), API /api/orders/<ref>/reviews. Registre : 2/2 complet testé.
+Utilité : MOYENNE à FORTE pour la confiance en achat en ligne (preuve sociale) mais seulement avec des avis publiés (seuil 3). Non mesurable.
+Valeur client : réassurance sur fiche produit ; dépôt sans compte via lien de suivi (aucune étape de compte ajoutée).
+Valeur administration : modération = charge (file à traiter), réponse officielle.
+Parcours : +1 écran après livraison (dépôt), +1 bloc sur la fiche produit (visible seulement dès 3 avis, d'après la règle D03).
+Performance : bloc agrégé par produit ; coût de requête NON VÉRIFIÉ (reviews.services.resume :96).
+Maintenance : faible (≈250 LOC, 1 migration, aucun service externe).
+Dépendances : orders.LigneCommande (PROTECT), catalog.Produit, customers.Client (SET_NULL), crm.py, mobile (/reviews).
+Risques de suppression : modérés (PROTECT vers LigneCommande/Produit ; supprimer = migration destructive ; avis publiés = contenu public).
+Compatibilité : COMPATIBLE (invité, zéro étape à l'achat).
+Recommandation : GARDER, sans mise en avant tant qu'il n'y a pas 3 avis par produit ; modération simple (liste unique). Décider de la modération
+  par le centre d'appels (aucune équipe dédiée).
+Catégorie : C RENDRE FACULTATIVE (interrupteur d'activation) — Priorité : 2.
+Ce qui change : avis P2 (preuve sociale), jamais bloquant pour la livraison ; invite à avis par WhatsApp après livraison à envisager (non existant).
+
+------------------------------------------------------------------------------------------------------
+D04 — FAVORIS, RECOMMANDATIONS, ASSISTANT IA (validé avec conditions)
+------------------------------------------------------------------------------------------------------
+Objectif : favoris synchronisés web/mobile ; recommandations déterministes (catégories, familles olfactives, achats associés) ; architecture
+  et interface IA SANS fournisseur actif ni simulation ; activation réelle sur autorisation distincte.
+État : Favoris : customers/models.py:148 Favori ; customers/services.py:402-430 ; customers/api.py 133 ; routes /compte/favoris/,
+  /compte/favoris/basculer/, /api/favorites[/<slug>] ; tests test_favoris_d04.py 359 lignes. Recommandations : catalog/recommandations.py 81 LOC
+  (recommander :47 ; co-achats :32 ; ancres du client :19) ; API /api/recommendations. Assistant : application assistant 104 LOC, 0 test,
+  route publique /assistant/ (nevarys/urls_beauty.py:25) ; fournisseur unique « aucun » qui ne répond jamais (assistant/fournisseurs.py:1-40) ;
+  nevarys/settings/base.py:263. Registre : B029, B031, B032 complet testé ; B030 bloqué (volontaire).
+Utilité : Favoris = faible pour un catalogue de 8 à 15 références (CADRAGE-NEVARYS.md, hypothèses) ; Recommandations = « produits associés »
+  utile (panier moyen) si simple ; Assistant IA = NULLE aujourd'hui (une page qui annonce son inactivité).
+Valeur client : favoris et recommandations faibles à modérées ; assistant : négative (page publique sans fonction, ajoute du bruit).
+Valeur administration : nulle (l'assistant) ; faible (favoris).
+Parcours : favoris = +1 icône par produit (le compte est requis pour synchroniser) ; reco = bloc sur fiche produit ; assistant = +1 page publique.
+Performance : recommander() fait des requêtes de co-achats (catalog/recommandations.py:32) : coût à mesurer ; assistant : aucun.
+Maintenance : favoris ≈ 190 LOC + 359 tests ; assistant 104 LOC sans test ; reco 81 LOC.
+Dépendances : customers (Favori), catalog (Marque/FamilleOlfactive D16), orders (co-achats), mobile (/favorites, /recommendations).
+Risques de suppression : assistant : NULS (aucun modèle, aucune donnée) ; favoris : table Favori (données utilisateur) ; reco : aucun.
+Compatibilité : Assistant IA INCOMPATIBLE avec « extrêmement simple » (page inactive) ; recommandations légères compatibles ; favoris
+  compatibles seulement hors compte (liste locale) mais ici dépendent du compte.
+Recommandation : (a) assistant : retirer la route publique /assistant/ et le lien de navigation, conserver assistant/fournisseurs.py comme
+  contrat (ou supprimer après validation) ; (b) recommandations : garder uniquement « souvent achetés ensemble » sur la fiche produit ;
+  (c) favoris : rendre facultatifs, sans compte (stockage local) en V1.
+Catégorie : D MASQUER OU DÉSACTIVER (assistant) ; C RENDRE FACULTATIVE (favoris) ; B SIMPLIFIER (reco). Primaire : D — Priorité : 3.
+Ce qui change : l'assistant IA sort de la V1 (avec décision D04 d'attendre une autorisation distincte : respectée) ; favoris P3.
+
+------------------------------------------------------------------------------------------------------
+D05 — COFFRETS, BOX, ABONNEMENTS (option C)
+------------------------------------------------------------------------------------------------------
+Objectif : coffrets, Box, abonnements à renouvellement MANUEL + rappels ; périodicités mensuelle/bimestrielle/trimestrielle ; contenus, prix
+  et formules administrables ; aucun prix inventé ; stock par composant ; réservation avant paiement avec expiration ; suspension/résiliation ;
+  aucun prélèvement automatique sans confirmation contractuelle Notch Pay.
+État : boxes 1 078 LOC (views 522, services 328, models 132, stats 66, messages 23) ; core/api_box.py 310 ; workshop/boxes.py 562 ; 14 gabarits
+  BEAUTY (207 lignes) + 12 WORKSHOP (190 lignes) ; mobile/src/screens/bundles.tsx 227 ; tests 719 lignes / 56 tests ; 1 migration.
+  Modèles : FormuleAbonnement, Abonnement, Echeance (boxes/models.py:33-110) ; stock composants : catalog.ComposantVariante (catalog/models.py:435).
+  Routes BEAUTY : 9 pour coffrets/box + 8 pour abonnements + 8 API subscriptions/boxes (urls_beauty.py) ; WORKSHOP : 14 routes box/*.
+  Périodicités conformes à la décision (boxes/models.py:13-19). Aucun prélèvement : boxes/models.py:3-4. Abonnement.client = FK CASCADE
+  (boxes/models.py:64). Registre : 24 complet testé + 1 partiel (W099 rappel e-mail dépend du SMTP).
+Utilité : Coffrets (lots de produits à prix groupé) : utile au panier moyen, simple. Box + abonnements récurrents : valeur NON DÉMONTRÉE ;
+  renouvellement manuel = relance par e-mail (rappel) donc faible rétention sans SMTP/WhatsApp ; exige compte client.
+Valeur client : coffrets cadeaux = oui ; abonnement = faible tant que le paiement est manuel à chaque échéance.
+Valeur administration : coût d'exploitation (préparation Box, expédition, renouvellements, relances, suspensions) pour un volume inconnu.
+Parcours : configurateur Box (sélection produits, personnalisation cadeau, formule, récapitulatif, confirmation) = 5 écrans ajoutés ;
+  gestion d'abonnement dans le compte = 5 écrans (liste, détail, payer, suspendre, reprendre, résilier, modifier).
+Performance : pages /coffrets/ et /box/ mesurées en laboratoire : 213-214 Ko, 11 requêtes, LCP ≈ 1 320 ms (docs/v7/17-PERFORMANCE-V7.md). Poids acceptable.
+Maintenance : la plus lourde de D05-D09 après loyalty : 1 078 + 310 + 562 + 227 (mobile) ≈ 2 200 LOC + 719 tests ; tâche de fond
+  boxes.services.cycle (payments/management/commands/nevarys_taches.py) ; dépend du SMTP pour les rappels.
+Dépendances : catalog (Produit, Variante, ComposantVariante), orders (commandes d'échéance : Echeance.commande FK, boxes/models.py:99), payments,
+  customers (compte obligatoire), messaging/outbox (rappels), analytics (vue Box), mobile (/subscriptions, /boxes, /coffrets : 8 appels).
+Risques de suppression : coffrets : ComposantVariante (catalog) est partagé -> à conserver ; Box/abonnements : FK vers Commande (PROTECT possible) et
+  Client (CASCADE) ; aucune donnée de production aujourd'hui ; suppression = migration destructive soumise à autorisation distincte (07-DECISIONS).
+Compatibilité : Coffrets COMPATIBLES ; Box + abonnement INCOMPATIBLES avec « minimaliste » en V1 (compte obligatoire, récurrence manuelle,
+  exploitation lourde, sans prélèvement automatique).
+Recommandation : garder les COFFRETS (vente groupée sans compte) ; DÉSACTIVER les Box/abonnements (interrupteur global, menu, mobile) et reporter
+  après stabilisation du centre d'appels/affiliation ; ne supprimer qu'après validation du propriétaire.
+Catégorie : D MASQUER OU DÉSACTIVER (Box/abonnements) ; A CONSERVER (coffrets). Primaire : D — Priorité : 3 (coffrets : 2).
+Ce qui change : la Box devient une option reportée ; les coffrets restent un format de produit ordinaire.
+
+------------------------------------------------------------------------------------------------------
+D06 — PROMOTIONS (option C)
+------------------------------------------------------------------------------------------------------
+Objectif : codes promotionnels, remises automatiques, ventes flash, bannières, éligibilité, limites ; cumul interdit par défaut ; validation
+  Direction au-delà de 20 % ; plafonds et seuils configurables ; prix de référence et comptes à rebours réels.
+État : promotions 477 LOC ; views 89 ; services 236 ; models 145 ; workshop/promotions.py 239 ; 3 gabarits BEAUTY + 4 WORKSHOP ; tests 481 lignes /
+  47 tests ; 2 migrations. Modèles Promotion (types code/automatique/flash : promotions/models.py:19-22), UtilisationPromotion, Banniere.
+  Cumul interdit par défaut (models.py:56 cumulable=False) ; seuil de validation 20 (settings/base.py:284 NEVARYS_PROMO_SEUIL_VALIDATION) ;
+  necessite_validation (models.py:91-98). Appelé par le tunnel : orders/services.py:366, :441. Bannière en context processor
+  (core/context_processors.py:19-21). Registre : 8/8 complet testé.
+  Couplage à D07 : champs niveau_minimum (PRIVILÈGE) et reserve_a (e-mail) dans Promotion (models.py:48, :55) ; loyalty/services.py génère des Promotion
+  comme « bons » (loyalty/services.py:264 _bon + import generer_code).
+Utilité : FORTE et directe : les codes promo sont le levier commercial n°1 des marchés mobiles africains (réseaux sociaux, relais, vendeurs).
+  Un code promotionnel est aussi le support naturel d'un LIEN/CODE PERSONNEL d'affilié (à vérifier avec le futur module d'attribution).
+Valeur client : prix plus bas, réassurance (code affiché).
+Valeur administration : outil de pilotage (seuil, limites). Risque : marge (validation Direction > 20 %).
+Parcours : +1 champ « code » au panier (route panier/code/) : étape facultative ; bannière en tête de page ; page /promotions/.
+Performance : une requête de bannière sur chaque page (T6) ; évaluation des promos au calcul du panier (promotions/services.py:evaluer, NON VÉRIFIÉ).
+Maintenance : modérée (≈480 LOC + 481 tests, 2 migrations, aucun service externe).
+Dépendances : orders (remise, code_promo, CheckConstraint), loyalty (niveau_minimum, bons), catalog (catégories, produits), analytics, mobile
+  (/promotions, /cart/quote).
+Risques de suppression : ÉLEVÉS pour le noyau (champs remise/code_promo dans Commande) ; suppression partielle (flash, bannières) : faible.
+Compatibilité : COMPATIBLE ; à découpler de PRIVILÈGE ; nécessité d'articuler avec l'affiliation (code d'affilié vs promotion : règle d'exclusion).
+Recommandation : GARDER codes + remises automatiques simples ; garder bannière ; MASQUER ventes flash avec compte à rebours tant que non
+  nécessaires ; supprimer niveau_minimum et reserve_a du parcours (découplage de D07/D01) ; interdire l'empilement avec une commission d'affilié sans règle écrite.
+Catégorie : B SIMPLIFIER — Priorité : 2.
+Ce qui change : les promotions deviennent l'outil de vente de la V1 ; elles doivent s'aligner avec les liens personnels et les commissions.
+
+------------------------------------------------------------------------------------------------------
+D07 — NÉVARYS PRIVILÈGE (option B)
+------------------------------------------------------------------------------------------------------
+Objectif : programme de fidélité : 100 FCFA éligibles = 1 point ; 1 point = 5 FCFA ; validité 12 mois ; crédit après livraison ; retrait
+  proportionnel au remboursement ; niveaux Essentiel/Silver (100 000)/Gold (250 000)/Platinum (500 000) sur 12 mois ; paramètres modifiables
+  et audités ; ACTIVATION COMMERCIALE APRÈS VALIDATION DES MARGES ET DES CONSÉQUENCES COMPTABLES.
+État : loyalty 1 092 LOC dont D07 ≈ 800 (services 417, views 215, models 182) ; workshop/fidelite.py 283 ; 11 gabarits WORKSHOP (150 lignes) + 9
+  BEAUTY (125 lignes, D07+D08) ; mobile/src/screens/club.tsx 207 ; tests 443 lignes (test_fidelite_d07.py) ; 2 migrations loyalty (D07+D08).
+  Modèles ParametresFidelite (loyalty/models.py:21-39 ; actif = False par défaut :24), Recompense (:75), TransactionPoints (:97), niveaux (:11).
+  Valeurs de recette = celles de la décision (models.py:25-30). Routes : /compte/fidelite/ (+historique, niveaux, recompenses, utiliser) et
+  /api/loyalty, /api/loyalty/redeem ; WORKSHOP fidelite/*, fidelite/offres-vip/ (workshop/urls.py:81-92). Registre : 13/13 complet testé.
+Utilité : non démontrée. Récompenses = points échangés contre des bons (Promotion) -> effet de marge. Programme DÉSACTIVÉ commercialement par défaut.
+  Exige un compte et des achats répétés ; pour un catalogue de 8-15 références (CADRAGE), la récurrence est incertaine.
+Valeur client : faible à moyenne (cagnotte) mais exige compte, niveaux, expirations : complexité perçue.
+Valeur administration : négative à court terme (paramétrage, marge, passif comptable des points, audit).
+Parcours : +1 section compte (club, historique, niveaux, récompenses, utilisation) = 5 écrans ; +1 écran mobile.
+Performance : calcul du niveau sur 12 mois par e-mail (loyalty/services.py:85 depenses_eligibles, :105 niveau_pour, :113 niveau_de) ; coût par requête NON MESURÉ.
+Maintenance : la plus lourde de la fidélité (≈800 LOC + 443 tests + 283 WORKSHOP) ; tâche de fond expirer (loyalty/services.py:346 ; appelée par
+  payments/management/commands/nevarys_taches.py) ; passif comptable à gérer.
+Dépendances : customers.Client (PROTECT), orders.Commande (PROTECT), promotions (bons), payments (retrait prorata à remboursement :
+  payments/services.py:429), analytics (vue fidélité), mobile (/loyalty, /loyalty/redeem).
+Risques de suppression : ÉLEVÉS sur le plan structurel (PROTECT vers Client et Commande ; appels dans payments/services.py) ; faibles en données
+  (rien en production).
+Compatibilité : INCOMPATIBLE avec V1 minimaliste ; risque de cumul d'incitations (points + promotions + commissions d'affiliés) sur une même commande.
+Recommandation : NE PAS ACTIVER ; masquer toute entrée de navigation (web, mobile, WORKSHOP) ; geler le développement ; revoir après stabilisation
+  de l'affiliation et de la marge. Suppression à envisager seulement avec validation (migration destructive).
+Catégorie : E REPORTER (avec D sur les menus) — Priorité : 3.
+Ce qui change : « PRIVILÈGE » sort de la V1 ; la décision D07 elle-même exigeait déjà une validation des marges avant activation commerciale.
+
+------------------------------------------------------------------------------------------------------
+D08 — PARRAINAGE EN POINTS (option A)
+------------------------------------------------------------------------------------------------------
+Objectif : parrainage en points : 200 points parrain + 200 filleul ; max 10 récompenses par parrain et par an ; première commande éligible
+  payée et livrée ; protection comptes multiples et auto-parrainage ; annulation en cas de remboursement ; après D01 et D07.
+État : loyalty/parrainage.py 271 LOC ; tests test_parrainage_d08.py 276 lignes ; modèles CodeParrainage (loyalty/models.py:143), Parrainage
+  (:160-182) avec contrainte « pas d'auto-parrainage » (:176-178) ; routes /compte/parrainage/, /compte/parrainage/historique/,
+  /parrainage/<code>/ (invitation publique), /api/referral ; WORKSHOP fidelite/parrainage/ et conversions/. Inactif par défaut
+  (loyalty/models.py:31 parrainage_actif=False). Appelé par payments/services.py:426-430 (annulation au remboursement) et customers/views.py.
+  Registre : 4/4 complet testé. Mobile : club.tsx:47,102 (écran Referral) + deepLinks.ts (Referral).
+Analyse de compatibilité avec l'AFFILIATION V1 (règles : AUCUNE rémunération du recrutement, UN SEUL niveau) :
+  - Ce que D08 rémunère : un acheteur (parrain) pour avoir fait venir un AUTRE ACHETEUR (filleul) dont la première commande est payée et livrée
+    (loyalty/parrainage.py:1-4). Ce n'est pas le recrutement de vendeurs/affiliés ; il n'y a qu'un niveau (parrain -> filleul ; OneToOne
+    filleul->parrain, models.py:163 : un seul parrain par filleul). Sur ces deux points, D08 ne viole pas la lettre des règles.
+  - MAIS : (1) la récompense est conditionnée à l'ACQUISITION d'un client (commission en nature sur une 1re vente, plafonnée à 10 par an) ;
+    si le « parrain » est aussi un affilié, il serait payé deux fois sur la même commande (points + commission) -> double attribution ;
+    (2) D08 crée un SECOND mécanisme d'attribution (code parrainage + URL /parrainage/<code>/) concurrent du lien personnel d'affilié ;
+    (3) les points sont convertibles en bons de valeur FCFA (loyalty/services.py:264-288) = rémunération indirecte ; (4) la récompense du
+    filleul incite à créer un compte (rattacher(email, code) : parrainage.py:50-66), donc à contourner « compte facultatif » ; (5) le
+    plafond annuel et les signaux de comptes multiples ajoutent de la charge de revue (parrainage.py:70-95).
+  - Conclusion : COMPATIBLE FORMELLEMENT (pas de recrutement, un niveau) mais REDONDANT et RISQUÉ face à l'affiliation (même fonction
+    économique : payer l'amenée d'une vente). À arbitrer par une règle d'exclusivité écrite si les deux coexistent.
+Utilité : faible ; pas de donnée ; redondante avec l'affiliation prévue.
+Valeur client : modérée (bonus à l'invitation) mais dépend de PRIVILÈGE et du compte. Valeur administration : négative (revue des suspects).
+Parcours : +2 écrans (parrainage, historique) + code à saisir à l'inscription.
+Performance : décompte annuel des récompenses (parrainage.py:88-95) ; faible. Maintenance : 271 LOC + 276 tests ; couplé à D07 (points) et D01.
+Dépendances : D01, D07 (TransactionPoints), payments (annulation), analytics (Parrainage importé : analytics/services.py), mobile (/referral).
+Risques de suppression : PROTECT vers Client/Commande ; imports dans payments/services.py, customers/views.py, core/api_mobile.py, analytics ;
+  migration destructive à autoriser séparément. Aucune donnée en production.
+Compatibilité : voir ci-dessus — redondant.
+Recommandation : DÉSACTIVER (déjà inactif par défaut), retirer de toute navigation, ne pas l'étendre ; proposer la SUPPRESSION après validation si
+  le module d'affiliation V1 couvre le besoin (attribution + commission) ; en attendant, interdire le cumul avec la commission.
+Catégorie : F SUPPRIMER APRÈS VALIDATION (en attente : D) — Priorité : 3.
+Ce qui change : l'affiliation V1 remplace le parrainage ; D08 ne doit pas coexister avec elle sans règle d'exclusivité.
+
+------------------------------------------------------------------------------------------------------
+D09 — CARTES CADEAUX NUMÉRIQUES (option A)
+------------------------------------------------------------------------------------------------------
+Objectif : cartes cadeaux : 5 000/10 000/25 000/50 000/75 000/100 000 FCFA configurables ; validité 12 mois sous réserve juridique ;
+  codes sécurisés, solde transactionnel, utilisation partielle, historique ; pas de restriction de remboursement avant validation juridique.
+État : giftcards 769 LOC (services 463, views 183, models 116) ; workshop/cartes_cadeaux.py 184 ; 4 + 5 gabarits ; tests 455 lignes / 37 tests ;
+  2 migrations. Modèles Denomination, CarteCadeau (code non stocké en clair durable : HMAC), MouvementCarte (giftcards/models.py:11-92).
+  Intégrée au tunnel : orders/services.py:389-390, :449, :516 ; payments/services.py:181, :433 ; Commande.carte_cadeau et numerique ; routes /cartes-cadeaux/,
+  /panier/carte/, /compte/cartes-cadeaux/ ; API /api/gift-cards/* ; mobile 5 appels. Registre : 6/6 complet testé.
+Utilité : cadeau numérique plausible pour fêtes, mais exige confiance et un canal de livraison du code (e-mail non activé ; WhatsApp absent).
+  Non mesurable ; V1 ne la liste pas. Risque réglementaire/fraude (valeur stockée, remboursements) en attente de validation juridique.
+Valeur client : modérée (cadeau) ; Valeur administration : faible, passif comptable, contrôle des codes, gestion du solde.
+Parcours : +1 page de choix de montant, +1 de personnalisation, +1 champ « carte cadeau » au panier (étape facultative de plus au tunnel).
+Performance : un test de carte à chaque panier avec code ; la CHECK de total augmente la complexité du calcul (T4).
+Maintenance : ≈770 LOC + 455 tests ; tâche de fond expirer ; effacer_codes_anciens (giftcards/services.py:364) : sécurité des codes.
+Dépendances : orders (cœur), payments (activer/annuler), loyalty (ajouter_mois), customers, mobile.
+Risques de suppression : ÉLEVÉS pour le cœur : contraintes SQL de Commande (orders/models.py:129-144), champs carte_cadeau/numerique, restitution
+  au remboursement ; tout retrait = migration destructive + changement du calcul de total -> autorisation distincte obligatoire.
+Compatibilité : non essentielle ; INCOMPATIBLE avec « minimaliste » tant que le tunnel de V1 n'en a pas besoin.
+Recommandation : MASQUER (flag : cacher les routes publiques, le champ panier et le mobile) ; garder le code pour réactivation après validation juridique ;
+  envisager le retrait du couplage dans Commande seulement après décision explicite.
+Catégorie : E REPORTER (avec D sur l'interface) — Priorité : 3.
+Ce qui change : la carte cadeau n'est pas un besoin V1 ; elle encombre le calcul de total de toutes les commandes.
+
+------------------------------------------------------------------------------------------------------
+D10 — MESSAGERIE, TICKETS SAV, NOTIFICATIONS, SATISFACTION (option B)
+------------------------------------------------------------------------------------------------------
+Objectif : messagerie, tickets SAV, notifications internes, e-mails, satisfaction, préparation push ; réponse cible 24 h ouvrées ; pièces
+  JPEG/PNG/PDF 5 Mo max, validation serveur, contrôle de sécurité, accès privé ; aucun prestataire externe activé.
+État : messaging 772 LOC (services 318, views 270, models 177) ; workshop/messagerie.py 227 ; 9 + 5 gabarits ; tests 457 lignes / 27 tests ; 2 migrations.
+  Modèles Conversation (messaging/models.py:24 ; e-mail obligatoire :28), Message, PieceJointe, Satisfaction, Notification, ParametresNotifications,
+  CampagneNotification (:137), AppareilPush (:157, « aucun envoi »). Types autorisés jpeg/png/pdf (services.py:33). Routes /contact/,
+  /contact/<jeton>/, /compte/messagerie/*, /compte/notifications/*, /api/messages, /api/notifications, /api/devices ; WORKSHOP tickets/, messagerie/,
+  satisfaction/, notifications/marketing/. Registre : 12/12 complet testé (e-mail non activé : « partiel » indirect via W099/W167).
+Utilité : un canal SAV est INDISPENSABLE (CADRAGE : « Prévoir un canal SAV visible ») ; mais le client africain préfère WhatsApp/téléphone.
+  Une messagerie web avec compte et boîte de réception doublonne le centre d'appels et WhatsApp.
+Valeur client : formulaire de contact + suivi par lien = utile ; boîte de réception compte + notifications internes = faible.
+Valeur administration : tickets rattachés aux commandes = utile pour le centre d'appels (échéance de réponse, assignation).
+Parcours : contact = 1 formulaire ; messagerie compte = 4 écrans ; notifications = 2 écrans ; satisfaction = +1 sondage.
+Performance : pièces jointes stockées côté serveur (validation de type) ; poids non mesuré ; aucune mesure des pages messagerie.
+Maintenance : 772 LOC + 457 tests ; contrôle de sécurité des pièces à entretenir ; préparation push (AppareilPush) inutilisée.
+Dépendances : customers, orders (Conversation.commande), operations.outbox (notifier_depuis_outbox), mobile (/messages, /notifications, /devices).
+Risques de suppression : modérés (SET_NULL côté client/commande ; PieceJointe fichiers privés à migrer) ; la suppression de messaging touche outbox
+  (operations/outbox.py importe messaging.services).
+Compatibilité : PARTIELLE : le besoin SAV est P1, mais sous forme de formulaire/ticket alimentant le centre d'appels, pas de messagerie à compte.
+Recommandation : GARDER contact + ticket par commande (lien de suivi) avec assignation WORKSHOP ; MASQUER boîte de réception compte, notifications
+  internes, campagnes de notification, satisfaction ; REPORTER push (AppareilPush) ; prévoir le pont WhatsApp (création de ticket) plus tard.
+Catégorie : B SIMPLIFIER — Priorité : 1 (ticket/contact lié à une commande) ; 3 (notifications/push/campagnes).
+Ce qui change : « messagerie » devient « ticket SAV rattaché à une commande » ; le centre d'appels et WhatsApp deviennent les canaux de réponse.
+
+------------------------------------------------------------------------------------------------------
+D11 — CONTENUS ÉDITORIAUX (option B)
+------------------------------------------------------------------------------------------------------
+Objectif : articles, conseils parfumerie, tutoriels, vidéos, FAQ, calendrier éditorial, publications administrables par Catalogue et
+  Communication ; médiathèque réutilisée ; hébergement NÉVARYS privilégié ; aucun contenu publié sans droits vérifiés.
+État : contents 373 LOC (services 129, views 122, models 86, templatetags 29) ; workshop/contenus.py 205 ; 4 + 6 gabarits ; tests 272 lignes / 17 tests ;
+  1 migration. Types article/tutoriel/vidéo/page (contents/models.py:12-16) ; droits_verifies (models.py:41-43) ; vidéos téléversées, sans iframe
+  externe (models.py:1-2). Routes /conseils/, /conseils/<slug>/, /conseils/<slug>/video/, /faq/, /a-propos/ ; API /api/content/*.
+  Registre : 13/13 complet testé.
+Utilité : FAQ et page « À propos » = confiance et réduction d'appels (utile, P2) ; articles/tutoriels = SEO/éducation, valeur indirecte non mesurée ;
+  vidéos hébergées = coût de bande passante et pages lourdes sur 3G (non mesuré ici).
+Valeur client : FAQ forte ; articles modérée ; vidéo faible sur mobile data coûteuse.
+Valeur administration : effort éditorial continu (calendrier, droits) -> charge pour une petite équipe.
+Parcours : pages additionnelles optionnelles ; aucun écran dans le tunnel d'achat.
+Performance : vidéos : poids non mesuré (video_taille en base) ; NON VÉRIFIÉ pour les pages ; les pages de contenu n'ont pas été mesurées en laboratoire.
+Maintenance : 373 LOC + 272 tests ; planification (tâche de fond NON VÉRIFIÉ) ; droits à tracer.
+Dépendances : media (médiathèque), catalog (aucune), mobile (/content/faq, /content/articles : 3 appels).
+Risques de suppression : faibles (FK SET_NULL vers Media ; contenus = données saisies à exporter).
+Compatibilité : FAQ/À propos compatibles ; vidéos et calendrier éditorial peu compatibles avec « rapide, minimaliste, marché africain ».
+Recommandation : GARDER FAQ + À propos + 3-5 articles ; MASQUER vidéos hébergées et le calendrier éditorial.
+Catégorie : B SIMPLIFIER — Priorité : 2 (FAQ) ; 3 (articles/vidéos).
+Ce qui change : le contenu devient support de réassurance et de SAV, pas un média.
+
+------------------------------------------------------------------------------------------------------
+D12 — ANALYTICS ET RAPPORTS (option B)
+------------------------------------------------------------------------------------------------------
+Objectif : statistiques commerciales/clients : CA brut et net, commandes payées/livrées, panier moyen, meilleures ventes, ventes par période
+  et zone, paiements/remboursements, fidélité/réachat, Box, promotions, stocks/ruptures, satisfaction ; exports CSV/PDF, rapports planifiés ;
+  indicateurs définis et réconciliés avec les données financières ; Africa/Douala.
+État : analytics 620 LOC (services 554, models 59) ; workshop/analytics.py 254 ; 7 gabarits (63 lignes) ; tests 240 lignes / 18 tests ; 1 migration.
+  Vues (analytics/services.py:139-429) : aperçu, ventes, commandes, produits, clients, géographie, stocks, paiements, fidélité, conversions, campagnes ;
+  définitions des indicateurs (analytics/services.py:22-31) ; réconciliation (:98) ; exports CSV/PDF (:466-508) ; rapports planifiés
+  (analytics/models.py:18-37 ; analytics/services.py:531 cycle). Registre : 16/16 complet testé.
+Utilité : FORTE sur la part financière (CA, remises, remboursements, encaissé, réconciliation : analytics/services.py:74-110) — c'est la brique
+  « finance » P1 ; FAIBLE sur fidélité, conversions, campagnes, Box tant que ces modules sont reportés.
+Valeur client : nulle. Valeur administration : élevée (finance) / faible (reste). Les commissions d'affiliés ne sont pas dans les indicateurs.
+Parcours : aucun (interne). Performance : agrégations à la demande sur commandes ; pas de matérialisation ; coût NON MESURÉ.
+Maintenance : 620 LOC + 240 tests ; tâche de fond planifiée ; dépend de loyalty, giftcards, promotions, campaigns (imports de analytics/services.py).
+Dépendances : orders, payments, catalog, loyalty, giftcards, promotions, campaigns, boxes.stats (boxes/stats.py:66).
+Risques de suppression : faibles en données, mais couplage d'imports (analytics importe 5 applications) ; supprimer D07-D09 impose de nettoyer analytics.
+Compatibilité : partielle ; la réconciliation et les indicateurs de vente/paiement/stock sont P1 ; le reste P3.
+Recommandation : GARDER la réconciliation, le CA, paiements/remboursements, stocks, produits, géographie ; MASQUER fidélité, conversions, campagnes et
+  Box ; retirer l'envoi planifié tant que personne ne reçoit le rapport ; AJOUTER (hors A1b) CA par affilié et commissions dues.
+Catégorie : B SIMPLIFIER — Priorité : 2 (réconciliation finance : 1).
+Ce qui change : l'analyse se concentre sur l'argent (encaissé, remboursé, dû aux affiliés).
+
+------------------------------------------------------------------------------------------------------
+D13 — PARAMÈTRES ENTREPRISE ET INTÉGRATIONS (option B limitée)
+------------------------------------------------------------------------------------------------------
+Objectif : Direction : infos d'entreprise, logos, textes, paramètres commerciaux ; intégrations sensibles : modes et statuts seulement ;
+  aucun secret visible ; SMTP préparé sans activation.
+État : entreprise 414 LOC (diagnostic 159, forms 105, models 79, services 16, commande nevarys_smtp_diagnostic 48) ; workshop/entreprise.py 114 ;
+  7 gabarits « reglages » (88 lignes) ; tests 342 lignes / 30 tests ; 1 migration. Modèles ProfilEntreprise (entreprise/models.py:8-70, un enregistrement)
+  et PreferenceAffichage (:72). Routes WORKSHOP reglages/entreprise/, branding, emails, integrations, paiement, affichage (workshop/urls.py:51-56).
+  Registre : 5 complet testé + 1 partiel (W167 e-mails : lecture seule, SMTP non activé).
+Utilité : INDISPENSABLE (administration P1) : identité légale, contacts, logo, WhatsApp (champ URL).
+Valeur client : indirecte (informations de contact, mentions légales). Valeur administration : élevée.
+Parcours : aucun. Performance : profil lu à chaque page (T6) ; cache NON VÉRIFIÉ.
+Maintenance : faible à modérée (414 LOC). Dépendances : medias (logo), core (context processor), mails.
+Risques de suppression : ÉLEVÉS (profil lu par l'ensemble des pages, des e-mails et du PDF de justificatif).
+Compatibilité : COMPATIBLE ; à ÉTENDRE (numéro WhatsApp d'assistance, numéro du centre d'appels, règles de commissions).
+Recommandation : GARDER ; mettre en cache le profil ; ajouter les paramètres de la V1 (centre d'appels, WhatsApp, affiliation) au même écran.
+Catégorie : A CONSERVER — Priorité : 1.
+Ce qui change : devient le panneau de paramétrage de la V1 (canaux de vente, retrait Mobile Money, taux de commission) au lieu d'un simple profil.
+
+------------------------------------------------------------------------------------------------------
+D14 — SUPERVISION (option B)
+------------------------------------------------------------------------------------------------------
+Objectif : supervision des services, tâches, messages sortants, sauvegardes, incidents, réservée à la Direction ; incidents saisis à la main ;
+  aucun secret ni état simulé.
+État : supervision 253 LOC (services 158, models 88) ; workshop/supervision.py 202 ; 7 gabarits (62 lignes) ; tests 171 lignes / 12 tests ; 1 migration.
+  Modèles PassageTache, SauvegardeDeclaree, Incident, MiseAJourIncident (supervision/models.py:9-78). Contrôles réels : base, migrations, tâches,
+  messages sortants, stockage, intégrations, sauvegardes (supervision/services.py:23-136). Routes WORKSHOP supervision/* (workshop/urls.py:129-134).
+  Registre : 5/5 complet testé.
+Utilité : élevée pour l'exploitation (sécurité, sauvegardes, file d'envoi) ; interne uniquement.
+Valeur client : indirecte (disponibilité). Valeur administration : élevée avec une petite équipe, à condition de n'afficher que ce qui est réel.
+Parcours : aucun. Performance : contrôles à la demande ; faible. Maintenance : faible (253 LOC).
+Dépendances : operations (outbox), payments (nevarys_taches), settings.
+Risques de suppression : faibles (module isolé) mais perte de visibilité opérationnelle en production.
+Compatibilité : COMPATIBLE (administration/sécurité = P1 : à garder).
+Recommandation : GARDER tel quel ; ajouter la surveillance des retraits Mobile Money et des webhooks de paiement lorsqu'ils existeront.
+Catégorie : A CONSERVER — Priorité : 2 (P1 si hébergé en production avec argent réel).
+Ce qui change : devient le tableau d'exploitation du paiement et des retraits.
+
+------------------------------------------------------------------------------------------------------
+D15 — LOGISTIQUE AVANCÉE (option A)
+------------------------------------------------------------------------------------------------------
+Objectif : checklist, inventaire physique, écarts motivés, seuils d'alerte, suggestions de réapprovisionnement, import catalogue contrôlé ; aucun
+  écrasement direct du stock ; retrait en point désactivé sans point réel validé ; aucune commande fournisseur automatique.
+État : logistics 539 LOC (services 390, models 142) ; workshop/logistique.py 269 (+ stock.py 201 partagé) ; 8 gabarits (80 lignes) ; tests 281 lignes /
+  19 tests ; 1 migration. Modèles ParametresLogistique (checklist_obligatoire False, retrait_actif False : logistics/models.py:14,21), ChecklistPreparation,
+  Inventaire, LigneInventaire, DemandeReappro, ImportProduits (:40-125). Services : clore (:128), suggestions (:175), analyser/appliquer import (:289-346).
+  Routes WORKSHOP preparation/, inventaire/, reapprovisionnement/, import-produits/, logistique/parametres/. Registre : 4 complet testé + B053 partiel
+  (retrait en point non intégré au parcours).
+Utilité : FORTE : stocks et livraisons sont P1 ; l'inventaire avec écarts motivés protège la fiabilité du stock ; l'import de catalogue contrôlé
+  accélère la mise en route.
+Valeur client : indirecte (pas de survente). Valeur administration : élevée.
+Parcours : aucun écran client (sauf retrait en point, désactivé). Performance : traitements internes ; NON MESURÉ.
+Maintenance : modérée (539 LOC + 281 tests) ; dépendance forte avec inventory (MouvementStock) et orders.
+Dépendances : inventory.MouvementStock, orders (statut logistique), catalog.Variante, roles LOGISTIQUE (accounts/roles.py:86-100).
+Risques de suppression : ÉLEVÉS (stock P1). Ne pas supprimer.
+Compatibilité : COMPATIBLE ; checklist avant expédition utile pour livraisons assistées par centre d'appels.
+Recommandation : GARDER ; garder la checklist facultative (par défaut non obligatoire) ; laisser le retrait en point désactivé ; simplifier l'écran de
+  réapprovisionnement (suggestions) tant que les volumes sont faibles.
+Catégorie : A CONSERVER — Priorité : 1.
+Ce qui change : l'inventaire et la préparation soutiennent la livraison assistée et les commandes du centre d'appels.
+
+------------------------------------------------------------------------------------------------------
+D16 — MARQUES, FAMILLES OLFACTIVES, FILTRES, MEILLEURES VENTES (option B)
+------------------------------------------------------------------------------------------------------
+Objectif : marques et familles olfactives administrables, filtres avancés, meilleures ventes sur 30 jours (configurable) ; ne pas inventer
+  les marques ni les caractéristiques existantes.
+État : modèles Marque (catalog/models.py:158-172) et FamilleOlfactive (:175-190) ; administration WORKSHOP referentiels (workshop/referentiels.py 61 LOC ;
+  routes referentiels/<genre>/...) ; filtres API /api/filters, /api/products (core/api_catalogue.py, 267 LOC, détail NON VÉRIFIÉ) ; boutique mobile et web
+  (storefront/views.py:129 boutique). Registre : 3/3 complet testé. Tests dédiés : NON VÉRIFIÉ (catalog 19 tests, tous domaines confondus).
+Utilité : FORTE : catalogue et recherche sont P1 ; un catalogue de parfums se choisit par famille et marque. Aucun nouvel écran sur le parcours d'achat.
+Valeur client : élevée (trouver vite) ; valeur administration : modérée (référentiels à maintenir).
+Parcours : filtres en feuille du bas sous 900 px (RAPPORT_FINAL_V7 : matrice Stitch ligne 4). Performance : /boutique/ 390 px : LCP 2 108 ms,
+  475 Ko, 19 requêtes (docs/v7/17-PERFORMANCE-V7.md) : la page la plus chargée mesurée ; filtrage côté serveur NON VÉRIFIÉ.
+Maintenance : faible (champs additifs sur Produit). Dépendances : catalog.Produit, recommandations (D04), mobile (/filters).
+Risques de suppression : modérés (champs de Produit).
+Compatibilité : COMPATIBLE. Pour un petit catalogue, 2-3 filtres suffisent.
+Recommandation : GARDER, limiter les filtres visibles ; mesurer la page /boutique/ avant d'ajouter.
+Catégorie : A CONSERVER — Priorité : 2.
+Ce qui change : le catalogue reste P1 ; D16 en est l'amélioration, pas un prérequis.
+
+------------------------------------------------------------------------------------------------------
+D17 — ANNULATIONS, RETOURS, ÉCHANGES, REMBOURSEMENTS, FACTURES (option C)
+------------------------------------------------------------------------------------------------------
+Objectif : annulations avant préparation ; retours guidés et inspection ; échanges = retour + nouvelle commande ; remboursements manuels tracés
+  tant que l'API Notch Pay n'est pas validée ; factures PDF ; factures et politiques définitives sous validation fiscale et juridique.
+État : orders/apres_vente.py 254 LOC (annuler :60, remboursement_du :124, deposer_retour :178, deposer_remboursement :209) ; orders/pdf.py 190 LOC
+  (justificatif PDF, « provisoire » tant que NEVARYS_FACTURE_DEFINITIVE est faux : orders/pdf.py:3-6 ; settings/base.py:276) ; storefront/apres_vente.py
+  182 ; payments.Remboursement (payments/models.py:152-175, modes API/MANUEL :140-142 ; settings/base.py:221 remboursement API désactivé) ;
+  orders.DemandeSAV (:232). Routes : /suivi/<jeton>/annuler/, /retour/<type>/, /remboursement/, /recu/, /justificatif.pdf ; API /api/orders/<ref>/cancel,
+  return, refund-request, receipt. WORKSHOP : sav/, sav/<numero>/, finance/remboursements/. Tests : test_apres_vente_d17.py (lu en nom) ; nombre de lignes
+  NON VÉRIFIÉ. Registre : 9 complet testé + B071 partiel (facture fiscale absente, numérotation séquentielle non faite).
+Utilité : INDISPENSABLE (commandes, finance, SAV, confiance) ; sans remboursement/annulation traçable, pas de V1 crédible.
+Valeur client : élevée (rassurance). Valeur administration : élevée (traçabilité de l'argent).
+Parcours : annulation = 1 écran ; retour guidé = formulaire en plusieurs étapes ; échange = retour + nouvelle commande (pas d'écran d'échange direct).
+Performance : PDF généré sans dépendance, à la demande ; faible. Maintenance : modérée ; dépend de décisions fiscales/juridiques (facture définitive).
+Dépendances : orders, payments, giftcards (restitution :104), loyalty (retrait de points), logistics (inspection), WORKSHOP sav/finance.
+Risques de suppression : TRÈS ÉLEVÉS. À ne pas supprimer.
+Compatibilité : COMPATIBLE ; le retour guidé en autonomie convient moins qu'une demande traitée par le centre d'appels ; le remboursement doit pouvoir
+  être décaissé par Mobile Money (aujourd'hui manuel : preuve saisie, payments/models.py:159-160).
+Recommandation : GARDER annulation + remboursement manuel tracé + justificatif ; SIMPLIFIER le retour guidé en demande SAV traitée par un agent ; faire
+  valider la facture fiscale (NIU, numérotation) avant ouverture.
+Catégorie : B SIMPLIFIER — Priorité : 1.
+Ce qui change : le centre d'appels pilote retours et remboursements ; la facture fiscale devient un prérequis légal de la V1.
+
+------------------------------------------------------------------------------------------------------
+D18 — APPLICATION MOBILE (option B avec conditions)
+------------------------------------------------------------------------------------------------------
+Objectif : détection réseau, conservation du panier, reprise après déconnexion, liens profonds, partage natif, paramètres, versions, préférences de
+  notification, préparation push ; aucun fournisseur push activé ni APK reconstruit/publié sans autorisation distincte.
+État : mobile/src 4 284 lignes TS/TSX (10 écrans = 2 083 lignes, ui/, state/, navigation/) ; tests mobile : mobile/tests/api.recette.test.ts et 5 fichiers
+  *.unit.test.ts (client, hosts, layout, logique, version) ; décompte exact NON VÉRIFIÉ ; docs/v7/ETAT.md annonce 28 tests npm. Éléments : réseau
+  (mobile/src/state/network.tsx 26 lignes), versions (version.ts 17), liens profonds (deepLinks.ts 45), push (push.ts 39, EXPO_PUBLIC_PUSH_ENABLED
+  faux par défaut : config.ts:15). Registre : 6 « non testé » (B002-B004, M003, M004, M010 : appareil réel non testé), M001 bloqué, M002 partiel.
+Utilité : une application native est utile en Afrique pour la fidélisation, mais coûte (stores, mises à jour) ; V1 ne cite pas l'application ; l'audience
+  est probablement par navigateur/WhatsApp. Non mesurable.
+Valeur client : forte seulement si l'application est installée (stockage/données limités). Valeur administration : charge de publication et de support.
+Parcours : onboarding 3 écrans dont « fidélité » (B004) -> lié à D07 ; liens profonds vers Referral/Loyalty/GiftCards (deepLinks.ts:2-7).
+Performance : poids applicatif NON MESURÉ ; la conservation du panier et la détection réseau sont pertinentes pour 3G.
+Maintenance : Expo/React Native (node_modules très volumineux), builds EAS (mobile/eas.json), versions à gérer ; aucun APK à reconstruire (interdit).
+Dépendances : TOUTES les API /api/* (63 chemins /api/ dans urls_beauty.py) ; chaque retrait de domaine (D05, D07-D09) casse des écrans mobiles.
+Risques de suppression : modérés ; l'application peut rester en l'état sans publication.
+Compatibilité : PARTIELLE ; en V1, une boutique web très légère et WhatsApp devancent l'application.
+Recommandation : NE PAS RECONSTRUIRE NI PUBLIER ; garder la partie réseau/panier/version ; MASQUER onboarding fidélité, parrainage, cartes cadeaux, push et
+  liens profonds jusqu'à ce que les domaines correspondants soient réactivés ; arbitrer le maintien de l'application entière.
+Catégorie : B SIMPLIFIER (push D, liens profonds E) — Priorité : 2.
+Ce qui change : l'application n'est plus un jalon de la V1 ; sa surface suit celle du web.
+
+------------------------------------------------------------------------------------------------------
+D19 — ESPACES LÉGAUX ET COOKIES (validé avec conditions)
+------------------------------------------------------------------------------------------------------
+Objectif : six espaces légaux ; R1 page Cookies et données ; B117 reste dans les 344 ; consentement approprié si traceurs non essentiels ;
+  textes non validés provisoires, jamais présentés comme définitifs.
+État : storefront/legal.py 61 LOC (ESPACES : cgv, cgu, confidentialité, livraison, retours, cookies : legal.py:16-23) ; Politique versionnée
+  (orders/models.py:262 Politique) ; routes /legal/ et /legal/<clé>/ ; docs/v7/05-AUDIT-COOKIES-TRACEURS.md (audit des traceurs) ; test garde-fou cité par le
+  module (legal.py:3-5). Registre : 6/6 complet testé.
+Utilité : INDISPENSABLE (CGV, confidentialité, retours : conditions d'ouverture du commerce électronique, CADRAGE §2 « Avant l'ouverture des ventes »).
+Valeur client : réassurance. Valeur administration : conformité. Parcours : liens en pied de page ; consentement acceptation CGV au tunnel
+  (Commande.cgv_acceptees_le, orders/models.py:105) : 1 case.
+Performance : négligeable. Maintenance : très faible ; dépend de la validation juridique externe.
+Dépendances : orders.Politique, entreprise (profil), storefront.
+Risques de suppression : ÉLEVÉS (légal).
+Compatibilité : COMPATIBLE.
+Recommandation : GARDER ; faire valider juridiquement les textes avant production ; ajouter les conditions d'affiliation et de retrait Mobile Money.
+Catégorie : A CONSERVER — Priorité : 1.
+Ce qui change : les textes légaux devront couvrir l'affiliation et les retraits (absents aujourd'hui).
+
+======================================================================================================
+3. FONCTIONNALITÉS V7 HORS DES 19 DÉCISIONS — À CLASSER AUSSI
+======================================================================================================
+(registre : 170 éléments sans domaine D01-D19, 160 « complet testé »)
+H1. campaigns (campagnes éditoriales planifiées, UTM, un seul emplacement actif : campaigns/models.py:1-12) — 399 LOC + 211 WORKSHOP + 5 gabarits ; tests 401 lignes.
+    Utilité : mise en avant de collection, pas de lien d'affilié. Recommandation : B SIMPLIFIER (garder la bannière d'accueil, retirer l'UTM si inutile) ; P3.
+H2. orders.Reservation et paniers serveur (orders/models.py:183 ; orders/services.py:195-) : blocage de stock 15 min. A CONSERVER ; P1 ; à étendre pour la
+    « réservation sans paiement confirmée par le centre d'appels » qui n'existe pas.
+H3. payments (1 249 LOC ; Notch Pay réel + fournisseur simulé : payments/fournisseurs/notchpay.py, simule.py ; Versement, Remboursement ; webhooks) : A CONSERVER ;
+    P1 ; MASQUER le fournisseur simulé en production (paiement-simule/<ref>/ : urls_beauty.py) ; ajouter décaissement (retraits) = à créer.
+H4. operations (AuditEvent, OutboxMessage : operations/models.py:6, :113 ; 250 LOC ; 21 migrations) : A CONSERVER ; P1 (audit, fiabilité d'envoi).
+H5. accounts / équipe (utilisateurs WORKSHOP, rôles, MFA, 1 026 LOC, 11 migrations) : A CONSERVER ; P1 (sécurité) ; à étendre avec les rôles centre d'appels et
+    affilié (absents : accounts/roles.py:54-100).
+H6. media (médiathèque, droits d'usage) : A CONSERVER ; P2 ; utile pour les photos produit.
+H7. inventory (LotFournisseur, MouvementStock : inventory/models.py:6, :45 ; 146 LOC) : A CONSERVER ; P1 (stock).
+H8. WORKSHOP : menu/sections (workshop/menu.py 413, sections.py 650), recherche globale (91), dashboard : A CONSERVER mais élaguer les entrées des modules reportés ; P2.
+H9. messaging.CampagneNotification (messaging/models.py:137) et workshop notifications/marketing : D MASQUER ; P3 (campagnes sans canal actif).
+H10. workshop fidelite/offres-vip (W069 : campagnes d'offres VIP) : E REPORTER avec D07 ; P3.
+H11. Zones de livraison et marchés (catalog.Marche, ZoneLivraison : catalog/models.py:27, :88) : A CONSERVER ; P1 (livraisons).
+H12. Interface API publique /api/* (63 chemins dans urls_beauty.py) : B SIMPLIFIER : n'exposer que ce que le front utilise ; P2.
+H13. Scripts de registre scripts/v7/* et docs/v7 : outils internes, hors produit ; A CONSERVER (non déployés) ; P3.
+
+======================================================================================================
+4. CE QU'IL FAUT RETENIR
+======================================================================================================
+1. Sur 19 décisions : 5 à GARDER (D13, D14, D15, D16, D19), 8 à SIMPLIFIER (D01, D02, D06, D10, D11, D12, D17, D18), 1 à RENDRE FACULTATIVE (D03),
+   2 à MASQUER ou REPORTER (D04 assistant, D05 Box), 3 à REPORTER ou SUPPRIMER APRÈS VALIDATION (D07, D08, D09). Détail dans A1b_matrice.txt.
+2. Le plus gros risque n'est pas l'excès de fonctions mais leur COUPLAGE au calcul de commande (T4) et l'ABSENCE du cœur V1 (T1).
+3. Aucune suppression recommandée avant : (a) validation du propriétaire, (b) autorisation distincte pour les migrations destructives (07-DECISIONS-VALIDEES.md),
+   (c) création du module d'affiliation (pour trancher D08).
+4. Points NON VÉRIFIÉS : détail des filtres (core/api_catalogue.py), cache du profil d'entreprise, middleware client, tâches de fond de publication des
+   contenus, nombre de tests mobile, tests dédiés CRM/D16/D17, requêtes réelles des vues analytics.

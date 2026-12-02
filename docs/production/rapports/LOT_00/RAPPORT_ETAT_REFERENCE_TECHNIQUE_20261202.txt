@@ -1,0 +1,119 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — ÉTAT DE RÉFÉRENCE TECHNIQUE
+==============================================================================
+Date               : 2026-12-02 (UTC)
+Expert             : Architecte principal (analyste dépôt, spécialiste données, spécialiste DevOps)
+Statut du rapport  : PARTIEL — l'état de référence est établi, avec 1 échec de CI, 2 échecs de contrôle navigateur et
+                     plusieurs scripts de recette dont la cause d'échec n'est pas diagnostiquée (voir section 9).
+Règle              : tout ce qui est écrit ici a été exécuté ou lu pendant cette session ; ce qui ne l'a pas été est
+                     signalé « NON EXÉCUTÉ ». Les 994 tests du 28/11 sont une information historique, pas une validation.
+
+1. ÉTAT GIT
+  Branche                : claude/nevarys-cameroun-b2c-fnskkl (suivie, synchronisée avec le distant au démarrage)
+  Dernier commit de code : 4074733 (dossier de wireframes, 2026-12-02) ; 104 commits au total au démarrage du lot
+  Arbre de travail       : propre au démarrage ; aucun fichier de code modifié par le lot 00
+  Commits du lot 00      : 2 commits de documentation (DECISIONS ; risques, blocages, journal, registres), voir
+                           docs/production/. Aucun fichier hors docs/production/.
+  Branches               : une seule branche locale et distante ; aucune fusion.
+  Workflows (lus)        : ci.yml (push et pull_request, ignore design/, identite/, *.md) ; deploiement-vm.yml et
+                           android.yml (workflow_dispatch seulement) ; publication.yml (tags v* ou manuel).
+                           => un commit de documents TXT déclenche la CI (tests) mais JAMAIS de déploiement.
+                           La CI ne contient aucune étape de déploiement (vérifié : pas de ssh, pas d'environnement).
+  CI du commit 4074733   : ÉCHEC. Étape « Lint et format » : 33 lignes trop longues (E501) et 1 fichier à reformater,
+                           tous dans scripts/wireframes/assembler.py (ajouté avant le lot 00) ; les étapes suivantes
+                           (migrations, tests) ont été ignorées. Corriger exige un commit hors périmètre du lot 00.
+
+2. ENVIRONNEMENT ET DÉPENDANCES
+  Python 3.13.18 ; Django 5.2.19 ; Node 22.23.5 ; uv 0.11.32 ; PostgreSQL local 16.15 ; PostgreSQL de la CI 17 (image
+  postgres:17-alpine) : DIFFÉRENCE DE VERSION entre local et CI (la version de production n'a pas été relevée dans ce lot).
+  Dépendances Python (pyproject.toml) : django, psycopg, gunicorn, whitenoise, django-otp, django-axes, qrcode, pillow,
+  phonenumbers ; outils : ruff, coverage. `uv lock --check` : OK (17 paquets résolus).
+  Application mobile : Expo ~57.0.33, React Native 0.86.3.
+
+3. POSTGRESQL, SAUVEGARDE ET RESTAURATION
+  - PostgreSQL était arrêté au démarrage de la session (comportement connu : il faut le relancer à chaque session) ;
+    relancé avec « service postgresql start » : en ligne.
+  - Sauvegarde AVANT tout test : pg_dump format personnalisé de la base locale « nevarys », hors dépôt, 614 114 octets ;
+    pg_restore --list : 968 entrées lisibles.
+  - RESTAURATION RÉELLEMENT TESTÉE : restauration complète dans une copie isolée « nevarys_lot00 » (102 lignes dans
+    django_migrations après migration). La base de développement n'a pas été modifiée.
+  - Les données locales sont fictives (aucune donnée client réelle).
+
+4. MIGRATIONS
+  - `makemigrations --check --dry-run` : aucun changement détecté.
+  - Base de développement « nevarys » : 2 migrations NON APPLIQUÉES (messaging.0002_appareil_push ; operations.0021_action_mot_de_passe).
+    Non appliquées (hors périmètre).
+  - Copie isolée « nevarys_lot00 » : plan de migration montré puis `migrate` appliqué : les 2 migrations s'appliquent sans
+    erreur ; ensuite 0 migration en attente.
+  - Migrations V7 (53) : additives et réversibles selon le rapport V7 du 28/11 ; aucune suppression de champ ou de modèle
+    (relecture automatisée le 28/11).
+
+5. VÉRIFICATIONS DJANGO
+  - `manage.py check` : « System check identified no issues (0 silenced) ».
+  - `check --deploy` : NON EXÉCUTÉ dans ce lot (il est exécuté par la CI sur l'image de production).
+
+6. TESTS AUTOMATISÉS
+  - Suite Django complète (série, base de test fraîche, après sauvegarde) : « Ran 994 tests in 666.763s — OK ».
+    La trace affichée en fin de journal (PermissionDenied) est une journalisation attendue d'un test de refus d'accès, pas un échec.
+    (Les 4 tests « parallèles » avaient planté avec une erreur de sérialisation de l'exécuteur ; l'exécution en série est fiable.)
+  - Lint (ruff check) : 33 erreurs, toutes dans scripts/wireframes/assembler.py (E501). Format : 1 fichier à reformater (idem).
+    Les 492 autres fichiers sont conformes.
+  - Application mobile : `npm run typecheck` OK ; `npm test` 30/30.
+  - Tests d'intégration contre un serveur réel (mobile) et recette Chromium native de l'application : NON EXÉCUTÉS dans ce lot
+    (ils exigent l'export web Expo et un serveur dédié) ; leurs derniers résultats connus datent du 28/11.
+
+7. TESTS NAVIGATEUR (Chromium, 22 scripts de scripts/interface-audit/, sur la copie isolée)
+  Serveur d'audit : réglages audit_settings sur la base « nevarys_lot00 », jeu de données d'audit V7 chargé (idempotent).
+  Meilleur résultat par script (plusieurs exécutions ont été nécessaires) :
+    analytics 20 ; apres_vente 37 ; avis 21 ; box 18 ; cartes 4 ; comptes 17 ; confirmation 8 ; contenus 14 ; cookies 0 ligne OK
+    (sortie sans assertion affichée) ; crm 28 ; favoris 26 ; fidelite 15 (+2 ÉCHECS) ; filtres 17 ; lot3 20 ; menu_v7 13 ;
+    messagerie 17 ; parrainage 12 ; promotions 19 ; reglages 32 ; reseau 10 ; visionneuse 21 ; composants_v7 (sortie résumée, sortie 0).
+  Total relevé : 369 contrôles « OK », 2 contrôles en ÉCHEC.
+  ÉCHECS DE CONTRÔLE (réels, fidelite.js) : « barre de progression accessible » et « 16 largeurs : aucun défilement
+  horizontal signalé ci-dessus » (la page PRIVILÈGE). Non analysés plus avant (lot 07).
+  SCRIPTS QUI S'ARRÊTENT SUR UNE ERREUR TECHNIQUE (exit 1) :
+    * apres_vente : CAUSE ÉTABLIE ET VÉRIFIÉE. Le serveur d'audit était lancé avec NEVARYS_BEAUTY_URL en HTTPS, donc la
+      redirection du paiement simulé partait vers https://beauty.localhost ; relancé avec l'URL HTTP, le script passe (37 OK).
+    * avis et confirmation : mauvais chemin de fixtures dans ma première commande ; avec le chemin absolu : 21 et 8 OK.
+    * box, cartes, comptes, fidelite : arrêts « waiting for navigation until load » ou « TypeError: Cannot read properties of
+      undefined (reading '1') » ; ils dépendent de l'état du jeu de données (limitations d'essais, comptes déjà créés,
+      fixtures) après plusieurs exécutions successives. CAUSE NON DIAGNOSTIQUÉE. Ils ne prouvent pas une régression.
+  Conséquence : ces scripts doivent être rendus reproductibles (base jetable remise à zéro, URL publique configurée) avant
+  d'être utilisés comme tests de non-régression au lot 07.
+  Effet de bord à signaler : certains scripts écrivent leurs captures dans docs/v7/captures/ quand aucun dossier n'est
+  donné ; deux fichiers générés ainsi ont été supprimés (non enregistrés).
+
+8. MESURE SCRIPTÉE DU PARCOURS ACTUEL (fiche produit -> soumission de la commande)
+  Conditions : Chromium mobile 390 × 844, réseau « 3G rapide » émulé (150 ms, 1,6 Mb/s), serveur local, médiane de 3 passages,
+  saisie des champs par script (0,2 s). CE N'EST PAS UN TEMPS HUMAIN.
+  Résultat : 3,3 s au total (fiche 2,05 s ; ajout au panier 0,43 s ; page commande 0,26 s ; saisie scriptée 0,20 s ;
+  soumission 0,40 s) ; 4 écrans traversés (fiche, panier, commande, paiement) ; 6 clics ; 6 champs visibles + CGV ;
+  e-mail et opérateur obligatoires.
+  Lecture : la contrainte de l'objectif « moins de 60 secondes » est la saisie humaine, pas la machine. Le temps de réservation
+  réel exige des utilisateurs (blocage B-07) ; l'audit A3 compte 8 à 9 interactions et 3 écrans de saisie.
+  Performance de pages (docs/v7/17-PERFORMANCE-V7.md, 02/12, laboratoire) : LCP 1,15 à 2,42 s, CLS ≤ 0,001 sur les pages
+  mesurées ; mesures TERRAIN : aucune.
+
+9. FONCTIONNALITÉS EXISTANTES : RÉELLES, PARTIELLES, SIMULÉES, ABSENTES (synthèse ; détail dans INVENTAIRE et MATRICE_PRIORITES_V1)
+  Socle V1 (20 capacités) : OPÉRATIONNEL 7 ; PARTIEL 3 ; SIMULÉ 1 ; ABSENT 9.
+  SIMULÉ : paiement Mobile Money (adaptateur « simule » par défaut ; Notch Pay préparé, jamais validé sur compte réel).
+  NON ACTIVÉS / EXTERNES : SMTP de production, SMS, notifications push, assistant IA (aucun fournisseur).
+  ABSENT : réservation sans paiement, centre d'appels, commandes assistées, WhatsApp, vendeurs affiliés, liens personnels,
+  attribution des ventes, commissions, retraits Mobile Money.
+
+10. ANOMALIES DÉTECTÉES (aucune corrigée dans ce lot, conformément à son périmètre)
+  A-1  CI rouge sur la branche (lint de scripts/wireframes) — introduite avant le lot 00.
+  A-2  Base de développement en retard de 2 migrations.
+  A-3  Versions PostgreSQL différentes (16 local, 17 CI).
+  A-4  Scripts de recette navigateur non reproductibles (état de données, URL publique) ; 2 contrôles PRIVILÈGE en échec.
+  A-5  Exécution parallèle de la suite Django impossible (erreur de sérialisation de l'exécuteur) : série uniquement (≈ 11 min).
+  A-6  Constats d'audit (voir RISQUES.txt) : e-mail obligatoire, jeton sans expiration, pas de limitation de débit sur la commande,
+       stock « à vérifier » réservé sans limite de temps, rôles grossiers.
+
+11. NON EXÉCUTÉ DANS CE LOT
+  check --deploy ; recette Chromium native de l'application mobile ; tests sur la VM de recette ; essai de charge ; audit
+  d'accessibilité complet ; mesures terrain ; test de restauration depuis la sauvegarde automatique de la VM.
+
+12. CONCLUSION
+  La plateforme V7 est saine techniquement (994 tests Django, migrations cohérentes, contrôles Django propres, restauration de
+  base testée) mais elle ne contient pas le cœur de la V1. Aucune correction n'a été faite. STATUT : PARTIEL (voir en-tête).

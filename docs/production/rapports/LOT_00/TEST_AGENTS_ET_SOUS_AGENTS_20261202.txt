@@ -1,0 +1,86 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — TEST RÉEL DES AGENTS ET SOUS-AGENTS
+==============================================================================
+Date               : 2026-12-02 (UTC)
+Expert             : Architecte principal (coordination)
+Statut du rapport  : PASS — tous les constats ci-dessous viennent d'exécutions réelles de cette session.
+Règle              : aucun agent n'est cité s'il n'a pas réellement tourné.
+
+1. OBJECTIF
+Mesurer ce que les agents spécialisés peuvent réellement faire dans cet environnement (accès aux fichiers, au Web,
+imbrication, durée, coût, fiabilité), afin de décider comment organiser les lots suivants.
+
+2. AGENTS RÉELLEMENT EXÉCUTÉS (type « general-purpose », lancés en arrière-plan)
+Première vague (12 agents) :
+  R1 analyste dépôt (recherche)      R2 spécialiste données (recherche)     R3 spécialiste DevOps (recherche)
+  R4 analyste wireframes (recherche) R5 analyste parcours (recherche)       R6 exploitation commerciale (recherche)
+  A1a inventaire et priorités V1     A1b audit des décisions D01–D19        A2 menus et analyse WORKSHOP/BEAUTY
+  A3 parcours et commandes assistées A4 wireframes contre existant          T0 test d'imbrication
+Seconde vague (5 agents, après autorisation réseau) : R4, R5, R6 (reprises complètes), R1b et R3b (compléments).
+Les 5 de la seconde vague ont été interrompus par la limite d'utilisation du compte (HTTP 429), puis REPRIS par
+message après la levée de la limite ; tous ont terminé.
+
+3. MESURES RELEVÉES (jetons et durées indiqués par l'environnement à la fin de chaque agent)
+  Agent  Durée  Jetons       Agent  Durée  Jetons
+  R1     346 s  174 132      A1a    385 s  181 141
+  R2     232 s  143 491      A1b    534 s  220 914
+  R3     263 s  139 474      A2     761 s  306 495
+  R4      39 s   79 431      A3     379 s  214 727
+  R5      42 s   78 088      A4     286 s  202 532
+  R6      88 s   94 998      T0      14 s   72 368
+  Première vague : environ 1,91 million de jetons. Les agents de reprise : R4 100 688 ; R5 122 877 ; R6 164 782 ;
+  R1b 156 143 ; R3b 126 817 (jetons de la reprise seulement ; la durée de R6 est 618 s). Total général : environ 2,6 millions.
+  Les durées des agents de la seconde vague ne tiennent pas compte de l'interruption de la limite d'utilisation.
+
+4. CAPACITÉS CONSTATÉES
+  - Lecture du dépôt, exécution de commandes (grep, python, curl), écriture de fichiers hors dépôt : OUI.
+  - Respect de la consigne « lecture seule » : OUI. À la fin de la mission A2, git status du dépôt était vide ; les
+    agents d'audit n'ont lancé ni test, ni serveur, ni migration.
+  - Production de rapports longs et structurés avec preuves fichier:ligne : OUI (A1b : 576 lignes ; A2 : 531 + 315 lignes).
+  - Parallélisme : 6 agents simultanés, puis 6 : OUI, sans conflit de fichiers (chacun écrit un fichier distinct).
+  - Reprise après interruption : OUI, par message à l'agent. Un agent coupé avant d'avoir écrit son fichier (R6) a
+    simplement tout écrit à la reprise ; les lectures déjà faites n'ont pas été refaites.
+  - Outils web : WebFetch et WebSearch existent mais sont chargés à la demande ; ils étaient inopérants tant que le réseau
+    était limité (voir section 6).
+
+5. LIMITES CONSTATÉES
+  - IMBRICATION IMPOSSIBLE : l'agent T0 a listé ses outils : l'outil de lancement d'agent (« Agent ») n'en fait pas partie
+    et n'est pas non plus parmi ses outils différés. Aucun sous-agent n'a pu être lancé par un agent. Conséquence
+    (conformément à la décision 06 du propriétaire) : un SEUL niveau d'agents sous la coordination de l'assistant ; la
+    hiérarchie expert / sous-spécialiste reste fonctionnelle (un agent = un sous-spécialiste).
+  - Les agents n'ont pas accès au contexte de la conversation : chaque consigne doit être complète et autonome.
+  - Coût : environ 2,6 millions de jetons pour ce lot ; la limite de 5 heures du compte a été atteinte une fois.
+    Les lots suivants devront être planifiés avec ce coût à l'esprit (par exemple 3 à 4 agents à la fois).
+  - Fiabilité : les rapports des agents contiennent eux-mêmes des mentions « NON VÉRIFIÉ ». Contrôles de cohérence faits :
+    * A2 a relevé 77 sections dans workshop/sections.py, et non 83 comme écrit dans une note précédente de l'assistant
+      (docs/v7/18-REFONTE-MENU-WORKSHOP.md). L'écart est une erreur de l'assistant (voir CHANGELOG.txt).
+    * A4 déclare faux le « LCP 1,6 s mesuré » de la diapositive 60 en le comparant à docs/stitch-integration/06-PERFORMANCE.md
+      (2,03 s) : les deux chiffres viennent de mesures différentes (28/11 et 02/12) ; l'écart est à clarifier, pas à trancher.
+    * A4 a correctement relevé deux erreurs réelles du dossier de wireframes : « 10 composants » (il y en a 11) et
+      « 3 à 6 cibles de moins de 24 px » (le JSON donne 3 à 5).
+  - Les agents ne peuvent pas contourner le réseau : voir section 6.
+
+6. TEST D'ACCÈS AU WEB (agents et coordinateur)
+  AVANT l'autorisation réseau : seuls raw.githubusercontent.com, pypi.org, developer.notchpay.co et une partie de GitHub
+  étaient joignables (3 domaines sur une quarantaine testés par le coordinateur). Les agents R4, R5 et R6 ont lu 0 source sur 10 ;
+  R1, R2 et R3 ont lu 24, 10 organismes et 24 documents via les dépôts GitHub officiels (texte source des documentations).
+  Les erreurs : « CONNECT tunnel failed, response 403 » (curl) et « getaddrinfo ENOTFOUND » (WebFetch).
+  APRÈS l'autorisation (36 domaines ajoutés en 2 demandes validées par le propriétaire) : sur les 35 testés par le
+  coordinateur, 30 répondaient 200 (18 sur 20 pour la première demande, 12 sur 15 pour la seconde ; docs.commercetools.com
+  non testé directement) ; GSMA, UNCTAD, Cloudflare Radar et rm.coe.int refusent eux-mêmes la requête (403 du site),
+  github.com répond 400 à une requête HEAD sur la racine mais ses pages se lisent,
+  et certains sites (faq.whatsapp.com : page JavaScript ; Baymard : mur d'accès partiel) ne livrent pas leur contenu.
+  Les résultats de la recherche web (WebSearch) ne fournissent que titres, liens et extraits : jamais comptés comme lectures.
+
+7. CONTRIBUTION DES AGENTS AU PROJET
+  Les 17 exécutions ont produit les 11 rapports de fond du LOT 00 (voir RAPPORT_CONSOLIDE_LOT_00). Sans les agents, la
+  recherche à 10 sources par spécialiste et l'audit du dépôt en parallèle n'auraient pas tenu dans une session.
+
+8. RECOMMANDATIONS
+  - Garder l'organisation à un niveau ; un agent par sous-spécialité.
+  - Lancer 3 à 4 agents à la fois pour limiter le coût et le risque de limite d'utilisation.
+  - Fournir à chaque agent la liste exacte des domaines autorisés ; vérifier d'avance leur accessibilité.
+  - Demander à chaque agent d'écrire d'abord ses lectures dans son fichier, avant de conclure (protection contre la coupure).
+  - Contrôler par échantillon les affirmations sur le code (les numéros de ligne peuvent être approximatifs).
+
+9. STATUT : PASS

@@ -1,0 +1,26 @@
+NÉVARYS BEAUTY — LOT 00 — INDEX DES RAPPORTS (2026-12-02)
+======================================================================
+Récupération : fichiers dans le dépôt, branche claude/nevarys-cameroun-b2c-fnskkl, dossier docs/production/rapports/LOT_00/ ;
+ils sont aussi remis individuellement dans la conversation, avec l'archive ZIP. Encodage UTF-8.
+
+Fichier                                                           Octets  SHA-256 (16 premiers caractères)
+ANALYSE_COMMANDES_ASSISTEES_20261202.txt                           28260  3265436eabd62590
+ANALYSE_WIREFRAMES_VS_EXISTANT_20261202.txt                        29688  e4ab47f5a43fd893
+ANALYSE_WORKSHOP_BEAUTY_20261202.txt                               32971  7859e385de26780d
+AUDIT_DECISIONS_V7_D01_D19_20261202.txt                            66618  d934b41d724d31f8
+AUDIT_MENUS_ADMINISTRATION_20261202.txt                            52529  56e347271348cd2a
+CARTOGRAPHIE_PARCOURS_UTILISATEURS_20261202.txt                    30683  baa79bc5d9b96147
+INVENTAIRE_FONCTIONNALITES_EXISTANTES_20261202.txt                 22208  9b20994f7ff2341e
+MATRICE_CONSERVER_SIMPLIFIER_SUPPRIMER_20261202.txt                13855  b8eccf0f2ce337ea
+MATRICE_PRIORITES_V1_20261202.txt                                  34810  7be95394592719c9
+RAPPORT_CONSOLIDE_LOT_00_20261202.txt                              20911  7c6d08fde37ade22
+RAPPORT_ETAT_REFERENCE_TECHNIQUE_20261202.txt                      10361  d553a5ff48ed112b
+RECHERCHE_R1_ANALYSTE_DEPOT_20261202.txt                           70624  0340114e13b5e843
+RECHERCHE_R2_SPECIALISTE_DONNEES_20261202.txt                      27843  c9f2d4af43ad294f
+RECHERCHE_R3_SPECIALISTE_DEVOPS_20261202.txt                       48762  d22eb449e0fd77ba
+RECHERCHE_R4_ANALYSTE_WIREFRAMES_20261202.txt                      17551  ab5a6621e32cb547
+RECHERCHE_R5_ANALYSTE_PARCOURS_20261202.txt                        25931  ff50108f1a3cddd7
+RECHERCHE_R6_EXPLOITATION_COMMERCIALE_20261202.txt                 52354  b4c2e1faeb8586f5
+TEST_AGENTS_ET_SOUS_AGENTS_20261202.txt                             7155  89dfe6e579da76ac
+
+Mémoire permanente (dossier docs/production/) : BLOCAGES.txt, CHANGELOG.txt, DECISIONS.txt, PROGRESS.txt, REGISTRE_EXPERTS.txt, REGISTRE_SOURCES.txt, RISQUES.txt

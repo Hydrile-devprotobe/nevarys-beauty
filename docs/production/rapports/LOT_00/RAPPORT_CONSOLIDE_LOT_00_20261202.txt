@@ -1,0 +1,212 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — RAPPORT CONSOLIDÉ
+==============================================================================
+Date               : 2026-12-02 (UTC)
+Mission            : LOT 00 — architecture logicielle, audit technique et gouvernance de projet (lecture seule sur le code)
+Experts            : Architecte principal ; Responsable produit ; Lead administration ; Lead opérations
+Sous-spécialistes  : analyste dépôt, spécialiste données, spécialiste DevOps, analyste wireframes, analyste parcours,
+                     spécialiste exploitation commerciale (agents réels, un seul niveau ; voir TEST_AGENTS_ET_SOUS_AGENTS)
+
+STATUT FINAL DU LOT : PARTIELLEMENT TERMINÉ — CORRECTIONS NÉCESSAIRES
+  Tous les livrables demandés sont produits. Le statut n'est pas « terminé » parce que : (1) l'état de référence contient une
+  CI rouge, 2 contrôles navigateur en échec et 4 scripts de recette non diagnostiqués ; (2) la loi camerounaise de 2024 sur
+  les données personnelles n'a pas pu être lue ; (3) plusieurs thèmes de recherche n'ont aucune source lue (centre d'appels,
+  dernier kilomètre, latence au Cameroun) ; (4) aucune mesure de temps de réservation avec de vrais utilisateurs.
+  Aucune de ces corrections n'est dans le périmètre autorisé du lot 00 : elles sont listées en section 9 pour décision.
+
+------------------------------------------------------------------------------
+1. SYNTHÈSE POUR LA DIRECTION
+------------------------------------------------------------------------------
+  a) La plateforme V7 est techniquement saine (994 tests Django OK, migrations cohérentes, contrôles Django propres,
+     restauration de base testée) mais elle NE CONTIENT PAS le cœur de la V1. Sur les 20 capacités du socle : 7 opérationnelles,
+     3 partielles, 1 simulée, 9 absentes. Absents : réservation sans paiement, centre d'appels, commandes assistées, WhatsApp,
+     vendeurs affiliés, liens personnels, attribution des ventes, commissions, retraits Mobile Money. Le grep « affili » ne
+     donne aucun résultat dans le code ; le canal d'une commande est seulement « web » ou « app ».
+  b) Le parcours actuel est un achat avec paiement immédiat : fiche, panier obligatoire, commande (e-mail et opérateur Mobile
+     Money obligatoires, nom en un seul champ, quantité seulement au panier), puis paiement. Il n'existe pas de réservation
+     sans paiement : « Reservation » désigne un blocage automatique de stock de 15 minutes.
+  c) Beaucoup de fonctionnalités V7 dépassent la vision minimaliste : Box et abonnements, PRIVILÈGE, parrainage en points, cartes
+     cadeaux, assistant IA, favoris et recommandations. Elles sont couplées au calcul du total de chaque commande ; leur retrait
+     exigera une autorisation distincte (migration destructive).
+  d) Les sources lues (144 pages ou documents au total pour les 6 sous-spécialités, avec des recouvrements entre agents) confirment les principes techniques (verrous PostgreSQL,
+     idempotence, migrations en deux temps, déploiement) mais ne donnent presque aucun chiffre récent pour le Cameroun :
+     les données sur le paiement à la livraison et le Mobile Money datent de 2017-2021.
+  e) Une erreur de l'assistant est à connaître : le commit des wireframes a rendu la CI rouge (lint) ; elle n'a pas été corrigée
+     parce que le lot 00 n'autorise que les documents (voir BLOCAGES B-05).
+
+------------------------------------------------------------------------------
+2. LIVRABLES (dossier docs/production/rapports/LOT_00/, archive ZIP incluse)
+------------------------------------------------------------------------------
+  Les 11 fichiers demandés (décision 08), plus des rapports de recherche et un index :
+    AUDIT_DECISIONS_V7_D01_D19          INVENTAIRE_FONCTIONNALITES_EXISTANTES   MATRICE_CONSERVER_SIMPLIFIER_SUPPRIMER
+    CARTOGRAPHIE_PARCOURS_UTILISATEURS  AUDIT_MENUS_ADMINISTRATION              ANALYSE_WORKSHOP_BEAUTY
+    ANALYSE_COMMANDES_ASSISTEES         MATRICE_PRIORITES_V1                    TEST_AGENTS_ET_SOUS_AGENTS
+    RAPPORT_ETAT_REFERENCE_TECHNIQUE    RAPPORT_CONSOLIDE_LOT_00 (ce fichier)
+  Compléments : ANALYSE_WIREFRAMES_VS_EXISTANT ; RECHERCHE_R1 à R6 ; INDEX_RAPPORTS_LOT_00.
+  Mémoire permanente : docs/production/ (PROGRESS, DECISIONS, CHANGELOG, RISQUES, BLOCAGES, REGISTRE_SOURCES, REGISTRE_EXPERTS).
+
+------------------------------------------------------------------------------
+3. RECHERCHES (exigence : 10 sources lues par sous-spécialiste) — résultats réels
+------------------------------------------------------------------------------
+  Sous-spécialiste            Lues (pages/organismes)        Exigence      Remarques
+  Analyste dépôt              R1 24/14 + R1b 16/4            ATTEINTE      doc Django lue via GitHub (branche main) puis site officiel (5.2)
+  Spécialiste données         R2 17/10                       ATTEINTE      volet Cameroun (loi données) NON vérifié
+  Spécialiste DevOps          R3 24/12 + R3b 19/12           ATTEINTE      hébergement/latence Cameroun non sourcés
+  Analyste wireframes         R4 16/9                        ATTEINTE      aucune source sur checkout invité, modales, header
+  Analyste parcours           R5 13/9                        ATTEINTE      données Cameroun de 2017-2021 pour le paiement
+  Exploitation commerciale    R6 15/13                       ATTEINTE      loi 2024 non lue ; rien sur centre d'appels
+  Première tentative de R4, R5, R6 : 0 source (réseau bloqué) — conservée comme preuve ; reprise après 2 autorisations réseau.
+  Les décomptes sont ceux des agents ; plusieurs pages longues ont été lues par sections ciblées (indiqué dans les rapports).
+  Triangulation : plusieurs conclusions n'ont qu'une source faisant autorité (OWASP pour les flux d'argent, W3C pour WCAG, Meta
+  pour WhatsApp, Caddy pour HTTPS) : c'est indiqué. Contradictions relevées : délai de rétractation 15 jours (loi 2010/021
+  art. 20) contre 14 jours (loi 2011/012 art. 7).
+
+------------------------------------------------------------------------------
+4. AUDIT DES DÉCISIONS V7 D01 À D19 (propositions ; aucune suppression effectuée)
+------------------------------------------------------------------------------
+  D01 Comptes clients (compte facultatif)       B simplifier      P2 (achat invité sans e-mail : P1)
+  D02 CRM                                        B simplifier      P2
+  D03 Avis clients                               C facultative     P2
+  D04 Favoris, recommandations, assistant IA     D masquer         P3 (assistant D, favoris C, recommandations B)
+  D05 Coffrets, Box, abonnements                 D masquer         P3 (coffrets seuls : A conserver, P2)
+  D06 Promotions                                 B simplifier      P2
+  D07 NÉVARYS PRIVILÈGE                          E reporter        P3
+  D08 Parrainage en points                       F supprimer après validation (D en attendant)   P3
+  D09 Cartes cadeaux                             E reporter        P3
+  D10 Messagerie, SAV, notifications             B simplifier      P1 (ticket SAV : A)
+  D11 Contenus éditoriaux                        B simplifier      P2
+  D12 Analytics et rapports                      B simplifier      P2 (réconciliation finance : P1)
+  D13 Paramètres entreprise                      A conserver       P1
+  D14 Supervision                                A conserver       P2
+  D15 Logistique avancée                         A conserver       P1
+  D16 Marques, familles, filtres                 A conserver       P2
+  D17 Annulations, retours, remboursements       B simplifier      P1
+  D18 Application mobile                         B simplifier      P2 (push D, liens profonds E)
+  D19 Espaces légaux et cookies                  A conserver       P1
+  Constats transversaux de l'audit : le parrainage en points double la fonction économique de la future commission (risque de
+  double rémunération) ; il est inactif par défaut ; les cartes cadeaux et promotions sont câblées dans le total des commandes ;
+  l'e-mail obligatoire est une friction pour le marché cible ; aucune donnée d'usage réel n'existe (classements raisonnés).
+
+------------------------------------------------------------------------------
+5. ADMINISTRATION : MENUS ET QUATRE ÉLÉMENTS
+------------------------------------------------------------------------------
+  Menu actuel : 8 groupes, 23 entrées, 76 onglets, 77 sections (et non 83 : erreur corrigée, voir CHANGELOG). Les 77 sont toutes
+  rangées une fois, mais 15 n'ont pas de place naturelle dans les 7 rubriques cibles (8 de fidélité et parrainage, 7 de contenus
+  et notifications) et la rubrique « Affiliés » est vide (aucun modèle, route ni permission).
+  Actions quotidiennes (sur 10) : EXISTENT 4 (ajouter un produit, modifier un prix, gérer un stock, consulter les encaissements) ;
+  PARTIELLES 2 (confirmer une commande : automatique par le paiement ; organiser une livraison : statuts seulement, sans livreur
+  ni tournée ni preuve) ; AMBIGUË 1 (traiter une réservation) ; ABSENTES 3 (gérer les affiliés, valider les commissions, autoriser
+  les retraits). Aucun lien d'appel ni de WhatsApp pour l'équipe.
+  Propositions pour les quatre éléments (rien n'est supprimé) :
+    Incidents          conserver et regrouper sous Paramètres > Surveillance (administrateur général) ; seul support narratif
+                       d'un incident de sécurité ; masquer sans signal sur l'accueil rendrait les alertes invisibles.
+    Conversions        simplifier puis regrouper dans Finance > Analyses ; l'étape « panier → commande » est peu fiable
+                       (panier jamais purgé, commandes de l'application sans panier, aucun test de valeurs).
+    Rapports planifiés masquer l'onglet, garder code, route et tests ; aucun e-mail n'est envoyé et les fichiers ne sont jamais
+                       purgés ; risque relevé (non exécuté) : un échec du cycle peut bloquer l'envoi des messages.
+    Filtres de contenus regrouper en une liste avec filtre d'état et colonne « vues » ; les 3 adresses sont conservées ; les pages
+                       publiques /conseils/, /faq/, /a-propos/ n'ont aucun lien depuis l'en-tête ou le pied de page.
+  Rôles cibles proposés : administrateur général = Direction actuelle ; administrateur ; collaborateur (deux profils conservés :
+  catalogue et logistique) ; affilié = espace séparé limité à ses propres données (un affilié ne peut pas être un utilisateur
+  WORKSHOP : is_staff, groupe et MFA exigés). Il manque une permission de lecture seule pour la finance.
+
+------------------------------------------------------------------------------
+6. PARCOURS, RÉSERVATION ET COMMANDES ASSISTÉES
+------------------------------------------------------------------------------
+  Cartographie : fiche → « Ajouter au panier » → panier obligatoire → commande → paiement → suivi : 3 écrans de saisie, 8 à 9
+  interactions, 7 champs obligatoires (e-mail et opérateur compris), pas de prénom séparé, quantité seulement au panier.
+  Jeton de suivi : bonne conception (HMAC-SHA256, sel de 96 bits, seule l'empreinte stockée, comparaison à temps constant) ; faiblesses :
+  aucune expiration ni révocation, rotation de SECRET_KEY invalide les liens, pas de limitation de débit, limiteur non partagé entre
+  les 2 workers, /contact/<jeton>/ non masqué dans le journal Gunicorn.
+  Nota : les décomptes diffèrent selon la méthode : l'audit A3 compte 3 écrans de saisie et 8 à 9 interactions (champs compris) ;
+  la mesure scriptée du rapport d'état de référence compte 4 écrans traversés (paiement compris) et 6 clics.
+  Stock : blocage de 15 min, tâche toutes les 30 s ; une commande « à vérifier » garde son stock sans limite de temps.
+  Les 4 cas de commande : cas 1 (autonome) PARTIEL ; cas 2 (téléphone), 3 (WhatsApp), 4 (affilié) ABSENTS (aucune route de création
+  de commande dans WORKSHOP, aucun rôle centre d'appels, aucun journal d'appels, aucun wa.me).
+  Variantes de parcours (ANALYSE A3, aucune retenue) : A formulaire directement sur la fiche ; B volet modal ; C page dédiée
+  /reserver/<slug>/ pour les liens WhatsApp et affiliés. Options de règles de réservation (R6, aucune retenue) : A réservation courte
+  automatique ; B 2 à 24 h avec rappel obligatoire ; C durée variable selon le risque ou la rareté ; D aucun blocage avant
+  confirmation ; E acompte Mobile Money pour prolonger. Principes sourcés : expiration explicite et remise en stock déclenchée par
+  un événement ; la réservation sans achat est un vecteur d'abus documenté (OWASP OAT-021) ; aucune durée normée n'existe.
+  Droit (loi 2010/021 lue en entier, non vérifiée par un juriste) : informations avant contrat (art. 15), récapitulatif et
+  confirmation par le client (art. 17), information sur la disponibilité 24 h avant livraison (art. 25), preuve à la charge du vendeur
+  (art. 26), conservation des données de transaction (art. 32), amende de 250 000 à 2 500 000 FCFA (art. 43).
+
+------------------------------------------------------------------------------
+7. WIREFRAMES CONTRE EXISTANT
+------------------------------------------------------------------------------
+  Les 69 diapositives ont été examinées. Les wireframes reproduisent la V7, pas la cible V1 (référence circulaire) ; V02 « catalogue
+  d'abord » est la variante la plus proche de l'objectif de réservation rapide (jugement de l'agent A4, à valider). Écrans de la
+  cible V1 absents des wireframes ET du code : formulaire de réservation sur fiche, confirmation et suivi de réservation, partage
+  WhatsApp, espace affilié (lien, tableau de bord, commissions, retraits), vue collaborateur de saisie, centre d'appels. Écrans à
+  refaire : fiche, panier, checkout, confirmation, étapes. Hors V1 : Box, coffrets, PRIVILÈGE, favoris, cartes cadeaux.
+  Défauts d'accessibilité visibles : cibles de moins de 24 px sur toutes les pages (la norme W3C impose 24 px ; 44 px recommandé),
+  icônes d'en-tête sans libellé, bouton d'achat coupé sur 3 lignes, menu de compte de 15 liens avant le contenu.
+
+------------------------------------------------------------------------------
+8. RISQUES ET BLOCAGES (détail : RISQUES.txt, BLOCAGES.txt)
+------------------------------------------------------------------------------
+  Critiques : cœur V1 absent (R-01) ; paiements Mobile Money simulés et sans décaissement (R-02).
+  Élevés : e-mail obligatoire sans SMTP (R-03), jeton de suivi (R-04), stock (R-05), pas d'idempotence web (R-06), rôles (R-07),
+  couplage des fonctions V7 aux commandes (R-08), CI rouge (R-11), droit non validé (R-13).
+  Blocages ouverts : loi 2024 non lue ; thèmes sans source ; CI rouge ; migrations locales ; temps de réservation sans utilisateurs ;
+  accès marchand à préparer par le propriétaire ; aucun avis juridique ; plan GitHub inconnu.
+
+------------------------------------------------------------------------------
+9. DÉCISIONS À ARBITRER PAR LE PROPRIÉTAIRE
+------------------------------------------------------------------------------
+  D-1   Classement A à F des décisions V7 (section 4) : valider, modifier ou refuser, notamment PRIVILÈGE (E), cartes cadeaux (E),
+        Box (D), parrainage (F après validation), assistant IA (D), avis (C).
+  D-2   Règles de réservation : choisir ou combiner les options A à E (durée, blocage, confirmation, expiration, annulation,
+        remise en stock, conversion, non confirmées, anti-abus) ; fixer le plafond par client.
+  D-3   Parcours de réservation : variante A (formulaire sur la fiche), B ou C ; champs exacts (prénom séparé, quantité sur la
+        fiche, e-mail facultatif).
+  D-4   E-mail obligatoire à la commande : le rendre facultatif ? Quel canal fiable pour le lien de suivi (SMS, WhatsApp, appel) ?
+  D-5   Administration : sept rubriques (Master V2) à la place des 8 groupes validés le 28/11 ? Sort des 15 sections sans place ;
+        décisions sur incidents, conversions, rapports planifiés, filtres de contenus.
+  D-6   Rôles cibles (administrateur général, administrateur, collaborateur, affilié) et permission de lecture seule en finance.
+  D-7   Paiement à la livraison : étudier au lot 02 et 06 ? Avec quelles règles (acompte, plafond, zones) ?
+  D-8   Autoriser un commit limité pour corriger la CI rouge (lint de scripts/wireframes) — ou les retirer de la CI.
+  D-9   Autorisations réseau : conserver ou retirer les 36 domaines ajoutés ; autoriser un site officiel pour la loi 2024, ou
+        fournir le texte.
+  D-10  Autoriser, pour le lot 01, une branche dédiée au code (le Master V2 la prévoit ; la session impose la branche actuelle).
+  D-11  Corriger ou non les erreurs du dossier de wireframes (composants 11, cibles 3 à 5, version validée) et valider une variante.
+  D-12  Préparation du dossier d'accès marchand (MTN, Orange, agrégateur) : à engager par le propriétaire dès maintenant ; avis
+        juridique camerounais à prévoir.
+  D-13  Mesure du temps de réservation avec de vrais utilisateurs : faut-il organiser un test (participants à fournir) ?
+
+------------------------------------------------------------------------------
+10. PLAN DE TRANSFORMATION PROPOSÉ (ordre et dépendances ; aucune durée affirmée : les estimations des agents sont NON VÉRIFIÉES)
+------------------------------------------------------------------------------
+  Prérequis (avant tout code) : décisions D-1 à D-4, D-10 ; branche dédiée ; CI repassée au vert ; base de test reproductible.
+  Lot 01 UX/UI  : formulaire de réservation sur la fiche, parcours ≤ 3 écrans, composants et cibles 44 px, tokens réels de la
+                  charte, critères WCAG 2.2 AA ; prérequis D-2 et D-3.
+  Lot 02 Commerce : réservation sans paiement (états distincts réservation / commande / paiement / livraison), stock atomique et
+                  expiration, idempotence et limitation de débit, suivi par jeton (expiration, révocation), notifications.
+  Lot 03 Admin-équipe : 7 rubriques, rôles et permissions, saisie de commande assistée (téléphone, WhatsApp), historique d'appels,
+                  affectation de livraison et preuve.
+  Lot 04 Affiliation : inscription et validation des vendeurs, liens personnels, attribution serveur persistante, attribution manuelle
+                  contrôlée et tracée, tableau de bord limité, anti-fraude ; un seul niveau ; pas de rémunération du recrutement.
+  Lot 05 Commissions : registre append-only, taux figé à la commande, états en attente / disponible / bloqué / retiré, régularisation
+                  des remboursements ; prérequis : règles commerciales validées (DEC-017).
+  Lot 06 Mobile Money : étude comparative des prestataires (MTN direct, Orange, agrégateurs), sandbox puis test réel autorisé,
+                  décaissements avec approbation ; accès marchand obtenu par le propriétaire.
+  Lot 07 Sécurité et QA : audit OWASP, tests de concurrence et financiers, tests navigateur reproductibles, performance, WCAG.
+  Lot 08 Production : staging, CI/CD, sauvegardes testées, rollback, monitoring ; bascule publique seulement sur autorisation distincte.
+  Parallélisation possible : lots 01 et 02 en partie ; lots 04 et 05 après 02 ; lot 06 dès l'étude (documentaire) en parallèle.
+  Restructuration importante : AUCUNE reconstruction n'est justifiée ; l'architecture Django est conservée (DEC-001).
+
+------------------------------------------------------------------------------
+11. TRAVAUX RÉALISÉS, FICHIERS ET TESTS
+------------------------------------------------------------------------------
+  Fichiers créés (documents seulement) : docs/production/*.txt (8 fichiers de gouvernance) et rapports/LOT_00/.
+  Hors dépôt : sauvegarde de base, copie isolée, journaux. Modification d'environnement : 36 domaines autorisés.
+  Code métier, migrations, configuration, dépendances, données du dépôt : AUCUNE modification.
+  Tests : voir RAPPORT_ETAT_REFERENCE_TECHNIQUE (994 tests OK ; 369 contrôles navigateur OK ; 2 échecs ; 4 scripts non diagnostiqués).
+
+------------------------------------------------------------------------------
+12. RECOMMANDATION
+------------------------------------------------------------------------------
+  Valider ou amender les décisions D-1 à D-13, puis autoriser le lot 01 (UX/UI) avec une branche dédiée. En parallèle et sans
+  coût de code : engager le dossier d'accès marchand (D-12) et la relecture juridique, car ils conditionnent les lots 05 et 06.
+  STATUT : PARTIELLEMENT TERMINÉ — CORRECTIONS NÉCESSAIRES. Aucun lot suivant n'est démarré.

@@ -1,0 +1,260 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — Analyse des commandes assistées et du centre d'appels
+==============================================================================
+Date de génération  : 2026-12-02 (UTC)
+Mission             : LOT 00 — architecture logicielle, audit technique et gouvernance de projet
+Expert principal    : Lead opérations
+Sous-spécialistes   : Spécialiste centre d'appels ; spécialiste entrepôt ; spécialiste livraison urbaine
+Exécution           : agents spécialisés réels (un seul niveau, sous la coordination de l'assistant)
+Statut du rapport   : PASS (options à valider ; non fixées)
+Contenu             : texte de l'agent repris tel quel, sans réécriture (A3_commandes_assistees.txt)
+Règle               : rien n'est présenté comme vérifié sans preuve ; les mentions NON VÉRIFIÉ sont conservées.
+==============================================================================
+
+----- Source : A3_commandes_assistees.txt -----
+
+NÉVARYS BEAUTY — LOT 00 — A3 : COMMANDES ASSISTÉES, CENTRE D'APPELS, AFFILIATION, FINANCE
+Audit en lecture seule, 2 décembre 2026. Dépôt /home/user/nevarys-beauty, branche claude/nevarys-cameroun-b2c-fnskkl.
+Convention : fichier:ligne = lu. « NON VÉRIFIÉ » = non lu ou non exécuté. Aucun test lancé, aucune donnée client reproduite.
+Complément du fichier A3_parcours.txt (parcours client, états, jeton, réservation de stock).
+
+======================================================================
+0. RÉSUMÉ
+======================================================================
+Cas 1 (autonome par lien)            : PARTIEL  — le parcours autonome existe mais avec paiement immédiat obligatoire ; pas de réservation sans paiement.
+Cas 2 (téléphone, collaborateur)     : ABSENT   — aucun écran de saisie de commande en WORKSHOP, aucun rôle, aucun journal d'appels.
+Cas 3 (WhatsApp, collaborateur)      : ABSENT   — ni partage de produits, ni message prérempli ; seulement un lien de profil WhatsApp en pied de page.
+Cas 4 (lien d'un vendeur affilié)    : ABSENT   — aucune notion d'affilié, de commission, de retrait ; le parrainage existant est un autre mécanisme (points clients).
+Finance 6 états (réservations, commandes confirmées, encaissements vérifiés, commissions en attente / disponibles, retraits) :
+  seul « encaissements vérifiés » est OPÉRATIONNEL ; les cinq autres sont ABSENTS.
+Recherche de mots-clés : « affili », « commission » (hors frais prestataire), « referral » (hors UTM par défaut), « payout », « withdraw », « wa.me », « ref= » :
+  aucune occurrence applicative utile (détail §2).
+
+======================================================================
+1. LE MOTEUR COMMUN (sur lequel les 4 cas devront reposer)
+======================================================================
+Un seul moteur : orders.services.creer_commande (orders/services.py:279-469), appelé par le web (storefront/achat.py:280-291) et l'API mobile
+(storefront/api.py:112-125). Il : valide les coordonnées (:302, 165-189), verrouille les variantes dans l'ordre des clés (:319-326), contrôle stock
+et zones (:341-356), évalue promotions et carte cadeau (:366-394), fige les montants (:396-423), enregistre lignes et réservations de stock (:426-445),
+crée la tentative de paiement (:450-457). Statuts paiement/logistique séparés (orders/models.py:43-57), journal d'événements (orders/models.py:197-210),
+audit (operations/models.py), remboursements et rapprochement (payments/services.py). Les contraintes d'intégrité sont en base (orders/models.py:128-145).
+Signatures actuelles : canal, argument libre mais contraint par Canal.choices = {web, app} (orders/models.py:60-62, 77) ; aucun paramètre « créé par »,
+« origine », « affilié », « source ». Conséquence : tout cas assisté exige une évolution du moteur et du modèle (migration), pas un second moteur.
+
+======================================================================
+2. RECHERCHE PAR MOTS-CLÉS — CE QUI EXISTE
+======================================================================
+(grep sur *.py, *.html, *.txt hors .venv, migrations, tests, docs, scripts, design ; résultats utiles seulement)
+- affili : aucune occurrence applicative. Seule occurrence trouvée dans un fichier tiers (mobile/node_modules, hors périmètre).
+- commission : uniquement les frais du prestataire de paiement importés dans les relevés de versement (payments/services.py:454, 476-485, 513-515 ;
+  workshop/finance.py). Ce n'est PAS une commission de vente.
+- referral : seulement la valeur par défaut du medium UTM « referral » (campaigns/models.py:48-49) ; pas de notion d'apporteur.
+- parrain : parrainage client en POINTS (loyalty/parrainage.py:1-5), codes à 8 caractères (loyalty/parrainage.py:24-38), table Parrainage et CodeParrainage
+  (loyalty/models.py:143-182), lien /parrainage/<code>/ (urls_beauty.py:62 ; loyalty/views.py:167-172). Voir §4.5.
+- code : codes promo (promotions), cartes cadeaux (giftcards), code de parrainage ; aucun code de vendeur ou de collaborateur.
+- utm : champs utm_source/medium/campaign/content sur Campagne (campaigns/models.py:99-102), génération du lien (:170-180), formulaire WORKSHOP
+  (workshop/formulaires.py:382-412). AUCUNE lecture côté boutique, aucune colonne sur Commande : les UTM ne sont jamais capturés.
+- ref= : aucune occurrence dans les vues publiques ni les middlewares (storefront/achat.py, storefront/views.py, core/middleware.py, customers/middleware.py).
+- appel / call : aucun journal d'appels, aucun modèle d'appel sortant ou entrant ; le mot n'apparaît que dans « appel réseau » (payments) ou « appeler » (code).
+- whatsapp / wa.me : (a) Entreprise.lien_whatsapp, URL de profil (entreprise/models.py:27, 55 ; formulaire entreprise/forms.py:22, 41, 68-69),
+  affichée dans le pied de page (storefront/templates/storefront/base.html:62) ; (b) Canal.WHATSAPP des campagnes (campaigns/models.py:36, 46) pour
+  diffuser MANUELLEMENT un lien ; (c) mention d'une photo transmise par WhatsApp (catalog/management/commands/nevarys_catalogue_initial.py:45-47).
+  Aucun wa.me, aucune API, aucun message prérempli.
+- retrait / payout / withdraw : « retrait » = retrait de points au remboursement (loyalty/models.py:70, loyalty/services.py:197-243 ; loyalty/parrainage.py:208-231),
+  retrait d'un média ou d'un avis, retrait d'une campagne. Aucun retrait d'argent, aucun payout.
+- canal : Commande.canal ∈ {web, app} (orders/models.py:60-62, 77) ; affiché en liste WORKSHOP (workshop/templates/workshop/commandes/liste.html:12) ;
+  Campagne.canal (campaigns/models.py:34-50). Aucun lien entre les deux.
+- source : champ « source » sur les médias (media/) ; aucune source sur les commandes.
+- messagerie/tickets : Conversation (client, e-mail, nom, jeton, catégorie message/ticket, commande, statut, assignee, échéance de réponse : messaging/models.py:24-43),
+  Message (auteur client/équipe, :52-60), pièces jointes, satisfaction ; droit gerer_messagerie (accounts/roles.py:41). Aucune notion de téléphone ni d'appel.
+- CRM : fiche client et notes (customers/crm.py ; workshop/urls.py:43-50, droit voir_crm accounts/roles.py:33) ; la note est du texte libre, ne constitue pas un journal d'appel
+  structuré (résultat, tentative, prochain rappel).
+
+======================================================================
+3. ANALYSE PAR CAS
+======================================================================
+
+CAS 1 — Commande autonome par lien .......................................... PARTIEL
+Preuves :
+ + Le client ouvre un lien (accueil, fiche /produit/<slug>/?variante=<sku>, collections) : storefront/views.py:192-224, urls_beauty.py:18-22.
+ + Achat invité sans compte (orders/models.py:111-113 : client nullable ; achat.py:243-324), suivi par jeton (orders/services.py:121-143), compte facultatif.
+ + Paiement Mobile Money réel préparé (Notch Pay) et simulé (payments/fournisseurs/) : défaut « simule » (nevarys/settings/base.py:210).
+ - La RÉSERVATION SANS PAIEMENT n'existe pas : la soumission lance une demande de paiement (orders/services.py:450-457 ; achat.py:318-324).
+ - Formulaire pas directement sur la fiche : fiche -> panier -> commande (3 écrans), 7 champs obligatoires dont e-mail et opérateur (achat.py:174-203).
+ - Aucune capture d'origine du lien (campagne/UTM/affilié) : pas de colonne, pas de session (voir §2).
+ - Aucune alerte à l'équipe à la soumission : seule l'outbox client, et uniquement après paiement (payments/services.py:182) ; la liste WORKSHOP « commandes »
+   est consultée à la main (workshop/commandes.py:72-127, droit voir_commandes).
+Verdict : le moteur et le suivi sont prêts ; l'intention d'achat sans paiement et le formulaire direct manquent.
+
+CAS 2 — Commande par téléphone, collaborateur autorisé ...................... ABSENT
+Preuves :
+ - Aucune route WORKSHOP de création de commande : workshop/urls.py:174-179 ne contient que liste, détail, justificatif, rapprochement, SAV. workshop/commandes.py
+   n'a que des actions d'état (préparer, expédier, livrer, annuler, vérifier, réaffecter, clôturer, restituer carte, rembourser : commandes.py:148-232).
+ - Aucun rôle « centre d'appels / vendeur » : accounts/roles.py:15-17 (NOMS = Direction, Catalogue et Communication, Logistique). Aucune permission du type
+   saisir_commande_assistee, voir_file_reservations, confirmer_reservation (liste accounts/roles.py:20-52).
+ - Aucun journal d'appels ni statut de contact (à joindre, joint, injoignable, rappel prévu).
+ - L'audit existe et est réutilisable : AuditEvent.journaliser (operations/models.py:7- ; usage workshop/commandes.py:136), EvenementCommande avec acteur_libelle
+   (orders/models.py:197-210), MFA équipe par TOTP (django_otp, nevarys/settings/base.py:40-42, 80 ; caractère obligatoire NON VÉRIFIÉ dans le détail).
+Ce qu'il faut (liste ferme) :
+ a) Écran WORKSHOP « Nouvelle commande assistée » : recherche/sélection variantes, quantités, coordonnées, ville/quartier, remise éventuelle bornée.
+ b) Permissions dédiées et rôle (ex. « Centre d'appels »), séparées de voir_coordonnees_clients (roles.py:29) : un agent doit voir les coordonnées de SA file,
+    pas toute la base clients.
+ c) Anti-doublon : clé d'idempotence côté équipe (modèle existant : cle_idempotence unique, orders/models.py:75), détection de doublon par téléphone normalisé
+    + produits + fenêtre de temps, avertissement « commande ou réservation déjà ouverte » avant création.
+ d) Audit : acteur, canal, date, justification de toute remise ou attribution ; EvenementCommande + AuditEvent (nouvelles actions à ajouter à la liste d'Action,
+    operations/models.py:11-).
+ e) Journal d'appels : date, agent, résultat, prochain rappel, lien avec la réservation/commande ; compteur de tentatives ; règle d'abandon.
+ f) Envoi du lien de paiement et du lien de suivi au client après confirmation (voir §6.3).
+ g) Garde-fous : plafond de montant par agent, impossibilité de modifier prix ou frais sans droit (modifier_prix, roles.py:24), double validation au-delà d'un seuil.
+
+CAS 3 — Commande par WhatsApp, collaborateur ................................ ABSENT
+Preuves :
+ - Aucun partage produit, aucun lien wa.me, aucun message prérempli, aucun gabarit de message : grep « wa.me », « whatsapp » : voir §2.
+ - Décision propriétaire du 2026-11-28 : « commande assistée WhatsApp non prioritaire » (docs/v7/18-REFONTE-MENU-WORKSHOP.md:3-4). À arbitrer avec la V1.
+ - Les canaux de campagne incluent WhatsApp mais seulement pour qualifier un lien diffusé à la main (campaigns/models.py:34-50, 178-180).
+Ce qu'il faut (sans chatbot ni API Business) :
+ a) Générateur de lien de partage produit/variante/quantité pour collaborateur : URL fiche ou réservation avec jeton d'origine (collaborateur ou affilié) —
+    voir §5 ; copier-coller et bouton « Ouvrir WhatsApp » via https://wa.me/?text= (lien standard, sans API) : NON VÉRIFIÉ techniquement ici.
+ b) Bibliothèque de messages préremplis modifiables en WORKSHOP (variables : nom produit, prix, lien) ; versionnée ; sans données personnelles.
+ c) Même saisie de commande qu'au cas 2, avec canal « whatsapp » et référence de conversation facultative.
+ d) Règle sur les données : le numéro WhatsApp du client est une donnée personnelle ; le consigner avec base légale (NON VÉRIFIÉ : exigences juridiques locales).
+
+CAS 4 — Lien d'un vendeur affilié, attribution conservée ..................... ABSENT
+Preuves :
+ - Aucun modèle d'affilié (grep §2). Aucun paramètre ref/aff lu en entrée. Aucune table de commissions, de soldes, de demandes de retrait.
+ - Les liens existants sont : campagnes (UTM non lus), parrainage client (points, à l'inscription uniquement).
+ - Aucune persistance d'origine entre le premier clic et la commande : le seul état serveur d'avant-commande est le panier lié à la session
+   (orders/services.py:195-201) et trois clés de session (code_promo, carte_cadeau, code_parrain : achat.py:60, 65 ; loyalty/views.py:170).
+Ce qu'il faut pour l'attribution AUTOMATIQUE :
+ a) Entité Affilié (compte, statut, taux/barème, conditions acceptées, pièce d'identité éventuelle, moyen de retrait) ; entité Lien d'affilié (jeton opaque
+    non devinable, produit/variante facultatifs, actif, plafond).
+ b) Capture à l'arrivée : lecture du jeton ref dans l'URL, pose en session ET en cookie de première partie à durée définie (fenêtre d'attribution à décider),
+    conservation à travers fiche -> réservation -> commande ; attention au bandeau de consentement : le cookie est un traceur si non strictement nécessaire
+    (storefront/tests/test_cookies_traceurs.py existe : politique à relire, NON VÉRIFIÉ).
+ c) Écriture à la création de la réservation/commande : colonnes immuables « origine_type » (web/affilié/collaborateur/campagne), « origine_id », « origine_horodatage »,
+    « origine_justification », « saisi_par ». Dérivées de la requête, jamais du formulaire client.
+ d) Conservation si le centre d'appels intervient : le collaborateur qui transforme une réservation en commande ne remplace pas l'origine ; il ajoute « confirmé_par ».
+    Règle explicite : une commande a UNE origine commerciale (affilié) et UN traitant (agent) ; ce sont deux champs distincts.
+Attribution MANUELLE contrôlée (origine vérifiable : message WhatsApp, capture, lien envoyé) :
+ e) Action réservée à un droit dédié (ex. attribuer_commande) ; saisie obligatoire de justification + pièce/référence de preuve ; double validation
+    (agent + responsable) ; plafond de rétroactivité ; impossible après paiement vérifié sans motif exceptionnel ;
+    trace dans AuditEvent et EvenementCommande ; visible de l'affilié (transparence).
+ f) Verrou : une fois commission « disponible », l'attribution n'est plus modifiable.
+
+======================================================================
+4. FINANCE : SÉPARATION DES SIX ÉTATS
+======================================================================
+4.1 Réservations : ABSENT (pas d'objet).
+4.2 Commandes confirmées : ABSENT. Le moteur sépare « commande créée, paiement en attente » de « payée » (orders/models.py:43-48), mais aucun statut
+    « confirmée par le centre d'appels » n'existe.
+4.3 Encaissements vérifiés : OPÉRATIONNEL. TentativePaiement REUSSIE seulement après relecture chez le prestataire et contrôle de montant, devise, références
+    (payments/services.py:136-183) ; rapprochement avec les relevés de versement CSV (payments/services.py:454-505, 508-537 ; workshop/finance.py) ;
+    remboursements tracés (payments/services.py:379-434) ; vue mensuelle limitée aux commandes PAYE non annulées (workshop/finance.py:143-165).
+4.4 Commissions en attente / disponibles / retraits réalisés : ABSENT. Aucun modèle, aucun calcul, aucune règle d'éligibilité (livraison, délai de rétractation, retour).
+    Règle exigée : AUCUNE commission retirable sur une réservation non payée. Conception minimale :
+      - commission « en attente » créée à l'encaissement vérifié (jamais à la réservation) ;
+      - « disponible » après un délai de sécurité (livraison réussie + fenêtre de retour/remboursement) ;
+      - annulation automatique au remboursement (modèle existant : parrainage.annuler_si_rembourse appelé dans payments/services.py:426-430) ;
+      - « retirée » seulement sur demande approuvée, journal immuable, rapprochement avec le moyen de paiement utilisé.
+4.5 Parrainage existant — à ne pas confondre : récompense en points (200/200 en valeur de recette), à la première commande payée ET livrée du filleul,
+    anti-fraude : auto-parrainage refusé, un seul parrain par filleul, signaux téléphone/e-mail communs mis en examen par la Direction, plafond annuel,
+    annulation au remboursement (loyalty/parrainage.py:1-5, 50-85, 141-190, 233-255 ; décision Direction : loyalty/parrainage.py:190-206).
+    Ce schéma est un bon modèle de contrôle antifraude et de moment de déclenchement (livraison, workshop/commandes.py:143-144), mais son unité est le point, pas l'argent, et il vise des clients inscrits.
+4.6 Constat de comptage : une réservation impayée ne peut aujourd'hui jamais figurer dans une commission (il n'y en a pas) ; le risque apparaît dès qu'une commission est introduite : la règle doit
+    être codée dans le service de calcul (condition « paiement vérifié »), pas seulement dans l'écran.
+
+======================================================================
+5. RISQUES DE FRAUDE ET CONFLITS DE COMMISSION
+======================================================================
+R1  Réservations fictives pour toucher une commission (affilié ou collaborateur) : parade = commission seulement sur encaissement vérifié + délai ; plafond de réservations non
+    confirmées par affilié ; taux de conversion minimal surveillé.
+R2  Auto-référencement (affilié achète via son propre lien) ou proches : signaux téléphone, e-mail, adresse, appareil (modèle : loyalty/parrainage.py:70-85).
+R3  Écrasement d'attribution (dernier clic) : un affilié rival substitue son lien ; règle à fixer (premier clic, dernier clic, fenêtre) ; l'origine ne doit pas changer
+    après la création de la réservation.
+R4  Conflit affilié / collaborateur : un agent contacte le client puis s'attribue la vente (si une commission collaborateur existe) ; séparer « origine » et « traitant »,
+    pas de commission au traitant sans règle écrite.
+R5  Attribution manuelle abusive : exiger preuve, double validation, journal consultable par l'affilié ; alerte sur volume par agent.
+R6  Doublons : même client réservé par plusieurs affiliés, ou réservation + commande autonome pour le même panier ; détection par téléphone normalisé (orders/services.py:154-162).
+R7  Commissions sur commandes ensuite annulées/remboursées/retournées : annulation automatique (voir 4.4).
+R8  Énumération de jetons d'affilié ou de suivi : jetons d'au moins 96 bits (modèle orders/services.py:398) ; limitation de débit (absente aujourd'hui, voir A3_parcours §5).
+R9  Blocage de stock par abus (sans paiement) : plafonds par téléphone/IP/session, durée courte, vérification légère.
+R10 Données personnelles : le centre d'appels voit nom et téléphone ; droit voir_coordonnees_clients (accounts/roles.py:29) et journal CRM_ACCES (operations/models.py:48) existants à réutiliser.
+R11 Fraude de retrait : changement de moyen de retrait juste avant un retrait ; délai de carence et confirmation par canal distinct.
+R12 Conformité : statut juridique du vendeur affilié, fiscalité des commissions, information du client sur l'intermédiation : NON VÉRIFIÉ, à confier à la validation juridique (même logique que les
+    textes « provisoire » : orders/models.py:262-264).
+
+======================================================================
+6. RÈGLES DE GESTION DE LA RÉSERVATION — OPTIONS (aucune retenue)
+======================================================================
+Paramètres actuels de référence : blocage de stock 15 min (base.py:212), attente max paiement 60 min (base.py:214), tâche toutes les 30 s (nevarys_taches.py:35).
+Sauf mention, les chiffres ci-dessous sont des PARAMÈTRES PROPOSÉS à fixer par le propriétaire ; les charges en jours-homme sont des ordres de grandeur d'étude, NON VÉRIFIÉS.
+Hypothèse chiffrable commune pour comparer : stock total immobilisable = (réservations ouvertes) × (quantité moyenne) ; prenons N réservations/jour et q = 1,5 unité/réservation.
+
+6.1 DURÉE DE VALIDITÉ ET BLOCAGE DU STOCK
+ Option 1 — Blocage court : réservation valable 2 h, stock bloqué 2 h.
+   Chiffrage : immobilisation maximale ≈ N × 1,5 × (2 h / 24 h) du flux quotidien ; si N = 100 : ≈ 12 unités simultanées en moyenne.
+   + Faible risque de rupture artificielle, abus peu rentable.  − Le centre d'appels doit rappeler dans les 2 h ; forte expiration en heures creuses.
+ Option 2 — Blocage moyen : 24 h (jour ouvré), stock bloqué 24 h.
+   Chiffrage : ≈ N × 1,5 = 150 unités immobilisables pour N = 100.
+   + Laisse le temps de joindre le client et de recevoir le paiement ; compatible avec un call center non permanent.  − Immobilise beaucoup ; sensible à l'abus (R9).
+ Option 3 — Sans blocage de stock : la réservation est une simple intention ; le stock est réservé à la confirmation par un agent (réservation « douce »).
+   Chiffrage : 0 unité immobilisée avant confirmation ; risque de confirmer un produit épuisé : à mesurer (taux = demandes concurrentes / stock).
+   + Aucun abus de stock ; aucune expiration à gérer.  − Promesse non garantie au client ; plus de rappels « désolé, rupture ».
+ Variante transversale : durée selon stock (ex. 24 h si disponible > 10 unités, 2 h sinon).
+
+6.2 CONFIRMATION PAR COLLABORATEUR ET DEMANDES NON CONFIRMÉES
+ Option 1 — Contact obligatoire sous X h : file d'appel avec SLA (ex. 2 h ouvrées), 3 tentatives espacées de 1 h puis « injoignable ».
+   + Qualité de service mesurable.  − Charge de travail ; nécessite écran file + journal d'appels (charge d'étude ≈ 8 à 15 jours-homme : NON VÉRIFIÉ).
+ Option 2 — Confirmation par lien : le client reçoit un lien de confirmation/paiement (e-mail ou WhatsApp) et confirme lui-même ; l'agent n'appelle que les cas bloqués.
+   + Moins d'appels.  − Dépend de la joignabilité par e-mail/WhatsApp (SMS « non prévu », entreprise/diagnostic.py:139-144).
+ Option 3 — Hybride : appel prioritaire pour paniers > seuil (ex. 25 000 FCFA, à fixer) ; lien seul en dessous.
+   + Ressource ciblée.  − Deux processus à maintenir.
+ Demande non confirmée : après expiration -> statut « expirée », stock libéré, client prévenu, affilié non crédité.
+
+6.3 EXPIRATION AUTOMATIQUE, ANNULATION ET REMISE EN DISPONIBILITÉ
+ Existant : tâche de fond toutes les 30 s, libération conditionnée à un état terminal chez le prestataire (payments/services.py:299-312) ; libération codée
+ (orders/services.py:504-517). Pour une réservation sans paiement, l'expiration doit être PAR HORLOGE (reservation_expire_le seul) puisqu'il n'y a pas de prestataire :
+ Option 1 — Expiration stricte à l'échéance, sans exception.  + Simple, prévisible.  − Perd des ventes en cours d'appel.
+ Option 2 — Expiration avec prolongation unique manuelle (agent, motif obligatoire, +X h).  + Souple.  − Abus de prolongations : plafonner et journaliser.
+ Option 3 — Expiration + « file d'attente » : un client suivant est notifié quand le stock revient.  + Ventes récupérées.  − Complexité et équité.
+ Annulation par le client : bouton sur le lien de suivi (modèle : orders/apres_vente.py:43-121, à adapter : aucun remboursement).
+
+6.4 TRANSFORMATION EN COMMANDE
+ Option 1 — Conversion par l'agent : après appel, la réservation devient commande « à payer » ; un lien de paiement Mobile Money est envoyé ; commission seulement après paiement vérifié.
+   + Contrôle, adresse validée.  − Dépend de l'agent.
+ Option 2 — Conversion automatique à la confirmation par le client via le lien de suivi (confirmation + paiement).
+   + Passage à l'échelle.  − Peu de filtrage de fraude.
+ Option 3 — Conversion avec paiement à la livraison pour certains clients (RÈGLE À ÉTUDIER, non validée ; décision 2026-11-28 « non » : docs/v7/18-REFONTE-MENU-WORKSHOP.md:3-4).
+   Risques déjà recensés : impayés à la livraison, impact sur stock réservé, procédure de caisse (docs/stitch-integration/05-ECARTS-ET-ARBITRAGES.md:14).
+   Si étudié : préalable = réconciliation des espèces, plafond de montant, acompte, liste de clients fiables ; commission seulement après encaissement constaté.
+
+6.5 PRÉVENTION DES ABUS
+ Option 1 — Plafonds simples : max 2 réservations ouvertes par téléphone, 5 par IP/jour, quantité ≤ 3 (le plafond actuel est 10 par ligne : orders/services.py:43).
+   + Facile.  − Contournable (autre numéro).
+ Option 2 — Vérification légère : code à usage unique par e-mail (mécanisme OTP existant : customers/services.py:138-146) ou rappel immédiat de l'agent avant blocage de stock.
+   + Filtre sérieux.  − Friction (< 60 s à surveiller) ; SMS non disponible.
+ Option 3 — Score de risque + liste d'exclusion (téléphones ayant abandonné X réservations, IP, taux d'annulation) ; blocage progressif.
+   + Efficace à terme.  − Données et rôle de supervision à construire ; conformité des données (NON VÉRIFIÉ).
+ Pré-requis commun : limiteur de débit partagé (le cache actuel est LocMemCache par processus : nevarys/settings/base.py:222 ; 2 workers : deploy/gunicorn.conf.py:6).
+
+======================================================================
+7. SYNTHÈSE PAR COMPOSANT (EXISTANT / MANQUANT)
+======================================================================
+EXISTANT RÉUTILISABLE : moteur de commande transactionnel (orders/services.py), séparation paiement/logistique, réservation de stock avec contraintes (catalog/models.py:308-311),
+  jeton de suivi sûr, outbox e-mail, audit et événements de commande, MFA équipe, droits fins par permission, messagerie avec assignation (messaging/models.py:39), CRM, rapprochement financier,
+  parrainage antifraude (modèle de règles), campagnes avec UTM générés, suivi et SAV complets.
+MANQUANT : réservation sans paiement ; canal et origine des commandes ; écran de saisie assistée ; rôle et droits centre d'appels ; journal d'appels ; messages prérédigés et partage WhatsApp ;
+  entités affilié/lien/commission/retrait ; capture d'origine ; expiration par horloge pour réservation ; alerte équipe ; limiteur partagé ; indicateurs file d'appel (délai de rappel, taux de joint,
+  conversion) ; états financiers distincts réservations/confirmées/commissions.
+GROS ÉCARTS : (1) cœur V1 non codé (réservation, appels) ; (2) aucune base d'attribution ; (3) finance sans couche commission ; (4) décisions propriétaire du 2026-11-28 en tension avec V1 ;
+  (5) expirations et limitations de débit conçues pour un paiement immédiat.
+
+======================================================================
+8. POINTS À ARBITRER PAR LE PROPRIÉTAIRE (sans préjuger)
+======================================================================
+1. Levée ou maintien de « paiement à la livraison : non » et « WhatsApp non prioritaire » au regard de la V1.
+2. Fenêtre et règle d'attribution (premier clic / dernier clic / durée) et conséquence sur le consentement aux cookies.
+3. Un collaborateur peut-il toucher une commission ? Séparer origine et traitant.
+4. Seuils : durée de blocage, plafonds par téléphone/IP, délai de rappel, seuil de double validation.
+5. Canal de contact principal si SMS indisponible (e-mail facultatif ou obligatoire ? WhatsApp manuel ?).
+6. Cadre juridique et fiscal de l'affiliation (NON VÉRIFIÉ).

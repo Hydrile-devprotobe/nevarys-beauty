@@ -1,0 +1,113 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — Matrice conserver / simplifier / supprimer (A à F)
+==============================================================================
+Date de génération  : 2026-12-02 (UTC)
+Mission             : LOT 00 — architecture logicielle, audit technique et gouvernance de projet
+Expert principal    : Responsable produit
+Sous-spécialistes   : Spécialiste exploitation commerciale ; analyste dépôt
+Exécution           : agents spécialisés réels (un seul niveau, sous la coordination de l'assistant)
+Statut du rapport   : PASS (recommandations ; aucune suppression)
+Contenu             : texte de l'agent repris tel quel, sans réécriture (A1b_matrice.txt)
+Règle               : rien n'est présenté comme vérifié sans preuve ; les mentions NON VÉRIFIÉ sont conservées.
+==============================================================================
+
+----- Source : A1b_matrice.txt -----
+
+NÉVARYS BEAUTY — LOT 00 — A1b : MATRICE SYNTHÉTIQUE (2 décembre 2026) — LECTURE SEULE, AUCUNE SUPPRESSION EFFECTUÉE
+Détail et preuves (fichier:ligne) : A1b_decisions.txt (même dossier).
+Catégories : A CONSERVER · B SIMPLIFIER · C RENDRE FACULTATIVE · D MASQUER/DÉSACTIVER · E REPORTER · F SUPPRIMER APRÈS VALIDATION
+Priorités : 1 = V1 production · 2 = complémentaire à valeur démontrable · 3 = non essentielle
+Effort (ESTIMATION, non mesurée) : S = moins d'un jour · M = 1 à 3 jours · L = plus de 3 jours (dont tests/recette)
+Risque = risque de la modification recommandée (F faible, M moyen, E élevé) ; il tient compte des couplages (voir T4 dans A1b_decisions.txt).
+Validation requise : PROP = propriétaire ; DIR = Direction ; JUR = juridique/fiscal ; TECH = autorisation distincte pour migration destructive (07-DECISIONS-VALIDEES.md) ;
+  AUCUNE = modification d'interface réversible.
+NB : les LOC des sous-lignes (≈) sont des ESTIMATIONS par ordre de grandeur, non mesurées fichier par fichier ; les LOC des lignes de décision proviennent de wc -l.
+Format : ID | Fonctionnalité | Registre (éléments / statut) | LOC code (hors tests) | Cat. | Prio | Effort | Risque | Validation | Observation
+
+------------------------------------------------------------------------------------------------------
+PARTIE 1 — LES 19 DÉCISIONS
+------------------------------------------------------------------------------------------------------
+D01 | Compte client facultatif (inscription, OTP e-mail, profil, adresses, suppression) | 20 : 14 complet, 6 partiel (SMTP) | ≈1 800 + 406 (api) | B | 2 | L | E | PROP+JUR | Clé d'identité à passer au téléphone ; ne jamais exiger un compte
+D01a| Achat invité sans e-mail obligatoire (orders/services.py:184-186 exige l'e-mail) | (hors registre) | ≈20 | B | 1 | S | F | PROP | Levier de conversion immédiat, étape en moins
+D01b| OTP par e-mail | B008-B012, B086 partiel | ≈60 | E | 3 | M | M | PROP | Remplacer/compléter par téléphone/WhatsApp (fournisseur à valider)
+D02 | CRM : liste, fiche, notes, historique | 8 : 8 complet | 306 + 195 | B | 2 | M | F | AUCUNE | Devient la fiche appelant du centre d'appels ; clé = téléphone
+D02a| Segments VIP / à réactiver / préférences agrégées | W064-W066 (VIP, segmentation, préférences) | ≈150 | D | 3 | S | F | AUCUNE | Garder le code, masquer tant qu'aucune action de relance n'existe
+D03 | Avis clients avec preuve d'achat | 2 : 2 complet | 249 + 75 | C | 2 | S | F | AUCUNE | Interrupteur ; invisible tant que moins de 3 avis
+D04 | Favoris, recommandations, assistant IA (ensemble) | 4 : 3 complet, 1 bloqué | ≈190 + 81 + 104 | D | 3 | S | F | PROP | Voir sous-lignes
+D04a| Favoris synchronisés | B029 | ≈190 | C | 3 | S | F | AUCUNE | Liste locale sans compte en V1
+D04b| Recommandations déterministes (achats associés) | B031, B032 | 81 | B | 2 | S | F | AUCUNE | Garder « souvent achetés ensemble » sur la fiche produit
+D04c| Assistant IA (page /assistant/ inactive) | B030 bloqué | 104 (0 test) | D | 3 | S | F | PROP | Retirer la route publique ; F possible après validation (aucune donnée)
+D05 | Coffrets, Box, abonnements (ensemble) | 25 : 24 complet, 1 partiel | ≈2 200 (web+api+WORKSHOP+mobile) | D | 3 | M | M | PROP+TECH si suppression | Voir sous-lignes
+D05a| Coffrets (stock par composant) | B033, B034 | ≈250 | A | 2 | S | F | AUCUNE | ComposantVariante est partagé : à conserver
+D05b| Box + configurateur + abonnements manuels + rappels | B035-B045, W092-W103 | ≈1 900 | D | 3 | M | M | PROP | Compte obligatoire, renouvellement manuel, exploitation lourde ; interrupteur global
+D06 | Promotions : codes, remises automatiques, bannières | 8 : 8 complet | 477 + 239 | B | 2 | M | M | DIR | Support naturel des codes personnels d'affiliés ; découpler de PRIVILÈGE
+D06a| Ventes flash et comptes à rebours | W077 (ventes flash) | ≈100 | D | 3 | S | F | AUCUNE | Garder le code ; masquer en V1
+D06b| Champs niveau_minimum / reserve_a (couplage D07/D01) | (modèle Promotion) | ≈20 | B | 2 | S | M | TECH | Découpler avant l'ouverture (avant données réelles)
+D07 | NÉVARYS PRIVILÈGE (points, niveaux, récompenses, bons) | 13 : 13 complet | ≈800 + 283 + mobile 207 | E | 3 | M | E | DIR (marges) + PROP | Inactif par défaut (loyalty/models.py:24) ; cumul d'incitations avec commissions
+D08 | Parrainage en points | 4 : 4 complet | 271 | F | 3 | M | E | PROP+TECH | Redondant avec l'affiliation ; interdire le cumul ; D en attendant (inactif par défaut)
+D09 | Cartes cadeaux numériques | 6 : 6 complet | 769 + 184 | E | 3 | L | E | PROP+JUR+TECH | Couplé au total de chaque commande (CheckConstraint) ; masquer d'abord
+D10 | Messagerie, tickets SAV, notifications, satisfaction (ensemble) | 12 : 12 complet | 772 + 227 | B | 1 | M | M | AUCUNE | Voir sous-lignes
+D10a| Contact + ticket SAV rattaché à une commande | B107, W120, W121 | ≈350 | A | 1 | S | F | AUCUNE | Alimente le centre d'appels ; à relier à WhatsApp plus tard
+D10b| Boîte de réception compte, notifications internes | B101-B104, W122, W123 | ≈250 | D | 3 | S | F | AUCUNE | Doublon avec centre d'appels/WhatsApp
+D10c| Campagnes de notification, push (AppareilPush), satisfaction | W079, W129, W166 | ≈170 | E | 3 | S | F | AUCUNE | Aucun canal actif
+D11 | Contenus éditoriaux | 13 : 13 complet | 373 + 205 | B | 2 | S | F | AUCUNE | FAQ et À propos d'abord
+D11a| FAQ + page À propos | B106, B111, W128 | ≈120 | A | 2 | S | F | AUCUNE | Réduit les appels et les messages
+D11b| Articles, tutoriels, vidéos hébergées, calendrier éditorial | B108-B110, W130-W136 | ≈250 | D | 3 | S | F | AUCUNE | Poids sur 3G et charge éditoriale
+D12 | Analytics et rapports | 16 : 16 complet | 620 + 254 | B | 2 | M | F | AUCUNE | Voir sous-lignes
+D12a| Finances, réconciliation, CA/remises/remboursements, paiements, stocks | W137-W140, W143, W144 | ≈300 | A | 1 | S | F | DIR | Brique finance de la V1 ; ajouter CA par affilié et commissions dues
+D12b| Fidélité, conversions, campagnes, Box ; rapports planifiés | W145, W146, W149, W080 | ≈250 | D | 3 | S | F | AUCUNE | Dépendent de modules reportés
+D13 | Paramètres entreprise et intégrations (Direction) | 6 : 5 complet, 1 partiel | 414 + 114 | A | 1 | S | F | AUCUNE | À étendre : WhatsApp d'assistance, centre d'appels, commissions
+D14 | Supervision (Direction) | 5 : 5 complet | 253 + 202 | A | 2 | S | F | AUCUNE | Ajouter la surveillance des retraits Mobile Money
+D15 | Logistique avancée (checklist, inventaire, réappro, import) | 5 : 4 complet, 1 partiel | 539 + 269 | A | 1 | S | F | AUCUNE | Checklist facultative par défaut ; retrait en point désactivé (logistics/models.py:21)
+D15a| Retrait en point (désactivé, non intégré au parcours) | B053 partiel | ≈20 | D | 3 | S | F | AUCUNE | Déjà désactivé
+D16 | Marques, familles olfactives, filtres, meilleures ventes 30 j | 3 : 3 complet | ≈100 + 267 (api catalogue partagée) | A | 2 | S | F | AUCUNE | Limiter le nombre de filtres affichés ; /boutique/ = page la plus lourde mesurée (LCP 2 108 ms à 390 px)
+D17 | Annulations, retours, échanges, remboursements, justificatif/facture | 10 : 9 complet, 1 partiel | 254 + 190 + 182 | B | 1 | M | M | JUR (facture fiscale) | Le retour guidé devient une demande SAV traitée par un agent
+D17a| Facture fiscale définitive (numérotation séquentielle, NIU) | B071 partiel | à créer | A | 1 | M | M | JUR | Bloquant légal avant ouverture ; aujourd'hui « provisoire » (orders/pdf.py:3-6)
+D18 | Application mobile (réseau, panier, version, liens profonds, push) | 8 : 6 non testé, 1 bloqué, 1 partiel | mobile/src 4 284 (TS) | B | 2 | M | M | PROP | Aucune APK reconstruite/publiée ; surface suit celle du web
+D18a| Détection réseau, conservation du panier, versions | M003, M004 (versions) ; réseau/panier : éléments du lot L8 non isolés dans le registre (NON VÉRIFIÉ) | ≈150 | A | 2 | S | F | AUCUNE | Utile sur 3G
+D18b| Push, onboarding fidélité, liens profonds vers modules reportés | M001, M002, M010, B004 | ≈250 | D | 3 | S | F | AUCUNE | Dépendent de D07-D09 et d'un prestataire non validé
+D19 | Six espaces légaux et page Cookies | 6 : 6 complet | 61 | A | 1 | S | F | JUR | Ajouter conditions d'affiliation et de retrait Mobile Money
+
+------------------------------------------------------------------------------------------------------
+PARTIE 2 — FONCTIONNALITÉS V7 HORS DES 19 DÉCISIONS
+------------------------------------------------------------------------------------------------------
+H1 | campaigns (campagnes éditoriales planifiées, UTM) | hors domaine | 399 + 211 | B | 3 | S | F | AUCUNE | Garder la bannière d'accueil ; l'UTM n'est pas un lien d'affilié
+H2 | orders.Reservation et paniers serveur (blocage de stock 15 min) | hors domaine | ≈60 (dans orders) | A | 1 | M | M | AUCUNE | À étendre pour la réservation confirmée par centre d'appels
+H3 | payments (Notch Pay + simulé, Versement, Remboursement, webhooks) | hors domaine | 1 249 | A | 1 | L | E | DIR | Aucun décaissement (retraits) dans l'interface prestataire (base.py:53-75) ; masquer le fournisseur simulé en production
+H4 | operations (audit, file d'envoi) | hors domaine | 250 | A | 1 | S | F | AUCUNE | Sécurité et fiabilité
+H5 | accounts/équipe (utilisateurs WORKSHOP, rôles, MFA) | hors domaine | 1 026 | A | 1 | M | M | DIR | Rôles centre d'appels et affilié absents (accounts/roles.py:54-100)
+H6 | media (médiathèque) | hors domaine | NON VÉRIFIÉ | A | 2 | S | F | AUCUNE | Photos produit
+H7 | inventory (mouvements de stock, lots) | hors domaine | 146 | A | 1 | S | F | AUCUNE | Cœur du stock
+H8 | WORKSHOP : menu, sections, recherche, tableau de bord | hors domaine | ≈1 150 | B | 2 | M | F | AUCUNE | Élaguer les entrées des modules reportés
+H9 | Campagnes de notification marketing (messaging.CampagneNotification) | hors domaine | ≈60 | D | 3 | S | F | AUCUNE | Aucun canal actif
+H10| Offres VIP (WORKSHOP fidelite/offres-vip, W069) | W069 | ≈60 | E | 3 | S | F | AUCUNE | Avec D07
+H11| Marchés et zones de livraison | hors domaine | NON VÉRIFIÉ | A | 1 | S | F | AUCUNE | Livraisons P1
+H12| API publique /api/* (63 chemins) | hors domaine | 1 800 (core/api_*.py) | B | 2 | M | M | AUCUNE | N'exposer que ce que le front utilise
+H13| Scripts de registre et documentation V7 | hors domaine | outils | A | 3 | S | F | AUCUNE | Hors produit
+
+------------------------------------------------------------------------------------------------------
+PARTIE 3 — ÉLÉMENTS P1 DE LA NOUVELLE ORIENTATION ABSENTS DU DÉPÔT (à créer ; hors périmètre de classement A–F)
+------------------------------------------------------------------------------------------------------
+Constat par recherche de mots-clés dans le dépôt (voir T1 de A1b_decisions.txt). « Absent » = aucune trace trouvée ; pas de preuve exhaustive.
+N1 | Vendeurs affiliés (rôle, inscription, tableau de bord) | absent | P1 | L
+N2 | Liens personnels et attribution des ventes (un seul niveau, aucune rémunération du recrutement) | absent | P1 | L
+N3 | Commissions (calcul, validation, annulation à remboursement) | absent (seules les commissions du prestataire de paiement existent) | P1 | L
+N4 | Retraits Mobile Money (décaissement vers affiliés) | absent (interface prestataire sans décaissement) | P1 | L
+N5 | Centre d'appels : réservation sans paiement confirmée par un agent | absent (orders.Reservation = blocage de stock automatique) | P1 | L
+N6 | Commandes assistées (canal « assisté » ; Commande.canal = web/app seulement) | absent | P1 | M
+N7 | WhatsApp : prise de commande et assistance (seul un lien d'affichage existe) | absent | P1 | M
+N8 | Achat sans e-mail obligatoire | à modifier (D01a) | P1 | S
+N9 | Rôles WORKSHOP centre d'appels et affilié, avec droits minimaux | absent | P1 | M
+
+------------------------------------------------------------------------------------------------------
+PARTIE 4 — SYNTHÈSE CHIFFRÉE (19 décisions, catégorie dominante par décision)
+------------------------------------------------------------------------------------------------------
+A CONSERVER ............ D13, D14, D15, D16, D19 (5)
+B SIMPLIFIER ........... D01, D02, D06, D10, D11, D12, D17, D18 (8)
+C RENDRE FACULTATIVE ... D03 (1)
+D MASQUER/DÉSACTIVER ... D04, D05 (2)
+E REPORTER ............. D07, D09 (2)
+F SUPPRIMER APRÈS VALID. D08 (1)
+Priorité 1 : D10 (ticket SAV), D13, D15, D17, D19 ; Priorité 2 : D01, D02, D03, D06, D11, D12, D14, D16, D18 ; Priorité 3 : D04, D05, D07, D08, D09.
+Ce qui est le plus risqué à toucher : D09 puis D06 puis D07/D08 (couplage au total de commande et aux remboursements) ; ce qui est sans risque :
+D04c (assistant), D11b, D12b, D18b (masquages d'interface).

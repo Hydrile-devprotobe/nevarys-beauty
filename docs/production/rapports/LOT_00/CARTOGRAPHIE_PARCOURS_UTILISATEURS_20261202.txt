@@ -1,0 +1,300 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — Cartographie des parcours utilisateurs
+==============================================================================
+Date de génération  : 2026-12-02 (UTC)
+Mission             : LOT 00 — architecture logicielle, audit technique et gouvernance de projet
+Expert principal    : Responsable produit
+Sous-spécialistes   : Analyste parcours
+Exécution           : agents spécialisés réels (un seul niveau, sous la coordination de l'assistant)
+Statut du rapport   : PASS (lecture du code ; aucun test utilisateur)
+Contenu             : texte de l'agent repris tel quel, sans réécriture (A3_parcours.txt)
+Règle               : rien n'est présenté comme vérifié sans preuve ; les mentions NON VÉRIFIÉ sont conservées.
+==============================================================================
+
+----- Source : A3_parcours.txt -----
+
+NÉVARYS BEAUTY — LOT 00 — A3 : CARTOGRAPHIE DES PARCOURS CLIENT
+Audit en lecture seule, 2 décembre 2026. Dépôt /home/user/nevarys-beauty, branche claude/nevarys-cameroun-b2c-fnskkl.
+Convention : chaque fait cite fichier:ligne lu. « NON VÉRIFIÉ » = non lu ou non exécuté (aucun test lancé, aucun serveur démarré).
+Aucune donnée client ni secret n'est reproduit.
+
+======================================================================
+0. RÉSUMÉ EXÉCUTIF
+======================================================================
+- RÉSERVATION SANS PAIEMENT : N'EXISTE PAS. Le seul objet « Reservation » (orders/models.py:183-194) est une réservation de STOCK
+  rattachée à une commande dont le paiement Mobile Money est lancé immédiatement (TentativePaiement créée dans la même transaction,
+  orders/services.py:450-457). Aucun écran, aucune route ni aucun statut ne permet « j'envoie une demande, le centre d'appels me rappelle ».
+- Parcours actuel fiche produit -> soumission : 3 écrans (fiche, panier, livraison/paiement), 2 chargements de page avant le formulaire,
+  7 champs obligatoires, puis un écran prestataire de paiement, puis le suivi (5 écrans au total). Aucun formulaire sur la fiche.
+- Suivi par lien privé : OPÉRATIONNEL et plutôt sain (HMAC-SHA256 + sel aléatoire 96 bits, empreinte seule en base, comparaison à temps constant,
+  masquage dans le journal Gunicorn, Referrer-Policy same-origin). Faiblesses : aucune expiration, aucune révocation/rotation par commande,
+  aucune limitation de débit sur /suivi/<jeton>/, limiteur de /suivi/ (retrouver) basé sur LocMemCache par processus.
+- Aucune limitation de débit sur la création de commande (web et API), aucune clé d'idempotence côté web (seulement côté API).
+- Libération automatique du stock : dépend de l'état terminal confirmé chez le prestataire ; une commande « à vérifier » garde son stock
+  réservé sans limite de temps (payments/services.py:125-133, 308-312).
+- E-mail seul canal sortant réel ; SMS « Non prévu » (entreprise/diagnostic.py:139-144) ; WhatsApp = simple lien de profil dans le pied de page.
+- Décisions propriétaire datées 2026-11-28 (docs/v7/18-REFONTE-MENU-WORKSHOP.md:3-4) : commande assistée WhatsApp « non prioritaire »,
+  paiement à la livraison « non (ni proposé ni développé) ». À CONFRONTER à l'exigence V1 (« à étudier, ni exclu ni validé ») : conflit de cadrage à arbitrer.
+
+======================================================================
+1. CARTOGRAPHIE DES PARCOURS ACTUELS
+======================================================================
+
+1.1 Routes publiques BEAUTY (nevarys/urls_beauty.py)
+- Découverte : accueil 18, boutique 19, collections 20-21, produit/<slug> 22, coffrets 29-30, box 31-35, conseils 36-38, promotions 26-27.
+- Achat : panier/ 72, panier/ajouter/ 73, panier/modifier/ 74, commande/ 75, commande/retour/ 76, paiement-simule/<reference>/ 90,
+  paiements/notifications/<fournisseur>/ 91.
+- Suivi et après-vente : suivi/ 77 (retrouver), suivi/<jeton>/ 78, statut 79, sav 80, avis 81, annuler 82, retour 83, remboursement 84,
+  recu 85, justificatif.pdf 86 ; compte/ 24, compte/messagerie/ 44-47, contact/ 41-43.
+- API mobile : api/checkouts 153, api/checkouts/<uuid> 154 ; api/orders… 95-101 ; api/cart/quote 94.
+
+1.2 PARCOURS A — Achat invité web (le parcours principal)
+Écran 1 — Fiche produit /produit/<slug>/ (storefront/views.py:192-224 ; gabarit storefront/templates/storefront/_fiche.html).
+  - Choix de variante : formulaire GET à radios, envoi automatique (data-envoi-auto) = rechargement de page (_fiche.html:17).
+  - AUCUN champ quantité sur la fiche : le formulaire « Ajouter au panier » n'envoie que le SKU (_fiche.html:26) ;
+    panier_ajouter appelle ajouter_au_panier sans quantité (storefront/achat.py:146-151 ; défaut 1, orders/services.py:204-205).
+  - Action : bouton « Ajouter au panier » (POST /panier/ajouter/, achat.py:124-153) -> redirection vers le panier (achat.py:153).
+Écran 2 — Panier /panier/ (achat.py:81-112). Ajustement de quantité par boutons +/- (POST /panier/modifier/, achat.py:156-168),
+  code promo, carte cadeau. Bouton « Continuer vers la livraison » = lien GET (panier.html:55).
+Écran 3 — Livraison et paiement /commande/ (achat.py:243-352 ; commande.html). Un seul formulaire POST.
+  Champs de CommandeForm (achat.py:174-203) :
+    zone (ville, radio, obligatoire), quartier (liste déroulante filtrée par ville, obligatoire), repère (facultatif), nom complet (obligatoire),
+    téléphone (obligatoire, +237, validé libphonenumber, orders/services.py:154-162), e-mail (obligatoire, reçu et lien de suivi),
+    opérateur Mobile Money (obligatoire, MTN présélectionné, commande.html:51), cgv (case obligatoire), total_attendu (caché).
+  => 7 champs obligatoires, dont 3 de saisie clavier (nom, téléphone, e-mail), 2 sélections (ville, quartier), 1 radio présélectionnée, 1 case.
+  => La V1 demande : nom, prénom, téléphone, ville, quartier. Écarts : prénom absent (un seul champ « nom complet », achat.py:183),
+     e-mail OBLIGATOIRE (achat.py:189 ; valider_coordonnees refuse sans « @ », orders/services.py:184-186), opérateur et CGV imposés.
+Écran 4 — Prestataire de paiement : si tentative en attente avec url_paiement, redirection (achat.py:321-323). En recette = page simulée
+  (achat.py:572-608, seulement si NEVARYS_PAIEMENT_ADAPTATEUR == "simule" et hors production, achat.py:568-569). Adaptateur Notch Pay préparé
+  (payments/fournisseurs/notchpay.py) ; défaut de configuration = « simule » (nevarys/settings/base.py:210).
+Écran 5 — Retour /commande/retour/ (achat.py:358-376) puis suivi /suivi/<jeton>/ (achat.py:396-444).
+
+Compte des clics depuis la fiche, cas nominal (variante déjà sélectionnée, quantité 1, adresse à saisir) :
+  1 (Ajouter au panier) + 1 (Continuer vers la livraison) + 1 (ville) + 1-2 (quartier) + 3 champs texte + 1 (CGV) + 1 (Payer) = 8-9 interactions
+  et 3 changements de page avant soumission (fiche -> panier -> commande -> POST), sans compter le changement de variante (1 clic + rechargement).
+  Quantité > 1 : 1 clic « + » supplémentaire par unité, uniquement au panier.
+  Estimation du temps : NON VÉRIFIÉ (aucun test utilisateur) ; la V1 vise < 60 s, 3 écrans maximum avant soumission : le nombre d'écrans (3) est
+  tangent à la limite, mais le critère « formulaire sur la fiche, sans panier intermédiaire » n'est PAS tenu.
+Étapes évitables pour un client venu de WhatsApp/affilié : panier (écran 2) ; e-mail obligatoire ; choix d'opérateur ; page prestataire (si réservation).
+Autres frictions : le panier est stocké côté serveur et lié à la session (orders/services.py:195-201) : un client arrivant par lien
+  externe sur une autre session repart d'un panier vide.
+
+Panier et promotions : evaluer() des promotions au panier (achat.py:57-61) ; carte cadeau (achat.py:63-68). Hors périmètre réservation.
+
+1.3 PARCOURS B — Achat avec compte
+- Compte FACULTATIF : l'achat invité reste inchangé (scripts/v7/ecrire_fiche_decisions.py:20 le consigne). Client distinct de accounts.User
+  (customers/models.py:19-24 : e-mail unique, téléphone facultatif).
+- Si connecté : préremplissage nom/téléphone/e-mail et adresses (achat.py:217-238), rattachement de la commande au compte (achat.py:312-313).
+- Rattachement a posteriori des commandes invitées par e-mail vérifié (customers/services.py:231-236). Inscription par code OTP e-mail
+  6 chiffres, 10 min, 5 essais (scripts/v7/consigner_decisions.py:14 ; customers/services.py:138-146).
+- Code de parrainage mémorisé en session au clic sur /parrainage/<code>/ puis appliqué UNIQUEMENT à l'inscription (loyalty/views.py:167-172 ;
+  customers/views.py:105). Il n'est pas lié aux commandes invitées.
+
+1.4 PARCOURS C — Suivi par lien privé
+- Lien : /suivi/<jeton>/ (urls_beauty.py:78). Jeton rendu en redirection après création (achat.py:320, 324), dans l'e-mail (orders/messages.py:10-11),
+  dans la réponse API (storefront/api.py:38).
+- Retrouver sans lien : /suivi/ référence + téléphone (achat.py:465-492). Limite : 5 essais / 15 min / IP, compteur LocMemCache (achat.py:468-479).
+- La page de suivi mémorise la commande en session (achat.py:397-398, 5 dernières), actualise le statut toutes les 10 s (achat.py:447-460),
+  permet : rouvrir le paiement, remettre au panier, annuler, retourner, SAV, avis, reçu, justificatif PDF.
+
+1.5 PARCOURS D — Après-vente
+- Annulation avant préparation (orders/apres_vente.py:43-121), retour guidé/échange (suivi/<jeton>/retour/…), demande de remboursement,
+  SAV libre (achat.py:498-544, accusé par e-mail via outbox achat.py:524-526). Remboursements manuels tracés (payments/services.py:379-434).
+- Messagerie client : conversation avec jeton propre pour invité (messaging/services.py:143, 151, 160-163), limitation par IP
+  (messaging/views.py:29-31, NEVARYS_MESSAGES_PAR_HEURE = 6, base.py:295).
+
+1.6 PARCOURS E — Mobile (API)
+- POST /api/checkouts avec Idempotency-Key obligatoire 8-100 caractères (storefront/api.py:94-96), empreinte de requête (api.py:108), rejeu = même commande
+  et même jeton (api.py:109-145). Le jeton fait office de porteur (api.py:59-61, 148-160). Canal « app » (api.py:117).
+
+======================================================================
+2. ÉTATS ET TRANSITIONS DES OBJETS
+======================================================================
+2.1 Commande (orders/models.py:70-122). Deux axes séparés, plus l'annulation :
+  - statut_paiement (orders/models.py:81-83) : en_attente, paye, echoue, expire, a_verifier (orders/models.py:43-48).
+  - statut_logistique (84-86) : aucune, a_preparer, en_preparation, expediee, livree, bloquee (orders/models.py:51-57).
+  - annulation : champs annulee_le, annulation_par, motif_annulation (108-110) ; PAS un statut de l'énumération.
+  - AUCUN statut « commande » (demande, réservée, confirmée) : il n'existe pas d'axe « statut_commande ».
+  - Canal (orders/models.py:60-62) : WEB et APP uniquement. Aucun canal téléphone, WhatsApp, affilié, centre d'appels.
+2.2 TentativePaiement (payments/models.py:8-19) : creee, en_attente, reussie, echouee, expiree, annulee, indeterminee, incoherente.
+  STATUTS_ACTIFS (19) ; une seule tentative active par commande par contrainte (payments/models.py:46-47).
+2.3 Reservation de stock (orders/models.py:177-194) : active, convertie, liberee ; unique (commande, variante).
+2.4 Transitions pilotées par payments/services.py :
+  - Création : commande en_attente + tentative creee + stock réservé (orders/services.py:396-458).
+  - Succès vérifié : tentative reussie, consommer_reservations (stock physique et réservé décrémentés, MouvementStock « vente », orders/services.py:481-501),
+    commande paye + logistique a_preparer, reçu en file (payments/services.py:168-183).
+  - Échec/annulation/expiration confirmés : liberer_reservations (stock réservé restitué, carte cadeau restituée, orders/services.py:504-517),
+    commande echoue/expire (payments/services.py:199-211).
+  - Incohérence (montant/référence/devise) : a_verifier + logistique bloquee (payments/services.py:155-167).
+  - Succès tardif après libération : a_verifier + bloquee ; réaffectation par la Direction (payments/services.py:184-197 ; orders/services.py:520-548).
+  - Le statut n'est jamais pris dans une notification ni dans l'URL de retour, toujours relu chez le prestataire (payments/services.py:6-8, 272 ; achat.py:370).
+2.5 Séparation des états : paiement, logistique, annulation, SAV (DemandeSAV orders/models.py:232-250), remboursement (Remboursement) sont des objets
+  ou axes distincts. Distinction commande / encaissement : la commande « payée » n'est reconnue que sur tentative reussie vérifiée.
+  Distinction réservation commerciale / commande : ABSENTE.
+
+======================================================================
+3. RÉSERVATION DE STOCK : DURÉE, EXPIRATION, REMISE EN DISPONIBILITÉ
+======================================================================
+- Durée : NEVARYS_RESERVATION_MINUTES = 15 par défaut (nevarys/settings/base.py:212) ; reservation_expire_le posé à la création
+  (orders/services.py:422). Affiché au client « réservés jusqu'à HH:MM » (suivi.html:18).
+- Blocage du stock : Variante.stock_reserve incrémenté sous verrou ordonné par clé primaire (orders/services.py:319-325, 443-445) ;
+  disponible = stock_physique - stock_reserve (catalog/models.py:331-335). Contraintes en base : réservé >= 0, réservé <= physique (catalog/models.py:308-311).
+- Expiration AUTOMATIQUE : tâche de fond « nevarys_taches » (payments/management/commands/nevarys_taches.py:40-67, intervalle 30 s, ligne 35)
+  appelle reconcilier() (nevarys_taches.py:45). reconcilier (payments/services.py:282-313) :
+    * ne traite que les tentatives actives créées depuis > 60 s (NEVARYS_PAIEMENT_DELAI_VERIFICATION, base.py:213) ;
+    * si reservation_expire_le est dépassé et tentative en_attente : demande l'annulation au prestataire puis relit ; la réservation n'est
+      libérée QUE sur état terminal impayé confirmé (payments/services.py:299-307) ;
+    * au-delà de 60 min (NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES, base.py:214) : statut a_verifier, « rapprochement manuel requis »
+      (payments/services.py:308-312). Dans cet état le stock RESTE RÉSERVÉ (aucune libération dans _marquer_a_verifier, 125-133).
+  => L'expiration n'est donc PAS une expiration par horloge : elle est conditionnée à une réponse du prestataire. Notch Pay : annuler = DELETE
+     (notchpay.py:154-157), non éprouvé en réel (NON VÉRIFIÉ : adaptateur réel non testé sur compte vivant).
+  => Aucune expiration pour une commande sans tentative active (cas d'une commande payée à 100 % par carte cadeau, qui n'a pas de tentative :
+     orders/services.py:459-468).
+- Remise en disponibilité : liberer_reservations (orders/services.py:504-517) ; annulation manuelle par l'équipe avec motif obligatoire
+  (orders/apres_vente.py:66-67 ; payments/services.py:319-340, 343-368).
+- Incident : ajuster() refuse un stock physique inférieur au réservé (inventory/services.py:98-102) : protège contre la sur-vente en gestion.
+
+======================================================================
+4. SÉCURITÉ DU JETON DE SUIVI
+======================================================================
+Génération (orders/services.py:121-130) : jeton = base64url( HMAC-SHA256( SECRET_KEY, "nevarys-suivi:" + id_commande + ":" + jeton_sel ) ), sans padding.
+  - jeton_sel = secrets.token_hex(12) = 96 bits aléatoires, propres à la commande (orders/services.py:398).
+  - id_commande = UUID v4 (orders/models.py:71). Sortie HMAC 256 bits = 43 caractères ; entropie utile >= 96 bits (sel) + 122 bits (UUID), donc non devinable.
+Stockage : la base ne contient que jeton_sel et jeton_empreinte = SHA-256(jeton), unique (orders/models.py:73-74 ; services.py:133-134, 424).
+  Le jeton lui-même n'est jamais stocké ; il est recalculable par le serveur (nécessaire pour l'e-mail, orders/messages.py:10-11).
+Vérification : recherche par empreinte puis hmac.compare_digest sur le jeton recalculé (orders/services.py:137-143) ; longueur bornée à 64.
+Expiration / révocation : AUCUNE. Le jeton est valable tant que la commande existe ; aucune date d'expiration ni champ de révocation
+  (grep « expir » sur la commande : seulement reservation_expire_le). Pas de rotation par commande. Conséquence : changer SECRET_KEY invalide TOUS
+  les jetons (dérivation HMAC) et casse les liens d'e-mails déjà envoyés. Risque de continuité à noter pour toute rotation de secret.
+Transport : URL en chemin (urls_beauty.py:78) ; Referrer-Policy « same-origin » (nevarys/settings/base.py:164 ; commentaire achat.py:443) ;
+  réponse suivi en never_cache (achat.py:394) ; pages marquées noindex (achat.py:438) ; robots.txt Disallow /suivi (storefront/views.py:232-234).
+Journalisation : Gunicorn masque /suivi/*, /api/checkouts/*, /paiement-simule/* et n'écrit pas la chaîne de requête (core/journal_gunicorn.py:16-31 ;
+  deploy/gunicorn.conf.py:18-20). Caddy : NON VÉRIFIÉ (deploy/Caddyfile non lu en détail).
+  ÉCART : /contact/<jeton>/ (messagerie) n'est PAS masqué (motifs de journal_gunicorn.py:16-20 : pas de /contact/). Le jeton de conversation
+  (token_urlsafe(24), messaging/services.py:143) apparaîtrait dans les journaux d'accès.
+Limitation de débit : /suivi/<jeton>/ et /suivi/<jeton>/statut/ sans limiteur ; seul /suivi/ (retrouver) en a un (achat.py:468-479), basé sur
+  django.core.cache LocMemCache (base.py:222), c'est-à-dire un compteur par processus (2 workers Gunicorn, deploy/gunicorn.conf.py:6), remis à zéro à chaque redémarrage.
+  Plafond effectif réel > 5 essais ; contournable par rotation d'IP.
+Faiblesse du « retrouver » : référence « NV- » + 6 caractères d'un alphabet de 31 (orders/services.py:42, 269 ; 31^6 ≈ 8,9·10^8) + téléphone exact.
+  Pour un attaquant connaissant le téléphone de la cible, énumération de référence limitée seulement par le compteur ci-dessus.
+Jeton et affichage d'e-mail : le lien complet est affiché sur la page de suivi (« lien », achat.py:440) ; un partage d'écran expose l'accès.
+Verdict : bon niveau pour un lien privé d'invité ; à renforcer pour un usage « centre d'appels / affilié » (expiration, révocation, limite de débit,
+  limiteur partagé en base ou Redis, masquage /contact/).
+
+======================================================================
+5. DOUBLE SOUMISSION, LIMITATION DE DÉBIT, ANTI-ABUS
+======================================================================
+- Côté navigateur : script d'envoi unique des formulaires POST (static/js/menu.js:93-106).
+- Côté serveur WEB : pas de clé d'idempotence (creer_commande appelé sans cle_idempotence, achat.py:280-291). Le panier est vidé après succès
+  (achat.py:314), ce qui rend un second POST séquentiel inoffensif (redirection vers panier vide, achat.py:247-248). Deux POST simultanés de la
+  même session ne sont protégés par aucun verrou sur le panier (lecture des lignes sans verrou, achat.py:245-246) : double commande/double réservation
+  théoriquement possible. Statut : NON VÉRIFIÉ par exécution.
+- Côté API : idempotence par en-tête, contrainte d'unicité et reprise sur IntegrityError (storefront/api.py:94-145 ; orders/models.py:75).
+- Limitation de débit existante : connexion équipe (django-axes, base.py:138-148), connexion/OTP client (customers/services.py:138-146 ; authentifier, 241 et suivantes),
+  codes promo par IP (promotions/views.py:26-36 ; base.py:285), messages (messaging/views.py:29-31), retrouver (achat.py:468-479).
+  ABSENTE pour : création de commande web, POST /api/checkouts (csrf_exempt, api.py:90-93), ajout au panier, formulaire de contact hors messagerie.
+- Plafonds de quantité : 10 par ligne (orders/services.py:43 ; orders/models.py:35).
+- Abus de réservation de stock : un anonyme peut immobiliser du stock 15 min par commande, sans limite de commandes simultanées (aucun plafond par IP,
+  téléphone ou session). Risque faible aujourd'hui car chaque réservation s'accompagne d'une demande de paiement ; il devient élevé si la
+  réservation devient gratuite (voir A3_commandes_assistees.txt, §6).
+
+======================================================================
+6. MESSAGES ET NOTIFICATIONS
+======================================================================
+- File sortante « outbox » : idempotente par clé (operations/outbox.py:18-29), envoi par la tâche de fond avec 5 essais et recul exponentiel
+  (outbox.py:15, 54-85). Canal : e-mail uniquement (send_mail, outbox.py:70).
+- Types envoyés (mettre_en_file) : reçu (paiement confirmé : payments/services.py:182 ; carte cadeau totale : orders/services.py:468), annulation
+  (orders/apres_vente.py:119), accusé SAV (achat.py:524 ; apres_vente.py:253), expédition et livraison (workshop/commandes.py:139-142),
+  comptes (customers/services.py:111, 196, 296, 324), abonnements Box (boxes/services.py:149, 198, 238, 308).
+  Modèles : orders/templates/emails/{recu,expedition,livraison,annulation,accuse_sav}(.txt|_sujet.txt).
+- AUCUN message à la création de commande impayée (pas d'accusé « demande reçue »), aucun message de relance de paiement, aucun message
+  « réservation confirmée / expirée ».
+- Notification interne dans le compte client (messaging/services.py:277-294) calquée sur l'outbox ; titres limités à 5 types (277-283).
+- SMS : « Non prévu » (entreprise/diagnostic.py:139-144). Push : préparé, aucun fournisseur (entreprise/diagnostic.py:146 ; messaging/models.py:157-166).
+  WhatsApp : aucun envoi ; seul le lien de profil renseigné dans l'entreprise (entreprise/models.py:27, 55) affiché en pied de page
+  (storefront/templates/storefront/base.html:62). Le diagnostic externe SMTP : « préparé ; activation sur autorisation du propriétaire »
+  (entreprise/diagnostic.py:125-130).
+
+======================================================================
+7. LIENS DE PARTAGE EXISTANTS
+======================================================================
+- Lien de campagne : Campagne.lien_campagne() = URL de destination + UTM (campaigns/models.py:170-180), canaux Instagram, Facebook, WhatsApp, TikTok,
+  affichage/QR, autre (campaigns/models.py:34-50), diffusion MANUELLE (docstring 178). Les UTM sont GÉNÉRÉS mais jamais LUS par la boutique :
+  aucun utm_ dans storefront/, core/, orders/, analytics/ (grep : fichiers concernés = campaigns, workshop/formulaires.py, gabarits campagnes).
+  => aucune attribution de commande à une campagne.
+- Lien de parrainage : /parrainage/<code>/ (urls_beauty.py:62 ; loyalty/views.py:167-172) -> session -> inscription (customers/views.py:105).
+  Récompense en POINTS à la première commande payée ET livrée du filleul (loyalty/parrainage.py:1-5, 141-190 ; déclenchée à la livraison,
+  workshop/commandes.py:143-144). Ce n'est PAS un lien d'affilié à commission.
+- Bouton « partager » produit, lien wa.me, message prérempli : AUCUN (grep wa.me / navigator.share : absent des gabarits BEAUTY ; NON VÉRIFIÉ pour static/js).
+- Lien de suivi privé : partage possible mais non conçu pour (affiché achat.py:440).
+- ?variante=<sku> sur la fiche produit : sélectionne la variante (storefront/views.py:199 ; noindex 215). Seul paramètre d'URL pré-sélectionnant le produit.
+
+======================================================================
+8. CE QUI MANQUE POUR « FICHE PRODUIT -> FORMULAIRE DIRECT » (RÉSERVATION SANS PAIEMENT)
+======================================================================
+Existant réutilisable : fiche (_fiche.html), validation des coordonnées (orders/services.py:165-189), normalisation téléphone E.164 (154-162),
+  zones et quartiers livrables (catalog.ZoneLivraison, orders/services.py:167-177), verrouillage de stock ordonné (319-326), outbox e-mail (operations/outbox.py),
+  jeton de suivi (121-143), audit (operations/models.py:7-), CRM client (customers/crm.py), tickets (messaging).
+Manque (liste ferme) :
+  M1  Modèle de « demande de réservation » ou statut commande avant paiement (aucun axe statut_commande ; orders/models.py:81-86) et canal d'origine (:60-62).
+  M2  Service de création SANS TentativePaiement et SANS exigence d'opérateur/e-mail/CGV : creer_commande impose opérateur (orders/services.py:300-301),
+      e-mail (:184-186), crée la tentative si total > 0 (:450-457).
+  M3  Bloc formulaire sur la fiche : quantité, nom, prénom, téléphone, ville, quartier, bouton « Confirmer ma réservation » ; prénom à ajouter à Coordonnees
+      (orders/services.py:54-61) ; quartier : liste fermée par ville (orders/services.py:171-177), à confirmer.
+  M4  Règle de blocage de stock et d'expiration propres à la réservation (orders/services.py:422 + payments/services.py:299-312 supposent un paiement).
+  M5  Écran/queue centre d'appels, rôle d'équipe dédié, journal d'appels (accounts/roles.py:15-17 : trois rôles seulement, aucun rôle opérations/vente).
+  M6  Notifications : accusé immédiat au client, alerte à l'équipe, rappels, expiration (aucun type dans messaging/services.py:277-283).
+  M7  Anti-abus : plafonds par téléphone/IP/session, limiteur partagé (LocMemCache insuffisant, base.py:222), vérification légère (OTP SMS indisponible).
+  M8  Transformation réservation -> commande payable (lien de paiement envoyé ensuite) ou commande à payer à la livraison (non validé).
+  M9  Capture d'origine (UTM, code affilié, canal) à l'ouverture du lien et persistance (aucun middleware ne lit ref/utm).
+  M10 Comptabilité : séparer réservation / confirmée / encaissée (workshop/finance.py:145 ne compte que statut_paiement = PAYE).
+
+======================================================================
+9. VARIANTES DE PARCOURS PROPOSÉES (sans en retenir une)
+======================================================================
+Hypothèse commune : lien -> fiche -> variante + quantité -> nom, prénom, téléphone, ville, quartier -> « Confirmer ma réservation » -> page de
+confirmation avec lien de suivi privé ; l'entreprise reçoit une demande ; le centre d'appels rappelle.
+
+VARIANTE A — Formulaire en bas de la fiche (même page), soumission directe
+  Écrans : 1 (fiche avec formulaire) + 1 (confirmation) = 2.
+  Champs : variante, quantité, nom, prénom, téléphone, ville, quartier = 5 saisies + 2 choix.
+  + Meilleur taux de conversion attendu ; aucun rechargement ; cohérent avec « formulaire directement sur la fiche ».
+  + Variante et quantité figées dans la page ; lien partageable ?variante= déjà existant (storefront/views.py:199).
+  - Charge la fiche (déjà dense, _fiche.html) ; deux modes d'achat côte à côte (« Réserver » et « Ajouter au panier ») à hiérarchiser.
+  - Nécessite JS pour filtrer les quartiers par ville (modèle : static/js/beauty.js:20-40) ; sans JS : liste complète.
+  Effort relatif : moyen (nouveau service + bloc de gabarit + vue POST).
+
+VARIANTE B — Volet / fenêtre modale sur la fiche (« Réserver en 1 minute »)
+  Écrans : fiche + volet (même URL) + confirmation = 2-3.
+  + Fiche épurée ; le client voit le produit pendant la saisie ; réutilisable sur carte produit (_carte.html) et boutique.
+  - Plus complexe (accessibilité, focus, mobile), dépendance JS plus forte ; risque de régression CSP (core/middleware.py:25).
+  - Soumission AJAX = gestion d'erreurs supplémentaire.
+  Effort : moyen à élevé.
+
+VARIANTE C — Page de réservation dédiée mono-produit /reserver/<slug>/ (lien court pour WhatsApp et affiliés)
+  Écrans : lien -> page de réservation (rappel produit + formulaire) + confirmation = 2.
+  + Parcours le plus court pour clients venant d'un lien externe ; capture d'origine simple (ref= dans l'URL, un seul point d'entrée à instrumenter) ;
+    facile à tester A/B ; collaborateurs/affiliés partagent un lien unique par produit/variante/quantité.
+  - Duplique en partie la fiche (SEO : à noindex, comme /panier) ; le client ne voit pas la description complète ; un écran de plus si il faut revenir au produit.
+  Effort : faible à moyen (page simple) mais ajoute une route et un gabarit.
+
+Compatibilité avec les contraintes V1 :
+  - Aucun passage par accueil/catalogue/panier : A, B et C le respectent.
+  - Compte facultatif : les trois ; rattachement par téléphone/e-mail vérifié ultérieur (cf. customers/services.py:231-236).
+  - Suivi par lien privé : réutiliser le mécanisme jeton (orders/services.py:121-143), à compléter par une expiration.
+  - Paiement à la livraison : à étudier, non validé. Décision du 2026-11-28 le qualifie « non » (docs/v7/18-REFONTE-MENU-WORKSHOP.md:3-4) ; arbitrage requis.
+Recommandation d'étude (non définitive) : tester C comme point d'entrée des liens WhatsApp/affiliés, et A comme version « fiche » du site ; B seulement si le volet est déjà un composant de design.
+
+======================================================================
+10. ÉCARTS ET RISQUES PRIORITAIRES
+======================================================================
+1. Pas de réservation sans paiement ni de file d'appel : fonction cœur de la V1 absente (manques M1-M10).
+2. Formulaire non direct : 3 écrans avant soumission, quantité uniquement au panier, e-mail obligatoire, opérateur imposé.
+3. Expiration de stock dépendante du prestataire ; a_verifier maintient le stock bloqué sans limite (payments/services.py:125-133).
+4. Aucune limitation de débit sur la création de commandes ni sur /suivi/<jeton>/ ; LocMemCache non partagé entre workers (base.py:222).
+5. Jeton de suivi sans expiration ni révocation ; dépendance à SECRET_KEY (rotation = perte de tous les liens).
+6. /contact/<jeton>/ non masqué dans le journal Gunicorn (core/journal_gunicorn.py:16-20).
+7. UTM générés mais jamais capturés ; aucun canal « téléphone / WhatsApp / affilié » dans orders.models.Canal (orders/models.py:60-62).
+8. SMS et WhatsApp non prévus : seul l'e-mail relie le client ; en Cameroun l'e-mail obligatoire est un frein (hypothèse métier, NON VÉRIFIÉE par données).
+9. Décisions propriétaire du 2026-11-28 (WhatsApp non prioritaire, paiement à la livraison non) en tension avec le périmètre V1 : arbitrage à consigner.
+10. Défaut d'adaptateur de paiement = « simule » (base.py:210) : confirmer que la production force Notch Pay (NON VÉRIFIÉ : réglages production non lus en détail).

@@ -1,0 +1,167 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — Inventaire des fonctionnalités existantes
+==============================================================================
+Date de génération  : 2026-12-02 (UTC)
+Mission             : LOT 00 — architecture logicielle, audit technique et gouvernance de projet
+Expert principal    : Architecte principal
+Sous-spécialistes   : Analyste dépôt ; spécialiste données
+Exécution           : agents spécialisés réels (un seul niveau, sous la coordination de l'assistant)
+Statut du rapport   : PASS (aucun test exécuté par l'agent ; voir état de référence)
+Contenu             : texte de l'agent repris tel quel, sans réécriture (A1a_inventaire.txt)
+Règle               : rien n'est présenté comme vérifié sans preuve ; les mentions NON VÉRIFIÉ sont conservées.
+==============================================================================
+
+----- Source : A1a_inventaire.txt -----
+
+NÉVARYS BEAUTY — LOT 00 — A1a : INVENTAIRE DÉPÔT, SIMULÉ/RÉEL, RISQUES
+Date : 2 décembre 2026 — Mode lecture seule — Dépôt /home/user/nevarys-beauty (branche claude/nevarys-cameroun-b2c-fnskkl)
+Méthode : lecture du code, grep, comptages shell. Aucun test ni serveur lancé. « NON VÉRIFIÉ » = non constaté dans le code lu.
+Comptages : « modèles » = classes héritant de Model dans models.py (hors énumérations) ; « tests » = occurrences de « def test_ » ;
+« lignes » = lignes de .py hors migrations et hors tests. Total dépôt : 994 « def test_ » Python dans 62 fichiers (le rapport
+docs/v7/RAPPORT_FINAL_V7_NEVARYS.txt:30 annonce 989 tests Django verts + 30 tests mobiles ; écart de 5 = méthodes non collectées ou
+helpers, NON VÉRIFIÉ sans lancer la suite). Mobile : 38 occurrences it/test dans mobile/tests et mobile/src, 3 977 lignes TS/TSX dans mobile/src.
+
+=====================================================================================================================
+1. INVENTAIRE PAR APPLICATION DJANGO (24 applications ; « identite/ » est un dossier de logos, pas une application)
+=====================================================================================================================
+Routes : BEAUTY = nevarys/urls_beauty.py (140 path(), dont 63 « api/… », 1 include media, 1 assistant, 1 customers = 26 routes) ;
+WORKSHOP = workshop/urls.py (154 path()) + accounts/urls.py (5) + admin Django + media. Attribution par application = module de la vue
+(approximative pour storefront/core qui portent beaucoup de vues). Surface WORKSHOP isolée par hôte (StaffAccessMiddleware,
+accounts/middleware.py:31-55 ; MFA obligatoire sauf recette, nevarys/settings/base.py:134).
+
+App            Mod. Lignes Fich.test Tests  Rôle (preuve)                                          Routes B/W/API            Dépend de
+-------------- ---- ------ --------- ----- ------------------------------------------------------ ------------------------- ----------------------------------------
+accounts         3   1026      4       41   Comptes équipe, rôles (3 groupes), MFA TOTP,           0 / 5 + admin / 0         customers, operations
+                                            habilitations (accounts/models.py ; roles.py:1-40)
+analytics        2    620      1       18   Rapports planifiés, exports (RapportPlanifie,           0 / 11 (workshop) / 0     campaigns, catalog, customers, giftcards,
+                                            ExportRapport ; services.py)                                                     loyalty, orders, payments, promotions
+assistant        0    104      0        0   Assistant IA PRÉPARÉ, aucun fournisseur actif           1 / 0 / 0                 catalog, storefront
+                                            (assistant/fournisseurs.py:1-6, 31-33)
+boxes            3   1078      2       56   Formules, abonnements Box à renouvellement MANUEL,      ~12 / 14 / 8             catalog, customers, entreprise, operations,
+                                            échéances (boxes/models.py:1 ; services.py:268)                                  orders, payments, storefront
+campaigns        2    399      1       17   Campagnes éditoriales + liens UTM (campaigns/          0 / 5 / 0                 catalog, media, operations
+                                            models.py:37-49 ; tests:210-219)
+catalog         15   2108      2       19   Marché, zones de livraison, catégories, marques,       ~8 (boutique, collection, 0 / 9+3+3+1 / 5          campaigns, inventory, media, operations,
+                                            familles olfactives, produits, variantes, prix,         produit) via storefront                           orders
+                                            images, collections, composants (catalog/models.py)
+contents         2    373      1       17   Articles (« conseils »), FAQ, À propos                  ~5 / 7 / 3                 operations, storefront
+core             0   2173     11      104   API mobile (api_*.py), middleware CSP, sondes,         0 / 0 / ~45 API           (presque toutes : colle API)
+                                            réseau, journal Gunicorn (core/middleware.py)
+customers        9   2111      2      102   Comptes clients FACULTATIFS (OTP e-mail), adresses,    26 / 8 (CRM) / ~12 API    catalog, core, loyalty, operations, orders,
+                                            consentements, favoris, jetons API, CRM (Contact)                                reviews, storefront
+entreprise       2    414      1       30   Profil entreprise (liens sociaux dont lien_whatsapp,    0 / 7 (réglages) / 0      media, operations, orders
+                                            entreprise/models.py:27), préférences d'affichage
+giftcards        3    769      1       37   Cartes cadeaux (dénominations, solde, mouvements)       4 / 4 / 4                  catalog, core, customers, loyalty,
+                                                                                                                             operations, orders, payments, storefront
+inventory        2    146      1        6   Lots fournisseurs, mouvements de stock append-only      0 / 5 (stock) / 0         catalog
+                                            (inventory/models.py:6-76)
+logistics        6    539      1       19   Paramètres logistiques, checklist de préparation,       0 / 5 / 0                  catalog, inventory, operations, orders
+                                            inventaire physique, réappro, import produits
+loyalty          5   1092      2       55   Programme PRIVILÈGE (points, niveaux, récompenses) +   ~12 / 12 / 3               customers, operations, orders, payments,
+                                            PARRAINAGE CLIENT en points (loyalty/parrainage.py:1-5)                          promotions
+media           1    838      2       21   Médiathèque : décodage/réencodage, dérivés 4:5          1 / 4 / 0                  campaigns, catalog, operations
+messaging       8    772      1       27   Conversations/tickets, pièces jointes, satisfaction,    ~9 / 3+2+1 / 3             core, customers, operations, orders,
+                                            notifications, AppareilPush (jeton seul)                                         storefront
+operations      2    250      0        0   AuditEvent (59 actions) + OutboxMessage (file e-mail)   0 / 0 / 0                  boxes, customers, messaging, orders
+                                            (operations/models.py:6 ; outbox.py:18-54). Testé indirectement par les autres apps.
+orders          8   1314      3       72   Panier, Commande, Ligne, Réservation (stock), SAV,      ~22 (panier, commande, suivi)/ ~10 / 12 API
+                                            Politique (orders/models.py:13-274)                    3 (commandes, sav…)       catalog, giftcards, inventory, operations,
+                                                                                                                             payments, promotions
+payments        6   1249      4       44   Tentative, Événement (webhook dédupliqué), Versement   2 (notification, simulé)/ analytics, boxes, giftcards, loyalty,
+                                            (relevé importé), Remboursement, PaiementSimule         7 finance / 0            operations, orders, supervision
+promotions       3    477      1       47   Promotions, codes, bannières                            3 / 10 / 1                 catalog, core, customers, loyalty, storefront
+reviews          1    249      1       27   Avis vérifiés (preuve d'achat), modération              1 / 2 / 1                  operations, orders, storefront
+storefront       0   1341      8       85   Vues BEAUTY : accueil, panier, commande, suivi, aide,   ~40 / 0 / 2                campaigns, catalog, core, customers,
+                                            légal, SAV (storefront/achat.py, views.py, legal.py)                             entreprise, giftcards, media, operations,
+                                                                                                                             orders, payments, promotions, reviews
+supervision      4    253      1       12   Passages de tâches, sauvegardes déclarées, incidents    0 / 6 / 0                  entreprise, operations
+workshop         0   6988     13      138   Portail interne : 154 routes, 8 groupes de menu         0 / 154 / 0                20 applications (agrégateur)
+                                            (docs/v7/18-REFONTE-MENU-WORKSHOP.md ; workshop/sections.py)
+mobile/ (Expo)   —   3977      6 fichiers 38 (it/test)  Application React Native : catalogue, panier, commandes,  consomme /api/…           —
+                     (TS/TSX)                            compte, Box, club, support (mobile/src/screens/*)
+Hors Django : scripts/ (outils de registre V7, audits Chromium), design/prototype (prototype JS), deploy/ (Compose, Gunicorn, GCP).
+
+Remarques d'inventaire
+- accounts a une colonne « modèles » de 3 (User, UserManager exclu → 2 modèles réels : User, Habilitation non gérée) ; analytics, supervision, etc. OK.
+- Le registre officiel du projet est docs/v7/inventaire-344.csv ; ETAT.md:11 annonce 315/344 « complet testé » (BEAUTY 109/122, WORKSHOP 178/180,
+  MOBILE 0/12, TRANSVERSAL 28/30). Ces statuts sont déclaratifs : NON VÉRIFIÉS ligne par ligne dans ce lot.
+- Surfaces : un seul projet Django, deux urlconf (urls_beauty.py, urls_workshop.py) + urls_racine.py + urls_sondes.py.
+- Fonctions utilisateur principales (BEAUTY) : catalogue/filtres, fiche produit, panier, commande invitée avec paiement Mobile Money, suivi par
+  lien privé, SAV/retour/remboursement par lien, compte facultatif, favoris, avis, PRIVILÈGE, parrainage client, cartes cadeaux, Box, messagerie.
+- Fonctions administrateur (WORKSHOP) : catalogue/médias/prix, stock/lots/inventaire, commandes (préparer/expédier/livrer/annuler), finance
+  (transactions, remboursements, versements, historique), promotions, campagnes, contenus, messagerie, CRM, avis, analytics/rapports, supervision, équipe/MFA.
+
+=====================================================================================================================
+4. SIMULÉ vs RÉEL — ce qui est simulé, non activé ou dépendant d'un service externe absent
+=====================================================================================================================
+S1. PAIEMENT SIMULÉ (défaut hors production). nevarys/settings/base.py:210 : NEVARYS_PAIEMENT_ADAPTATEUR = « simule » par défaut ;
+    production.py:52-58 : « notchpay » seulement si NEVARYS_ENV=production, simulateur interdit en production, clés exigées (production.py:59-62).
+    Adaptateur factice payments/fournisseurs/simule.py (1-35) + modèle PaiementSimule (payments/models.py:83) + page /paiement-simule/<ref>/
+    (storefront/achat.py:568-600, urls_beauty.py:90) active seulement si adaptateur simule ET env != production (achat.py:568-569).
+    ÉTAT : recette = simulé ; production = Notch Pay mais JAMAIS validée contre un compte marchand réel (cf. S2).
+S2. NOTCH PAY (agrégateur, pas MTN/Orange directement). payments/fournisseurs/notchpay.py:1-25 : adaptateur écrit d'après la documentation
+    consultée le 22/11/2026 ; initier/consulter/annuler/signature HMAC SHA-256 implémentés (l.114-172). Tests avec doubles réseau
+    (payments/tests/test_notchpay.py). Aucun appel réel prouvé : ETAT.md:12 « paiement réel » interdit ; RUNBOOK.md:289 exige « compte marchand
+    Notch Pay activé » avant production. Contrat/validation Notch Pay non obtenus (CADRAGE-NEVARYS.md:94 ; ETAT.md « Blocages »). => RÉEL côté code, NON VALIDÉ côté prestataire.
+S3. REMBOURSEMENT PAR API désactivé : NOTCHPAY_REMBOURSEMENT_API=0 par défaut (settings/base.py:221 ; notchpay.py:22-24, 174-176). Le
+    simulateur lève NonSupporte (test « test_remboursement_api_non_supporte_par_le_simule »). Seul le remboursement MANUEL tracé
+    (preuve obligatoire) fonctionne : payments/services.py:380-436.
+S4. E-MAIL : file sortante réelle (operations/outbox.py:18-54) mais backend « console » par défaut (settings/production.py:113-122 : SMTP seulement
+    si EMAIL_HOST défini ; sinon console ; local.py:13-19). « Aucun SMTP de production défini » (docs/v7/06-INTEGRATIONS-EXTERNES.md §2.2 ; ETAT.md:12).
+    Conséquence : OTP clients (customers), reçus, lien de suivi, notifications de commande ne partent pas tant que SMTP non activé. Le lien de suivi
+    est envoyé par e-mail (storefront/achat.py:189-193 : e-mail OBLIGATOIRE) -> dépendance critique au SMTP.
+S5. SMS : ABSENT (aucun adaptateur ; 06-INTEGRATIONS-EXTERNES.md §2.1 « étude uniquement » ; grep « sms » dans settings = 0). OTP par e-mail seulement.
+S6. WHATSAPP : AUCUNE intégration. Seul lien_whatsapp (URL du profil) dans le pied de page (entreprise/models.py:27,55 ; storefront/templates/
+    storefront/base.html:62) et canal « WhatsApp » d'une campagne (campaigns/models.py:37). Aucun wa.me généré, aucun message prérempli, aucune
+    API Business (06-INTEGRATIONS-EXTERNES.md §2.6 : option « lien wa.me » proposée, non construite).
+S7. PUSH : AppareilPush stocke seulement un jeton (messaging/models.py:157 ; core/api_services.py:147). Aucun envoi serveur (aucun appel à exp.host,
+    grep négatif). Côté mobile : mobile/src/push.ts:1-3 « PRÉPARATION uniquement », désactivé tant que EXPO_PUBLIC_PUSH_ENABLED≠1.
+S8. ASSISTANT IA : fournisseur unique « aucun » qui lève AssistantIndisponible (assistant/fournisseurs.py:31-33, 36-38). Page /assistant/ affiche un état honnête.
+S9. RETRAIT EN POINT : ParametresLogistique.retrait_actif (logistics/models.py:21) existe, modifiable en WORKSHOP (workshop/logistique.py:268) mais
+    AUCUN usage côté commande BEAUTY (grep retrait_actif : seulement logistique) ; docs : « désactivé tant qu'aucun point réel validé » (logistics/models.py:1-4).
+S10. DONNÉES DE DÉMONSTRATION : zones/produits « est_demo » (catalog/models.py:98), marques « démo A… » (ETAT.md, lot L2b), catalogue/demo/ ;
+    déploiement recette avec donnees_demo=true (ETAT.md:13). Zones exigent « validée par la logistique » (catalog/models.py:95) : NON VÉRIFIÉ en base réelle.
+S11. FACTURE FISCALE (B071), point de retrait réel (B053) : « restants = dépendances externes » (ETAT.md:12).
+S12. STOCKAGE MÉDIAS / SAUVEGARDES (GCS) : préparés, activation sur instruction distincte (06-INTEGRATIONS-EXTERNES.md §2.8) ; STORAGES configurés
+    settings/production.py:106 ; NON VÉRIFIÉ en exécution.
+S13. CACHE : LocMemCache (settings/base.py:222). Pas de Redis. Les compteurs d'essais (storefront/achat.py:466-479) sont par processus.
+S14. PAS DE PRÉLÈVEMENT RÉCURRENT : Box = renouvellement manuel (boxes/models.py:1 ; services.py:268-287), dépend de la confirmation Notch Pay (06 §2.4 bis).
+S15. ANALYTICS : mesure serveur uniquement, aucun traceur tiers (docs/v7/05-AUDIT-COOKIES-TRACEURS.md) — réel mais limité.
+
+=====================================================================================================================
+5. RISQUES ET DÉPENDANCES TECHNIQUES MAJEURES
+=====================================================================================================================
+R1 (BLOQUANT V1) Aucun réseau d'affiliés : grep « affili » = 0 fichier. « commission » désigne uniquement les frais du prestataire (payments/models.py:106,131 ;
+   workshop/finance.py:130-138). Le « parrainage » existant (loyalty/parrainage.py:1-5) récompense en POINTS un client parrain, pas une commission
+   en FCFA, sans lien personnel d'affilié permanent, sans rôle affilié, sans retrait. À construire de zéro (modèle, rôle, liens, attribution, commissions, grand livre).
+R2 (BLOQUANT V1) Aucun décaissement Mobile Money : grep payout/withdraw/transfer (hors python stdlib) = 0 pour Mobile Money. « Versement » = relevé importé du
+   prestataire vers l'entreprise (payments/models.py:99-121), « retrait » = retrait en point/retrait de points. L'interface Fournisseur (payments/fournisseurs/base.py:55-78)
+   n'a aucune méthode de transfert sortant. Notch Pay « transfers » non étudié (NON VÉRIFIÉ).
+R3 (BLOQUANT V1) Pas de centre d'appels ni de commande assistée : Canal = web | app seulement (orders/models.py:60-63) ; aucun rôle « téléconseiller »
+   (accounts/roles.py:11-13 : 3 rôles). Une commande exige e-mail ET paiement Mobile Money immédiat (storefront/achat.py:189-198 ; réservation de stock limitée à
+   NEVARYS_RESERVATION_MINUTES=15, settings/base.py:212).
+R4 (ÉLEVÉ) E-mail obligatoire et SMTP absent : un client camerounais sans e-mail ne peut pas commander ; le lien de suivi n'a pas d'autre canal (pas de SMS, pas de WhatsApp).
+   Un « retrouver » existe par référence + téléphone (storefront/achat.py:462-482) mais exige d'avoir la référence.
+R5 (ÉLEVÉ) Dépendance à un seul agrégateur (Notch Pay) non contractualisé ; MTN/Orange n'ont pas d'intégration directe ; remboursement API non validé ;
+   webhooks : signature OK, idempotence OK (payments/services.py:237-280, EvenementPaiement.cle_dedup unique, models.py:62) mais jamais éprouvés en conditions réelles.
+R6 (ÉLEVÉ) Limitation de débit non partagée : cache LocMem (base.py:222) + Gunicorn 2 workers (deploy/gunicorn.conf.py:6) => le plafond « 5 essais » est
+   effectivement ~10 ; table LimiteClient en base pour les comptes clients (customers/models.py:137) mais le compteur « retrouver » (storefront/achat.py:466-479) est en cache. Pas de limitation globale (DRF/throttle) sur /api/ : NON VÉRIFIÉ.
+R7 (MOYEN) Rôles trop grossiers : 3 groupes (Direction, Catalogue et Communication, Logistique) (accounts/roles.py:11-13). La Direction cumule toutes les
+   permissions (l.63-91) ; aucune séparation caissier/finance/affiliation/centre d'appels ; pas d'affilié externe (les comptes clients n'ont pas de rôle).
+R8 (MOYEN) Lots non décrémentés à la vente : consommer_reservations() écrit un MouvementStock sans lot (orders/services.py:481-501) et LotFournisseur.quantite_restante
+   n'est jamais diminuée (grep : seule la création, inventory/services.py:62). Les lots sont informatifs, pas un stock FEFO ; docstring « le lot 3 rattachera… » (inventory/models.py:8-9) = non fait.
+R9 (MOYEN) Livraison simpliste : zone = ville avec frais fixe et délai texte (catalog/models.py:88-98) ; transporteur et numéro de suivi en texte libre (orders/models.py:119-120) ;
+   pas de livreur, d'affectation, de preuve de livraison (photo/signature/code), de tournée ; « livrée » est un clic de statut (workshop/commandes.py:181-182).
+R10 (MOYEN) Finance partielle : encaissements/remboursements/versements/rapprochement présents (workshop/finance.py ; payments/services.py:458-538), mais aucune
+   notion de DÉPENSE (grep dépense = seulement « dépenses client » du CRM/PRIVILÈGE), pas de journal comptable, pas de caisse, pas de clôture.
+R11 (MOYEN) Couplage fort entre applications : payments <-> orders <-> analytics <-> loyalty <-> giftcards <-> boxes (graphe imports) ; payments importe analytics et
+   supervision ; core importe 16 applications ; workshop 20. Toute ajout (affiliation, commande assistée) touchera orders/payments/workshop. Imports circulaires gérés par imports locaux (payments/services.py:428-435).
+R12 (MOYEN) Périmètre fonctionnel large (24 apps, 344 éléments de registre) face à un objectif V1 « simplicité » : PRIVILÈGE, Box, cartes cadeaux, avis, assistant, campagnes, analytics, supervision
+   alourdissent maintenance et surface de test. Voir priorisation (A1a_priorites.txt).
+R13 (FAIBLE/MOYEN) Statuts « complet testé » du registre = déclaratifs ; MOBILE 0/12 testé (ETAT.md:11) : aucun test sur appareil réel ; application mobile non publiée (interdit sans autorisation).
+R14 (FAIBLE) Mono-marché Cameroun : NEVARYS_MARCHES_ACTIFS=["cm"] (settings/base.py:30) ; architecture multi-marché prévue (catalog.Marche) — complexité utile uniquement si extension.
+R15 (FAIBLE) Hébergement : VM 2 vCPU/4 Go, 2 workers synchrones (deploy/gunicorn.conf.py:1-6) — capacité non éprouvée sous charge réelle (docs/v7/17-PERFORMANCE-V7.md : NON VÉRIFIÉ ici).
+R16 (À SURVEILLER) Données personnelles : numéro de téléphone/e-mail en clair dans Commande (orders/models.py:89-90) ; RGPD/loi camerounaise : durée de conservation à valider
+   juridiquement (ETAT.md lot L2a). Politiques légales avec validation juridique en attente (orders/models.py:271 « validée juridiquement »).
+R17 (FORCE) Points solides à conserver : idempotence de création de commande (orders/models.py:75 ; cle_idempotence), jeton de suivi haché (orders/services.py:121-146),
+   journal d'audit à 59 actions (operations/models.py:9, 59 valeurs d'action comptées), CSP stricte sans script tiers (core/middleware.py:3-15), MFA TOTP obligatoire en production, remboursement plafonné et testé en concurrence.

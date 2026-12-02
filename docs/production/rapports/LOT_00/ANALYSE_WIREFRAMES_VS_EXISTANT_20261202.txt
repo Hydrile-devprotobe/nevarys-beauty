@@ -1,0 +1,199 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00 PRÉPARATION — Matrice wireframes / existant (69 diapositives)
+==============================================================================
+Date de génération  : 2026-12-02 (UTC)
+Mission             : LOT 00 — architecture logicielle, audit technique et gouvernance de projet
+Expert principal    : Responsable produit
+Sous-spécialistes   : Analyste wireframes
+Exécution           : agents spécialisés réels (un seul niveau, sous la coordination de l'assistant)
+Statut du rapport   : PASS (référence circulaire signalée)
+Contenu             : texte de l'agent repris tel quel, sans réécriture (A4_wireframes_vs_existant.txt)
+Règle               : rien n'est présenté comme vérifié sans preuve ; les mentions NON VÉRIFIÉ sont conservées.
+==============================================================================
+
+----- Source : A4_wireframes_vs_existant.txt -----
+
+LOT 00 - A4 - WIREFRAMES BEAUTY (PPTX 69 diapositives) CONFRONTES A L'EXISTANT V7 ET AUX DIRECTIVES V1
+Date : 2 decembre 2026 - Audit en LECTURE SEULE (aucun fichier du depot modifie, aucun serveur ni test lance)
+Branche lue : claude/nevarys-cameroun-b2c-fnskkl
+Methode : texte du PPTX extrait (slide_text.py), PDF converti en 69 images (60 dpi) et toutes les diapositives examinees
+(planches de 6) ; PNG source des variantes V02, mobile fiche produit, etc. ouverts ; code lu : nevarys/urls_beauty.py,
+storefront/achat.py, storefront/views.py, templates storefront/*, achat/*, base.html, customers/urls.py, workshop/urls.py,
+orders/models.py, scripts/wireframes/*, docs/09-wireframes/07-mesures-structurelles.json.
+Legende statuts : OPERATIONNEL = vue + gabarit + route presents dans le code et conformes a ce que montre le wireframe
+(lecture du code ; non execute, donc "present et coherent", pas "teste ce jour") ; PARTIEL ; SIMULE ; ABSENT ; NON VERIFIE.
+Verdict de conformite V1 : CONFORME / ECART / HORS-V1.
+
+======================================================================
+0. CONSTATS MAJEURS (a lire en premier)
+======================================================================
+C1. Les wireframes decrivent l'EXISTANT V7, pas la cible V1. Preuve : slide 4 et 6 ("derives des pages reellement
+    implementees (V7)"), scripts/wireframes/capture.js (capture de http://beauty.localhost:8000 puis CSS de mise en gris,
+    cadres barres, pastilles Z1..Zn). Seules V02 et V03 (slides 58-59) ne sont pas des captures reelles.
+C2. Parcours reel V7 = fiche -> "Ajouter au panier" (storefront/_fiche.html:30, redirige vers /panier/ :
+    storefront/achat.py:154) -> panier -> /commande/ (une page, 10 champs) -> redirection prestataire Mobile Money -> /suivi/<jeton>/.
+    Le panier est donc OBLIGATOIRE (pas facultatif) et il n'existe AUCUNE reservation sans paiement en ligne.
+C3. La cible V1 (reservation < 60 s, formulaire sur la fiche, WhatsApp, espace affilie, centre d'appels, saisie collaborateur)
+    est ABSENTE a la fois des wireframes ET du code BEAUTY. Recherches negatives (grep affili|whatsapp|centre d'appels|reservation
+    dans .py/.html hors venv/tests) : seule occurrence utile = champ "lien_whatsapp" du pied de page (entreprise/models.py:27)
+    et canal de campagne marketing (campaigns/models.py:37) ; aucun partage WhatsApp de produit/commande ; orders/models.py:60-62
+    ne connait que les canaux "web" et "app" (pas de canal collaborateur / affilie / telephone).
+C4. Les wireframes sont GRIS : la charte Imperial Nocturne (fond prune, or) est neutralisee (capture.js : CSS force
+    color #333, fonds transparents). Aucun contraste reel ni aucune couleur ne peut etre juge a partir d'eux.
+C5. Defauts de fabrication du livrable (voir section E) : feuille de filtres mobile qui se chevauche (slides 39 et 54),
+    en-tete duplique au milieu du checkout desktop (slide 16), bouton "Ajouter au panier" avec prix fantome (slide 52),
+    donnees de recette visibles ("Vente flash d'audit : -15 %", "NEVARYS Recette 2285", "Box Recette 1551"),
+    figure LCP 1,6 s erronee (slide 60), "10 composants" (slide 69) alors que 11 (slides 50-55), "3 a 6 cibles" (slide 65) alors que le JSON donne 3 a 5.
+
+======================================================================
+A. MATRICE ECRAN PAR ECRAN (69 diapositives)
+======================================================================
+Format : [Slide] Element | Route / composant reel (fichier:ligne) | Statut | Conformite V1 | A conserver | A simplifier/supprimer | Action recommandee
+
+--- Structure du dossier (slides 1-7, 8, 25, 33, 49, 56, 61, 67) ---
+[1] Couverture | n/a (document) | n/a | HORS-V1 | Titre, date 2/12/2026 | Illustration = capture accueil V7 | Re-emettre la couverture quand le dossier V1 existera
+[2] Sommaire (9 sections) | n/a | n/a | ECART : liste 9 rubriques dont aucune ne couvre reservation/affilie/centre d'appels/admin | Plan 01-09 | - | Ajouter sections "Parcours reservation", "Affilie", "Centre d'appels", "Back-office 7 rubriques"
+[3] Intercalaire 01 Methodologie | n/a | n/a | HORS-V1 | - | - | Aucune
+[4] Objectifs | n/a | n/a | ECART : objectif "decouverte -> fiche -> panier -> paiement Mobile Money -> suivi" = parcours V7, contraire a la V1 (reservation sans panier ni paiement en ligne) | Principe mobile d'abord, 3 formats | Parcours de reference a reecrire | Reecrire l'objectif en "fiche -> formulaire de reservation -> confirmation (+ WhatsApp)"
+[5] Grilles et points de rupture | static/css/nevarys.css (grille, rayons, cibles) ; chiffres "code reel" non reverifies un a un | PARTIEL (non verifie ligne a ligne) | CONFORME en esprit (mobile d'abord, 44 px vises) mais "24 px minimum" est la borne WCAG 2.2 AA, plus faible que 44 px (cible Android) | Gouttiere 16 px, 2 colonnes mobile | Seuil "24 px minimum" tolere des cibles trop petites | Fixer 44 px comme minimum V1 (voir C3 tailles : liens du pied deja min-height 44 px, nevarys.css:347)
+[6] Regles de lecture (legende) | n/a | n/a | HORS-V1 | Legende Z1..Zn | - | Ajouter la legende "etat/erreur/chargement" absente
+[7] References | n/a | n/a | ECART : cite "decisions D01-D19 du 27/11" et "branche ...fnskkl" = base V7, pas les directives V1 | - | - | Remplacer par la reference aux directives V1
+[8][25][33][49][56][61][67] Intercalaires 02 a 08 | n/a | n/a | HORS-V1 | - | Il n'y a pas d'intercalaire 09 (Exports, slide 69, suit directement) | Aucune
+
+--- 02 Desktop 1440 px (slides 9-24) ---
+[9] Accueil | GET / -> storefront/views.py:65 accueil ; storefront/templates/storefront/accueil.html + _accueil_contenu.html ; nevarys/urls_beauty.py:18 | OPERATIONNEL | ECART : ouverture editoriale (H1 "La beaute, en signature.") ; aucun champ de recherche au premier ecran (recherche seulement dans l'en-tete) ; aucun CTA de reservation | Grille 4 produits, bandeau paiement Mobile Money | Bloc "Paiement Mobile Money securise" (Z4) a recentrer sur "reserver / payer a la livraison" ; 15 liens | Ajouter reservation rapide depuis la carte produit ; voir B (variantes)
+[10] Catalogue | GET /boutique/ -> storefront/views.py:129 boutique ; boutique.html ; urls_beauty.py:19 | OPERATIONNEL | ECART : cartes avec "Ajouter" direct (panier) ou "Choisir un format" ; 7 champs de filtre ; page de 9 359 px, 59 liens | Recherche, filtres, tri | 7 champs de filtre en colonne : trop lourd pour reseau limite (11 055 px a 390 px) ; pagination absente du wireframe | Remplacer "Ajouter" par "Reserver" ; reduire filtres a categorie + prix
+[11] Categorie | GET /boutique/?cat=parfums (meme vue boutique) | OPERATIONNEL | ECART : idem catalogue | Gabarit unique | - | Idem
+[12] Listing (collection) | GET /collection/<slug>/ -> storefront/views.py:120 ; collection.html ; urls_beauty.py:21 | OPERATIONNEL | CONFORME (page editoriale legere, 12 liens) | Recit court + grille | - | Garder
+[13] Fiche produit | GET /produit/<slug>/ -> storefront/views.py:192 ; produit.html + _fiche.html ; urls_beauty.py:22 | PARTIEL vis-a-vis V1 (OPERATIONNEL en V7) | ECART MAJEUR : pas de formulaire de reservation (nom, prenom, telephone, ville, quartier, variante, quantite) sur la fiche ; la quantite n'existe pas sur la fiche (elle est modifiee au panier, achat.py:157) ; seul CTA = "Ajouter au panier" (_fiche.html:30, POST vers panier_ajouter) | Galerie, prix FCFA, variantes (radio, _fiche.html:19-21), stock ("Plus que n"), livraison par zone avec frais, avis | Accordeons Description/Usage/INCI/Precautions (7 sections) et favoris (necessite compte) ; "Complétez votre rituel" | Integrer sur la fiche le formulaire de reservation (variante + quantite + 5 champs) ; deplacer le panier en secondaire
+[14] Wishlist | GET /compte/favoris/ -> customers/views.py:624 ; customers/urls.py:30 | OPERATIONNEL | HORS-V1 central (compte facultatif) ; coherent avec "compte client facultatif" | - | Page de 2 022 px, menu 15 liens | Garder mais hors parcours critique ; NON VERIFIE : liste de favoris pour visiteur sans compte (bouton favori de la fiche est un POST vers favori_basculer, _fiche.html:12)
+[15] Panier | GET /panier/ -> storefront/achat.py:83 ; achat/panier.html ; urls_beauty.py:72 | OPERATIONNEL | ECART : panier obligatoire, jamais facultatif ; codes promo et carte cadeau en tete (2 champs) | Quantites +/-, total sous-total, retrait | Code promo + carte cadeau + messages "reserve au lancement du paiement" ; frais affiches "des X FCFA" sans total | Rendre facultatif ; ne plus imposer ce passage
+[16] Checkout | GET/POST /commande/ -> storefront/achat.py:243 ; CommandeForm achat.py:~190 (champs zone, quartier, repere, nom, telephone, email, operateur, cgv) ; achat/commande.html ; urls_beauty.py:75 | OPERATIONNEL | ECART : un seul champ "Nom complet" (V1 demande nom + prenom) ; E-MAIL OBLIGATOIRE (V1 ne le demande pas) ; ville = boutons radio, quartier = liste deroulante, plus "repere" et "operateur" et "CGV" = 10 champs au lieu de 7 ; paiement Mobile Money en ligne imposé | Livraison par zone avec frais/delai, total en FCFA transparent, avertissement "ne demande jamais votre code", coordonnees prerempliees si compte | CGV bloquante, e-mail, operateur, repere | Fusionner dans le formulaire de la fiche ; email optionnel ; ajouter prenom
+[17] Confirmation (= suivi prive) | GET /suivi/<jeton>/ -> achat.py:396 ; achat/suivi.html ; urls_beauty.py:78 | OPERATIONNEL | PARTIEL : suivi prive par lien jeton = CONFORME ; mais c'est un suivi de COMMANDE PAYEE (statut paiement, recu par e-mail, justificatif PDF, SAV) ; pas de confirmation de RESERVATION ni de partage WhatsApp | Jeton prive, recapitulatif, SAV, recu | Dependance au paiement/recu e-mail | Creer une page de confirmation de reservation distincte ; ajouter bouton "Partager sur WhatsApp"
+[18] Box et coffrets | GET /box/ -> boxes/views.py:79 ; urls_beauty.py:31 ; /coffrets/ | OPERATIONNEL | HORS-V1 (non cite dans les directives) | - | Abonnement mensuel/trimestriel : hors perimetre V1 ; slide montre des Box de recette ("Box Recette 1551") | Arbitrer garder/retirer de la V1
+[19] Espace client | GET /compte/ -> customers/views.py:314 ; customers/urls.py:6 | OPERATIONNEL | CONFORME avec "compte facultatif" si non impose ; menu de 15 liens | Tableau de bord, adresses | 15 liens de menu | Reduire a commandes/adresses/profil
+[20] NEVARYS PRIVILEGE | GET /compte/fidelite/ -> loyalty/views.py:40 ; urls_beauty.py:55 | OPERATIONNEL | HORS-V1 central (fidelite non citee) | - | 22 liens | Arbitrer ; ne pas confondre avec commissions affilies
+[21] FAQ | GET /faq/ -> contents/views.py (faq) ; urls_beauty.py:39 | OPERATIONNEL | CONFORME | Questions par theme | Zone "Bloc de contenu" vague | Adapter les textes a la reservation
+[22] Contact | GET/POST /contact/ -> messaging/views.py:46 ; urls_beauty.py:41 | OPERATIONNEL | PARTIEL : formulaire e-mail + pieces jointes + suivi par lien ; aucun appel/WhatsApp direct, ni numero cliquable au premier ecran | Formulaire, suivi prive | Piece jointe, e-mail obligatoire | Ajouter "Appeler / WhatsApp" ; lien vers centre d'appels (absent)
+[23] Connexion | GET /compte/connexion/ -> customers/views.py:190 ; customers/urls.py:10 | OPERATIONNEL | CONFORME (compte facultatif) mais e-mail + mot de passe : pas de connexion par telephone/OTP vue | Lien "sans compte" | - | NON VERIFIE : OTP telephone pour V1
+[24] Page introuvable | handler404 -> core/views.py:112 page_404 ; storefront/templates/storefront/404.html | OPERATIONNEL | CONFORME | Retour boutique | Pas de recherche malgre l'objectif affiche ("retour a la boutique et a la recherche") : ecart wireframe/texte | Ajouter champ de recherche
+
+--- 03 Tablette 820 px (slides 26-32) ---
+[26] Accueil tablette | meme vue que [9] | OPERATIONNEL | idem [9] ; visuel plein largeur occupe l'ecran | grille 3 colonnes | Visuel geant avant tout produit | idem [9]
+[27] Catalogue tablette | meme vue que [10] | OPERATIONNEL | idem [10] ; page 8 700 px ; zone Filtres masquee derriere un bouton | - | - | idem [10]
+[28] Fiche produit tablette | meme vue que [13] | OPERATIONNEL | ECART MAJEUR idem [13] ; hauteur 4 608 px (vs 2 905 desktop) : visuel pleine largeur repousse prix/CTA sous la ligne de flottaison | - | Visuel trop grand | Limiter la hauteur du visuel ; formulaire de reservation visible sans defiler
+[29] Panier tablette | meme vue que [15] | OPERATIONNEL | idem [15] | - | - | idem
+[30] Checkout tablette | meme vue que [16] | OPERATIONNEL | idem [16] ; capture montre le bandeau d'en-tete duplique dans le formulaire (artefact) | - | - | idem
+[31] Espace client tablette | meme vue que [19] | OPERATIONNEL | idem [19] | - | - | idem
+[32] FAQ tablette | meme vue que [21] | OPERATIONNEL | CONFORME | - | - | -
+
+--- 04 Mobile 390 px (slides 34-48 ; chaque capture est decoupee en 5 colonnes de 844 px = rendu non fidele a l'usage reel) ---
+[34] Accueil mobile | meme vue que [9] | OPERATIONNEL | idem [9] ; 6 ecrans de haut, 4 711 px | - | - | idem [9]
+[35] Catalogue mobile | meme vue que [10] | OPERATIONNEL | ECART : 14 ecrans de haut (11 055 px), 59 liens, 7 champs = lourd sur reseau limite | Grille 2 colonnes | Longueur, pas de pagination visible | Pagination / "voir plus"
+[36] Categorie mobile | meme vue que [11] | OPERATIONNEL | idem [35] ; 13 ecrans | - | - | idem
+[37] Listing mobile | meme vue que [12] | OPERATIONNEL | CONFORME | - | - | -
+[38] Recherche mobile | GET /boutique/?q=musc (boutique) ; recherche dans le menu mobile (base.html:menu-mobile) | OPERATIONNEL | PARTIEL : la capture montre "0 articles" (donnee de recette) ; recherche cachee derriere le menu hamburger (non visible au premier ecran) | Etat vide explicite "Aucun article ne correspond" | Recherche non visible | Champ de recherche visible en tete
+[39] Filtres (feuille du bas) | storefront/boutique.html (formulaire .panneau-mobile, bouton data-panneau) | OPERATIONNEL (code) / DEFAUT DE CAPTURE | La capture montre la feuille superposee a la grille produits (texte illisible : "Prix", "Minimum"/cartes) : artefact du wireframe (fonds transparents) mais verifier le comportement reel NON VERIFIE | Echap/voile/bouton fermer | - | Recapturer sans CSS de transparence
+[40] Fiche produit mobile | meme vue que [13] ; barre d'achat sticky (nevarys.css:475) | OPERATIONNEL | ECART MAJEUR idem [13] ; 7 ecrans (5 210 px) ; en mobile la barre fixe "15 000 FCFA | Ajouter au panier" est la seule action | Barre fixe prix + CTA = bon patron pour un bouton "Reserver" | Texte du bouton coupe sur 3 lignes ("Ajouter au panier") | Remplacer par barre fixe "Reserver" ouvrant le formulaire
+[41] Wishlist mobile | meme vue que [14] | OPERATIONNEL | idem [14] ; menu compte de 15 liens avant le contenu | - | - | idem
+[42] Panier mobile | meme vue que [15] | OPERATIONNEL | idem [15] ; barre fixe "Continuer vers la livraison" | - | - | idem
+[43] Checkout mobile | meme vue que [16] | OPERATIONNEL | idem [16] ; 5 ecrans, 10 champs | - | - | idem
+[44] Confirmation mobile | meme vue que [17] | OPERATIONNEL | idem [17] | - | - | idem
+[45] Menu mobile | storefront/base.html (#menu-mobile) | OPERATIONNEL | CONFORME en structure ; pas d'entree "Reserver", "Appeler", "WhatsApp" | Recherche + categories + suivi | "Livraison, retours et conditions" noye | Ajouter Appeler/WhatsApp
+[46] Espace client mobile | meme vue que [19] | OPERATIONNEL | idem [19] | - | - | idem
+[47] FAQ mobile | meme vue que [21] | OPERATIONNEL | CONFORME | - | - | -
+[48] Connexion mobile | meme vue que [23] | OPERATIONNEL | CONFORME | - | - | -
+
+--- 05 Composants (slides 50-55 = 11 composants ; la slide 69 dit "10") ---
+[50] Header desktop / Header mobile | storefront/base.html:20-45 (b-entete) ; capture composants/header-desktop.png, header-mobile.png | OPERATIONNEL | PARTIEL : bandeau d'annonce affiche "Vente flash d'audit -15 %" (donnee fictive) ; en mobile recherche cachee ; aucun CTA reservation / WhatsApp ; icones sans libelle visible (sr-only seulement) | Logo, panier avec compteur | Compteur panier (inutile si panier facultatif) | Ajouter bouton WhatsApp ; libelles visibles
+[51] Footer / Menu principal desktop | base.html:55-73 ; b-nav | OPERATIONNEL | PARTIEL : reassurance (livraison, MoMo, suivi sans compte, retours) = bon ; 3 colonnes + reseaux ; mentions "Application Android" (mobile/ existe, RN) | Reassurance, suivi sans compte | 4 blocs de reassurance repetes sur chaque page | Ajouter lien affilie et centre d'appels
+[52] Menu mobile / Boutons (achat, quantite, favori) | base.html menu ; _fiche.html:30 | PARTIEL | ECART : la capture "Boutons" montre uniquement "Ajouter au panier" ; AUCUN bouton de quantite ni favori n'est represente alors que la legende les annonce ; prix en filigrane dans le bouton (artefact) | - | - | Representer le bouton "Reserver" et le stepper de quantite
+[53] Card produit / Formulaire checkout | storefront/_carte.html ; commande.html | OPERATIONNEL | Card : categorie, nom, format, prix, "Choisir un format" ou "Ajouter" ; Formulaire : voir [16] | Card claire | "Ajouter" direct sans choix de variante | Ajouter "Reserver"
+[54] Modale filtres / Barre d'achat fixe | boutique.html ; nevarys.css:475 | PARTIEL | Modale : capture defectueuse (chevauchement) ; Barre fixe : "15 000 FCFA - Sous-total, hors livraison - Continuer vers la livraison" = patron reutilisable | Barre fixe total + action | Libelle "hors livraison" : total non transparent | Barre fixe "Total estimé + Reserver"
+[55] Navigation etapes + fil d'Ariane | achat/panier.html:4 ; commande.html:4 ; _fiche.html:1 | OPERATIONNEL | ECART : 3 etapes (Panier / Livraison et paiement / Suivi) alors que V1 = 3 ecrans maximum avant soumission, sans panier | Fil d'Ariane | Etape "Panier" | Remplacer par 3 etapes V1 : Fiche / Formulaire / Confirmation
+
+--- 06 Variantes (slides 57-60) --- voir section B
+[57] V01 Editoriale | = accueil reel (nevarys/urls_beauty.py:18) | OPERATIONNEL | ECART (voir B) 
+[58] V02 Catalogue d'abord | AUCUN code (grep negatif : aucun template ni vue "variante") ; maquette synthetique (textes "Nom du produit / 00 000 FCFA / Atout 1") hors du depot de generation | ABSENT (proposition) | voir B
+[59] V03 Rituel et fidelite | AUCUN code | ABSENT (proposition) | voir B
+[60] Comparaison | n/a | n/a | Evaluation qualitative non mesuree ; "LCP 1,6 s mesure" FAUX/obsolete : docs/stitch-integration/06-PERFORMANCE.md:36 indique 1,6 s -> 2,6 s (regression) corrigee a 2,03 s (mobile) et 2,18 s (1440 px) en reseau "3G rapide" simule ; docs/responsive/09-AUDIT-PERFORMANCE.md:14 : LCP/INP "pas mesures" sur appareil reel | - | Corriger la valeur ; non teste sur Android modeste
+
+--- 07 Tests structurels (slides 62-66) ---
+[62] Hierarchie des titres | storefront templates | OPERATIONNEL | PARTIEL : H2 "Livraison, paiement et suivi", "Boutique", "Commande", "Renseignements" proviennent du PIED de page et polluent la hierarchie de chaque page (visible sur les 4 pages listees) ; checkout : H2 "1Livraison"/"2Paiement" collent le numero au texte | 1 H1 par page | H2 du pied de page | Passer les titres de pied de page en niveau non titre ou aria-label
+[63] Navigation | base.html | OPERATIONNEL | ECART : "Parcours : Accueil -> Fiche -> Panier -> Checkout -> Prestataire MoMo -> Suivi : 5 etapes" = parcours V7, 6 ecrans, bien au-dela de la cible V1 | - | - | A reecrire
+[64] Contenus par page (tableau) | 07-mesures-structurelles.json | OPERATIONNEL (donnees reelles de capture) | Utile pour mesurer la lourdeur : catalogue 9 359 px / 59 liens | - | - | Mesurer la V1 de la meme maniere
+[65] Coherence | idem | PARTIEL | "Cibles < 24 px : 3 a 6 par page" mais le JSON donne 3 a 5 (cibles_petites) ; le test exclut les liens dans un paragraphe | - | - | Test cible 44 px a ajouter
+[66] Corrections | n/a | PARTIEL | Listes d'anciens defauts "corriges (V7)" non reverifies ici : NON VERIFIE ; 2 defauts ouverts : icone panier a 1 440 px, liens de 19 px | - | - | Suivre ces 2 corrections
+
+--- 08-09 ---
+[68] Versions de la structure | n/a | n/a | ECART : V01/V02/V03 (versions de plateforme) et Variante 01/02/03 (accueils) portent des noms voisins = confusion ; la "version validee" est declaree non validee | - | Renommer | Renommer les versions en dates/plateformes
+[69] Exports | docs/09-wireframes/09-exports/{pdf,presentation,jpg} | OPERATIONNEL | Dit "10 composants" (11 en realite) ; PDF = PPTX (meme contenu, 69 pages verifie) | - | - | Corriger
+
+======================================================================
+(a) ECRANS DE LA CIBLE V1 ABSENTS DES WIREFRAMES (et du code BEAUTY)
+======================================================================
+Tous marques ABSENT. Aucun route/vue/template trouve (recherche negative effectuee).
+1. Formulaire de reservation sur la fiche produit (nom, prenom, telephone, ville, quartier, variante, quantite) - total et frais visibles.
+2. Confirmation de reservation (numero, recapitulatif, delai de rappel, partage WhatsApp, lien de suivi prive).
+3. Partage WhatsApp : produit et reservation (aucun wa.me ni navigator.share dans storefront/templates ou static/js).
+4. Suivi prive de RESERVATION (distinct du suivi commande /suivi/<jeton>/ qui suppose un paiement).
+5. Etats d'erreur/charge du formulaire : telephone invalide, quartier absent, stock insuffisant, reseau coupe/reprise hors-ligne (un bandeau reseau existe : base.html:bandeau-reseau mais n'est pas represente).
+6. Espace affilie : generation du lien personnel, tableau de bord, commissions, demandes de retrait, historique.
+7. Page d'arrivee via lien affilie (attribution) et mention de l'affilie.
+8. Vue collaborateur de saisie de commande (prise de commande/reservation par telephone ou WhatsApp) : n'existe pas ; WORKSHOP (workshop/urls.py) est une administration ~100 routes (catalogue, clients, box, fidelite, finance...) et non les 7 rubriques V1 ; orders.Canal = web/app seulement (orders/models.py:60).
+9. Centre d'appels : file d'appels a rappeler, script, journal d'appel, statuts.
+10. Ecran de rappel/validation d'une reservation par un collaborateur, annulation, requalification.
+11. Administration en 7 rubriques (hors wireframes BEAUTY ; confirmation de l'enonce).
+12. Pages de saisie du numero de telephone/OTP (si compte facultatif) ; ecran de consentement (donnees personnelles) pour la reservation.
+13. Cartes "quartier non liste" : le code propose "Mon quartier n'est pas dans la liste" (achat/commande.html) mais le wireframe ne montre pas le comportement.
+
+======================================================================
+(b) JUGEMENT SUR LES TROIS VARIANTES D'ACCUEIL AU REGARD DU PARCOURS < 60 s
+======================================================================
+Aucune ne contient de formulaire de reservation ni de CTA "Reserver" ; aucune ne repond seule a l'exigence.
+- V01 Editoriale (implementee ; slide 57) : un grand visuel et un titre occupent l'essentiel du premier ecran ; le produit est a 1+ clic ; CTA "Decouvrir la collection" et "Toute la boutique". Peu favorable a 60 s. Note : la comparaison (slide 60) la juge "Moyen (1 clic)".
+- V02 Catalogue d'abord (slide 58) : recherche large + 6 puces de categories + 8 meilleures ventes au premier ecran. C'EST LA PLUS PROCHE de l'objectif < 60 s (acces au produit en 1 geste, moins de texte), mais 8 visuels = poids reseau, bandeau promo avec "compte a rebours serveur" (JS/temps), "Nouveautes" redondantes. Recommandation : retenir V02 comme base, sans les nouveautes et sans le bandeau promo, avec carte produit portant "Reserver".
+- V03 Rituel et fidelite (slide 59) : visuel plein ecran, coffrets/Box, PRIVILEGE, avis : la plus lente et la plus lourde (3G) ; sert des objectifs hors V1 (abonnement, fidelite). A ecarter de l'accueil V1.
+Reserve : V02 et V03 ne sont pas des captures de pages reelles (maquettes generiques, textes "Nom du produit", "Atout 1") ; aucune mesure de performance, aucune validation direction (slide 60 le dit).
+Aucun test de chronometrage reel de parcours < 60 s n'a ete fait : NON VERIFIE (aucun test de ce type lu).
+
+======================================================================
+(c) DEFAUTS D'ACCESSIBILITE ET DE LISIBILITE VISIBLES DANS LES WIREFRAMES
+======================================================================
+Reserve : les contrastes de couleur ne sont pas jugeables (niveaux de gris forces, fonds transparents).
+1. Cibles : 3 a 5 cibles < 24 px par page (07-mesures-structurelles.json, champ cibles_petites) ; liens du bandeau, e-mail/tel du pied, fil d'Ariane ; la regle du dossier ("24 px minimum", slide 5) est insuffisante pour un usage tactile Android : exiger 44 px.
+2. Icones d'en-tete (suivi, compte, panier, menu) sans libelle visible (texte reserve aux lecteurs d'ecran : base.html btn-icone/sr-only) - confus sur mobile.
+3. Texte du bouton d'achat fixe mobile coupe sur 3 lignes ("Ajouter au panier", slide 40).
+4. Hierarchie des titres polluee par les H2 du pied de page sur chaque page (slide 62).
+5. Une page = beaucoup de blocs : mobile catalogue 14 ecrans, fiche 7 ecrans, checkout 5 ecrans (slides 35, 40, 43) ; le CTA n'est pas visible sans defilement sur la fiche tablette (slide 28).
+6. Checkout : 10 champs, e-mail obligatoire, CGV bloquante ; libelle "Choisissez une ville" pour les frais (frais non encore totalises) ; total "Livraison incluse si la ville est choisie" = ambigu.
+7. Fiche : 7 accordeons "Description / Usage / Format / INCI / Quantite / avis" avant la livraison ; bloc livraison apres le CTA.
+8. Fond de bandeau et textes de reassurance trop petits en 390 px (tres-petit) ; menu compte de 15 liens avant le contenu (slides 41, 46).
+9. Capture de la feuille de filtres illisible (chevauchement) : cet etat est donc non verifie visuellement.
+10. Textes de recette visibles dans les wireframes : "Vente flash d'audit : -15 %", "NEVARYS Recette 2285", "Box Recette 1551", "Visuel de demonstration".
+
+======================================================================
+(d) FIABILITE DE LA REFERENCE (CIRCULARITE)
+======================================================================
+Avis : FAIBLE comme reference de transformation, ACCEPTABLE comme etat des lieux.
+- Circularite avouee et demontrable : les wireframes sont GENERES a partir du code V7 (scripts/wireframes/capture.js) ; confronter le code aux wireframes revient a comparer le code a lui-meme. Tous les ecrans "OPERATIONNEL" ci-dessus le sont par construction.
+- Ils ne repondent a aucune directive V1 : ni reservation, ni affilie, ni centre d'appels, ni WhatsApp, ni panier facultatif, ni saisie collaborateur.
+- Les 2 seules propositions (V02, V03) sont des maquettes generiques sans script de fabrication dans scripts/wireframes/ (grep negatif) ; origine non reproductible : NON VERIFIE.
+- Preuves de defauts internes : LCP 1,6 s present dans le tableau (slide 60) alors que la mesure de reference documentee est 2,03 s mobile / 2,18 s desktop, en "3G rapide" simulee (docs/stitch-integration/06-PERFORMANCE.md:36) ; chiffres incoherents (10/11 composants ; 3 a 6 cibles vs 3 a 5) ; captures d'etats mal rendues ; donnees de recette visibles ; version "validee" declaree non validee (slide 68).
+- Echantillon : captures mono-donnee (produit "Kaly", panier d'un seul article) ; aucun etat d'erreur, de chargement, de stock epuise, de reseau coupe (hors un bandeau code) ; mobile coupe en 5 colonnes dans la presentation.
+- Usage conseille : conserver comme cartographie structurelle de l'existant, produire la cible V1 par de nouveaux wireframes (reservation sur fiche, confirmation, affilie, collaborateur, centre d'appels, 7 rubriques admin).
+
+======================================================================
+ACTIONS RECOMMANDEES (non executees)
+======================================================================
+1. Ne pas utiliser ce dossier comme reference V1 sans avertissement ; le requalifier "etat des lieux V7".
+2. Creer 8 nouveaux wireframes V1 (liste (a)) : fiche avec formulaire, confirmation, suivi, partage WhatsApp, espace affilie (4 ecrans), vue collaborateur, centre d'appels, admin 7 rubriques.
+3. Retenir V02 (recherche + categories + meilleures ventes) comme base d'accueil, avec "Reserver" sur la carte ; ecarter V03 de l'accueil.
+4. Corriger le dossier : LCP, nombre de composants, cibles, captures de filtres, donnees de recette visibles.
+5. Imposer 44 px minimum pour toutes les cibles tactiles V1.
+
+BLOCAGES / LIMITES
+- Aucun blocage technique ; toutes les 69 diapositives examinees. Je n'ai pas execute l'application : "OPERATIONNEL" = code present et coherent avec le wireframe, non teste.
+- Contrastes de couleur non evaluables (wireframes gris).
+- Les valeurs numeriques de la slide 5 (breakpoints, rayons) n'ont pas ete reverifiees une par une dans nevarys.css.
+- Les anciens defauts "corriges (V7)" de la slide 66 non reverifies.
