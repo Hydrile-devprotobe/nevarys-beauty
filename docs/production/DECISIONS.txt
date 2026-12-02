@@ -138,3 +138,20 @@ DEC-214 (D-4M) Application autorisée des 2 migrations en retard sur la base de 
 DEC-215 (scripts) Correction limitée des scripts navigateur PRIVILÈGE et chemins ; aucun comportement applicatif ; aucun contrôle supprimé ; accessibilité non réduite (RAPPORT_C2 : FAIT).
 DEC-216 (Django) Mise à jour 5.2.19 → 5.2.20 NON effectuée : notes officielles, sécurité, compatibilité, plan de tests présentés (RAPPORT_C3) ; autorisation distincte requise.
 DEC-217 (clôture) Vérifications documentaires finales exigées avant clôture (RAPPORT_C4) ; clôture définitive conditionnée ; LOT 01 NON autorisé ; seul le rapport final doit être remis.
+
+-----------------------------------------------------------------------
+F. LOT 01 — VALIDATION DE CLÔTURE ET AUTORISATION (2026-12-02)
+-----------------------------------------------------------------------
+DEC-218  Le propriétaire a lu RAPPORT_FINAL_CLOTURE_LOT_00_NEVARYS.txt, VALIDE les résultats techniques et les arbitrages, et VALIDE LA CLÔTURE DU LOT 00 (C12 donné).
+DEC-219  C10 (remise des rapports) : ARBITRAGE DU PROPRIÉTAIRE — les rapports C1 à C7 et l'index restent dans le dépôt ; aucune remise documentaire supplémentaire ni archive ZIP n'est demandée.
+         Enregistrement sincère : les fichiers C1 à C7 n'ont PAS été transmis au propriétaire ; C10 est clos par arbitrage, pas par remise.
+DEC-220  LOT 01 autorisé (conception UX/UI et design minimaliste) : recherche, conception, direction artistique, architecture de l'information, parcours, wireframes, maquettes, design system, prototypes isolés à données
+         fictives, tests, spécifications, documentation ; AUCUN changement du code applicatif avant validation des maquettes et autorisation complémentaire ; LOT 02 non autorisé ; aucun déploiement.
+DEC-221  Git : branche actuelle conservée (branche dédiée impossible sans permission) ; référence historique c794b5f ; tag « lot-00-cloture » créé sur c794b5f après vérification qu'aucun workflow de publication ou de déploiement
+         ne se déclenche sur ce tag (publication.yml : tags v* seulement ; deploiement-vm.yml et android.yml : workflow_dispatch ; ci.yml : tests seulement) ; aucune fusion dans main.
+DEC-222  Directive de remise : un seul rapport consolidé TXT UTF-8 par phase (A, B, C puis rapport final) ; ni PDF, PPTX, PNG exportés, ZIP, ni rapports spécialisés séparés pour remise ; les wireframes, maquettes, prototypes,
+         composants et spécifications restent des fichiers de travail internes au dépôt ; registres internes minimaux. Remplace les exigences antérieures de livrables multiples.
+DEC-223  Travaux parallèles autorisés : préparer (sans l'exécuter) la mise à jour Django 5.2.20 ; liste nominative des nouveaux domaines ; retrait des 4 domaines inutiles AUTORISÉ (aucun ajout sans approbation) ;
+         démarches juridiques et marchandes préparées sans activation financière ; aucune clé API ; aucune modification des bases de recette ou production.
+DEC-224  Phases : A recherche, audit UX, architecture de l'information ; B parcours et wireframes basse fidélité ; C design system et maquettes haute fidélité ; D prototypes et tests ; E spécifications d'intégration et rapport consolidé.
+         À la fin de A, B, C : rapport TXT consolidé seul, puis ATTENTE de validation explicite. Aucune validation de phase n'autorise une modification applicative.
