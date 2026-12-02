@@ -1,0 +1,274 @@
+RECHERCHE BIS S2 - HABITUDES ET REGLEMENTATION DES PAIEMENTS AU CAMEROUN
+Projet NEVARYS BEAUTY - recherche documentaire (aucune modification du depot). Date de consultation : 2026-12-02.
+Aucun appel d'API de paiement, aucun compte cree.
+
+======================================================================
+0. RESUME HONNETE
+======================================================================
+- Plusieurs domaines indispensables etaient INACCESSIBLES (resolution DNS refusee) : www.beac.int, www.cobac.org, www.orange.cm, globalfindex.worldbank.org. www.gsma.com : HTTP 403. docs.notchpay.co : HTTP 503 sur toutes les pages essayees (racine, /api-reference/transfers, /send-money, /faq, /get-started/webhooks). notchpay.co/terms et /security : erreur de decompression. www.ifc.org (une page testee) : 404.
+- Consequence : le cadre reglementaire CEMAC (Q3) n'est documente QUE par des sources secondaires (Banque mondiale), pas par les textes BEAC/COBAC. Les frais/plafonds MTN/Orange (Q4) sont NON TROUVES. La documentation Notch Pay (Q5) n'a pu etre lue que via notchpay.co (pages commerciales/developpeur), pas via docs.notchpay.co.
+- Une recherche (WebSearch) a signale que la doc technique Notch Pay est hebergee sur developer.notchpay.co (domaine NON autorise par la consigne) : je ne l'ai PAS ouvert. Les resumes de recherche ne sont pas comptes comme lectures.
+- Les chiffres Mobile Money 2024 (Findex 2025) sont, eux, solides (Little Data Book 2025 lu).
+
+======================================================================
+1. TABLEAU DES SOURCES (11 documents effectivement lus)
+======================================================================
+Pertinence : D = directe Cameroun ; R = regionale Afrique centrale ; A = Afrique ; I = internationale.
+Date de consultation de toutes : 2026-12-02.
+
+S1  The Little Data Book on Financial Inclusion 2025 (donnees Global Findex 2025, enquete 2024)
+    URL : https://thedocs.worldbank.org/en/doc/be6615202d1f08a25855c8ac2d615122-0050012025/related/Little-Data-Book-2025-Web.pdf
+    Organisme : Banque mondiale (institution internationale). Date : 2025 (jour non indique). Pertinence : D. Statut : lecture ciblee (PDF telecharge, page Cameroun lue p.39 + note methodologique p.15).
+S2  Communique de presse Banque mondiale, 16 juillet 2025 (Findex 2025)
+    URL : https://www.worldbank.org/en/news/press-release/2025/07/16/mobile-phone-technology-powers-saving-surge-in-developing-economies
+    Banque mondiale. Date : 2025-07-16. Pertinence : A/I (pas de mention du Cameroun). Statut : lue en entier (resume de la page).
+S3  Page Global Findex (publication)
+    URL : https://www.worldbank.org/en/publication/globalfindex
+    Banque mondiale. Date : non indiquee. Pertinence : I. Statut : lecture ciblee (pas de chiffre Cameroun).
+S4  Findex 2021, "The Impact of Mobile Money in Sub-Saharan Africa" (note regionale, dont focus Cameroun)
+    URL : https://thedocs.worldbank.org/en/doc/63acca3e345e3896403d42c63b886a48-0050062024/original/SSA-Mobile-Money-Note.pdf
+    Banque mondiale. Date : non indiquee (donnees 2021/2022, doc 2024 d'apres l'URL). Pertinence : D/A. Statut : lecture ciblee (PDF converti en texte).
+S5  Findex Note 7, "The Role of Mobile Money Regulations: Evidence from Sub-Saharan Africa"
+    URL : https://thedocs.worldbank.org/en/doc/6a8ad94689065f6c423a304e79f97fdb-0050062022/original/FindexNote7.pdf
+    Banque mondiale (auteurs Klapper, Ansar, Hess). Date : fevrier 2021. Pertinence : A (Cameroun cite une fois seulement). Statut : lecture ciblee.
+S6  Cameroon Digital Economy for Africa (DE4A) Country Diagnostic
+    URL : https://thedocs.worldbank.org/en/doc/379941605627277587-0090022020/original/DE4ACameroonCountryDiagnosticJun26.pdf
+    Banque mondiale. Date : juin 2020 (donnees 2017-2018). Pertinence : D. Statut : lecture ciblee (sections services financiers numeriques, reglementation).
+S7  Chad DE4A Country Diagnostic (sections CEMAC/COBAC)
+    URL : https://thedocs.worldbank.org/en/doc/61714f214ed04bcd6e9623ad0e215897-0400012021/related/Chad-country-diagnostic.pdf
+    Banque mondiale. Date : 2021 (d'apres l'URL). Pertinence : R (Tchad, mais cite le cadre CEMAC commun). Statut : lecture ciblee.
+S8  DataReportal, Digital 2025 : Cameroon
+    URL : https://datareportal.com/reports/digital-2025-cameroon
+    DataReportal (Kepios, editeur d'etudes de marche). Date : debut 2025. Pertinence : D. Statut : lue en entier (resume de la page).
+S9  Notch Pay, page d'accueil
+    URL : https://notchpay.co
+    Notch Pay (agregateur de paiement, entreprise privee). Date : non indiquee. Pertinence : D. Statut : lue (resume de la page).
+S10 Notch Pay, tarification
+    URL : https://notchpay.co/pricing
+    Notch Pay. Date : non indiquee. Pertinence : D. Statut : lue (resume de la page).
+S11 Notch Pay, page developpeurs
+    URL : https://notchpay.co/developers
+    Notch Pay. Date : non indiquee. Pertinence : D. Statut : lue (resume de la page).
+
+Tentatives echouees (NON comptees) : beac.int (2 URL), cobac.org, orange.cm, globalfindex.worldbank.org (DNS) ; gsma.com/sotir (403) ; docs.notchpay.co (503 x5) ; notchpay.co/terms et /security (erreur) ; ifc.org/e-conomy-africa (404).
+Resultats de recherche (extraits, NON lus donc non comptes) : BEAC "Rapport 2024 sur les services de paiement dans la CEMAC" (https://www.beac.int/wp-content/uploads/2026/04/RAPPORT-SUR-LES-SERVICES-DE-PAIEMENT-DANS-LA-CEMAC-2024-.pdf), IFC "Women and e-commerce in Africa" (deja lu dans R6), developer.notchpay.co/*. A lire des que les domaines seront ouverts.
+
+======================================================================
+2. DECOMPTE
+======================================================================
+Documents lus : 11.
+Organismes independants : 3 (Banque mondiale = S1-S7 ; DataReportal/Kepios = S8 ; Notch Pay = S9-S11, source interessee, non independante d'une decision d'achat).
+=> Aucune conclusion ne repose sur plus de 1 organisme independant "institutionnel". Les niveaux de confiance ci-dessous en tiennent compte.
+
+======================================================================
+3. CONCLUSIONS
+======================================================================
+
+C1. Mobile Money au Cameroun, donnees Findex 2025 (enquete 2024)
+  Faits (S1, tableau Cameroun, adultes 15+, 16,5 millions de personnes de 15+) :
+  - Adultes avec un compte (tout type) : 60,9 % en 2024 ; 51,7 % en 2021 ; 14,8 % en 2011 (Afrique subsaharienne : 58,2 / 49,3 / 23,3 ; pays a revenu moyen inferieur : 70,4 / 62,1 / 30,5).
+  - Compte bancaire ou institution similaire : 21,0 %. Compte Mobile Money : 55,1 % (ASS : 40,0 % ; revenu moyen inferieur : 24,4 %).
+  - Compte "digitalement active" (carte ou telephone) : 56,2 %.
+  - A fait/recu un paiement numerique dans l'annee : 59,6 % en 2024 contre 49,9 % en 2021.
+  - A fait un paiement numerique a un commercant : 20,3 % en 2024 contre 8,9 % en 2021.
+  - Paiement de facture en ligne : 16,2 %.
+  - Compte Mobile Money : femmes (compte tout type) 52,9 % ; rural 49,3 % ; 40 % les plus pauvres 44,9 % (ces trois lignes concernent "compte" tout type, pas Mobile Money seul).
+  - Possede un telephone mobile personnel : 77,8 % (femmes 73,9 %) ; smartphone personnel : 41,6 % (femmes 39,9 %, 40 % plus pauvres 21,9 %) ; mot de passe sur telephone : 44,3 %.
+  - Note methodologique (S1, p.15) : l'enquete exclut certains arrondissements des regions Est, Nord, Extreme-Nord, Nord-Ouest et Sud-Ouest (insecurite) et les quartiers de moins de 50 menages ; l'exclusion represente 21 % de la population.
+  Sources : S1 (chiffres) ; S2 et S3 (contexte mondial/ASS, sans Cameroun). Organismes independants : 1 (Banque mondiale). Confiance : ELEVEE pour les chiffres (source primaire officielle, un seul organisme, enquete representative) ; MOYENNE pour leur generalisation a la clientele cible (urbaine Douala/Yaounde, plus connectee que la moyenne). Pertinence : directe.
+  A noter : le Mobile Money (55,1 %) est environ 2,6 fois plus repandu que le compte bancaire (21,0 %).
+
+C2. Evolution et contexte anterieur (Findex 2021 et diagnostic 2020)
+  - S4 : en 2014 le Cameroun avait un taux de compte d'environ 12 % ; 52 % en 2021, croissance surtout attribuee au Mobile Money, avec une croissance "pas demarree avant 2014" (forte hausse 2014-2017). Au Cameroun, une part plus elevee des salaries du prive recoit son salaire sur Mobile Money que sur compte bancaire (Figure 3) ; 25 % des adultes recoivent des paiements de ventes agricoles, dont 4 % sur compte bancaire et 16 % via Mobile Money ; 5 % des adultes qui recoivent un salaire sur compte declarent avoir paye des frais inattendus (risque de transparence des frais).
+  - S4 : "manque de documentation" n'est PAS la 2e barriere au Cameroun (contrairement aux autres economies de la note) - le texte dit seulement qu'a part le Cameroun les autres economies placent le manque de documents en 2e.
+  - S6 (donnees 2017, ancien) : comptes Mobile Money detenus par 15,1 % des adultes ; Cameroun = 41 % du volume regional de monnaie electronique ; "principalement une economie du cash" ; recours massif aux tontines/njangis.
+  - S6 (2018) : interoperabilite MTN/Orange (projet MOWALI annonce en novembre 2018) etait "en cours d'etude" ; pas de verification de l'etat actuel.
+  Sources : S4, S6 (1 organisme). Confiance : ELEVEE pour la tendance de forte croissance ; FAIBLE pour tout chiffre S6 (obsolete). Pertinence : directe.
+  Part de marche MTN MoMo vs Orange Money : NON TROUVE (aucune source lue ne donne le nombre de comptes ou la part par operateur). GSMA et BEAC non accessibles.
+  Comptes actifs/inscrits par operateur (BEAC, GSMA) : NON TROUVE.
+
+C3. Usage numerique general (contexte e-commerce)
+  - S8 : debut 2025, ~25,5 M de connexions mobiles (86,3 % de la population), ~12,4 M d'internautes (41,9 %), ~58,1 % de la population hors ligne ; ~5,45 M identites sur reseaux sociaux (18,5 %) ; publicite Facebook ~5,45 M, Messenger ~665 k, Instagram ~600 k. Caveat de la source : connexions possiblement voix/SMS, identites non uniques.
+  Sources : S8 + S1 (smartphone 41,6 %, convergent avec 41,9 % d'internautes). 2 organismes. Confiance : MOYENNE. Pertinence : directe.
+
+C4. Paiement a la livraison (COD) : taux de refus/echec
+  - Aucune source lue dans cette recherche ne donne de taux de refus, d'echec ou de non-retrait en COD au Cameroun ni en Afrique : NON TROUVE.
+  - Deja documente (R6, section "Constats", citations Banque mondiale 2020 et IFC 2021) : "Jumia collecte 90 % des paiements apres livraison (en especes) et 10 % par paiement electronique" (donnee 2018) ; IFC 2021 : commandes africaines "tres majoritairement" payees a la livraison. Je ne les ai pas relus ici ; renvoi a R6.
+  - Un extrait de recherche (non lu) attribue a un diagnostic Banque mondiale sur le Ghana une estimation GSMA "jusqu'a 85 % des transactions e-commerce en Afrique en paiement a la livraison" : NON VERIFIE, non retenu.
+  - Donnee Findex utile en creux (S1) : seuls 20,3 % des adultes ont fait un paiement numerique a un commercant en 2024 (contre 8,9 % en 2021) ; le paiement numerique marchand progresse vite mais reste minoritaire.
+  Confiance : FAIBLE (absence de donnee). Pertinence : directe pour l'absence, regionale pour R6.
+
+C5. Cadre reglementaire CEMAC des paiements et de la monnaie electronique (SOURCES SECONDAIRES UNIQUEMENT)
+  Faits rapportes par la Banque mondiale (S6, S7) :
+  - Le secteur financier du Cameroun est regi par la BEAC (surveillance/"oversight" des systemes de paiement) et la COBAC (supervision).
+  - Reglement n 04/18/CEMAC/UMAC/CM/COBAC (adopte le 21 decembre 2018 selon S7 ; S6 le date du 14 decembre 2018 : divergence de date, voir 4) sur les services de paiement : clarifie les roles COBAC/BEAC ; distingue monnaie electronique et comptes de paiement ; precise les conditions d'autorisation des etablissements de credit et des EMF pour les services de paiement ; cree une categorie d'institutions exclusivement dediees aux services de paiement ("etablissements de paiement") ; traite la protection des fonds des clients ; autorise des structures non bancaires a offrir des services de paiement (S6, S7).
+  - Reglement COBAC 2019/02 : normes applicables aux etablissements de paiement ; permet aux operateurs telecoms de creer des filiales dediees (S7). (Le reglement 2019/01 sur l'agrement n'est PAS dans les sources lues.)
+  - Texte anterieur : l'emission de monnaie electronique etait reservee aux etablissements de credit (banques) ; les operateurs devaient s'associer a une banque (S6, 2020 : reglement sur les etablissements de paiement encore "en attente" a l'epoque).
+  - Acces aux infrastructures de compensation/reglement (GIMAC, systemes UMAC) : reste soumis a une licence bancaire ; les fintechs ne peuvent pas y participer directement (S7, cite pour le Tchad mais cadre CEMAC).
+  - Exigence de capital pour une licence de monnaie electronique d'etablissement de paiement : 500 millions de XAF (S7, situation 2021, cite dans un diagnostic du Tchad ; non verifie sur le texte COBAC).
+  - S7 : reglement n 01/20/CEMAC/UMAC/COBAC du 13 juillet 2020 (protection des consommateurs de produits et services bancaires) ; reglement BEAC n 01/GR (aout 2018) sur l'interoperabilite entre prestataires ; reglement 03/16 (connexion a GIMAC).
+  - S6 interdisait/signalait une interdiction pour les operateurs telecoms d'offrir des transferts vers l'exterieur de la CEMAC (situation 2018-2020).
+  - S5 : en general (non CEMAC), regles KYC, protection du consommateur, transparence des agents influencent l'usage du Mobile Money.
+  - Un extrait de recherche (non lu, BEAC) indique 7 etablissements de paiement agrees dans la CEMAC fin 2023 et l'instruction BEAC 001/GR/2024 sur normes techniques des instruments de paiement electroniques : NON VERIFIE, a lire sur beac.int.
+  Question cle pour NEVARYS (retrait de commissions d'affilies pour compte de tiers) : le texte de reference (reglement 04/18 et ses annexes) et la liste des activites soumises a agrement N'ONT PAS ETE LUS. NON TROUVE dans les sources lues : la qualification precise d'une plateforme qui verse des commissions a des tiers via un agregateur agree (service de paiement / transmission de fonds / simple paiement de remuneration).
+  Sources : S6, S7, S5 (3 documents, 1 organisme). Confiance : MOYENNE sur l'architecture generale (concordance S6/S7) ; FAIBLE sur les details (dates, seuils, regime exact). Pertinence : regionale Afrique centrale / directe (CEMAC applicable au Cameroun).
+
+C6. Frais et plafonds publics MTN / Orange
+  - NON TROUVE : www.orange.cm inaccessible ; aucun document MTN accessible/autorise ; aucune source lue ne donne les frais de retrait, transfert ou paiement marchand ni les plafonds de solde/transaction/jour. Un chiffre quelconque ici serait invente.
+
+C7. Notch Pay (S9, S10, S11 ; notchpay.co uniquement, doc technique non lue)
+  Faits (source : l'entreprise elle-meme, donc a verifier) :
+  - Couverture : "uniquement le Cameroun" selon S9 ; operateurs MTN MoMo et Orange Money (XAF), via une integration unique ; ne liste pas d'autres pays. S11 : "construit au Cameroun pour des entreprises camerounaises".
+  - Collecte : 2,5 % par paiement reussi MTN/Orange ; paiements echoues/expires/annules gratuits ; frais possiblement supportes par le client (le marchand recoit le montant integral). Taxes en sus (S10).
+  - Transferts/retraits : 1 % du montant, arrondi au franc superieur, debite en sus ; en cas d'echec, montant et frais recredites ; retrait minimal 5 000 FCFA ; aucun maximum affiche ; tarif sur mesure pour gros volumes (S10).
+  - Prerequis marchand : verification de l'entreprise avant paiements reels "comme l'exigent les regles anti-blanchiment" ; documents d'entreprise requis ; cles de test des l'inscription ; double authentification du tableau de bord proposee (S9).
+  - Decaissements : les fonds collectes vont au solde Notch Pay ; on peut envoyer vers des comptes Mobile Money (personnel, fournisseurs) ou retirer ; les transferts par API exigent la cle privee et, en production, des adresses IP autorisees (S9).
+  - Paiements : appel REST /payments (montant, devise XAF, email client, reference marchand, URL de rappel), parametre locked_channel pour orienter vers MTN ou Orange ; numeros de test pour simuler succes/echec/expiration/annulation (S11).
+  - Webhooks : signature HMAC SHA-256 avec la cle de hachage du point d'acces ; en-tete x-notch-signature ; reponse 200 pour acquitter, 403 si signature invalide (S11).
+  - Idempotence : S11 ne la mentionne pas. NON TROUVE sur notchpay.co. (Un extrait de recherche de developer.notchpay.co, non lu, suggere des references uniques par transfert et un traitement idempotent cote webhook, sans en-tete d'idempotence dedie : NON VERIFIE.)
+  - Evenements de transfert (transfer.created / complete / failed), beneficiaires : cites seulement dans des extraits non lus : NON VERIFIE.
+  - Statut reglementaire de Notch Pay (agrement d'etablissement de paiement COBAC, partenaire bancaire, sequestre des fonds) : NON TROUVE.
+  Organismes independants : 1 (Notch Pay, interesse). Confiance : MOYENNE sur les tarifs/prerequis affiches (page officielle de l'entreprise) ; FAIBLE sur le reste. Pertinence : directe.
+
+======================================================================
+4. CONTRADICTIONS / DIVERGENCES
+======================================================================
+- Date du reglement 04/18 : 21 decembre 2018 (S7) vs 14 decembre 2018 (S6). Non tranche (texte BEAC/COBAC non lu).
+- Findex 2021, Cameroun : S4 ecrit "52 %" de comptes en 2021 (S1 donne 51,7 %, coherent) mais une phrase de S4 ("24 percent of adults in Cameroon had a bank account as of 2021") est ambigue/incoherente avec S1 (compte bancaire 2024 = 21,0 %) ; je ne retiens pas le 24 %.
+- Les 15,1 % de Mobile Money de S6 (donnee 2017) et les 55,1 % de S1 (2024) ne sont pas contradictoires mais refletent une croissance tres forte ; l'ecart doit etre lu avec prudence (definitions et methodes d'enquete peuvent varier).
+- S6 (2020) dit que l'emission de monnaie electronique est reservee aux banques ; S7 (2021) decrit la categorie "etablissement de paiement" avec 500 M XAF de capital : evolution normative, pas contradiction ; l'etat actuel n'est pas verifie.
+
+======================================================================
+5. LIMITES METHODOLOGIQUES
+======================================================================
+1. Domaines essentiels bloques : beac.int, cobac.org, orange.cm, globalfindex.worldbank.org (DNS), gsma.com (403) ; docs.notchpay.co (503 persistant). Les textes reglementaires primaires n'ont donc pas ete lus.
+2. Un seul organisme institutionnel (Banque mondiale) pour la quasi-totalite des conclusions ; pas de triangulation independante.
+3. Les PDF ont ete lus via telechargement local puis conversion en texte (pdftotext), une lecture ciblee des sections utiles, non integrale.
+4. Les pages notchpay.co ont ete resumees par l'outil de lecture ; les montants (2,5 %, 1 %, 5 000 FCFA) viennent de ce resume et doivent etre reverifies sur la page avant toute decision.
+5. Donnees reglementaires de S6/S7 de 2020-2021, potentiellement depassees (BEAC aurait agree des etablissements de paiement ensuite).
+6. Enquete Findex : exclut 21 % de la population (zones d'insecurite) ; moyennes nationales, pas urbaines.
+
+======================================================================
+6. FAITS DOCUMENTAIRES vs INTERPRETATIONS (avis juridique/professionnel requis)
+======================================================================
+FAITS DOCUMENTAIRES (voir C1-C7) : chiffres Findex 2024 ; existence du cadre CEMAC (reglement 04/18, COBAC 2019/02) ; tarifs et prerequis publies par Notch Pay ; absence de donnee COD et de frais operateurs dans les sources lues.
+INTERPRETATIONS NECESSITANT UN AVIS JURIDIQUE / PROFESSIONNEL (non tranchees ici) :
+- Le versement de commissions d'affilies par Mobile Money constitue-t-il, pour NEVARYS, un "service de paiement" soumis a agrement COBAC, ou reste-t-il une simple remuneration reglee via un prestataire agree ? Non determinable avec les sources lues.
+- Responsabilite de NEVARYS vis-a-vis de la reglementation anti-blanchiment/KYC des affilies ; qualification fiscale des commissions (droit camerounais, hors perimetre).
+- Statut d'agrement de Notch Pay et regime de sequestre des fonds : a obtenir directement aupres de Notch Pay et verifier aupres de la COBAC/BEAC.
+- Toute decision liee a des plafonds, des frais clients ou a la facturation des frais de paiement au client final.
+
+======================================================================
+7. IMPLICATIONS POSSIBLES (OPTIONS, non des regles)
+======================================================================
+O1. Proposer le Mobile Money (MTN et Orange) comme moyen de paiement prioritaire : cela cadre avec 55,1 % d'adultes avec un compte Mobile Money (S1), mais en gardant un parcours de repli pour les clients sans compte (44,9 % hors Mobile Money, rural/femmes moins equipes).
+O2. Conserver une option de paiement a la livraison ou "confirmation par appel" tant qu'aucune donnee locale de refus n'est disponible ; mesurer en interne le taux de refus/echec des premieres commandes afin de decider (donnee externe NON TROUVEE).
+O3. Utiliser un agregateur de paiement dont le statut reglementaire est verifie (agrement/partenaire bancaire) plutot que de manipuler soi-meme des fonds de tiers ; demander a l'agregateur une attestation ecrite (statut, sequestre, KYC).
+O4. Pour les retraits d'affilies : option A - decaissement via l'agregateur apres verification du statut ; option B - paliers/seuils minimaux (le retrait minimal Notch Pay est 5 000 FCFA) ; option C - report des retraits automatises tant que l'avis juridique n'est pas obtenu (paiement manuel/circonscrit). Choix a valider par un juriste.
+O5. Cote technique, si Notch Pay est retenu : verifier la signature HMAC SHA-256 des webhooks (x-notch-signature), repondre 200 rapidement, rendre le traitement idempotent cote NEVARYS (reference interne unique par paiement/retrait, controle des doublons), restreindre les IP en production pour les transferts, comprendre les frais (2,5 % collecte, 1 % transfert) dans le modele de commission ; verifier ces points dans la doc officielle des que lisible.
+O6. Afficher clairement les frais et delais (Findex : 5 % des adultes recevant un salaire sur compte declarent des frais inattendus) pour limiter litiges et abandons.
+
+======================================================================
+8. LACUNES RESTANTES
+======================================================================
+- Textes BEAC/COBAC primaires : Reglement CEMAC/UMAC/COBAC 04/18, COBAC R-2019/01 (agrement) et R-2019/02, instructions BEAC recentes, liste des etablissements de paiement agrees au Cameroun, Rapport BEAC 2024 sur les services de paiement (lien trouve mais non lu).
+- Comptes/volumes Mobile Money par operateur (MTN MoMo, Orange Money) : BEAC, GSMA, rapports annuels des operateurs.
+- Frais et plafonds officiels MTN et Orange.
+- Documentation technique Notch Pay (paiements, transferts, idempotence, evenements transfer.*, pays/operateurs pour decaissements, prerequis marchand) : docs.notchpay.co en 503.
+- Taux de refus/echec COD : aucune donnee.
+- Version regionale 2025 du Findex pour le Cameroun (note regionale Afrique) non lue.
+
+DOMAINES MANQUANTS A OUVRIR (liste nominative) :
+- www.beac.int
+- www.cobac.org
+- www.orange.cm
+- globalfindex.worldbank.org
+- www.gsma.com (403)
+- docs.notchpay.co (503, a reessayer plus tard) et developer.notchpay.co (hote reel apparent de la doc technique, non autorise par la consigne)
+- un site MTN Cameroun (mtn.cm), non liste
+
+Rappel : relu et complete a partir de R6 (deja documente : COD 90 % Jumia 2018 ; IFC 2021 ; cadre e-commerce 2010/021).
+FIN
+
+######################################################################
+MISE A JOUR (domaines autorises ensuite ; lecture via curl + pdftotext / html.parser, voie normale)
+######################################################################
+Ce bloc COMPLETE et, en cas de conflit, PRIME sur les sections 0, 2, 5 et 8 ci-dessus (redigees avant l'ouverture des domaines).
+
+SOURCES AJOUTEES (consultation 2026-12-02)
+S12 BEAC, "Rapport 2024 sur les services de paiement dans la CEMAC" (Direction des Systemes et Moyens de Paiement)
+    URL : https://www.beac.int/wp-content/uploads/2026/04/RAPPORT-SUR-LES-SERVICES-DE-PAIEMENT-DANS-LA-CEMAC-2024-.pdf
+    BEAC (banque centrale regionale, organisme officiel). Date : exercice 2024, depot site 2026-04 (jour non indique). Pertinence : directe/regionale. Statut : lecture ciblee (PDF converti, 1 489 lignes ; sections reglementaire, monnaie electronique, tableau par pays).
+S13 BEAC, page "Instructions, Circulaires et Reglements" (systemes de paiement)
+    URL : https://www.beac.int/systemes-paiement/instructions-circulaires-reglements/
+    BEAC. Date : non indiquee. Regionale. Statut : lecture ciblee (liste de 2025 vue : lettres circulaires 13/GR/2025 portail MyStandard ISO 20022 ; 16/GR/2025 ; le texte du reglement 04/18 n'y figure pas dans la partie lue).
+S14 Notch Pay, documentation developpeur, "Transfers" : https://developer.notchpay.co/send-money/transfers (Notch Pay ; date non indiquee ; directe ; lecture ciblee)
+S15 Notch Pay, "Webhook Setup" : https://developer.notchpay.co/get-started/webhooks (idem)
+S16 Notch Pay, "Initiate a transfer" (reference API) : https://developer.notchpay.co/api-reference/initiate-a-transfer (idem)
+S17 Notch Pay, FAQ : https://developer.notchpay.co/faq (idem)
+S18 Orange Cameroun, page d'accueil : https://www.orange.cm (Orange Cameroun, operateur prive ; date non indiquee ; directe ; lue : aucun tarif/plafond Orange Money sur cette page ; elle renvoie vers orangemoney.orange.cm, domaine non autorise donc NON ouvert)
+(Non retenus comme sources utiles : www.orange.cm/fr/conditions-generales.html = aucune mention de frais Orange Money ; globalfindex.worldbank.org redirige vers la page worldbank.org/en/publication/globalfindex deja lue (S3) ; www.cobac.org repond 200 mais ne sert qu'une page de redirection "/lander" vide (114 octets) -> aucun contenu COBAC lu.)
+
+DECOMPTE MIS A JOUR
+Documents lus : 18 (S1-S18). Organismes : 5 = Banque mondiale (S1-S7), DataReportal (S8), Notch Pay (S9-S11, S14-S17), BEAC (S12-S13), Orange Cameroun (S18, sans donnee utile). Organismes institutionnels reellement independants ayant fourni des donnees : 2 (Banque mondiale, BEAC) + DataReportal pour le numerique general.
+
+C1bis. MOBILE MONEY - DONNEES BEAC (S12)  [complete C1/C2]
+  Tableau 13 "Repartition des services de mobile money dans la CEMAC" (source DSMP/BEAC ; annee du tableau : exercice 2024 du rapport ; l'annee exacte de la colonne n'est pas imprimee dans la ligne lue) :
+  - Cameroun : 30 992 177 comptes Mobile Money ; 2 729 859 397 transactions ; valeur 26 773 015 115 814 F CFA (~26 773 milliards).
+  - Total CEMAC : 51 276 950 comptes ; 3 742 860 130 transactions ; 34 778 578 955 949 F CFA. Le Cameroun pese donc environ 60 % des comptes, 73 % des transactions et 77 % de la valeur (calcul du redacteur a partir du tableau).
+  - Attention : "comptes" = comptes ouverts, pas personnes actives ; la BEAC avertit elle-meme qu'un meme utilisateur peut avoir plusieurs comptes (remarque faite pour les comptes bancaires, estimes a 45 M en 2023, a transposer avec prudence).
+  - Paiements de biens et services via mobile money (CEMAC) : 3 072 milliards F CFA en 2024 contre 2 961 en 2023 (+3,74 %) ; operations 1 498 M contre 1 427 M (+4,97 %). Achat de credit telephonique = premier service marchand : 974 M de transactions, plus de 65 % du volume des paiements marchands, ~18 % de la valeur. Valeur moyenne des autres paiements marchands : 4 073 F CFA en 2024 contre 7 752 en 2023 (-47 %) ; credit telephonique : 570 F CFA. La BEAC y voit une "democratisation" des petits paiements ; promotions incluant gratuite des paiements sur de longues periodes.
+  - Retraits d'especes : la BEAC note la "persistance du cash" (GAB en hausse).
+  - Cameroun : exemple de volumes interbancaires/GAB concentres au Cameroun et au Gabon.
+  - NON TROUVE dans S12 : ventilation MTN / Orange.
+  Concordance : S1 (55,1 % d'adultes avec compte Mobile Money) et S12 (31 M de comptes Mobile Money pour 16,5 M d'adultes de 15+ d'apres S1) : ratio >1 compte par adulte, coherent avec des comptes multiples/inactifs ; ne PAS interpreter 31 M comme 31 M d'utilisateurs. Organismes independants : 2 (Banque mondiale, BEAC). Confiance : ELEVEE (ordre de grandeur et croissance), MOYENNE (comparaison personnes/comptes).
+
+C5bis. CADRE REGLEMENTAIRE - TEXTES CITES PAR LA BEAC (S12)  [complete C5]
+  - Reglement n 04/18/CEMAC/UMAC/COBAC du 21 decembre 2018 relatif aux services de paiement dans la CEMAC : date CONFIRMEE par la BEAC (resout la divergence 14 vs 21 decembre, voir S6/S7 : la date officielle est le 21 decembre 2018). Il confere a la BEAC (art. 18) le pouvoir de definir les regles : normes techniques et fonctionnelles des solutions technologiques, regime juridique de l'emission des moyens de paiement et de leur conversion en monnaie scripturale ou fiduciaire, interoperabilite, limites relatives aux comptes de paiement, instruments, operations et frais afferents. Il confere aussi la surveillance (art. 19 et 20) : conformite, securite, disponibilite des solutions de paiement ; controles sur pieces et sur place.
+  - "Demandes d'agrement en qualite d'etablissements de paiement et d'autorisation pour la fourniture de services de paiement" (S12, 1.3) : en 2024 la BEAC a delivre 9 autorisations prealables et 2 informations prealables a des prestataires de services de paiement de la CEMAC (pour de nouvelles offres de service). => un regime d'autorisation prealable BEAC existe pour les nouveaux services de paiement.
+  - Reglement COBAC R-2024/01 du 13 decembre 2024 : gestion du risque informatique des assujettis, y compris les plateformes de services de paiement.
+  - Autres elements : instruction BEAC (2025) norme ISO 20022 ; concertations BEAC sur la taxation des services financiers mobiles (point d'attention fiscal).
+  - Les articles precis sur l'obligation d'agrement pour "transmettre/retirer de l'argent pour le compte de tiers" NE SONT PAS dans les textes lus : le reglement 04/18 lui-meme n'a pas pu etre lu (seulement cite par la BEAC et la Banque mondiale). Reglements COBAC R-2019/01 (agrement) et R-2019/02 : cites par S7 pour 2019/02 uniquement ; le texte n'est pas lu. COBAC : site sans contenu accessible.
+  Statut : FAIT DOCUMENTAIRE pour l'existence/date/portee generale ; le perimetre exact de l'agrement pour un acteur comme NEVARYS = INTERPRETATION a faire valider par un juriste/COBAC-BEAC. Confiance : ELEVEE sur la date et l'existence du regime (2 organismes : BEAC, Banque mondiale) ; FAIBLE sur le perimetre exact.
+
+C6bis. Frais et plafonds Orange : NON TROUVE (S18 sans tarifs ; orangemoney.orange.cm non autorise ; COBAC sans contenu). MTN : NON TROUVE (domaine mtn.cm non liste/non lu). La BEAC (S12, art. 18 du reglement 04/18) indique que les limites de comptes de paiement et les frais afferents relevent de sa competence reglementaire, mais aucun chiffre n'est donne dans les parties lues.
+
+C7bis. NOTCH PAY - DOCUMENTATION TECHNIQUE (S14-S17)  [complete C7]
+  Pays : la FAQ (S17) dit prendre en charge "plusieurs pays africains, dont Cameroun, Cote d'Ivoire, Senegal et plus" et renvoie a l'API "Countries" ; ceci CONTREDIT la page commerciale notchpay.co (S9 : Cameroun uniquement). Pour les transferts, les canaux documentes (S14) sont : cm.mtn (MTN MoMo Cameroun), cm.orange (Orange Money Cameroun), cm.mobile (generique, route automatiquement vers l'operateur d'apres le numero) ; virements bancaires egalement evoques.
+  Transferts/decaissements (S14, S16) :
+  - Terminologie officielle : "Transfers" (payouts, retraits, distributions de fonds). Etapes : 1) creer un beneficiaire/destinataire (type, numero au format +237..., nom) via POST api.notchpay.co/recipients ou le tableau de bord ; 2) lancer le transfert (montant, devise XAF, canal, reference, description, destinataire) ; 3) le destinataire recoit les fonds.
+  - Authentification : cle publique + en-tete X-Grant (cle privee). Les "Payout Accounts" sont des comptes a privileges eleves, creables UNIQUEMENT par le tableau de bord (pas par l'API).
+  - Statuts documentes : pending, sent, processing, complete, failed. Evenements webhook de transfert : transfer.pending, transfer.processing, transfer.complete, transfer.failed, transfer.reversed (liste lue sur S14 ; S15 liste aussi transfer.created / complete / failed : les deux pages ne coincident pas exactement, voir contradictions). Etape "Approval Checks" : selon montant/politiques, un transfert peut necessiter une approbation.
+  - Frais : calcules automatiquement et inclus dans la reponse ; exemple documente : transfert de 5 000 XAF + 100 XAF de frais = 5 100 XAF debites du compte, le destinataire recoit 5 000 (S14, exemple illustratif, pas le tarif ; le tarif 1 % vient de S10). Le solde du compte Notch Pay doit couvrir montant + frais (erreur "Insufficient Funds").
+  - Delais et limites (S17) : transferts mobile money generalement traites en quelques minutes ; virements bancaires 1 a 3 jours ouvres ; limites variables selon pays/devise/canal, consultables via l'API des canaux ; aucune valeur chiffree donnee. Verification de compte : 1 a 2 jours ouvres habituellement (S17).
+  - Idempotence : PAS d'en-tete d'idempotence documente dans les pages lues. S14 recommande "Idempotent Requests : utiliser des references uniques pour chaque transfert afin d'eviter les doublons". L'unicite reellement imposee par le serveur n'est pas decrite -> a tester en environnement de test.
+  - Webhooks (S15) : signature HMAC SHA-256 verifiee contre l'en-tete x-notch-signature (exemples Node, PHP, Python avec comparaison a temps constant) ; repondre 2xx (de preference 200) immediatement ; bonnes pratiques : verifier les signatures, gerer les doublons ("le meme evenement peut etre livre plusieurs fois" -> handler idempotent), gerer les nouvelles tentatives avec backoff exponentiel. Le delai/nombre exact de retries n'est pas donne.
+  - Prerequis marchand : verification d'entreprise (documents) ; IP autorisees pour les transferts API en production (S9 deja lu).
+  Organismes independants : 1 (Notch Pay). Confiance : MOYENNE (documentation officielle de l'editeur, avec incoherences internes ; a confirmer en test et par ecrit). Pertinence : directe.
+
+DIVERGENCES AJOUTEES
+- Pays Notch Pay : S9 "Cameroun uniquement" vs S17 "plusieurs pays dont Cameroun, Cote d'Ivoire, Senegal". Non tranche ; pertinent seulement si NEVARYS vise d'autres pays.
+- Evenements de transfert : S15 liste transfer.created/complete/failed ; S14 liste transfer.pending/processing/complete/failed/reversed. Verifier dans le tableau de bord quels evenements sont reellement emis.
+- Date du reglement 04/18 : RESOLUE par S12 = 21 decembre 2018 (S6 donnait 14 decembre).
+- Findex : comptes Mobile Money BEAC (31 M) vs adultes ~16,5 M (S1) : difference de definition (comptes vs personnes).
+
+LIMITES MISES A JOUR
+- Le reglement 04/18 et les reglements COBAC n'ont PAS ete lus dans leur texte ; seulement cites par la BEAC et la Banque mondiale. www.cobac.org n'a servi aucun contenu.
+- Frais/plafonds MTN et Orange : toujours NON TROUVE (orangemoney.orange.cm hors liste autorisee ; mtn.cm non liste).
+- GSMA : non lu (403).
+- COD : toujours aucune donnee de taux de refus.
+- Les pages developer.notchpay.co ont ete lues apres extraction de texte brut (exemples de code melanges) : les points relatifs a l'idempotence/IP/limites sont a confirmer aupres de Notch Pay.
+
+OPTIONS COMPLEMENTAIRES (rappel : options, pas des regles)
+- O7. Si les retraits d'affilies passent par l'API Transfers de Notch Pay : reference unique generee par NEVARYS (par ligne de commission/retrait) pour limiter les doublons, enregistrement du statut local (pending/sent/processing/complete/failed/reversed), reconciliation par webhook signe + interrogation du statut, et seuil minimal de retrait aligne sur le minimum du prestataire (5 000 FCFA, S10) - tout ceci a valider en environnement de test et par ecrit avec Notch Pay.
+- O8. Demander a Notch Pay : statut reglementaire (etablissement de paiement agree/partenaire bancaire), conditions marchand exactes, limites par canal, comportement serveur sur les references dupliquees, liste exacte des evenements webhook.
+- O9. Le regime d'autorisation prealable BEAC (S12) invite a demander par ecrit a la BEAC/COBAC ou a un conseil si une plateforme qui ne detient pas les fonds et passe par un prestataire agree est ou non concernee (hypothese a ne pas presumer).
+
+LACUNES RESTANTES
+- Texte integral des reglements CEMAC/UMAC/COBAC 04/18, R-2019/01, R-2019/02 (contenu COBAC inaccessible ; recherche de PDF sur beac.int non faite au-dela de la page de listes).
+- Frais et plafonds Orange Money (orangemoney.orange.cm) et MTN MoMo (mtn.cm) : domaines supplementaires a autoriser.
+- Parts MTN/Orange.
+- Donnees COD (refus/echec).
+- Notch Pay : page developpeur "Countries"/canaux (limites par canal), politique d'unicite des references.
+DOMAINES A AJOUTER : orangemoney.orange.cm ; mtn.cm (ou www.mtn.cm) ; eventuellement api.notchpay.co/channels (appel API : interdit par la consigne, donc a NE PAS faire).
+FIN MISE A JOUR

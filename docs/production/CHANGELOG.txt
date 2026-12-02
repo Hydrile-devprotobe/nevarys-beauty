@@ -18,3 +18,15 @@ ERRATA — erreurs de l'assistant relevées pendant le lot 00 (livrables antéri
         J'avais poussé ce commit sans lancer le lint sur ces scripts. Non corrigé dans ce lot (voir BLOCAGES B-05).
   E-04  Décision de menu du 28/11 « paiement à la livraison : non » remplacée par la décision du propriétaire :
         « à étudier, ni exclu ni activé » (DECISIONS DEC-014).
+
+=======================================================================
+LOT 00-BIS — 2026-12-02 (autorisé par le propriétaire : missions M1 à M10, périmètre docs + scripts/wireframes)
+=======================================================================
+  + e952eb1  M1 : lint et format de scripts/wireframes/assembler.py (équivalence prouvée : AST identique hors docstring, contenu.json et 78 planches identiques).
+             CI VERTE : exécution 46898999480 (mobile, déploiement Compose/Caddy, tests PostgreSQL 17, image et recette HTTP : success).
+  + 16287f3  M7 : wireframes identifiés « V7 EXISTANT — RÉFÉRENTIEL D'AUDIT » ; corrections (11 composants, 3 à 5 cibles, LCP contextualisé, statut) ;
+             PDF et PowerPoint régénérés (69 pages, 16:9) ; originaux conservés dans docs/09-wireframes/09-exports/originaux-20261202/.
+  + Environnement (hors dépôt) : 15 domaines ajoutés à la liste réseau (acceptés par le propriétaire) : beac.int, cobac.org, minpostel.gov.cm, prc.cm, mtn.cm, orange.cm,
+             data.worldbank.org, globalfindex.worldbank.org, imf.org, au.int, afapdp.org, ohada.org, upu.int, afdb.org, cnil.fr (total 51).
+  + Bases jetables PostgreSQL (hors dépôt) : nevarys_bis_m4, nevarys_bis_tpl, nevarys_bis_m23 (aucune modification de nevarys, nevarys_recette, production).
+  + Errata : voir rapports/LOT_00_BIS/ERRATA_LOT_00_BIS_20261202.txt (ERR-01 à ERR-20), notamment CI verte, loi 2024/017 LUE, performance du 28/11.

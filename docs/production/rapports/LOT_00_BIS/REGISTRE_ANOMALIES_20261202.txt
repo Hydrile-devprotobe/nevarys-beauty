@@ -1,0 +1,79 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00-BIS — M8 — REGISTRE CONSOLIDÉ DES ANOMALIES (version 1)
+==============================================================================
+Date : 2026-12-02 (UTC)     Statut : consolidé à partir de RISQUES (R-01..R-21), BLOCAGES (B-01..B-11), CHANGELOG (E-01..E-04), état de référence
+(A-1..A-6), M1 à M7 et du contrôle de triangulation M6 (erreurs E1..E18). Les références historiques sont conservées dans la colonne « Réf. ».
+Légende. Gravité : C critique / E élevée / M moyenne / F faible. Nature : TECH (technique) / DOC (documentaire) / TEST (outillage de test) / JUR (juridique, avis
+professionnel requis) / EXT (dépendance externe). Classe : BLOQ-AUDIT = bloque la clôture du LOT 00 ; PRÉ-PROD = à corriger avant la production ; AMÉL = amélioration
+sans blocage. Statut : OUVERT / TRAITÉ (LOT 00-BIS) / DÉCISION (attend le propriétaire). Aucune anomalie applicative n'est corrigée dans le LOT 00-BIS.
+
+------------------------------------------------------------------------------
+A. ANOMALIES TRAITÉES PAR LE LOT 00-BIS (preuves dans les rapports M1 à M7)
+------------------------------------------------------------------------------
+ANO-001  CI rouge (lint/format scripts/wireframes/assembler.py)          TECH  E→TRAITÉ   Réf. R-11, B-05, A-1, E-03, D-8     M1 : CI verte e952eb1 (run 46898999480)
+ANO-002  2 échecs « PRIVILÈGE » (fidelite.js)                              TEST  F→TRAITÉ(diagnostic) Réf. A-4   M2 : sélecteur de test trop étroit + indicateur de sortie ; site accessible. Correctif → LOT 07
+ANO-003  4 scripts navigateur « indéterminés » (box, cartes, comptes, fidelite) TEST M→TRAITÉ(diagnostic) Réf. A-4, B-02  M3 : voir RAPPORT_M3 (box/cartes/comptes réussissent 2/2 sur base neuve ; fidelite = ANO-002)
+ANO-004  Base de développement en retard de 2 migrations                  TECH  F→TRAITÉ(analyse)  Réf. R-12, B-06, A-2   M4 : analyse et essai aller-retour sur copie ; application à la base de développement = DÉCISION
+ANO-005  Dossier wireframes : « 10 composants » (11), cibles « 3 à 6 » (3 à 5), « version validée » non validée, LCP 1,6 s sans contexte  DOC M→TRAITÉ  Réf. R-16, E-04  M7 (commit 16287f3)
+ANO-006  Wireframes = V7 existante présentés comme référence : risque de confusion avec la cible V1   DOC M→TRAITÉ  M7 : statut « V7 EXISTANT — RÉFÉRENTIEL D'AUDIT », originaux conservés
+ANO-007  Rapport d'état : performance datée « 02/12 » (réelle : 28/11/2026) ; LCP max 2,43 s (et non 2,42) ; « 144 documents » (R2 = 22 documents, pas 17) ; « CI rouge » caduque ; « 994 tests du 28/11 » (989 au rapport final ; 994 mesurés le 02/12)  DOC F→TRAITÉ(erratum)  Réf. M6 E1,E2,E12,E13  Correctif dans ERRATA_LOT_00_BIS
+ANO-008  « Loi 2024/017 non lue » (R2, R6, consolidé, B-03) alors que le texte a été lu (S1) ; « entrée en vigueur 23/06/2026 » = délai de conformité de 18 mois (art. 73)  DOC E→TRAITÉ  Réf. R-13, B-03, M6 A1,E7  S1 + errata ; reste JUR (ANO-024)
+ANO-009  Surcomptage d'organismes indépendants (Banque mondiale = IFC) dans R3b, R5, R6, S3, S4                  DOC M→TRAITÉ(erratum)  Réf. M6 E3  Décomptes rectifiés dans M5/M6
+ANO-010  Mentions erronées ou non étayées dans des rapports LOT 00 (409 = idempotence Notch Pay ; append-only ; DRF/Celery ; KaiOS ; 15,1 % vs 45 %…)  DOC M→TRAITÉ(erratum)  Réf. M6 E4-E18  À reprendre dans les lots (voir ERRATA)
+
+------------------------------------------------------------------------------
+B. ANOMALIES OUVERTES — BLOQUANT LA CLÔTURE DE L'AUDIT (LOT 00)
+------------------------------------------------------------------------------
+Aucune anomalie technique bloquante ne subsiste après M1-M7. Restent des conditions de clôture : validation écrite du propriétaire (C12), dossier d'arbitrage lu (C9),
+errata intégrés à la mémoire (C17). Ces points sont suivis dans RAPPORT_CONSOLIDE_LOT_00_BIS, section « critères de clôture ».
+
+------------------------------------------------------------------------------
+C. ANOMALIES OUVERTES — À CORRIGER AVANT LA PRODUCTION (par lot de résolution)
+------------------------------------------------------------------------------
+LOT 01 — UX/UI
+ANO-011  Cibles tactiles de moins de 24 px sur toutes les pages (liens du bandeau, e-mail/téléphone du pied, fil d'Ariane) ; WCAG 2.5.8 (exceptions à vérifier)  TECH M  Réf. A4, M7  Impact : accessibilité, mobile. Critère : 0 cible < 24 px hors exceptions ; 44 px visés.
+ANO-012  Icônes d'en-tête sans libellé ; bouton d'achat coupé sur 3 lignes ; menu de compte de 15 liens avant le contenu ; en-tête de 200 px à 1 440 px (panier sous la navigation)  TECH M  Réf. A4
+ANO-013  Parcours d'achat trop long : panier obligatoire, 3 écrans de saisie, 8-9 interactions, 7 champs obligatoires, quantité seulement au panier  TECH E  Réf. R-17  Impact commercial élevé. Dépend D-2, D-3, D-4. Critère : réservation depuis la fiche ≤ 3 écrans, mesurée avec utilisateurs (D-13).
+LOT 02 — COMMERCE ET RÉSERVATION
+ANO-014  Cœur de la V1 absent : réservation sans paiement, centre d'appels, commandes assistées, WhatsApp, affiliés, liens, attribution, commissions, retraits (9 capacités sur 20)  TECH C  Réf. R-01  Dépend D-1 à D-7. Lots 02 à 06.
+ANO-015  E-mail obligatoire à la commande invitée alors que le SMTP de production et les SMS n'existent pas  TECH E  Réf. R-03  Dépend D-4.
+ANO-016  Jeton de suivi sans expiration ni révocation ; rotation de SECRET_KEY invalide les liens ; pas de limitation de débit ; /contact/<jeton>/ non masqué dans le journal Gunicorn  TECH E  Réf. R-04
+ANO-017  Stock « à vérifier » réservé sans limite de temps ; lots fournisseurs jamais décrémentés ; blocage de 15 min conçu pour un paiement immédiat  TECH E  Réf. R-05  Dépend D-2.
+ANO-018  Pas d'idempotence ni de limitation de débit à la création de commande web et à POST /api/checkouts  TECH E  Réf. R-06
+ANO-019  Couplage des fonctions V7 (cartes cadeaux, promotions, fidélité, parrainage) au total de chaque commande ; suppression = migration destructive à autoriser  TECH E  Réf. R-08  Dépend D-1.
+ANO-020  « Append-only » (mouvements de stock, AuditEvent) = simple docstring (inventory/models.py:46), sans protection technique  TECH E  Réf. M6 C-08, E10  Requis par lot 05 (registre de commissions).
+LOT 03 — ADMINISTRATION ET ÉQUIPE
+ANO-021  Rôles grossiers : 3 groupes, pas de lecture seule en finance, pas de rôle affilié/centre d'appels ; un affilié ne peut pas être utilisateur WORKSHOP  TECH E  Réf. R-07  Dépend D-6.
+ANO-022  77 sections / 15 sans place dans les 7 rubriques cibles ; rubrique « Affiliés » vide ; 4 actions quotidiennes sur 10 présentes  TECH M  Réf. A2  Dépend D-5.
+ANO-023  cycle_rapports dans la boucle commune des tâches (nevarys_taches.py:48) : un échec peut bloquer d'autres tâches ; rapports planifiés sans e-mail, fichiers jamais purgés  TECH M  Réf. R-09, R-10  NON EXÉCUTÉ.
+LOT 04/05 — AFFILIATION ET COMMISSIONS
+ANO-024  JUR  Avis juridique requis : loi 2024/017 (autorisation préalable de l'Autorité, consentement, transferts, partage avec affiliés), rétractation 14/15 jours et appels sortants, parfums descellés, statut des affiliés, fiscalité des commissions  E  Réf. R-13, B-09, S1, S6  À obtenir avant production (C15).
+LOT 06 — MOBILE MONEY
+ANO-025  Paiement Mobile Money SIMULÉ par défaut ; Notch Pay jamais validé sur compte réel ; aucun décaissement dans l'interface fournisseur  TECH C  Réf. R-02
+ANO-026  EXT  Accès marchand (MTN, Orange, agrégateur) à préparer par le propriétaire ; agrément CEMAC pour retraits à qualifier ; frais, plafonds et idempotence Notch Pay non documentés  E  Réf. B-08, S2, M6 E8  Dépend D-12.
+ANO-027  Hypothèse « 409 = idempotence » du code Notch Pay (notchpay.py:137-140) non documentée par le prestataire  TECH M  Réf. M6 E8  À confirmer par écrit et en sandbox.
+LOT 07 — SÉCURITÉ ET QA
+ANO-028  TEST  Scripts navigateur non reproductibles tels que livrés (dépendent de l'URL publique, de l'état de la base, de chemins relatifs, d'une exécution séquentielle) ; fidelite.js : sélecteur et indicateur de sortie défectueux  M  Réf. A-4, ANO-002/003  Critère : suite sur base jetable, code 0, documentée.
+ANO-029  Exécution parallèle de la suite Django impossible (erreur de sérialisation de l'exécuteur) ; série ≈ 11 min  TEST  F  Réf. A-5
+ANO-030  Aucun test de concurrence ni test financier sur les futures règles ; mobile 0/12 sur appareil réel  TEST  M  Réf. R-19
+LOT 08 — PRODUCTION ET EXPLOITATION
+ANO-031  Sauvegardes : pg_dump quotidien seul (deploy/scripts/sauvegarder.sh:22), pas de WAL/PITR ; restauration automatique de la VM non testée  TECH E  Réf. M6 pt 3  Critère : RPO/RTO définis, restauration testée.
+ANO-032  PostgreSQL 16 local vs 17 CI ; version de production non relevée  TECH F  Réf. A-3
+ANO-033  Django 5.2.19 verrouillé ; 5.2.20 publiée le 02/12/2026 (PyPI) : à analyser (notes de version, sécurité)  TECH M  Réf. M6 E14  Mise à jour = décision séparée.
+ANO-034  Plan GitHub inconnu (environnements protégés) ; données de marché Cameroun anciennes ou absentes (COD, livraison, latence, prix des données) ; aucune mesure terrain  EXT  M  Réf. R-14, R-18, B-04, B-11, S4, S5
+ANO-035  Limite d'utilisation du compte et coût des agents (~2,6 M de jetons au LOT 00)  EXT  M  Réf. R-21, B-10  À anticiper.
+ANO-036  Autorisations réseau étendues (36 + 15 domaines) valables pour les sessions futures  EXT  M  Réf. R-20, B-01, D-9  À réviser à la clôture.
+
+------------------------------------------------------------------------------
+D. DOUBLONS ÉLIMINÉS (références historiques conservées)
+------------------------------------------------------------------------------
+  A-1 = R-11 = B-05 = E-03 = D-8 → ANO-001.   A-2 = R-12 = B-06 → ANO-004.   A-3 → ANO-032.   A-4 = B-02 (partie) → ANO-002/003/028.   A-5 → ANO-029.
+  A-6 = R-03, R-04, R-05, R-06, R-07 → ANO-015, 016, 017, 018, 021.   R-16 = E-04 → ANO-005.   R-13 = B-03 (loi 2024) → ANO-008/024.   R-17 → ANO-013.
+  E-01 (« 83 sections ») = erratum déjà intégré : 77 sections (ANO-022).
+
+------------------------------------------------------------------------------
+E. SYNTHÈSE
+------------------------------------------------------------------------------
+  36 anomalies consolidées : 10 traitées ou diagnostiquées dans le LOT 00-BIS (A) ; 0 bloquante technique pour l'audit (B) ; 26 à traiter avant production (C), dont
+  2 critiques (ANO-014, ANO-025), 11 élevées, 11 moyennes, 2 faibles (priorisation par lot dans la section C). Aucune anomalie applicative n'a été corrigée.
+==============================================================================

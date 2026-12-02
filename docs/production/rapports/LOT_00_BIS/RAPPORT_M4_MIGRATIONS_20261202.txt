@@ -1,0 +1,39 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00-BIS — M4 — MIGRATIONS EN RETARD (ANALYSE SUR COPIE ISOLÉE)
+==============================================================================
+Date : 2026-12-02 (UTC)     Statut : PASS (analyse complète ; base de développement NON modifiée)
+
+1. IDENTIFICATION PRÉCISE
+  M-A  messaging.0002_appareil_push   (généré le 2026-11-28 12:55, commit 2af3059 « V7 L8 : API mobile… appareils push (préparation, aucun envoi) »)
+       Dépend de customers.0003_crm et messaging.0001_initial. Opération : CreateModel AppareilPush (jeton unique, plateforme android/ios,
+       version, langue, catégories JSON, dates, FK client CASCADE). Aucune donnée existante touchée.
+  M-B  operations.0021_action_mot_de_passe (2026-11-28 16:39, commit acc390c « V7 WORKSHOP : équipe et sécurité… »)
+       Dépend de operations.0020. Opération : AlterField AuditEvent.action (liste de choix : ajout de « mot_de_passe_modifie »,
+       « roles_modifies »…). Aucun changement de schéma : sqlmigrate affiche « (no-op) » (les choix ne sont pas stockés en base).
+  Pourquoi en retard : la base de développement locale n'a pas été migrée depuis le 28/11 ; ce n'est pas un défaut du code
+  (les migrations sont committées et appliquées en CI sur une base neuve et en recette via le script de déploiement).
+
+2. ANALYSE SQL (sqlmigrate) — sur copie
+  M-A : CREATE TABLE messaging_appareilpush (…) ; ADD CONSTRAINT FK vers customers_client DEFERRABLE ; 2 index (jeton _like, client_id).
+        Table neuve et vide : aucun verrou durable sur table existante (la FK demande un verrou bref sur customers_client).
+  M-B : COMMIT sans instruction.
+  Sens inverse (sqlmigrate --backwards) : suppression de la table (M-A) ; no-op (M-B). Réversibles.
+
+3. ESSAI RÉEL (copie jetable nevarys_bis_m4, restaurée depuis la sauvegarde du LOT 00 : 932 lignes d'audit)
+  - migrate --plan : ordre messaging.0002 puis operations.0021.
+  - migrate : les deux « OK ».
+  - Retour arrière : operations → 0020 OK ; messaging → 0001 OK.
+  - Ré-application : OK. migrate --check : code 0 (aucune migration en attente). makemigrations --check --dry-run : « No changes detected ».
+  Durée : de l'ordre de la seconde (tables vides).
+
+4. COMPATIBILITÉ ET CONSÉQUENCES SI NON APPLIQUÉES (sur la base de développement seulement)
+  Les appels mobiles d'enregistrement d'appareil push (table messaging_appareilpush absente) échoueraient en développement. Aucun effet sur
+  la boutique, WORKSHOP ni la recette (déjà à jour). Gravité : FAIBLE (environnement de développement).
+
+5. PROCÉDURE SÉCURISÉE PROPOSÉE (à exécuter seulement sur votre autorisation)
+  1) pg_dump -Fc de la base « nevarys » + pg_restore --list de contrôle ;  2) sqlmigrate des deux migrations (relecture) ;
+  3) migrate ;  4) migrate --check et suite de tests ;  5) retour arrière documenté : migrate operations 0020 puis migrate messaging 0001,
+  ou restauration de la sauvegarde.  Décision demandée au propriétaire : appliquer à la base de développement (recommandé) ou la recréer.
+
+6. CRITÈRE C4 : satisfait (analyse, essai aller-retour, procédure) ; décision de traitement demandée (dossier d'arbitrage).
+==============================================================================

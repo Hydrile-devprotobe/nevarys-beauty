@@ -1,0 +1,38 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00-BIS — M1 — CORRECTION DU LINT ET CI
+==============================================================================
+Date : 2026-12-02 (UTC)     Statut : PASS (CI distante verte, équivalence prouvée)
+
+1. PROTECTION DE L'EXISTANT (avant modification)
+  Commit de référence : 7af548e (branche claude/nevarys-cameroun-b2c-fnskkl, synchronisée avec origin, arbre propre).
+  Fichier concerné : scripts/wireframes/assembler.py (un seul). Original conservé : copie hors dépôt + historique Git (4074733).
+  Déclencheurs : ci.yml (push) = lint, tests, vérifications Compose/Caddy ; AUCUN déploiement. deploiement-vm.yml et android.yml
+  sont en workflow_dispatch seulement. Le push de M1 ne pouvait donc pas déclencher de déploiement (vérifié, voir ci-dessous).
+  Retour arrière : « git revert e952eb1 » (ou checkout de 7af548e -- scripts/wireframes/assembler.py).
+
+2. ÉTAT AVANT : ruff check = 33 erreurs E501 ; ruff format = 1 fichier à reformater (tous dans assembler.py).
+
+3. CORRECTION (limitée au lint/format)
+  a) ruff format (mise en forme des appels et dictionnaires).
+  b) Découpage de 15 chaînes littérales trop longues en littéraux adjacents (concaténation implicite de Python) ; docstring
+     d'en-tête rewrappée sur 2 lignes. Aucune logique modifiée, aucune règle de lint désactivée, aucun test désactivé.
+  Résultat local : ruff check = « All checks passed » ; ruff format --check = 493 fichiers conformes.
+
+4. ÉQUIVALENCE DE COMPORTEMENT (C13)
+  - Arbre syntaxique Python (ast.dump) : identique, sauf le texte de la docstring du module (non exécuté).
+  - Exécution de l'ancien et du nouveau script avec les mêmes entrées : docs/09-wireframes/contenu.json identique octet pour octet
+    (cmp) ; 78 planches PNG générées : empreintes SHA-256 identiques deux à deux (69 diapositives).
+
+5. COMMIT ET CI DISTANTE
+  Commit e952eb1 « LOT 00-BIS M1 : lint et format de scripts/wireframes/assembler.py (sans changement de comportement) », poussé sur
+  la branche de travail. Exécution CI 46898999480 : https://github.com/Hydrile-devprotobe/nevarys-beauty/actions/runs/46898999480
+    - Client mobile (types et tests unitaires) : success
+    - Déploiement (Compose, Caddy, scripts) : success
+    - Tests (PostgreSQL 17) : success   (lint, format, migrations, 994 tests — étapes qui n'avaient jamais été atteintes depuis 4074733)
+    - Image et recette HTTP de production : success
+  Conclusion : la CI est VERTE sur e952eb1 ; aucune nouvelle anomalie révélée par les étapes suivantes. Aucun workflow de
+  déploiement n'a été déclenché.
+
+6. LIMITES : la CI valide le code ; la sortie PPTX/PDF n'est pas testée par la CI (régénération vérifiée à part, voir M7).
+7. CRITÈRE C1 : satisfait. C13 (non-régression du script) : satisfait.
+==============================================================================

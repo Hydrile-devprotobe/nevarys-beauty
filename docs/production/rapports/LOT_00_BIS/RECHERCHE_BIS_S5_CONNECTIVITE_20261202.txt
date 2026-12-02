@@ -1,0 +1,134 @@
+RECHERCHE BIS S5 - CONNECTIVITE ET PERFORMANCE WEB AU CAMEROUN
+Projet NEVARYS BEAUTY - consultation 2026-12-02 - recherche documentaire, aucun fichier du depot modifie.
+(Fichier ecrit au fur et a mesure ; version PROVISOIRE tant que la mention FIN DE RAPPORT est absente.)
+
+METHODE
+Reseau : WebFetch non utilise ; pages recuperees par curl via le proxy preconfigure (voie normale), puis extraction texte (python3 -I html.parser ; pdftotext). Les graphiques JavaScript (StatCounter, Radar) ne sont pas lisibles : seuls les chiffres du texte statique sont cites.
+Deja documente (NE PAS REFAIRE) : R3b (RECHERCHE_R3_SPECIALISTE_DEVOPS, section R3b) : DataReportal 2026 Cameroun (29,0 M connexions, 87,5 % haut debit, 12,6 M internautes, fixe median 11,01 Mbps), StatCounter navigateurs (Chrome 82,36 %), Web Almanac 2024 (page mobile 66 requetes ; TLS CDN 196 vs 316 ms), web.dev RAIL, ITU stats generales ; R4 : seuils CWV LCP 2,5 s / INP 200 ms / CLS 0,1. Ces elements sont ici RECONFIRMES (relecture independante) et COMPLETES par : OS/vendeurs/appareils StatCounter, Web Almanac 2025 (poids, CWV, CDN), web.dev budgets, ART (regulateur) et observatoire.
+
+1. TABLEAU DES SOURCES (consultation 2026-12-02 pour toutes)
+S1. Digital 2026: Cameroon - DataReportal (Kepios) ; type : cabinet d'etudes/agregateur (donnees GSMA Intelligence, Ookla) ; publie fin 2025 (rapport "Digital 2026") ; pertinence directe ; lue (lecture complete du texte). URL https://datareportal.com/reports/digital-2026-cameroon
+S2. Mobile Operating System Market Share in Cameroon (nov. 2026) - StatCounter Global Stats ; mesure d'audience par compteur de pages ; nov. 2026 ; directe ; lecture ciblee (texte statique). https://gs.statcounter.com/os-market-share/mobile/cameroon
+S3. Desktop vs Mobile vs Tablet Market Share in Cameroon (nov. 2026) - StatCounter ; idem ; https://gs.statcounter.com/platform-market-share/desktop-mobile-tablet/cameroon
+S4. Mobile Browser Market Share in Cameroon (nov. 2026) - StatCounter ; https://gs.statcounter.com/browser-market-share/mobile/cameroon (meme organisme que S2, S3, S5, S6)
+S5. Mobile Vendor Market Share in Cameroon (nov. 2026) - StatCounter ; https://gs.statcounter.com/vendor-market-share/mobile/cameroon
+S6. Mobile Operating System Market Share in Africa (nov. 2026) - StatCounter ; regionale Afrique ; https://gs.statcounter.com/os-market-share/mobile/africa
+S7. Web Almanac 2025 - Page Weight (chapitre 14) - HTTP Archive ; projet communautaire de mesure du web (donnees HTTP Archive/CrUX) ; 2025 ; internationale (non ventilee Cameroun) ; lecture ciblee (chiffres, graphiques decrits en texte). https://almanac.httparchive.org/en/2025/page-weight
+S8. Web Almanac 2025 - Performance (chapitre 7) - HTTP Archive ; 2025 ; internationale ; lecture ciblee. https://almanac.httparchive.org/en/2025/performance
+S9. Web Almanac 2025 - CDN - HTTP Archive ; 2025 ; internationale ; lecture ciblee. https://almanac.httparchive.org/en/2025/cdn
+S10. Understanding Core Web Vitals (Web Vitals) - web.dev (Google) ; editeur du standard ; non indiquee (page vivante) ; internationale ; lecture ciblee. https://web.dev/articles/vitals
+S11. Largest Contentful Paint (LCP) - web.dev ; https://web.dev/articles/lcp ; lecture ciblee
+S12. Interaction to Next Paint (INP) - web.dev ; https://web.dev/articles/inp ; lecture ciblee
+S13. Performance budgets 101 - web.dev ; https://web.dev/articles/performance-budgets-101 ; lecture ciblee (le texte extrait perd certains chiffres : seul "170 KB" de chemin critique, "5 s sur slow 3G Moto G4" et "170 KB de JS fiche produit" sont lisibles)
+S14. Site institutionnel ART (Agence de Regulation des Telecommunications) - page d'accueil, 2 dec. 2026 ; regulateur national ; directe ; lecture ciblee (liens vers Observatoire, tarifs compares, actualites). https://www.art.cm
+S15. Suivi de la mise en oeuvre de la feuille de route de MTN Cameroon (12 nov. 2026) - ART ; directe ; lue en entier. https://www.art.cm/fr/article/suivi-de-la-mise-en-%C5%93uvre-de-la-feuille-de-route-de-mtn-cameroon-l%E2%80%99art-%C3%A9value-les-avanc%C3%A9es
+S16. ART - Observatoire (liste de 32 documents : Observatoire annuel 2024, 2023, 2021 ; tarifs compares S1 2023) ; https://www.art.cm/fr/publications/observatoire ; lecture ciblee de la page de liste.
+S17. Ministere des Postes et Telecommunications (MINPOSTEL) - accueil ; ministere ; directe ; lecture ciblee : aucun chiffre de couverture/prix trouve. https://www.minpostel.gov.cm
+S18. ITU Statistics (accueil) - UIT ; agence ONU ; 2026 ; internationale ; lecture ciblee (76 % de la population mondiale en ligne en 2026, 74 % en 2025). https://www.itu.int/en/ITU-D/Statistics/Pages/stat/default.aspx
+S19. Measuring digital development: Facts and Figures 2025 - UIT ; 2025 ; internationale ; page descriptive lue en entier (aucune valeur Cameroun). https://www.itu.int/itu-d/reports/statistics/facts-figures-2025/
+S20. Orange Cameroun - accueil/pages Internet - Orange (operateur) ; directe ; lecture ciblee : pages tarifaires non lisibles (voir lacunes). https://www.orange.cm/fr/internet.html
+(S21 : Observatoire annuel 2024 ART PDF - voir section 2bis, sera ajoute si le PDF est lisible.)
+
+2. SOURCES INACCESSIBLES / NON EXPLOITABLES (non comptees)
+- radar.cloudflare.com (/cm, /quality/cm) : HTTP 403 (proxy). Latence/qualite Cloudflare Radar pour le Cameroun : NON TROUVE.
+- www.gsma.com (Mobile Economy Sub-Saharan Africa, 2 URL) : HTTP 403. NON TROUVE.
+- data.worldbank.org / worldbank.org/en/programs/digital-economy-for-africa : 404 ; worldbank.org/en/publication/wdr2021 : page generique sans donnee Cameroun. www.ifc.org (accueil) : aucune donnee Cameroun/connectivite (donnees data centers generales) - non comptee.
+- orange.cm /fr/catalogs/forfait-internet-classique.html et internet-giga.html : 404 ; catalogue des prix charge en JavaScript : prix du Go NON TROUVE.
+- ART PDF "Tarifs compares S1 2023 - Offres Internet" : telechargement tronque (393 216 octets, 22 pages annonces) ; illisible.
+- almanac 2025 /mobile-web, /media ; web.dev network-connections ; itu.int pages de details F&F : 404.
+
+S21 (AJOUT, lue). Tarifs compares des communications electroniques fixe et mobile au 1er semestre 2023 - "Les offres Internet" (2e partie) - ART ; regulateur national ; donnees S1 2023, PDF cree le 2024-04-12 (metadonnees) ; directe ; PDF de 22 pages, lu par pdftotext (933 lignes, lecture ciblee des tableaux forfaits mobiles). https://www.art.cm/sites/default/files/documents/Offres%20Internet%202%C3%A8me%20Partie%20MAJ%20%28TC%202023%29%20Verifi%C3%A9.pdf
+S22 (non lue). Observatoire annuel 2024 de l'ART (PDF 11,7 Mo) : telechargement tres lent via le proxy, PDF incomplet a la redaction -> NON LU, non compte (voir lacunes).
+
+2bis. DECOMPTE
+Documents lus : 21 (S1 a S21 ; S22 non lue). Dont S2-S6 = 5 pages StatCounter ; S7-S9 = 3 chapitres HTTP Archive ; S10-S13 = 4 pages web.dev ; S14-S16 + S21 = 4 documents ART ; S18-S19 = 2 pages UIT ; S1 DataReportal ; S17 MINPOSTEL ; S20 Orange.
+Organismes independants : 8 -> DataReportal/Kepios (avec donnees GSMA Intelligence et Ookla cites, non lus a la source), StatCounter, HTTP Archive, Google (web.dev), ART (Cameroun), MINPOSTEL, UIT, Orange Cameroun.
+Organismes reellement utiles comme preuve chiffree : 6 (DataReportal, StatCounter, HTTP Archive, web.dev, ART, UIT pour contexte mondial). MINPOSTEL et Orange n'ont fourni aucune valeur exploitable (pages d'accueil / prix en JavaScript).
+
+3. FAITS DOCUMENTAIRES PAR QUESTION
+
+Q1. Acces mobile, couverture, vitesses
+F1.1 (S1, fin 2025, source primaire GSMA Intelligence) : 29,0 M de connexions mobiles cellulaires = 96,4 % de la population ; +3,0 M (+11,7 %) entre fin 2024 et fin 2025 ; 87,5 % des connexions sont "haut debit" (3G, 4G ou 5G). DataReportal precise que ce n'est PAS un indicateur d'usage d'internet mobile (formules voix/SMS seules incluses) et que beaucoup de personnes ont plusieurs SIM.
+F1.2 (S1) : 12,6 M d'internautes selon DataReportal (R3b : 41,9 %, 58,1 % hors ligne), chiffre possiblement sous-estime selon DataReportal ; age median 18 ans ; debit FIXE median 11,01 Mbps (Ookla, +10,9 % sur 12 mois a aout 2025). Le debit MOBILE median n'est pas donne dans la page : NON TROUVE (Ookla non accessible).
+F1.3 (S3, StatCounter nov. 2026) : part des pages vues Cameroun par appareil : mobile 74,94 %, desktop 24,32 %, tablette 0,75 %. (Mesure d'audience de sites du reseau StatCounter, pas de population.)
+F1.4 (S18, S19 UIT) : 76 % de la population mondiale en ligne en 2026 (74 % en 2025) ; couverture mobile haut debit "quasi universelle" mondialement mais ecarts de qualite et d'accessibilite financiere ; aucune valeur Cameroun dans le texte lu (donnees ITU DataHub non accessibles).
+F1.5 (S15, ART, 12 nov. 2026) : l'ART et MTN Cameroon ont evalue la feuille de route de Kribi sur la qualite de service : environ 85 % des actions executees ; MTN reconnait des performances "perfectibles" et l'insatisfaction des consommateurs ; investissement 2026 execute a 78,6 % au 10 nov. 2026 (~12,7 milliards FCFA). Fait : la qualite de service mobile fait l'objet d'un suivi reglementaire et d'un constat d'insatisfaction ; aucun indicateur chiffre de debit/couverture dans la page.
+F1.6 (S14, S16, S17) : ART et MINPOSTEL ne publient pas sur leurs pages d'accueil de taux de couverture 3G/4G ; l'ART liste un Observatoire annuel 2024 (PDF non lu) : taux de couverture 3G/4G officiels recents NON TROUVE.
+F1.7 : vitesses mobiles medianes (Ookla/Cloudflare Radar/GSMA/ITU) : NON TROUVE (Radar et GSMA : HTTP 403).
+
+Q2. Cout des donnees
+F2.1 (S21, ART, tarifs au S1 2023 - donnees anciennes de ~3,5 ans, tarifs publics, avant promotions) :
+ - MTN Mobile Surf : Day 100 = 100 F / 100 Mo ; Day 250 = 250 F / 250 Mo ; Day 500 = 500 F / 600 Mo ; Day 1 000 = 1 000 F / 2 Go (24 h) ; Night 200 = 200 F / 2 Go (00h-06h) ; Week 700 = 700 F / 200 Mo ; Week 1 000 = 1 000 F / 750 Mo ; Week 3 000 = 3 000 F / 3 Go ; Month 850 = 850 F / 250 Mo ; Month 2 000 = 2 000 F / 1,2 Go ; Month 4 000 = 4 000 F / 3 Go ; Month 8 000 = 8 000 F / 9,2 Go ; Month 40 000 = 40 000 F / 76 Go (30 j). Facturation par intervalle de 10 Ko ; hors forfait MTN : internet bloque par defaut, facturation au temps 76,57 F/15 min (07h-21h59) ou 0,005 F/Ko.
+ - Orange : Jour 100 = 100 F / 100 Mo ; Jour 250 = 250 F / 250 Mo ; Jour 500 = 500 F / 600 Mo ; Jour 1 000 = 1 000 F / 2 Go ; 3 Jours 300 = 300 F / 350 Mo ; 3 Jours 500 = 500 F / 500 Mo ; Mois 2 000 = 2 000 F / 1 200 Mo ; Mois 4 000 = 4 000 F / 3 Go ; Mois 8 000 = 8 000 F / 9,2 Go ; Night 2 040 F / 3 Go (30 j) ; pas de facturation hors forfait (acces coupe a l'epuisement).
+ - CAMTEL (Blue Mo) : 100 F / 1 Go (3 h) ; 300 F / 1,5 Go (24 h) ; 500 F / 2 Go (48 h) ; Blue 1 Night 250 F / 5 Go ; mensuel 2 000 F / 9 Go ; 5 000 F / 25,5 Go ; 10 000 F / 60 Go ; Blue Go+ 15 000 F / 60 Go (le document contient aussi X-tremNet : 10 000 F / 20 Go).
+ CALCULS DE L'AUTEUR (arithmetique simple sur ces prix, a verifier) : prix par Go d'un forfait mensuel MTN/Orange : 2 000 F / 1,2 Go = ~1 667 F/Go ; 4 000 F / 3 Go = ~1 333 F/Go ; 8 000 F / 9,2 Go = ~870 F/Go ; journalier 1 000 F / 2 Go = 500 F/Go ; 100 F / 100 Mo = 1 000 F/Go ; petits forfaits hebdo 700 F / 200 Mo = 3 500 F/Go. Plage observee : de ~50-100 F/Go (forfaits de nuit) a ~3 500 F/Go (petits forfaits hebdomadaires), avec ~870 a ~1 667 F/Go pour les forfaits mensuels courants MTN/Orange. 
+ Donc : une page de 2,6 Mo (mediane mondiale, F3.1) consomme ~2,6 Mo ; a 1 000 F/Go cela represente ~2,6 F par chargement ; a 1 667 F/Go, ~4,3 F. Ce n'est PAS un cout dissuasif pris isolement, mais un site parcouru en 20 pages = 50-85 F. (Calcul d'illustration, non source.)
+F2.2 : part du revenu : NON TROUVE (aucun indicateur d'accessibilite financiere par pays lu : prix-panier UIT/A4AI et revenu national brut non accessibles ; pages UIT lues sans valeur Cameroun). Les donnees ART S1 2023 sont anterieures aux evolutions de tarifs et de promotions ; prix actuels (2026) du Go : NON TROUVE (orange.cm : prix charges en JavaScript/404 ; mtn.cm non autorise).
+
+Q3. Navigateurs, appareils, Android (StatCounter nov. 2026)
+F3.1 (S2) Systemes mobiles Cameroun : Android 84,07 %, iOS 15,83 %, Windows 0,08 %, KaiOS 0,02 %, Linux 0,01 %.
+F3.2 (S6) Systemes mobiles Afrique : Android 84,07 %, iOS 15,89 %, Linux 0,03 %, KaiOS 0,01 %. Attention : la valeur Android est IDENTIQUE a celle du Cameroun (84,07 %) ; coincidence possible mais a signaler (la valeur iOS differe) ; ne pas conclure a l'identite des deux marches.
+F3.3 (S4) Navigateurs mobiles Cameroun : Chrome 82,36 %, Safari 12,09 %, Opera 3,25 %, Samsung Internet 1,27 %, UC Browser 0,4 %, Firefox 0,37 % (confirme R3b).
+F3.4 (S5) Marques de mobiles Cameroun : Tecno 23,56 %, Samsung 18,41 %, Apple 15,82 %, Xiaomi 14,21 %, Infinix 7,64 %, Huawei 4,91 % (le reste non liste, probablement "autres"). Tecno + Infinix (Transsion, gamme d'entree/milieu de gamme) = 31,2 % ; Tecno + Infinix + Xiaomi + Samsung = ~64 % (interpretation : milieu/entree de gamme Android dominant ; les specifications des modeles ne sont pas dans la source).
+F3.5 limite : StatCounter mesure des visites de sites participants (echantillon non declare representatif de la population camerounaise) ; ne distingue pas Android Go/versions ; versions d'Android, memoire, WebView non lues.
+
+Q4. Poids de page et budget de performance
+F4.1 (S7, HTTP Archive Web Almanac 2025, mondial, CrUX/HTTP Archive) : page d'accueil mobile mediane = 2,56 Mo (2 559 Ko ; +8,4 % vs 2024) ; page interne mobile mediane = 1,8 Mo (1 769 Ko) ; repartition mediane (mobile, page d'accueil) : JavaScript 632 Ko, images 911 Ko, polices 122 Ko, CSS 77 Ko, HTML 22 Ko. Percentiles mobiles (toutes pages) : p10 = 516 Ko ; p25 = 1 127 Ko ; p50 = 2 164 Ko ; p75 = 4 119 Ko ; p90 = 8 337 Ko. INCOHERENCE INTERNE du chapitre : "2 362 Ko" cite pour la mediane mobile de juillet 2025 dans un paragraphe, "2 559 Ko" dans le graphique et "2,6 Mo" ailleurs ; la mediane "toutes pages" (2 164 Ko) differe de celle des pages d'accueil. Usage : ordre de grandeur uniquement (2 a 2,6 Mo).
+F4.2 (S7) : le JavaScript est "lourd" pour sa charge CPU, pas seulement ses octets : sur smartphone bas de gamme il peut "geler l'ecran plusieurs secondes" (texte du chapitre) ; une image decodee peut occuper des Mo de memoire.
+F4.3 (S8, Web Almanac 2025 Performance, mondial) : sites mobiles avec bons Core Web Vitals : 48 % (2025) contre 56 % desktop ; LCP "bon" (<2,5 s) : 62 % mobile vs 74 % desktop ; mauvais (>4 s) : 13 % mobile ; INP "bon" (<200 ms) : 77 % mobile vs 97 % desktop ; TTFB "bon" (<0,8 s) : 44 % mobile (40 % "a ameliorer", 17 % "mauvais" >1,8 s) ; l'element LCP est une image sur 76 % des pages mobiles ; 17 % seulement utilisent fetchpriority="high" ; ecart mobile/desktop attribue par HTTP Archive aux reseaux plus lents et appareils moins capables.
+F4.4 (S10, S11, S12 web.dev/Google) : Core Web Vitals = LCP <= 2,5 s, INP <= 200 ms (mauvais > 500 ms), CLS <= 0,1, mesures au 75e percentile des chargements, ventiles mobile/desktop ; une page "passe" si les trois seuils sont atteints. 
+F4.5 (S13 web.dev) : un budget de performance est un ensemble de limites (poids, requetes, temps) ; valeurs par defaut citees : moins de 170 Ko de ressources du chemin critique (compresse/minifie) ; exemples : "page produit < 170 Ko de JavaScript sur mobile" ; "accueil charge et interactif en < 5 s sur 3G lente sur un Moto G4" ; ces valeurs sont calibrees sur appareils de reference reels et reseau 3G ; il recommande de combiner metriques quantitatives et centrees utilisateur et de suivre FCP/TTI.
+F4.6 : seuils CWV propres au Cameroun : NON TROUVE (les seuils sont universels ; HTTP Archive ne ventile pas par pays ici).
+
+Q5. Latence vers l'Afrique centrale
+F5.1 : Cloudflare Radar (radar.cloudflare.com/cm, /quality/cm) : HTTP 403 -> latence Cameroun NON TROUVE. 
+F5.2 (S8) : mesure mondiale : TTFB "bon" seulement 44 % des sites mobiles ; TTFB est un composant du LCP (S11 : "connection set up time, redirect time, TTFB").
+F5.3 (S9, Web Almanac 2025 CDN) : en 2025, le CDN est utilise pour 35 % des requetes HTML des sites mobiles (71 % chez les 1 000 premiers sites) ; Cloudflare sert 58 % des requetes HTML CDN, Google 21 %, CloudFront 7 %, Fastly 5 %, Akamai/Vercel 2 % ; pour les requetes HTML mobiles, 29 % sont servies en HTTP/3 via CDN contre 0 % depuis l'origine. Donnees mondiales (confirme et actualise R3b/S15 de 2024 : 55 %/23 %/6 %). Aucune ventilation Cameroun/Afrique centrale.
+F5.4 : points de presence CDN en Afrique centrale, region cloud la plus proche, latence depuis Douala/Yaounde : NON TROUVE (R3b : meme lacune ; aucune nouvelle source autorisee ne la comble).
+
+4. CONCLUSIONS IMPORTANTES (avec confiance)
+C1. Le mobile est le canal dominant au Cameroun : 74,94 % des pages vues (StatCounter S3) et 96,4 % de penetration de connexions mobiles dont 87,5 % 3G/4G/5G (DataReportal/GSMA S1). Organismes independants : 2 (StatCounter ; Kepios/GSMA). Confiance : moyenne a elevee sur "mobile majoritaire" ; moyenne sur les chiffres exacts (methodes differentes ; connexions =/= personnes). Pertinence : directe.
+C2. L'environnement type est Android (84 %), Chrome (82 %) et marques d'entree/milieu de gamme (Tecno, Infinix, Xiaomi, Samsung ~64 %). Organismes : 1 (StatCounter, 4 pages) -> confiance MOYENNE (un seul organisme ; echantillon de sites ; l'identite Android Cameroun = Afrique reste a verifier). Corrobore indirectement par R3b/R4 (S14 de R4). Pertinence : directe.
+C3. Le cout des donnees est un facteur reel mais modere pour un site leger : forfaits mensuels MTN/Orange ~870 a ~1 667 F/Go (calcul sur tarifs ART S1 2023), journaliers ~500 F/Go ; forfaits de nuit tres bas. Organismes : 1 (ART, tarifs officiels) -> confiance MOYENNE sur les ordres de grandeur, FAIBLE sur les prix 2026 (donnees de 2023). Part du revenu : NON TROUVE.
+C4. Le web mondial pese ~2 a 2,6 Mo par page mobile mediane, avec 632 Ko de JS ; les budgets web.dev (170 Ko de JS, <5 s sur 3G lente/Moto G4) sont tres inferieurs a cette mediane. Organismes : 2 (HTTP Archive ; Google web.dev). Confiance : ELEVEE pour les seuils CWV (organisme normatif unique mais standard de fait), MOYENNE pour la mediane (incoherences internes du chapitre). Pertinence : internationale, applicable par prudence au Cameroun.
+C5. Aucune mesure de latence ni de debit mobile Cameroun n'a pu etre lue (Radar, GSMA 403 ; Ookla non cite pour le mobile ; ITU sans valeur pays). Toute decision d'hebergement/CDN repose donc sur des donnees MONDIALES (HTTP Archive) et sur une MESURE LOCALE a realiser. Confiance : elevee sur l'absence de preuve, faible sur tout choix.
+C6. La qualite de service mobile est un sujet reglementaire actuel au Cameroun (ART/MTN, nov. 2026) : l'operateur reconnait des insatisfactions. Organismes : 1 (ART, avec declaration MTN rapportee) -> confiance MOYENNE ; pertinence directe.
+
+5. CONTRADICTIONS ET POINTS A SURVEILLER
+- StatCounter : Android Cameroun 84,07 % = Android Afrique 84,07 % (valeurs identiques, iOS differents : 15,83 % vs 15,89 %). Possible coincidence ou artefact ; a reverifier.
+- HTTP Archive 2025 : mediane mobile "2 362 Ko" vs "2 559 Ko" vs "2,6 Mo" vs "2 164 Ko" (toutes pages) -> deux definitions (accueil vs toutes pages), presentation peu claire.
+- DataReportal : 87,5 % "haut debit" est un pourcentage de connexions, pas d'usagers ; la page demande de ne pas comparer 2025 et 2026 (periodes differentes).
+- R3b rapportait un TLS CDN median mondial 196 vs 316 ms (Almanac 2024) ; la page 2025 lue ici ne reprend pas ce chiffre dans les extraits lus (non verifie, non contradictoire).
+- Tarifs ART S1 2023 vs offres actuelles : les promotions/offres ont certainement change ; les F/Go calcules ne valent pas prix 2026.
+
+6. LIMITES METHODOLOGIQUES
+- Radar (latence) et GSMA : 403 ; Orange (prix) et MTN : non lisibles ; Observatoire ART 2024 : PDF 11,7 Mo non recupere (transfert tres lent) ; ITU DataHub non lu ; Banque mondiale/IFC sans valeur Cameroun.
+- Les graphiques JavaScript (StatCounter, Almanac) sont lus via leur description textuelle ; pas de verification des series.
+- Donnees mondiales (HTTP Archive, web.dev) non ventilees par pays.
+- Chiffres "calcul de l'auteur" signales comme tels.
+- Un seul organisme (StatCounter) pour les navigateurs/appareils ; un seul (ART) pour les tarifs.
+
+7. FAITS DOCUMENTAIRES vs INTERPRETATIONS
+Faits : chiffres sourced en section 3 (connexions, parts StatCounter, poids Almanac, seuils web.dev, tarifs ART S1 2023).
+Interpretations (a valider par un avis technique/mesure ; AUCUN point de la presente recherche ne releve du droit, des donnees personnelles, des paiements ni des commissions : aucun avis juridique requis) : (i) le 'budget cible' ci-dessous ; (ii) l'inference que Tecno/Infinix/Xiaomi/Samsung correspondent a des appareils d'entree de gamme ; (iii) la prudence liee a la latence ; (iv) le cout par chargement de page (illustratif).
+
+8. IMPLICATIONS POSSIBLES - OPTIONS (non contraignantes)
+Budget de performance (O1 a O4) :
+ O1. Mesurer au 75e percentile mobile avec les seuils CWV standards : LCP <= 2,5 s, INP <= 200 ms, CLS <= 0,1 (S10-S12) comme plancher, et envisager un budget plus strict pour les parcours cles (liste produits, fiche, panier, paiement).
+ O2. Budget de poids de depart a discuter : page produit < ~1 Mo transferes (la mediane mondiale de 2 a 2,6 Mo est 2 a 2,5 fois plus lourde) ; JavaScript total de la fiche produit < ~170 Ko compresses (reference web.dev S13) ; image de tete (LCP, 76 % des cas) < ~100-150 Ko en WebP/AVIF avec fetchpriority="high" (17 % seulement l'utilisent, S8). Valeurs a calibrer par test, non sourcees comme cible Cameroun.
+ O3. Cible de temps : "interactif en < 5 s sur 3G lente / Moto G4" (S13) comme test de recette sur appareil reel de milieu/entree de gamme Android (Tecno/Infinix/Samsung A) et Chrome.
+ O4. Limiter polices (122 Ko mediane) et scripts tiers ; privilegier HTML rendu cote serveur (Django) avec JS minimal ; lazy-load hors ecran mais pas l'image LCP (16-17 % des pages font cette erreur selon S8).
+Hebergement/CDN (O5 a O8) :
+ O5. Option A : origine Django en Europe/Afrique (VM) + CDN generaliste (Cloudflare, CloudFront, Fastly, Google ; S9) devant les statiques et images ; HTTP/3 uniquement servi par le CDN (29 % vs 0 % origine, S9). Avantage : simplicite ; inconnue : points de presence reels pour Douala/Yaounde.
+ O6. Option B : origine en region africaine (ex. Afrique du Sud, mentionnee par R3b mais non reconfirmee) + CDN. Avantage possible : latence ; cout/dispo a verifier.
+ O7. Option C : hebergeur local/camerounais (colocation) : latence locale potentielle, mais fiabilite/connectivite internationale non documentees ici.
+ O8. Quel que soit le choix : mesurer le TTFB, le TLS et le debit depuis des reseaux mobiles reels (MTN, Orange, Camtel/Nexttel) a Douala et Yaounde vers 2 a 3 candidats avant decision ; instrumenter les CWV terrain (RUM) apres lancement pour obtenir des donnees Cameroun reelles.
+Cout des donnees (O9) : afficher le poids des images, proposer un mode "leger" (images basse resolution, sans video autoplay), eviter les videos en auto-lecture (les videos QuickTime/MPEG pesent ~1,6 Mo en mediane mobile sur les pages en comportant, S7), et envisager des liens WhatsApp/pages legeres pour les affilies.
+
+9. LACUNES RESTANTES
+- Latence/qualite Cloudflare Radar Cameroun ; debits mobiles medians (Ookla/GSMA/UIT) ; couverture 3G/4G par population (ART Observatoire 2024 PDF non lu ; donnees UIT DataHub) -> domaines/ressources manquants : radar.cloudflare.com (403), www.gsma.com (403), PDF ART Observatoire 2024 (recuperation tres lente via proxy), datahub.itu.int, www.speedtest.net / ookla (hors liste), www.mtn.cm, a4ai.org / alliance for affordable internet (hors liste), www.nexttel.cm.
+- Prix actuels (2026) du Go et part du revenu (prix-paniers UIT, revenu moyen) : NON TROUVE.
+- Points de presence CDN et regions cloud proches : docs fournisseurs (cloudflare.com/network, aws, azure) non lisibles ; peeringdb.com, africa-ix / ixp.africa hors liste.
+- Specifications des appareils (RAM, Android Go) : non couvertes.
+
+FIN DE RAPPORT

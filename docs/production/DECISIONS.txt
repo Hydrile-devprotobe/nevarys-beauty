@@ -90,3 +90,16 @@ ASS-004  Demande d'autorisation réseau (2 demandes, 36 domaines de documentatio
 C. DÉCISIONS EN ATTENTE DU PROPRIÉTAIRE
 -----------------------------------------------------------------------
 Voir RAPPORT_CONSOLIDE_LOT_00 (section « Décisions à arbitrer »).
+
+
+-----------------------------------------------------------------------
+D. LOT 00-BIS — AUTORISATIONS DU PROPRIÉTAIRE (2026-12-02)
+-----------------------------------------------------------------------
+AUT-101  Démarrage du LOT 00-BIS ; missions M1 à M10 ; correction de lint/format de scripts/wireframes/assembler.py avec commit et push sur la branche de travail ;
+         réexécution de la CI ; diagnostics sur bases isolées et jetables ; recherches complémentaires ; analyse des migrations sur copie ; corrections documentaires des
+         wireframes (scripts de génération strictement nécessaires, régénération PDF/PPTX) ; documents de gouvernance, rapports TXT, ZIP.
+AUT-102  Interdits : code métier, règles commerciales, permissions, migrations existantes, application mobile, workflows de déploiement, production ; fusion dans main ;
+         déploiement ; transaction réelle ; refonte UX/UI ; LOT 01. Domaines : 36 maintenus ; nouveaux domaines par demande nominative.
+AUT-103  Wireframes corrigés = « NÉVARYS BEAUTY — V7 EXISTANT — RÉFÉRENTIEL D'AUDIT » ; wireframes cibles au LOT 01. Originaux conservés.
+AUT-104  Critères de clôture C1 à C12 + C13 à C17. Le LOT 00 n'est pas déclaré terminé sans validation écrite.
+(Exécution : 15 domaines nominatifs ajoutés à la demande du coordinateur et acceptés par le propriétaire via le prompt d'approbation de l'environnement.)

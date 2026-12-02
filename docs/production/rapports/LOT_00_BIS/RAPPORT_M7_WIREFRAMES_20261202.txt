@@ -1,0 +1,32 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00-BIS — M7 — CORRECTION DU DOSSIER DES WIREFRAMES
+==============================================================================
+Date : 2026-12-02 (UTC)     Statut : PASS (corrections faites et vérifiées ; originaux conservés)
+
+1. PROTECTION : commit de référence e952eb1 (après M1). Originaux copiés AVANT toute modification dans
+   docs/09-wireframes/09-exports/originaux-20261202/ (PDF 5,8 Mo, PPTX 7,6 Mo, contenu.json). Historique Git : 4074733. Retour arrière : git revert 16287f3.
+   Fichiers modifiés : scripts/wireframes/assembler.py (textes), docs/09-wireframes/contenu.json (généré), docs/09-wireframes/README.md,
+   PDF et PPTX régénérés. Aucun code applicatif. Déclencheur CI : push = tests seulement, aucun déploiement.
+
+2. ERREURS VÉRIFIÉES CONTRE LES DONNÉES, PUIS CORRIGÉES
+   E1 « 10 composants » : le JSON de mesures liste 11 composants et 05-composants/ contient 11 images → « 11 composants ».
+   E2 « 3 à 6 cibles de moins de 24 px » : cibles_petites vaut 3, 4 ou 5 selon les 38 pages (mini 3, maxi 5) → « 3 à 5 ».
+   E3 « LCP 1,6 s mesuré » (accueil mobile V01) : VÉRIFIÉ EXACT : docs/v7/17-PERFORMANCE-V7.md (28/11/2026, Chromium « 3G rapide », médiane de 3) donne 1 600 ms à 390 px.
+      L'écart avec 2,03 s vient d'une mesure plus ancienne (docs/stitch-integration/06-PERFORMANCE.md, V5). Libellé précisé : « mesuré en laboratoire le 28/11/2026 : LCP 1,6 s à 390 px ».
+      (L'analyse A4 du LOT 00 et l'état de référence avaient à tort daté cette mesure du 02/12 : voir ERRATA ERR-01, ERR-17.)
+   E4 « Version validée » : le tableau des versions et la note indiquaient une version « à valider par la direction » → remplacés par « référentiel d'audit ; n'est pas la conception cible de la V1 ».
+   E5 Format du PDF : 16:9 paysage (960 × 540 pt) — déjà indiqué correctement dans la page Exports ; README précisé.
+3. DISTINCTION V7 EXISTANT / V1 CIBLE (objectif 9)
+   - Couverture : « NÉVARYS BEAUTY — V7 EXISTANT — RÉFÉRENTIEL D'AUDIT » + mention « Représente la V7 en recette, pas la conception de la future V1 ».
+   - Méthodologie : les wireframes représentent la V7 existante ; V02 et V03 sont des propositions non implémentées, soumises au choix du propriétaire.
+   - Versions : note remplacée : les wireframes cibles minimalistes seront conçus au LOT 01, après les décisions du propriétaire.
+   - Les wireframes V1 cibles NE SONT PAS produits ici (ce serait de la refonte UX/UI, interdite pendant le LOT 00-BIS).
+4. VÉRIFICATIONS PDF / PPTX (C13, C16)
+   - Régénération : assembler.py → contenu.json → presentation.js (pptxgenjs, compétence PPTX du système) → conversion LibreOffice en PDF.
+   - 69 diapositives dans le PPTX ; 69 pages dans le PDF (pdfinfo) ; taille 960 × 540 pt (16:9) pour l'original et le corrigé.
+   - Texte extrait du PDF : « V7 EXISTANT — RÉFÉRENTIEL D'AUDIT », « 3 à 5 par page », statut de la page Versions et Exports présents ; contrôle visuel de la couverture
+     et de la page Méthodologie (pas de débordement). Les images et planches sont inchangées (équivalence M1 : 78 planches identiques).
+5. LIMITES : le PDF est produit à partir du PPTX par LibreOffice (polices de substitution possibles) ; les JPG (09-exports/jpg) sont inchangés (images identiques). Les 3 variantes
+   n'ont pas été redessinées. Aucune vérification par un tiers (relecture visuelle complète des 69 pages non réalisée : couverture et méthodologie seulement).
+6. CRITÈRES : C7, C13, C16 satisfaits ; ANO-005 et ANO-006 traitées.
+==============================================================================

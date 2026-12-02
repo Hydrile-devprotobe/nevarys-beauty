@@ -56,3 +56,10 @@ R-20   M     Autorisation réseau : 36 domaines de documentation ont été ajout
              PERSONNEL (valable pour toutes les sessions futures). À retirer si non souhaité.
 R-21   M     Limite d'utilisation du compte (5 h) atteinte pendant le lot ; coût d'environ 2,6 millions de  TEST_AGENTS
              jetons pour le lot 00 : à anticiper pour les lots suivants.
+
+--- LOT 00-BIS : mises à jour ---
+R-11  RÉSOLU (CI verte e952eb1).   R-12  ANALYSÉ (M4 ; application à la base de développement = décision).   R-16  TRAITÉ (M7).
+R-13  PARTIEL : la loi 2024/017 a été LUE (S1) ; avis juridique toujours requis (ANO-024).
+R-22  M  Environnement : WebFetch échoue sur certains domaines autorisés alors que curl via proxy les lit ; scans de lois lus visuellement (OCR refusé).
+R-23  E  Sauvegardes : pg_dump seul, pas de WAL/PITR (ANO-031).     R-24  M  Django 5.2.20 publiée le 02/12/2026 (ANO-033).
+Registre consolidé des anomalies : rapports/LOT_00_BIS/REGISTRE_ANOMALIES_20261202.txt.

@@ -1,0 +1,186 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00-BIS — CONSOLIDATION ET CLÔTURE DE L'AUDIT
+RAPPORT UNIQUE CONSOLIDÉ
+==============================================================================
+Date : 2026-12-02 (UTC)      Branche : claude/nevarys-cameroun-b2c-fnskkl      Encodage : UTF-8
+STATUT DU LOT 00-BIS : TERMINÉ SOUS RÉSERVE — toutes les missions M1 à M10 sont exécutées ; les critères techniques sont remplis ; les critères
+qui dépendent de vous (C9 lecture du dossier d'arbitrage, C12 validation écrite) restent ouverts. LE LOT 00 N'EST PAS DÉCLARÉ DÉFINITIVEMENT TERMINÉ.
+LOT 01 : NON AUTORISÉ, NON DÉMARRÉ.
+Règles tenues : aucune règle commerciale modifiée, aucune fonctionnalité supprimée, aucune refonte UX/UI, aucun déploiement, aucune transaction réelle,
+aucun code métier, aucune migration, aucun workflow, aucune application mobile, aucune base de développement/recette/production modifiée.
+Ce rapport ne contient aucun secret, aucune donnée client réelle ; les conclusions juridiques ne sont PAS des avis juridiques.
+
+SOMMAIRE
+  1. Résumé exécutif
+  2. Protection de l'existant et autorisations
+  3. M1 — CI et qualité du code
+  4. M2 — Deux échecs « PRIVILÈGE »
+  5. M3 — Scripts navigateur « indéterminés »
+  6. M4 — Migrations en retard
+  7. M5 — Recherches complémentaires
+  8. M6 — Contrôle de la triangulation
+  9. M7 — Wireframes
+ 10. M8 — Registre des anomalies
+ 11. M9 — Dossier d'arbitrage D-1 à D-13
+ 12. Critères de clôture C1 à C17
+ 13. Commits, résultats de CI, fichiers et livrables
+ 14. Limites, erreurs reconnues et blocages
+ 15. Demandes à votre attention
+ 16. Prochaines étapes
+
+------------------------------------------------------------------------------
+1. RÉSUMÉ EXÉCUTIF
+------------------------------------------------------------------------------
+  - La CI est VERTE (commit e952eb1, exécution 46898999480, 4 jobs success) après une correction de lint prouvée sans changement de comportement.
+  - Les 2 échecs « PRIVILÈGE » sont des défauts du script de test (sélecteur trop étroit ; dernier contrôle qui répète l'échec précédent) : la barre de progression est
+    accessible (élément <progress> natif, rôle progressbar prouvé avec Chromium).
+  - Les 4 scripts « indéterminés » : box, cartes, comptes réussissent 8 fois sur 8 sur base neuve ; la suite complète donne 463 contrôles OK et seulement les 2 échecs de fidelite.
+    L'attribution des arrêts du LOT 00 à l'environnement de test est une inférence (état de base non conservé).
+  - Les 2 migrations en retard (messaging.0002, operations.0021) : analysées ; s'appliquent et se retirent proprement sur copie ; la base de développement N'A PAS été modifiée.
+  - Recherches complémentaires : ≥ 10 documents lus par sous-spécialité (S1 19, S2 18, S3 15, S4 17, S5 21, S6 14). La loi 2024/017 a été LUE (scan, source unique, lecture visuelle).
+    Le Cameroun reste peu documenté sur : centre d'appels, taux de livraison, paiement à la livraison, latence, frais Mobile Money.
+  - Triangulation : 96 conclusions contrôlées — 42 étayées (27 par source unique faisant autorité), 37 faiblement étayées, 7 non étayées ; 3 constats sur le code infirmés ;
+    13 contradictions, 18 erreurs factuelles. Errata publiés (20 entrées).
+  - Wireframes : corrigés (11 composants, 3 à 5 cibles, LCP contextualisé), identifiés « V7 EXISTANT — RÉFÉRENTIEL D'AUDIT » ; originaux conservés ; PDF et PPTX régénérés (69 pages, 16:9).
+  - Registre : 36 anomalies consolidées (2 critiques, 11 élevées, 11 moyennes, 2 faibles ouvertes avant production + 10 traitées). Aucune ne bloque techniquement la clôture.
+  - Dossier d'arbitrage D-1 à D-13 livré (options, risques, dépendances, recommandation, conséquence de l'absence de décision). D-8 est clos.
+
+------------------------------------------------------------------------------
+2. PROTECTION DE L'EXISTANT ET AUTORISATIONS (C17)
+------------------------------------------------------------------------------
+  Commit de référence au démarrage : 7af548e (arbre propre, synchronisé). Workflows vérifiés : ci.yml (push : lint, tests, Compose/Caddy, image — AUCUN déploiement) ;
+  deploiement-vm.yml, android.yml : workflow_dispatch seulement ; publication.yml : tags ou manuel. Aucun déclencheur de déploiement n'a été activé.
+  Autorisations utilisées : AUT-101 à AUT-104 (docs/production/DECISIONS.txt). Fichiers modifiés par les commits : scripts/wireframes/assembler.py, docs/09-wireframes/**, docs/production/**.
+  Retour arrière : git revert du commit concerné (e952eb1, 16287f3, commit de documentation) ; originaux wireframes dans docs/09-wireframes/09-exports/originaux-20261202/.
+  Hors dépôt : 3 bases jetables locales (nevarys_bis_m4, nevarys_bis_tpl, nevarys_bis_m23) ; 15 domaines ajoutés à la liste réseau (acceptés par vous via le prompt d'approbation).
+  Effet de bord corrigé : deux captures PNG écrites par visionneuse.js dans docs/v7/captures/ ont été supprimées avant tout commit.
+
+------------------------------------------------------------------------------
+3. M1 — CI ET QUALITÉ DU CODE : PASS    (rapport : RAPPORT_M1_CI_LINT)
+------------------------------------------------------------------------------
+  Avant : 33 erreurs E501 + 1 fichier à reformater (scripts/wireframes/assembler.py). Correction : ruff format + découpage de 15 chaînes longues en littéraux adjacents ; aucune règle
+  désactivée, aucun test désactivé. Équivalence : arbre syntaxique identique hors docstring ; contenu.json identique octet pour octet ; 78 planches identiques (SHA-256).
+  CI distante sur e952eb1 : Client mobile success ; Déploiement (Compose, Caddy, scripts) success ; Tests (PostgreSQL 17) success ; Image et recette HTTP de production success.
+  https://github.com/Hydrile-devprotobe/nevarys-beauty/actions/runs/46898999480
+
+------------------------------------------------------------------------------
+4. M2 — « PRIVILÈGE » : PASS    (rapport : RAPPORT_M2_PRIVILEGE)
+------------------------------------------------------------------------------
+  Reproduit 2/2 sur base neuve (15 OK, 2 ÉCHEC). Cause : fidelite.js:56 compte « [role=progressbar][aria-valuenow] » alors que le gabarit loyalty/templates/loyalty/club.html:14 utilise
+  <progress aria-label=…> natif ; preuve Chromium : snapshot ARIA « progressbar "Progression vers le niveau suivant": 40 % », getByRole = 1, sélecteur du script = 0. Le second échec (« 16 largeurs »)
+  teste process.exitCode et répète le premier. Gravité faible (outillage). Correctif recommandé (non appliqué) : sélecteur « progress, [role=progressbar] » et indicateur propre ; lot 07.
+
+------------------------------------------------------------------------------
+5. M3 — SCRIPTS NAVIGATEUR : PASS    (rapport : RAPPORT_M3_SCRIPTS_NAVIGATEUR)
+------------------------------------------------------------------------------
+  Base jetable recréée depuis un modèle, URL HTTP : box 66 OK, cartes 14 OK, comptes 53 OK (8/8 exécutions, dont 6 enchaînées sur la même base) ; suite complète de 22 scripts : 463 OK, 2 ÉCHEC (fidelite).
+  avis et confirmation demandent un chemin absolu. Cause des arrêts du LOT 00 : inférée (base d'audit très sollicitée, URL HTTPS) — non démontrable. Procédure reproductible en 6 étapes proposée.
+
+------------------------------------------------------------------------------
+6. M4 — MIGRATIONS EN RETARD : PASS    (rapport : RAPPORT_M4_MIGRATIONS)
+------------------------------------------------------------------------------
+  messaging.0002_appareil_push : CreateModel AppareilPush (table neuve ; FK client). operations.0021_action_mot_de_passe : AlterField de choix, SQL « no-op ». Essai sur copie : migrate OK,
+  retour arrière OK (operations→0020, messaging→0001), ré-application OK, migrate --check code 0, makemigrations --check « No changes detected ». Si non appliquées (développement seulement) :
+  l'enregistrement d'appareils push échouerait ; gravité faible. Procédure sécurisée écrite ; DÉCISION : appliquer à la base de développement ?
+
+------------------------------------------------------------------------------
+7. M5 — RECHERCHES COMPLÉMENTAIRES : PARTIEL ASSUMÉ    (rapport : RAPPORT_M5 + RECHERCHE_BIS_S1 à S6)
+------------------------------------------------------------------------------
+  Documents / organismes (déclarés) : S1 19 / 9 ; S2 18 / 5 ; S3 15 / 5 ; S4 17 / 4 ; S5 21 / 8 ; S6 14 / 5. L'indépendance réelle est plus faible (Banque mondiale = IFC ; sources commerciales ; scans de lois).
+  Faits clés : loi 2024/017 lue (art. 5, 9, 19, 21, 29, 32, 50, 54-73 ; délai de conformité de 18 mois = 23/06/2026, échu) ; rétractation 14 j (loi 2011/012) / 15 j (loi 2010/021) / 15 jours ouvrables
+  (décret 2011/1521) ; loi 2015/018 (facture, déclaration des sites, garantie, interdiction des systèmes pyramidaux) ; Mobile Money 55,1 % des adultes (Findex 2025, 2024) ; BEAC 2024 ≈ 60 % des
+  comptes de la CEMAC ; règlement 04/18 du 21/12/2018 ; Cameroun sans code postal (UPU) ; 74,94 % du trafic sur mobile, Android 84,07 % (StatCounter).
+  NON TROUVÉ : organisation d'un centre d'appels de confirmation ; taux de refus du paiement à la livraison ; délais, coûts et échecs de livraison ; latence et débit mobile ; frais et plafonds
+  MTN/Orange ; LPI 2023 ; décret de l'Autorité de protection des données ; statut de ratification actuel de la convention de Malabo.
+  Interprétations nécessitant un avis juridique (C15) : tension art. 9.2 / art. 50, hébergement à l'étranger comme transfert, partage avec affiliés, Mobile Money et « transaction bancaire », rétractation
+  des commandes issues d'un appel, parfums descellés, statut des affiliés, agrément CEMAC des retraits de commissions, fiscalité.
+
+------------------------------------------------------------------------------
+8. M6 — TRIANGULATION : PASS    (rapport : RAPPORT_M6_TRIANGULATION — matrice complète de 96 lignes)
+------------------------------------------------------------------------------
+  86 conclusions de recherche : 42 ÉTAYÉES (27 par source unique faisant autorité : lois, normes, documentation officielle — non déclassées), 37 FAIBLEMENT ÉTAYÉES, 7 NON ÉTAYÉES.
+  10 constats code : 7 confirmés, 3 infirmés ou non étayés (append-only = docstring ; date du rapport de performance ; CI rouge/994 tests). 30 vérifications code avec fichier:ligne ; 9 vérifications externes.
+  Points les plus graves : (1) loi 2024/017 dite « non lue » dans le LOT 00 ; (2) organismes surcomptés (Banque mondiale = IFC) ; (3) sauvegardes pg_dump seul et « append-only » surdéclaré ;
+  (4) erreurs de l'état de référence ; (5) hypothèses présentées comme acquises (Caddy et clients lents ; 409 = idempotence Notch Pay ; DRF/Celery).
+  Le contrôle S5 (connectivité) n'a pas été couvert par l'agent M6 (S5 terminée après) : ses conclusions sont toutes à source unique par sujet (appareils, tarifs) — FAIBLEMENT ÉTAYÉES, à lire comme telles.
+  Errata : ERRATA_LOT_00_BIS (ERR-01 à ERR-20). Les rapports d'origine du LOT 00 sont inchangés.
+
+------------------------------------------------------------------------------
+9. M7 — WIREFRAMES : PASS    (rapport : RAPPORT_M7_WIREFRAMES)
+------------------------------------------------------------------------------
+  Corrigés : 11 composants ; 3 à 5 cibles ; LCP 1,6 s contextualisé (mesure du 28/11/2026 en laboratoire ; l'écart avec 2,03 s vient d'une mesure plus ancienne, pas d'une erreur) ; mention « version validée »
+  retirée. Statut : « NÉVARYS BEAUTY — V7 EXISTANT — RÉFÉRENTIEL D'AUDIT » (couverture, méthodologie, versions, README). Wireframes cibles V1 : non produits (LOT 01). Originaux conservés. PDF et PPTX : 69 pages, 16:9.
+  Limite : relecture visuelle de la couverture et de la méthodologie seulement.
+
+------------------------------------------------------------------------------
+10. M8 — REGISTRE DES ANOMALIES : PASS    (REGISTRE_ANOMALIES)
+------------------------------------------------------------------------------
+  36 anomalies, identifiants ANO-001 à ANO-036, références historiques conservées, doublons éliminés, classées par gravité, nature, dépendances, lot de résolution (01 à 08) et critère de sortie.
+  Bloquant la clôture de l'audit : aucune anomalie technique. Avant production : 26 (dont ANO-014 cœur V1 absent et ANO-025 Mobile Money simulé : critiques).
+
+------------------------------------------------------------------------------
+11. M9 — DOSSIER D'ARBITRAGE : PASS    (DOSSIER_ARBITRAGE_D1_D13)
+------------------------------------------------------------------------------
+  Pour chaque décision : contexte et preuves, options, avantages, risques, dépendances, recommandation argumentée, conséquence de l'absence de décision. Aucune règle commerciale n'est fixée.
+  À trancher avant le lot 01 : D-2, D-3, D-4, D-10 (et D-1). Avant le lot 03 : D-5, D-6. En parallèle, hors code : D-12 (avis juridique, accès marchand), D-9, D-13. Clos : D-8 ; D-11 corrections faites.
+  Nouvelles décisions issues du LOT 00-BIS : D-4M (appliquer les 2 migrations à la base de développement) ; D-14 (domaines supplémentaires, liste nominative dans RAPPORT_M5 section 7).
+
+------------------------------------------------------------------------------
+12. CRITÈRES DE CLÔTURE
+------------------------------------------------------------------------------
+  C1  CI verte, étapes citées ........................................ REMPLI (run 46898999480)
+  C2  2 échecs PRIVILÈGE : cause, correctif, lot ..................... REMPLI (M2)
+  C3  4 scripts : causes ou limites, procédure ....................... REMPLI avec limite sur l'historique (M3)
+  C4  2 migrations : analyse, essai aller-retour, procédure, décision . REMPLI ; décision D-4M en attente
+  C5  ≥ 10 sources/sous-spécialité ou écart documenté ................ REMPLI en documents ; écart de qualité documenté (M5)
+  C6  Matrice de triangulation étiquetée ............................. REMPLI (M6) ; conclusions non étayées à reformuler listées dans M6 et dans l'ERRATA
+  C7  Wireframes corrigés, deux jeux distingués ...................... REMPLI (jeu V1 cible = LOT 01, par décision)
+  C8  Registre : 100 % avec gravité, lot, dépendance, critère ........ REMPLI (36/36)
+  C9  Dossier d'arbitrage livré et lu par vous ....................... LIVRÉ ; LECTURE par vous : en attente
+  C10 Rapports TXT UTF-8 + ZIP + index, envoyés individuellement ..... REMPLI à l'envoi (ZIP complet + fichiers)
+  C11 Aucun changement hors périmètre ................................ REMPLI (voir section 13, liste exacte des fichiers)
+  C12 Validation écrite du propriétaire .............................. EN ATTENTE
+  C13 Non-régression du script ....................................... REMPLI (M1)
+  C14 Distinction documents / organismes indépendants ................ REMPLI (M5, M6)
+  C15 Conclusions juridiques à valider ............................... REMPLI (listées en section 7 et dans M5)
+  C16 Versions originales des wireframes conservées ................ REMPLI (09-exports/originaux-20261202/)
+  C17 Traçabilité des modifications, autorisations, décisions ........ REMPLI (CHANGELOG, DECISIONS AUT-101 à 104, ERRATA, liste des commits)
+  Lecture : C1-C8, C10, C11, C13-C17 remplis ; C9 et C12 dépendent de vous ; aucun critère n'est bloqué.
+
+------------------------------------------------------------------------------
+13. COMMITS, CI, FICHIERS ET LIVRABLES
+------------------------------------------------------------------------------
+  Commits du LOT 00-BIS (branche claude/nevarys-cameroun-b2c-fnskkl) :
+    e952eb1  M1 : lint/format de scripts/wireframes/assembler.py   — CI VERTE (run 46898999480)
+    16287f3  M7 : wireframes V7 existant, corrections, originaux conservés, PDF/PPTX régénérés
+    (suivant) LOT 00-BIS : rapports, registres, mémoire documentaire, archive ZIP — hash et résultat CI : voir message de livraison
+  Fichiers touchés par les commits : scripts/wireframes/assembler.py ; docs/09-wireframes/{README.md, contenu.json, 09-exports/**} ; docs/production/** (mémoire et rapports/LOT_00_BIS/).
+  Livrables (dans docs/production/rapports/LOT_00_BIS/ et dans l'archive) : RAPPORT_CONSOLIDE_LOT_00_BIS (ce rapport) ; RAPPORT_M1, M2, M3, M4, M5, M6 (matrice de triangulation), M7 ;
+  RECHERCHE_BIS_S1 à S6 ; REGISTRE_ANOMALIES ; DOSSIER_ARBITRAGE_D1_D13 ; ERRATA_LOT_00_BIS ; INDEX ; REGISTRE_SOURCES actualisé (docs/production/) ; wireframes V7 corrigés
+  (docs/09-wireframes/09-exports/pdf et presentation).
+  Tests exécutés pendant le lot : lint/format locaux et CI (994 tests de la CI Tests PostgreSQL 17 : success) ; 463 contrôles navigateur OK ; migrations sur copie.
+
+------------------------------------------------------------------------------
+14. LIMITES, ERREURS RECONNUES ET BLOCAGES
+------------------------------------------------------------------------------
+  Limites : textes de loi en scans lus visuellement ; sources uniques sur points décisifs ; aucune donnée Cameroun récente sur COD, livraison, centre d'appels, latence ; M6 n'a pas relu les sources primaires
+  de R1-R5 ; S5 non contrôlée par M6 ; PDF régénéré par LibreOffice (polices de substitution possibles) ; causes des arrêts de scripts du LOT 00 non démontrables.
+  Erreurs reconnues (miennes) : date « 02/12 » de la performance ; « loi 2024 non lue » ; décomptes d'organismes surcomptés ; analyse A4 ayant jugé « faux » un LCP correct ; chiffres 2,42/2,43 ;
+  première tentative de sélection de domaines (WebFetch échouait alors que curl lisait) ; corrigé et documenté. Corrections : ERRATA.
+  Blocages : B-03/B-04 PARTIEL ; B-12 (domaines) ouvert ; avis juridique, accès marchand, test utilisateurs : externes à moi.
+
+------------------------------------------------------------------------------
+15. DEMANDES À VOTRE ATTENTION (aucune exécutée)
+------------------------------------------------------------------------------
+  1) Validation écrite du LOT 00 (C12) ou liste de corrections.   2) Lecture du dossier d'arbitrage ; réponses D-1 à D-7, D-9, D-10, D-12, D-13 (D-8 clos, D-11 corrections faites).
+  3) D-4M : appliquer messaging.0002 et operations.0021 à la base de développement (recommandé : oui, avec sauvegarde) ?   4) Domaines supplémentaires (liste nominative, RAPPORT_M5 section 7) : ajouter ou non ?
+  5) Corriger les scripts de test (fidelite.js, chemins) maintenant ou au lot 07 ?   6) Mise à jour de Django 5.2.19 → 5.2.20 : à instruire séparément.
+
+------------------------------------------------------------------------------
+16. PROCHAINES ÉTAPES
+------------------------------------------------------------------------------
+  Après votre validation : prompt du LOT 01 (UX/UI, wireframes cibles minimalistes, branche dédiée si autorisée). En parallèle et sans code : avis juridique, dossier d'accès marchand, participants du test de réservation.
+  Aucun lot n'est démarré sans votre autorisation explicite.
+==============================================================================
+FIN DU RAPPORT UNIQUE
+==============================================================================

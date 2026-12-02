@@ -24,3 +24,9 @@ B-09  OUVERT    Aucun avis juridique : un juriste camerounais doit valider condi
                 affiliation et décaissements.
 B-10  RÉSOLU    Limite d'utilisation du compte atteinte à ~12:25 UTC ; levée à 12:30 UTC ; agents repris.
 B-11  OUVERT    Plan GitHub du dépôt inconnu (environnements protégés) : à vérifier avant le lot 08.
+
+--- LOT 00-BIS : mises à jour ---
+B-03  PARTIEL  Loi 2024/017 lue (scan, source unique, 24 pages) ; décret de l'Autorité, modalités d'autorisation et durées de conservation non trouvés ; avis juridique requis.
+B-04  PARTIEL  Centre d'appels : NON TROUVÉ (aucune source institutionnelle) ; dernier kilomètre, paiement à la livraison, latence : peu ou pas de données Cameroun (S3, S4, S5).
+B-05  RÉSOLU   CI verte (e952eb1).      B-06  ANALYSÉ  Migrations en retard : essai sur copie ; décision d'application demandée (D-4M).
+B-12  OUVERT   Domaines supplémentaires demandés par les agents (liste nominative dans RAPPORT_M5, section 7) : non ajoutés, décision du propriétaire.

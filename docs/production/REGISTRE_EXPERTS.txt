@@ -19,3 +19,7 @@ TEST : T0 (imbrication et accès web)                                   — exé
 
 LOTS SUIVANTS (non démarrés) : 01 UX/UI ; 02 Commerce ; 03 Admin-équipe ; 04 Affiliation ; 05 Commissions ;
 06 Mobile Money ; 07 Sécurité-QA ; 08 Production.
+
+--- LOT 00-BIS ---
+Agents réellement exécutés (un niveau) : M5-S1 données personnelles (+ reprise), M5-S2 paiements (+ reprise), M5-S3 centre d'appels, M5-S4 logistique, M5-S5 connectivité,
+M5-S6 droit de la consommation, M6 contrôle de triangulation. Coordination et diagnostics M1-M4, M7-M10 : assistant principal.

@@ -1,0 +1,36 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00-BIS — ERRATA DES RAPPORTS DU LOT 00 (C17 : traçabilité des corrections)
+==============================================================================
+Date : 2026-12-02 (UTC). Les rapports d'origine du LOT 00 sont CONSERVÉS tels quels (archive LOT_00_RAPPORTS_20261202.zip) ; les corrections ci-dessous
+les remplacent là où elles les contredisent. Source des corrections : contrôle M6 (RAPPORT_M6_TRIANGULATION), M1 à M7 et recherches S1 à S6.
+
+ERR-01  RAPPORT_ETAT_REFERENCE_TECHNIQUE §8 : « docs/v7/17-PERFORMANCE-V7.md, 02/12 ».  Correct : fichier daté du 2026-11-28 (titre, commit e45f42e) ; mesures de laboratoire
+        du 28/11/2026. LCP : 1,156 s (minimum, /panier/) à 2,432 s (maximum, /boutique/ à 1440 px) — et non 2,42 s. Accueil 390 px : 1 600 ms.
+ERR-02  RAPPORT_ETAT_REFERENCE_TECHNIQUE et consolidé : « CI rouge » (A-1, R-11, B-05, D-8). Correct : CI VERTE depuis e952eb1 (exécution 46898999480, 4 jobs success).
+        D-8 est clos ; ANO-001 traité.
+ERR-03  RAPPORT_ETAT_REFERENCE_TECHNIQUE §6 : « Les 994 tests du 28/11 » : le rapport final V7 annonce 989 au 28/11 ; 994 tests ont été EXÉCUTÉS au LOT 00 le 02/12 (« Ran 994 tests… OK »).
+        L'écart de 5 est probablement dû à des tests ajoutés par le commit 46ffb2a (menu regroupé) — NON VÉRIFIÉ.
+ERR-04  Consolidé §0/§3/D-9, RECHERCHE_R2, RECHERCHE_R6, BLOCAGES B-03 : « loi 2024/017 non lue ». Correct : le texte officiel (Présidence, copie certifiée, 24 pages, 75 articles) a été lu
+        au LOT 00-BIS (S1) ; M6 a relu 13 articles. Lecture visuelle d'un scan, source unique : confiance moyenne. B-03 passe à PARTIEL.
+ERR-05  R2/R6 : « entrée en vigueur au 23/06/2026 ». Correct : art. 73 = délai de 18 mois à compter de la promulgation pour se conformer ; 23/06/2026 est un calcul, échu à ce jour.
+ERR-06  Consolidé et R6 : rétractation « 15 jours / 14 jours » sans arbitrage. Complément (S6) : décret 2011/1521 art. 13 = 15 jours ouvrables, 3 mois sans information préalable ;
+        loi 2011/012 art. 7 = 14 jours (contrats à l'initiative du vendeur) ; loi 2010/021 art. 20 = 15 jours (en ligne) ; aucun texte lu ne dit lequel prime en cas de cumul.
+ERR-07  Décomptes de sources : « 144 documents » est un total calculé avec « R2 = 17 » alors que R2 énumère 22 documents ; Banque mondiale et IFC sont comptées comme deux organismes dans R3b, R5, R6,
+        S3, S4 alors qu'elles forment un groupe. Les décomptes corrects par organisme indépendant figurent dans RAPPORT_M5 (section 2) et RAPPORT_M6.
+ERR-08  MATRICE_PRIORITES_V1 [16] : « 409 = idempotence documentée » (Notch Pay). Correct : hypothèse de comportement du code (notchpay.py:137-140) ; aucune documentation d'unicité côté serveur
+        trouvée (S2). À confirmer par écrit et en sandbox (lot 06).
+ERR-09  MATRICE_PRIORITES_V1 [4] et [20] : « mouvements/AuditEvent append-only ». Correct : simple docstring (inventory/models.py:46) ; aucune protection technique (trigger/permission) trouvée.
+ERR-10  R1 : audit de DRF et Celery recommandé. Correct : ni l'un ni l'autre ne figure dans pyproject.toml ni dans le code ; recommandation sans objet.
+ERR-11  R2 C2/C6 : « 2 organismes » pour SKIP LOCKED (l'avertissement n'est que dans la documentation PostgreSQL) ; TigerBeetle (produit commercial) n'est pas une « source faisant autorité ».
+ERR-12  R2/R3 : pg_dump seul jugé non adapté à la production (PITR) ; le code ne fait que pg_dump quotidien : écart reconnu (ANO-031).
+ERR-13  R3 C7 : « Caddy protège Gunicorn des clients lents » : NON ÉTAYÉ (R3b la réfute en partie).
+ERR-14  S2 C3 (BIS) : « 41,6 % (Findex) converge avec 41,9 % (DataReportal) » : indicateurs différents ; convergence non fondée (retirée).
+ERR-15  Consolidé §7 : « la norme W3C impose 24 px » : omet les exceptions de WCAG 2.5.8 ; à formuler « cible minimale de 24 px sauf exceptions ».
+ERR-16  CADRAGE-NEVARYS.md:113 et RUNBOOK.md:285 : « formalités préalables / déclaration ou autorisation » ; le texte lu (art. 19, 49) ne prévoit qu'une AUTORISATION préalable : à harmoniser avec un juriste.
+ERR-17  Wireframes (corrigé par M7) : « 10 composants » → 11 ; « 3 à 6 cibles » → 3 à 5 ; « LCP 1,6 s mesuré » : correct (mesure du 28/11, laboratoire, 390 px) mais contextualisé ;
+        mention « version validée » remplacée par le statut de référentiel d'audit. L'analyse A4 qui déclarait le LCP « faux » comparait deux mesures de dates différentes (stitch V5 : 2,03 s) : écart expliqué, pas une erreur du dossier.
+ERR-18  Rapport TEST_AGENTS : durées et décomptes inchangés ; WebFetch échoue sur certains domaines autorisés alors que curl via proxy les lit (200) : à consigner pour les lots suivants.
+ERR-19  Django 5.2.19 verrouillé (uv.lock) alors que 5.2.20 est publiée le 2026-12-02 (PyPI) : information nouvelle (ANO-033), aucune mise à jour effectuée.
+ERR-20  Fiche du LOT 00 « 4 scripts indéterminés » : voir RAPPORT_M3 (box, cartes, comptes réussissent sur base neuve ; fidelite = défaut de script).
+RÉSULTAT : rapports d'origine non modifiés ; mémoire permanente (docs/production/) mise à jour avec ces errata.
+==============================================================================

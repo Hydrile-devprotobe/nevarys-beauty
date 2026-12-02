@@ -1,0 +1,41 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00-BIS — M2 — DIAGNOSTIC DES 2 ÉCHECS « PRIVILÈGE » (fidelite.js)
+==============================================================================
+Date : 2026-12-02 (UTC)     Statut : PASS (cause racine établie ; aucun défaut applicatif ; aucun fichier modifié)
+
+1. PROTECTION : exécutions sur bases jetables nevarys_bis_m23 (copie de nevarys_bis_tpl, elle-même copie de la sauvegarde du LOT 00 migrée
+   et chargée avec le jeu d'audit). La base de développement, la recette et la production n'ont pas été touchées.
+
+2. REPRODUCTION
+  Condition : base neuve, serveur d'audit sur URL HTTP, script scripts/interface-audit/fidelite.js. Deux exécutions indépendantes
+  (base recréée à chaque fois) : résultat identique, 15 contrôles OK et 2 ÉCHECS (exit 1) :
+    ÉCHEC 1 « barre de progression accessible »
+    ÉCHEC 2 « 16 largeurs : aucun défilement horizontal signalé ci-dessus »
+  Échec reproductible à 100 % (2 sur 2) : il ne dépend ni de l'état des données ni de l'URL.
+
+3. CAUSE RACINE
+  ÉCHEC 1 — DÉFAUT DU SCRIPT DE TEST, pas du site.
+    Le script (fidelite.js:56) compte les éléments « [role=progressbar][aria-valuenow] » et exige exactement 1.
+    Le gabarit loyalty/templates/loyalty/club.html:14 utilise l'élément HTML natif
+    <progress class="barre-progression" max="100" value=".." aria-label="Progression vers le niveau suivant">.
+    Un élément <progress> natif a le rôle implicite « progressbar » et expose sa valeur ; il n'a donc pas besoin d'attributs role/aria-valuenow
+    (les ajouter serait même redondant). Preuve réalisée avec Chromium (Playwright, arbre d'accessibilité) sur le même balisage :
+      - snapshot ARIA : « progressbar "Progression vers le niveau suivant": 40 % » ;
+      - getByRole('progressbar', {name}) : 1 résultat ;
+      - sélecteur du script [role=progressbar][aria-valuenow] : 0 résultat (d'où l'échec).
+    Conclusion : la barre est ACCESSIBLE ; le sélecteur du test est trop étroit.
+  ÉCHEC 2 — ARTEFACT LOGIQUE DU SCRIPT : la dernière ligne (fidelite.js:88) teste « process.exitCode !== 1 », c.-à-d. si un contrôle précédent a déjà
+    échoué. Elle ne mesure donc aucun débordement ; elle répète l'échec 1. Les contrôles de débordement horizontal ne signalent aucune
+    ligne ÉCHEC (ils n'affichent que les dépassements > 1 px, et aucun n'a été affiché).
+
+4. CONSÉQUENCES : aucune pour les utilisateurs ; le script signale deux faux échecs et empêche d'utiliser ce test comme garde de non-régression.
+5. GRAVITÉ : FAIBLE (outillage de test). Pas d'impact commercial ; impact technique limité à la fiabilité de la recette automatique.
+6. CORRECTIF RECOMMANDÉ (non appliqué ; script hors périmètre sans autorisation) :
+   a) fidelite.js:56 — remplacer le sélecteur par « progress, [role=progressbar] » ou par getByRole('progressbar') ;
+   b) fidelite.js:88 — suivre un indicateur propre au contrôle de largeur (booléen « debordement ») au lieu de process.exitCode.
+7. LOT RESPONSABLE : LOT 07 (sécurité et QA : tests navigateur reproductibles). Critère de validation : fidelite.js sort avec le code 0 sur base neuve,
+   et un test d'accessibilité confirme le rôle progressbar avec nom accessible.
+8. LIMITES : le contrôle « aucun défilement horizontal » n'a pas été revérifié page par page ici (aucun dépassement n'a été affiché par le script) ;
+   l'audit responsive complet (83 pages × 21 dimensions, V7) reste la référence.
+9. CRITÈRE C2 : satisfait (cause établie, correctif proposé, lot assigné).
+==============================================================================

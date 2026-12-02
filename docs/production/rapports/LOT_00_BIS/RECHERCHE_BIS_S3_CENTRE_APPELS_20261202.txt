@@ -1,0 +1,158 @@
+RECHERCHE BIS S3 - CENTRE D'APPELS ET COMMANDES ASSISTEES (e-commerce, marches emergents / Afrique)
+Projet : NEVARYS BEAUTY (Cameroun). Date de consultation : 2026-12-02. Recherche documentaire, aucun fichier du depot modifie.
+Methode reseau : WebFetch a echoue (cnil.fr non resolu ; PDF IFC illisible par l'outil) ; repli normal `curl -sL -m 30` + pdftotext / html.parser (python3 -I). Aucun contournement de restriction.
+
+=====================================================================
+0. DEJA DOCUMENTE (depot, LOT_00/RECHERCHE_R6, lecture grep)
+=====================================================================
+- R6 constate lui-meme : AUCUNE source lue sur l'organisation d'un centre d'appels (roles, delais de rappel, tracabilite) ; aucun taux d'echec/no-show PAL pour l'Afrique ni Douala/Yaounde ; un seul chiffre ancien (Jumia 2018).
+- R6 couvre deja : loi 2010/021 (art. 15 "mode de confirmation de la commande", art. 25 avis 24 h avant livraison, art. 26 charge de la preuve au vendeur, art. 32 conservation, art. 43 amendes), options de reservation de stock A-D, et signale la "loi 2024 donnees personnelles" comme NON VERIFIEE. Le present rapport ne les refait pas.
+- Apport nouveau de S3 : enregistrement des appels/consentement (principes), contexte COD/Mobile Money Cameroun et Afrique, adressage/livraison, outils (cadre).
+
+=====================================================================
+1. TABLEAU DES SOURCES (S1..S15)
+Toutes consultees le 2026-12-02. Statut : LE = lue en entier ; LC = lecture ciblee (texte extrait, passages pertinents lus).
+=====================================================================
+S1  https://www.cnil.fr/fr/lecoute-et-lenregistrement-des-appels-sur-le-lieu-de-travail
+    "L'ecoute et l'enregistrement des appels sur le lieu de travail" | CNIL (France) | autorite de protection des donnees | publiee 05 mai 2009 (page marquee "obsolete, en cours de mise a jour") | pertinence : internationale (droit francais/RGPD) | LE (curl)
+S2  https://www.cnil.fr/fr/lenregistrement-des-conversations-telephoniques-afin-detablir-la-preuve-de-la-formation-dun-contrat
+    "L'enregistrement des conversations telephoniques afin d'etablir la preuve de la formation d'un contrat" | CNIL | autorite | 25 avril 2022 | internationale | LE
+S3  https://www.cnil.fr/fr/prospection-commerciale-par-telephone-hors-automate-dappel-quelles-sont-les-regles
+    "Prospection commerciale par telephone (hors automate d'appel) : quelles sont les regles ?" | CNIL | autorite | 10 juin 2026 (le texte evoque des regles evoluant "depuis le 11 aout 2026" et un decret du 23 juillet 2026 : dates telles qu'affichees, non recoupees) | internationale | LC
+S4  https://www.cnil.fr/sites/default/files/atoms/files/referentiel_traitements-donnees-caractere-personnel_gestion-activites-commerciales.pdf
+    "Referentiel relatif aux traitements de donnees mis en oeuvre aux fins de gestion des activites commerciales" | CNIL | autorite | PDF cree mars 2022 | internationale | LC
+S5  https://www.ifc.org/content/dam/ifc/doc/mgrt/202105-digital2equal-women-and-e-commerce-africa.pdf
+    "Women and e-commerce in Africa" | IFC (Banque mondiale, groupe) | institution financiere internationale | mai 2021 | Afrique (aucune mention du Cameroun : 0 occurrence) | LC
+S6  https://www.ifc.org/content/dam/ifc/doc/mgrt/201805-digital-access-the-future-of-financial-inclusion-in-africa-v1.pdf
+    "Digital Access: The Future of Financial Inclusion in Africa" | IFC | institution | mai 2018 | Afrique (services financiers numeriques, pas e-commerce ; Cameroun absent) | LC
+S7  https://thedocs.worldbank.org/en/doc/379941605627277587-0090022020/original/DE4ACameroonCountryDiagnosticJun26.pdf
+    "Cameroon Digital Economy Assessment - Country Diagnostic" | Banque mondiale (Digital Economy for Africa) | institution | juin 2020 (PDF cree nov. 2020) | DIRECTE Cameroun | LC
+S8  https://thedocs.worldbank.org/en/doc/61714f214ed04bcd6e9623ad0e215897-0400012021/related/Togo-Digital-Economy-Diagnostic-Report.pdf
+    "Togo Digital Economy Diagnostic Report" | Banque mondiale | institution | decembre 2020 (date de creation du PDF) | Afrique (Togo) | LC
+S9  https://thedocs.worldbank.org/en/doc/63acca3e345e3896403d42c63b886a48-0050062024/original/SSA-Mobile-Money-Note.pdf
+    "The Global Findex Database 2021 : ... Impact of Mobile Money in Sub-Saharan Africa" | Banque mondiale (Findex) | institution | avril 2024 (date de creation) | regionale/Cameroun cite | LC
+S10 https://thedocs.worldbank.org/en/doc/833211594395622030-0090022020/original/MozambiqueDECA.pdf
+    "Mozambique Digital Economy Diagnostic" | Banque mondiale | institution | juin 2019 (date de creation du PDF) | Afrique (Mozambique) | LC
+S11 https://thedocs.worldbank.org/en/doc/61714f214ed04bcd6e9623ad0e215897-0400012021/related/Digital-Economy-RepSudan-jun22.pdf
+    "Diagnostic Assessment for the Republic of Sudan - Digital Economy for Africa" | Banque mondiale | institution | juin 2023 (date de creation) | Afrique (Soudan) | LC
+S12 https://www.upu.int/UPU/media/upu/publications/202507dprmThinkTankBriefNo2-2025.pdf
+    "UPU Think Tank Brief No. 2/2025 - Enhancing e-commerce customer experience: exploring the hidden role of addressing" | Union postale universelle | organisation intergouvernementale (ONU) | juillet 2025 | internationale | LE
+S13 https://www.upu.int/UPU/media/upu/publications/Final-November-update-UPU-E-Commerce-Guide_2020_EN.pdf
+    "UPU E-Commerce Guide" | UPU | organisation intergouvernementale | novembre 2020 | internationale | LC (sections call centre, payment on delivery)
+S14 https://www.afapdp.org/wp-content/uploads/2018/06/CONV-UA-CYBER-PDP-2014.pdf
+    "Convention de l'Union africaine sur la cyber-securite et la protection des donnees a caractere personnel" (EX.CL/846(XXV)) | Union africaine (texte heberge par l'AFAPDP) | organisation intergouvernementale | juin 2014 | Afrique (le Cameroun n'est pas verifie comme partie : NON VERIFIE ici) | LC (art. 13 principe 1, definition du consentement)
+S15 https://developer.notchpay.co/accept-payments/mobile-money
+    "Mobile Money Payments" | Notch Pay (documentation developpeur d'un agregateur de paiement) | editeur/prestataire prive | non indiquee | directe (XAF, +237) | LE. NB : hote developer.notchpay.co (la liste fournie citait docs.notchpay.co, non resolu) ; source COMMERCIALE, a ne pas traiter comme neutre.
+
+Pages tentees mais NON comptees : unctad.org et www.gsma.com (HTTP 403 via curl) ; WebFetch cnil.fr (hote non resolu, remplace par curl) ; docs.notchpay.co et upu.int page web (non joignables). Resultats WebSearch non lus (DHL Kenya/Pakistan, blogs Kolonell, Quartz, SEC/Jumia, Substack) : NON comptes, car domaines hors liste ; ils servent uniquement de pistes (voir section 8).
+Gabon loi 025-2023 (afapdp) : telechargee, mais la disposition d'interception annoncee par le moteur de recherche n'a PAS ete retrouvee dans le texte extrait : NON COMPTEE, NON UTILISEE.
+
+=====================================================================
+2. DECOMPTE
+=====================================================================
+Documents lus : 15 (S1-S15), dont 12 en lecture ciblee/entiere sur le texte reel.
+Organismes independants : 5 au sens strict (CNIL ; Groupe Banque mondiale [IFC + Banque mondiale comptes comme UN groupe, 7 documents] ; UPU ; Union africaine ; Notch Pay). Si IFC et Banque mondiale sont comptes separement : 6.
+Hors vendeur commercial (Notch Pay) : 4 organismes institutionnels (5 si IFC separe).
+
+=====================================================================
+3. CONCLUSIONS (faits documentaires) avec etayage
+=====================================================================
+C1. Organisation d'un centre d'appels de confirmation (roles, scripts, delais de rappel, nombre de tentatives, taux de joignabilite) : NON TROUVE dans les sources institutionnelles accessibles. Aucun des 15 documents ne chiffre un delai de rappel, un nombre de tentatives ou un taux de joignabilite. Etayage : absence constatee sur S1-S15 (grep cible sur confirm*, call cent*, phone call). Confiance : elevee sur l'ABSENCE dans le perimetre lu ; sans valeur sur l'existence de pratiques privees. Pertinence Cameroun : n/a. Organismes : 0.
+    Seuls elements adjacents : (a) IFC 2018 (S6) sur les services financiers numeriques : le centre d'appels sert aussi a l'education client, au retour d'experience et a la gestion du risque via ses journaux, et "il faut viser la resolution de la majorite des problemes des le premier appel ; un suivi par rappels reduit la confiance" ; (b) UPU 2020 (S13) : les centres d'appels sont "un moyen important" d'informer et de renforcer la confiance, peuvent jouer un role de centre de vente, et certains clients preferent finaliser leur achat par telephone par crainte de saisir des donnees personnelles/bancaires en ligne. Ces deux points sont generiques (non specifiques a la confirmation de commande). 2 organismes (IFC, UPU). Confiance : moyenne (principe general). Cameroun : indirecte.
+
+C2. Le paiement a la livraison (COD) domine le e-commerce africain et le Cameroun, avec des consequences operationnelles connues : securite de la manipulation d'especes, complication des retours, couts. Etayage : S5 IFC ("commandes ... massivement reglees en COD ; implications pour l'efficacite des paiements, securite, retours") ; S7 Banque mondiale Cameroun : "Jumia collecte 90 % des paiements apres livraison (en especes) et 10 % par paiement electronique" (constat date de 2018-2020), "0,5 % des Camerounais ont une carte de credit, 2 % ont fait/recu des paiements mobiles, 0,7 % achetent ou paient en ligne" ; S10 Mozambique (COD populaire) ; S13 UPU (POD sur de nombreux marches, sur de nombreux marches "sûr" pour les clients craignant la saisie de donnees financieres). 3 organismes independants (IFC/Banque mondiale, UPU ; Banque mondiale compte pour un groupe). Confiance : elevee sur la predominance du COD (chiffres Cameroun anciens : 2018-2020) ; faible pour la situation 2026. Cameroun : directe (S7).
+
+C3. Taux d'echec/annulation COD et effet d'un appel de confirmation sur ces taux : NON TROUVE dans les sources institutionnelles lues. Le seul ordre de grandeur institutionnel porte sur l'adressage : l'UPU (S12) estime a partir de ses donnees massives que les postes peuvent augmenter jusqu'a 23 % (mediane 5,4 %) leurs premieres tentatives de livraison reussies en ameliorant la qualite des adresses, et que de mauvaises adresses peuvent reduire le succes de livraison jusqu'a 14 % ; recommandation de validation d'adresse a la commande. Confiance : moyenne (etude UPU, perimetre postal international, pas COD africain). Cameroun : indirecte. Les chiffres de blogs/vendeurs (ex. echec COD ~22 % a Nairobi, -12 points avec un message de confirmation ; echec Jumia 25 % des commandes COD 2025) apparus dans WebSearch n'ont PAS ete lus et ne sont PAS retenus (voir section 8).
+
+C4. Le dernier kilometre est un facteur d'echec reconnu : absence d'adressage formel, destinataire non identifiable/verifiable/disponible. Etayage : S8 Togo ("le manque de fiabilite des destinataires identifiables, verifiables et disponibles au moment de la livraison augmente significativement les couts logistiques" ; adressage national en developpement) ; S10 Mozambique (un systeme d'adresses efficace reduit couts et echecs de livraison) ; S5 IFC (absence d'adresses universelles complique le dernier kilometre) ; S12 UPU ; S7 Cameroun : Jumia a resolu en 2016 "l'absence d'adresses formelles empechant la livraison a domicile" par un accord avec Campost (234 bureaux de poste interconnectes + flotte). 4 groupes independants (Banque mondiale, IFC, UPU). Confiance : elevee. Cameroun : directe pour l'adressage (S7, constat 2016-2020).
+    Lecture pour le processus d'appel : verifier/collecter l'adresse, un repere et la disponibilite au telephone est coherent avec ces constats (interpretation, pas prescription de ces sources).
+
+C5. Mobile Money au Cameroun : en 2021, 52 % des adultes ont un compte (12 % en 2014), la croissance etant surtout due au mobile money (24 % ont un compte bancaire) ; au Cameroun, 16 % des beneficiaires de paiements agricoles sont payes par mobile money contre 4 % sur compte bancaire. Etayage : S9 Banque mondiale (Findex 2021, note publiee 2024). Confiance : elevee (donnee officielle) ; 1 organisme. Cameroun : directe. Les chiffres S7 (2 % de paiements mobiles) datent de 2018 : contradiction apparente avec S9 (evolution, voir section 5).
+
+C6. Flux Mobile Money par agregateur : la demande de paiement declenche une invite sur le telephone du client (USSD/application), le traitement dure "typiquement 5 a 30 secondes", la confirmation arrive par webhook. Etayage : S15 uniquement (source commerciale). L'affirmation "85-95 % de taux de succes" de S15 est une allegation marketing non verifiee. Confiance : moyenne sur le flux, faible sur les chiffres. Cameroun : directe (exemples +237, XAF). 1 organisme prive.
+
+C7. Enregistrement des appels : principes etablis par l'autorite francaise (CNIL), transposables comme repere de bonnes pratiques mais NON applicables en droit au Cameroun. Etayage : S1, S2, S3, S4 (1 organisme, 4 documents) :
+   - Proportionnalite et finalite : l'enregistrement doit etre justifie (formation, evaluation, qualite, ou preuve de formation d'un contrat) ; "ni permanent ni systematique" sauf texte legal (S1, S2). Pour la preuve contractuelle, l'enregistrement ne doit etre declenche ni par defaut ni pour tous les appels ; l'operateur le declenche seulement lorsque l'objet est la conclusion d'un contrat non prouvable autrement ; la partie pertinente n'est conservable qu'en l'absence d'une autre preuve, telle qu'une confirmation ecrite (S2).
+   - Information des interlocuteurs : en deux temps - mention orale en debut d'appel (existence du dispositif, finalite, possibilite de s'y opposer, autres moyens de contracter) et renvoi vers une information complete (site/mentions legales ou touche) ; identite du responsable, base legale, destinataires, duree de conservation, droits d'acces/rectification/opposition, reclamation (S1, S2). Le droit d'opposition doit pouvoir s'exercer avant la fin de l'appel (S1).
+   - Duree : jusqu'a 6 mois pour les enregistrements de formation/evaluation (documents d'analyse 1 an), pratique "tampon" (ecoute puis suppression rapide) (S1) ; pour la preuve contractuelle, durée liee a la prescription (5 ans de droit commun en France) et a une politique de purge (S2). (Les durees de S1 sont dans une page signalee obsolete en cours de mise a jour.)
+   - Donnees bancaires : la CNIL recommande de pouvoir interrompre/supprimer l'enregistrement quand le client enonce ses donnees de carte (S2).
+   - Securite/acces : habilitations, tracabilite des acces, acces limite aux personnes competentes ; separation logique des bases si plusieurs finalites ; inscription au registre des traitements ; DPO associe s'il existe (S1, S2).
+   - Prospection telephonique (S3) : consentement prealable pour prospecter des particuliers, appel autorise sans consentement pour un contrat en cours et en rapport avec lui ; creneaux horaires ; appels en reponse a une demande explicite d'information dans 5 jours ouvrables. Cette regle vise la PROSPECTION ; un appel de confirmation d'une commande passee par le client releve plutot de "l'execution du contrat" (S4 rattache la gestion des commandes/livraison a la base legale "execution du contrat", duree de la relation contractuelle) : classement a confirmer par un juriste.
+   Confiance : elevee sur le contenu de ces pages ; applicabilite au Cameroun : nulle en droit direct (loi francaise/RGPD), valeur de reference. 1 organisme -> si 3 sources independantes exigees, NON ATTEINT pour le Cameroun.
+
+C8. Consentement : au niveau africain, la Convention de l'UA (S14) definit le consentement comme "manifestation de volonte expresse, non equivoque, libre, specifique et informee" et pose (art. 13, principe 1) que le traitement est legitime si la personne consent, avec derogation notamment lorsque le traitement est necessaire a l'execution d'un contrat ou de mesures precontractuelles prises a sa demande. Resultat : la formulation est proche de celle du RGPD (S2/S3). Confiance : elevee sur le texte ; MOYENNE sur son effet au Cameroun (statut de signature/ratification NON VERIFIE ici ; la loi camerounaise de 2024 reste NON VERIFIEE, cf. R6 s.6.4). 2 organismes (UA, CNIL) concordants sur la definition du consentement. Cameroun : regionale/Afrique.
+
+C9. WhatsApp : usage commercial courant en Afrique (IFC S5 : commerce social via Facebook/WhatsApp/Instagram "en train de devenir un modele de marche cle" ; S5 chiffre l'usage par entrepreneuses) ; contrainte de pays : au Soudan, les outils "WhatsApp Business" ne sont pas autorises (S11). Pour le Cameroun : NON TROUVE (aucune restriction ni donnee d'usage dans les sources lues). Confiance : moyenne (S5) ; Soudan sans lien Cameroun. 2 groupes (IFC, Banque mondiale).
+
+C10. Indicateurs de pilotage (taux de contact, de confirmation, d'annulation) : NON TROUVE dans les sources institutionnelles lues (aucune definition normalisee). Seul appui : IFC S6 (journaux du centre d'appels utilises pour suivre des indicateurs de risque) et UPU S12/S13 (codes motifs de non-livraison, ex. adresse invalide/introuvable, mentionnes dans S12 : reason codes 11 et 17 cites sans lecture complete). Confiance : n/a (lacune). Les definitions seraient a fixer par le proprietaire (voir section 7).
+
+C11. Outils legers (telephonie, WhatsApp Business, CRM) : les sources lues ne comparent pas d'outils. UPU S13 : le CRM peut etre complexe et couteux, il est conseille de le deployer par etapes ; les interactions de centre d'appel sont une source de donnees clients. Aucun produit retenu (conforme a la consigne). Confiance : moyenne (1 organisme sur ce point). Cameroun : indirecte.
+
+=====================================================================
+4. NIVEAUX DE CONFIANCE - synthese
+=====================================================================
+C2 COD predominant : ELEVEE (3 groupes) ; Cameroun direct mais chiffres 2018-2020.
+C4 dernier kilometre/adressage : ELEVEE (3 groupes) ; Cameroun direct (2016-2020).
+C5 Mobile Money Cameroun : ELEVEE (1 organisme officiel).
+C7 enregistrement/consentement (CNIL) : ELEVEE sur le contenu, FAIBLE d'applicabilite juridique camerounaise.
+C8 consentement UA/CNIL : MOYENNE.
+C1, C3, C10 : lacunes (NON TROUVE).
+C6 : MOYENNE (source commerciale).
+
+=====================================================================
+5. CONTRADICTIONS / ECARTS
+=====================================================================
+- CNIL S1 (page 2009, obsolete) : conservation des enregistrements jusqu'a 6 mois ; CNIL S2 (2022) : preuve contractuelle selon la prescription (5 ans) ; ce sont deux finalites distinctes, pas une contradiction, mais S1 est signalee en cours de mise a jour. Une fiche de questions-reponses CNIL mentionnee par WebSearch (1 an max) n'a pas ete lue : ecart non verifie.
+- Banque mondiale S7 (2 % de paiements mobiles au Cameroun, donnee GSMA 2018) vs S9 (52 % de comptes en 2021, surtout mobile money) : indicateurs differents (paiements effectues/recus vs possession d'un compte) et annees differentes ; non comparables directement.
+- S7 parle d'un "progres substantiel" des e-paiements (10 % chez Jumia) alors que S10/S5 decrivent un COD tres dominant : ecart de pays/periode, pas de contradiction.
+- S15 (Notch Pay : succes 85-95 %) n'est recoupe par aucune source institutionnelle.
+- S3 CNIL : les dates affichees (page du 10 juin 2026 evoquant des regles "depuis le 11 aout 2026" et un decret du 23 juillet 2026) sont incoherentes entre elles ; a verifier directement avant toute reference.
+
+=====================================================================
+6. LIMITES METHODOLOGIQUES
+=====================================================================
+- Perimetre reseau : unctad.org et gsma.com bloques (403) ; Jumia (group.jumia.com / sec.gov), DHL, Meta/WhatsApp, editeurs de CRM/centres de contact : hors liste, non consultes. C'est la raison principale des lacunes sur les points (1), (2 partiel), (4), (5).
+- Les sources institutionnelles lues ne couvrent pas la confirmation telephonique de commande : aucune evaluation d'impact publiee n'a ete trouvee dans le perimetre autorise.
+- Le Cameroun n'apparait directement que dans S7 (2020) et S9 (2024, Findex 2021) ; S5 (IFC) ne cite pas le Cameroun (0 occurrence).
+- Les documents Banque mondiale DE4A ont 2019-2023 de date ; les chiffres COD Cameroun sont anterieurs a 2020.
+- CNIL/RGPD = droit francais/europeen : repere de bonnes pratiques, pas une source juridique camerounaise. La loi camerounaise de 2024 reste non verifiee (cf. R6).
+- Lecture ciblee (extraction texte + recherche de mots-cles) sur de longs PDF ; des passages pertinents non indexes par mots-cles ont pu echapper.
+
+=====================================================================
+7. FAITS DOCUMENTAIRES vs INTERPRETATIONS (avis juridique/professionnel requis)
+=====================================================================
+FAITS DOCUMENTAIRES (voir C2, C4, C5, C7, C8) : contenu des pages CNIL (France), des diagnostics Banque mondiale/IFC, de l'UPU, de la Convention UA et de la doc Notch Pay tel que lu.
+INTERPRETATIONS exigeant un avis juridique/professionnel (non tranchees ici) :
+ - Droit camerounais applicable a l'enregistrement des appels (aucune source camerounaise lue) et base legale (consentement vs execution du contrat) ; applicabilite de la loi 2024 sur les donnees personnelles (non verifiee) ; formalites de declaration eventuelles.
+ - Qualification d'un appel de confirmation (execution de contrat/service client vs prospection) et d'une commande validee par telephone au regard de la loi 2010/021 (art. 12, 15, 26 - cf. R6).
+ - Transferts de donnees hors du Cameroun si outil heberge a l'etranger ; partage de numeros avec des affilies/commissions.
+ - Conservation de l'enregistrement comme preuve : duree, valeur probante.
+ - Traitement des paiements Mobile Money/retraits : cadre BEAC/COBAC non traite ici.
+
+=====================================================================
+8. IMPLICATIONS POSSIBLES - OPTIONS (aucune regle commerciale n'est fixee)
+=====================================================================
+Option A - Appel de confirmation sans enregistrement : l'agent confirme produits, adresse (avec repere), disponibilite, mode de paiement, et consigne le resultat dans le dossier ; la preuve est ecrite (message de recapitulatif). Coherent avec S2 (preuve ecrite preferable a l'enregistrement quand elle existe) ; a valider juridiquement.
+Option B - Enregistrement ponctuel declenche manuellement par l'agent, avec mention orale d'information en debut d'appel, possibilite de refuser, purge de la partie "donnees de paiement", duree limitee a definir, acces restreint et journalise (principes S1/S2 en reference, pas en loi camerounaise).
+Option C - Recapitulatif ecrit apres l'appel (WhatsApp/SMS) a valider par le client : double canal, trace dans le dossier (appui indirect : S2 ; "mode de confirmation" de R6/loi 2010/021).
+Option D - Acompte ou paiement Mobile Money avant expedition pour les commandes a risque, COD pour les autres : le flux de paiement mobile et les notifications par webhook existent chez les agregateurs (S15) ; effet sur les annulations NON documente ici.
+Option E - Collecte/validation d'adresse au moment de la commande + repere + creneau de disponibilite (appui : S8, S10, S12, S7).
+Option F - Indicateurs a definir par le proprietaire (aucune norme trouvee) : par exemple taux de contact = commandes jointes / commandes a confirmer ; taux de confirmation = confirmees / jointes ; taux d'annulation par motif (client, injoignable, adresse, stock) ; delai de premier appel ; nombre de tentatives. Definitions a figer avant mesure.
+Option G - Outillage progressif et reversible : telephonie mobile ou numero partage, WhatsApp (standard puis Business sous reserve de verification des conditions d'utilisation de l'editeur : non lues ici), tableur/CRM leger. UPU S13 conseille un deploiement par etapes du CRM. Aucun produit retenu.
+Reste a decider par le proprietaire : horaires du centre, delai cible de premier appel, nombre de tentatives, delai d'expiration, politique de numeros a risque, duree de conservation, qui accede aux enregistrements/notes.
+
+=====================================================================
+9. LACUNES RESTANTES ET DOMAINES MANQUANTS
+=====================================================================
+Lacunes : (1) organisation concrete d'un centre d'appels de confirmation (roles, scripts, delais, tentatives, joignabilite) ; (2) retours d'experience publies Jumia/autres sur la confirmation COD et les annulations ; (3) taux de contact/confirmation/annulation de reference ; (4) cadre camerounais d'enregistrement des appels et loi de 2024 ; (5) conditions WhatsApp Business ; (6) comparaison d'outils.
+Domaines a autoriser pour combler ces lacunes (liste nominative) :
+ - www.gsma.com (403 constate) ; unctad.org (403 constate) : rapports mobile money / e-commerce / lois en ligne par pays.
+ - group.jumia.com, s205.q4cdn.com (rapports annuels Jumia) et www.sec.gov (depots Jumia 20-F/6-K) : echecs, annulations, COD, centre d'appels.
+ - www.dhl.com (guides e-commerce Kenya/Nigeria sur confirmation et echecs de livraison, source vendeur/logisticien).
+ - business.whatsapp.com et developers.facebook.com (conditions WhatsApp Business, modeles de messages).
+ - Documentation d'editeurs de centre de contact/CRM (a nommer par le proprietaire).
+ - economie.gouv.fr / www.legifrance.gouv.fr (DGCCRF, textes francais cites par la CNIL), uniquement si une reference francaise est souhaitee.
+ - Cote Cameroun : le texte officiel de la loi de 2024 (APDP, www.prc.cm si publie, Journal officiel) a rechercher sur www.minpostel.gov.cm / www.prc.cm / www.antic.cm (autorises, non explores ici, deja demandes par R6).
+ - docs.notchpay.co n'a pas resolu ; developer.notchpay.co a fonctionne (verifier qu'il est bien autorise).
+
+Fichiers de travail (non livrables) : /tmp/claude-0/-home-user-nevarys-beauty/941f6fad-60ac-57b9-8e75-5ef12f8112eb/scratchpad/bis/s3raw/

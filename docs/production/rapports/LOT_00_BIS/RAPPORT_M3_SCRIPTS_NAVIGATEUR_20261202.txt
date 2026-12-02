@@ -1,0 +1,35 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00-BIS — M3 — DIAGNOSTIC DES 4 SCRIPTS NAVIGATEUR « INDÉTERMINÉS »
+==============================================================================
+Date : 2026-12-02 (UTC)     Statut : PASS (causes établies par expérience ; aucun fichier de test modifié ; bases jetables uniquement)
+
+1. CONTEXTE : au LOT 00, box, cartes, comptes et fidelite s'arrêtaient sur « waiting for navigation until load » ou « TypeError… (reading '1') » ; la cause n'avait pas
+   été établie ; apres_vente, avis et confirmation avaient été expliqués (URL HTTPS ; chemin des fixtures).
+2. PROTECTION : base jetable nevarys_bis_m23, recréée par « CREATE DATABASE … TEMPLATE nevarys_bis_tpl » avant chaque série (tpl = sauvegarde du LOT 00 + 2 migrations + jeu d'audit
+   V7 + statiques collectés). Serveur d'audit (audit_settings, DEBUG désactivé, second facteur désactivé) sur http://beauty.localhost:8000 (URL HTTP). Aucune autre base touchée.
+3. EXPÉRIENCES ET RÉSULTATS
+  E-1  Chaque script SEUL sur base neuve, 2 tours (8 exécutions) :
+         fidelite exit 1 (15 OK, 2 ÉCHEC) ×2 ;  box exit 0 (66 OK) ×2 ;  cartes exit 0 (14 OK) ×2 ;  comptes exit 0 (53 OK) ×2.
+  E-2  box, cartes, comptes enchaînés 2 fois sur la MÊME base (sans remise à zéro) : 6 exécutions, toutes exit 0 (66 / 14 / 53 OK).
+  E-3  Suite COMPLÈTE dans l'ordre du LOT 00 sur UNE base neuve, URL HTTP (22 scripts) : 463 contrôles « OK », 2 ÉCHEC (ceux de fidelite), tous les autres scripts exit 0 ;
+       avis (21 OK) et confirmation (8 OK) exigent le chemin ABSOLU des fixtures (exit 1 « Cannot find module » avec le chemin relatif donné au LOT 00).
+       cookies et composants_v7 sortent 0 sans ligne « OK » (leur sortie n'a pas le format « OK ») : exit 0, non comptés.
+4. CAUSES RACINES (par script)
+  box, cartes, comptes : AUCUN DÉFAUT DU SITE NI DES SCRIPTS dans les conditions propres. Les arrêts du LOT 00 sont attribués à l'ENVIRONNEMENT DE TEST utilisé alors :
+       base d'audit réutilisée par de nombreuses exécutions successives, plusieurs relances et interruptions, et serveur d'audit lancé avec une URL publique en HTTPS (redirection du
+       paiement simulé vers https://beauty.localhost, cause établie et vérifiée pour apres_vente). Cette attribution est une INFÉRENCE : l'état exact de la base du LOT 00 n'a pas été
+       conservé ; la CAUSE EXACTE de chacun des arrêts d'alors n'est donc pas démontrée. Ce qui est démontré : sur base neuve et URL HTTP, ces trois scripts réussissent 8 fois sur 8
+       (2 isolés, 6 enchaînés, plus 1 passage dans la suite complète).
+  fidelite : DÉFAUT DU SCRIPT (voir RAPPORT_M2) : sélecteur trop étroit (<progress> natif) et dernier contrôle qui répète l'échec précédent.
+  avis, confirmation : paramètre de chemin des fixtures (absolu requis) ; sans défaut du site.
+5. PROCÉDURE REPRODUCTIBLE PROPOSÉE (non appliquée aux scripts)
+  1) créer une base jetable à partir d'un modèle migré (CREATE DATABASE … TEMPLATE) ; 2) charger les jeux d'audit (donnees_audit.py, donnees_v7.py) ; 3) collectstatic ;
+  4) lancer le serveur d'audit en HTTP (sans NEVARYS_BEAUTY_URL en https) ; 5) passer des chemins absolus de fixtures ; 6) recréer la base avant chaque série.
+  Un script d'orchestration pourrait automatiser ces 6 étapes (lot 07) ; durée de la suite complète sur cette machine : environ 40 minutes.
+6. EFFET DE BORD CONSTATÉ : visionneuse.js écrit des captures dans docs/v7/captures/ lorsque le dossier n'est pas passé comme premier argument (deux fichiers PNG non suivis ont
+   été supprimés avant tout commit). À corriger au lot 07 (dossier de sortie obligatoire).
+7. CONSÉQUENCES / GRAVITÉ : FAIBLE à MOYENNE (fiabilité de la recette automatique, pas de défaut de produit). Aucune régression applicative mise en évidence par ces scripts.
+8. LOT RESPONSABLE : LOT 07. Critère de validation : suite complète sur base jetable, code 0, orchestration documentée, dossier de sortie obligatoire.
+9. LIMITES : cause exacte des arrêts du LOT 00 non démontrable (état de base non conservé) ; une seule machine ; réseau local ; pas de répétition de la suite complète ×2.
+10. CRITÈRE C3 : satisfait (causes établies là où démontrables ; limite explicite sur l'historique).
+==============================================================================

@@ -30,3 +30,19 @@ PROCHAINE ACTION : validation du lot 00 par le propriétaire, puis autorisation 
 REPRISE DANS UNE NOUVELLE SESSION : lire DECISIONS.txt, RISQUES.txt, BLOCAGES.txt puis RAPPORT_CONSOLIDE_LOT_00.
 Environnement : PostgreSQL local s'arrête à chaque session (service postgresql start) ; réseau limité aux domaines autorisés
 (36 ajoutés le 2026-12-02) ; suite Django en série uniquement (~11 min).
+
+
+=======================================================================
+LOT 00-BIS — CONSOLIDATION ET CLÔTURE DE L'AUDIT (2026-12-02)
+=======================================================================
+  M1  CI et lint ............. TERMINÉ (CI verte e952eb1)
+  M2  PRIVILÈGE .............. TERMINÉ (cause : script de test ; site accessible ; correctif → lot 07)
+  M3  scripts navigateur ..... TERMINÉ (voir RAPPORT_M3)
+  M4  migrations ............. TERMINÉ (analyse + essai aller-retour sur copie ; application à la base de développement = décision)
+  M5  recherches S1-S6 ....... TERMINÉ (≥ 10 documents lus par sous-spécialité ; limites documentées ; demandes de domaines nominatives)
+  M6  triangulation .......... TERMINÉ (96 conclusions contrôlées ; 42 étayées, 37 faibles, 7 non étayées ; 3 constats code infirmés)
+  M7  wireframes ............. TERMINÉ (corrigés et identifiés V7 existant ; originaux conservés)
+  M8  registre anomalies ..... TERMINÉ (36 anomalies)
+  M9  dossier d'arbitrage .... TERMINÉ (D-1 à D-13)
+  M10 clôture ................ rapport unique et ZIP livrés ; LOT 00 NON déclaré terminé : validation écrite du propriétaire requise (C12)
+STATUT LOT 00 : en attente de validation. LOT 01 : NON AUTORISÉ.

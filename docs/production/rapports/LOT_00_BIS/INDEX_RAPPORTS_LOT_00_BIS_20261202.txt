@@ -1,0 +1,25 @@
+NÉVARYS BEAUTY — LOT 00-BIS — INDEX DES RAPPORTS (2026-12-02)
+======================================================================
+DOSSIER_ARBITRAGE_D1_D13_20261202.txt                             17484 o  M9 dossier d'arbitrage D-1 à D-13
+ERRATA_LOT_00_BIS_20261202.txt                                     5397 o  Errata des rapports du LOT 00
+RAPPORT_CONSOLIDE_LOT_00_BIS_20261202.txt                         19545 o  Rapport unique consolidé du LOT 00-BIS (à lire en premier)
+RAPPORT_M1_CI_LINT_20261202.txt                                    2992 o  M1 CI et lint
+RAPPORT_M2_PRIVILEGE_20261202.txt                                  3773 o  M2 échecs PRIVILÈGE
+RAPPORT_M3_SCRIPTS_NAVIGATEUR_20261202.txt                         4499 o  M3 scripts navigateur
+RAPPORT_M4_MIGRATIONS_20261202.txt                                 3389 o  M4 migrations
+RAPPORT_M5_RECHERCHES_COMPLEMENTAIRES_20261202.txt                11537 o  M5 synthèse des recherches complémentaires
+RAPPORT_M6_TRIANGULATION_20261202.txt                            103921 o  M6 matrice de triangulation (96 conclusions)
+RAPPORT_M7_WIREFRAMES_20261202.txt                                 3790 o  M7 wireframes
+RECHERCHE_BIS_S1_DONNEES_PERSONNELLES_20261202.txt                23664 o  S1 données personnelles
+RECHERCHE_BIS_S2_PAIEMENTS_20261202.txt                           37390 o  S2 paiements
+RECHERCHE_BIS_S3_CENTRE_APPELS_20261202.txt                       26280 o  S3 centre d'appels
+RECHERCHE_BIS_S4_LOGISTIQUE_20261202.txt                          24121 o  S4 logistique
+RECHERCHE_BIS_S5_CONNECTIVITE_20261202.txt                        24112 o  S5 connectivité
+RECHERCHE_BIS_S6_DROIT_CONSOMMATION_20261202.txt                  41368 o  S6 droit de la consommation
+REGISTRE_ANOMALIES_20261202.txt                                   10974 o  M8 registre consolidé des anomalies
+
+Autres éléments livrés (hors de ce dossier) :
+  docs/production/ : DECISIONS, RISQUES, BLOCAGES, CHANGELOG, PROGRESS, REGISTRE_EXPERTS, REGISTRE_SOURCES (actualisés)
+  docs/production/rapports/LOT_00/ : les 18 rapports du LOT 00 + index + archive (inchangés)
+  docs/09-wireframes/09-exports/ : pdf et presentation corrigés ; originaux-20261202/ (versions d'origine)
+Archive : LOT_00_BIS_RAPPORTS_20261202.zip (ce dossier + mémoire + rapports LOT 00 ; les wireframes corrigés restent dans docs/09-wireframes/09-exports)

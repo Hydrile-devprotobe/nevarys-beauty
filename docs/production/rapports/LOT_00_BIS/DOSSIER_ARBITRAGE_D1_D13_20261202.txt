@@ -1,0 +1,174 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00-BIS — M9 — DOSSIER D'ARBITRAGE DES 13 DÉCISIONS (D-1 À D-13)
+==============================================================================
+Date : 2026-12-02 (UTC)     Statut : DOSSIER DE DÉCISION — aucune option n'est validée ; aucune règle commerciale n'est fixée.
+Orientation stratégique du propriétaire (rappel) : compte client facultatif ; réservation depuis la fiche produit sans panier
+intermédiaire ; e-mail facultatif ; administration minimaliste ; centre d'appels et commandes assistées ; WhatsApp simple ; vendeurs
+affiliés, liens personnels, commissions ; paiements et retraits Mobile Money ; Django conservé ; charte Imperial Nocturne conservée.
+Échelle de coût et de délai : FAIBLE / MOYEN / ÉLEVÉ = jugement du coordinateur, NON CHIFFRÉ, NON VÉRIFIÉ (aucune estimation fiable
+d'effort n'a été produite : les estimations d'agents sont écartées).
+Conclusions juridiques : ce sont des lectures documentaires de textes (parfois scannés, lus visuellement) ; elles ne sont PAS des
+avis juridiques et exigent la validation d'un juriste camerounais avant mise en production (critère C15).
+Sources de ce dossier : rapports LOT 00 et LOT 00-BIS (S1 à S6, M1 à M8) ; niveau de triangulation : voir RAPPORT_M6.
+
+------------------------------------------------------------------------------
+D-1  CLASSEMENT A À F DES 19 DÉCISIONS V7 (D01 à D19)
+------------------------------------------------------------------------------
+Question : valider, modifier ou refuser le classement proposé au LOT 00 (aucune suppression sans votre accord).
+Contexte : les fonctions V7 sont couplées au total de chaque commande (cartes cadeaux, promotions, fidélité, parrainage) ; aucune
+donnée d'usage réel n'existe (pas de production). Proposition LOT 00 : conserver (D13, D14, D15, D16, D19) ; simplifier (D01, D02, D06,
+D10, D11, D12, D17, D18) ; rendre facultatif (D03) ; masquer (D04, D05) ; reporter (D07, D09) ; supprimer après validation (D08).
+Options :
+  1. Valider le classement tel quel.            Avantage : décision rapide, cap clair. Risque : une fonction masquée à tort, perte de valeur commerciale.
+  2. Valider avec amendements fonction par fonction (recommandé).   Avantage : contrôle total. Coût : une réunion de décision.
+  3. Tout conserver et simplifier plus tard.    Avantage : aucun risque de perte. Risque : complexité qui nuit à « minimaliste, rapide » ; couplage persistant.
+Dépendances : D-5 (menu), lots 01 à 03. Risque de la suppression : migration destructive exigeant une autorisation distincte.
+Recommandation : option 2. Masquer (feature flag) plutôt que supprimer pour tout ce qui est classé D/E ; ne supprimer rien avant les lots
+02-03. Parrainage (D08) et affiliation V1 sont deux choses distinctes : à trancher explicitement.
+Si pas de décision : le lot 01 peut démarrer sur le parcours de réservation, mais les menus et la complexité héritée restent ; risque de
+re-travail.
+
+------------------------------------------------------------------------------
+D-2  RÈGLES DE RÉSERVATION (durée, blocage de stock, confirmation, expiration, annulation, plafond)
+------------------------------------------------------------------------------
+Contexte : le code a une réservation automatique de 15 minutes conçue pour un paiement immédiat ; une commande « à vérifier » garde son
+stock sans limite de temps (R-05). Aucune durée normée n'existe dans les sources ; la réservation sans achat est un vecteur d'abus
+documenté (OWASP OAT-021). La loi 2010/021 demande le récapitulatif et la confirmation par le client (art. 17 selon lecture LOT 00).
+Options (aucune retenue) :
+  A  Courte et automatique (ex. quelques heures) : simple, libère vite le stock ; risque de perdre des ventes si l'appel tarde.
+  B  2 à 24 h avec rappel obligatoire du centre d'appels : bon équilibre ; exige une capacité d'appel et un suivi des rappels.
+  C  Durée variable selon le risque ou la rareté du produit : optimise le stock ; complexité de règle plus élevée.
+  D  Aucun blocage avant confirmation : zéro risque de stock immobilisé ; risque de survente et de déception client.
+  E  Acompte Mobile Money pour prolonger : réduit les abus ; ajoute une étape de paiement (friction ; dépend du lot 06).
+Éléments communs à décider : plafond de réservations actives par client/numéro ; remise en stock à l'expiration ; messages au client ;
+annulation par le client ; conversion réservation → commande ; que faire d'une réservation non confirmée.
+Recommandation : B (durée courte avec rappel obligatoire) assortie d'un plafond par numéro et de la remise en stock automatique ; E en
+option pour produits rares. À valider par test réel (D-13).
+Si pas de décision : le lot 02 ne peut pas modéliser les états ; blocage de la chaîne commerciale.
+
+------------------------------------------------------------------------------
+D-3  PARCOURS DE RÉSERVATION (variante A, B, C) ET CHAMPS
+------------------------------------------------------------------------------
+Contexte : parcours actuel = fiche → panier obligatoire → commande → paiement : 3 écrans de saisie, 8 à 9 interactions, 7 champs obligatoires
+(e-mail et opérateur compris). Mesure scriptée : 3,3 s techniques (non humain) ; l'objectif de moins de 60 s dépend de la saisie.
+Options : A formulaire directement sur la fiche (le plus court, conforme à votre orientation) ; B volet modal sur la fiche (garde le
+contexte, un peu plus complexe, accessibilité à soigner) ; C page dédiée /reserver/<slug>/ (utile pour liens WhatsApp et affiliés, un
+écran de plus). Combinaisons possibles : A pour la boutique + C pour les liens partagés.
+Champs à fixer : nom (prénom séparé ?), téléphone (obligatoire), quartier/ville, quantité sur la fiche, e-mail facultatif, consentement.
+Recommandation : A sur la fiche, avec page C réutilisant le même formulaire pour liens partagés ; champs minimaux : nom, téléphone,
+ville/quartier, quantité ; e-mail facultatif.
+Dépendances : D-2, D-4, lot 01 (wireframes cibles). Si pas de décision : le lot 01 ne peut pas dessiner les écrans cibles.
+
+------------------------------------------------------------------------------
+D-4  E-MAIL FACULTATIF ET CANAL DU LIEN DE SUIVI
+------------------------------------------------------------------------------
+Contexte : e-mail obligatoire (storefront/achat.py:189) alors que le SMTP de production n'existe pas ; le lien de suivi n'a pas de canal fiable.
+Le jeton de suivi est bien conçu mais sans expiration ni révocation (R-04). Loi camerounaise 2024/017 (lue visuellement, scan, source unique
+officielle) : numéro de téléphone, e-mail, adresse IP et enregistrement vocal sont des données personnelles (art. 5) ; information à la collecte
+(art. 21) ; consentement préalable (art. 9, 50) ; autorisation préalable de l'Autorité (art. 19, 49, 55) ; délai de mise en conformité de 18 mois à compter de la promulgation (art. 73),
+soit une échéance calculée au 23/06/2026, DÉJÀ ÉCHUE (calcul, pas une date officielle de publication) : INTERPRÉTATION À FAIRE VALIDER PAR UN JURISTE.
+Options : 1 e-mail facultatif ; lien affiché à l'écran et envoyé par SMS/WhatsApp (si le client le demande) ; 2 e-mail facultatif + lien
+communiqué lors de l'appel de confirmation ; 3 e-mail obligatoire (statu quo). Canaux : SMS (coût, prestataire), WhatsApp wa.me (gratuit, hors API),
+appel du centre d'appels (humain, fiable, coûteux en temps).
+Recommandation : option 1 ou 2 (e-mail facultatif), lien de suivi affiché et partageable, avec expiration à définir (lot 02) ; minimisation des données.
+Si pas de décision : le lot 02 maintient une contrainte contraire à votre orientation.
+
+------------------------------------------------------------------------------
+D-5  ADMINISTRATION : 7 RUBRIQUES OU 8 GROUPES VALIDÉS ; SORT DES SECTIONS SANS PLACE
+------------------------------------------------------------------------------
+Contexte : 8 groupes validés le 28/11 (Ventes, Service client, Catalogue, Stock, Marketing, Fidélité, Pilotage, Administration) pour 77 sections ;
+le Master V2 propose 7 rubriques ; 15 sections n'ont pas de place dans les 7 ; la rubrique « Affiliés » est vide (le code n'existe pas).
+Options : 1 garder les 8 groupes et y ajouter Affiliés/Centre d'appels/Finance (≈ 10) ; 2 passer à 7 rubriques et masquer les sections sans place ;
+3 menu en deux niveaux « quotidien / avancé » (recommandé : les actions quotidiennes d'abord, le reste sous Administration avancée).
+Éléments en suspens : incidents (conserver sous surveillance), conversions (simplifier), rapports planifiés (masquer, garder le code), filtres de
+contenus (regrouper).
+Recommandation : option 3 : 7 rubriques cibles de la V1 (Réservations/Commandes, Clients, Catalogue-Stock, Affiliés, Finance, Paramètres,
+Équipe) ; le reste sous « Avancé » (aucune suppression). Dépendances : D-1, D-6. Si pas de décision : le lot 03 ne peut pas restructurer.
+
+------------------------------------------------------------------------------
+D-6  RÔLES CIBLES ET LECTURE SEULE EN FINANCE
+------------------------------------------------------------------------------
+Contexte : 3 groupes (Direction = toutes permissions) ; pas de rôles administrateur, collaborateur, affilié ; pas de lecture seule en finance ;
+un affilié ne peut pas être utilisateur WORKSHOP (is_staff, groupe et MFA exigés).
+Options : 1 4 rôles (administrateur général, administrateur, collaborateur, affilié) + lecture seule finance ; 2 5-6 rôles (ajout agent de centre
+d'appels, comptable) ; 3 conserver 3 groupes et ajouter seulement l'affilié.
+Recommandation : option 2 avec séparation des tâches : celui qui saisit une commande ne valide pas un retrait ; MFA pour tous les rôles internes ;
+espace affilié séparé de WORKSHOP. Risque : trop de rôles = complexité ; trop peu = fraude. Dépendances : lots 03, 04, 05. Si pas de décision : le lot
+03 reste bloqué sur les permissions.
+
+------------------------------------------------------------------------------
+D-7  PAIEMENT À LA LIVRAISON (COD)
+------------------------------------------------------------------------------
+Contexte : décision précédente « non » puis remplacée par « à étudier, ni exclu ni activé ». Faits documentés : le paiement à la livraison domine
+l'e-commerce africain (IFC 2021, Banque mondiale, UPU) ; pour le Cameroun, la Banque mondiale (2020) ne donne qu'un chiffre ancien (Jumia 90 % en
+espèces après livraison, 2018-2020) ; aucun taux de refus ou d'échec trouvé ; Findex 2025 : 55,1 % des adultes avec un compte Mobile Money (2024).
+Options : 1 ne pas l'offrir en V1 ; 2 l'offrir avec confirmation d'appel obligatoire et plafond/zones ; 3 l'offrir avec acompte Mobile Money pour
+commandes à risque. Risques : refus à la livraison, coût logistique, encaissement et rapprochement d'espèces, fraude des livreurs.
+Recommandation : étudier au lot 02 (modèle de données compatible) sans l'activer ; décider d'activation après mesure sur la recette. Si pas de
+décision : le modèle de paiement du lot 02 ne prévoit pas ce cas ; ajout ultérieur plus coûteux.
+
+------------------------------------------------------------------------------
+D-8  CI ROUGE (lint de scripts/wireframes)
+------------------------------------------------------------------------------
+STATUT : RÉSOLU par M1 (autorisé) — CI verte sur e952eb1 (exécution 46898999480). Aucune décision supplémentaire requise ; proposer de
+CLORE D-8. Recommandation : conserver le lint dans la CI (ne jamais l'affaiblir).
+
+------------------------------------------------------------------------------
+D-9  AUTORISATIONS RÉSEAU ET SOURCE DE LA LOI 2024
+------------------------------------------------------------------------------
+Contexte : 36 domaines autorisés au LOT 00, 15 ajoutés au LOT 00-BIS (BEAC, COBAC, MINPOSTEL, Présidence, MTN, Orange, Banque mondiale…, Union
+africaine, AFAPDP, OHADA, UPU, BAD, CNIL). Ces ajouts valent pour l'environnement personnel (sessions futures). Le texte de la loi 2024/017 a été
+lu sur le site de la Présidence (scan, 24 pages, source unique).
+Options : 1 conserver toutes les autorisations ; 2 retirer celles qui ne servent plus à la fin du lot 00 (recommandé) ; 3 retirer tout et
+demander au besoin. Domaines demandés par les agents mais NON ajoutés (demande nominative à confirmer par vous) : voir RAPPORT_M5 (section limites).
+Recommandation : option 2 : garder la liste actuelle jusqu'à la clôture du lot 00-BIS, puis ramener aux seuls domaines utiles ; obtenir le texte
+de la loi 2024 aussi en format texte (copie du Journal officiel) pour confirmation. Si pas de décision : la liste reste ouverte (risque faible, à revoir).
+
+------------------------------------------------------------------------------
+D-10  BRANCHE DÉDIÉE AU CODE POUR LE LOT 01
+------------------------------------------------------------------------------
+Contexte : la session impose la branche actuelle claude/nevarys-cameroun-b2c-fnskkl ; le Master V2 prévoit des branches par lot. Aucune fusion dans
+main n'est autorisée sans votre accord.
+Options : 1 continuer sur la branche actuelle (simple) ; 2 une branche par lot, poussée sur le dépôt avec revues (recommandé si la session le permet) ;
+3 branche d'intégration « v1-production » + sous-branches.
+Recommandation : option 2 si autorisée par votre environnement ; sinon option 1 avec étiquettes (tags) par lot pour des retours arrière propres.
+Si pas de décision : option 1 par défaut (retour arrière via commits).
+
+------------------------------------------------------------------------------
+D-11  WIREFRAMES : CORRECTIONS ET CHOIX DE VARIANTE
+------------------------------------------------------------------------------
+STATUT : corrections FAITES par M7 (11 composants, 3 à 5 cibles, mention de statut, LCP précisé, originaux conservés dans
+09-exports/originaux-20261202/). Le dossier est désormais « V7 EXISTANT — RÉFÉRENTIEL D'AUDIT ». Décision restante : le choix de variante d'accueil
+(V01 implémentée, V02 catalogue d'abord, V03 éditoriale) est reporté aux wireframes cibles du LOT 01.
+Recommandation : ne pas choisir maintenant ; concevoir au lot 01 les wireframes cibles minimalistes, puis choisir.
+
+------------------------------------------------------------------------------
+D-12  DOSSIER D'ACCÈS MARCHAND (MTN, ORANGE, AGRÉGATEUR) ET AVIS JURIDIQUE
+------------------------------------------------------------------------------
+Contexte : Mobile Money : 55,1 % des adultes avec un compte (Findex 2025), 60,9 % tout compte ; BEAC 2024 : Cameroun = environ 60 % des comptes Mobile
+Money de la CEMAC (comptes ouverts, pas utilisateurs actifs). Notch Pay (agrégateur, source commerciale) annonce collecte et transferts, vérification
+d'entreprise avant réel ; frais annoncés sur son site : À REVÉRIFIER. Cadre CEMAC : règlement 04/18 (21/12/2018), agrément pour services de paiement : une
+qualification juridique des retraits de commissions d'affiliés est nécessaire (INTERPRÉTATION, avis professionnel requis).
+Options : 1 agrégateur unique (Notch Pay ou autre) ; 2 intégration directe MTN et Orange (accès marchand séparé, plus long) ; 3 agrégateur d'abord,
+direct ensuite ; comparaison formelle au lot 06. Ce que le propriétaire doit préparer : documents d'entreprise, comptes marchands, relation bancaire.
+Recommandation : lancer maintenant, hors code, (a) l'avis juridique sur décaissements/commissions, (b) la demande d'accès marchand à 2 prestataires ;
+aucune clé API dans Git. Si pas de décision : les lots 05-06 sont bloqués par des délais externes (ils ne dépendent pas du code).
+
+------------------------------------------------------------------------------
+D-13  MESURE DU TEMPS DE RÉSERVATION AVEC DE VRAIS UTILISATEURS
+------------------------------------------------------------------------------
+Contexte : seule une mesure scriptée existe (3,3 s techniques, hors saisie humaine) ; l'objectif « moins d'une minute » ne peut pas être démontré sans
+participants.
+Options : 1 test non modéré de 5-8 personnes sur prototype des wireframes cibles (lot 01) ; 2 test sur la recette après lot 02 ; 3 les deux (recommandé :
+prototype tôt, recette ensuite). Critères : temps médian, taux de réussite, erreurs, mobile bas de gamme/réseau lent.
+Recommandation : option 3 ; vous fournissez les participants (Douala/Yaoundé, profils variés). Si pas de décision : objectif non vérifié avant production.
+
+------------------------------------------------------------------------------
+SYNTHÈSE ET ORDRE RECOMMANDÉ
+------------------------------------------------------------------------------
+  À trancher avant le lot 01 : D-2, D-3, D-4, D-10 (et D-1 en partie).  Avant le lot 03 : D-5, D-6.  En parallèle, hors code : D-12 (avis juridique,
+  accès marchand), D-9 (nettoyage réseau), D-13 (participants).  Clos : D-8 (CI verte), D-11 pour la partie corrections.
+  Page de réponse : pour chaque D-n, écrire « option choisie / amendement / report » et renvoyer.
+==============================================================================
+FIN DU DOSSIER
+==============================================================================

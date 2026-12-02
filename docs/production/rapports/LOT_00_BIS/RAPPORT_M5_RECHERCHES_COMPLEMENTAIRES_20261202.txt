@@ -1,0 +1,96 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 00-BIS — M5 — RECHERCHES COMPLÉMENTAIRES (SYNTHÈSE DES 6 SOUS-SPÉCIALITÉS)
+==============================================================================
+Date de rédaction : 2026-12-02 (UTC) ; date de consultation de toutes les sources : 2026-12-02.
+Statut : PARTIEL ASSUMÉ — seuil de 10 documents lus atteint par les 6 sous-spécialistes ; qualité et indépendance variables (voir section 2).
+Les rapports détaillés (tableaux de sources numérotées, conclusions, contradictions, limites, options) sont les fichiers RECHERCHE_BIS_S1 à S6.
+Ce document n'est PAS un avis juridique ; les lectures de textes de loi exigent la validation d'un juriste camerounais (critère C15).
+
+1. ORGANISATION
+  6 agents spécialisés, un seul niveau (imbrication impossible). Domaines : 36 autorisés au LOT 00 + 15 ajoutés nominativement à la demande
+  du LOT 00-BIS (acceptés par le propriétaire). WebFetch échouait (ENOTFOUND) sur plusieurs domaines autorisés alors que curl via le proxy
+  préconfiguré les lisait (200) : les agents ont été invités à lire par curl ; aucune restriction n'a été contournée (aucun proxy ou miroir
+  non autorisé). Recherches déjà documentées (R1 à R6) non refaites ; leurs apports sont cités comme « déjà documentés ».
+
+2. DÉCOMPTE : DOCUMENTS LUS ET ORGANISMES INDÉPENDANTS (C14)
+  Sous-spécialité                          Documents lus   Organismes (déclarés)   Organismes indépendants et neutres, selon le contrôle du coordinateur
+  S1 Données personnelles                       19              9                      5 avec contenu substantiel (ANTIC, Présidence, CNIL, AFAPDP/UA/UIT partiels) ; texte de la
+                                                                                       loi 2024/017 = source unique (Présidence) lue visuellement sur scan
+  S2 Paiements Mobile Money                     18              5                      3 neutres (Banque mondiale, BEAC, DataReportal) + Notch Pay (commercial) + Orange (sans donnée)
+  S3 Centre d'appels                            15              5                      4 institutionnels (CNIL, Groupe Banque mondiale incl. IFC, UPU, Union africaine) + Notch Pay
+  S4 Logistique                                 17              4                      3 blocs (UPU ; groupe Banque mondiale/IFC ; MINPOSTEL, tutelle de Campost donc partie prenante)
+  S5 Connectivité                               21              8                      6 avec chiffres (DataReportal/Kepios, StatCounter, HTTP Archive, web.dev, ART, UIT)
+  S6 Droit de la consommation                   14              5                      texte législatif = source unique relayée par plusieurs sites (MINCOMMERCE, ART, ANTIC, Commonwealth, CIPIT)
+  Règle appliquée : plusieurs pages d'une même organisation = plusieurs documents mais UN organisme ; Banque mondiale et IFC = un groupe.
+  Conséquence : l'objectif « 10 sources distinctes » est atteint en DOCUMENTS pour chaque sous-spécialité ; l'indépendance est plus faible
+  que les décomptes bruts (le contrôle M6 a relevé un surcomptage Banque mondiale/IFC dans plusieurs rapports : voir RAPPORT_M6).
+
+3. CONCLUSIONS PRINCIPALES (avec niveau de confiance ; détail et sources : rapports S1 à S6)
+  FAITS DOCUMENTAIRES
+  - Loi n° 2024/017 du 23/12/2024 (données personnelles) : texte officiel lu (24 pages, 75 articles). Téléphone, e-mail, adresse IP et enregistrement
+    vocal sont des données personnelles (art. 5) ; consentement préalable (art. 9, 50) ; autorisation préalable de l'Autorité (art. 19, 49, 55) ;
+    information à la collecte (art. 21) ; registre (art. 29) ; transferts à l'étranger soumis à autorisation (art. 32, 60, 69) ; sanctions
+    administratives et pénales (art. 54-71) ; délai de conformité de 18 mois à compter de la promulgation (art. 73) = 23/06/2026 (calcul), échu.
+    Confiance : MOYENNE (source unique faisant autorité, lecture visuelle d'un scan, 13 articles relus par le contrôle M6). Non trouvés :
+    décret créant l'Autorité, modalités d'autorisation, durées de conservation chiffrées, date de publication au Journal officiel.
+  - Délai de rétractation : 14 jours (loi 2011/012 art. 7, contrats à l'initiative du vendeur ou de ses agents) ; 15 jours (loi 2010/021 art. 20,
+    contrats en ligne) ; décret 2011/1521 du 15 juin 2011 art. 13 : 15 jours ouvrables, 3 mois sans information préalable. La prévalence en cas de
+    cumul n'est dans aucun texte lu. Les parfums descellés ne sont pas listés comme exception (art. 14 du décret) : INTERPRÉTATION, avis juridique.
+  - Loi 2015/018 (activité commerciale) : prix en monnaie locale TTC, facture obligatoire (sauf sous 10 000 FCFA), déclaration d'un site marchand
+    sous 30 jours (texte d'application non trouvé), garantie minimale 6 mois pour le neuf, interdiction des systèmes pyramidaux et des droits
+    d'entrée (art. 80 h, 83), sollicitations téléphoniques non souhaitées interdites (art. 85 c). Lecture visuelle de PDF scannés à basse résolution.
+  - Vente en réseau / affiliation / commissions : aucune loi spécifique trouvée ; Acte uniforme OHADA (agent commercial, art. 216-233) ;
+    le statut des vendeurs affiliés n'est traité par aucune source : AVIS JURIDIQUE REQUIS.
+  - Paiements : Findex 2025 (Banque mondiale) : 55,1 % des adultes camerounais ont un compte Mobile Money en 2024 (21,0 % compte bancaire ; 60,9 % tout compte ;
+    20,3 % ont payé un commerçant numériquement contre 8,9 % en 2021) — organisme unique, mais source officielle d'enquête ; enquête excluant 21 % de la
+    population. BEAC 2024 : Cameroun = 30 992 177 comptes Mobile Money sur 51 276 950 en CEMAC (≈ 60 %) — comptes ouverts, pas utilisateurs actifs.
+    Règlement CEMAC/UMAC/COBAC 04/18 du 21/12/2018 confirmé par la BEAC (autorisation préalable des services de paiement) ; texte du règlement non lu.
+    Notch Pay (source commerciale) : collecte et transferts, webhooks signés HMAC SHA-256, vérification d'entreprise avant réel ; aucun en-tête
+    d'idempotence documenté ; frais annoncés à REVÉRIFIER ; les données du site ne sont pas concordantes entre pages.
+  - Paiement à la livraison : domine l'e-commerce africain (IFC 2021, Banque mondiale, UPU) ; pour le Cameroun un seul chiffre ancien (Jumia 90 % en
+    espèces, 2018-2020) ; AUCUN taux de refus ou d'échec trouvé. Confiance : FAIBLE pour le Cameroun.
+  - Logistique : le Cameroun figure parmi les pays sans code postal (UPU, août 2026) ; accord Jumia-Campost 2016 pour contourner l'absence d'adresses ;
+    l'UPU chiffre jusqu'à 23 % de premières livraisons réussies en plus avec de meilleures adresses (médiane 5,4 %, réseau postal international).
+    LPI 2023 du Cameroun : NON TROUVÉ (sites inaccessibles). Aucun délai, coût ni taux d'échec de livraison au Cameroun trouvé.
+  - Centre d'appels : AUCUNE source institutionnelle lue ne décrit l'organisation d'un centre d'appels de confirmation (rôles, scripts, délais, taux de
+    contact/confirmation/annulation) : NON TROUVÉ. Enregistrement d'appels : seules des pages CNIL (France, pertinence indirecte) : mention en début d'appel,
+    opposition possible, durée limitée, pas d'enregistrement systématique.
+  - Connectivité : 74,94 % des pages vues au Cameroun sur mobile (StatCounter, nov. 2026) ; 29,0 M de connexions mobiles dont 87,5 % en 3G/4G/5G (DataReportal/GSMA,
+    fin 2025) ; Android 84,07 % et Chrome 82,36 % ; marques Tecno 23,6 %, Samsung 18,4 %, Apple 15,8 %, Xiaomi 14,2 %, Infinix 7,6 % (organisme unique, chiffre
+    Android identique Cameroun/Afrique : à revérifier) ; prix des données : tarifs ART du S1 2023 (≈ 870 à 1 667 F/Go en forfait mensuel : calcul de l'agent S5) ;
+    repères web.dev : LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1 ; médiane mondiale mobile d'une page d'accueil 2,56 Mo (HTTP Archive, valeurs divergentes selon passage).
+    Latence, débit mobile et couverture officielle : NON TROUVÉS (Cloudflare Radar et GSMA : 403).
+
+  INTERPRÉTATIONS À FAIRE VALIDER PAR DES PROFESSIONNELS
+  - Tension entre art. 9.2 (dérogations) et art. 50 (consentement préalable) de la loi 2024/017 ; hébergement hors Cameroun = transfert ? ; Mobile Money comme
+    « transaction bancaire » (art. 48.2) ; partage des données client avec des affiliés ; applicabilité de la loi 2010/012.
+  - Applicabilité du droit de rétractation aux commandes issues d'un appel ou d'un lien WhatsApp ; parfums descellés ; mentions CGV.
+  - Qualification juridique et agrément pour les retraits de commissions d'affiliés (CEMAC) ; statut des affiliés ; fiscalité des commissions.
+
+4. OPTIONS ISSUES DES RECHERCHES (jamais des règles commerciales fixées)
+  Appel de confirmation avec ou sans enregistrement ; récapitulatif écrit par WhatsApp/SMS ; acompte Mobile Money pour commandes à risque ; minimisation des
+  données et pas de partage avec les affiliés sans base vérifiée ; budget de performance mobile (poids et JavaScript) ; mesure réelle depuis des réseaux
+  camerounais avant tout choix d'hébergement ou de CDN ; information d'adressage par repères et quartier ; points de retrait.
+
+5. CONTRADICTIONS RELEVÉES
+  Délai de rétractation 14/15 jours (expliqué, partiellement tranché par le décret) ; date du règlement 04/18 (21/12/2018 confirmé par la BEAC) ; pages CNIL sur la
+  prospection téléphonique avec dates incohérentes ; médianes de poids de page HTTP Archive divergentes ; FAQ Notch Pay (plusieurs pays) vs site (Cameroun seul).
+
+6. LIMITES MÉTHODOLOGIQUES
+  - Plusieurs textes de loi sont des scans sans couche texte, lus visuellement (OCR refusé par la politique de sécurité de l'environnement, non contourné).
+  - Sources uniques sur les points décisifs : loi 2024/017 (Présidence), Findex (Banque mondiale), tarifs (ART), appareils (StatCounter).
+  - Sources commerciales (Notch Pay) non neutres. Aucune donnée Cameroun récente sur COD, livraison, appels, latence.
+  - Le PDF ART « Observatoire 2024 » (11,7 Mo) n'a pas pu être téléchargé à temps : non compté.
+
+7. DOMAINES À AUTORISER (demandes NOMINATIVES ; non ajoutés — à votre décision)
+  Utiles et demandés par les agents : orangemoney.orange.cm, mtn.cm (frais, plafonds) ; lpi.worldbank.org, data.worldbank.org, documents1.worldbank.org,
+  openknowledge.worldbank.org (LPI, rapports) ; www.campost.cm ; www.impots.cm, www.minfi.gov.cm, www.cemac.int, www.droit-afrique.com, www.spm.gov.cm
+  (fiscalité, textes) ; datahub.itu.int ; www.nexttel.cm ; peeringdb.com ; achpr.au.int. Sites qui refusent eux-mêmes (403) : unctad.org, www.gsma.com,
+  radar.cloudflare.com, rm.coe.int : aucune action possible de notre côté. Je n'ajoute rien sans votre accord.
+
+8. LACUNES RESTANTES : textes de la convention de Malabo (lecture partielle) et de la Convention 108 ; état de ratification actuel ; décret de l'Autorité de
+   protection des données ; frais/plafonds MTN et Orange ; LPI 2023 ; données COD/livraison/centre d'appels/latence Cameroun ; fiscalité du e-commerçant.
+
+9. CRITÈRES : C5 satisfait en nombre de documents (≥ 10 par sous-spécialité) avec écart de qualité documenté ; C14 satisfait (documents et organismes distingués) ;
+   C15 satisfait (liste des conclusions juridiques à valider, section 3).
+==============================================================================

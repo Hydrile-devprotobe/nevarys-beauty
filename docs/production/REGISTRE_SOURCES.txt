@@ -187,3 +187,120 @@ Lignes indexées ci-dessous : 158.
 [R6] S14. Textes du secteur des TIC - ANTIC (Agence nationale des technologies de l'information et de la communication, site officiel) - https://www.antic.cm/index.php/fr/info-tic/textes-du-secteur-des-tic.html - date : non indiquee.
 [R6] S15. Loi 2010/012 relative a la cybersecurite et a la cybercriminalite - copie de CIPIT / ICT Policy Africa (traduction anglaise) - https://ictpolicyafrica.org/fr/document/2xyan42talo - date : 21 decembre 2010 (texte). LECTURE PARTIELLE : seule la page 1 (sur 26) a pu etre lue (la pagination n'a pas fonctionne en lecture directe
 [R6] - www.ictpolicyafrica.org (avec www) : refuse par le proxy (403) ; version English de la loi 2010/012 (https://ictpolicyafrica.org/en/document/vmzclcxix2a) : HTTP 429 (trop de requetes) apres plusieurs essais ; cyrilla.org : recherches 404 ; page de la loi 2011/012 sur cyrilla non ouverte (doublon de S13).
+
+=======================================================================
+LOT 00-BIS — SOURCES DES RECHERCHES COMPLÉMENTAIRES (S1 à S6) — mis à jour le 2026-12-02
+Consultation : 2026-12-02. Lignes extraites mécaniquement des rapports RECHERCHE_BIS_S* (celles contenant une URL) ; l'état de lecture exact (lue en entier, ciblée,
+inaccessible) et les organismes indépendants figurent dans chaque rapport et dans RAPPORT_M5 / RAPPORT_M6. Décompte : documents lus S1 19, S2 18, S3 15, S4 17, S5 21, S6 14.
+=======================================================================
+### RECHERCHE_BIS_S1_DONNEES_PERSONNELLES.txt — 19 lignes contenant une URL
+  S1  "Reglementation et protection des donnees a caractere personnel" (diaporama, A. Mbono) - https://www.antic.cm/images/docs/atelierprotectiondonnes2019/REGLEMENTATION%20ET%20PROTECTION%20DES%20DONNEES%20A%20CARACTERE%20PERSONNEL.pdf - ANTIC (agence publiqu
+  S2  "La cybercriminalite" - https://www.antic.cm/index.php/fr/cybersecurite/cybercriminalite/283-la-cybercriminalite.html - ANTIC - non indiquee - directe - lue en entier.
+  S3  "Textes du secteur des TIC" - https://www.antic.cm/index.php/fr/info-tic/textes-du-secteur-des-tic.html - ANTIC - non indiquee - directe - lue en entier.
+  S4  Law N° 2010/012 of 21 Dec 2010 (cybersecurity and cybercriminality) - https://ictpolicyafrica.org/en/document/xr0onx7xbq - ICT Policy Africa / CIPIT (centre de recherche universitaire) - texte de 2010 - directe - lecture ciblee (page 1/26 seulement ; art
+  S5  UIT, page legislation cybersecurite - https://www.itu.int/en/ITU-D/Cybersecurity/Pages/legislation.aspx - UIT - non indiquee - internationale - lue ; aucune mention du Cameroun.
+  S6  CYRILLA (accueil) - https://cyrilla.org/ - CYRILLA Collaborative - non indiquee - Afrique/int. - lue ; rien sur le Cameroun.
+  S7  Depot lexifina/cameroon-law (README) - https://github.com/lexifina/cameroon-law - projet prive open source - NON officiel - lecture ciblee.
+  S8  Dossier lois/2024 du depot lexifina - https://github.com/lexifina/cameroon-law/tree/main/lois/2024 - idem - liste tronquee, 2024/017 non visible.
+  S9  Issue GitHub n°6 odyssee-connect - https://github.com/ERIC74SONG96/odyssee-connect/issues/6 - developpeur individuel - NON autoritative (aucun article cite).
+  S10 PR GitHub n°40 VoiceBank-Analytics - https://github.com/rayanrnguebou/VoiceBank-Analytics/pull/40 - developpeur individuel - NON autoritative (durees = choix de dev).
+  S11 LOI N° 2024/017 du 23 DECEMBRE 2024 relative a la protection des donnees a caractere personnel au Cameroun - texte integral PDF https://www.prc.cm/files/2b/9f/21/1055fa3c2251b4c4248fd301f584daaf.pdf - Presidence de la Republique du Cameroun (source offic
+  S12 Pages d'acces au texte : https://www.prc.cm/fr/actualites/actes/lois/7588-loi-n-2024-017-du-23-decembre-2024-autorisant-le-president-de-la-republique-a-ratifier-le-traite-de-beijing-sur-les-interpretations-et-executions-audiovisuelles-adopte-le-24-juin-2
+  S13 "African Union Convention on Cyber Security and Personal Data Protection" (fiche traite) - https://au.int/en/treaties/african-union-convention-cyber-security-and-personal-data-protection - Union africaine - adoptee 27/06/2014 (Malabo) ; page non datee - 
+  S14 Liste des pays ayant signe/ratifie la Convention (statut) - https://au.int/sites/default/files/treaties/29560-sl-AFRICAN_UNION_CONVENTION_ON_CYBER_SECURITY_AND_PERSONAL_DATA_PROTECTION.pdf - Union africaine - liste datee du 08/07/2024 - Afrique - lue en 
+  S15 Texte de la Convention de Malabo (EN) - https://au.int/sites/default/files/treaties/29560-treaty-0048_-_african_union_convention_on_cyber_security_and_personal_data_protection_e.pdf - Union africaine - 27/06/2014 - Afrique - lecture ciblee (scan ; pages 
+  S16 RGPD, chapitre II (art. 5-8) - https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre2 - CNIL (autorite francaise) - non indiquee - internationale (contexte) - lecture ciblee.
+  S17 "Les bases legales" - https://www.cnil.fr/fr/les-bases-legales - CNIL (meme organisme que S16) - consultee 2026-12-02 (articles lies dates jusqu'au 22/01/2026) - internationale - lue (page d'index, resumes).
+  S18 AFAPDP (accueil) - https://www.afapdp.org/ - Association francophone des autorites de protection des donnees - 2026 - lue ; aucune mention du Cameroun.
+  S19 MINPOSTEL (accueil) - https://www.minpostel.gov.cm/ - Ministere des Postes et Telecommunications - lue ; aucune mention de donnees personnelles / loi 2024/017 / autorite.
+### RECHERCHE_BIS_S2_PAIEMENTS.txt — 19 lignes contenant une URL
+  URL : https://thedocs.worldbank.org/en/doc/be6615202d1f08a25855c8ac2d615122-0050012025/related/Little-Data-Book-2025-Web.pdf
+  URL : https://www.worldbank.org/en/news/press-release/2025/07/16/mobile-phone-technology-powers-saving-surge-in-developing-economies
+  URL : https://www.worldbank.org/en/publication/globalfindex
+  URL : https://thedocs.worldbank.org/en/doc/63acca3e345e3896403d42c63b886a48-0050062024/original/SSA-Mobile-Money-Note.pdf
+  URL : https://thedocs.worldbank.org/en/doc/6a8ad94689065f6c423a304e79f97fdb-0050062022/original/FindexNote7.pdf
+  URL : https://thedocs.worldbank.org/en/doc/379941605627277587-0090022020/original/DE4ACameroonCountryDiagnosticJun26.pdf
+  URL : https://thedocs.worldbank.org/en/doc/61714f214ed04bcd6e9623ad0e215897-0400012021/related/Chad-country-diagnostic.pdf
+  URL : https://datareportal.com/reports/digital-2025-cameroon
+  URL : https://notchpay.co
+  URL : https://notchpay.co/pricing
+  URL : https://notchpay.co/developers
+  Resultats de recherche (extraits, NON lus donc non comptes) : BEAC "Rapport 2024 sur les services de paiement dans la CEMAC" (https://www.beac.int/wp-content/uploads/2026/04/RAPPORT-SUR-LES-SERVICES-DE-PAIEMENT-DANS-LA-CEMAC-2024-.pdf), IFC "Women and e-comm
+  URL : https://www.beac.int/wp-content/uploads/2026/04/RAPPORT-SUR-LES-SERVICES-DE-PAIEMENT-DANS-LA-CEMAC-2024-.pdf
+  URL : https://www.beac.int/systemes-paiement/instructions-circulaires-reglements/
+  S14 Notch Pay, documentation developpeur, "Transfers" : https://developer.notchpay.co/send-money/transfers (Notch Pay ; date non indiquee ; directe ; lecture ciblee)
+  S15 Notch Pay, "Webhook Setup" : https://developer.notchpay.co/get-started/webhooks (idem)
+  S16 Notch Pay, "Initiate a transfer" (reference API) : https://developer.notchpay.co/api-reference/initiate-a-transfer (idem)
+  S17 Notch Pay, FAQ : https://developer.notchpay.co/faq (idem)
+  S18 Orange Cameroun, page d'accueil : https://www.orange.cm (Orange Cameroun, operateur prive ; date non indiquee ; directe ; lue : aucun tarif/plafond Orange Money sur cette page ; elle renvoie vers orangemoney.orange.cm, domaine non autorise donc NON ouver
+### RECHERCHE_BIS_S3_CENTRE_APPELS.txt — 15 lignes contenant une URL
+  S1  https://www.cnil.fr/fr/lecoute-et-lenregistrement-des-appels-sur-le-lieu-de-travail
+  S2  https://www.cnil.fr/fr/lenregistrement-des-conversations-telephoniques-afin-detablir-la-preuve-de-la-formation-dun-contrat
+  S3  https://www.cnil.fr/fr/prospection-commerciale-par-telephone-hors-automate-dappel-quelles-sont-les-regles
+  S4  https://www.cnil.fr/sites/default/files/atoms/files/referentiel_traitements-donnees-caractere-personnel_gestion-activites-commerciales.pdf
+  S5  https://www.ifc.org/content/dam/ifc/doc/mgrt/202105-digital2equal-women-and-e-commerce-africa.pdf
+  S6  https://www.ifc.org/content/dam/ifc/doc/mgrt/201805-digital-access-the-future-of-financial-inclusion-in-africa-v1.pdf
+  S7  https://thedocs.worldbank.org/en/doc/379941605627277587-0090022020/original/DE4ACameroonCountryDiagnosticJun26.pdf
+  S8  https://thedocs.worldbank.org/en/doc/61714f214ed04bcd6e9623ad0e215897-0400012021/related/Togo-Digital-Economy-Diagnostic-Report.pdf
+  S9  https://thedocs.worldbank.org/en/doc/63acca3e345e3896403d42c63b886a48-0050062024/original/SSA-Mobile-Money-Note.pdf
+  S10 https://thedocs.worldbank.org/en/doc/833211594395622030-0090022020/original/MozambiqueDECA.pdf
+  S11 https://thedocs.worldbank.org/en/doc/61714f214ed04bcd6e9623ad0e215897-0400012021/related/Digital-Economy-RepSudan-jun22.pdf
+  S12 https://www.upu.int/UPU/media/upu/publications/202507dprmThinkTankBriefNo2-2025.pdf
+  S13 https://www.upu.int/UPU/media/upu/publications/Final-November-update-UPU-E-Commerce-Guide_2020_EN.pdf
+  S14 https://www.afapdp.org/wp-content/uploads/2018/06/CONV-UA-CYBER-PDP-2014.pdf
+  S15 https://developer.notchpay.co/accept-payments/mobile-money
+### RECHERCHE_BIS_S4_LOGISTIQUE.txt — 17 lignes contenant une URL
+  S1 | Addressing Solutions (page UPU) | Union postale universelle, UPU (organisation intergouvernementale ONU) | https://www.upu.int/en/Postal-Solutions/Programmes-Services/Addressing-Solutions | mise a jour 2026 (dates internes 2026) | oui | internationale |
+  S2 | General Addressing Issues (Addressing Knowledge Centre, PDF 12 p.) | UPU | https://www.upu.int/getmedia/d3a74ae8-f1f2-4c1a-ac1d-e2ef7e992159/General-Addressing-Issues | base "Aug. 2026" | oui | directe (Cameroun cite) | lecture ciblee (listes de pays + 
+  S3 | E-commerce (page UPU : ECOMPRO, Ecom@Africa) | UPU | https://www.upu.int/en/Postal-Solutions/Programmes-Services/E-commerce | non indiquee (contenu 2016-2020) | oui | directe (Cameroun cite) | lue en entier. Cameroun cite parmi les pays pilotes d'Ecom@A
+  S4 | Ecom@Africa FAQ (docx) | UPU | https://www.upu.int/getmedia/637255ef-f2f0-4ddd-b72c-fadde26a2245/faqEcomAtAfricaEn | 2017-2018 (cite 14.02.2020 sur la page S3) | oui | regionale Afrique | lue en entier. Initiative : poste = plateforme + livraison + reto
+  S5 | Digital readiness for e-commerce (DRE) | UPU | https://www.upu.int/en/universal-postal-union/activities/digital-services/digital-readiness-for-ecommerce-dre | 17.09.2021 | oui | directe | lue en entier. Cameroun parmi 10 pays ayant eu une mission d'eval
+  S6 | Union Postale, edition printemps/ete 2026 (magazine PDF) | UPU | https://www.upu.int/UPU/media/upu/publications/Union%20Postale/2026/unionPostale0126WebEn.pdf | 2026 | oui | directe | lecture ciblee (encart Cameroun). Campost construit un entrepot logis
+  S7 | Plan de developpement regional 2026-2029 Afrique (FR, PDF) | UPU | https://www.upu.int/UPU/media/upu/publications/Regional%20Development%20Plans/2026regionalDevelopmentPlan2026AfricaFinal_FR.pdf | 2026 | oui | regionale Afrique | lecture ciblee (section
+  S8 | Development of physical postal services to better reflect e-commerce customer needs (etude 2023, publiee 2024) | UPU | https://www.upu.int/UPU/media/upu/publications/202408finalPublicationDopDevelopmentoOfPhysicalPostalServices-2023_EN.pdf | 2023/2024 |
+  S9 | White paper "Addressing the world - An address for everyone" | UPU | https://www.upu.int/UPU/media/upu/publications/whitePaperAddressingTheWorldEn.pdf | 30.01.2012 | oui | internationale (contexte pays en developpement) | lecture ciblee (preface + intro
+  S10 | Postal networks: actors in social and economic development, plan regional Afrique 2017-2020 | UPU | https://www.upu.int/UPU/media/upu/files/postalSolutions/developmentCooperation/rdpAfrica20172020En.pdf | 2017 | oui | regionale Afrique | lecture ciblee
+  S11 | World Bank Releases Logistics Performance Index 2023 (communique) | Banque mondiale (institution financiere internationale) | https://www.worldbank.org/en/news/press-release/2023/04/21/world-bank-releases-logistics-performance-index-2023 | 21.04.2023 |
+  S12 | Cameroon Digital Economy Assessment - Country Diagnostic (DE4A) | Banque mondiale | https://thedocs.worldbank.org/en/doc/379941605627277587-0090022020/original/DE4ACameroonCountryDiagnosticJun26.pdf | juin 2020 | oui | directe | lecture ciblee (mots-cl
+  S13 | Country Private Sector Diagnostic: Cameroon | IFC, Groupe Banque mondiale | https://www.ifc.org/content/dam/ifc/doc/2023-delta/cpsd-cameroon-en.pdf | decembre 2022 (URL 2023) | oui | directe | lecture ciblee (136 p. ; passages logistique/e-commerce/Cam
+  S14 | Women and e-commerce in Africa (Digital2Equal) | IFC | https://www.ifc.org/content/dam/ifc/doc/mgrt/202105-digital2equal-women-and-e-commerce-africa.pdf | mai 2021 | oui | Afrique | lecture ciblee (p.16). "The lack of universal address systems, in addi
+  S15 | NPSI : USSD #237# et services Campost | MINPOSTEL (ministere camerounais, officiel) | https://www.minpostel.gov.cm/index.php/fr/actualites/425-electronic-communication-npsi-the-ussd-code-237-offering-more-electronic-commumication-services-and-boosting-
+  S16 | La Campost s'enrichit de 6 nouveaux bureaux de poste et d'une flotte | MINPOSTEL | https://www.minpostel.gov.cm/index.php/fr/actualites/393-deploiement-la-campost-s-enrichit-de-6-nouveaux-bureaux-de-postes-et-d-une-flotte-importante-de-vehicules | 12.1
+  S17 | Le Minpostel remet a flot la Campost grace au NPSI | MINPOSTEL | https://www.minpostel.gov.cm/index.php/en/actualites/426-economie-numerique-le-minpostel-remet-a-flot-la-campost-grace-au-npsi | juillet 2022 | oui | directe | lue en entier. Meme sujet q
+### RECHERCHE_BIS_S5_CONNECTIVITE.txt — 21 lignes contenant une URL
+  S1. Digital 2026: Cameroon - DataReportal (Kepios) ; type : cabinet d'etudes/agregateur (donnees GSMA Intelligence, Ookla) ; publie fin 2025 (rapport "Digital 2026") ; pertinence directe ; lue (lecture complete du texte). URL https://datareportal.com/reports
+  S2. Mobile Operating System Market Share in Cameroon (nov. 2026) - StatCounter Global Stats ; mesure d'audience par compteur de pages ; nov. 2026 ; directe ; lecture ciblee (texte statique). https://gs.statcounter.com/os-market-share/mobile/cameroon
+  S3. Desktop vs Mobile vs Tablet Market Share in Cameroon (nov. 2026) - StatCounter ; idem ; https://gs.statcounter.com/platform-market-share/desktop-mobile-tablet/cameroon
+  S4. Mobile Browser Market Share in Cameroon (nov. 2026) - StatCounter ; https://gs.statcounter.com/browser-market-share/mobile/cameroon (meme organisme que S2, S3, S5, S6)
+  S5. Mobile Vendor Market Share in Cameroon (nov. 2026) - StatCounter ; https://gs.statcounter.com/vendor-market-share/mobile/cameroon
+  S6. Mobile Operating System Market Share in Africa (nov. 2026) - StatCounter ; regionale Afrique ; https://gs.statcounter.com/os-market-share/mobile/africa
+  S7. Web Almanac 2025 - Page Weight (chapitre 14) - HTTP Archive ; projet communautaire de mesure du web (donnees HTTP Archive/CrUX) ; 2025 ; internationale (non ventilee Cameroun) ; lecture ciblee (chiffres, graphiques decrits en texte). https://almanac.http
+  S8. Web Almanac 2025 - Performance (chapitre 7) - HTTP Archive ; 2025 ; internationale ; lecture ciblee. https://almanac.httparchive.org/en/2025/performance
+  S9. Web Almanac 2025 - CDN - HTTP Archive ; 2025 ; internationale ; lecture ciblee. https://almanac.httparchive.org/en/2025/cdn
+  S10. Understanding Core Web Vitals (Web Vitals) - web.dev (Google) ; editeur du standard ; non indiquee (page vivante) ; internationale ; lecture ciblee. https://web.dev/articles/vitals
+  S11. Largest Contentful Paint (LCP) - web.dev ; https://web.dev/articles/lcp ; lecture ciblee
+  S12. Interaction to Next Paint (INP) - web.dev ; https://web.dev/articles/inp ; lecture ciblee
+  S13. Performance budgets 101 - web.dev ; https://web.dev/articles/performance-budgets-101 ; lecture ciblee (le texte extrait perd certains chiffres : seul "170 KB" de chemin critique, "5 s sur slow 3G Moto G4" et "170 KB de JS fiche produit" sont lisibles)
+  S14. Site institutionnel ART (Agence de Regulation des Telecommunications) - page d'accueil, 2 dec. 2026 ; regulateur national ; directe ; lecture ciblee (liens vers Observatoire, tarifs compares, actualites). https://www.art.cm
+  S15. Suivi de la mise en oeuvre de la feuille de route de MTN Cameroon (12 nov. 2026) - ART ; directe ; lue en entier. https://www.art.cm/fr/article/suivi-de-la-mise-en-%C5%93uvre-de-la-feuille-de-route-de-mtn-cameroon-l%E2%80%99art-%C3%A9value-les-avanc%C3%
+  S16. ART - Observatoire (liste de 32 documents : Observatoire annuel 2024, 2023, 2021 ; tarifs compares S1 2023) ; https://www.art.cm/fr/publications/observatoire ; lecture ciblee de la page de liste.
+  S17. Ministere des Postes et Telecommunications (MINPOSTEL) - accueil ; ministere ; directe ; lecture ciblee : aucun chiffre de couverture/prix trouve. https://www.minpostel.gov.cm
+  S18. ITU Statistics (accueil) - UIT ; agence ONU ; 2026 ; internationale ; lecture ciblee (76 % de la population mondiale en ligne en 2026, 74 % en 2025). https://www.itu.int/en/ITU-D/Statistics/Pages/stat/default.aspx
+  S19. Measuring digital development: Facts and Figures 2025 - UIT ; 2025 ; internationale ; page descriptive lue en entier (aucune valeur Cameroun). https://www.itu.int/itu-d/reports/statistics/facts-figures-2025/
+  S20. Orange Cameroun - accueil/pages Internet - Orange (operateur) ; directe ; lecture ciblee : pages tarifaires non lisibles (voir lacunes). https://www.orange.cm/fr/internet.html
+  S21 (AJOUT, lue). Tarifs compares des communications electroniques fixe et mobile au 1er semestre 2023 - "Les offres Internet" (2e partie) - ART ; regulateur national ; donnees S1 2023, PDF cree le 2024-04-12 (metadonnees) ; directe ; PDF de 22 pages, lu par
+### RECHERCHE_BIS_S6_DROIT_CONSOMMATION.txt — 14 lignes contenant une URL
+  S1  https://www.art.cm/sites/default/files/documents/loi_cadre_2011_012_06052011_protect_conso.pdf | Loi-cadre n° 2011/012 du 6 mai 2011 portant protection du consommateur au Cameroun | ART — Agence de régulation des télécommunications (régulateur public, hé
+  S2  https://www.mincommerce.gov.cm/sites/default/files/documents/loi-n-2010-021-du-21-decembre-2010-regissant-le-commerce-electronique-au-cameroun.pdf | Loi n° 2010/021 du 21 décembre 2010 régissant le commerce électronique au Cameroun | MINCOMMERCE (ministè
+  S3  https://www.mincommerce.gov.cm/sites/default/files/documents/decret-n-2011-1521-pm-du-15-juin-2011-fixant-les-modalites-d-application-de-la-loi-regissant-le-commerce-electronique-au-cameroun.pdf | Décret n° 2011/1521/PM du 15 juin 2011 fixant les modalit
+  S4  https://www.mincommerce.gov.cm/sites/default/files/documents/ohada-acte-uniforme-2010-droit-commercial.pdf | Acte uniforme OHADA du 15 décembre 2010 portant sur le droit commercial général (copie Droit-Afrique.com hébergée par MINCOMMERCE) | OHADA (organ
+  S5  https://www.mincommerce.gov.cm/fr/commerce-electronique | MINCOMMERCE, page « Commerce électronique » | MINCOMMERCE | non indiquée | directe | lue (page-vitrine)
+  S6  https://www.mincommerce.gov.cm/fr/protection-du-consommateur | MINCOMMERCE, page « Protection du consommateur » | MINCOMMERCE | non indiquée | directe | lue (page-vitrine, peu de contenu)
+  S7  https://www.mincommerce.gov.cm/fr/documents/3319 (pages 1 et 2) | MINCOMMERCE, rubrique « Lois et réglementations » (12 textes listés) | MINCOMMERCE | non indiquée | directe | lue (liste)
+  S8  https://www.mincommerce.gov.cm | MINCOMMERCE, page d'accueil (rubriques, numéro 1502) | MINCOMMERCE | non indiquée | directe | lecture ciblée (premiers 100 000 caractères sur ~398 000)
+  S9  https://www.mincommerce.gov.cm/fr/elargissement-de-lassiette-fiscale-le-cameroun-etend-la-tva-au-commerce-en-ligne | « Élargissement de l'assiette fiscale : le Cameroun étend la TVA au commerce en ligne » | MINCOMMERCE | NON INDIQUÉE (texte cite « exerci
+  S10 https://www.mincommerce.gov.cm/sites/default/files/documents/loi-2015-regissant-l-activite-commerciale-au-cameroun.pdf | Loi n° 2015/018 du 21 décembre 2015 régissant l'activité commerciale au Cameroun (copie certifiée conforme, Présidence de la Républiq
+  S11 https://www.antic.cm/images/stories/data/IMG/pdf/lois/loi_cadre_2011_012_06052011_protect_conso.pdf | Copie ANTIC de la loi-cadre 2011/012 | ANTIC — Agence nationale des TIC (agence publique, régulateur) | PDF créé le 12/05/2011, modifié le 18/07/2011 | 
+  S12 https://www.antic.cm/index.php/fr/info-tic/textes-du-secteur-des-tic.html | ANTIC, « Textes du secteur des TIC » (liste officielle) | ANTIC | non indiquée | directe | lue (liste ; confirme n° et dates des lois 2010/021, 2011/012, 2010/012, 2010/013, 2015
+  S13 https://www.mincommerce.gov.cm/sites/default/files/documents/strategie-nationale-du-commerce-electronique-cameroun.pdf | Stratégie nationale de commerce électronique pour le Cameroun, septembre 2019 | Secrétariat du Commonwealth (organisation intergouver
+  S14 https://ictpolicyafrica.org/en/document/kq8nefl5am | Fiche de la loi 2010/021 sur ICT Policy Africa | ICT Policy Africa / CIPIT (centre de recherche universitaire, Strathmore) | fiche mise à jour le 30/01/2020 ; texte daté du 24/12/2010 | Cameroun/Afriqu
