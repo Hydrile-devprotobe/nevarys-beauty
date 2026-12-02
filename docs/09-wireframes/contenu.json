@@ -1,0 +1,1449 @@
+{
+ "date": "2 décembre 2026",
+ "diapos": [
+  {
+   "type": "couverture",
+   "titre": "09 — Wireframes",
+   "soustitre": "NÉVARYS BEAUTY · boutique en ligne",
+   "note": "Dossier de wireframes · 2 décembre 2026"
+  },
+  {
+   "type": "sommaire",
+   "titre": "Arborescence du dossier",
+   "items": [
+    [
+     "01",
+     "Méthodologie",
+     "Objectifs · Grilles · Règles · Références"
+    ],
+    [
+     "02",
+     "Wireframes Desktop",
+     "16 pages (1440 px)"
+    ],
+    [
+     "03",
+     "Wireframes Tablet",
+     "7 pages (820 px)"
+    ],
+    [
+     "04",
+     "Wireframes Mobile",
+     "15 écrans (390 px)"
+    ],
+    [
+     "05",
+     "Composants wireframes",
+     "Header · Footer · Menu · Boutons · Cards · Formulaires · Modales · Navigation"
+    ],
+    [
+     "06",
+     "Variantes",
+     "3 variantes de page d'accueil et comparaison"
+    ],
+    [
+     "07",
+     "Tests structurels",
+     "Hiérarchie · Navigation · Contenus · Cohérence · Corrections"
+    ],
+    [
+     "08",
+     "Versions",
+     "V01 · V02 · V03 · Version de référence"
+    ],
+    [
+     "09",
+     "Exports",
+     "PNG · JPG · PDF · Présentation"
+    ]
+   ]
+  },
+  {
+   "type": "intercalaire",
+   "num": "01",
+   "titre": "Méthodologie",
+   "soustitre": "Objectifs, grilles, règles et références"
+  },
+  {
+   "type": "texte",
+   "section": "01 — Méthodologie",
+   "titre": "Objectifs",
+   "points": [
+    "Donner une vue structurelle, sans couleur ni image, de chaque page clé de la boutique NÉVARYS BEAUTY.",
+    "Valider la hiérarchie et les parcours (découverte → fiche → panier → paiement Mobile Money → suivi) avant tout travail graphique.",
+    "Couvrir les trois formats réels d'usage au Cameroun : mobile d'abord, tablette, ordinateur.",
+    "Servir de référence commune à la direction, au design et au développement."
+   ],
+   "encadre": "Méthode : les wireframes sont dérivés des pages réellement implémentées (V7), converties en niveaux de gris ; les images sont remplacées par des cadres barrés et les zones de premier niveau numérotées (Z1, Z2…)."
+  },
+  {
+   "type": "tableau",
+   "section": "01 — Méthodologie",
+   "titre": "Grilles et points de rupture",
+   "entetes": [
+    "Élément",
+    "Valeur (code réel)"
+   ],
+   "lignes": [
+    [
+     "Largeur maximale du contenu",
+     "1 240 px (élargie au-delà de 1 500 px)"
+    ],
+    [
+     "Gouttière latérale",
+     "16 px, zones sûres iOS/Android respectées"
+    ],
+    [
+     "Points de rupture",
+     "420 · 600 · 720 · 900 · 1 024 · 1 500 · 1 600 · 2 400 px"
+    ],
+    [
+     "Grille produits",
+     "2 colonnes mobile · 3 dès 720 px · 4 dès 1 024 px · 5 dès 1 600 px · 6 dès 2 400 px"
+    ],
+    [
+     "Catalogue avec filtres",
+     "Filtres en colonne dès 900 px ; feuille du bas en dessous"
+    ],
+    [
+     "Rayons",
+     "4 · 12 (boutons, champs) · 16 (cartes) · 24 px"
+    ],
+    [
+     "Cibles tactiles",
+     "44 px visés, 24 px minimum"
+    ]
+   ]
+  },
+  {
+   "type": "texte",
+   "section": "01 — Méthodologie",
+   "titre": "Règles de lecture",
+   "points": [
+    "Gris foncé plein : action principale ; contour seul : action secondaire.",
+    "Cadre barré : image, visuel produit ou vidéo (contenu non représenté).",
+    "Fond gris clair : carte, panneau ou encart ; fond gris moyen : pied de page.",
+    "Pastilles noires Z1, Z2… : zones de premier niveau du contenu principal, dans l'ordre de lecture.",
+    "Le texte affiché est le texte réel de la plateforme (données fictives de recette) : prix en FCFA, opérateurs MTN et Orange."
+   ]
+  },
+  {
+   "type": "texte",
+   "section": "01 — Méthodologie",
+   "titre": "Références",
+   "points": [
+    "29 maquettes Stitch (12 BEAUTY, 17 WORKSHOP) et charte « Imperial Nocturne ».",
+    "Décisions métier D01 à D19 validées le 27 novembre 2026 (comptes, avis, Box, fidélité, cartes cadeaux…).",
+    "Audit responsive sur 21 dimensions (320 × 568 à 3 840 × 2 160) et règles WCAG 2.2 AA.",
+    "Code de la plateforme : branche claude/nevarys-cameroun-b2c-fnskkl, captures réalisées le 2 décembre 2026."
+   ]
+  },
+  {
+   "type": "intercalaire",
+   "num": "02",
+   "titre": "Wireframes Desktop",
+   "soustitre": "16 pages · 1440 × 900 px"
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Accueil",
+   "url": "/",
+   "objectif": "Installer la marque premium, montrer la collection du moment et mener au catalogue en un geste.",
+   "zones": [
+    "Z1 · La beauté,en signature.",
+    "Z2 · La sélection",
+    "Z3 · Nos univers",
+    "Z4 · Paiement Mobile Money sécurisé"
+   ],
+   "mesures": "1 titre H1 · 15 liens · 0 champs · hauteur 3302 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/01-accueil.png",
+   "image": "planches/desktop-01-accueil-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-01-accueil-entier.png",
+   "vw": 300,
+   "vh": 688
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Catalogue",
+   "url": "/boutique/",
+   "objectif": "Parcourir toute l'offre : filtres (catégorie, marque, famille, prix, disponibilité), tri, grille produits.",
+   "zones": [
+    "Z1 · Boutique",
+    "Z2 · Filtres et grille produits"
+   ],
+   "mesures": "1 titre H1 · 59 liens · 7 champs · hauteur 9359 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/02-catalogue.png",
+   "image": "planches/desktop-02-catalogue-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-02-catalogue-entier.png",
+   "vw": 300,
+   "vh": 1950
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Catégorie",
+   "url": "/boutique/?cat=parfums",
+   "objectif": "Même gabarit que le catalogue, pré-filtré sur une catégorie (ici : Parfums).",
+   "zones": [
+    "Z1 · Parfums",
+    "Z2 · Filtres et grille produits"
+   ],
+   "mesures": "1 titre H1 · 53 liens · 7 champs · hauteur 8762 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/03-categorie.png",
+   "image": "planches/desktop-03-categorie-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-03-categorie-entier.png",
+   "vw": 300,
+   "vh": 1825
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Listing (collection)",
+   "url": "/collection/parfums-d-orient/",
+   "objectif": "Liste éditoriale d'une collection : récit court puis grille de produits.",
+   "zones": [
+    "Z1 · Parfums d'Orient",
+    "Z2 · 8 articles"
+   ],
+   "mesures": "1 titre H1 · 12 liens · 0 champs · hauteur 2823 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/04-listing.png",
+   "image": "planches/desktop-04-listing-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-04-listing-entier.png",
+   "vw": 300,
+   "vh": 588
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Fiche produit",
+   "url": "/produit/kaly/",
+   "objectif": "Décider : galerie, prix FCFA, variantes, stock, ajout au panier, favoris, avis vérifiés.",
+   "zones": [
+    "Z1 · Fil d’Ariane",
+    "Z2 · Kaly",
+    "Z3 · Avis des clients",
+    "Z4 · Complétez votre rituel"
+   ],
+   "mesures": "1 titre H1 · 10 liens · 7 champs · hauteur 2905 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/05-fiche-produit.png",
+   "image": "planches/desktop-05-fiche-produit-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-05-fiche-produit-entier.png",
+   "vw": 300,
+   "vh": 605
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Wishlist (favoris)",
+   "url": "/compte/favoris/",
+   "objectif": "Retrouver ses favoris (compte client) et les ajouter au panier.",
+   "zones": [
+    "Z1 · Espace client",
+    "Z2 · Mes favoris"
+   ],
+   "mesures": "1 titre H1 · 22 liens · 0 champs · hauteur 2022 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/06-wishlist.png",
+   "image": "planches/desktop-06-wishlist-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-06-wishlist-entier.png",
+   "vw": 300,
+   "vh": 421
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Panier",
+   "url": "/panier/",
+   "objectif": "Vérifier ses articles, appliquer un code promo ou une carte cadeau, voir le total avant livraison.",
+   "zones": [
+    "Z1 · Votre panier",
+    "Z2 · Récapitulatif"
+   ],
+   "mesures": "1 titre H1 · 3 liens · 2 champs · hauteur 1390 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/07-panier.png",
+   "image": "planches/desktop-07-panier-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-07-panier-entier.png",
+   "vw": 300,
+   "vh": 290
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Checkout",
+   "url": "/commande/",
+   "objectif": "Une page en blocs numérotés : livraison par zone et quartier, coordonnées, Mobile Money, CGV.",
+   "zones": [
+    "Z1 · Livraison et paiement",
+    "Z2 · Votre commande"
+   ],
+   "mesures": "1 titre H1 · 3 liens · 10 champs · hauteur 2125 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/08-checkout.png",
+   "image": "planches/desktop-08-checkout-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-08-checkout-entier.png",
+   "vw": 300,
+   "vh": 443
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Confirmation",
+   "url": "/suivi/<jeton>/",
+   "objectif": "Suivi de commande par lien privé : statut du paiement, livraison, reçu, justificatif, après-vente.",
+   "zones": [
+    "Z1 · Suivi de commande",
+    "Z2 · Récapitulatif"
+   ],
+   "mesures": "1 titre H1 · 6 liens · 0 champs · hauteur 1717 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/09-confirmation.png",
+   "image": "planches/desktop-09-confirmation-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-09-confirmation-entier.png",
+   "vw": 300,
+   "vh": 358
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Box et coffrets",
+   "url": "/box/",
+   "objectif": "Découvrir les Box et coffrets (abonnement à renouvellement manuel).",
+   "zones": [
+    "Z1 · Box",
+    "Z2 · Abonnement : mensuelle · trimestrielle"
+   ],
+   "mesures": "1 titre H1 · 2 liens · 0 champs · hauteur 1418 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/10-secondaire-box.png",
+   "image": "planches/desktop-10-secondaire-box-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-10-secondaire-box-entier.png",
+   "vw": 300,
+   "vh": 295
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Espace client",
+   "url": "/compte/",
+   "objectif": "Tableau de bord du compte client : commandes, adresses, favoris, PRIVILÈGE, sécurité.",
+   "zones": [
+    "Z1 · Espace client",
+    "Z2 · Mon compte"
+   ],
+   "mesures": "1 titre H1 · 16 liens · 0 champs · hauteur 1620 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/11-secondaire-compte.png",
+   "image": "planches/desktop-11-secondaire-compte-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-11-secondaire-compte-entier.png",
+   "vw": 300,
+   "vh": 338
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "NÉVARYS PRIVILÈGE",
+   "url": "/compte/fidelite/",
+   "objectif": "Programme de fidélité : points, niveau, récompenses, historique.",
+   "zones": [
+    "Z1 · Espace client",
+    "Z2 · NÉVARYS PRIVILÈGE"
+   ],
+   "mesures": "1 titre H1 · 22 liens · 0 champs · hauteur 1620 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/12-secondaire-privilege.png",
+   "image": "planches/desktop-12-secondaire-privilege-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-12-secondaire-privilege-entier.png",
+   "vw": 300,
+   "vh": 338
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "FAQ",
+   "url": "/faq/",
+   "objectif": "Réponses aux questions fréquentes, par thème.",
+   "zones": [
+    "Z1 · Questions fréquentes",
+    "Z2 · Livraison",
+    "Z3 · Retours et remboursements",
+    "Z4 · Bloc de contenu"
+   ],
+   "mesures": "1 titre H1 · 2 liens · 0 champs · hauteur 1206 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/13-secondaire-faq.png",
+   "image": "planches/desktop-13-secondaire-faq-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-13-secondaire-faq-entier.png",
+   "vw": 300,
+   "vh": 251
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Contact",
+   "url": "/contact/",
+   "objectif": "Formulaire de contact avec suivi par lien privé.",
+   "zones": [
+    "Z1 · Nous contacter",
+    "Z2 · Votre nom"
+   ],
+   "mesures": "1 titre H1 · 0 liens · 5 champs · hauteur 1585 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/14-secondaire-contact.png",
+   "image": "planches/desktop-14-secondaire-contact-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-14-secondaire-contact-entier.png",
+   "vw": 300,
+   "vh": 330
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Connexion",
+   "url": "/compte/connexion/",
+   "objectif": "Connexion client (e-mail et mot de passe) et accès à l'inscription.",
+   "zones": [
+    "Z1 · Bloc de contenu",
+    "Z2 · Adresse e-mail"
+   ],
+   "mesures": "1 titre H1 · 3 liens · 2 champs · hauteur 1230 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/15-secondaire-connexion.png",
+   "image": "planches/desktop-15-secondaire-connexion-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-15-secondaire-connexion-entier.png",
+   "vw": 300,
+   "vh": 256
+  },
+  {
+   "type": "wireframe",
+   "section": "02 — Wireframes Desktop",
+   "format": "desktop",
+   "titre": "Page introuvable",
+   "url": "/page-inexistante/",
+   "objectif": "Page introuvable : retour à la boutique et à la recherche.",
+   "zones": [
+    "Z1 · Bloc de contenu",
+    "Z2 · Bloc de contenu"
+   ],
+   "mesures": "1 titre H1 · 1 liens · 0 champs · hauteur 1068 px",
+   "source": "docs/09-wireframes/02-wireframes-desktop/16-secondaire-404.png",
+   "image": "planches/desktop-16-secondaire-404-haut.png",
+   "iw": 1440,
+   "ih": 900,
+   "vignette": "planches/desktop-16-secondaire-404-entier.png",
+   "vw": 300,
+   "vh": 222
+  },
+  {
+   "type": "intercalaire",
+   "num": "03",
+   "titre": "Wireframes Tablet",
+   "soustitre": "7 pages · 820 × 1180 px"
+  },
+  {
+   "type": "wireframe",
+   "section": "03 — Wireframes Tablet",
+   "format": "tablet",
+   "titre": "Accueil",
+   "url": "/",
+   "objectif": "Installer la marque premium, montrer la collection du moment et mener au catalogue en un geste.",
+   "zones": [
+    "Z1 · La beauté,en signature.",
+    "Z2 · La sélection",
+    "Z3 · Nos univers",
+    "Z4 · Paiement Mobile Money sécurisé"
+   ],
+   "mesures": "1 titre H1 · 15 liens · 0 champs · hauteur 3306 px",
+   "source": "docs/09-wireframes/03-wireframes-tablet/01-accueil.png",
+   "image": "planches/tablet-01-accueil-haut.png",
+   "iw": 820,
+   "ih": 1180,
+   "vignette": "planches/tablet-01-accueil-entier.png",
+   "vw": 300,
+   "vh": 1210
+  },
+  {
+   "type": "wireframe",
+   "section": "03 — Wireframes Tablet",
+   "format": "tablet",
+   "titre": "Catalogue",
+   "url": "/boutique/",
+   "objectif": "Parcourir toute l'offre : filtres (catégorie, marque, famille, prix, disponibilité), tri, grille produits.",
+   "zones": [
+    "Z1 · Boutique",
+    "Z2 · Filtres et grille produits"
+   ],
+   "mesures": "1 titre H1 · 59 liens · 7 champs · hauteur 8700 px",
+   "source": "docs/09-wireframes/03-wireframes-tablet/02-catalogue.png",
+   "image": "planches/tablet-02-catalogue-haut.png",
+   "iw": 820,
+   "ih": 1180,
+   "vignette": "planches/tablet-02-catalogue-entier.png",
+   "vw": 300,
+   "vh": 3183
+  },
+  {
+   "type": "wireframe",
+   "section": "03 — Wireframes Tablet",
+   "format": "tablet",
+   "titre": "Fiche produit",
+   "url": "/produit/kaly/",
+   "objectif": "Décider : galerie, prix FCFA, variantes, stock, ajout au panier, favoris, avis vérifiés.",
+   "zones": [
+    "Z1 · Fil d’Ariane",
+    "Z2 · Kaly",
+    "Z3 · Avis des clients",
+    "Z4 · Complétez votre rituel"
+   ],
+   "mesures": "1 titre H1 · 10 liens · 7 champs · hauteur 4608 px",
+   "source": "docs/09-wireframes/03-wireframes-tablet/03-fiche-produit.png",
+   "image": "planches/tablet-03-fiche-produit-haut.png",
+   "iw": 820,
+   "ih": 1180,
+   "vignette": "planches/tablet-03-fiche-produit-entier.png",
+   "vw": 300,
+   "vh": 1686
+  },
+  {
+   "type": "wireframe",
+   "section": "03 — Wireframes Tablet",
+   "format": "tablet",
+   "titre": "Panier",
+   "url": "/panier/",
+   "objectif": "Vérifier ses articles, appliquer un code promo ou une carte cadeau, voir le total avant livraison.",
+   "zones": [
+    "Z1 · Votre panier",
+    "Z2 · Récapitulatif"
+   ],
+   "mesures": "1 titre H1 · 3 liens · 2 champs · hauteur 1788 px",
+   "source": "docs/09-wireframes/03-wireframes-tablet/04-panier.png",
+   "image": "planches/tablet-04-panier-haut.png",
+   "iw": 820,
+   "ih": 1180,
+   "vignette": "planches/tablet-04-panier-entier.png",
+   "vw": 300,
+   "vh": 654
+  },
+  {
+   "type": "wireframe",
+   "section": "03 — Wireframes Tablet",
+   "format": "tablet",
+   "titre": "Checkout",
+   "url": "/commande/",
+   "objectif": "Une page en blocs numérotés : livraison par zone et quartier, coordonnées, Mobile Money, CGV.",
+   "zones": [
+    "Z1 · Livraison et paiement",
+    "Z2 · Votre commande"
+   ],
+   "mesures": "1 titre H1 · 3 liens · 10 champs · hauteur 2635 px",
+   "source": "docs/09-wireframes/03-wireframes-tablet/05-checkout.png",
+   "image": "planches/tablet-05-checkout-haut.png",
+   "iw": 820,
+   "ih": 1180,
+   "vignette": "planches/tablet-05-checkout-entier.png",
+   "vw": 300,
+   "vh": 964
+  },
+  {
+   "type": "wireframe",
+   "section": "03 — Wireframes Tablet",
+   "format": "tablet",
+   "titre": "Espace client",
+   "url": "/compte/",
+   "objectif": "Tableau de bord du compte client : commandes, adresses, favoris, PRIVILÈGE, sécurité.",
+   "zones": [
+    "Z1 · Espace client",
+    "Z2 · Mon compte"
+   ],
+   "mesures": "1 titre H1 · 16 liens · 0 champs · hauteur 1436 px",
+   "source": "docs/09-wireframes/03-wireframes-tablet/06-secondaire-compte.png",
+   "image": "planches/tablet-06-secondaire-compte-haut.png",
+   "iw": 820,
+   "ih": 1180,
+   "vignette": "planches/tablet-06-secondaire-compte-entier.png",
+   "vw": 300,
+   "vh": 525
+  },
+  {
+   "type": "wireframe",
+   "section": "03 — Wireframes Tablet",
+   "format": "tablet",
+   "titre": "FAQ",
+   "url": "/faq/",
+   "objectif": "Réponses aux questions fréquentes, par thème.",
+   "zones": [
+    "Z1 · Questions fréquentes",
+    "Z2 · Livraison",
+    "Z3 · Retours et remboursements",
+    "Z4 · Bloc de contenu"
+   ],
+   "mesures": "1 titre H1 · 2 liens · 0 champs · hauteur 1272 px",
+   "source": "docs/09-wireframes/03-wireframes-tablet/07-secondaire-faq.png",
+   "image": "planches/tablet-07-secondaire-faq-haut.png",
+   "iw": 820,
+   "ih": 1180,
+   "vignette": "planches/tablet-07-secondaire-faq-entier.png",
+   "vw": 300,
+   "vh": 465
+  },
+  {
+   "type": "intercalaire",
+   "num": "04",
+   "titre": "Wireframes Mobile",
+   "soustitre": "15 pages · 390 × 844 px"
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Accueil",
+   "url": "/",
+   "objectif": "Installer la marque premium, montrer la collection du moment et mener au catalogue en un geste.",
+   "zones": [
+    "Z1 · La beauté,en signature.",
+    "Z2 · La sélection",
+    "Z3 · Nos univers",
+    "Z4 · Paiement Mobile Money sécurisé"
+   ],
+   "mesures": "1 titre H1 · 15 liens · 0 champs · hauteur 4711 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/01-accueil.png",
+   "image": "planches/mobile-01-accueil-segments.png",
+   "iw": 2022,
+   "ih": 844,
+   "segments": 5,
+   "ecrans": 6
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Catalogue",
+   "url": "/boutique/",
+   "objectif": "Parcourir toute l'offre : filtres (catégorie, marque, famille, prix, disponibilité), tri, grille produits.",
+   "zones": [
+    "Z1 · Boutique",
+    "Z2 · Filtres et grille produits"
+   ],
+   "mesures": "1 titre H1 · 59 liens · 7 champs · hauteur 11055 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/02-catalogue.png",
+   "image": "planches/mobile-02-catalogue-segments.png",
+   "iw": 2022,
+   "ih": 844,
+   "segments": 5,
+   "ecrans": 14
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Catégorie",
+   "url": "/boutique/?cat=parfums",
+   "objectif": "Même gabarit que le catalogue, pré-filtré sur une catégorie (ici : Parfums).",
+   "zones": [
+    "Z1 · Parfums",
+    "Z2 · Filtres et grille produits"
+   ],
+   "mesures": "1 titre H1 · 53 liens · 7 champs · hauteur 10590 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/03-categorie.png",
+   "image": "planches/mobile-03-categorie-segments.png",
+   "iw": 2022,
+   "ih": 844,
+   "segments": 5,
+   "ecrans": 13
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Listing (collection)",
+   "url": "/collection/parfums-d-orient/",
+   "objectif": "Liste éditoriale d'une collection : récit court puis grille de produits.",
+   "zones": [
+    "Z1 · Parfums d'Orient",
+    "Z2 · 8 articles"
+   ],
+   "mesures": "1 titre H1 · 12 liens · 0 champs · hauteur 3940 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/04-listing.png",
+   "image": "planches/mobile-04-listing-segments.png",
+   "iw": 2022,
+   "ih": 844,
+   "segments": 5,
+   "ecrans": 5
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Recherche",
+   "url": "/boutique/?q=musc",
+   "objectif": "Résultats d'une recherche texte, avec les mêmes filtres que le catalogue.",
+   "zones": [
+    "Z1 · Boutique",
+    "Z2 · 0 articles"
+   ],
+   "mesures": "1 titre H1 · 5 liens · 7 champs · hauteur 2077 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/05-recherche.png",
+   "image": "planches/mobile-05-recherche-segments.png",
+   "iw": 1206,
+   "ih": 844,
+   "segments": 3,
+   "ecrans": 3
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Filtres (feuille du bas)",
+   "url": "/boutique/",
+   "objectif": "Feuille du bas qui porte filtres et tri sur mobile ; fermeture par Échap, voile ou bouton.",
+   "zones": [],
+   "mesures": "1 titre H1 · 59 liens · 7 champs · hauteur 11055 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/06-filtres.png",
+   "image": "planches/mobile-06-filtres-segments.png",
+   "iw": 390,
+   "ih": 844,
+   "segments": 1,
+   "ecrans": 1
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Fiche produit",
+   "url": "/produit/kaly/",
+   "objectif": "Décider : galerie, prix FCFA, variantes, stock, ajout au panier, favoris, avis vérifiés.",
+   "zones": [
+    "Z1 · Fil d’Ariane",
+    "Z2 · Kaly",
+    "Z3 · Avis des clients",
+    "Z4 · Complétez votre rituel"
+   ],
+   "mesures": "1 titre H1 · 10 liens · 7 champs · hauteur 5210 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/07-fiche-produit.png",
+   "image": "planches/mobile-07-fiche-produit-segments.png",
+   "iw": 2022,
+   "ih": 844,
+   "segments": 5,
+   "ecrans": 7
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Wishlist (favoris)",
+   "url": "/compte/favoris/",
+   "objectif": "Retrouver ses favoris (compte client) et les ajouter au panier.",
+   "zones": [
+    "Z1 · Espace client",
+    "Z2 · Mes favoris"
+   ],
+   "mesures": "1 titre H1 · 22 liens · 0 champs · hauteur 3714 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/08-wishlist.png",
+   "image": "planches/mobile-08-wishlist-segments.png",
+   "iw": 2022,
+   "ih": 844,
+   "segments": 5,
+   "ecrans": 5
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Panier",
+   "url": "/panier/",
+   "objectif": "Vérifier ses articles, appliquer un code promo ou une carte cadeau, voir le total avant livraison.",
+   "zones": [
+    "Z1 · Votre panier",
+    "Z2 · Récapitulatif"
+   ],
+   "mesures": "1 titre H1 · 3 liens · 2 champs · hauteur 2642 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/09-panier.png",
+   "image": "planches/mobile-09-panier-segments.png",
+   "iw": 1614,
+   "ih": 844,
+   "segments": 4,
+   "ecrans": 4
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Checkout",
+   "url": "/commande/",
+   "objectif": "Une page en blocs numérotés : livraison par zone et quartier, coordonnées, Mobile Money, CGV.",
+   "zones": [
+    "Z1 · Livraison et paiement",
+    "Z2 · Votre commande"
+   ],
+   "mesures": "1 titre H1 · 3 liens · 10 champs · hauteur 3906 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/10-checkout.png",
+   "image": "planches/mobile-10-checkout-segments.png",
+   "iw": 2022,
+   "ih": 844,
+   "segments": 5,
+   "ecrans": 5
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Confirmation",
+   "url": "/suivi/<jeton>/",
+   "objectif": "Suivi de commande par lien privé : statut du paiement, livraison, reçu, justificatif, après-vente.",
+   "zones": [
+    "Z1 · Suivi de commande",
+    "Z2 · Récapitulatif"
+   ],
+   "mesures": "1 titre H1 · 6 liens · 0 champs · hauteur 3039 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/11-confirmation.png",
+   "image": "planches/mobile-11-confirmation-segments.png",
+   "iw": 1614,
+   "ih": 844,
+   "segments": 4,
+   "ecrans": 4
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Menu mobile",
+   "url": "/",
+   "objectif": "Menu mobile déplié : recherche, catégories, compte, panier.",
+   "zones": [],
+   "mesures": "1 titre H1 · 15 liens · 0 champs · hauteur 5196 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/12-secondaire-menu.png",
+   "image": "planches/mobile-12-secondaire-menu-segments.png",
+   "iw": 390,
+   "ih": 844,
+   "segments": 1,
+   "ecrans": 1
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Espace client",
+   "url": "/compte/",
+   "objectif": "Tableau de bord du compte client : commandes, adresses, favoris, PRIVILÈGE, sécurité.",
+   "zones": [
+    "Z1 · Espace client",
+    "Z2 · Mon compte"
+   ],
+   "mesures": "1 titre H1 · 16 liens · 0 champs · hauteur 2448 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/13-secondaire-compte.png",
+   "image": "planches/mobile-13-secondaire-compte-segments.png",
+   "iw": 1206,
+   "ih": 844,
+   "segments": 3,
+   "ecrans": 3
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "FAQ",
+   "url": "/faq/",
+   "objectif": "Réponses aux questions fréquentes, par thème.",
+   "zones": [
+    "Z1 · Questions fréquentes",
+    "Z2 · Livraison",
+    "Z3 · Retours et remboursements",
+    "Z4 · Bloc de contenu"
+   ],
+   "mesures": "1 titre H1 · 2 liens · 0 champs · hauteur 2122 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/14-secondaire-faq.png",
+   "image": "planches/mobile-14-secondaire-faq-segments.png",
+   "iw": 1206,
+   "ih": 844,
+   "segments": 3,
+   "ecrans": 3
+  },
+  {
+   "type": "wireframe",
+   "section": "04 — Wireframes Mobile",
+   "format": "mobile",
+   "titre": "Connexion",
+   "url": "/compte/connexion/",
+   "objectif": "Connexion client (e-mail et mot de passe) et accès à l'inscription.",
+   "zones": [
+    "Z1 · Adresse e-mail",
+    "Z2 · Bloc de contenu"
+   ],
+   "mesures": "1 titre H1 · 3 liens · 2 champs · hauteur 2119 px",
+   "source": "docs/09-wireframes/04-wireframes-mobile/15-secondaire-connexion.png",
+   "image": "planches/mobile-15-secondaire-connexion-segments.png",
+   "iw": 1206,
+   "ih": 844,
+   "segments": 3,
+   "ecrans": 3
+  },
+  {
+   "type": "intercalaire",
+   "num": "05",
+   "titre": "Composants wireframes",
+   "soustitre": "Header · Footer · Menu · Boutons · Cards · Formulaires · Modales · Navigation"
+  },
+  {
+   "type": "composants",
+   "section": "05 — Composants wireframes",
+   "titre": "Composants",
+   "elements": [
+    {
+     "titre": "Header (ordinateur)",
+     "texte": "Bandeau d'annonce, logo, navigation par catégorie, recherche, suivi, compte, panier.",
+     "image": "planches/comp-header-desktop.png",
+     "iw": 1440,
+     "ih": 173
+    },
+    {
+     "titre": "Header (mobile)",
+     "texte": "Logo, compte, panier avec compteur, bouton de menu ; recherche dans le menu.",
+     "image": "planches/comp-header-mobile.png",
+     "iw": 390,
+     "ih": 138
+    }
+   ]
+  },
+  {
+   "type": "composants",
+   "section": "05 — Composants wireframes",
+   "titre": "Composants",
+   "elements": [
+    {
+     "titre": "Footer",
+     "texte": "Réassurance (livraison, Mobile Money, suivi, retours), coordonnées, trois colonnes de liens.",
+     "image": "planches/comp-footer.png",
+     "iw": 1440,
+     "ih": 548
+    },
+    {
+     "titre": "Menu principal (ordinateur)",
+     "texte": "Navigation horizontale par catégorie, alimentée par le catalogue.",
+     "image": "planches/comp-menu-desktop.png",
+     "iw": 580,
+     "ih": 45
+    }
+   ]
+  },
+  {
+   "type": "composants",
+   "section": "05 — Composants wireframes",
+   "titre": "Composants",
+   "elements": [
+    {
+     "titre": "Menu (mobile, ouvert)",
+     "texte": "Menu déplié : recherche, catégories, liens de compte et de commande.",
+     "image": "planches/comp-menu-mobile.png",
+     "iw": 390,
+     "ih": 485
+    },
+    {
+     "titre": "Boutons (achat, quantité, favori)",
+     "texte": "Bloc d'achat : choix de variante, quantité, ajout au panier, favori.",
+     "image": "planches/comp-boutons.png",
+     "iw": 538,
+     "ih": 49
+    }
+   ]
+  },
+  {
+   "type": "composants",
+   "section": "05 — Composants wireframes",
+   "titre": "Composants",
+   "elements": [
+    {
+     "titre": "Card produit",
+     "texte": "Visuel, catégorie, nom, format, prix FCFA, ajout rapide ou choix du format, favori.",
+     "image": "planches/comp-card-produit.png",
+     "iw": 288,
+     "ih": 574
+    },
+    {
+     "titre": "Formulaire (checkout)",
+     "texte": "Checkout en blocs numérotés : livraison, coordonnées, paiement, conditions.",
+     "image": "planches/comp-formulaire.png",
+     "iw": 1184,
+     "ih": 1280
+    }
+   ]
+  },
+  {
+   "type": "composants",
+   "section": "05 — Composants wireframes",
+   "titre": "Composants",
+   "elements": [
+    {
+     "titre": "Modale : feuille de filtres (mobile)",
+     "texte": "Feuille du bas (mobile) : filtres et tri, fermeture accessible.",
+     "image": "planches/comp-modale-filtres.png",
+     "iw": 390,
+     "ih": 718
+    },
+    {
+     "titre": "Navigation : barre d’achat fixe (mobile)",
+     "texte": "Barre d'achat fixe en bas d'écran (mobile) : total et action principale.",
+     "image": "planches/comp-navigation-barre-achat.png",
+     "iw": 308,
+     "ih": 102
+    }
+   ]
+  },
+  {
+   "type": "composants",
+   "section": "05 — Composants wireframes",
+   "titre": "Composants",
+   "elements": [
+    {
+     "titre": "Navigation : étapes d’achat et fil d’Ariane",
+     "texte": "Étapes d'achat (1. Panier · 2. Livraison et paiement · 3. Suivi) en tête du panier et du checkout ; fil d'Ariane sur les fiches.",
+     "image": "planches/comp-navigation-etapes.png",
+     "iw": 390,
+     "ih": 260
+    }
+   ]
+  },
+  {
+   "type": "intercalaire",
+   "num": "06",
+   "titre": "Variantes",
+   "soustitre": "Trois structures de page d'accueil (ordinateur)"
+  },
+  {
+   "type": "variante",
+   "section": "06 — Variantes",
+   "titre": "Variante 01 — Éditoriale (implémentée)",
+   "texte": "Ouverture en deux colonnes (récit + produit vedette), sélection de 4 produits, univers, atouts. C'est la structure en ligne aujourd'hui.",
+   "image": "planches/variante-01-haut.png",
+   "iw": 1440,
+   "ih": 1100,
+   "vignette": "planches/variante-01-entier.png",
+   "vw": 300,
+   "vh": 412
+  },
+  {
+   "type": "variante",
+   "section": "06 — Variantes",
+   "titre": "Variante 02 — Catalogue d'abord (proposition)",
+   "texte": "Grande recherche et puces de catégories en tête, meilleures ventes (8), bandeau promotion, nouveautés. Pour un public qui sait ce qu'il cherche.",
+   "image": "planches/variante-02-haut.png",
+   "iw": 1440,
+   "ih": 1100,
+   "vignette": "planches/variante-02-entier.png",
+   "vw": 300,
+   "vh": 474
+  },
+  {
+   "type": "variante",
+   "section": "06 — Variantes",
+   "titre": "Variante 03 — Rituel et fidélité (proposition)",
+   "texte": "Visuel plein écran, coffrets et Box, conseils, programme PRIVILÈGE, avis. Pour pousser l'abonnement et la fidélité.",
+   "image": "planches/variante-03-haut.png",
+   "iw": 1440,
+   "ih": 1100,
+   "vignette": "planches/variante-03-entier.png",
+   "vw": 300,
+   "vh": 474
+  },
+  {
+   "type": "tableau",
+   "section": "06 — Variantes",
+   "titre": "Comparaison des variantes",
+   "entetes": [
+    "Critère",
+    "V01 Éditoriale",
+    "V02 Catalogue",
+    "V03 Rituel"
+   ],
+   "lignes": [
+    [
+     "Image de marque premium",
+     "Forte",
+     "Moyenne",
+     "Très forte"
+    ],
+    [
+     "Accès rapide au produit",
+     "Moyen (1 clic)",
+     "Très rapide",
+     "Moyen"
+    ],
+    [
+     "Mise en avant Box et fidélité",
+     "Faible",
+     "Faible",
+     "Forte"
+    ],
+    [
+     "Poids sur mobile (3G)",
+     "Léger (mesuré : LCP 1,6 s)",
+     "Moyen (8 visuels)",
+     "Lourd (visuel plein écran)"
+    ],
+    [
+     "Effort de mise en œuvre",
+     "Fait",
+     "Faible (blocs existants)",
+     "Moyen (nouveaux blocs)"
+    ],
+    [
+     "Recommandation",
+     "Garder comme base",
+     "Ajouter la recherche visible",
+     "Réserver aux campagnes"
+    ]
+   ],
+   "note": "Évaluation qualitative ; seule la V01 est mesurée (performance du 28 novembre 2026). Aucune variante n'est validée par la direction à ce jour."
+  },
+  {
+   "type": "intercalaire",
+   "num": "07",
+   "titre": "Tests structurels",
+   "soustitre": "Mesurés automatiquement sur les 38 captures (Chromium)"
+  },
+  {
+   "type": "tableau",
+   "section": "07 — Tests structurels",
+   "titre": "Hiérarchie des titres (ordinateur)",
+   "entetes": [
+    "Page",
+    "Titres H1 → H3 dans l'ordre de lecture"
+   ],
+   "lignes": [
+    [
+     "Accueil",
+     "H1 La beauté,en signature. ›   H2 La sélection ›   H2 Nos univers ›   H2 Paiement Mobile Money sécurisé ›   H2 Livraison, paiement et suivi ›   H2 Boutique ›   H2 Commande"
+    ],
+    [
+     "Fiche produit",
+     "H1 Kaly ›   H2 Avis des clients ›   H2 Complétez votre rituel ›   H2 Livraison, paiement et suivi ›   H2 Boutique ›   H2 Commande ›   H2 Renseignements"
+    ],
+    [
+     "Panier",
+     "H1 Votre panier ›   H2 Récapitulatif ›   H2 Livraison, paiement et suivi ›   H2 Boutique ›   H2 Commande ›   H2 Renseignements"
+    ],
+    [
+     "Checkout",
+     "H1 Livraison et paiement ›   H2 1Livraison ›   H2 2Paiement ›   H2 Votre commande ›   H2 Livraison, paiement et suivi ›   H2 Boutique ›   H2 Commande"
+    ]
+   ]
+  },
+  {
+   "type": "texte",
+   "section": "07 — Tests structurels",
+   "titre": "Navigation",
+   "points": [
+    "En-tête ordinateur : Boutique, Parfums d'Orient, Parfums, Brumes et colognes, Déodorants · recherche · suivi · compte · panier.",
+    "En-tête mobile : compte, panier avec compteur, bouton Menu (recherche et catégories dans le menu).",
+    "Parcours d'achat : Accueil → Fiche produit → Panier → Checkout (1 page, 3 blocs) → Prestataire Mobile Money → Suivi : 5 étapes, sans compte obligatoire.",
+    "Mobile : barre d'achat fixe en bas sur la fiche, le panier et le checkout ; filtres en feuille du bas.",
+    "Repères présents sur les 38 captures : en-tête, navigation, contenu principal, pied de page."
+   ]
+  },
+  {
+   "type": "tableau",
+   "section": "07 — Tests structurels",
+   "titre": "Contenus par page (ordinateur)",
+   "entetes": [
+    "Page",
+    "Zones",
+    "Liens",
+    "Champs",
+    "Hauteur"
+   ],
+   "lignes": [
+    [
+     "Accueil",
+     "4",
+     "15",
+     "0",
+     "3302 px"
+    ],
+    [
+     "Catalogue",
+     "2",
+     "59",
+     "7",
+     "9359 px"
+    ],
+    [
+     "Catégorie",
+     "2",
+     "53",
+     "7",
+     "8762 px"
+    ],
+    [
+     "Listing (collection)",
+     "2",
+     "12",
+     "0",
+     "2823 px"
+    ],
+    [
+     "Fiche produit",
+     "4",
+     "10",
+     "7",
+     "2905 px"
+    ],
+    [
+     "Wishlist (favoris)",
+     "2",
+     "22",
+     "0",
+     "2022 px"
+    ],
+    [
+     "Panier",
+     "2",
+     "3",
+     "2",
+     "1390 px"
+    ],
+    [
+     "Checkout",
+     "2",
+     "3",
+     "10",
+     "2125 px"
+    ],
+    [
+     "Confirmation",
+     "2",
+     "6",
+     "0",
+     "1717 px"
+    ],
+    [
+     "Box et coffrets",
+     "2",
+     "2",
+     "0",
+     "1418 px"
+    ],
+    [
+     "Espace client",
+     "2",
+     "16",
+     "0",
+     "1620 px"
+    ],
+    [
+     "NÉVARYS PRIVILÈGE",
+     "2",
+     "22",
+     "0",
+     "1620 px"
+    ],
+    [
+     "FAQ",
+     "4",
+     "2",
+     "0",
+     "1206 px"
+    ],
+    [
+     "Contact",
+     "2",
+     "0",
+     "5",
+     "1585 px"
+    ],
+    [
+     "Connexion",
+     "2",
+     "3",
+     "2",
+     "1230 px"
+    ],
+    [
+     "Page introuvable",
+     "2",
+     "1",
+     "0",
+     "1068 px"
+    ]
+   ],
+   "petit": true
+  },
+  {
+   "type": "tableau",
+   "section": "07 — Tests structurels",
+   "titre": "Cohérence",
+   "entetes": [
+    "Contrôle",
+    "Résultat sur 38 captures"
+   ],
+   "lignes": [
+    [
+     "Un seul titre H1 par page",
+     "38/38"
+    ],
+    [
+     "En-tête, navigation, contenu, pied de page présents",
+     "38/38"
+    ],
+    [
+     "Aucun défilement horizontal",
+     "38/38"
+    ],
+    [
+     "Même en-tête et même pied de page sur tous les gabarits",
+     "Oui (gabarit commun)"
+    ],
+    [
+     "Cibles de moins de 24 px",
+     "3 à 6 par page : liens de texte (bandeau, e-mail et téléphone du pied, fil d'Ariane)"
+    ]
+   ]
+  },
+  {
+   "type": "tableau",
+   "section": "07 — Tests structurels",
+   "titre": "Corrections",
+   "entetes": [
+    "Constat",
+    "Statut",
+    "Correction"
+   ],
+   "lignes": [
+    [
+     "En-tête à 1 440 px : l'icône panier passe à la ligne (en-tête 200 px au lieu de 166 px)",
+     "Constaté le 2/12, à corriger",
+     "Réduire l'espacement de la navigation ou passer la navigation sur une seconde ligne entre 1 280 et 1 500 px"
+    ],
+    [
+     "Liens de 19 px : bandeau promotionnel, e-mail et téléphone du pied de page",
+     "Proposé",
+     "Hauteur minimale de 24 px (zone cliquable)"
+    ],
+    [
+     "Styles en ligne bloqués par la sécurité (barres, graphiques)",
+     "Corrigé (V7)",
+     "Classes CSS, garde-fou automatique"
+    ],
+    [
+     "Liens « Se connecter / Créer un compte » qui se chevauchaient à 320 px",
+     "Corrigé (V7)",
+     "Boutons séparés"
+    ],
+    [
+     "En-tête qui débordait avec le texte agrandi à 200 %",
+     "Corrigé (V7)",
+     "Passage à la ligne"
+    ]
+   ]
+  },
+  {
+   "type": "intercalaire",
+   "num": "08",
+   "titre": "Versions",
+   "soustitre": "Historique de la structure"
+  },
+  {
+   "type": "frise",
+   "section": "08 — Versions",
+   "titre": "Versions de la structure",
+   "etapes": [
+    [
+     "V01",
+     "27/11/2026",
+     "Charte Imperial Nocturne (Stitch V5)",
+     "Accueil, catalogue, fiche, panier, paiement, suivi ; achat sans compte."
+    ],
+    [
+     "V02",
+     "27/11/2026",
+     "Complétude des interfaces (V6)",
+     "Collections, aide, légal, états vides et erreurs, réglages."
+    ],
+    [
+     "V03",
+     "28/11/2026",
+     "Plateforme V7",
+     "Comptes, favoris, avis, Box et coffrets, PRIVILÈGE, cartes cadeaux, messagerie, contenus, reçu."
+    ],
+    [
+     "Réf.",
+     "02/12/2026",
+     "Version de référence",
+     "État en ligne en recette (V7), base de ce dossier : à valider par la direction."
+    ]
+   ],
+   "note": "La « Version validée » ne l'est pas encore : elle le sera par votre accord sur ce dossier et sur le choix de variante."
+  },
+  {
+   "type": "tableau",
+   "section": "09 — Exports",
+   "titre": "Exports",
+   "entetes": [
+    "Format",
+    "Contenu",
+    "Emplacement"
+   ],
+   "lignes": [
+    [
+     "PNG",
+     "38 wireframes pleine page, 10 composants, 3 variantes",
+     "docs/09-wireframes/02 à 06"
+    ],
+    [
+     "JPG",
+     "Mêmes images, compressées pour le partage",
+     "docs/09-wireframes/09-exports/jpg"
+    ],
+    [
+     "PDF",
+     "Ce dossier, format paysage 16:9",
+     "docs/09-wireframes/09-exports/pdf"
+    ],
+    [
+     "Présentation",
+     "Ce dossier en PowerPoint modifiable",
+     "docs/09-wireframes/09-exports/presentation"
+    ],
+    [
+     "Données",
+     "Mesures structurelles (JSON)",
+     "docs/09-wireframes/07-mesures-structurelles.json"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2399 @@
+{
+ "genere_le": "2026-12-02T07:55:46.338Z",
+ "pages": [
+  {
+   "format": "desktop",
+   "fichier": "desktop/01-accueil.png",
+   "titre": "Accueil",
+   "url": "/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "La beauté,en signature."
+    },
+    {
+     "n": 2,
+     "t": "La sélection"
+    },
+    {
+     "n": 2,
+     "t": "Nos univers"
+    },
+    {
+     "n": 2,
+     "t": "Paiement Mobile Money sécurisé"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 15,
+   "formulaires": 10,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 3302,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "La beauté,en signature.",
+     "h": 714
+    },
+    {
+     "z": "Z2",
+     "nom": "La sélection",
+     "h": 1286
+    },
+    {
+     "z": "Z3",
+     "nom": "Nos univers",
+     "h": 332
+    },
+    {
+     "z": "Z4",
+     "nom": "Paiement Mobile Money sécurisé",
+     "h": 140
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/02-catalogue.png",
+   "titre": "Catalogue",
+   "url": "/boutique/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "42 articles"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 59,
+   "formulaires": 72,
+   "champs": 7,
+   "cibles_petites": 4,
+   "debordement": 0,
+   "hauteur": 9359,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Boutique",
+     "h": 64
+    },
+    {
+     "z": "Z2",
+     "nom": "Filtres et grille produits",
+     "h": 8480
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/03-categorie.png",
+   "titre": "Catégorie",
+   "url": "/boutique/?cat=parfums",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Parfums"
+    },
+    {
+     "n": 2,
+     "t": "39 articles"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 53,
+   "formulaires": 69,
+   "champs": 7,
+   "cibles_petites": 4,
+   "debordement": 0,
+   "hauteur": 8762,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Parfums",
+     "h": 64
+    },
+    {
+     "z": "Z2",
+     "nom": "Filtres et grille produits",
+     "h": 7883
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/04-listing.png",
+   "titre": "Listing (collection)",
+   "url": "/collection/parfums-d-orient/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Parfums d'Orient"
+    },
+    {
+     "n": 2,
+     "t": "8 articles"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 12,
+   "formulaires": 13,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 2823,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Parfums d'Orient",
+     "h": 714
+    },
+    {
+     "z": "Z2",
+     "nom": "8 articles",
+     "h": 1278
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/05-fiche-produit.png",
+   "titre": "Fiche produit",
+   "url": "/produit/kaly/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Kaly"
+    },
+    {
+     "n": 2,
+     "t": "Avis des clients"
+    },
+    {
+     "n": 2,
+     "t": "Complétez votre rituel"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 10,
+   "formulaires": 10,
+   "champs": 7,
+   "cibles_petites": 5,
+   "debordement": 0,
+   "hauteur": 2905,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Fil d’Ariane",
+     "h": 37
+    },
+    {
+     "z": "Z2",
+     "nom": "Kaly",
+     "h": 1203
+    },
+    {
+     "z": "Z3",
+     "nom": "Avis des clients",
+     "h": 136
+    },
+    {
+     "z": "Z4",
+     "nom": "Complétez votre rituel",
+     "h": 714
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/06-wishlist.png",
+   "titre": "Wishlist (favoris)",
+   "url": "/compte/favoris/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Mes favoris"
+    },
+    {
+     "n": 2,
+     "t": "Recommandé pour vous"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 22,
+   "formulaires": 8,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 2022,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Espace client",
+     "h": 741
+    },
+    {
+     "z": "Z2",
+     "nom": "Mes favoris",
+     "h": 1143
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/07-panier.png",
+   "titre": "Panier",
+   "url": "/panier/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Votre panier"
+    },
+    {
+     "n": 2,
+     "t": "Récapitulatif"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 3,
+   "formulaires": 4,
+   "champs": 2,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 1390,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Votre panier",
+     "h": 512
+    },
+    {
+     "z": "Z2",
+     "nom": "Récapitulatif",
+     "h": 512
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/08-checkout.png",
+   "titre": "Checkout",
+   "url": "/commande/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Livraison et paiement"
+    },
+    {
+     "n": 2,
+     "t": "1Livraison"
+    },
+    {
+     "n": 2,
+     "t": "2Paiement"
+    },
+    {
+     "n": 2,
+     "t": "Votre commande"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 3,
+   "formulaires": 1,
+   "champs": 10,
+   "cibles_petites": 5,
+   "debordement": 0,
+   "hauteur": 2125,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Livraison et paiement",
+     "h": 1247
+    },
+    {
+     "z": "Z2",
+     "nom": "Votre commande",
+     "h": 387
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/09-confirmation.png",
+   "titre": "Confirmation",
+   "url": "/suivi/<jeton>/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Suivi de commande"
+    },
+    {
+     "n": 2,
+     "t": "Paiement confirmé"
+    },
+    {
+     "n": 2,
+     "t": "Étapes"
+    },
+    {
+     "n": 2,
+     "t": "Service après-vente"
+    },
+    {
+     "n": 2,
+     "t": "Récapitulatif"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 6,
+   "formulaires": 1,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 1717,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Suivi de commande",
+     "h": 870
+    },
+    {
+     "z": "Z2",
+     "nom": "Récapitulatif",
+     "h": 276
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/10-secondaire-box.png",
+   "titre": "Box et coffrets",
+   "url": "/box/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Box"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 2,
+   "formulaires": 0,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 1418,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Box",
+     "h": 88
+    },
+    {
+     "z": "Z2",
+     "nom": "Abonnement : mensuelle · trimestrielle",
+     "h": 515
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/11-secondaire-compte.png",
+   "titre": "Espace client",
+   "url": "/compte/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Mon compte"
+    },
+    {
+     "n": 2,
+     "t": "Dernières commandes"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 16,
+   "formulaires": 0,
+   "champs": 0,
+   "cibles_petites": 4,
+   "debordement": 0,
+   "hauteur": 1620,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Espace client",
+     "h": 741
+    },
+    {
+     "z": "Z2",
+     "nom": "Mon compte",
+     "h": 284
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/12-secondaire-privilege.png",
+   "titre": "NÉVARYS PRIVILÈGE",
+   "url": "/compte/fidelite/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "NÉVARYS PRIVILÈGE"
+    },
+    {
+     "n": 2,
+     "t": "Niveau Essentiel"
+    },
+    {
+     "n": 2,
+     "t": "Comment ça marche"
+    },
+    {
+     "n": 2,
+     "t": "Derniers mouvements"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 22,
+   "formulaires": 0,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 1620,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Espace client",
+     "h": 741
+    },
+    {
+     "z": "Z2",
+     "nom": "NÉVARYS PRIVILÈGE",
+     "h": 687
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/13-secondaire-faq.png",
+   "titre": "FAQ",
+   "url": "/faq/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Questions fréquentes"
+    },
+    {
+     "n": 2,
+     "t": "Livraison"
+    },
+    {
+     "n": 2,
+     "t": "Retours et remboursements"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 2,
+   "formulaires": 0,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 1206,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Questions fréquentes",
+     "h": 64
+    },
+    {
+     "z": "Z2",
+     "nom": "Livraison",
+     "h": 154
+    },
+    {
+     "z": "Z3",
+     "nom": "Retours et remboursements",
+     "h": 88
+    },
+    {
+     "z": "Z4",
+     "nom": "Bloc de contenu",
+     "h": 49
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/14-secondaire-contact.png",
+   "titre": "Contact",
+   "url": "/contact/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Nous contacter"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 0,
+   "formulaires": 1,
+   "champs": 5,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 1585,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Nous contacter",
+     "h": 96
+    },
+    {
+     "z": "Z2",
+     "nom": "Votre nom",
+     "h": 663
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/15-secondaire-connexion.png",
+   "titre": "Connexion",
+   "url": "/compte/connexion/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Connexion"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 3,
+   "formulaires": 1,
+   "champs": 2,
+   "cibles_petites": 4,
+   "debordement": 0,
+   "hauteur": 1230,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Bloc de contenu",
+     "h": 40
+    },
+    {
+     "z": "Z2",
+     "nom": "Adresse e-mail",
+     "h": 310
+    }
+   ]
+  },
+  {
+   "format": "desktop",
+   "fichier": "desktop/16-secondaire-404.png",
+   "titre": "Page introuvable",
+   "url": "/page-inexistante/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Cette page n’existe pas"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 1,
+   "formulaires": 0,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 1068,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Bloc de contenu",
+     "h": 40
+    },
+    {
+     "z": "Z2",
+     "nom": "Bloc de contenu",
+     "h": 49
+    }
+   ]
+  },
+  {
+   "format": "tablet",
+   "fichier": "tablet/01-accueil.png",
+   "titre": "Accueil",
+   "url": "/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "La beauté,en signature."
+    },
+    {
+     "n": 2,
+     "t": "La sélection"
+    },
+    {
+     "n": 2,
+     "t": "Nos univers"
+    },
+    {
+     "n": 2,
+     "t": "Paiement Mobile Money sécurisé"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 15,
+   "formulaires": 10,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 3306,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "La beauté,en signature.",
+     "h": 707
+    },
+    {
+     "z": "Z2",
+     "nom": "La sélection",
+     "h": 1181
+    },
+    {
+     "z": "Z3",
+     "nom": "Nos univers",
+     "h": 325
+    },
+    {
+     "z": "Z4",
+     "nom": "Paiement Mobile Money sécurisé",
+     "h": 185
+    }
+   ]
+  },
+  {
+   "format": "tablet",
+   "fichier": "tablet/02-catalogue.png",
+   "titre": "Catalogue",
+   "url": "/boutique/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "42 articles"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 59,
+   "formulaires": 72,
+   "champs": 7,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 8700,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Boutique",
+     "h": 53
+    },
+    {
+     "z": "Z2",
+     "nom": "Filtres et grille produits",
+     "h": 7754
+    }
+   ]
+  },
+  {
+   "format": "tablet",
+   "fichier": "tablet/03-fiche-produit.png",
+   "titre": "Fiche produit",
+   "url": "/produit/kaly/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Kaly"
+    },
+    {
+     "n": 2,
+     "t": "Avis des clients"
+    },
+    {
+     "n": 2,
+     "t": "Complétez votre rituel"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 10,
+   "formulaires": 10,
+   "champs": 7,
+   "cibles_petites": 5,
+   "debordement": 0,
+   "hauteur": 4608,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Fil d’Ariane",
+     "h": 37
+    },
+    {
+     "z": "Z2",
+     "nom": "Kaly",
+     "h": 2250
+    },
+    {
+     "z": "Z3",
+     "nom": "Avis des clients",
+     "h": 129
+    },
+    {
+     "z": "Z4",
+     "nom": "Complétez votre rituel",
+     "h": 1235
+    }
+   ]
+  },
+  {
+   "format": "tablet",
+   "fichier": "tablet/04-panier.png",
+   "titre": "Panier",
+   "url": "/panier/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Votre panier"
+    },
+    {
+     "n": 2,
+     "t": "Récapitulatif"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 3,
+   "formulaires": 4,
+   "champs": 2,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 1788,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Votre panier",
+     "h": 219
+    },
+    {
+     "z": "Z2",
+     "nom": "Récapitulatif",
+     "h": 541
+    }
+   ]
+  },
+  {
+   "format": "tablet",
+   "fichier": "tablet/05-checkout.png",
+   "titre": "Checkout",
+   "url": "/commande/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Livraison et paiement"
+    },
+    {
+     "n": 2,
+     "t": "1Livraison"
+    },
+    {
+     "n": 2,
+     "t": "2Paiement"
+    },
+    {
+     "n": 2,
+     "t": "Votre commande"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 3,
+   "formulaires": 1,
+   "champs": 10,
+   "cibles_petites": 5,
+   "debordement": 0,
+   "hauteur": 2635,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Livraison et paiement",
+     "h": 1240
+    },
+    {
+     "z": "Z2",
+     "nom": "Votre commande",
+     "h": 367
+    }
+   ]
+  },
+  {
+   "format": "tablet",
+   "fichier": "tablet/06-secondaire-compte.png",
+   "titre": "Espace client",
+   "url": "/compte/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Mon compte"
+    },
+    {
+     "n": 2,
+     "t": "Dernières commandes"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 16,
+   "formulaires": 0,
+   "champs": 0,
+   "cibles_petites": 4,
+   "debordement": 0,
+   "hauteur": 1436,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Espace client",
+     "h": 174
+    },
+    {
+     "z": "Z2",
+     "nom": "Mon compte",
+     "h": 273
+    }
+   ]
+  },
+  {
+   "format": "tablet",
+   "fichier": "tablet/07-secondaire-faq.png",
+   "titre": "FAQ",
+   "url": "/faq/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Questions fréquentes"
+    },
+    {
+     "n": 2,
+     "t": "Livraison"
+    },
+    {
+     "n": 2,
+     "t": "Retours et remboursements"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 2,
+   "formulaires": 0,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 1272,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Questions fréquentes",
+     "h": 52
+    },
+    {
+     "z": "Z2",
+     "nom": "Livraison",
+     "h": 154
+    },
+    {
+     "z": "Z3",
+     "nom": "Retours et remboursements",
+     "h": 88
+    },
+    {
+     "z": "Z4",
+     "nom": "Bloc de contenu",
+     "h": 49
+    }
+   ]
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/01-accueil.png",
+   "titre": "Accueil",
+   "url": "/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "La beauté,en signature."
+    },
+    {
+     "n": 2,
+     "t": "La sélection"
+    },
+    {
+     "n": 2,
+     "t": "Nos univers"
+    },
+    {
+     "n": 2,
+     "t": "Paiement Mobile Money sécurisé"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 15,
+   "formulaires": 10,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 4711,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "La beauté,en signature.",
+     "h": 548
+    },
+    {
+     "z": "Z2",
+     "nom": "La sélection",
+     "h": 1421
+    },
+    {
+     "z": "Z3",
+     "nom": "Nos univers",
+     "h": 797
+    },
+    {
+     "z": "Z4",
+     "nom": "Paiement Mobile Money sécurisé",
+     "h": 235
+    }
+   ]
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/02-catalogue.png",
+   "titre": "Catalogue",
+   "url": "/boutique/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "42 articles"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 59,
+   "formulaires": 72,
+   "champs": 7,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 11055,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Boutique",
+     "h": 53
+    },
+    {
+     "z": "Z2",
+     "nom": "Filtres et grille produits",
+     "h": 9308
+    }
+   ]
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/03-categorie.png",
+   "titre": "Catégorie",
+   "url": "/boutique/?cat=parfums",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Parfums"
+    },
+    {
+     "n": 2,
+     "t": "39 articles"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 53,
+   "formulaires": 69,
+   "champs": 7,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 10590,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Parfums",
+     "h": 53
+    },
+    {
+     "z": "Z2",
+     "nom": "Filtres et grille produits",
+     "h": 8843
+    }
+   ]
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/04-listing.png",
+   "titre": "Listing (collection)",
+   "url": "/collection/parfums-d-orient/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Parfums d'Orient"
+    },
+    {
+     "n": 2,
+     "t": "8 articles"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 12,
+   "formulaires": 13,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 3940,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Parfums d'Orient",
+     "h": 365
+    },
+    {
+     "z": "Z2",
+     "nom": "8 articles",
+     "h": 1864
+    }
+   ]
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/05-recherche.png",
+   "titre": "Recherche",
+   "url": "/boutique/?q=musc",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "0 articles"
+    },
+    {
+     "n": 3,
+     "t": "Aucun article ne correspond"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 5,
+   "formulaires": 1,
+   "champs": 7,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 2077,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Boutique",
+     "h": 53
+    },
+    {
+     "z": "Z2",
+     "nom": "0 articles",
+     "h": 330
+    }
+   ]
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/06-filtres.png",
+   "titre": "Filtres (feuille du bas)",
+   "url": "/boutique/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "42 articles"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 59,
+   "formulaires": 72,
+   "champs": 7,
+   "cibles_petites": 4,
+   "debordement": 0,
+   "hauteur": 11055,
+   "zones": []
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/07-fiche-produit.png",
+   "titre": "Fiche produit",
+   "url": "/produit/kaly/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Kaly"
+    },
+    {
+     "n": 2,
+     "t": "Avis des clients"
+    },
+    {
+     "n": 2,
+     "t": "Complétez votre rituel"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 10,
+   "formulaires": 10,
+   "champs": 7,
+   "cibles_petites": 5,
+   "debordement": 0,
+   "hauteur": 5210,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Fil d’Ariane",
+     "h": 37
+    },
+    {
+     "z": "Z2",
+     "nom": "Kaly",
+     "h": 2109
+    },
+    {
+     "z": "Z3",
+     "nom": "Avis des clients",
+     "h": 177
+    },
+    {
+     "z": "Z4",
+     "nom": "Complétez votre rituel",
+     "h": 1128
+    }
+   ]
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/08-wishlist.png",
+   "titre": "Wishlist (favoris)",
+   "url": "/compte/favoris/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Mes favoris"
+    },
+    {
+     "n": 2,
+     "t": "Recommandé pour vous"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 22,
+   "formulaires": 8,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 3714,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Espace client",
+     "h": 366
+    },
+    {
+     "z": "Z2",
+     "nom": "Mes favoris",
+     "h": 1558
+    }
+   ]
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/09-panier.png",
+   "titre": "Panier",
+   "url": "/panier/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Votre panier"
+    },
+    {
+     "n": 2,
+     "t": "Récapitulatif"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 3,
+   "formulaires": 4,
+   "champs": 2,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 2642,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Votre panier",
+     "h": 240
+    },
+    {
+     "z": "Z2",
+     "nom": "Récapitulatif",
+     "h": 573
+    }
+   ]
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/10-checkout.png",
+   "titre": "Checkout",
+   "url": "/commande/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Livraison et paiement"
+    },
+    {
+     "n": 2,
+     "t": "1Livraison"
+    },
+    {
+     "n": 2,
+     "t": "2Paiement"
+    },
+    {
+     "n": 2,
+     "t": "Votre commande"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 3,
+   "formulaires": 1,
+   "champs": 10,
+   "cibles_petites": 4,
+   "debordement": 0,
+   "hauteur": 3906,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Livraison et paiement",
+     "h": 1619
+    },
+    {
+     "z": "Z2",
+     "nom": "Votre commande",
+     "h": 458
+    }
+   ]
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/11-confirmation.png",
+   "titre": "Confirmation",
+   "url": "/suivi/<jeton>/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Suivi de commande"
+    },
+    {
+     "n": 2,
+     "t": "Paiement confirmé"
+    },
+    {
+     "n": 2,
+     "t": "Étapes"
+    },
+    {
+     "n": 2,
+     "t": "Service après-vente"
+    },
+    {
+     "n": 2,
+     "t": "Récapitulatif"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 6,
+   "formulaires": 1,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 3039,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Suivi de commande",
+     "h": 1029
+    },
+    {
+     "z": "Z2",
+     "nom": "Récapitulatif",
+     "h": 276
+    }
+   ]
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/12-secondaire-menu.png",
+   "titre": "Menu mobile",
+   "url": "/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "La beauté,en signature."
+    },
+    {
+     "n": 2,
+     "t": "La sélection"
+    },
+    {
+     "n": 2,
+     "t": "Nos univers"
+    },
+    {
+     "n": 2,
+     "t": "Paiement Mobile Money sécurisé"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 15,
+   "formulaires": 10,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 5196,
+   "zones": []
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/13-secondaire-compte.png",
+   "titre": "Espace client",
+   "url": "/compte/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Mon compte"
+    },
+    {
+     "n": 2,
+     "t": "Dernières commandes"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 16,
+   "formulaires": 0,
+   "champs": 0,
+   "cibles_petites": 4,
+   "debordement": 0,
+   "hauteur": 2448,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Espace client",
+     "h": 366
+    },
+    {
+     "z": "Z2",
+     "nom": "Mon compte",
+     "h": 292
+    }
+   ]
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/14-secondaire-faq.png",
+   "titre": "FAQ",
+   "url": "/faq/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Questions fréquentes"
+    },
+    {
+     "n": 2,
+     "t": "Livraison"
+    },
+    {
+     "n": 2,
+     "t": "Retours et remboursements"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 2,
+   "formulaires": 0,
+   "champs": 0,
+   "cibles_petites": 3,
+   "debordement": 0,
+   "hauteur": 2122,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Questions fréquentes",
+     "h": 52
+    },
+    {
+     "z": "Z2",
+     "nom": "Livraison",
+     "h": 154
+    },
+    {
+     "z": "Z3",
+     "nom": "Retours et remboursements",
+     "h": 88
+    },
+    {
+     "z": "Z4",
+     "nom": "Bloc de contenu",
+     "h": 97
+    }
+   ]
+  },
+  {
+   "format": "mobile",
+   "fichier": "mobile/15-secondaire-connexion.png",
+   "titre": "Connexion",
+   "url": "/compte/connexion/",
+   "h1": 1,
+   "titres": [
+    {
+     "n": 1,
+     "t": "Connexion"
+    },
+    {
+     "n": 2,
+     "t": "Livraison, paiement et suivi"
+    },
+    {
+     "n": 2,
+     "t": "Boutique"
+    },
+    {
+     "n": 2,
+     "t": "Commande"
+    },
+    {
+     "n": 2,
+     "t": "Renseignements"
+    }
+   ],
+   "reperes": [
+    "header",
+    "nav",
+    "main",
+    "footer"
+   ],
+   "liens": 3,
+   "formulaires": 1,
+   "champs": 2,
+   "cibles_petites": 4,
+   "debordement": 0,
+   "hauteur": 2119,
+   "zones": [
+    {
+     "z": "Z1",
+     "nom": "Adresse e-mail",
+     "h": 310
+    },
+    {
+     "z": "Z2",
+     "nom": "Bloc de contenu",
+     "h": 42
+    }
+   ]
+  }
+ ],
+ "composants": [
+  {
+   "fichier": "composants/header-desktop.png",
+   "titre": "Header (ordinateur)",
+   "format": "desktop",
+   "selecteur": "header.b-entete"
+  },
+  {
+   "fichier": "composants/header-mobile.png",
+   "titre": "Header (mobile)",
+   "format": "mobile",
+   "selecteur": "header.b-entete"
+  },
+  {
+   "fichier": "composants/footer.png",
+   "titre": "Footer",
+   "format": "desktop",
+   "selecteur": "footer"
+  },
+  {
+   "fichier": "composants/menu-desktop.png",
+   "titre": "Menu principal (ordinateur)",
+   "format": "desktop",
+   "selecteur": "nav.b-nav"
+  },
+  {
+   "fichier": "composants/menu-mobile.png",
+   "titre": "Menu (mobile, ouvert)",
+   "format": "mobile",
+   "selecteur": "#menu-mobile"
+  },
+  {
+   "fichier": "composants/boutons.png",
+   "titre": "Boutons (achat, quantité, favori)",
+   "format": "desktop",
+   "selecteur": "form.form-achat"
+  },
+  {
+   "fichier": "composants/card-produit.png",
+   "titre": "Card produit",
+   "format": "desktop",
+   "selecteur": ".carte-produit"
+  },
+  {
+   "fichier": "composants/formulaire.png",
+   "titre": "Formulaire (checkout)",
+   "format": "desktop",
+   "selecteur": "main form"
+  },
+  {
+   "fichier": "composants/modale-filtres.png",
+   "titre": "Modale : feuille de filtres (mobile)",
+   "format": "mobile",
+   "selecteur": "#filtres-catalogue"
+  },
+  {
+   "fichier": "composants/navigation-barre-achat.png",
+   "titre": "Navigation : barre d’achat fixe (mobile)",
+   "format": "mobile",
+   "selecteur": ".barre-achat"
+  },
+  {
+   "fichier": "composants/navigation-etapes.png",
+   "titre": "Navigation : étapes d’achat et fil d’Ariane",
+   "format": "mobile",
+   "selecteur": "main"
+  }
+ ]
+}
