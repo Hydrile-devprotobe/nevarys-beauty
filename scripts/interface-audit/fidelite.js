@@ -20,6 +20,7 @@ async function workshop(b, mail, largeur = 1440) {
   shell("from loyalty.models import *; ParametresFidelite.objects.update_or_create(pk=1, defaults={'actif': False}); Recompense.objects.all().delete()");
   const b = await chromium.launch({ args: ['--host-resolver-rules=MAP *.localhost 127.0.0.1'] });
   const erreurs = [];
+  let debord = 0;
   const cb = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await cb.newPage();
   p.on('pageerror', e => erreurs.push(String(e)));
   // 1. Compte client
@@ -53,7 +54,10 @@ async function workshop(b, mail, largeur = 1440) {
   // 3. Le client voit son club, ses niveaux, récompenses, et échange
   await p.goto(B + '/compte/fidelite/');
   ok('club : solde 1 200 points et valeur en FCFA', /1\s?200/.test(await p.textContent('.carte-fidelite')) && /6\s?000/.test(await p.textContent('.carte-fidelite')));
-  ok('barre de progression accessible', (await p.locator('[role=progressbar][aria-valuenow]').count()) === 1);
+  // <progress> natif (rôle implicite progressbar) ou role=progressbar explicite : exactement une barre, avec nom accessible et valeur.
+  const barres = p.getByRole('progressbar');
+  const infoBarre = (await barres.count()) === 1 ? await barres.evaluate(e => ({ nom: e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || '', valeur: e.tagName === 'PROGRESS' ? e.value : (e.hasAttribute('aria-valuenow') ? Number(e.getAttribute('aria-valuenow')) : NaN) })) : null;
+  ok('barre de progression accessible', !!infoBarre && infoBarre.nom.length > 0 && Number.isFinite(infoBarre.valeur));
   await p.screenshot({ path: `${CAPT}/d07-club-390.png`, fullPage: true });
   await p.goto(B + '/compte/fidelite/niveaux/'); ok('niveaux : 4 paliers dont le courant', (await p.locator('.liste-niveaux li').count()) === 4 && (await p.locator('.liste-niveaux li.actuel').count()) === 1);
   await p.screenshot({ path: `${CAPT}/d07-niveaux-390.png`, fullPage: true });
@@ -79,13 +83,13 @@ async function workshop(b, mail, largeur = 1440) {
   for (const l of [320, 360, 375, 390, 412, 430, 600, 768, 820, 1024, 1180, 1280, 1366, 1440, 1536, 1920]) {
     const c = await b.newContext({ viewport: { width: l, height: 900 } }); const r = await c.newPage();
     await r.goto(B + '/compte/connexion/'); await r.fill('#id_email', email); await r.fill('#id_mot_de_passe', MDP); await nav(r, r.click('main form button[type=submit]'));
-    for (const chemin of ['/compte/fidelite/', '/compte/fidelite/historique/', '/compte/fidelite/niveaux/', '/compte/fidelite/recompenses/', '/compte/fidelite/utiliser/']) { await r.goto(B + chemin); await r.waitForLoadState('networkidle'); const x = await debordement(r); if (x > 1) ok(`BEAUTY ${chemin} ${l}px`, false, String(x)); }
+    for (const chemin of ['/compte/fidelite/', '/compte/fidelite/historique/', '/compte/fidelite/niveaux/', '/compte/fidelite/recompenses/', '/compte/fidelite/utiliser/']) { await r.goto(B + chemin); await r.waitForLoadState('networkidle'); const x = await debordement(r); if (x > 1 && ++debord) ok(`BEAUTY ${chemin} ${l}px`, false, String(x)); }
     await c.close();
     const [cw, w] = await workshop(b, 'direction@nevarys.test', l);
-    for (const chemin of ['/fidelite/', '/fidelite/regles/', '/fidelite/points/', '/fidelite/niveaux/', '/fidelite/recompenses/', '/fidelite/historique/', '/fidelite/offres-vip/']) { await w.goto(W + chemin); await w.waitForLoadState('networkidle'); const x = await debordement(w); if (x > 1) ok(`WORKSHOP ${chemin} ${l}px`, false, String(x)); }
+    for (const chemin of ['/fidelite/', '/fidelite/regles/', '/fidelite/points/', '/fidelite/niveaux/', '/fidelite/recompenses/', '/fidelite/historique/', '/fidelite/offres-vip/']) { await w.goto(W + chemin); await w.waitForLoadState('networkidle'); const x = await debordement(w); if (x > 1 && ++debord) ok(`WORKSHOP ${chemin} ${l}px`, false, String(x)); }
     await cw.close();
   }
-  ok('16 largeurs : aucun défilement horizontal signalé ci-dessus', process.exitCode !== 1);
+  ok('16 largeurs : aucun défilement horizontal signalé ci-dessus', debord === 0);
   ok('aucune erreur JavaScript', erreurs.length === 0, erreurs.join(' | '));
   shell("from loyalty.models import *; ParametresFidelite.objects.update(actif=False)");
   await b.close();

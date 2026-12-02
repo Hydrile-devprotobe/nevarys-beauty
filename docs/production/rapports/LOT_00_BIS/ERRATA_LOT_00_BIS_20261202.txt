@@ -34,3 +34,10 @@ ERR-19  Django 5.2.19 verrouillé (uv.lock) alors que 5.2.20 est publiée le 202
 ERR-20  Fiche du LOT 00 « 4 scripts indéterminés » : voir RAPPORT_M3 (box, cartes, comptes réussissent sur base neuve ; fidelite = défaut de script).
 RÉSULTAT : rapports d'origine non modifiés ; mémoire permanente (docs/production/) mise à jour avec ces errata.
 ==============================================================================
+
+--- Compléments de clôture (2026-12-02) ---
+ERR-21  Total des domaines autorisés : 55 (4 Notch Pay préexistants + 36 du LOT 00 + 15 du LOT 00-BIS), et non « 51 » (CHANGELOG, rapport consolidé LOT 00-BIS) ni « 36 » seul.
+ERR-22  Rapport consolidé LOT 00-BIS §8 : « S5 non contrôlée » : contrôlée à la clôture (RAPPORT_C4 : 1 étayée, 5 faiblement étayées, 1 constat d'absence, 0 non étayée).
+ERR-23  Décomptes de la matrice M6 : 49 étayées + 37 faibles + 10 non étayées = 96 est identique à 42 + 37 + 7 (recherche) et 7 + 3 (code) ; plus S5 : 102 lignes (50 / 42 / 10) + 1 absence (RAPPORT_C4 §3).
+ERR-24  Les 7 conclusions de recherche non étayées sont RETIRÉES ou reformulées dans le référentiel des décisions futures (RAPPORT_C4 §2).
+ERR-25  Dossier d'arbitrage D-4 : « entrée en vigueur annoncée au 23/06/2026 » corrigé (délai de conformité de 18 mois, art. 73) — déjà appliqué avant livraison ; vérifié.

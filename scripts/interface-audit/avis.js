@@ -1,7 +1,7 @@
 // D03 — avis clients : dépôt depuis le suivi, modération et réponse WORKSHOP, affichage sur la fiche (base d'audit jetable).
 const { chromium } = require('playwright');
 const { execSync } = require('child_process');
-const F = require(process.argv[2] || '../../var/responsive/fixtures.json');
+const F = require(process.argv[2] ? require('path').resolve(process.argv[2]) : '../../var/responsive/fixtures.json'); // chemin donné : relatif au dossier courant
 const CAPT = process.argv[3] || 'docs/v7/captures';
 const B = 'http://beauty.localhost:8000', W = 'http://workshop.localhost:8000';
 const env = { ...process.env, PYTHONPATH: 'scripts/responsive', DJANGO_SETTINGS_MODULE: 'audit_settings' };

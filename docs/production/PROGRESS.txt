@@ -46,3 +46,12 @@ LOT 00-BIS — CONSOLIDATION ET CLÔTURE DE L'AUDIT (2026-12-02)
   M9  dossier d'arbitrage .... TERMINÉ (D-1 à D-13)
   M10 clôture ................ rapport unique et ZIP livrés ; LOT 00 NON déclaré terminé : validation écrite du propriétaire requise (C12)
 STATUT LOT 00 : en attente de validation. LOT 01 : NON AUTORISÉ.
+
+
+=======================================================================
+CLÔTURE LOT 00 (2026-12-02) — après les arbitrages du propriétaire
+=======================================================================
+Décisions enregistrées : DEC-201 à DEC-217 (DECISIONS.txt, section E). Réalisé : D-4M migrations (dev locale), scripts de test corrigés, analyse Django 5.2.20 (non appliquée), vérifications documentaires
+(S5, 7 conclusions retirées, décomptes réconciliés), contrôle visuel des 69 pages, domaines consolidés (55), dossier D-12 + 27 questions juridiques, protocole de tests utilisateurs.
+Rapports : docs/production/rapports/LOT_00_CLOTURE/ (C1 à C7). Rapport final : RAPPORT_FINAL_CLOTURE_LOT_00_NEVARYS.txt remis séparément.
+STATUT : LOT 00 en attente de la validation écrite finale. LOT 01 NON AUTORISÉ.

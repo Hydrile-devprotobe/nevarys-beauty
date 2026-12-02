@@ -27,6 +27,12 @@ LOT 00-BIS — 2026-12-02 (autorisé par le propriétaire : missions M1 à M10, 
   + 16287f3  M7 : wireframes identifiés « V7 EXISTANT — RÉFÉRENTIEL D'AUDIT » ; corrections (11 composants, 3 à 5 cibles, LCP contextualisé, statut) ;
              PDF et PowerPoint régénérés (69 pages, 16:9) ; originaux conservés dans docs/09-wireframes/09-exports/originaux-20261202/.
   + Environnement (hors dépôt) : 15 domaines ajoutés à la liste réseau (acceptés par le propriétaire) : beac.int, cobac.org, minpostel.gov.cm, prc.cm, mtn.cm, orange.cm,
-             data.worldbank.org, globalfindex.worldbank.org, imf.org, au.int, afapdp.org, ohada.org, upu.int, afdb.org, cnil.fr (total 51).
+             data.worldbank.org, globalfindex.worldbank.org, imf.org, au.int, afapdp.org, ohada.org, upu.int, afdb.org, cnil.fr (total 55 avec les 4 domaines Notch Pay préexistants).
   + Bases jetables PostgreSQL (hors dépôt) : nevarys_bis_m4, nevarys_bis_tpl, nevarys_bis_m23 (aucune modification de nevarys, nevarys_recette, production).
   + Errata : voir rapports/LOT_00_BIS/ERRATA_LOT_00_BIS_20261202.txt (ERR-01 à ERR-20), notamment CI verte, loi 2024/017 LUE, performance du 28/11.
+
+CLÔTURE LOT 00 — 2026-12-02 (autorisations du propriétaire : points 1 à 19 du message d'arbitrage)
+  + Scripts de test navigateur corrigés (scripts/interface-audit/fidelite.js, avis.js, confirmation.js, reseau.js, visionneuse.js) : détection vérifiée sur 8 cas ; 17 OK pour fidelite.
+  + Base de développement locale : migrations messaging.0002 et operations.0021 appliquées (D-4M) ; sauvegarde et restauration testées ; recette/production non touchées.
+  + Rapports C1 à C7 (docs/production/rapports/LOT_00_CLOTURE/) ; décisions DEC-201 à DEC-217 ; errata ERR-21 à ERR-25 ; registre des anomalies version 2.
+  + Django 5.2.20 : analysée, NON appliquée (autorisation distincte requise).

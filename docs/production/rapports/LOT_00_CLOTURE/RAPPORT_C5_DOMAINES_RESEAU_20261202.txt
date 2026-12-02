@@ -1,0 +1,41 @@
+==============================================================================
+NÉVARYS BEAUTY — CLÔTURE LOT 00 — C5 — LISTE CONSOLIDÉE DES DOMAINES (D-9 ET D-14)
+==============================================================================
+Date : 2026-12-02 (UTC)     Principe : domaines conservés pour les recherches techniques, scientifiques, institutionnelles et réglementaires ; toute nouvelle autorisation est NOMINATIVE et soumise à
+votre approbation ; aucune restriction réseau n'est contournée (pas de proxy ni de miroir non autorisé ; la lecture par curl utilise le proxy préconfiguré de la session).
+Environnement : « nevarys-beauty » (personnel : valable pour toutes vos sessions futures). Total autorisé : 55 domaines (4 Notch Pay préexistants + 36 du LOT 00 + 15 du LOT 00-BIS).
+
+A. DOMAINES ACTUELLEMENT AUTORISÉS (55) PAR FAMILLE
+  Paiement (Notch Pay, documentation du prestataire étudié, aucun compte créé) : notchpay.co · docs.notchpay.co · api.notchpay.co · developer.notchpay.co
+  Normes et documentation techniques : www.w3.org · web.dev · developer.mozilla.org · www.postgresql.org · docs.djangoproject.com · github.com · docs.docker.com · caddyserver.com · docs.github.com · developers.facebook.com
+  Sécurité : owasp.org · cheatsheetseries.owasp.org · www.nist.gov
+  Pratiques d'ingénierie et d'UX : martinfowler.com · design-system.service.gov.uk · www.nngroup.com · baymard.com · docs.stripe.com · docs.commercetools.com
+  Mesures du web et des usages : almanac.httparchive.org · gs.statcounter.com · datareportal.com · radar.cloudflare.com (refuse : 403) · faq.whatsapp.com
+  Institutions économiques et numériques : www.worldbank.org · thedocs.worldbank.org · www.ifc.org · www.itu.int · www.gsma.com (refuse : 403) · unctad.org (refuse : 403) · ictpolicyafrica.org · cyrilla.org · rm.coe.int (refuse : 403)
+  Cameroun — régulation et ministères : www.art.cm · www.antic.cm · www.mincommerce.gov.cm · www.minpostel.gov.cm · www.prc.cm
+  LOT 00-BIS (15 ajoutés, acceptés par vous) : www.beac.int · www.cobac.org · www.mtn.cm (ne répond pas) · www.orange.cm · data.worldbank.org (403) · globalfindex.worldbank.org · www.imf.org (404) · au.int ·
+     www.afapdp.org · www.ohada.org · www.upu.int · www.afdb.org (403) · www.cnil.fr  [+ www.minpostel.gov.cm et www.prc.cm comptés ci-dessus]
+  Remarque : « www.mtn.cm », « www.imf.org », « data.worldbank.org », « www.afdb.org » ont été ajoutés mais ne donnent pas de contenu exploitable (000/404/403) ; ils peuvent être retirés sans perte.
+  Dans ce lot : aucun domaine n'a été ajouté ni retiré.
+
+B. RECOMMANDATION : CONSERVER pour la suite du LOT 00 et du LOT 01 tous les domaines de A qui ont fourni du contenu (normes, sécurité, Banque mondiale, UIT, ART, ANTIC, MINCOMMERCE, MINPOSTEL,
+   PRC, BEAC, COBAC, OHADA, UPU, UA, AFAPDP, CNIL, DataReportal, StatCounter, HTTP Archive, Notch Pay) ; RETIRER à la clôture définitive du LOT 00 les 4 inutiles (www.mtn.cm, www.imf.org,
+   data.worldbank.org, www.afdb.org) et revoir le reste au LOT 06 (prestataires) puis au LOT 08. Décision demandée : conserver ou retirer (je ne retire rien sans votre accord).
+
+C. NOUVEAUX DOMAINES DEMANDÉS PAR LES AGENTS (NON AJOUTÉS — liste nominative soumise à votre approbation ; justification et priorité)
+  Priorité haute (réglementation, finance, droit) :
+    www.droit-afrique.com ......... textes OHADA/CEMAC/Cameroun consolidés (droit des affaires, consommation)
+    www.minfi.gov.cm .............. ministère des Finances : textes fiscaux, loi de finances
+    www.impots.cm ................. administration fiscale : TVA, e-commerce, commissions
+    www.cemac.int ................. textes communautaires (directives, règlements de paiement)
+    orangemoney.orange.cm ......... frais, plafonds, conditions Orange Money
+  Priorité moyenne :
+    www.campost.cm ................ opérateur postal (adressage, relais)
+    documents1.worldbank.org · openknowledge.worldbank.org · lpi.worldbank.org ... rapports et LPI (Indice de performance logistique)
+    datahub.itu.int ............... statistiques UIT par pays
+    www.nexttel.cm ................ opérateur mobile (tarifs, couverture)
+  Priorité basse :
+    peeringdb.com (points d'échange Internet) · achpr.au.int · www.spm.gov.cm · www.businessincameroon.com (presse économique : à manier avec prudence, source secondaire)
+  Sites qui refusent eux-mêmes (aucune action possible) : unctad.org, www.gsma.com, radar.cloudflare.com, rm.coe.int, data.worldbank.org, www.afdb.org.
+  Règle pour toute autorisation future : demande nominative par domaine exact (jamais de joker), justification, durée ; retrait à la clôture du lot concerné.
+==============================================================================

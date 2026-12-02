@@ -77,3 +77,16 @@ E. SYNTHÈSE
   36 anomalies consolidées : 10 traitées ou diagnostiquées dans le LOT 00-BIS (A) ; 0 bloquante technique pour l'audit (B) ; 26 à traiter avant production (C), dont
   2 critiques (ANO-014, ANO-025), 11 élevées, 11 moyennes, 2 faibles (priorisation par lot dans la section C). Aucune anomalie applicative n'a été corrigée.
 ==============================================================================
+
+------------------------------------------------------------------------------
+F. MISES À JOUR DE CLÔTURE (2026-12-02, version 2)
+------------------------------------------------------------------------------
+ANO-004  TRAITÉ (appliqué) : migrations messaging.0002 et operations.0021 APPLIQUÉES à la base de développement locale (D-4M ; RAPPORT_C1). Recette et production non touchées.
+ANO-002  TRAITÉ (corrigé) : fidelite.js corrigé ; 17 OK, 0 ÉCHEC (RAPPORT_C2). ANO-003 TRAITÉ : chemins corrigés (avis, confirmation, reseau, visionneuse).
+ANO-028  PARTIEL : correctifs appliqués ; reste l'orchestration de la suite (6 étapes) et la recréation de base avant chaque série (lot 07).
+ANO-033  ANALYSÉ : notes officielles Django 5.2.20 lues (7 CVE dont 2 élevées) ; exposition apparemment faible ; mise à jour à autoriser séparément (RAPPORT_C3).
+ANO-037  F  Wireframes (page 16 : bande d'en-tête dupliquée dans la capture du checkout ; pages 54-55 : composants recadrés) — préexistant ; à corriger dans les wireframes cibles du LOT 01. Nature DOC ; lot 01.
+ANO-038  M  Hypothèses commerciales non vérifiées (H-01 à H-10, RAPPORT_C4 §5) : à valider ou mesurer (lots 01, 02, 06, 07).
+ANO-039  E  Exigences issues des décisions D-1 à D-7 sans implémentation (réservation pilote, lien de suivi révocable/expirant, rôles côté serveur, séparation des responsabilités financières, anti double rémunération
+           parrainage/affiliation) : à spécifier au lot 01 et implémenter aux lots 02 à 05.
+Synthèse version 2 : 39 anomalies = 10 traitées (ANO-001 à 010) + 29 à traiter avant production (26 initiales dont ANO-028 partielle et ANO-033 analysée, + ANO-037, 038, 039).

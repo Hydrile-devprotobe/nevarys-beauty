@@ -1,0 +1,29 @@
+==============================================================================
+NÉVARYS BEAUTY — CLÔTURE LOT 00 — C3 — DJANGO 5.2.19 → 5.2.20 : ANALYSE (AUCUNE MISE À JOUR EFFECTUÉE)
+==============================================================================
+Date : 2026-12-02 (UTC)     Statut : ANALYSE SEULE. Aucune modification de pyproject.toml, uv.lock ni de l'environnement. La mise à jour exige une autorisation distincte.
+
+1. SOURCE : notes officielles « Django 5.2.20 release notes » (docs.djangoproject.com/en/5.2/releases/5.2.20/), publiées le 2 décembre 2026, lues en entier le 2026-12-02 ;
+   page « Archive of security issues » consultée. Version actuelle du projet : Django 5.2.19 (uv.lock ; pyproject.toml : django>=5.2.19,<5.3).
+2. CONTENU : « fixes two security issues with severity high, one moderate, four low, and one bug in 5.2.19 » (7 CVE, 1 correctif).
+   Élément                                                         Gravité   Concerne le projet ? (analyse du dépôt)
+   CVE-2026-124827 écriture de fichier via RasterField (GDAL)       élevée    NON : RasterField n'existe que sous PostGIS ; aucun usage de django.contrib.gis dans le dépôt.
+   CVE-2026-132092 injection SQL range / in (alias ou transformations avec « % »)  élevée   À VÉRIFIER : exploitation exige des alias/transformations contenant « % » et, pour __in, une
+                                                                              transformation bilatérale ; aucune transformation personnalisée ni __range dans le code applicatif (grep) → exposition jugée FAIBLE, NON PROUVÉE nulle.
+   CVE-2026-115868 XSS truncatechars_html                           moyenne   Pas d'usage de truncatechars_html ni de Truncator(html=True) dans le dépôt (grep) ; usage possible par des paquets tiers : NON VÉRIFIÉ.
+   CVE-2026-125673 cache poisoning (points dans le chemin)          faible    Pas d'UpdateCacheMiddleware ni de cache_page dans le dépôt (grep) : non concerné apparemment.
+   CVE-2026-119642 fuite admin changelist (alias « pk », OneToOne)  faible    L'admin Django est routée (workshop : /admin/) et des modèles y sont enregistrés (catalog, orders) : à examiner (héritage multi-tables / clé OneToOne : aucun trouvé par grep).
+   CVE-2026-127929 fuite admin changelist (relations inverses)      faible    Même remarque : accès réservé au personnel avec second facteur, mais exposition à instruire.
+   CVE-2026-132809 débordement OGRGeometry.wkb                      faible    Non concerné (GDAL/GIS non utilisés).
+   Correctif : régression 5.2.19 sur GeometryField (GIS) : non concerné.
+3. RISQUES DE COMPATIBILITÉ : correctif de maintenance de la même série (5.2.x) : la règle de stabilité de Django promet l'absence de changement d'API dans une série de correctifs.
+   Comportements modifiés à surveiller : (a) range exige désormais EXACTEMENT deux valeurs (un appel avec plus de deux valeurs lèverait une erreur) ; (b) build_absolute_uri() conserve les segments « . »/« .. »
+   (impact : caches existants à purger s'il y en a ; aucun cache de page n'est utilisé) ; (c) RasterField non éditable par défaut (sans objet). Risque estimé FAIBLE ; NON PROUVÉ sans exécution des tests.
+4. PLAN DE TESTS PROPOSÉ (à exécuter seulement après votre autorisation distincte)
+   1) branche ou commit dédié ; sauvegarde ; 2) uv lock --upgrade-package django (borné à 5.2.20) et relecture du diff d'uv.lock (aucun autre paquet modifié) ; 3) ruff, check, check --deploy,
+   makemigrations --check ; 4) suite Django complète (994 tests, ~11 min) ; 5) tests mobile (typecheck, 30 tests) ; 6) navigateur sur base jetable (suite des 22 scripts) ; 7) CI complète sur le commit ;
+   8) déploiement de recette seulement sur autorisation séparée ; 9) retour arrière : revert du commit et relock.
+5. RECOMMANDATION : appliquer la mise à jour (correctifs de sécurité de gravité élevée, risque de compatibilité faible) dans un commit dédié, avec le plan ci-dessus, avant toute mise en production ;
+   ne pas la mêler au LOT 01. Décision requise : date et autorisation.
+6. LIMITES : les identifiants CVE sont ceux du texte officiel lu ; les descriptions détaillées ne sont pas recoupées par une seconde source (source unique faisant autorité). Exposition réelle non testée.
+==============================================================================

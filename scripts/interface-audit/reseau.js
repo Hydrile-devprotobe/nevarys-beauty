@@ -13,7 +13,7 @@ const ok = (nom, cond, detail = '') => { console.log(`${cond ? 'OK  ' : 'ÉCHEC'
     await ctx.setOffline(true);
     await p.waitForTimeout(200);
     ok(`${l}px : visible hors connexion, annoncé (role=status)`, (await bandeau.isVisible()) && (await bandeau.getAttribute('role')) === 'status');
-    if (l === 390) await p.screenshot({ path: '/home/user/nevarys-beauty/docs/v7/captures/B122-hors-connexion-390.png' });
+    if (l === 390) await p.screenshot({ path: `${process.argv[2] || 'docs/v7/captures'}/B122-hors-connexion-390.png` });
     ok(`${l}px : bouton « Réessayer » ≥ 36 px et lisible`, (await p.locator('[data-reseau-recharger]').boundingBox()).height >= 36);
     await ctx.setOffline(false);
     await p.waitForTimeout(200);

@@ -103,3 +103,38 @@ AUT-102  Interdits : code métier, règles commerciales, permissions, migrations
 AUT-103  Wireframes corrigés = « NÉVARYS BEAUTY — V7 EXISTANT — RÉFÉRENTIEL D'AUDIT » ; wireframes cibles au LOT 01. Originaux conservés.
 AUT-104  Critères de clôture C1 à C12 + C13 à C17. Le LOT 00 n'est pas déclaré terminé sans validation écrite.
 (Exécution : 15 domaines nominatifs ajoutés à la demande du coordinateur et acceptés par le propriétaire via le prompt d'approbation de l'environnement.)
+
+
+-----------------------------------------------------------------------
+E. ARBITRAGES DU PROPRIÉTAIRE — CLÔTURE DU LOT 00 (2026-12-02) — DÉCISIONS ENREGISTRÉES
+-----------------------------------------------------------------------
+DEC-201 (D-1)  Option 2 : validation avec amendements. Réévaluer chaque fonction V7 selon sa valeur commerciale réelle et la stratégie minimaliste : CONSERVER l'indispensable, SIMPLIFIER l'utile,
+               MASQUER/DÉSACTIVER le secondaire. AUCUNE suppression définitive sans autorisation spécifique. Le parrainage historique en points est DISTINCT du nouveau réseau de vendeurs affiliés à commissions :
+               aucun conflit d'attribution, aucune double rémunération ; données historiques et dépendances techniques préservées.
+DEC-202 (D-2)  Principe de l'option B : réservation temporaire confirmée par le centre d'appels. Configuration PILOTE à étudier (paramètres configurables et testés) : durée initiale 4 h ; 3 réservations actives max par
+               numéro ; objectif de rappel 30 min en heures d'ouverture ; blocage temporaire du stock ; libération automatique à expiration ; annulation possible ; confirmation par collaborateur autorisé ; transformation
+               contrôlée en commande ; protection anti-abus. Prévoir le cas des réservations HORS heures d'ouverture (pas d'expiration systématique avant le rappel). AUCUN paiement obligatoire pour une réservation ordinaire.
+DEC-203 (D-3)  Option A : formulaire de réservation directement sur la fiche produit ; lien direct ; variante et quantité ; prénom, nom, téléphone, ville, quartier ; confirmation immédiate. Pas de compte, pas de panier
+               intermédiaire, pas d'e-mail obligatoire, pas de choix d'opérateur Mobile Money pour une réservation sans paiement. Objectif < 60 s.
+DEC-204 (D-4)  E-mail facultatif. Référence de réservation et lien privé de suivi IMMÉDIATS, copiables/partageables ; transmission complémentaire par le centre d'appels, SMS ou WhatsApp lorsque le canal est disponible et
+               autorisé ; wa.me n'est PAS un envoi automatique. Lien sécurisé, non prédictible, RÉVOCABLE, avec politique d'EXPIRATION adaptée ; aucune donnée personnelle sensible dans l'URL.
+DEC-205 (D-5)  Administration à deux niveaux (quotidien / avancé) ; navigation principale limitée à 7 rubriques : Accueil · Produits et stocks · Commandes et clients · Finance · Affiliés · Équipe · Paramètres. Fonctions avancées
+               réservées aux personnes autorisées ; incidents, journaux de sécurité et alertes critiques restent disponibles ; conversions simplifiées ; rapports planifiés masquables ; contenus regroupables ; aucune
+               suppression définitive. (Remplace les 8 groupes du 28/11/2026 pour la cible V1.)
+DEC-206 (D-6)  Responsabilités : administrateur général ; administrateur ; agent commercial et centre d'appels ; gestionnaire de catalogue et de stock ; collaborateur logistique ; responsable financier ; vendeur affilié ;
+               + permissions de consultation seule. Cumul de responsabilités possible si autorisé ; contrôle des permissions CÔTÉ SERVEUR ; séparation des responsabilités pour les opérations financières sensibles ;
+               un affilié n'a aucun accès général à WORKSHOP ni aux données des autres vendeurs ; interfaces non complexifiées.
+DEC-207 (D-7)  Architecture compatible avec le paiement à la livraison, DÉSACTIVÉ initialement ; activation commerciale décidée après étude des coûts, risques, zones et rapprochement ; activable/désactivable par paramètre.
+DEC-208 (D-8)  CI : correction du lint prise en compte ; vérification obligatoire de la CI sur le DERNIER commit de livraison (hash, lien, résultat de chaque contrôle) avant clôture : voir RAPPORT_FINAL_CLOTURE.
+DEC-209 (D-9/D-14) Conserver les domaines utiles aux recherches ; liste consolidée et nouvelles demandes NOMINATIVES soumises à approbation ; aucune restriction contournée (RAPPORT_C5).
+DEC-210 (D-10) Branche dédiée par lot si l'environnement le permet ; sinon branche actuelle avec commits de référence et procédures de retour arrière ; aucune fusion dans la branche principale ; aucun déploiement sans autorisation.
+DEC-211 (D-11) Wireframes V7 corrigés = référentiel de l'existant, PAS les maquettes de la V1. LOT 01 : nouveaux wireframes cibles centrés sur la simplicité commerciale et la réduction maximale du parcours ; charte Imperial
+               Nocturne conservée impérativement ; choix de la page d'accueil APRÈS présentation des nouvelles propositions.
+DEC-212 (D-12) Préparer les dossiers d'accès marchand ; étudier MTN Mobile Money, Orange Money et les agrégateurs compatibles ; distinguer API d'encaissement et de décaissement ; aucun prestataire sélectionné définitivement sans
+               comparaison et validation ; liste structurée de questions pour un juriste camerounais ; aucune transaction réelle ; aucune clé API dans le dépôt, les rapports ou la conversation (RAPPORT_C6).
+DEC-213 (D-13) Deux phases de tests utilisateurs : prototypes du LOT 01 ; plateforme après le LOT 02 ; protocole avec utilisateurs représentatifs du Cameroun, smartphones Android d'entrée de gamme, connexions lentes ; ne jamais présenter
+               un test automatisé comme un test utilisateur (RAPPORT_C7).
+DEC-214 (D-4M) Application autorisée des 2 migrations en retard sur la base de développement LOCALE uniquement, après identité, sauvegarde et restauration testée ; recette et production exclues (RAPPORT_C1 : FAIT).
+DEC-215 (scripts) Correction limitée des scripts navigateur PRIVILÈGE et chemins ; aucun comportement applicatif ; aucun contrôle supprimé ; accessibilité non réduite (RAPPORT_C2 : FAIT).
+DEC-216 (Django) Mise à jour 5.2.19 → 5.2.20 NON effectuée : notes officielles, sécurité, compatibilité, plan de tests présentés (RAPPORT_C3) ; autorisation distincte requise.
+DEC-217 (clôture) Vérifications documentaires finales exigées avant clôture (RAPPORT_C4) ; clôture définitive conditionnée ; LOT 01 NON autorisé ; seul le rapport final doit être remis.

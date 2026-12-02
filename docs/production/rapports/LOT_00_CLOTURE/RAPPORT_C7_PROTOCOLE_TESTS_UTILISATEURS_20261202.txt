@@ -1,0 +1,24 @@
+==============================================================================
+NÉVARYS BEAUTY — CLÔTURE LOT 00 — C7 — D-13 : PROTOCOLE DES TESTS UTILISATEURS (PROPOSITION)
+==============================================================================
+Date : 2026-12-02 (UTC)     Statut : PROTOCOLE PRÉPARÉ. Aucun test n'a été réalisé ; les tests automatisés ne sont JAMAIS présentés comme des tests avec de vrais utilisateurs.
+
+1. DEUX PHASES VALIDÉES : P1 = prototypes du LOT 01 ; P2 = plateforme fonctionnelle après le LOT 02 (environnement de recette, aucune transaction réelle).
+2. OBJECTIFS ET MESURES (par participant et par tâche)
+   Temps de réservation (du chargement de la fiche à la confirmation affichée, chronométré par l'observateur) ; taux de réussite sans aide ; nombre et nature des erreurs (champs, boutons, messages) ;
+   abandons (étape où l'utilisateur s'arrête, raison déclarée) ; compréhension : « que s'est-il passé ? », « que doit-il se passer ensuite ? », « où retrouvez-vous votre référence et votre lien ? » ;
+   satisfaction (échelle simple en 5 niveaux) ; incidents techniques (lenteur, erreurs).
+   Seuil à confirmer par le propriétaire : objectif « réservation en moins de 60 secondes » (médiane ET 80e centile) — NON FIXÉ comme règle tant que non validé.
+3. PARTICIPANTS REPRÉSENTATIFS (fournis par le propriétaire ; recrutement avec consentement éclairé)
+   Taille indicative : 5 à 8 par phase et par profil pour détecter les problèmes majeurs (ordre de grandeur usuel en tests d'utilisabilité ; NON VÉRIFIÉ par une source du projet) ; au moins 2 tours.
+   Profils : Douala et Yaoundé ; femmes et hommes ; 18-24, 25-34, 35-49, 50+ ; première expérience d'achat en ligne et habitués ; utilisateurs de WhatsApp ; niveau d'aisance numérique varié ;
+   français et anglais si pertinent ; quelques utilisateurs avec petite vue ou main gauche (accessibilité de base).
+4. APPAREILS ET RÉSEAUX : priorité aux smartphones Android d'entrée et de milieu de gamme (marques courantes : Tecno, Infinix, Samsung, Xiaomi — d'après StatCounter, source unique) ; écrans de 5,5 à 6,7 pouces ;
+   Chrome Android ; connexions 3G/4G lentes réelles de l'opérateur du participant (pas de Wi-Fi par défaut) ; un appareil par participant ; relever modèle, version Android, opérateur et débit (test de débit si possible).
+5. DÉROULEMENT : accueil et consentement (aucune donnée réelle ; téléphone et noms fictifs fournis) ; tâches : (1) ouvrir un lien direct, (2) choisir variante et quantité, (3) renseigner les champs, (4) confirmer,
+   (5) retrouver la référence et le lien de suivi, (6) partager le lien, (7) annuler une réservation ; observation silencieuse puis questions ; enregistrement écran/audio seulement avec consentement ; rémunération/compensation à décider.
+6. DONNÉES ET ÉTHIQUE : données fictives ; pas de données personnelles réelles dans les captures ; anonymisation des participants (P01…) ; conservation limitée ; conformité à la loi 2024/017 (avis juridique, partie B de C6).
+7. LIVRABLES : tableau des mesures par participant ; synthèse des problèmes classés (gravité × fréquence) ; recommandations ; décision d'itération ; rapport TXT daté.
+8. CRITÈRES DE PASSAGE P1 → LOT 02 (à valider) : taux de réussite ≥ seuil défini, temps médian ≤ objectif, aucune erreur bloquante récurrente. P2 → production : mêmes critères sur la plateforme fonctionnelle.
+9. LIMITES : échantillon réduit = résultats qualitatifs, pas statistiques ; les tests automatisés (Playwright, 3,3 s techniques) ne mesurent pas la saisie humaine ; test sur réseau réel dépend des participants.
+==============================================================================

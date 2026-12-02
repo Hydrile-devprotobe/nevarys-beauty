@@ -1,0 +1,26 @@
+==============================================================================
+NÉVARYS BEAUTY — CLÔTURE LOT 00 — C1 — D-4M : MIGRATIONS SUR LA BASE DE DÉVELOPPEMENT LOCALE (AVANT / APRÈS)
+==============================================================================
+Date : 2026-12-02 (UTC)     Autorisation : D-4M (base de développement locale UNIQUEMENT ; recette et production exclues)     Statut : PASS
+
+1. VÉRIFICATION D'IDENTITÉ AVANT TOUTE MODIFICATION
+  Serveur : PostgreSQL 16.15 local (127.0.0.1:5432) du conteneur de la session ; base « nevarys » = valeur par défaut de nevarys/settings/local.py
+  (postgres://nevarys:…@localhost:5432/nevarys). Aucune variable DATABASE_URL pointant ailleurs n'était définie. Les données sont fictives. Les bases de recette
+  et de production sont sur la VM distante : non accessibles, non touchées. La base locale « nevarys_recette » (copie d'essai locale) n'a pas été modifiée.
+  Commit de code de référence : d64ec95 (aucune migration nouvelle depuis).
+2. ÉTAT AVANT
+  django_migrations : 100 lignes ; messaging.0002_appareil_push et operations.0021_action_mot_de_passe NON appliquées (migrate --plan : 2 opérations).
+  Volumétrie (lignes cumulées des tables du schéma public : 5 792 ; 100 tables) ; operations_auditevent 932 ; customers_client 34 ; orders_commande 64 ; catalog_produit 72.
+3. SAUVEGARDE ET RESTAURATION TESTÉE
+  pg_dump -Fc (hors dépôt, 614 322 octets, 968 entrées lisibles à pg_restore -l). Restauration complète dans une base jetable « nevarys_bis_restore » : mêmes 5 792 lignes,
+  100 tables, mêmes comptes (932 / 34 / 64 / 72). Restauration RÉELLEMENT TESTÉE avant la migration.
+4. APPLICATION
+  migrate --plan : messaging.0002 puis operations.0021. migrate : « Applying messaging.0002_appareil_push… OK » ; « Applying operations.0021_action_mot_de_passe… OK ».
+5. ÉTAT APRÈS
+  django_migrations : 102 lignes. migrate --check : code 0. makemigrations --check --dry-run : « No changes detected ». manage.py check : « no issues ».
+  Table nouvelle messaging_appareilpush : 0 ligne (attendu). operations_auditevent 932, customers_client 34, orders_commande 64, catalog_produit 72 : INCHANGÉS.
+6. RETOUR ARRIÈRE DOCUMENTÉ
+  (a) migrate operations 0020 puis migrate messaging 0001 (testé sur copie au LOT 00-BIS) ; (b) restauration : dropdb/createdb puis pg_restore de la sauvegarde
+  « sauvegarde-nevarys-avant-D4M.dump » (conservée hors dépôt dans le répertoire de travail de la session ; copie perdue à la fin de la session : refaire une sauvegarde avant toute action ultérieure).
+7. LIMITES : base fictive ; la sauvegarde est dans l'espace temporaire de la session. CRITÈRE : D-4M satisfait.
+==============================================================================

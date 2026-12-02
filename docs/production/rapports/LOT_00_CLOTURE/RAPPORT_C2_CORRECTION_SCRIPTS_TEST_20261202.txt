@@ -1,0 +1,22 @@
+==============================================================================
+NÉVARYS BEAUTY — CLÔTURE LOT 00 — C2 — CORRECTION LIMITÉE DES SCRIPTS DE TEST NAVIGATEUR
+==============================================================================
+Date : 2026-12-02 (UTC)     Autorisation : point 15 (scripts PRIVILÈGE et chemins d'exécution)     Statut : PASS
+
+1. PÉRIMÈTRE : 5 fichiers de scripts/interface-audit/ ; aucun comportement applicatif, aucun contrôle supprimé, aucune exigence d'accessibilité réduite.
+2. MODIFICATIONS
+  fidelite.js (barre de progression) : l'ancien test exigeait [role=progressbar][aria-valuenow] (absent d'un <progress> natif). Nouveau test, PLUS exigeant et correct :
+     exactement UNE barre de rôle progressbar (implicite ou explicite), avec NOM accessible non vide ET valeur numérique présente.
+  fidelite.js (16 largeurs) : le contrôle répétait process.exitCode ; il utilise désormais un compteur propre « debord » incrémenté à chaque dépassement horizontal > 1 px
+     (la détection par page est inchangée, elle incrémente le compteur avant d'émettre l'ÉCHEC).
+  avis.js, confirmation.js : le chemin des fixtures donné en argument est résolu par rapport au DOSSIER COURANT (path.resolve) ; le défaut reste ../../var/responsive/fixtures.json.
+  reseau.js, visionneuse.js : le chemin absolu codé en dur d'une machine (/home/user/nevarys-beauty/docs/v7/captures/…) est remplacé par <argument 2 ou docs/v7/captures>/… (même défaut).
+3. PREUVE QUE LES CONTRÔLES DÉTECTENT TOUJOURS LES VRAIES ANOMALIES (pages synthétiques, même logique, Chromium)
+  8 cas : progress natif avec nom et valeur → accepté ; role=progressbar explicite avec valeur → accepté ; progress SANS nom accessible → REFUSÉ ; aucune barre → REFUSÉ ;
+  deux barres → REFUSÉ ; role=progressbar sans aria-valuenow → REFUSÉ (ce cas a révélé une faille de ma première version — Number(null) = 0 —, corrigée avant exécution finale) ;
+  débordement provoqué (900 px dans 390 px) → détecté (518 px) ; page saine → aucun débordement. 8/8 conformes.
+4. RÉEXÉCUTION (base jetable recréée depuis un modèle, URL HTTP) : fidelite exit 0 (17 OK, 0 ÉCHEC — avant : 15 OK, 2 ÉCHEC) ; avis (chemin relatif) exit 0 (21 OK) ;
+   confirmation (chemin relatif) exit 0 (8 OK) ; reseau exit 0 (10 OK) ; visionneuse exit 0 (21 OK). Aucune capture parasite écrite dans docs/v7/captures/ lorsqu'un dossier est donné.
+5. QUALITÉ : ruff check et ruff format --check : verts ; node --check : syntaxe valide pour les 5 fichiers ; makemigrations --check : « No changes detected ».
+6. LIMITES : la logique de détection est vérifiée sur pages synthétiques et sur le site réel d'audit ; box, cartes, comptes n'ont pas été modifiés (réussissent sur base neuve).
+==============================================================================

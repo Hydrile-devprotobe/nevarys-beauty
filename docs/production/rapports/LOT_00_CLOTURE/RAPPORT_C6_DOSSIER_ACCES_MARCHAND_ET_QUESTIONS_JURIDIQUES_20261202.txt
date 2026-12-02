@@ -1,0 +1,61 @@
+==============================================================================
+NÉVARYS BEAUTY — CLÔTURE LOT 00 — C6 — D-12 : DOSSIER D'ACCÈS MARCHAND MOBILE MONEY ET QUESTIONS AU JURISTE CAMEROUNAIS
+==============================================================================
+Date : 2026-12-02 (UTC)     Statut : DOSSIER DE PRÉPARATION. Aucun prestataire n'est sélectionné. Aucun compte créé, aucune demande déposée, aucune clé, aucune transaction.
+Sources : RECHERCHE_BIS_S2 (paiements), S1 (données personnelles), S6 (droit de la consommation), R5/R6 du LOT 00. Les informations non lues sont marquées NON VÉRIFIÉ.
+
+PARTIE A — DOSSIER D'ACCÈS MARCHAND
+A1. DEUX FAMILLES D'API À DISTINGUER (exigence du propriétaire)
+  ENCAISSEMENT (collecte) : le client paie la commande par Mobile Money ; webhooks de confirmation ; remboursements.   Exigences : idempotence des créations, signature des webhooks, rapprochement.
+  DÉCAISSEMENT (transferts/payouts) : retrait des commissions des affiliés, remboursements sortants ; exige autorisation à deux niveaux, plafonds, liste de bénéficiaires, journal immuable.
+  Les deux ont des régimes d'agrément, des frais, des clés et des délais DIFFÉRENTS ; un prestataire peut offrir l'un sans l'autre.
+A2. CANDIDATS À ÉTUDIER (aucun retenu) ET ÉTAT DES CONNAISSANCES
+  Candidat                       Encaissement          Décaissement           État documentaire (LOT 00 / 00-BIS)
+  MTN Mobile Money (direct)      à étudier              à étudier              NON VÉRIFIÉ : site mtn.cm non lisible ; conditions d'accès marchand non lues
+  Orange Money (direct)          à étudier              à étudier              NON VÉRIFIÉ : pages tarifaires non lisibles ; orangemoney.orange.cm non autorisé
+  Agrégateur Notch Pay           annoncé (Cameroun, MTN MoMo/Orange Money) ; collecte ≈ 2,5 %*  annoncé (transferts ≈ 1 %*, retrait minimum 5 000 FCFA*, destinataires et 3 canaux)  *source commerciale unique (notchpay.co), à REVÉRIFIER ; vérification d'entreprise avant le réel ; webhooks HMAC SHA-256 ; AUCUN en-tête d'idempotence documenté ; le code du dépôt suppose « 409 = déjà créé » (non documenté)
+  Autres agrégateurs compatibles Cameroun   à identifier au lot 06 (comparaison formelle)   à identifier   NON ÉTUDIÉ
+A3. PIÈCES À PRÉPARER PAR LE PROPRIÉTAIRE (communes, à confirmer auprès de chaque prestataire — liste de travail, NON VÉRIFIÉE)
+  Existence légale de l'entreprise (immatriculation, numéro de contribuable), statuts, identité des dirigeants et bénéficiaires effectifs, compte bancaire d'entreprise, adresse, site de production
+  (CGV, mentions légales, politique de confidentialité, contact), description de l'activité et des flux (encaissement des ventes ; décaissement de commissions), volumétrie attendue, politique de
+  remboursement, contact conformité. Rien n'est à envoyer avant la validation juridique des flux (partie B).
+A4. CRITÈRES DE COMPARAISON PROPOSÉS (pour le lot 06) : couverture MTN et Orange ; encaissement ET décaissement ; frais (encaissement, décaissement, retrait) ; plafonds ; délais de règlement ; sandbox ;
+  signature des webhooks ; idempotence ; statuts de transfert ; réversibilité ; agrément du prestataire (CEMAC/COBAC) ; support en français ; conditions de résiliation ; pays de traitement des données (loi 2024/017) ;
+  réputation et incidents ; documentation. Choix définitif : après comparaison et VOTRE validation.
+A5. SÉCURITÉ ET CONFORMITÉ : aucune clé dans le dépôt, les rapports ou la conversation (secrets dans l'environnement d'exécution ; ils transiteront par le mécanisme dédié de l'environnement) ; sandbox d'abord ;
+  environnement de recette séparé de la production ; essais réels seulement sur autorisation distincte et montants minimaux ; journalisation sans données de carte ni secrets.
+
+PARTIE B — LISTE STRUCTURÉE DES QUESTIONS À SOUMETTRE À UN JURISTE CAMEROUNAIS (faits lus, puis question ; ne constitue pas un avis)
+B1. DONNÉES PERSONNELLES (loi n° 2024/017 du 23/12/2024 ; texte lu sur un scan, source unique)
+  Q1  L'échéance de conformité de 18 mois (art. 73) est calculée au 23/06/2026 : est-elle opposable à une plateforme qui n'est pas encore en production ? Date exacte et publication au Journal officiel ?
+  Q2  L'Autorité de protection : a-t-elle été créée (décret) ? Procédure et formulaire d'autorisation préalable (art. 19, 49, 55) ; délais ; coût ; un traitement « boutique » est-il soumis ?
+  Q3  Base légale : la loi énumère des dérogations au consentement (art. 9.2) sans mentionner le contrat ni l'intérêt légitime, mais l'art. 50 impose le consentement préalable : comment traiter l'exécution d'une commande ?
+  Q4  Quels champs peuvent être collectés pour une réservation (nom, téléphone, ville, quartier) ; durée de conservation (non chiffrée dans la loi) ; référentiel de l'Autorité ?
+  Q5  Enregistrement des appels du centre d'appels : information orale, consentement, durée de conservation, droit d'accès à l'enregistrement.
+  Q6  Transfert hors du Cameroun : l'hébergement du site et des sauvegardes à l'étranger est-il un « transfert » (art. 32, 60, 69) ? Conditions d'autorisation.
+  Q7  Partage de données avec des vendeurs affiliés : base légale, information, consentement préalable à la prospection (art. 41) ; quelles données un affilié peut-il voir ?
+  Q8  Le numéro Mobile Money et les transactions sont-ils des « données sensibles » (art. 48.2, « transactions bancaires ») ?
+  Q9  Liens de suivi et identifiants techniques (adresse IP, journaux) : statut ; durée de conservation ; registre des traitements (art. 29) ; notification de violation (art. 22).
+  Q10 Articulation avec la loi 2010/012 sur la cybersécurité et le rôle de l'ANTIC.
+B2. COMMERCE ÉLECTRONIQUE ET CONSOMMATION (lois 2010/021, 2011/012, 2015/018 ; décret 2011/1521)
+  Q11 Rétractation : 14 jours (loi 2011/012 art. 7), 15 jours (loi 2010/021 art. 20), 15 jours ouvrables (décret art. 13) : lequel s'applique à une réservation confirmée par appel, à un lien WhatsApp, à une commande en ligne ?
+  Q12 Parfums descellés : exception à la rétractation (hygiène) ? Le décret (art. 14) suppose la possibilité d'essayer le produit.
+  Q13 Une réservation sans paiement est-elle un « contrat » ou une intention ? À quel moment la confirmation du client (art. 17 de la loi 2010/021) est-elle requise ? Preuve de la confirmation par appel.
+  Q14 Mentions obligatoires, CGV, facture (obligatoire sauf sous 10 000 FCFA, loi 2015/018), prix en FCFA TTC ; déclaration du site marchand sous 30 jours (art. 27(3)) : procédure.
+  Q15 Appels sortants du centre d'appels vers des clients ayant réservé : « sollicitations téléphoniques non souhaitées » (loi 2015/018 art. 85 c) : un rappel de confirmation est-il permis ?
+  Q16 Garantie minimale de 6 mois pour le neuf : applicable aux parfums et cosmétiques ?
+B3. COMMISSIONS, AFFILIATION ET RETRAITS
+  Q17 Statut juridique d'un vendeur affilié (agent commercial OHADA, art. 216-233 de l'AUDCG, vendeur indépendant, salarié) ; contrat type ; obligations.
+  Q18 Interdiction des systèmes pyramidaux et des droits d'entrée (loi 2015/018 art. 80 h, 83) : une rémunération à un seul niveau, sans entrée ni rémunération du recrutement est-elle conforme ? Où est la limite ?
+  Q19 Le versement de commissions par Mobile Money exige-t-il un agrément (règlement CEMAC 04/18, COBAC) pour la plateforme ou suffit-il de passer par un prestataire agréé ? Qui est « émetteur » ?
+  Q20 Commission sur une vente annulée, refusée ou remboursée : régularisation légale (compensation, retenue) ?
+  Q21 Obligations d'identification (KYC) des affiliés avant retrait ; seuils ; lutte contre le blanchiment (CEMAC).
+B4. FISCALITÉ
+  Q22 TVA sur les ventes en ligne et sur les commissions ; retenues à la source sur les commissions versées aux affiliés ; déclarations ; régime d'un micro-entrepreneur affilié.
+  Q23 Facturation électronique et justificatifs ; conservation (loi 2010/021 art. 32 : données de transaction).
+  Q24 Taxe sur les paiements électroniques ou frais ; traitement comptable des fonds en transit.
+B5. QUESTIONS TRANSVERSALES
+  Q25 Hiérarchie des textes en cas de contradiction ; textes d'application manquants (déclaration des sites, Autorité de protection) ; jurisprudence.
+  Q26 Responsabilité en cas de litige avec un affilié ou un client ; clauses à inclure dans les CGV et le contrat d'affiliation ; juridiction compétente.
+  Q27 Statut des liens de suivi comme preuve électronique ; archivage probant.
+==============================================================================

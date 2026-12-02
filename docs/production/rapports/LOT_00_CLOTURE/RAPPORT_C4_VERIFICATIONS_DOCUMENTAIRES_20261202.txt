@@ -1,0 +1,57 @@
+==============================================================================
+NÉVARYS BEAUTY — CLÔTURE LOT 00 — C4 — DERNIÈRES VÉRIFICATIONS DOCUMENTAIRES
+==============================================================================
+Date : 2026-12-02 (UTC)     Statut : PASS avec réserves explicites (section 7)
+
+1. CONTRÔLE DE TRIANGULATION DE S5 (CONNECTIVITÉ) — réalisé par le coordinateur sur le rapport RECHERCHE_BIS_S5 (21 documents, 8 organismes déclarés)
+   Règle : « source unique faisant autorité » pour une spécification officielle n'est pas déclassée ; une statistique d'un producteur unique reste FAIBLEMENT étayée.
+   ID      Conclusion (résumé)                                                        Organismes indép.  Verdict               Action
+   S5-C1   Mobile dominant : 74,94 % des pages vues (StatCounter) ; 29,0 M connexions mobiles, 87,5 % 3G/4G/5G (DataReportal/GSMA)   2   FAIBLEMENT ÉTAYÉE   Conserver « mobile majoritaire » ; chiffres exacts datés et sourcés ; connexions ≠ personnes
+   S5-C2   Android 84 %, Chrome 82 %, marques Tecno/Samsung/Apple/Xiaomi/Infinix (StatCounter)                                        1   FAIBLEMENT ÉTAYÉE   Conserver comme ordre de grandeur ; Android Cameroun = Afrique (84,07 %) à revérifier
+   S5-C3   Forfaits ≈ 870 à 1 667 F/Go (calcul sur tarifs ART S1 2023) ; journalier ≈ 500 F/Go                                         1   FAIBLEMENT ÉTAYÉE   Reformuler « ordre de grandeur 2023, calcul de l'agent, non actualisé » ; ne pas utiliser pour un prix 2026
+   S5-C4a  Seuils Core Web Vitals (LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1) et repères de budget (web.dev)                                1   ÉTAYÉE (source unique faisant autorité : spécification du standard)   Conserver
+   S5-C4b  Médiane mondiale mobile ≈ 2,56 Mo dont 632 Ko de JavaScript (HTTP Archive 2025)                                             1   FAIBLEMENT ÉTAYÉE   Nuancer : valeurs internes divergentes (2 164 à 2 559 Ko selon les passages), données mondiales non ventilées
+   S5-C5   Aucune mesure de latence ni de débit mobile Cameroun lue                                                                    —   CONSTAT D'ABSENCE (non compté comme conclusion)   Conserver ; plan de mesure locale requis (lot 07)
+   S5-C6   Qualité de service mobile : sujet réglementaire (ART/MTN, nov. 2026)                                                          1   FAIBLEMENT ÉTAYÉE   Conserver avec attribution (déclaration rapportée par l'ART)
+   Résultat : 6 conclusions avec verdict (1 étayée, 5 faiblement étayées) + 1 constat d'absence ; aucune conclusion NON ÉTAYÉE.
+2. LES CONCLUSIONS NON ÉTAYÉES : RETRAIT OU REFORMULATION DANS LE RÉFÉRENTIEL DES DÉCISIONS FUTURES
+   Le référentiel à utiliser pour les lots suivants est : « conclusions ÉTAYÉES + FAIBLEMENT ÉTAYÉES (avec leur mention) » de RAPPORT_M6_TRIANGULATION, moins les 7 ci-dessous, avec les formulations suivantes.
+   R2-09   « Loi 2024/017 non vérifiée ; entrée en vigueur au 23/06/2026 »  → RETIRÉE. Remplacée par S1-C1/C2 : texte lu ; art. 73 = délai de conformité de 18 mois à compter de la promulgation, échéance calculée le 23/06/2026, échue.
+   R3-07b  « Caddy remplace un tampon type Nginx pour les clients mobiles lents » → RETIRÉE. Hypothèse à tester (client lent simulé) ; le Caddyfile ne configure pas de mise en tampon des requêtes.
+   R3-13   « Une région/CDN africain réduirait la latence vers le Cameroun » → RETIRÉE. Plan de mesure : TTFB, TLS et débit depuis des réseaux camerounais avant tout choix d'hébergement.
+   S2-07   « Smartphone 41,6 % converge avec 41,9 % d'internautes » → RETIRÉE (indicateurs différents) ; chaque chiffre est conservé séparément avec sa source.
+   S3-05   « Notch Pay : 5 à 30 s, 85-95 % de succès » → RETIRÉE (allégation commerciale non recoupée). Seule la description du flux est conservée.
+   S4-05   « Campost : entrepôt à Yaoundé, plateforme Bolamba, hubs aéroportuaires en 2026 » → RETIRÉE comme fait ; piste de veille.
+   S6-07   « Directive CEMAC 02/19-UEAC-639-CM-33 sur la protection des consommateurs » → RETIRÉE (non vérifiée).
+   Les 3 constats de code non étayés (C-08 append-only ; C-09 date de la performance ; C-10 CI rouge/994) sont corrigés dans les ERRATA (ERR-01, 02, 03, 09) et dans la mémoire.
+3. RÉCONCILIATION DES DÉCOMPTES DE LA MATRICE
+   Les 96 lignes du rapport M6 se décomptent ainsi (comptage direct des lignes « VERDICT » : ÉTAYÉE 49 ; FAIBLEMENT ÉTAYÉE 37 ; NON ÉTAYÉE 10) = 96.
+   La synthèse de M6 présente la même matrice en deux blocs : conclusions de recherche 86 = 42 étayées + 37 faibles + 7 non étayées ; constats de code 10 = 7 confirmés + 3 infirmés/non étayés.
+   Réconciliation : 42 + 7 confirmés = 49 étayées ; 7 + 3 = 10 non étayées ; 37 faibles ; total 96. Les deux présentations sont donc cohérentes (et non contradictoires).
+   Avec S5 : 96 + 6 conclusions = 102 lignes avec verdict → ÉTAYÉES 50 ; FAIBLEMENT ÉTAYÉES 42 ; NON ÉTAYÉES 10 (dont 7 de recherche et 3 de code déjà corrigées) ; + 1 constat d'absence.
+   Après retrait/reformulation des 7 conclusions de recherche non étayées et correction des 3 constats de code : 0 conclusion non étayée subsiste dans le référentiel utilisé pour les décisions futures.
+4. COHÉRENCE ENTRE RAPPORTS ET ERRATA
+   Contrôle par recherche de chaînes dans tous les rapports du LOT 00-BIS (« CI rouge », « non lue », « 994 tests du 28 », « 02/12 », « 23/06/2026 », « 144 documents », « append-only », « 409 »,
+   « 10 composants », « 3 à 6 ») : chaque occurrence se trouve dans un contexte de correction ou d'historique (errata, registre, matrice de triangulation, rapport consolidé) — AUCUNE ne présente
+   l'ancienne affirmation comme vraie. Deux formulations devaient être mises à jour et l'ont été : (a) le rapport consolidé LOT 00-BIS disait la recherche S5 « non contrôlée » → contrôlée ici ;
+   (b) le dossier d'arbitrage (D-9) comptait 36 domaines : le total est de 55 : 4 Notch Pay + 36 + 15 (voir RAPPORT_C5). Les rapports d'origine du LOT 00 restent inchangés, corrigés par les ERRATA ERR-01 à ERR-20.
+5. HYPOTHÈSES COMMERCIALES NON VÉRIFIÉES (aucune n'est une règle ; toutes sont à valider par vous, puis par des mesures)
+   H-01 Réservation de 4 h, 3 réservations actives par numéro, rappel sous 30 min en heures d'ouverture : paramètres pilotes, AUCUNE donnée sur le taux de joignabilité, de confirmation ou d'abus au Cameroun.
+   H-02 « Réservation en moins de 60 secondes » : seule une mesure scriptée existe ; non démontré avec des utilisateurs (D-13).
+   H-03 Un appel de confirmation réduit les annulations/refus : AUCUNE source lue (S3) ; hypothèse.
+   H-04 Les clients accepteront de réserver sans compte, sans e-mail, sans paiement : non testé.
+   H-05 Le paiement à la livraison (désactivé) sera rentable : aucun taux de refus trouvé ; à étudier.
+   H-06 Les vendeurs affiliés généreront des ventes avec des commissions : taux, seuils, délais = options du propriétaire ; aucune donnée de marché.
+   H-07 Mobile Money : frais, plafonds, délais de décaissement MTN/Orange et conditions d'accès marchand non vérifiés ; données Notch Pay = source commerciale unique.
+   H-08 Le SMS ou WhatsApp serviront de canal de lien de suivi : coûts, autorisations et fournisseur non étudiés ; wa.me n'est pas un envoi automatique.
+   H-09 Les smartphones Android d'entrée de gamme sur réseaux lents sont la cible : fondé sur StatCounter/DataReportal (sources uniques) ; aucune mesure terrain.
+   H-10 L'expiration d'un lien de suivi « adaptée » : durée non définie ; à fixer avec le lot 02.
+6. CONTRÔLE VISUEL DES 69 PAGES DES WIREFRAMES CORRIGÉS (PDF)
+   Méthode : 69 pages rendues à 40 dpi, 6 planches de contact relues une à une ; extraction de texte pour les pages modifiées ; PDF et PPTX : 69 pages / 69 diapositives, 16:9 (960 × 540 pt).
+   Résultat : AUCUN débordement ni troncature de texte dû aux corrections (couverture p.1, méthodologie p.4, comparaison p.60, tests p.65-66, versions p.68, exports p.69 relues).
+   Observations préexistantes, NON liées aux corrections et non corrigées (captures de pages réelles) : (a) p.16 — la capture « premier écran » du checkout desktop montre une bande d'en-tête dupliquée
+   au milieu du formulaire (artefact de capture pleine page avec en-tête fixe) ; (b) p.54-55 — les composants « feuille de filtres » et « étapes d'achat » sont recadrés de façon imparfaite ;
+   (c) p.66 — la ligne « Constaté le 2/12, à corriger » concerne l'en-tête à 1 440 px (constat du site, pas du dossier). Ces points sont enregistrés comme ANO-037 (faible) pour les wireframes cibles du LOT 01.
+   Limite : relecture à basse résolution (40 dpi) : les détails fins du texte des planches de captures ne sont pas relus ; les images sont inchangées depuis M7.
+7. RÉSERVES : S5 contrôlée par le coordinateur seul (pas d'agent indépendant) ; M6 n'a pas relu les sources primaires de R1-R5 ; la matrice reste un jugement documenté, pas une preuve juridique.
+==============================================================================

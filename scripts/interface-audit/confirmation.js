@@ -1,6 +1,6 @@
 // Vérifie le composant de confirmation (T007, T011, T012) dans Chromium. Base d'audit jetable uniquement.
 const { chromium } = require('playwright');
-const F = require(process.argv[2] || '../../var/responsive/fixtures.json');
+const F = require(process.argv[2] ? require('path').resolve(process.argv[2]) : '../../var/responsive/fixtures.json'); // chemin donné : relatif au dossier courant
 const W = 'http://workshop.localhost:8000';
 const ok = (nom, cond, detail = '') => { console.log(`${cond ? 'OK  ' : 'ÉCHEC'} ${nom}${detail ? ' — ' + detail : ''}`); if (!cond) process.exitCode = 1; };
 (async () => {

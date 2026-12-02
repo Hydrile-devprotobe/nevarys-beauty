@@ -29,7 +29,7 @@ const ok = (nom, cond, detail = '') => { console.log(`${cond ? 'OK  ' : 'ÉCHEC'
     await zoom.click();
     const debord = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     ok(`${l}px : aucun débordement horizontal`, debord <= 1);
-    if (l === 1280) await p.screenshot({ path: '/home/user/nevarys-beauty/docs/v7/captures/B025-visionneuse-1280.png' });
+    if (l === 1280) await p.screenshot({ path: `${process.argv[2] || 'docs/v7/captures'}/B025-visionneuse-1280.png` });
     await p.keyboard.press('Escape'); await p.waitForTimeout(150);
     ok(`${l}px : Échap ferme, focus rendu à l'image d'origine`, (await dlg.count()) === 0 && (await p.evaluate(() => document.activeElement.classList.contains('visuel-bouton'))));
     ok(`${l}px : aucune erreur JavaScript`, erreurs.length === 0, erreurs.join('|'));
