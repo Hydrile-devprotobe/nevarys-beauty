@@ -1,0 +1,92 @@
+NÉVARYS BEAUTY — TRANSFORMATION V1 PRODUCTION — REGISTRE DES DÉCISIONS
+=======================================================================
+Fichier de mémoire permanente. Mis à jour à chaque lot. UTF-8.
+Règle : en cas de contradiction, la décision explicite la plus récente du propriétaire prévaut.
+Dernière mise à jour : 2026-12-02 (LOT 00)
+
+-----------------------------------------------------------------------
+A. DÉCISIONS DU PROPRIÉTAIRE (validées)
+-----------------------------------------------------------------------
+DEC-001  Architecture Django existante conservée (28 applications, application mobile, composants V7). Audit pour décider
+         conserver / simplifier / optimiser / corriger / supprimer. Toute restructuration importante exige une
+         justification et la validation du propriétaire.
+DEC-002  Organisation multidisciplinaire : experts principaux, sous-spécialistes. Agents réels quand l'environnement le
+         permet ; ne jamais déclarer un agent non exécuté. Si l'imbrication est impossible : un seul niveau d'agents
+         sous la coordination de l'assistant, l'organisation fonctionnelle des expertises restant obligatoire.
+DEC-003  Recherche : au moins 10 sources distinctes, réellement lues, par sous-spécialiste et par mission ; un titre ou un
+         extrait de moteur de recherche ne compte pas ; triangulation à 3 sources indépendantes pour les conclusions
+         importantes ; ne jamais compléter artificiellement une bibliographie ; documenter blocages et dérogations ;
+         toute dérogation importante est soumise à validation.
+DEC-004  Autorisations par lot. LOT 00 : audit, lecture, recherche, agents, PostgreSQL de test, tests non destructifs,
+         documentation, rapports TXT, plan de transformation. Exclus : code métier, suppression de fonctionnalités,
+         modification destructive de la base, déploiement public, paiements ou transferts réels, paramètres de production.
+DEC-005  Mémoire documentaire dans docs/production/ : PROGRESS, DECISIONS, CHANGELOG, RISQUES, BLOCAGES,
+         REGISTRE_SOURCES, REGISTRE_EXPERTS, rapports/.
+DEC-006  Dépôt distant (décision 01) : commits et envois limités aux fichiers documentaires de la mission, sur la branche
+         de travail actuelle ; vérification précise des fichiers avant chaque commit et envoi ; aucune modification du
+         code métier, des migrations, des configurations sensibles, des dépendances ou des données ; interdiction de
+         fusionner dans la branche principale, de déclencher un déploiement ou de toucher à la production ; vérifier
+         qu'un commit documentaire ne déclenche pas de déploiement ; arrêt et signalement si l'environnement impose
+         l'envoi de modifications non autorisées.
+DEC-007  Décisions V7 D01–D19 : provisoirement applicables jusqu'à réévaluation et remplacement par une décision explicite.
+         Classement A conserver / B simplifier / C rendre facultative / D masquer ou désactiver / E reporter /
+         F supprimer après validation. Aucune suppression définitive pendant le LOT 00. Ne pas conserver une fonction
+         seulement parce qu'elle existe, ne pas en supprimer une utile seulement pour paraître minimaliste.
+DEC-008  Le compte client devient FACULTATIF : consulter, réserver et commander sans compte.
+DEC-009  Centre d'appels et commandes assistées dans la V1 : 4 cas (autonome ; téléphone ; WhatsApp ; via vendeur affilié)
+         sur le MÊME moteur de commandes, stocks et finance. Attribution à un affilié conservée si le centre d'appels
+         intervient ; attribution manuelle possible seulement si l'origine est vérifiable, autorisée, justifiée, tracée.
+         WhatsApp : intégration simple (partage de produits et de liens, contact direct, messages préremplis, commandes
+         saisies par les collaborateurs) ; pas de chatbot ni de WhatsApp Business API obligatoires.
+DEC-010  Administration extrêmement simple. Menus WORKSHOP et analyse BEAUTY intégrés au lot 00. Pour incidents,
+         conversions, rapports planifiés, filtres de contenus : aucune suppression ; analyser utilité, fréquence,
+         complexité, dépendances ; proposer conserver / simplifier / regrouper / masquer / désactiver / supprimer après
+         validation. Masquer un menu ne supprime pas les mécanismes de sécurité, de surveillance ou de traçabilité
+         (journaux techniques, alertes critiques, incidents de sécurité accessibles aux personnes autorisées).
+         Actions quotidiennes prioritaires : ajouter un produit, modifier un prix, gérer un stock, traiter une
+         réservation, confirmer une commande, organiser une livraison, consulter les encaissements, gérer les affiliés,
+         valider les commissions, autoriser les retraits.
+DEC-011  Autorisations de la mission V7 (déploiement de recette, APK) SUSPENDUES : ne pas modifier la recette déployée ni
+         l'APK, aucun déploiement public, aucune transaction réelle, aucun paramètre de production.
+DEC-012  Hiérarchie : PRIORITÉ 1 (cœur commercial obligatoire : boutique, catalogue, produits, stocks, réservations,
+         commandes, clients, centre d'appels, commandes assistées, WhatsApp, livraisons, vendeurs affiliés, liens
+         personnels, attribution des ventes, commissions, paiements et retraits Mobile Money, administration, finance,
+         sécurité) ; PRIORITÉ 2 (complémentaire, valeur démontrée sans compromettre la simplicité) ; PRIORITÉ 3
+         (non essentielle : masquer, désactiver, reporter ou supprimer après validation).
+DEC-013  Réservation = intention d'achat sans paiement immédiat. Parcours cible : lien → produit → variante et quantité →
+         nom, prénom, téléphone, ville, quartier → confirmation → réception automatique par l'entreprise → rappel par le
+         centre d'appels. Objectif : réservation en moins d'une minute, sans compte, formulaire directement sur la
+         fiche produit, sans repasser par accueil, catalogue ou panier intermédiaire. RÈGLES DE GESTION NON FIXÉES
+         (durée, blocage de stock, expiration, annulation, remise en disponibilité, conversion, non confirmées,
+         anti-abus) : options à présenter au propriétaire.
+DEC-014  Paiement à la livraison : option commerciale À ÉTUDIER, ni exclue ni activée (remplace la mention « non » du
+         28/11/2026 dans docs/v7/18-REFONTE-MENU-WORKSHOP.md).
+DEC-015  Finance : distinguer réservations, commandes confirmées, encaissements vérifiés, commissions en attente,
+         commissions disponibles et retraits réalisés. Aucune commission retirable sur la base d'une réservation non payée.
+DEC-016  Mobile Money : paiements ET retraits obligatoires en V1, aucun argent réel pour le moment ; développement et
+         vérification en environnement de test ; Notch Pay NON retenu définitivement : étude comparative documentée puis
+         validation du propriétaire ; clés API dans un environnement sécurisé, jamais dans les rapports, conversations
+         ou dépôt Git.
+DEC-017  Règles commerciales (commissions, affiliés, délais de disponibilité, seuils de retrait, rémunération) :
+         propositions argumentées avec options, avantages, inconvénients et conséquences financières ; décision finale du
+         propriétaire.
+DEC-018  PROMPT MASTER V2 = référentiel général. Il n'autorise PAS l'exécution automatique de tous les lots : un lot à la
+         fois, validation obligatoire entre chaque lot. En cas de contradiction, la directive la plus récente prévaut.
+DEC-019  Charte graphique Imperial Nocturne conservée. Simplicité, rapidité, minimalisme, réduction maximale du parcours.
+
+-----------------------------------------------------------------------
+B. DÉCISIONS PRISES PAR L'ASSISTANT DANS LE CADRE DU LOT 00 (à valider)
+-----------------------------------------------------------------------
+ASS-001  Rapports du lot 00 : dossier docs/production/rapports/LOT_00/, noms fixés par le propriétaire (décision 08)
+         suffixés de la date (AAAAMMJJ) pour respecter l'exigence d'horodatage du PROMPT MASTER V2.
+ASS-002  Le branchement sur une branche dédiée (PROMPT MASTER V2, lot 00) est reporté : la session impose la branche
+         actuelle ; les documents du lot 00 y sont enregistrés. Une branche dédiée au code sera à autoriser au lot 01.
+ASS-003  Tests navigateur du lot 00 exécutés sur une COPIE ISOLÉE de la base locale (nevarys_lot00), restaurée depuis une
+         sauvegarde vérifiée, afin de ne rien modifier dans la base de développement.
+ASS-004  Demande d'autorisation réseau (2 demandes, 36 domaines de documentation) acceptée par le propriétaire pour
+         permettre la lecture des sources ; voir BLOCAGES.txt.
+
+-----------------------------------------------------------------------
+C. DÉCISIONS EN ATTENTE DU PROPRIÉTAIRE
+-----------------------------------------------------------------------
+Voir RAPPORT_CONSOLIDE_LOT_00 (section « Décisions à arbitrer »).
