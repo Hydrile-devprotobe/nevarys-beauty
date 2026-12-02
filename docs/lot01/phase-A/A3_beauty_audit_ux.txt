@@ -1,0 +1,475 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 01 — PHASE A — MISSION A3
+AUDIT UX ET ARCHITECTURE DE L'INFORMATION DE LA BOUTIQUE BEAUTY + ARCHITECTURE DJANGO DES TEMPLATES (audit de code)
+==============================================================================
+Date de consultation / d'audit : 2026-12-02. Dépôt : /home/user/nevarys-beauty (LECTURE SEULE : aucun fichier du dépôt modifié, aucun serveur, aucun test, aucune base touchée).
+Seul fichier écrit : ce rapport (les fichiers intermédiaires ont été fusionnés puis supprimés).
+Convention : FAIT = lu dans le code (preuve fichier:ligne). HYPOTHÈSE = déduction non démontrée. RECOMMANDATION = option de conception, jamais règle commerciale.
+« NON TROUVÉ » = cherché, absent. « NON VÉRIFIÉ » = non lu ou non exécuté. Les numéros de ligne sont ceux du dépôt au commit c794b5f.
+Charte « Imperial Nocturne » : conservée (tokens CSS --nx-*, static/css/nevarys.css:22-52) ; ce rapport n'en propose aucun remplacement.
+
+------------------------------------------------------------------------------
+0. SYNTHÈSE (à lire d'abord)
+------------------------------------------------------------------------------
+S1. La boutique actuelle est une boutique de PANIER + PAIEMENT MOBILE MONEY IMMÉDIAT. Elle n'a ni réservation, ni canal « centre d'appels », ni WhatsApp fonctionnel
+    (aucun « wa.me » dans le code : recherche exhaustive hors docs/design, 0 résultat ; seul un lien de profil saisi en administration s'affiche en pied de page :
+    entreprise/models.py:27,55 ; storefront/templates/storefront/base.html:62). Parcours fiche → soumission = 3 écrans, 7 champs obligatoires, 8-9 interactions
+    (cartographie LOT 00, vérifiée par sondage : §6).
+S2. Le formulaire de réservation de DEC-203 est RÉALISABLE SANS REFONTE des gabarits : la fiche produit est un seul partiel réutilisable (storefront/_fiche.html), le bloc d'achat
+    est isolé (barre-achat, _fiche.html:24-27), les composants de champ existent (storefront/achat/_champ.html), la validation téléphone/quartier existe (orders/services.py:149-188 ;
+    customers/forms.py:160-209). Mais le modèle de données ne le permet pas tel quel : Commande exige e-mail, opérateur, total… (orders/models.py:72-120) → NOUVEL objet « réservation » (ou assouplissement
+    contrôlé) ; le mot « Reservation » est DÉJÀ pris (ligne de stock, orders/models.py:183) : collision de nom à éviter.
+S3. Pièges propres à la fiche (voir §10) : (a) le choix de variante recharge toute la page (GET auto-soumis, _fiche.html:14-17, static/js/beauty.js:3-9) → un formulaire placé sur la même page PERDRAIT les champs saisis ;
+    (b) _fiche.html est AUSSI rendu par l'aperçu WORKSHOP (workshop/catalogue.py:364) avec la variable `apercu` → tout nouveau bloc doit respecter `not apercu` ; (c) aucun champ quantité n'existe aujourd'hui ;
+    (d) l'option « Mon quartier n'est pas dans la liste » (commande.html:30) mène à un refus serveur (orders/services.py:175 ; test storefront/tests/test_achat.py:80) : impasse à ne PAS reproduire.
+S4. Le suivi par jeton existe et est sain techniquement (cartographie LOT 00) mais l'ÉCRAN contredit DEC-204 : il dit « Ne le partagez pas » (suivi.html:41) alors que DEC-204 veut un lien copiable/partageable ;
+    il n'a ni bouton copier, ni expiration, ni révocation, ni état « réservation expirée/annulée » au sens réservation. De plus la frise « Étapes » affiche telles quelles des phrases internes
+    (« Paiement incohérent : montant constaté … », « rapprochement manuel requis » : payments/services.py:107,119,133,166,311 → suivi.html:44) : constat NOUVEAU de cet audit (§9.4).
+S5. Navigation : l'en-tête mélange 8 éléments (Boutique, collection en avant, N catégories, recherche, devise, suivi, compte, panier, menu) ; 4 pages publiques n'ont AUCUN lien entrant dans les gabarits
+    (/faq/, /a-propos/, /collections/, /assistant/ : recherche de `{% url %}` et de liens en dur, 0 résultat) ; la recherche ne porte que sur nom produit + nom catégorie (catalog/vitrine.py:92), sans insensibilité aux accents (aucun `unaccent` dans le code : recherche exhaustive).
+S6. Chargement : 1 feuille CSS unique de 103 787 octets (≈ 21,8 Ko compressée gzip -9, mesure locale) pour BEAUTY ET WORKSHOP ET comptes (includes/tete.html partagé), 3 scripts BEAUTY (≈ 18,4 Ko bruts, ≈ 5,8 Ko gzip) + suivi.js,
+    polices : Manrope préchargée, Playfair non préchargée ; CSP stricte sans inline (core/middleware.py:3-16) : les gabarits n'ont AUCUN style= ni <script> en ligne (recherche : 0) — bonne base pour l'intégration.
+Vérifications de la cartographie LOT 00 : 5 affirmations sondées (en réalité 8 contrôlées), 8 confirmées, 0 infirmée (§6.3).
+
+------------------------------------------------------------------------------
+1. OBJECTIFS
+------------------------------------------------------------------------------
+O1 Cartographier l'information de la boutique BEAUTY actuelle (routes, gabarits, composants, chargement CSS/JS, formulaires, états, navigation, recherche, suivi, pages légales/aide).
+O2 Pour chaque écran : fonction, éléments, champs, libellés, nécessité (indispensable / utile / superflu), simplification possible, selon « chaque information, action, écran, champ et libellé doit être justifié ».
+O3 Mesurer les écarts entre le parcours actuel et la réservation directe validée (DEC-203/204) : créer / adapter / réutiliser.
+O4 Décrire l'architecture Django d'intégration (gabarits, composants, navigation, permissions, point de branchement du formulaire, compatibilité, migration progressive) SANS rien modifier.
+O5 Lister les textes et libellés à simplifier avec fichier:ligne.
+Mission d'AUDIT DE CODE : pas de recherche web ; la règle des « 10 sources » vise les missions de recherche (non applicable). Aucune source externe n'a été lue ni citée par ce rapport.
+
+------------------------------------------------------------------------------
+2. SOURCES ET DÉCOMPTE
+------------------------------------------------------------------------------
+2.1 Documents INTERNES lus (consultation 2026-12-02 ; lecture « entière » sauf mention « ciblée » ; pertinence Cameroun : directe, c'est le produit)
+ Type « code / gabarit » (36 fichiers) :
+  nevarys/urls_beauty.py (entier) ; nevarys/hosts.py ; customers/urls.py ; assistant/urls.py ; media/urls.py ;
+  storefront/views.py (entier) ; storefront/achat.py (ciblé : l.1-250, 352-545) ; storefront/legal.py ; storefront/templates/storefront/{base,produit,_fiche,_carte,boutique,collection,collections,accueil,_accueil_contenu,
+  _ouverture_campagne,_atouts,_vedette,erreur,404}.html ; storefront/templates/storefront/achat/{commande,_champ,panier,suivi,retrouver,aide,_politiques,sav,retour}.html ;
+  storefront/templates/storefront/legal/{hub,texte,cookies}.html (cookies : ciblé) ; templates/includes/{tete,messages,icone,icones}.html (icones : ciblé) ;
+  static/js/{beauty,menu,composants,suivi}.js ; static/css/sans-js.css ; static/css/nevarys.css (ciblé : tokens, focus, champs, étapes, médias) ;
+  core/middleware.py ; core/context_processors.py ; core/journal_gunicorn.py ; nevarys/settings/{base,production}.py (ciblé) ; deploy/gunicorn.conf.py, deploy/Caddyfile (ciblé) ;
+  customers/forms.py (entier) ; customers/middleware.py ; customers/templates/customers/{base_compte,inscription,_champ_case}.html ; messaging/templates/messaging/{contact,_formulaire_message}.html ;
+  orders/models.py (ciblé) ; orders/services.py (ciblé : 140-200, 296-460) ; payments/services.py (ciblé : 100-235, 282-313) ; catalog/vitrine.py (ciblé : produits) ; catalog/models.py (ciblé : Variante, ZoneLivraison) ;
+  media/templatetags/medias.py ; entreprise/models.py, entreprise/diagnostic.py (ciblé) ; accounts/roles.py (ciblé : l.10-13, PERMISSIONS) ; workshop/sections.py, workshop/context_processors.py (ciblé) ;
+  boxes/templates/boxes/coffret.html, giftcards/templates/giftcards/personnaliser.html, assistant/templates/assistant/page.html, contents/templates/contents/faq.html (entiers) ;
+  en-têtes (h1 + noms de champs) de 58 autres gabarits des applications boxes, giftcards, loyalty, promotions, contents, reviews, messaging, customers (lecture ciblée par extraction).
+ Type « décisions / rapports du dépôt » (6) :
+  docs/production/DECISIONS.txt (DEC-201 à DEC-224, ciblé : DEC-201 à 207) ; LOT_00/CARTOGRAPHIE_PARCOURS_UTILISATEURS_20261202.txt (entier, réutilisé) ;
+  LOT_00/ANALYSE_COMMANDES_ASSISTEES_20261202.txt (plan lu, §4 ciblé) ; LOT_00_BIS/ERRATA_LOT_00_BIS_20261202.txt (entier) ; LOT_00_CLOTURE/RAPPORT_C4_VERIFICATIONS_DOCUMENTAIRES_20261202.txt (§1-2, 5 : conclusions retirées) ;
+  LOT_00_BIS/RECHERCHE_BIS_S5_CONNECTIVITE_20261202.txt (tableau des sources seulement, via C4).
+2.2 Décompte : DOCUMENTS lus = 42 fichiers de code/gabarit nommés individuellement + 58 gabarits en-tête seul + 6 documents de décisions/rapports ; ORGANISMES INDÉPENDANTS externes = 0 (audit de code, aucune source externe).
+    Aucune triangulation externe n'est donc possible ni revendiquée ; les constats de code sont des FAITS vérifiables (confiance ÉLEVÉE pour ce qui est lu, « NON VÉRIFIÉ » pour ce qui exigerait une exécution).
+2.3 Rapports « déjà documenté » réutilisés (non refaits) : CARTOGRAPHIE_PARCOURS_UTILISATEURS (parcours, états, réservation de stock 15 min, jeton) ; ANALYSE_COMMANDES_ASSISTEES (absence d'objet réservation, états finance) ;
+    RECHERCHE_BIS_S5 / RAPPORT_C4 (connectivité : mobile majoritaire, seuils Core Web Vitals = spécification web.dev ; conclusions faiblement étayées signalées) ; ERRATA (ERR-01 : LCP de laboratoire 1,156 s à 2,432 s, mesures du 28/11/2026 ; ERR-15 : cible tactile 24 px « sauf exceptions »).
+    Conclusions RETIRÉES du C4 (R2-09, R3-07b, R3-13, S2-07, S3-05, S4-05, S6-07) : NON réutilisées ici.
+
+------------------------------------------------------------------------------
+3. CARTE DE L'INFORMATION ACTUELLE (arborescence des routes publiques BEAUTY)
+------------------------------------------------------------------------------
+Mécanisme : un hôte = une surface ; l'URLconf BEAUTY est nevarys/urls_beauty.py (nevarys/hosts.py:17-21) ; WORKSHOP est séparé (urls_workshop) : aucune route staff dans BEAUTY (urls_beauty.py:1).
+Volumes (comptage de lignes `path(`) : urls_beauty.py = 140 entrées dont 63 « api/ » (API mobile) et 77 non-API (dont 3 include : medias, compte, assistant) ; customers/urls.py = 26 ; assistant = 1 ; media = 1.
+Pour une intégration : les routes HTML « boutique » représentent ≈ 100 URL ; l'API mobile (63) est un contrat à ne pas casser (mobile/README.md : NON LU, cité par storefront/views.py:272).
+
+ARBORESCENCE (↳ = enfant ; [N] = lien entrant depuis l'en-tête H, le pied F, un autre écran X ; [∅] = aucun lien entrant dans les gabarits ; (L) = ligne de urls_beauty.py)
+
+/  Accueil (L18) [H logo]
+├─ /boutique/ (L19) [H, F]  ?cat= ?q= ?marque= ?famille= ?prix_min= ?prix_max= ?dispo=1 ?tri=
+│   └─ /produit/<slug>/ (L22) [cartes, recherche]  ?variante=<SKU> (noindex)
+├─ /collections/ (L20) [∅]  → /collection/<slug>/ (L21) [H si mise en avant, F]
+├─ /coffrets/ (L29) [F] → /coffrets/<slug>/ (L30)
+├─ /box/ (L31) [F] → /box/<slug>/ (L32) → /configurer/ (L33) → /abonner/ (L34) ; /abonnement/recapitulatif/ (L35)
+├─ /promotions/ (L26) [lien depuis détail seulement] → /promotions/<slug>/ (L27) ; POST /panier/code/ (L28)
+├─ /conseils/ (L36) → /conseils/<slug>/ (L37) → /video/ (L38) ; /faq/ (L39) [∅] ; /a-propos/ (L40) [∅]
+├─ /cartes-cadeaux/ (L50) → /<montant>/ (L51) ; POST /panier/carte/ (L52)
+├─ /assistant/ (assistant/urls.py) [∅] : page « Fonction non activée » (assistant/page.html:6)
+ACHAT
+├─ /panier/ (L72) [H icône, F] ; POST /panier/ajouter/ (L73) ; POST /panier/modifier/ (L74)
+├─ /commande/ (L75) ; /commande/retour/ (L76) ; /paiement-simule/<ref>/ (L90, recette) ; /paiements/notifications/<fournisseur>/ (L91, serveur à serveur)
+SUIVI ET APRÈS-VENTE
+├─ /suivi/ (L77) [H icône, menu mobile, F] : « retrouver » (référence + téléphone)
+└─ /suivi/<jeton>/ (L78) → statut (JSON, L79) ; sav (L80) ; avis/<ligne>/ (L81) ; annuler/ (L82) ; retour/<type>/ (L83) ; remboursement/ (L84) ; recu/ (L85) ; justificatif.pdf (L86)
+AIDE, LÉGAL
+├─ /aide/ (L87) [H menu mobile, F] « Livraison, retours et conditions » ; /contact/ (L41) [F] ; /contact/<jeton>/ (L42) ; /contact/<jeton>/piece/<id>/ (L43)
+├─ /legal/ (L88) [F] → /legal/<cgv|cgu|confidentialite|livraison|retours|cookies>/ (L89 ; storefront/legal.py:16-23)
+COMPTE (customers/urls.py : 26 routes) : /compte/ + inscription, verification, bienvenue, connexion, deconnexion, mot-de-passe-oublie(3), profil, adresses(5), preferences, securite(3), confidentialite(5), commandes, favoris(2)
+  + messagerie(5) + notifications(2) + cartes-cadeaux(2) + fidélité (7 : club, historique, niveaux, récompenses ×2, utiliser, parrainage ×2) + abonnements (8) + /parrainage/<code>/ (invitation publique)
+TECHNIQUE : /robots.txt (L155 ; Disallow /panier /commande /suivi /api/ ?variante=, storefront/views.py:229-237), /healthz, /readyz, /medias/<uuid>/<empreinte>/<largeur>.webp, /application/ (lien en dur base.html:65 ; fichier servi par Caddy, deploy/application/index.html)
+API MOBILE : /api/* (63 routes) — hors périmètre UX, à conserver (DEC-201 : aucune suppression sans autorisation).
+
+Constats d'information (FAITS) :
+ F-I1 Pages orphelines côté gabarits : /faq/, /a-propos/, /collections/, /assistant/ (0 lien entrant) ; /promotions/ et /cartes-cadeaux/ ne sont liées que depuis des écrans internes ; /conseils/ seulement entre ses propres pages.
+      NON VÉRIFIÉ : liens saisis en base (bannière promotions : base.html:17 `banniere.lien` ; contenus).
+ F-I2 L'en-tête (base.html:22-35) n'expose aucune page d'aide ni de contact ; l'aide n'est accessible que par le menu mobile (l.43) et le pied (l.66).
+ F-I3 Le pied de page contient 3 colonnes + 4 « assurances » + coordonnées + réseaux + moyens de paiement : 6 blocs d'information (l.47-72).
+ F-I4 Aucune page « Comment réserver / comment ça marche » ni « Nous joindre par WhatsApp/téléphone » n'existe : NON TROUVÉ (contact = formulaire e-mail, contact.html:5-13).
+
+------------------------------------------------------------------------------
+4. GABARITS, COMPOSANTS RÉUTILISABLES, CHARGEMENT CSS/JS, CSP, WHITENOISE
+------------------------------------------------------------------------------
+4.1 Hiérarchie des gabarits (FAITS)
+ - Un seul gabarit de base BEAUTY : storefront/templates/storefront/base.html (74 lignes). 48 gabarits l'étendent directement + 32 via customers/base_compte.html (menu compte à 15 liens, base_compte.html:6-21) ;
+   1 gabarit étend une variable `base_gabarit` (messaging/conversation.html:1, mécanisme NON ÉTUDIÉ). WORKSHOP et comptes staff ont leurs propres bases (workshop/base.html, comptes/base.html) mais incluent le MÊME includes/tete.html.
+ - Blocs exposés par base.html : titre, description, canonique, contenu (l.5-8, 46). Pas de bloc « extra_head », « scripts » ni « actions de pied » : un écran qui doit charger un script le fait DANS le bloc contenu
+   (ex. suivi.html:78 `<script src=… defer>` à l'intérieur de <main>, avec un `{% load static %}` placé dans l'attribut src : fonctionnel mais atypique).
+ - Contexte commun : core/context_processors.py:6-22 (surface, bandeau d'environnement, profil entreprise, logo, bannière) + `_contexte()` des vues (storefront/views.py:51-60 : marché, nb_panier, catégories, collection mise en avant, favoris).
+   Chaque vue BEAUTY doit appeler `_contexte(request)` : si elle l'oublie, l'en-tête perd panier/catégories (ex. suivi, achat.py:405 l'appelle bien). → point de fragilité pour de nouvelles vues.
+ - Gabarits d'erreur par surface : core/views.py:100 charge `storefront/{code}.html` ou `workshop/{code}.html` ; 400/403/404/500 existent (storefront/templates/storefront/).
+4.2 Composants réutilisables (FAITS) — AUCUN `inclusion_tag` n'est utilisé (recherche : 0) ; la réutilisation passe par `{% include %}` de partiels et 4 tags/filtres :
+ - Partiels : storefront/_carte.html (carte produit, 6 usages), _fiche.html (fiche, 2 usages dont l'aperçu WORKSHOP), _accueil_contenu.html (accueil + aperçu campagne WORKSHOP : workshop/campagnes.py:157), _atouts.html, _vedette.html,
+   _ouverture_campagne.html, achat/_champ.html (champ + label + aide + erreurs ; utilisé par inscription, commande, cartes cadeaux, messagerie), achat/_politiques.html, customers/_champ_case.html (case à cocher), customers/_erreurs.html,
+   includes/icone.html (icône SVG par symbole), includes/icones.html (sprite SVG inline : 39 symboles, 4 636 octets, injecté dans CHAQUE page, base.html:12), includes/messages.html, includes/tete.html.
+ - Tags : catalogue.fcfa (formatage prix), url_fiche ; medias.image_media (image responsive : srcset WebP, width/height, loading=lazy ou fetchpriority=high, media/templatetags/medias.py:26-45) ; contenus (filtre).
+ - Composants CSS/JS « maison » nommés dans composants.js : toasts (messages Django → notifications), squelettes d'image, panneau latéral/feuille (filtres), dialogue de confirmation (menu.js:31-85), envoi unique des formulaires (menu.js:93-106),
+   visionneuse d'images (beauty.js:86-137), compte à rebours (beauty.js), copie de lien (beauty.js : `[data-copier]`, déjà prêt pour « copier le lien de réservation »), sélection de champ lecture seule `[data-selectionner]`.
+ - Pas de composant « formulaire Django générique » : chaque formulaire est un gabarit écrit à la main ; CommandeForm est rendu champ par champ (commande.html:20-57) avec des morceaux de HTML en dur (téléphone, quartier, opérateur) plutôt que par _champ.html.
+4.3 Chargement CSS/JS (FAITS, mesures locales en lecture seule)
+ | Ressource | Chargement | Taille brute | Compressée (gzip -9, mesure locale ; Caddy active zstd+gzip, Caddyfile:39) |
+ | css/nevarys.css | <link> bloquant, toutes pages BEAUTY + WORKSHOP (tete.html:7) | 103 787 o (1 201 lignes, 46 @media) | ≈ 21 758 o |
+ | js/menu.js + composants.js (tete.html:10-11) + beauty.js (base.html:9) | defer | 5 166 + 3 912 + 9 360 = 18 438 o | ≈ 5 753 o (3 fichiers concaténés) |
+ | js/suivi.js | uniquement /suivi/<jeton>/ (suivi.html:78) | 836 o | NON MESURÉ |
+ | css/sans-js.css | <noscript> (tete.html:9) | 647 o | — |
+ | fonts/manrope-latin-wght.woff2 | preload (tete.html:8) | 24 836 o | déjà compressée |
+ | fonts/playfair-display-latin-wght.woff2 (+ italic) | non préchargées, font-display: swap (nevarys.css:8-19) | 38 404 o (+38 804 o) | déjà compressées |
+ | sprite icônes | inline dans chaque HTML (base.html:12) | 4 636 o | — |
+ Observations : (1) une seule feuille couvre BEAUTY, WORKSHOP et comptes : toute règle propre à la réservation augmente le poids de TOUTES les pages (HYPOTHÈSE : un découpage « fichier par surface » réduirait le CSS BEAUTY ; NON MESURÉ : part réellement utilisée par BEAUTY).
+ (2) inter-latin-wght.woff2 (48 256 o) est présent dans static/fonts mais aucune référence n'a été trouvée dans nevarys.css (recherche « Inter » : 0 ligne) : probablement inutilisée (NON VÉRIFIÉ pour les gabarits WORKSHOP).
+ (3) Le commentaire de tete.html:6-7 affirme une mesure (« +150 à +250 ms sur 3G rapide ») dont la source n'est pas dans le dépôt lu : NON VÉRIFIÉ.
+ (4) Performance de laboratoire déjà documentée : LCP 1,156 s à 2,432 s (28/11/2026, ERRATA ERR-01) ; aucune mesure sur réseau camerounais (S5-C5 : constat d'absence).
+4.4 CSP et statiques (FAITS)
+ - CSP envoyée sur toutes les surfaces (core/middleware.py:3-16, :25) : default-src 'self' ; img-src 'self' data: ; style-src 'self' ; script-src 'self' ; font-src 'self' ; connect-src 'self' ; form-action 'self' ; frame-ancestors 'none' ; base-uri 'none' ; object-src 'none'.
+   Conséquences de conception : interdits = style="" en ligne, <script> en ligne, onclick=, polices/CDN/images externes, formulaires postant vers un autre domaine, iframes. Le code existant s'y conforme (0 occurrence de style=, <script>, <style>, onclick=, onchange= dans 100+ gabarits).
+   → un lien « wa.me » est un SIMPLE <a href> (autorisé : la CSP ne contrôle pas la navigation par lien) ; un envoi automatique serait de toute façon impossible ici (DEC-204).
+   → form-action 'self' : le formulaire de réservation doit poster sur le même domaine (OK).
+ - WhiteNoise : middleware en 3e position (base.py:70-73) ; en production CompressedManifestStaticFilesStorage (production.py:106-109, noms versionnés) et WHITENOISE_MAX_AGE = 31 536 000 s (production.py:110) ; en développement 3 600 s (base.py:186).
+   Conséquence : toute modification de CSS/JS exige `collectstatic` (manifest) ; les fichiers sont immuables 1 an : ne jamais éditer un fichier publié sans changer de contenu (le hash change : sûr).
+ - Cache HTTP des pages : @never_cache sur panier/commande/suivi (achat.py) ; produit/boutique/accueil sans décorateur (pages avec jeton CSRF dans les formulaires : non cachables publiquement ; HYPOTHÈSE : un formulaire de réservation sur la fiche renforce ce point, pas de cache partagé de la fiche).
+ - Référencement : fiche canonique avec noindex pour ?variante= (views.py:215 ; robots.txt) : l'URL à variante est exclue du référencement ; un lien direct de réservation « /produit/<slug>/?variante=SKU » serait donc NON INDEXÉ (compatible partage WhatsApp, pas de besoin SEO).
+4.5 Accessibilité et conventions déjà en place (FAITS) : lien d'évitement (base.html:13) ; <main tabindex=-1> (l.46) ; aria-current sur la navigation ; labels explicites ; messages en role=status/alert ; résumé d'erreurs focalisé (commande.html:16 + beauty.js:44) ;
+   cibles tactiles ≥ 48 px pour champs/boutons (nevarys.css:143,177), 40 px pour boutons « compact » (l.163) — au-dessus du minimum de 24 px de WCAG 2.5.8 (ERR-15) ; focus visible (l.118-119) ; prefers-reduced-motion (l.238) ;
+   formulaires utilisables sans JavaScript (sans-js.css ; envoi auto de variante a un repli <noscript>, _fiche.html:19). NON VÉRIFIÉ par outil : contrastes, lecteurs d'écran, tests sur smartphone d'entrée de gamme.
+
+------------------------------------------------------------------------------
+5. FORMULAIRES ACTUELS (champs, validation, messages, labels, autocomplétion, inputmode, aria)
+------------------------------------------------------------------------------
+5.1 Commande (CommandeForm, storefront/achat.py:174-214 ; gabarit commande.html) — 8 champs déclarés, 7 obligatoires
+ | Champ | Type / libellé | Oblig. | Autocomplétion / inputmode | Validation serveur et message | Observations |
+ | zone | radio, « Ville de livraison » (achat.py:175) | oui | — | « Choisissez une ville de livraison desservie. » (orders/services.py:169) | rendu en cartes ; frais+délai affichés (commande.html:22) |
+ | quartier | <select> filtré par ville (JS, beauty.js:29-40), « Quartier » (achat.py:176) | oui | aucun | « Nous ne livrons pas encore ce quartier. Quartiers desservis : … » (services.py:175) | option « Mon quartier n’est pas dans la liste » (commande.html:30) = IMPASSE (refus) |
+ | repere | texte, « Repère de livraison » + aide « Aide le livreur à trouver l’adresse. » (achat.py:177-182) | non | autocomplete=off | — | facultatif ; superflu pour une réservation (collecté par le centre d'appels) |
+ | nom | texte, « Nom complet » (achat.py:183) | oui | autocomplete=name | « Indiquez votre nom complet. » (services.py:183) ; ≥ 2 caractères | UN seul champ : PAS de prénom/nom séparés |
+ | telephone | texte avec préfixe +237 affiché (commande.html:40), « Téléphone de livraison » (achat.py:184-188) | oui | tel-national, inputmode=tel, maxlength 20 | libphonenumber, région CM (services.py:156-162) ; « Saisissez un numéro camerounais valide, par exemple 6 99 00 00 00. » (l.180) | bonne base réutilisable ; aide « Il peut différer du compte Mobile Money débité » inutile sans paiement |
+ | email | email, « E-mail pour le reçu » (achat.py:189-193) | OUI | autocomplete=email | « Saisissez une adresse e-mail valide pour recevoir le reçu. » (services.py:186) | DEC-204 : facultatif en cible |
+ | operateur | radio MTN / Orange, « Opérateur Mobile Money » (achat.py:194-198) | oui (présélection MTN, commande.html:51) | — | « Choisissez MTN MoMo ou Orange Money. » (services.py:301) | à supprimer pour réservation (DEC-203) |
+ | cgv | case, « J’accepte les conditions de vente et la politique de retours. » (achat.py:199-202) | oui | — | « Acceptez les conditions de vente pour continuer. » (achat.py:201) | à adapter (consentement minimal, texte juridique : décision du propriétaire/juriste) |
+ | total_attendu | caché (contrôle de prix) | — | — | message « Le total a changé : … » (services.py:394) | utile seulement si un prix est figé ; à conserver comme garde-fou en cible |
+ Mécanismes : novalidate (commande.html:5) → toute validation est serveur ; résumé d'erreurs en haut (l.16) ; erreurs par champ avec role=alert (_champ.html) ; aria-invalid et aria-describedby posés SEULEMENT sur quartier et téléphone (l.27, 40), pas sur nom/e-mail (rendus par _champ.html : `{{ champ }}` sans aria-invalid : NON VÉRIFIÉ côté widget).
+ Double soumission : script d'envoi unique (menu.js:93-106) ; aucune clé d'idempotence côté web (achat.py:280-291, cartographie LOT 00).
+5.2 Autres formulaires publics (champs principaux)
+ | Formulaire | Champs | Oblig. | Remarques |
+ | Recherche (en-tête, boutique) | q (search, maxlength 80, enterkeyhint=search) | — | base.html:29,37 ; boutique.html:11 ; DEUX champs de recherche dans l'en-tête (bureau + menu mobile) et un 3e dans la page boutique |
+ | Filtres boutique | marque (select), famille olfactive (select), prix min/max (number, step 500, inputmode numeric), disponibles (case), tri (select), cat (caché) | tous facultatifs | boutique.html:16-23 ; 4 filtres + tri pour un catalogue de taille NON VÉRIFIÉE (démo : ≈ 11 quartiers, catalogue de démo) |
+ | Code promo / carte cadeau | code (texte, autocapitalize=characters, autocomplete=off) ×2 | facultatifs | panier.html:35-42 |
+ | Retrouver une commande | reference (NV-XXXXXX, maxlength 16), telephone (+237) | oui | retrouver.html:14-15 ; limite 5 essais/15 min/IP (achat.py:470-480) |
+ | Contact | nom, e-mail (visiteur), sujet, texte (2000 car.), pièces jointes (JPEG/PNG/PDF) | oui sauf pièces | contact.html:7-9 ; aucun téléphone ; message « Aucune réponse n’est envoyée par e-mail pour l’instant » (l.11) contredit « Nous répondons sous 24 heures » (l.4) |
+ | SAV | type (radio), articles concernés (cases), message (2000) | type+message | sav.html ; accusé par e-mail |
+ | Annuler / retour / remboursement / avis | motif ; articles ; note | variable | annuler.html, retour_guide.html, remboursement.html, reviews/deposer.html |
+ | Inscription | prénom, nom (facultatifs), e-mail, téléphone (facultatif), mot de passe (≥ 12 car.), actualités (case), CGV | e-mail, mdp, CGV | customers/forms.py:19-56 ; code OTP e-mail à 6 chiffres ensuite ; PRÉNOM et NOM séparés existent ici |
+ | Connexion / OTP / mot de passe | e-mail (autocomplete=username), mot de passe, code (one-time-code, numeric) | oui | customers/forms.py:58-80 |
+ | Adresse (compte) | libellé, nom destinataire, téléphone, ville, quartier (validé contre la liste), repère | oui sauf repère | customers/forms.py:160-209 ; validation de quartier RÉUTILISABLE (normalisation sans accents : orders/services.py:149-151) |
+ | Cartes cadeaux | destinataire (nom, e-mail), message, coordonnées payeur, CGV | oui | giftcards/personnaliser.html:7-12 |
+ | Box (configurateur) | selection (cases), destinataire, message cadeau | selon box | boxes/configurer.html ; coffret.html:13-17 : « Personnaliser comme cadeau (facultatif) » |
+ Constats formulaires (FAITS) : (1) autocomplete/inputmode bien posés sur téléphone et e-mail (customers/forms.py:40-46 ; achat.py:207-214) ; (2) aucun champ « prénom » dans le parcours d'achat ; (3) validation exclusivement serveur (novalidate) → aucune aide « en direct » ;
+ (4) le même libellé « Téléphone de livraison » sert pour le suivi (retrouver.html:15) alors que, en cible, ce numéro sert au RAPPEL ; (5) messages d'erreur globalement clairs et en français, avec exemple de numéro (services.py:180) — à conserver.
+
+------------------------------------------------------------------------------
+6. PARCOURS ACTUEL fiche → panier → commande → paiement → suivi
+------------------------------------------------------------------------------
+6.1 Réutilisé de la CARTOGRAPHIE_PARCOURS_UTILISATEURS (LOT 00) — « déjà documenté », non refait : 5 écrans (fiche, panier, livraison/paiement, prestataire, suivi) ; 3 changements de page avant soumission ;
+    7 champs obligatoires ; 8-9 interactions ; panier côté serveur lié à la session ; réservation de STOCK de 15 min conditionnée par une réponse du prestataire ; jeton HMAC sans expiration ni révocation.
+6.2 Apports de cet audit (écrans, champs, clics, libellés vérifiés au gabarit)
+ Écran 1 — Fiche /produit/<slug>/ (_fiche.html) : fil d'Ariane (l.1) ; galerie + visionneuse (l.2-6) ; catégorie · marque (l.8) ; favori (POST, l.8) ; prix (l.10-12) ; accroche ; sélecteur de variante = formulaire GET auto-soumis (l.14-19) ;
+   disponibilité (l.21-23 : « Rupture de stock pour … » / « Plus que N en stock » / « En stock ») ; bloc achat : résumé prix + produit + variante (l.24-25) + bouton « Ajouter au panier » (l.26, formulaire POST ne portant que le SKU) ; encart livraison par zone + « Paiement Mobile Money » (l.28-31) ;
+   accordéons Description, Usage, Format et notes, Fonction, Ingrédients (liste INCI), Quantité et précautions (l.33-45) ; puis avis (reviews/_section.html) et « Complétez votre rituel » (produit.html:6-10, 4 produits).
+   Éléments d'achat = 1 bouton. Sur mobile le bloc d'achat est la « barre-achat » (classe CSS nevarys.css, comportement collant NON VÉRIFIÉ).
+ Écran 2 — Panier : étapes « 1. Panier 2. Livraison et paiement 3. Suivi » (panier.html:4) ; lignes avec quantité +/- (formulaires POST par clic, chaque clic recharge la page), « Retirer » ; code promo et carte cadeau (facultatifs, panier.html:35-42) ;
+   récapitulatif ; « Continuer vers la livraison » (l.55) ; note « Le stock est réservé au lancement du paiement. » (l.58). Écran 100 % transitoire pour une réservation à 1 produit.
+ Écran 3 — Livraison et paiement (commande.html) : même fil d'étapes ; connexion/compte proposés (l.14) ; ville (radio) ; quartier ; repère ; nom ; téléphone ; e-mail ; opérateur ; case CGV ; récapitulatif à droite (l.60-76) ; bouton « Payer par Mobile Money » (l.73).
+ Écran 4 — Page du prestataire (hors site ; en recette : paiement_simule.html).  Écran 5 — Suivi (suivi.html, §9).
+6.3 Sondage de 8 affirmations de la cartographie LOT 00 (demandé : 5) — résultat
+ | # | Affirmation LOT 00 | Preuve relue | Verdict |
+ | V1 | « Aucun champ quantité sur la fiche ; le formulaire n'envoie que le SKU (_fiche.html:26) » | _fiche.html:26 : un <input hidden name="sku"> + bouton, rien d'autre | CONFIRMÉ |
+ | V2 | « 7 champs obligatoires ; e-mail obligatoire (achat.py:189) ; nom complet unique (achat.py:183) » | achat.py:174-202 : zone, quartier, nom, telephone, email, operateur, cgv obligatoires (repere facultatif, total_attendu caché) ; EmailField sans required=False | CONFIRMÉ |
+ | V3 | « Réservation de stock 15 min par défaut (base.py:212) ; adaptateur par défaut « simule » (base.py:210) » | base.py:210,212 | CONFIRMÉ |
+ | V4 | « Journal Gunicorn masque /suivi/*, /api/checkouts/*, /paiement-simule/* mais PAS /contact/<jeton>/ » | core/journal_gunicorn.py:13-16 (3 motifs) ; recherche « contact » dans le fichier : 0 | CONFIRMÉ |
+ | V5 | « Limiteur de /suivi/ (retrouver) : 5 essais/15 min/IP, compteur LocMemCache par processus ; 2 workers » | achat.py:468-480 ; base.py:222 ; deploy/gunicorn.conf.py:6 (workers=2) | CONFIRMÉ |
+ | V6 | « /suivi/<jeton>/ et /statut/ sans limiteur ; aucune expiration/révocation de jeton » | achat.py:396-460 : aucun appel de limiteur ; orders/models.py:73-75 : seulement sel, empreinte, clé d'idempotence ; seul champ « expire » = reservation_expire_le (l.107) | CONFIRMÉ |
+ | V7 | « E-mail seul canal sortant ; SMS « Non prévu » ; WhatsApp = lien de pied de page » | entreprise/diagnostic.py:138-143 ; entreprise/models.py:27,55 ; base.html:62 ; 0 occurrence de wa.me | CONFIRMÉ |
+ | V8 | « 8-9 interactions et 3 changements de page » | recomptage : ajout (1) + continuer (1) + ville (1) + quartier (1-2) + nom, téléphone, e-mail (3 saisies) + CGV (1) + payer (1) = 9-10 ; opérateur présélectionné ; le LOT 00 annonce 8-9 : écart d'UNE interaction selon que le quartier demande 1 ou 2 gestes | CONFIRMÉ À ±1 (le temps reste NON VÉRIFIÉ : aucun test utilisateur) |
+ Aucune affirmation infirmée. Limite : lecture seule ; rien n'a été exécuté (pas de chronométrage).
+6.4 Constats nouveaux sur le parcours (FAITS)
+ P1 La variante se choisit AVANT l'ajout (rechargement de page, _fiche.html:17, beauty.js:3-9) ; sans JavaScript, bouton « Afficher cette variante » (l.19).
+ P2 Quantité modifiable uniquement au panier, max 10 (orders/services.py:43) ; nécessite 1 POST + rechargement par clic.
+ P3 Le prix est affiché 2 fois dans le bloc d'achat (l.12 et l.24-25) ; la ville choisie conditionne les frais (affichés dans l'encart l.28-29 pour toutes les zones).
+ P4 L'étape « 3. Suivi » est annoncée dans le fil d'étapes comme un passage du parcours, mais c'est une page de résultat (commande.html:4).
+ P5 Le panier est vidé à la création (achat.py:314, LOT 00) ; un client qui revient sur la fiche ne voit aucune trace de sa commande sauf via /suivi/ (mémorisation des 5 dernières en session, achat.py:51-54) : utile, à conserver pour « mes réservations sur cet appareil ».
+
+------------------------------------------------------------------------------
+7. ÉTATS (vide, erreur, indisponible, expiration, annulation) — inventaire côté client
+------------------------------------------------------------------------------
+ | État | Où | Comportement actuel (preuve) | Qualité |
+ | Panier vide | panier.html:6 | « Le panier est vide » + bouton boutique | bon |
+ | Aucun résultat | boutique.html:30 | « Aucun article ne correspond / Essayez un autre mot ou retirez un filtre. » | bon |
+ | Collection vide / boutique vide | collection.html:68 ; _accueil_contenu.html:25 | messages dédiés | bon |
+ | Produit épuisé (variante) | _fiche.html:17,21 ; _carte.html:36,42 | « Épuisé » + « Rupture de stock pour {v} », bouton d'achat retiré (l.26 conditionné par `choisie.disponible`) | bon ; pas d'alternative proposée (ex. « prévenez-moi ») |
+ | Produit indisponible / inconnu | views.py:197 | 404 générique (404.html:3) « Cette page n’existe pas » | trop sec pour un produit retiré |
+ | Prix indéfini | _fiche.html:12 | « Prix à définir » | à bloquer en cible (pas de réservation sans prix) |
+ | Stock insuffisant à la commande | panier.html:18-19 ; achat.py | « Seulement N disponible(s) » ; « N’est plus en vente — retirez l’article » | bon |
+ | Prix modifié | commande.html:17 | avertissement « Le prix a changé… Aucun paiement n’a été lancé » | bon (réutilisable pour réservation) |
+ | Erreurs de saisie | commande.html:16 + _champ.html | résumé « N information(s) à corriger » + message par champ | bon |
+ | Connexion perdue | base.html:14 ; beauty.js:49-56 | bandeau « Connexion perdue. Votre panier est conservé… » + « Réessayer » | bon ; texte à adapter (pas de panier) |
+ | Paiement en attente / refusé / expiré / à vérifier / annulé | suivi.html:10-23 | 5 états distincts avec icône, texte et actions | complets mais vocabulaire « paiement » (à remplacer par états de réservation) |
+ | Commande annulée | suivi.html:17,46-48 | « Cette commande a été annulée… remboursement » | spécifique paiement |
+ | Lien de suivi inconnu | achat.py (_commande_ou_404) | 404 générique — on ne distingue ni jeton invalide, ni expiré, ni révoqué (aucun de ces deux derniers n'existe) | à concevoir (DEC-204) |
+ | Réservation expirée | NON TROUVÉ (n'existe pas) | seul « expired » = paiement expiré (suivi.html:22) | à créer |
+ | Trop d'essais (retrouver) | achat.py:471 | « Trop d’essais. Réessayez dans 15 minutes. » | bon |
+ | Hors ligne | cf. ci-dessus | | |
+ | Assistant non activé | assistant/page.html:6 | page publique d'une fonction non disponible, champ désactivé | superflu tant que non activé (écran inutile pour le client ; DEC-201 : masquer, ne pas supprimer) |
+ | Fonction « texte juridique provisoire » | _politiques.html:5 ; legal/texte.html | avis « Texte provisoire, en attente de validation juridique » | honnête ; décision juridique du propriétaire |
+
+------------------------------------------------------------------------------
+8. NAVIGATION, EN-TÊTE, RECHERCHE
+------------------------------------------------------------------------------
+8.1 En-tête (base.html:15-45) — FAITS
+ Bande 0 (environnement, l.16) ; bannière promotionnelle éventuelle (l.17) ; bande « annonce » : camion + « Livraison par zone · frais et délai affichés avant paiement · Prix en FCFA » + « MTN MoMo / Orange Money » (l.18-21) ;
+ ligne principale : logo ; nav (Boutique, collection en avant, TOUTES les catégories : nombre variable, l.24-28) ; recherche (l.29) ; « FCFA · XAF » (l.30, visible ≥ 1500 px : nevarys.css:960) ; icône suivi (l.31) ; icône compte (l.32) ; icône panier + pastille (l.33) ; bouton menu mobile (l.34) ;
+ menu mobile (l.36-44) : recherche, Boutique, collection, catégories, « Suivre une commande », « Se connecter / Mon compte », « Livraison, retours et conditions ».
+ Constats : (1) 3 des 4 icônes sont sans texte visible (nom accessible seulement : sr-only) — pour un public d'entrée de gamme, un libellé visible est préférable (HYPOTHÈSE d'usage ; aucun test) ;
+ (2) le panier est présent en permanence alors qu'en réservation il n'existe pas ; (3) aucun accès « Aide » / « Nous joindre » dans l'en-tête de bureau ; (4) 2 à 3 champs de recherche identiques dans le DOM ;
+ (5) la bande « annonce » répète les mêmes promesses que le pied (l.51-54) et la page d'accueil (_accueil_contenu.html:38) : 3 répétitions de « livraison par zone / MoMo / Orange Money » avant même la fiche ;
+ (6) hauteur cumulée de l'en-tête (bannière + annonce + ligne + menu) NON MESURÉE : sur mobile, risque de repousser le formulaire sous la ligne de flottaison (HYPOTHÈSE).
+8.2 Pied de page (base.html:47-72) : 4 assurances ; identité entreprise (adresse, e-mail, téléphone, horaires, réseaux dont WhatsApp si renseigné) ; colonnes Boutique / Commande / Renseignements ; moyens de paiement. 6 blocs ; téléphone et horaires apparaissent SEULEMENT si `entreprise.renseigne` (l.61) ; ils sont déjà un point d'ancrage pour un contact téléphonique.
+8.3 Recherche (FAITS) : GET /boutique/?q= ; filtre `nom__icontains` OU `categorie__nom__icontains` (catalog/vitrine.py:91-92) ; limite 80 caractères (views.py:137) ; pas de recherche dans accroche, marque, famille, SKU ; pas de tolérance aux accents ni aux fautes (aucun unaccent) ; pas de suggestion ;
+ aucun état « résultats pour “x” » en en-tête (seul compte-résultats l.28). NON VÉRIFIÉ : comportement PostgreSQL de icontains avec accents (dépend du collationnement ; HYPOTHÈSE : « parfum » ≠ « PARFUM » OK, « Éclat » ≠ « eclat »).
+8.4 Filtres boutique : catégories (puces), marque, famille olfactive, prix min/max, disponibles, tri (5 tris) : 6 contrôles (boutique.html:13-23). Utile quand le catalogue grossit ; superflu au démarrage (catalogue de démonstration seulement : NON VÉRIFIÉ pour la production).
+8.5 Compte : menu de 15 liens (customers/base_compte.html:6-21), dont fidélité, parrainage, cartes cadeaux, notifications, messagerie, abonnements, favoris, adresses, profil, préférences, sécurité, confidentialité : l'espace compte est un module à part entière, FACULTATIF (invité possible, commande.html:13).
+8.6 Parcours d'entrée par lien externe (WhatsApp, affilié) : l'URL /produit/<slug>/ est stable et partageable ; le panier est lié à la session (LOT 00) : un lien partagé n'emporte aucun contexte de panier — cohérent avec une réservation sans panier. Un paramètre d'affilié ne figure pas dans les routes (NON TROUVÉ ; DEC-206/affiliés = lot futur).
+
+------------------------------------------------------------------------------
+9. SUIVI PAR JETON /suivi/<jeton>/ — écran et logique
+------------------------------------------------------------------------------
+9.1 Sécurité du jeton : DÉJÀ DOCUMENTÉ (cartographie §4 ; vérifié V4-V6). Rappel : HMAC-SHA256 sur (id UUID, sel 96 bits) ; empreinte seule en base ; comparaison à temps constant (orders/services.py:121-143) ;
+    Referrer-Policy same-origin (base.py:164) ; never_cache ; noindex ; Disallow /suivi ; masquage dans le journal. Faiblesses : aucune expiration/révocation/rotation ; aucun limiteur sur le jeton ; limiteur « retrouver » par processus.
+9.2 Écran (suivi.html) — contenu et nécessité (pour une RÉSERVATION)
+ | Élément | Ligne | Nécessité en cible |
+ | Référence « Commande NV-… » + titre « Suivi de commande » | 7 | indispensable (référence) ; titre à renommer « Votre réservation » |
+ | Carte statut (icône + titre + phrase) | 8-25 | indispensable ; 5 états paiement à remplacer par états de réservation |
+ | Boutons d'état (ouvrir paiement, actualiser, revenir au panier, continuer) | 26-31 | utile (« actualiser ») ; les autres superflus pour réservation |
+ | Vérification automatique 10 s pendant 2 min (suivi.js, 836 o) | 32 ; suivi.js | utile ; à régler selon le délai de rappel (30 min) : un sondage de 2 min est trop court pour attendre un rappel ; HYPOTHÈSE à mesurer (coût données mobiles) |
+ | Carte cadeau achetée | 35-39 | spécifique commande numérique ; sans objet |
+ | Lien privé affiché en clair + « Ne le partagez pas » | 40-41 | indispensable MAIS libellé contradictoire avec DEC-204 ; ajouter « Copier » (composant `data-copier` existe, beauty.js:181) et « Partager » |
+ | Livraison (transporteur, n° de suivi) | 42 | utile après conversion en commande |
+ | Frise « Étapes » | 43-45 | utile ; libellés internes exposés (voir 9.4) |
+ | Annulation / remboursements | 46-50 | annulation indispensable (DEC-202 : annulation possible) ; remboursements sans objet pour une réservation sans paiement |
+ | Bloc SAV : retourner, échanger, remboursement, annuler, reçu, justificatif PDF, question | 51-64 | 7 actions ; en cible : « Annuler », « Modifier mon numéro ? » (HYPOTHÈSE), « Contacter » |
+ | Récapitulatif (lignes, livraison, total, avis par ligne) | 66-76 | utile (produit, variante, quantité) ; total/opérateur sans objet |
+9.3 Retrouver sans lien (/suivi/) : référence + téléphone ; limiteur 5/15 min (achat.py:465-482) ; liste « Sur cet appareil » (3 dernières, retrouver.html:6-8) — utile pour une réservation ; phrase l.12 suppose un e-mail reçu.
+9.4 CONSTAT NOUVEAU — fuite de vocabulaire interne : la frise affiche `e.libelle` (suivi.html:44) ; ces libellés sont écrits par le système de paiement : « Paiement incohérent : montant constaté X XAF au lieu de Y XAF, référence prestataire différente » (payments/services.py:150-166),
+    « Paiement toujours non terminé : rapprochement manuel requis. » (l.311), « Création du paiement non confirmée par le prestataire. » (l.107), motif d'échec du prestataire tronqué à 200 caractères (l.231), « Commande créée, stock réservé » (orders/services.py:458).
+    Conséquence UX : jargon financier et détails d'anomalie visibles par le client (et par quiconque détient le lien). NON VÉRIFIÉ par exécution (lecture du code) ; à confirmer avant toute reprise de la frise pour la réservation (utiliser un jeu de libellés PUBLICS distincts des libellés internes).
+9.5 Écart avec DEC-204 : référence + lien IMMÉDIATS, copiables/partageables ; transmission complémentaire (centre d'appels, SMS, WhatsApp) ; lien non prédictible (déjà vrai), RÉVOCABLE (absent), EXPIRATION adaptée (absente), aucune donnée personnelle dans l'URL (déjà vrai : jeton opaque, nom/téléphone jamais dans l'URL).
+    Point de vigilance : le lien est affiché dans la page (l.40) ; partage d'écran = accès (cartographie).
+
+------------------------------------------------------------------------------
+10. PAGE PAR PAGE — fonction, éléments, champs, libellés, nécessité, simplification
+------------------------------------------------------------------------------
+Légende : I = indispensable ; U = utile ; S = superflu. La nécessité est jugée PAR RAPPORT AU PARCOURS VALIDÉ (réservation directe, DEC-203/204) ; « S » ne signifie JAMAIS suppression : DEC-201 impose CONSERVER / SIMPLIFIER / MASQUER ou DÉSACTIVER, jamais supprimer sans autorisation. Ce sont des OPTIONS de conception.
+ | Page (route) | Fonction | Éléments / champs / libellés principaux | Nécessité | Simplification possible (option) |
+ | Accueil / (accueil.html, _accueil_contenu.html) | Découverte et entrée dans le catalogue | ouverture (campagne ou collection ou sobre) ; H1 « La beauté, en signature. » ; CTA « Découvrir la boutique/collection » ; sélection de 4-6 produits ; « Nos univers » (tuiles catégories) ; bandeau « Paiement Mobile Money sécurisé » | U (accueil) ; bandeau paiement S ; univers U | retirer/adapter le bandeau paiement (l.38) ; choix de la maquette d'accueil APRÈS propositions (DEC-211) : ne pas figer |
+ | Boutique /boutique/ | Liste, recherche, filtres | H1 ; panneau « Filtres et tri » ; recherche ; puces catégories ; marque ; famille olfactive ; prix min/max ; « Disponibles uniquement » ; tri ; grille ; compte-résultats | I (liste) ; filtres U ; prix min/max S au démarrage | replier les filtres rares ; carte produit : remplacer l'action rapide « Ajouter » par « Voir / Réserver » (voir _carte.html:14-15) |
+ | Carte produit (_carte.html) | Aperçu + accès fiche | visuel ; catégorie ; nom ; format ; prix (« Dès » si plusieurs) ; « Rupture » ; favori (POST) ; « Ajouter » (variante unique) | I ; favori U (compte) ; « Ajouter » à remplacer | un seul CTA : ouvrir la fiche ; favori à masquer pour invité (DEC-201 : masquer) |
+ | Collections /collections/, /collection/<slug>/ | Sélections éditoriales | liste de cartes (nom, description) ; page collection avec ouverture + grille | U ; /collections/ orpheline S | relier ou masquer la liste |
+ | FICHE /produit/<slug>/ (produit.html, _fiche.html) | Décision + (cible) RÉSERVATION | cf. §6.2 ; champ de décision : variante (radios) ; bouton unique ; encart livraison ; 6 accordéons ; avis ; « Complétez votre rituel » | I | accueillir le formulaire de réservation (§12.3) ; fusionner prix ×2 ; réduire l'encart paiement ; accordéons : conserver Description/Usage/Précautions ouverts selon usage |
+ | Avis (reviews/_section.html) | Preuve sociale | notes, liste d'avis, minimum de moyenne (settings) | U | NON LU en détail ; conserver |
+ | Coffrets /coffrets/ et /coffrets/<slug>/ | Produits composés | fiche coffret + « Personnaliser comme cadeau (facultatif) » (destinataire, message 200 car.) + « Ajouter au panier » | U | même mécanisme de réservation à étendre en lot ultérieur (HYPOTHÈSE : coffret = produit composé, stock calculé par composants : catalog/models.py:331-345) |
+ | Box /box/…, /configurer/, /abonner/, /abonnement/recapitulatif/ | Abonnement mensuel | configurateur (cases), formules, récapitulatif, paiement abonnement | U/S selon décision commerciale | hors parcours réservation ; MASQUER si non prioritaire (DEC-201) |
+ | Promotions /promotions/… | Offres | liste, détail, compte à rebours (flash) | U | conserver ; code promo sans objet en réservation (remise au moment de la confirmation : NON DÉCIDÉ) |
+ | Cartes cadeaux /cartes-cadeaux/… | Vente numérique | catalogue de montants ; formulaire destinataire + payeur + paiement | U/S | hors parcours ; MASQUER si non prioritaire |
+ | Conseils /conseils/…, FAQ /faq/, À propos /a-propos/ | Contenu éditorial et aide | liste, détail, vidéo ; FAQ en <details> groupées ; texte | U (FAQ utile) ; conseils U | FAQ : relier depuis « Aide » ; contenu de réservation à y ajouter |
+ | Assistant /assistant/ | (Désactivé) | « Fonction non activée » + champ désactivé | S | MASQUER |
+ | Panier /panier/ | Récapitulatif avant commande | lignes ±, retirer, code promo, carte cadeau, récapitulatif, « Continuer vers la livraison » | S pour le parcours cible (DEC-203 : pas de panier) | DÉSACTIVER pour la réservation, CONSERVER pour paiement futur (DEC-207, DEC-201) |
+ | Livraison et paiement /commande/ | Saisie + paiement | 8 champs (§5.1) ; récap ; « Payer par Mobile Money » | S pour la réservation ; I pour paiement futur | conserver tel quel ; ne pas le réutiliser comme base du nouveau formulaire |
+ | Retour paiement /commande/retour/ | Page d'attente après prestataire | « Vérification enregistrée » + lien « Retrouver ma commande » | S pour la réservation | conserver (paiement futur) |
+ | Suivi /suivi/<jeton>/ | Résultat et SAV | cf. §9.2 | I | gabarit séparé pour la réservation ; ne pas surcharger celui-ci |
+ | Retrouver /suivi/ | Retrouver sans lien | référence + téléphone ; « Sur cet appareil » | I (réservation sans e-mail) | reformuler (retrouver.html:12) ; référence au format de réservation |
+ | SAV /suivi/<jeton>/sav/ ; annuler ; retour ; remboursement ; reçu ; justificatif ; avis | Après-vente | formulaires dédiés (§5.2) | U pour commande payée ; annuler I pour réservation | réutiliser « annuler » ; le reste attend la commande |
+ | Aide /aide/ | Livraison, retours, conditions | zones et frais ; politiques en accordéon ; « Service client » | I (légal) / U | ajouter téléphone/WhatsApp ; l.11 renvoie à la page de suivi |
+ | Contact /contact/, /contact/<jeton>/ | Message écrit | nom, e-mail, sujet, message, pièces ; suivi par jeton propre | U | e-mail seul : insuffisant pour DEC-202 (rappel téléphonique) ; contradiction l.4/l.11 |
+ | Légal /legal/ et 6 espaces | Obligations | hub (état des textes) ; CGV, CGU, confidentialité, livraison, retours, cookies | I (obligation) | textes provisoires affichés honnêtement ; arbitrage juridique du propriétaire |
+ | Compte (26 routes) | Espace client facultatif | connexion, inscription + OTP e-mail, tableau, commandes, adresses, favoris, profil, préférences, sécurité, confidentialité, export/suppression | U (facultatif) | conserver ; non nécessaire au parcours cible |
+ | Fidélité/parrainage /compte/fidelite/…, /parrainage/<code>/ | Programme à points (historique) | club, niveaux, récompenses, utiliser, parrainage | S pour le parcours cible | CONSERVER (DEC-201 : parrainage historique distinct des affiliés) ; MASQUER du menu si non prioritaire |
+ | Messagerie, notifications (compte) | Échanges clients | listes, nouveau message, pièces | U/S | masquer pour invité |
+ | Pages d'erreur 400/403/404/500 | Récupération | titre, phrase, bouton « Revenir à l’accueil » | I | 404 : proposer boutique + aide ; 404 de lien de suivi : message dédié (§7) |
+ | /application/ | Lien APK Android | page statique servie par Caddy | U | hors périmètre |
+
+------------------------------------------------------------------------------
+11. ÉCARTS ENTRE LE PARCOURS ACTUEL ET LA RÉSERVATION DIRECTE VALIDÉE (DEC-203/204) — créer / adapter / réutiliser
+------------------------------------------------------------------------------
+ | Exigence validée | État actuel (preuve) | Verdict | Détail |
+ | Formulaire SUR la fiche | absent ; fiche = 1 bouton « Ajouter au panier » (_fiche.html:24-27) | CRÉER | nouveau partiel inclus à l'emplacement du bloc d'achat ; respecter `apercu` |
+ | Prénom ET nom | un seul « Nom complet » (achat.py:183) ; prénom/nom séparés existent seulement pour le compte (customers/forms.py:20-21) | CRÉER | nouveau formulaire ; modèle de stockage à définir |
+ | Téléphone | validé libphonenumber CM → E.164 (orders/services.py:154-162), préfixe +237, tel-national, inputmode=tel (commande.html:40) | RÉUTILISER | extraire le champ en partiel commun ; libellé à changer (« Téléphone » + « nous vous rappelons ») |
+ | Ville | radio sur ZoneLivraison.livrables (commande.html:21-23 ; catalog/vitrine.py:143-147) | RÉUTILISER / ADAPTER | sans frais/délai ; contrainte « produit autorisé dans la zone » (zones_autorisees) à conserver |
+ | Quartier | liste filtrée par ville + impasse « Mon quartier… » (commande.html:26-33) ; normalisation sans accents (orders/services.py:149-151) | ADAPTER | décider : saisie libre avec suggestions (le centre d'appels peut traiter un quartier absent) vs liste fermée ; NE PAS reprendre l'impasse |
+ | Variante | radios GET avec rechargement (_fiche.html:14-19) | ADAPTER | radios DANS le formulaire de réservation (pas de rechargement) ; prix recalculé par JS comme commande.html (beauty.js:20-45) ET par le serveur |
+ | Quantité | absente (V1) ; max 10 (orders/services.py:43) | CRÉER | champ numérique ou +/- ; plafond cohérent avec le stock disponible (Variante.disponible, catalog/models.py:331) |
+ | E-mail facultatif | OBLIGATOIRE (achat.py:189) | ADAPTER (nouveau formulaire) | ne pas toucher CommandeForm |
+ | Sans compte | déjà possible (commande.html:13) | RÉUTILISER | |
+ | Sans panier | panier obligatoire (achat.py:125-153 → /panier/) | CRÉER | nouvelle vue POST ; ne PAS passer par panier_ajouter ; conserver le panier tel quel |
+ | Sans paiement, sans opérateur | Commande exige operateur, email, total, reservation_expire_le (orders/models.py:72-120) ; création d'une tentative de paiement immédiate (LOT 00) | CRÉER | nouvel objet « réservation » (option A) ou assouplissement de Commande (option B, plus risqué) ; NE PAS nommer « Reservation » (déjà pris : orders/models.py:183) |
+ | Confirmation immédiate : référence + lien privé | l'écran de suivi existe pour une commande (suivi.html) ; référence « NV-XXXXXX » (orders/services.py:269) | ADAPTER | écran de confirmation dédié ; réutiliser composants carte-statut, lien-prive, `data-copier` |
+ | Lien : non prédictible, révocable, expirant, sans donnée personnelle | non prédictible OUI ; sans PII OUI ; révocable NON ; expirant NON (V6) | ADAPTER | réutiliser le schéma HMAC (orders/services.py:121-143) avec champs d'expiration et de révocation propres à la réservation |
+ | Paramètres pilotes configurables (4 h, 3 actives/numéro, rappel 30 min) | réservation de stock 15 min par réglage d'environnement (base.py:212) ; aucune notion de numéro, de limite par numéro ni d'heures d'ouverture | CRÉER | `horaires` est un TEXTE LIBRE (entreprise/models.py:17) : insuffisant pour « heures d'ouverture » → structure à créer |
+ | Anti-abus (3 actives/numéro, limiteur) | aucun limiteur sur création de commande ; LocMemCache par processus (base.py:222) | CRÉER | limiteur partagé ; hors périmètre UX mais conditionne le message d'erreur à afficher (« Vous avez déjà 3 réservations actives… ») |
+ | Confirmation par le centre d'appels, canal « téléphone » | Canal = WEB ou APP seulement (orders/models.py:60-62) ; rôles WORKSHOP : 3 groupes (accounts/roles.py:NOMS) vs 8 responsabilités DEC-206 | CRÉER (côté WORKSHOP) | hors périmètre A3 ; impacte la navigation interne |
+ | WhatsApp SIMPLE (partage, messages préremplis, contact direct) | lien de profil en pied (base.html:62) ; aucun wa.me | CRÉER | simples <a href> : compatibles CSP ; texte prérempli sans donnée personnelle ; numéro de contact direct NON présent dans le modèle (lien_whatsapp est une URL) |
+ | États de réservation visibles (reçue, confirmée, expirée, annulée, convertie) | 5 états de paiement (suivi.html) | CRÉER | libellés publics distincts des libellés internes (§9.4) |
+ | Objectif < 60 s | non mesuré (H-02 déjà documenté) | — | estimation de charge : avec variante et quantité par défaut, 6 gestes minimum (prénom, nom, téléphone, ville, quartier, Réserver) sur 1 page ; HYPOTHÈSE, à tester en prototype (DEC-213) |
+ | Paiement à la livraison compatible, désactivé | aucune option (DEC-207) | CRÉER (drapeau) | prévoir un paramètre sans exposer d'écran |
+ | Aucune suppression de fonctionnalité | — | RÉUTILISER | panier/commande/paiement conservés en parallèle (§12.6) |
+
+------------------------------------------------------------------------------
+12. ARCHITECTURE DJANGO POUR L'INTÉGRATION FUTURE (aucune modification faite)
+------------------------------------------------------------------------------
+12.1 Principes de l'existant à respecter (FAITS)
+ - Surfaces par hôte (nevarys/hosts.py:17-21) : tout code BEAUTY va dans l'URLconf BEAUTY ; les gabarits BEAUTY étendent storefront/base.html ; aucun gabarit BEAUTY ne doit exposer d'URL WORKSHOP (core/context_processors.py:9).
+ - Gabarits rangés par application (`<app>/templates/<app>/`) avec `APP_DIRS=True` (base.py:93-98) ; partiels préfixés « _ » ; blocs de base = titre, description, canonique, contenu.
+ - Vues publiques fonctionnelles (pas de classes), `@never_cache` + `@require_http_methods` ; services métier dans `services.py` ; `_contexte(request)` obligatoire (views.py:51-60).
+ - Permissions : BEAUTY = public ou « client » facultatif (ClientMiddleware, customers/middleware.py) ; WORKSHOP = permissions Django posées par accounts/roles.py (liste PERMISSIONS, groupes recréés par `nevarys_synchroniser_roles`, roles.py:1-6) et NAVIGATION filtrée par `workshop/sections.py` (dataclass Section avec champ `permission`, sections.py:9-22 ; 77 sections).
+ - i18n : `{% translate %}`, locale/ ; LANGUAGES fr/en (base.py:172).
+12.2 Où brancher le formulaire de réservation sur la fiche produit (RECOMMANDATION — option)
+ Point d'ancrage unique : le bloc « barre-achat » de _fiche.html (l.24-27) — il contient déjà la décision `{% if choisie.disponible and not apercu %}` qui pilote le bouton d'achat (l.26).
+ Option P1 (recommandée pour la migration progressive) : un partiel `reservations/_formulaire.html` inclus à cet endroit, derrière un PARAMÈTRE de mode d'achat (« panier », « réservation », « les deux », « catalogue seul ») lu dans le contexte (`_contexte` ou context processor) ;
+   le partiel reçoit : produit, variantes, choisie, zones, apercu, formulaire (instance liée en cas d'erreur). Pas de modification de `produit()` hormis l'ajout au contexte du formulaire.
+ Contraintes : (a) variantes DANS le formulaire POST (pas de GET auto-soumis) ; l'ancien formulaire GET (l.14-19) reste pour le mode « catalogue/panier » ; (b) `apercu` : afficher un formulaire inerte (désactivé) dans l'aperçu WORKSHOP (workshop/catalogue.py:364) — comportement déjà adopté pour le bouton (l.26) ;
+ (c) jeton CSRF (la page devient non cachable publiquement : déjà le cas) ; (d) POST vers une URL propre (ex. /produit/<slug>/reserver/ — nom indicatif) ; en cas d'erreur, réafficher la fiche (méthode « rendre la page avec le formulaire lié ») pour conserver les saisies ;
+ (e) après succès : redirection vers l'écran de confirmation (jeton), jamais d'affichage de PII dans l'URL ; (f) boutons « Ajouter » des cartes (_carte.html:14-15) et coffrets (boxes/coffret.html:13-17, box.html) : décision à prendre (remplacer par lien vers la fiche) ;
+ (g) double soumission : script existant (menu.js:93-106) + idempotence serveur (clé UUID dans un champ caché, sur le modèle de l'API : storefront/api.py:94-145 — déjà documenté).
+12.3 Découpage proposé (OPTIONS)
+ Option A (recommandée) : NOUVELLE application Django dédiée (nom indicatif « reservations ») : modèles, services (création, limites, expiration, libération de stock via Variante.stock_reserve), formulaires, vues publiques (créer, confirmation, suivi, annuler), gabarits `reservations/…`, tâche d'expiration à brancher sur `nevarys_taches` (30 s, LOT 00).
+   + isole le risque, aucune migration sur orders (table critique) ; − duplique la notion de « statut » et de jeton (à factoriser en fonctions partagées plutôt que copier).
+ Option B : ajouter un état « demande/réservée » à Commande. − touche NOT NULL (email, operateur, total, reservation_expire_le), 5 états de paiement, tâche de réconciliation (payments/services.py:282-313), API mobile ; risque de régression élevé ; + conversion en commande plus simple. NON recommandée comme première étape (HYPOTHÈSE de risque, à arbitrer avec l'équipe technique).
+ Conversion future réservation → commande : prévoir une clé de rattachement (champ « commande » nullable), sans la créer maintenant.
+12.4 Composants à extraire/créer (partiels et CSS) — tous compatibles CSP (aucun style en ligne)
+ - `_champ.html` existant à réutiliser ; ajouter un partiel `_champ_telephone.html` (préfixe +237, aide, aria-describedby) extrait de commande.html:38-42 (aujourd'hui en HTML dur) ; un partiel `_choix_ville.html` ; un `_partage_reservation.html` (copier / WhatsApp / appel) ; un `_statut_reservation.html`.
+ - Ajouter `aria-invalid` et `aria-describedby` de façon uniforme dans `_champ.html` (aujourd'hui posés à la main pour 2 champs seulement : commande.html:27,40).
+ - Pas de `inclusion_tag` aujourd'hui : l'ajout d'inclusion_tags (ex. pour le formulaire, qui a besoin de données) est possible mais nouveau dans le dépôt ; un partiel + données calculées dans la vue suffit (cohérent avec l'existant).
+ - Copier : `[data-copier]` (beauty.js:181) copie la valeur d'un champ ; le libellé change en « Lien copié » ; `navigator.clipboard` indisponible hors HTTPS/contexte sécurisé : repli = sélection du champ (déjà prévu, l.~186).
+ - WhatsApp : `<a href="https://wa.me/?text=…">` (partage) et `https://wa.me/<numéro>?text=…` (contact direct) ; texte encodé par le filtre `urlencode` ; aucune donnée personnelle ; wa.me n'est PAS un envoi automatique (DEC-204). Aucune dépendance externe, CSP respectée.
+12.5 Navigation, en-tête et permissions
+ - Navigation BEAUTY aujourd'hui codée en dur dans base.html (deux fois : bureau l.24-28 et mobile l.38-43) + variables `categories_nav`, `collection_nav`. OPTION : une petite structure de navigation (liste de données dans un module `storefront/navigation.py` ou context processor) rendue par un partiel `_navigation.html` unique, comme `workshop/sections.py` le fait déjà pour WORKSHOP : une seule source pour bureau, mobile et pied.
+ - Mode d'achat (paramètre) pilote : visibilité du panier (base.html:33), de la bande « paiement » (l.19-20, 52, 70), de l'icône suivi → « Ma réservation ».
+ - Permissions : le parcours client est public ; sa seule « permission » est la possession du jeton (capacité). Pour WORKSHOP : ajouter des permissions dédiées dans accounts/roles.py:PERMISSIONS (ex. consulter/confirmer/annuler une réservation), à rattacher aux rôles DEC-206 (aujourd'hui 3 groupes : Direction, Catalogue et Communication, Logistique) et aux sections de navigation ; contrôle côté serveur (DEC-206) = décorateur/permission Django déjà utilisés par les vues WORKSHOP (accounts/middleware.py:StaffAccessMiddleware). NON AUDITÉ en détail (hors BEAUTY).
+ - Journalisation : ajouter le motif du nouveau chemin de suivi dans core/journal_gunicorn.py:13-16 (sinon le jeton apparaît dans les journaux d'accès : cf. écart déjà constaté pour /contact/<jeton>/) ; ajouter `Disallow` dans robots (views.py:229-237) ; poser noindex et `never_cache` (comme achat.py:438).
+12.6 Compatibilité et MIGRATION PROGRESSIVE (étapes proposées ; rien n'est exécuté)
+ E0 Cadrage : figer le contrat des gabarits partagés (fiche aperçue par WORKSHOP, accueil aperçu par WORKSHOP : workshop/campagnes.py:157) ; recenser les tests qui épinglent le comportement panier (boxes/tests/test_pages.py ; storefront/tests/test_imperial_nocturne.py:33-51 « ajout rapide ») — à garder verts tant que le mode « panier » existe.
+ E1 Données : nouvelle app + migration additive uniquement (aucune modification de orders/migrations existantes : AUT-102).
+ E2 Partiels et vue de création derrière le paramètre de mode, MODE PAR DÉFAUT = comportement actuel (aucun changement visible).
+ E3 Écran de confirmation + suivi de réservation (gabarits neufs) ; masquage journal, robots, noindex.
+ E4 Navigation : un partiel unique ; bascule « réservation » : panier masqué, bandeaux paiement masqués (DEC-201 : masquer/désactiver) ; panier/commande/paiement CONSERVÉS pour DEC-207.
+ E5 Compte et fidélité inchangés ; liens rendus facultatifs.
+ E6 Retrait éventuel d'éléments : uniquement avec autorisation spécifique (DEC-201).
+ Compatibilité API mobile : api/checkouts (urls_beauty.py:153) et api/orders… inchangés ; une réservation côté application mobile est HORS périmètre (mobile non audité).
+12.7 Chargement et performance (options) : conserver 0 style/script en ligne ; JS du formulaire ≤ quelques Ko, amélioration progressive (le formulaire doit marcher sans JavaScript : sans-js.css) ; envisager un CSS dédié « réservation » chargé uniquement sur fiche/confirmation/suivi plutôt que d'alourdir nevarys.css (103 787 o, partagé WORKSHOP) — HYPOTHÈSE à mesurer ; objectifs de métriques : seuils web.dev (LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1 : S5-C4a, déjà documenté) à tester sur Android d'entrée de gamme (DEC-213) ;
+   images : `image_media` déjà responsive/lazy ; le formulaire ajoute du texte, pas d'image.
+12.8 Risques d'intégration identifiés
+ R1 Collision de nom « Reservation » (orders/models.py:183) → confusion développeurs et administration. R2 Fiche partagée avec l'aperçu WORKSHOP. R3 Perte de saisie si le sélecteur de variante recharge la page. R4 Jeton de réservation dans les journaux si le motif n'est pas ajouté.
+ R5 Libellés internes exposés au client (§9.4). R6 `horaires` en texte libre (pas d'heures d'ouverture exploitables). R7 Limiteur LocMemCache par processus (2 workers) : un plafond « 3 réservations par numéro » exige un stockage partagé (base ou cache partagé) — le plafond serait contournable sinon.
+ R8 Les tests existants épinglent des libellés/flux (liste ci-dessus).
+
+------------------------------------------------------------------------------
+13. TEXTES ET LIBELLÉS À SIMPLIFIER (fichier:ligne) — OPTIONS rédactionnelles, jamais règles commerciales ; formulation finale = propriétaire (et juriste pour le légal)
+------------------------------------------------------------------------------
+ | # | Fichier:ligne | Texte actuel (extrait) | Problème | Option |
+ | T01 | storefront/templates/storefront/_fiche.html:26 | « Ajouter au panier » | verbe de panier ; pas de panier en cible | « Réserver » |
+ | T02 | _fiche.html:30 | « Paiement Mobile Money / MTN MoMo ou Orange Money. Le total est affiché avant paiement. » | promet un paiement qui n'a pas lieu à la réservation | « Aucun paiement maintenant. Nous vous rappelons pour confirmer. » (à valider) |
+ | T03 | _fiche.html:10 | « remise appliquée automatiquement au panier » | mentionne le panier | « remise incluse dans le prix » (si vraie à la réservation : NON DÉCIDÉ) |
+ | T04 | _fiche.html:12 et 24-25 | prix affiché deux fois | redondance | un seul prix par état |
+ | T05 | _fiche.html:38 | « Ingrédients (liste INCI) » | sigle technique | « Ingrédients » |
+ | T06 | _fiche.html:39 | « Quantité et précautions » | mélange contenance et précautions ; « quantité » prêtera à confusion avec la quantité à réserver | « Précautions d’emploi » ; contenance déjà dans la légende de variante (l.16) |
+ | T07 | _fiche.html:12 | « Prix à définir » | état d'erreur exposé au client | ne pas afficher de produit sans prix (ou « Bientôt disponible ») |
+ | T08 | base.html:14 | « Votre panier est conservé. Les achats et paiements reprendront au retour du réseau. » | suppose panier/paiement | « Connexion perdue. Vos informations seront conservées tant que la page reste ouverte. » (HYPOTHÈSE : à vérifier techniquement avant de promettre) |
+ | T09 | base.html:19-20 | « Livraison par zone · frais et délai affichés avant paiement · Prix en FCFA » + « MTN MoMo / Orange Money » | 3 promesses de paiement répétées sur toutes les pages | une seule promesse utile (ex. « Réservez, nous vous rappelons ») |
+ | T10 | base.html:30 | « FCFA · XAF » | doublon de « Prix en FCFA » (l.19, 60, 69 ; _atouts.html:4) | un seul rappel de devise |
+ | T11 | base.html:31-33 | icônes suivi / compte / panier sans texte visible | libellés seulement pour lecteurs d'écran | libellé visible « Ma réservation » ; panier masqué en réservation |
+ | T12 | base.html:43 et 66 | « Livraison, retours et conditions » (2 fois) | long ; double | « Aide » |
+ | T13 | base.html:51-54 | 4 « assurances » dont « Validation sur votre téléphone, jamais de code demandé ici. » ; « Retours encadrés / Conditions affichées avant paiement. » | « avant paiement » devient faux ; 4 blocs | 2-3 assurances : appel de confirmation, lien privé, pas de paiement à la réservation |
+ | T14 | base.html:65 | colonne « Commande » : Panier, Créer un compte, Application Android | mélange des intentions | « Mon espace » ; panier masqué |
+ | T15 | base.html:70 | « Paiements : MTN Mobile Money / Orange Money » | moyen de paiement non utilisé à la réservation | masquer en mode réservation |
+ | T16 | _atouts.html:2-3 | « Livraison par zone / Frais affichés avant paiement » ; « MoMo et Orange Money / Validation sur votre téléphone » | idem T09 | adapter |
+ | T17 | _accueil_contenu.html:38 | bandeau « Paiement Mobile Money sécurisé … NÉVARYS ne demande jamais votre code secret. » | bandeau entier lié au paiement | masquer en mode réservation ; conserver pour paiement futur |
+ | T18 | storefront/achat.py:183 | « Nom complet » | un seul champ | « Prénom » + « Nom » |
+ | T19 | achat.py:175 | « Ville de livraison » | réservation ≠ livraison | « Ville » |
+ | T20 | achat.py:185-187 | « Téléphone de livraison » + « Numéro camerounais. Il peut différer du compte Mobile Money débité. » | aide liée au paiement ; rôle réel = rappel | « Téléphone » + « Nous vous rappelons à ce numéro. » |
+ | T21 | achat.py:189-192 | « E-mail pour le reçu » + « Reçu et lien de suivi. Aucune prospection sans votre accord. » | e-mail devient facultatif ; pas de reçu | « E-mail (facultatif) » + « Pour recevoir votre lien. » |
+ | T22 | achat.py:194-198 ; commande.html:49-54 | « Opérateur Mobile Money » (MTN/Orange) | sans objet à la réservation | absent du formulaire de réservation |
+ | T23 | achat.py:199-202 | « J’accepte les conditions de vente et la politique de retours. » | CGV d'une vente alors qu'il n'y a pas de vente | texte juridique à fixer par le propriétaire/juriste |
+ | T24 | commande.html:30 | « Mon quartier n’est pas dans la liste » | mène à un refus (services.py:175 ; test_achat.py:80) | ne pas reproduire ; accepter un quartier libre ou proposer le rappel |
+ | T25 | commande.html:55 | mention de sécurité de 2 phrases sur la redirection prestataire | sans objet en réservation | conserver pour paiement futur |
+ | T26 | commande.html:75 ; panier.html:58 | « Le stock est réservé dès le lancement du paiement… » | confusion entre « réservé » (stock) et « réservation » (demande client) | harmoniser le vocabulaire : « réservation » = demande du client ; « stock bloqué » = interne |
+ | T27 | suivi.html:15 ; orders/models.py:43-48 | titre de statut = libellé interne (« Paiement en cours de vérification ») | vocabulaire comptable | états de réservation clairs : « Reçue », « Confirmée », « Expirée », « Annulée » (noms indicatifs) |
+ | T28 | suivi.html:23 | « Notre équipe vérifie ce paiement avec le prestataire… Ne refaites pas de paiement. … Nous vous contactons sous 24 h ouvrées » | délais et paiement sans objet ; objectif de rappel = 30 min | reformuler selon le paramètre de rappel (valeur pilote à ne pas coder en dur) |
+ | T29 | suivi.html:40-41 | « Lien privé de suivi (envoyé avec le reçu) : » + « Ne le partagez pas. » | contredit DEC-204 (copiable/partageable) ; « reçu » inexistant | « Votre lien privé » + [Copier] [Partager] + « Toute personne ayant ce lien voit cette réservation » |
+ | T30 | suivi.html:44 (frise) ; payments/services.py:107,119,133,166,311 | libellés internes (« rapprochement manuel requis », « Paiement incohérent : montant constaté… ») | exposés au client | jeu de libellés publics séparé |
+ | T31 | suivi.html:32 | « Vérification automatique pendant quelques minutes. Vous pouvez fermer cette page et revenir avec le lien privé. » | adapté au paiement (2 min) | adapter à l'attente d'un rappel |
+ | T32 | suivi.html:51-64 | 7 boutons d'après-vente | trop d'actions pour une réservation | 2-3 : annuler, nous contacter, partager |
+ | T33 | retrouver.html:12 | « Utilisez le lien privé reçu par e-mail, ou saisissez la référence et le téléphone de livraison. » | l'e-mail devient facultatif ; « téléphone de livraison » | « Saisissez votre référence et votre téléphone. » |
+ | T34 | retrouver.html:14-15 | placeholder « NV-XXXXXX » ; « Téléphone de livraison » | format spécifique commande | format de la référence de réservation (à décider) |
+ | T35 | retour.html:9 | « Ouvrez le lien privé reçu par e-mail ou retrouvez votre commande… » | idem | adapter si ce flux reste actif |
+ | T36 | achat/aide.html:11 | « Service client : Depuis la page de suivi de votre commande : « Une question, un retour ? »… » | aucun contact direct | téléphone / WhatsApp / horaires (déjà dans le pied si renseignés, base.html:61) |
+ | T37 | messaging/templates/messaging/contact.html:4 et 11 | « Nous répondons sous 24 heures ouvrées… » vs « Aucune réponse n’est envoyée par e-mail pour l’instant… » | deux phrases contradictoires sur la même page | une seule phrase vraie |
+ | T38 | customers/templates/customers/inscription.html:14 | « …politique de confidentialité (texte provisoire en recette). » | mention de recette écrite EN DUR dans le gabarit (visible aussi en production tant qu'elle n'est pas retirée) | retirer de la chaîne ; l'état « provisoire » est déjà géré par les politiques (_politiques.html:5) |
+ | T39 | storefront/templates/storefront/404.html:3 ; erreur.html:2-3 | « Cette page n’existe pas » / « Requête invalide » | impasse (1 seul bouton « Revenir à l’accueil ») | proposer boutique et aide ; message dédié pour un lien de suivi inconnu/expiré |
+ | T40 | templates/includes/tete.html:6-7 | commentaire « mesuré : +150 à +250 ms sur 3G rapide » | affirmation chiffrée sans source dans le dépôt lu | retirer ou documenter la mesure (NON VÉRIFIÉ) |
+ | T41 | storefront/templates/storefront/boutique.html:8 | « Filtres et tri » + 6 contrôles | filtres rares visibles | replier marque/famille/prix |
+ | T42 | assistant/templates/assistant/page.html:6 | « Fonction non activée. L’assistant conversationnel n’est pas encore disponible… » | page publique pour une fonction absente | MASQUER l'entrée (déjà sans lien) |
+
+------------------------------------------------------------------------------
+14. CONTRADICTIONS, LIMITES, HYPOTHÈSES, RECOMMANDATIONS
+------------------------------------------------------------------------------
+14.1 Contradictions relevées (FAITS)
+ K1 suivi.html:41 « Ne le partagez pas » ↔ DEC-204 « copiables/partageables ».
+ K2 contact.html:4 « Nous répondons sous 24 heures » ↔ contact.html:11 « Aucune réponse n’est envoyée par e-mail pour l’instant ».
+ K3 Décisions du 28/11 (WhatsApp « non prioritaire », paiement à la livraison « non ») citées par la cartographie LOT 00 ↔ DEC-204 / DEC-207 du 02/12 : les décisions du propriétaire du 02/12 prévalent (DECISIONS.txt §E) ; conflit RÉSOLU côté décisions, pas côté code.
+ K4 Option « Mon quartier n’est pas dans la liste » (commande.html:30) ↔ refus serveur (services.py:175).
+ K5 Fil d'étapes « 3. Suivi » (commande.html:4) ↔ le suivi n'est pas une étape de saisie.
+ K6 « Réservation » = ligne de stock (orders/models.py:183) ↔ « réservation » = demande client (DEC-202/203).
+14.2 Limites
+ L1 Audit de LECTURE : aucune exécution, aucun rendu, aucune capture ; hauteur de l'en-tête, comportement collant de la barre d'achat, contrastes, lecteurs d'écran, temps réel de saisie = NON VÉRIFIÉS.
+ L2 Les 58 gabarits des autres applications (boxes, loyalty, giftcards, customers, messaging, promotions, contents, reviews) ont été lus par en-tête (titre + noms de champs), pas intégralement ; le gabarit conversation (messaging) et reviews/_section NON LUS.
+ L3 Part du CSS réellement utilisée par BEAUTY, usage de la police Inter, poids réel des pages et temps de chargement sur réseau camerounais : NON MESURÉS (S5-C5 : aucune mesure locale n'existe).
+ L4 Le catalogue, les zones et quartiers réels de production, la valeur réelle de `entreprise.horaires` et du téléphone/WhatsApp de contact : NON VÉRIFIÉS (la base n'a pas été consultée) ; seules les données de démonstration du dépôt sont connues (catalog/management/commands/nevarys_seed_demo.py:46-47).
+ L5 WORKSHOP (administration, rôles réels) non audité ici ; seuls ses points de contact avec BEAUTY (aperçus, rôles, navigation) ont été lus ; l'API mobile et l'application mobile non auditées.
+ L6 Aucun test utilisateur ; les estimations de gestes sont des comptages de gabarit, pas des durées.
+ L7 Aucune source externe : pas de triangulation ; les standards (WCAG 2.5.8, seuils web.dev) sont cités uniquement via les rapports « déjà documentés » (ERRATA ERR-15, RAPPORT_C4 S5-C4a).
+14.3 Hypothèses (non démontrées)
+ H-A3-1 Un formulaire de 5 champs + variante + quantité tient sur un écran mobile sans défilement excessif (non testé). H-A3-2 Des libellés visibles sous les icônes d'en-tête améliorent la compréhension pour le public cible (aucune donnée).
+ H-A3-3 Un CSS dédié réduirait le poids chargé par BEAUTY (non mesuré). H-A3-4 Un quartier en saisie libre avec suggestions diminue les abandons par rapport à une liste fermée (non testé ; dépend de la capacité du centre d'appels à traiter les quartiers hors liste).
+ H-A3-5 Un sondage de statut de 2 minutes est insuffisant pour un rappel annoncé sous 30 minutes (déduction du paramètre pilote ; aucune mesure).
+ Hypothèses commerciales H-01 à H-10 : déjà documentées (RAPPORT_C4 §5), non refaites.
+14.4 Recommandations formulées comme OPTIONS (aucune n'est une règle commerciale)
+ R-A3-1 Réutiliser la fiche partagée comme unique point d'intégration (_fiche.html:24-27) derrière un paramètre de mode d'achat, mode actuel par défaut (migration progressive, retour arrière trivial).
+ R-A3-2 Créer le formulaire de réservation en application dédiée (option A) ; ne pas déformer CommandeForm ni la table Commande dans un premier temps ; éviter le nom « Reservation ».
+ R-A3-3 Mettre la variante et la quantité DANS le formulaire de réservation (pas de rechargement) ; prévoir le repli sans JavaScript.
+ R-A3-4 Écran de confirmation dédié : référence + lien privé + [Copier] [Partager WhatsApp] [Appeler] ; réutiliser `data-copier` ; états publics distincts des libellés internes ; révocation et expiration à concevoir avec le lot 02.
+ R-A3-5 Navigation : une source unique (bureau, mobile, pied), en-tête réduit (logo, boutique, recherche, « Ma réservation », aide), panier et bandeaux « paiement » MASQUÉS (pas supprimés) en mode réservation ; relier ou masquer les 4 pages orphelines.
+ R-A3-6 Corriger en priorité les textes qui deviennent FAUX avec la réservation (T01-T03, T09, T13, T15, T28, T29, T33, T37, T38) et les libellés internes exposés (T30).
+ R-A3-7 Recherche : élargir (marque, accroche) et tolérer accents/majuscules si le catalogue grossit (option ; coût non estimé).
+ R-A3-8 Prévoir dès la conception : masquage du jeton dans les journaux, robots/noindex, limiteur partagé, structure d'heures d'ouverture, identifiant d'idempotence, paramètres pilotes configurables (4 h, 3, 30 min) hors code.
+ R-A3-9 Tester en prototype (DEC-213) : durée de réservation < 60 s, compréhension des libellés d'en-tête, saisie du quartier, sur Android d'entrée de gamme et réseau lent.
+==============================================================================
+FIN DU RAPPORT A3
+==============================================================================

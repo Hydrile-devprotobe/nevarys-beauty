@@ -1,0 +1,174 @@
+MISSION A6 — RECHERCHE : COMMERCE CONVERSATIONNEL, WHATSAPP, HABITUDES DE RESERVATION/ACHAT AU CAMEROUN
+Projet NEVARYS BEAUTY — LOT 01 — PHASE A — consultation des sources : 2026-12-02
+Statut : rapport de recherche (aucun fichier du depot modifie ; seul ce fichier est ecrit).
+
+======================================================================
+1. OBJECTIFS
+======================================================================
+Fournir des elements sourcés pour concevoir : (a) BEAUTY (reservation par lien, partage WhatsApp), (b) EQUIPE (contact direct), (c) AFFILIES (partage). Six questions : (1) liens WhatsApp et WhatsApp Business ; (2) usage WhatsApp/reseaux sociaux au Cameroun ; (3) commerce social/conversationnel en Afrique ; (4) confiance et reassurance ; (5) liens de partage et attribution d'affiliation ; (6) UX du numero camerounais (+237).
+Legende : FAIT = lu dans une source ; HYPOTHESE = non etabli ; RECOMMANDATION = option de conception (jamais regle commerciale). Ce qui n'est pas trouve = NON TROUVE ; non verifie = NON VERIFIE.
+
+RAPPEL CENTRAL : wa.me / api.whatsapp.com/send n'est PAS un envoi automatique. Le lien ouvre une conversation avec, au mieux, un texte preaffiche dans le champ de saisie ; l'utilisateur doit appuyer lui-meme sur Envoyer. Aucun serveur (le notre) ne recoit de confirmation que le message a ete envoye.
+
+DEJA DOCUMENTE (non refait, a citer tel quel) : RECHERCHE_BIS_S2 (paiements), S3 (centre d'appels), S4 (logistique), S5 (connectivite ; DataReportal Cameroun deja lu : 29,0 M connexions, 87,5 % haut debit, 12,6 M internautes), R5, R6 (LOT_00 / LOT_00_BIS). Je n'ai pas relu ces rapports en detail ; seule la ligne S5 mentionnant DataReportal a ete verifiee (grep). Les conclusions retirees par l'ERRATA / RAPPORT_C4 ne sont pas reutilisees. Le present rapport COMPLETE sans contredire (non verifie ligne a ligne : voir limites).
+
+======================================================================
+2. SOURCES (tableau) — toutes consultees le 2026-12-02
+======================================================================
+Pertinence : D = directe Cameroun ; R = regionale/Afrique ; I = internationale. Lecture : entiere / ciblee (grep + passages lus) / inaccessible.
+
+N  | Organisme | Titre | URL | Type | Date publication | Pertinence | Lecture
+1  | WhatsApp/Meta | Click to chat links (Help Center) | https://faq.whatsapp.com/5913398998672934 | doc officiel | non indiquee | I | ciblee (page rendue par JS : texte obtenu via WebFetch, resume du lecteur ; non lu brut)
+2  | Meta | WhatsApp Cloud API Get Started | https://developers.facebook.com/docs/whatsapp/cloud-api/get-started | doc officiel | non indiquee (exemples API v23.0) | I | entiere
+3  | Meta | WhatsApp Business Platform pricing | https://developers.facebook.com/docs/whatsapp/pricing | doc officiel | tarifs "effective 1 oct. 2026" ; MAJ annoncee 1 janv. 2027 | I (Cameroun cite dans "Rest of Africa") | ciblee
+4  | Meta | Send messages (service messages, customer service window) | https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages | doc officiel | non indiquee | I | ciblee
+5  | Meta | Getting opt-in | https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in | doc officiel | non indiquee | I | ciblee (via WebFetch)
+6  | Meta | Onboard WhatsApp Business app users (app vs Cloud API) | https://developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/onboarding-business-app-users.md | doc officiel | non indiquee | I | ciblee
+7  | DataReportal (Kepios) | Digital 2026: Cameroon | https://datareportal.com/reports/digital-2026-cameroon | etude/agregateur (donnees GSMA Intelligence, Meta ad tools) ; editeur commercial, non neutre | fin 2025 (donnees oct. 2025) | D | ciblee (deja lu en S5)
+8  | UIT (ITU) | Cameroon (+237) Communication of 6.X.2014 (ART) | https://www.itu.int/dms_pub/itu-t/oth/02/02/T02020000240001PDFE.pdf (page: https://www.itu.int/oth/T0202000024/en) | notice officielle plan de numerotation | 2014 (poste 2014-11-24) | D | entiere (2 p. PDF)
+9  | ART Cameroun | www.art.cm (accueil, /fr/reglementation/decisions, recherche) | https://www.art.cm | site regulateur | 2026 | D | ciblee : AUCUNE page de plan de numerotation trouvee (voir 3.6)
+10 | Mozilla MDN | <input type="tel"> | https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/tel | doc technique | non indiquee | I | entiere
+11 | Mozilla MDN | autocomplete attribute | https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete | doc technique | non indiquee | I | ciblee
+12 | Mozilla MDN | inputmode | https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode | doc technique | non indiquee | I | ciblee
+13 | Mozilla MDN | Web Share API | https://developer.mozilla.org/en-US/docs/Web/API/Web_Share_API | doc technique | non indiquee | I | ciblee
+14 | Mozilla MDN | HTTP cookies (SameSite, tracking) | https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies | doc technique | non indiquee | I | ciblee
+15 | Mozilla MDN | Referrer-Policy | https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy | doc technique | non indiquee | I | ciblee
+16 | Baymard Institute | Checkout Optimization: Minimize Form Fields | https://baymard.com/blog/checkout-flow-average-form-fields | etude UX (editeur commercial) | non indiquee (chiffres "2024") | I | ciblee
+17 | Nielsen Norman Group | Trust or Bust: Communicating Trustworthiness in Web Design | https://www.nngroup.com/articles/communicating-trustworthiness/ | article UX (editeur commercial) | non indiquee dans la page lue (article ancien, ~2000 ; non verifie) | I | entiere
+18 | Nielsen Norman Group | 'About Us' Information on Corporate Websites | https://www.nngroup.com/articles/about-us-information-on-websites/ | etude utilisateurs | 2019-05-26 | I | ciblee
+19 | IFC (Groupe Banque mondiale) | Women and E-commerce in Africa | https://www.ifc.org/content/dam/ifc/doc/mgrt/202105-digital2equal-women-and-e-commerce-africa.pdf | etude | 2021 | R (Cote d'Ivoire, Kenya, Nigeria ; Cameroun ABSENT) | ciblee (sections social commerce, COD)
+20 | Banque mondiale | Cameroon Digital Economy Assessment, Country Diagnostic (DE4A) | https://thedocs.worldbank.org/en/doc/379941605627277587-0090022020/original/DE4ACameroonCountryDiagnosticJun26.pdf | diagnostic pays | juin 2020 | D | ciblee
+21 | Banque mondiale | Ghana Digital Economy Diagnostic (DE4A) | https://thedocs.worldbank.org/en/doc/412821598381054828-0090022020/original/GhanaDE4ALOWRes.pdf | diagnostic pays | 2020 | R (Ghana ; cite GSMA) | ciblee
+22 | UPU | E-Commerce Guide (2020) | https://www.upu.int/UPU/media/upu/publications/Final-November-update-UPU-E-Commerce-Guide_2020_EN.pdf | guide | 2020 | I/R | ciblee
+23 | OWASP | Insecure Direct Object Reference Prevention Cheat Sheet | https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html | guide securite | non indiquee | I | ciblee
+24 | OWASP | Unvalidated Redirects and Forwards Cheat Sheet | https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html | guide securite | non indiquee | I | ciblee
+25 | Banque mondiale | Global Findex Database 2025 (page d'accueil) | https://globalfindex.worldbank.org/ | donnees | 2025 | I (aucune donnee Cameroun lue) | ciblee, superficielle
+Echecs notes (aucun contournement) : faq.whatsapp.com/general/about-the-whatsapp-business-app = "Page not found" ; www.upu.int (page web activites) = pas de reponse ; ifc.org/.../e-conomy-africa = 404 ; nngroup.com/articles/trustworthiness/ = 404 ; MDN Global_attributes/autocomplete = 404 (URL corrigee ci-dessus). Pages faq.whatsapp.com rendues cote client : texte brut vide par curl ; lecture via WebFetch uniquement. UNCTAD et GSMA : domaines non autorises (non lus ; GSMA n'apparait que cite par la Banque mondiale et DataReportal).
+
+======================================================================
+3. DECOMPTE
+======================================================================
+Documents distincts reellement ouverts : 25 (dont 4 echecs ci-dessus non comptes ; la source n°9 compte pour lecture negative).
+Organismes independants : 10 -> Meta/WhatsApp (n°1 a 6) ; Kepios/DataReportal (7) ; UIT (8) ; ART (9) ; Mozilla MDN (10-15) ; Baymard (16) ; NN/g (17-18) ; Groupe Banque mondiale incl. IFC (19, 20, 21, 25) ; UPU (22) ; OWASP (23-24).
+Limite : le noyau du commerce social africain repose sur 3 organismes (Banque mondiale/IFC, UPU, DataReportal), dont les donnees de fond sont anterieures a 2022 et hors Cameroun sauf n°20.
+
+======================================================================
+4. CONSTATS (FAITS)
+======================================================================
+4.1 WhatsApp : liens de partage
+F1. Format : https://wa.me/<numero> avec numero au format international complet, sans zeros initiaux, parentheses ni tirets (exemple incorrect donne par la source : +001-(XXX)...). (src 1)
+F2. Texte prerempli : https://wa.me/<numero>?text=<texte-URL-encode>. Sans numero : https://wa.me/?text=... -> l'utilisateur choisit un contact dans sa liste. (src 1)
+F3. La source indique que le message prerempli "apparait dans le champ de texte" ; elle ne dit nulle part qu'il est envoye. NON VERIFIE sur appareil (aucun test sur telephone ici) mais coherent : pas d'envoi automatique. (src 1)
+F4. Le lien suppose que la personne ait un compte WhatsApp actif. (src 1)
+F5. Existe un bouton officiel "Chat on WhatsApp" (vert/blanc, tailles S/M/L, anglais seulement d'apres la source), a utiliser sans modification. (src 1)
+F6. api.whatsapp.com/send : forme equivalente historique ; NON TROUVE dans les pages lues (la page lue ne cite que wa.me). Ne pas affirmer l'equivalence sans test.
+F7. Web Share API (navigator.share) : disponible en contexte securise HTTPS, necessite une activation transitoire (clic), canShare() permet de tester ; support variable selon navigateurs. (src 13)
+
+4.2 WhatsApp Business : app vs Cloud API
+F8. L'API (Cloud API) exige : compte Meta/developpeur, app Meta, compte de messagerie, jeton d'acces ; webhooks pour recevoir les statuts. (src 2)
+F9. Fenetre de service de 24 h : ouverte/renouvelee a chaque message (ou appel) de l'utilisateur ; messages libres (non-modele) uniquement dans cette fenetre ; hors fenetre = messages MODELES (marketing, utilitaire, authentification). (src 2, 3, 4)
+F10. Consentement (opt-in) : l'entreprise doit avoir le numero ET l'opt-in de la personne, indiquer clairement qu'elle s'abonne a des messages ET le nom de l'entreprise ; methodes citees : SMS, site web, IVR telephone, papier/en personne. La source ne dit rien du click-to-chat comme opt-in (NON TROUVE). (src 5, 4)
+F11. Tarification (depuis 1 juill. 2025 par message ; categories marketing, utilitaire, authentification, service) : Meta ne facture pas les messages utilisateur -> entreprise ; messages modeles factures par categorie et marche ; messages "service" (reponse libre en fenetre) redevenus payants a partir du 1 oct. 2026 avec 1 000 messages/mois gratuits par numero ; fenetre "free entry point" (reponses gratuites apres clic sur une pub Click-to-WhatsApp). (src 3)
+F12. Le Cameroun (+237) est range dans "Rest of Africa - 40 markets" de la grille tarifaire. Les montants en USD sont dans des CSV/PDF non ouverts : MONTANT NON LU / NON VERIFIE. Une revision des tarifs est annoncee au 1 janv. 2027. (src 3)
+F13. App WhatsApp Business (pour petites entreprises) : catalogue, commandes, reponses rapides, etiquettes, messages d'accueil/absence, profil, listes de diffusion ; jusqu'a 4 appareils lies. Si le numero est connecte a la Cloud API, ces outils de l'app ne sont plus supportes cote API, les listes de diffusion deviennent en lecture seule, appels et groupes non supportes, debit fixe de 20 messages/s ; les messages envoyes depuis l'app restent gratuits et hors fenetre de 24 h ; les messages via API sont soumis a la fenetre et a la tarification. (src 6 et reponse WebSearch non lue en source primaire pour "50 reponses rapides" : NON VERIFIE)
+
+4.3 Cameroun : usage numerique
+F14. Fin 2025 : 29,0 M connexions mobiles (96,4 % de la population), 12,6 M internautes (41,9 %), 5,90 M "identites utilisateurs de reseaux sociaux" (19,6 % ; 59 % hommes / 41 % femmes), Facebook 5,90 M (portee publicitaire Meta). DataReportal avertit que le chiffre global social peut se confondre avec la plateforme la plus utilisee et que les portees pub ne sont pas des utilisateurs actifs. (src 7)
+F15. La page DataReportal Cameroun lue ne contient AUCUNE mention de WhatsApp (0 occurrence) : la penetration de WhatsApp au Cameroun est NON TROUVEE dans les sources autorisees. Ne pas supposer qu'elle est elevee ou faible.
+F16. 58,1 % de la population hors ligne (fin 2025) -> un parcours doit rester utilisable sans internet de qualite et avec appel telephonique. (src 7 ; coherent S5)
+
+4.4 Commerce social / conversationnel et confiance
+F17. IFC (Cote d'Ivoire, Kenya, Nigeria, vendeurs Jumia) : 61 % des entreprises detenues par des femmes et 51 % de celles detenues par des hommes vendent aussi via WhatsApp ; l'IFC decrit le "social commerce" (Facebook, WhatsApp) comme un modele devenu cle en Afrique et une "interaction humaine" necessaire dans le parcours client ; une etude Kenya citee (Mastercard Foundation / Caribou Digital 2020) : >90 % des microentreprises utilisent aussi des outils sociaux. Cameroun ABSENT de l'etude. (src 19)
+F18. IFC : les commandes en Afrique sont "overwhelmingly" payees a la livraison (COD) ; la prevalence du COD implique des enjeux d'efficacite, de securite et de retours ; 57 % des adultes non bancarises ; faibles protections du consommateur en ligne (6 % des pays d'Afrique avec lois adequates, selon UNCTAD 2020 cite par l'IFC). Ces constats "reduisent la confiance". (src 19)
+F19. Banque mondiale (Cameroun, 2020) : les plateformes e-commerce font face a la confiance dans les transactions, aux paiements numeriques limites par l'acces au mobile money et a la logistique ; Jumia encaisse 90 % des paiements apres livraison (en especes), 10 % en e-paiement ; 0,5 % des Camerounais ont une carte de credit, 0,7 % achetent/paient en ligne ; "manque de confiance" cite. Donnees 2018-2020, anciennes. (src 20)
+F20. Banque mondiale (Ghana, 2020) cite une estimation GSMA : jusqu'a 85 % des transactions e-commerce en Afrique sont "payment on delivery", signe d'un environnement de faible confiance (source secondaire, GSMA non lu directement). (src 21)
+F21. UPU : le paiement a la livraison est une option "sure" pour les consommateurs craignant de donner leurs donnees financieres en ligne ; les cartes sont evitees par manque de confiance ; un service d'sequestre/tiers de confiance est evoque. Orientation postale, peu centree Cameroun. (src 22)
+F22. NN/g (article ancien) : la confiance se construit par l'experience reelle ; communique par qualite de conception, divulgation prealable (ex. frais de livraison avant la commande), contenu complet/correct/a jour, liens vers l'exterieur ; garder une adresse e-mail/personnelle = informer de l'usage. (src 17)
+F23. NN/g (2019, etude "About Us") : les utilisateurs veulent des coordonnees faciles a trouver et variees (telephone, adresse physique, e-mail, chat) ; inquietudes de l'acheteur : le colis sera-t-il expedie ? un retour sera-t-il accepte si le produit arrive abime ? preference pour un contact direct avec une personne. (src 18)
+F24. Baymard : le checkout moyen 2024 compte 11,3 champs ; le nombre de champs pese plus que le nombre d'etapes ; 17 % ont deja abandonne a cause de la complexite ; recommandation de masquer les champs optionnels (dont telephone secondaire). (src 16)
+
+4.5 Liens de partage et attribution d'affiliation
+F25. Cookies : l'attribut SameSite=Lax est donne en exemple pour un cookie d'affilie ; SameSite regle l'envoi inter-sites ; les cookies tiers sont de plus en plus restreints (src 14). Un lien personnel dans l'URL (parametre) + cookie de 1re partie est donc techniquement compatible ; l'etat exact de la restriction des cookies par navigateur/WebView WhatsApp : NON VERIFIE.
+F26. Referrer-Policy controle la fuite de l'URL d'origine vers des sites tiers (src 15) : utile si l'URL contient un code d'affilie ou un jeton prive.
+F27. OWASP IDOR : les references (ID, jeton, slug) ne doivent pas servir de seule protection ; verifier l'autorisation meme si l'identifiant est difficile a deviner ; defense en profondeur = identifiants aleatoires non enumerables. Applicable au "lien prive" de reservation. (src 23)
+F28. OWASP redirections non validees : ne pas laisser une URL utilisateur decider de la destination ; liste blanche explicite ; risque de phishing sur lien au meme nom de domaine. Applicable aux liens d'affilies et de partage. (src 24)
+F29. Fraude d'affiliation (auto-parrainage, fausses reservations, cookie stuffing) : NON TROUVE dans les domaines autorises (aucune source primaire lue). Toute mesure anti-fraude ci-dessous est une HYPOTHESE de conception.
+
+4.6 Numero camerounais (+237)
+F30. ITU/ART : plan ferme a 9 chiffres depuis le 21 nov. 2014 (format SABPQMCDU), indicatif +237. Mobiles : S=6 ; 66 = NEXTTEL (ex VIETTEL), 67 et 650-654 = MTN Cameroon, 69 et 655-659 = Orange Cameroun. Fixes : S=2 (222, 233 Camtel ; 242, 243 CDMA). Ex. d'anciens 8 chiffres : 7X XX XX XX -> 6 7X XX XX XX. (src 8)
+F31. Le plan de numerotation sur www.art.cm : NON TROUVE (la page de formulaire de demande de ressources existe ; aucun PDF de plan lu). Source retenue = notice ITU de 2014 (ancienne ; attributions d'operateurs aujourd'hui : NON VERIFIE, notamment 66, 65x). Note : S5/ART depuis 2026 mentionne MTN/Orange, pas de table de numerotation lue.
+F32. MDN : type="tel" ne valide pas le format car les formats varient selon les pays ; il declenche un clavier telephone sur mobile ; pattern/minlength/maxlength possibles ; la validation cote client ne remplace pas la validation serveur ; eviter le placeholder comme libelle. (src 10)
+F33. MDN autocomplete : valeurs tel, tel-national, tel-country-code, tel-local. inputmode=tel ou numeric existent (tel pour numeros, mais l'element type="tel" est recommande). (src 11, 12)
+
+======================================================================
+5. CONCLUSIONS, CONFIANCE, SOURCES
+======================================================================
+C1. wa.me prerempli = ouverture de conversation, jamais envoi automatique. Confiance ELEVEE (doc officielle unique qui fait autorite, src 1 ; complete par F3 : test manuel sur Android/iPhone/WhatsApp Web a faire avant livraison).
+C2. L'envoi automatique ou programme de messages exige WhatsApp Business Platform (Cloud API) avec opt-in, modeles et tarification par message ; la fenetre de 24 h limite les messages libres. Confiance ELEVEE (src 2, 3, 4, 5, 6 : meme organisme, doc officielle faisant autorite ; tarif a re-verifier avant tout chiffrage). Pas de triangulation independante possible.
+C3. Passer une ligne WhatsApp Business app a la Cloud API fait perdre des outils de l'app (catalogue, reponses rapides, etc.) : decision a instruire avant migration. Confiance MOYENNE-ELEVEE (src 6 ; un seul organisme).
+C4. Le paiement a la livraison/au contact reste la norme perçue en Afrique et au Cameroun, reflet d'une confiance faible dans les paiements en ligne. Confiance MOYENNE : 3 organismes du Groupe Banque mondiale/IFC (3 documents, 1 organisme), UPU (orientation generale), GSMA via 2e main ; donnees 2018-2021 et surtout hors Cameroun ; le seul chiffre Cameroun (Jumia 90/10) date de 2018-2020.
+C5. Le commerce social via WhatsApp est une pratique de vente courante en Afrique de l'Ouest/Est (Cote d'Ivoire, Kenya, Nigeria) avec interaction humaine ; pour le Cameroun : HYPOTHESE plausible, non documentee par une source lue. Confiance FAIBLE pour le Cameroun, MOYENNE pour la region.
+C6. Contact visible, politique de retour/expedition et divulgation prealable des frais renforcent la confiance. Confiance MOYENNE-ELEVEE (NN/g 2019 + NN/g ancien + Baymard sur la reduction des champs ; UPU/Banque mondiale confirment le manque de confiance comme obstacle ; 3 organismes pour l'idee de reassurance generale ; peu de donnees africaines directes).
+C7. Moins de champs = meilleure completion ; le telephone est necessaire a l'equipe (contact direct) mais l'e-mail est superflu (decision DEC deja prise). Confiance MOYENNE (Baymard + MDN ; tests utilisateurs locaux a faire).
+C8. Les numeros mobiles camerounais valides ont 9 chiffres commencant par 6 (apres +237) ; les operateurs ne devraient pas etre demandes (prefixes non fiables : portabilite NON VERIFIEE). Confiance ELEVEE sur le format (ITU), FAIBLE sur la correspondance prefixe-operateur actuelle.
+C9. Pour l'attribution d'affiliation : lien personnel + enregistrement serveur du parrain + cookie 1re partie, avec redirections en liste blanche et jetons aleatoires : confiance MOYENNE sur les principes techniques (MDN + OWASP, 2 organismes) ; efficacite anti-fraude NON DOCUMENTEE.
+
+======================================================================
+6. PRINCIPES DE CONCEPTION (OPTIONS, jamais regles commerciales)
+======================================================================
+--- A. BEAUTY (client : reservation par lien, partage WhatsApp) ---
+A1. Reservation en un parcours court (prenom, nom, telephone, ville, quartier, variante/quantite) ; aucun champ superflu (C7, src 16). Confiance moyenne.
+A2. Champ telephone : type="tel", inputmode adapte, autocomplete="tel-national", prefixe +237 affiche en dehors du champ ; accepter la saisie avec/sans +237, avec espaces ou points ; normaliser cote serveur en E.164 (+2376XXXXXXXX) ; valider 9 chiffres commencant par 6 pour mobile ; ne PAS valider l'operateur ; messages d'erreur precis ("9 chiffres, commence par 6") ; accepter fixe (2xx) uniquement si l'equipe le souhaite. (src 8, 10, 11, 12). Confiance elevee sur le format, validation serveur obligatoire (MDN).
+A3. Bouton de partage : navigator.share() si disponible (clic utilisateur), sinon lien wa.me/?text= (liste de contacts) avec texte prerempli URL-encode contenant le nom produit et l'URL ; libelle honnete ("Partager sur WhatsApp", pas "Envoyer"). (src 1, 13). Confiance elevee pour le mecanisme ; adoption reelle non documentee.
+A4. Apres reservation : page de confirmation avec reference, lien prive, et bouton "Ecrire a l'equipe sur WhatsApp" (wa.me/<numero equipe>?text=reference prerempli) + numero d'appel visible ; rappeler en une phrase que le message n'est pas envoye tant que le client n'appuie pas sur Envoyer. (src 1, 18). Confiance moyenne.
+A5. Reassurance visible sans surcharge : delai de rappel, politique de retour/annulation (en langage simple), adresse/ville, contact direct, paiement a la livraison "compatible" seulement si active ; ne rien promettre non decide (DEC). (src 17, 18, 19, 20). Confiance moyenne.
+A6. Lien prive : jeton aleatoire long et non enumerable + controle d'acces cote serveur ; Referrer-Policy restrictive ; pas de donnees personnelles dans l'URL. (src 15, 23). Confiance moyenne-elevee.
+A7. Ne pas afficher de chiffres de popularite WhatsApp au Cameroun (NON TROUVES).
+
+--- B. EQUIPE (contact direct : centre d'appels / agents) ---
+B1. Bouton "Contacter le client sur WhatsApp" depuis la fiche reservation : wa.me/<numero normalise>?text=<message prerempli modifiable> ; l'agent relit et appuie sur Envoyer ; journaliser "WhatsApp ouvert" (clic) distinctement de "message envoye" (non observable). (src 1). Confiance elevee sur le mecanisme.
+B2. Modeles de messages (reservation recue, rappel, indisponibilite) geres comme "messages preremplis" en administration ; variables limitees (prenom, reference, produit). Pas d'automatisme (decision WHATSAPP SIMPLE).
+B3. Si un envoi automatique est envisage plus tard : Cloud API, opt-in explicite avec nom de l'entreprise, modeles approuves, tarif par message, fenetre 24 h ; incompatible partiellement avec l'app Business si meme numero (outils perdus). (src 3, 4, 5, 6). A traiter en decision separee.
+B4. Appel telephonique et WhatsApp comme deux canaux paralleles : 58,1 % de la population hors ligne (src 7) ; ne pas exiger WhatsApp du client.
+B5. Distinguer cote interface : statut "contacte" saisi par l'agent (declaratif) ; ne pas deduire une remise du message par WhatsApp.
+
+--- C. AFFILIES (partage) ---
+C-A. Lien personnel par affilie (code court non devinable) vers fiche produit/accueil ; bouton "Partager" (navigator.share, repli wa.me/?text=) avec message prerempli modifiable ; l'affilie reste maitre de l'envoi. (src 1, 13). Confiance moyenne.
+C-B. Attribution : parametre dans l'URL + cookie de 1re partie SameSite=Lax enregistre cote serveur ; duree et regle de "dernier clic / premier clic" = decision metier non fixee (commissions non fixees) ; ne pas compter sur le Referer. (src 14, 15). Confiance moyenne ; comportement dans les navigateurs integres a WhatsApp/Facebook NON VERIFIE.
+C-C. Anti-fraude (HYPOTHESES a valider) : refuser le parrainage de ses propres numeros ; plafond de reservations actives par numero (deja DEC) ; file de revue des reservations non confirmees avant commission ; tracabilite des clics. Aucune source lue ne les valide (F29).
+C-D. Securite des liens : pas de redirection libre (liste blanche), jetons non enumerables. (src 23, 24).
+C-E. Transparence affilie : montrer les exemples de commission comme FICTIFS (decision DEC) ; ne pas presenter de gains garantis.
+C-F. Sous-mode "dites-moi ce qui vous interesse" : pratique observee en commerce social (src 19) mais NON DOCUMENTEE pour le Cameroun : concevoir en option (bouton "Demander conseil sur WhatsApp" avec message prerempli), pas comme parcours principal.
+
+======================================================================
+7. CONTRADICTIONS ET ECARTS
+======================================================================
+- IFC (2021) affirme que COD domine ; Banque mondiale Cameroun note une progression des e-paiements (10 % chez Jumia) : tendance, pas contradiction ; donnees datees.
+- DataReportal : le total "reseaux sociaux" (5,90 M) est identique a Facebook (5,90 M) : l'organisme indique lui-meme que le total peut se limiter a la plus grosse plateforme -> ne pas lire comme "WhatsApp absent".
+- Tarification Meta : le chiffre "service gratuit" a change (fin gratuite 1 oct. 2026 ; 1 000 gratuits) : toute note plus ancienne est obsolete.
+- Plan de numerotation : source ITU 2014 vs absence de page ART : ecart non resolu.
+
+======================================================================
+8. LIMITES
+======================================================================
+L1. Aucune donnee de penetration de WhatsApp au Cameroun, ni de habitudes de reservation/achat camerounaises recentes (NON TROUVE) ; UNCTAD et GSMA non lus (domaines non autorises).
+L2. Les pages faq.whatsapp.com sont rendues par JS : lues via WebFetch (resume), non verifiees brut ; comportement reel des liens a tester sur appareils.
+L3. Tarifs Cloud API pour "Rest of Africa" : montants NON LUS (CSV/PDF non ouverts).
+L4. Les sources africaines de fond sont anciennes (2018-2021) et regionales ; seul un diagnostic Banque mondiale 2020 couvre le Cameroun.
+L5. Fraude d'affiliation : aucune source lue.
+L6. Rapports internes (S2-S5, R5, R6) non relus en entier ; coherence verifiee seulement sur DataReportal.
+L7. Operateurs par prefixe : source 2014 ; portabilite et reattributions NON VERIFIEES.
+
+======================================================================
+9. HYPOTHESES NON VERIFIEES
+======================================================================
+H1. WhatsApp est utilise par la majorite des clients cibles (Douala, Yaoundé) : NON VERIFIE.
+H2. Les clients preferent un contact humain avant de confirmer : plausible (src 18, 19) mais non mesure ici.
+H3. Les navigateurs integres de WhatsApp conservent les cookies d'affiliation : NON VERIFIE.
+H4. Le texte prerempli sera correctement encode avec accents et emojis sur tous les appareils : NON VERIFIE (a tester).
+H5. Les agents peuvent gerer WhatsApp Business app sans passer par l'API a l'echelle pilote : NON VERIFIE (volume non connu).
+
+======================================================================
+10. TESTS RECOMMANDES POUR COMPLETER
+======================================================================
+T1. Test manuel wa.me sur Android, iPhone, WhatsApp Web (numero +237 ; texte accentue) ; T2. test saisie telephone avec 10 numeros reels formats varies (+237 6.., 6.., 237 6.., espaces) ; T3. test cookie/attribution depuis lien ouvert dans WhatsApp et Facebook ; T4. entretiens de 5 clients et 3 affilies a Douala/Yaounde sur la preference appel/WhatsApp.

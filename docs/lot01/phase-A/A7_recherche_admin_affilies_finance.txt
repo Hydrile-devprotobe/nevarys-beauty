@@ -1,0 +1,174 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 01 — PHASE A — MISSION A7
+RECHERCHE : UX d'administration, centre d'appels, tableaux de bord d'affiliés, interfaces financières / Mobile Money
+Date : 2026-12-02. Dépôt en lecture seule ; seul ce fichier est écrit.
+==============================================================================
+
+0. DÉJÀ DOCUMENTÉ (réutilisé, non refait)
+- RECHERCHE_BIS_S2 (paiements) : statuts de transfert Notch Pay (pending, sent, processing, complete, failed ; événements transfer.* dont reversed), étape « Approval Checks », retrait minimal Notch Pay 5 000 FCFA, statut réglementaire de Notch Pay NON TROUVÉ, options O3/O4 (agrégateur à statut vérifié ; paliers ; report des retraits automatisés tant que l'avis juridique manque). Contradiction S14/S15 sur les événements déjà signalée : confirmée et précisée ici (section 5).
+- RECHERCHE_BIS_S3 (centre d'appels) : enregistrement d'appels proportionné, etc. Non refait ; les principes « rappel/journal » ci-dessous ne portent pas sur le droit.
+- R4, R6, ANALYSE_COMMANDES_ASSISTEES (LOT_00) : existent dans le dépôt, utilisés comme contexte (7 rubriques, commandes assistées). Seuls S2/S3/ERRATA ont été parcourus (grep) pour éviter les doublons ; R4, R6 et ANALYSE_COMMANDES_ASSISTEES NON RELUS en détail dans cette mission. Les conclusions retirées dans RAPPORT_C4 ne sont pas utilisées.
+- Décisions DEC-201 à DEC-224 : prises comme cadre (rappelées dans le brief), non relues à la source dans cette mission.
+
+1. OBJECTIFS
+Fournir des principes de conception actionnables, avec sources/confiance/hypothèses, pour : (a) WORKSHOP (7 rubriques), (b) ÉQUIPE / CENTRE D'APPELS, (c) AFFILIÉS, (d) FINANCE ; proposer un modèle d'états financiers COMME OPTION. Taux, seuils, délais de commissions : NON FIXÉS ; aucun chiffre commercial n'est proposé.
+
+2. SOURCES (toutes lues via curl, texte extrait ; consultation 2026-12-02)
+Pertinence Cameroun/Afrique : « I » = internationale (aucune source n'est camerounaise ; Notch Pay = Afrique/Cameroun directe pour le produit).
+Statut : « entière » = page entière extraite et parcourue ; « ciblée » = parcourue par recherche de mots-clés + lecture des passages pertinents.
+
+ N°  Organisme (type)                      Titre / URL                                                                  Date publi.      Pertinence  Lecture
+ S1  GOV.UK Design System (public)         Table  https://design-system.service.gov.uk/components/table/                non indiquée     I           ciblée (début + options)
+ S2  GOV.UK Design System                  Summary list  .../components/summary-list/                                   non indiquée     I           ciblée
+ S3  GOV.UK Design System                  Task list  .../components/task-list/                                         non indiquée     I           ciblée
+     (l'URL /patterns/task-list-pages/ renvoie HTTP 410 : inaccessible)
+ S4  GOV.UK Design System                  Notification banner  .../components/notification-banner/                    non indiquée     I           ciblée
+ S5  GOV.UK Design System                  Tag  .../components/tag/                                                     non indiquée     I           ciblée
+ S6  Nielsen Norman Group (conseil)        Data Tables: Four Major User Tasks  https://www.nngroup.com/articles/data-tables/   2022-04-03   I           entière
+ S7  NN/g                                  Dashboards: Making Charts and Graphs Easier to Understand  /articles/dashboards-preattentive/  2017-06-18 (réf. 2004)  I   entière
+ S8  NN/g                                  Designing Empty States in Complex Applications  /articles/empty-state-interface-design/  2021-09-19  I  entière
+ S9  NN/g                                  Mobile Tables  /articles/mobile-tables/                                      2017-09-17       I           entière
+ S10 Stripe (éditeur commercial)           Payouts  https://docs.stripe.com/payouts                                      non indiquée     I           ciblée
+ S11 Stripe                                Payment Intents lifecycle  /payments/paymentintents/lifecycle               non indiquée     I           ciblée
+ S12 Stripe                                Balances  /payments/balances                                                 non indiquée     I           ciblée
+ S13 Stripe                                API Payout object  /api/payouts/object                                       non indiquée     I           ciblée
+ S14 commercetools (éditeur commercial)    Orders API  https://docs.commercetools.com/api/projects/orders              non indiquée     I           ciblée (OrderState/PaymentState/ShipmentState)
+ S15 OWASP Cheat Sheet Series              Authorization Cheat Sheet  https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html  non indiquée  I  ciblée
+ S16 OWASP                                 Business Logic Security Cheat Sheet  .../Business_Logic_Security_Cheat_Sheet.html   non indiquée  I  ciblée (larges passages lus)
+ S17 OWASP                                 Logging Cheat Sheet  .../Logging_Cheat_Sheet.html                            non indiquée     I           ciblée
+ S18 W3C WAI                               Tables Tutorial  https://www.w3.org/WAI/tutorials/tables/                    non indiquée     I           entière (courte)
+ S19 W3C WAI                               Caption & Summary  .../tables/caption-summary/                               non indiquée     I           ciblée
+ S20 W3C WAI                               WCAG 2.2 Technique H51 (table markup)  .../WCAG22/Techniques/html/H51        non indiquée     I           ciblée
+ S21 Notch Pay (agrégateur, privé)         Transfers (guide)  https://developer.notchpay.co/send-money/transfers.md    non indiquée     D (Cameroun/Afrique)  ciblée
+ S22 Notch Pay                             Transfers API (référence)  .../api-reference/transfers.md                    non indiquée     D           ciblée
+ S23 martinfowler.com (Thoughtworks)       Audit Log  https://martinfowler.com/eaaDev/AuditLog.html                     non indiquée (matériau en brouillon, de l'aveu de l'auteur)  I  entière (courte)
+ S24 martinfowler.com                      Accounting Transaction  .../eaaDev/AccountingTransaction.html                non indiquée (idem)  I  ciblée
+ S25 GitHub — a2zwebltd (éditeur)          README laravel-affiliate  https://raw.githubusercontent.com/a2zwebltd/laravel-affiliate/main/README.md  non indiquée (dépôt actif nov. 2026)  I  ciblée
+ S26 GitHub — DevDiggers (éditeur)         README affiliates-for-woocommerce  https://raw.githubusercontent.com/DevDiggers-Technologies/affiliates-for-woocommerce/main/README.md  non indiquée  I  ciblée
+ Notes d'accès : developer.notchpay.co/ (accueil) lu mais sans contenu utile ; l'index /llms.txt a guidé vers S21/S22. L'API GitHub via « gh » est refusée dans cette session (dépôts non attachés) : seuls les README bruts (raw.githubusercontent.com, domaine autorisé) ont été lus. Aucun domaine bloqué n'a été contourné.
+
+3. DÉCOMPTE
+- Documents réellement lus : 26.
+- Organismes indépendants : 10 — GOV.UK (S1-S5) ; NN/g (S6-S9) ; Stripe (S10-S13) ; commercetools (S14) ; OWASP (S15-S17) ; W3C (S18-S20) ; Notch Pay (S21-S22) ; Martin Fowler (S23-S24) ; a2zwebltd (S25) ; DevDiggers (S26).
+- Organismes à vocation non commerciale / normative : GOV.UK, OWASP, W3C (3). Éditeurs commerciaux (non neutres) : NN/g (conseil), Stripe, commercetools, Notch Pay, a2zwebltd, DevDiggers. Fowler : auteur indépendant (Thoughtworks), matériau déclaré en brouillon.
+- Aucune source camerounaise ou africaine hors Notch Pay (produit) : limite majeure pour les usages locaux.
+
+4. CONSTATS (FAITS lus dans les sources)
+
+4.1 Tableaux de bord et tableaux de données
+F1 (S7) NN/g définit un tableau de bord comme une vue unique de visualisations « d'information en un coup d'œil sur laquelle l'utilisateur peut agir vite » ; ce n'est pas une vue d'exploration ; distinction opérationnel (décisions immédiates, données changeantes) / analytique (décision et réflexion, moins urgent). Conclusion de l'article : encoder l'information la plus importante en graphiques linéaires (traitement préattentif).
+F2 (S6) Les tâches principales d'un tableau : trouver, comparer, voir/éditer une ligne, agir sur des enregistrements. Première colonne = identifiant lisible par un humain (pas un ID « mystère ») ; ordre des colonnes selon l'importance ; filtres découvrables et rapides ; tableaux préférables aux cartes pour la comparaison ; actions par ligne : si plus d'une ou deux, elles s'entassent ou se cachent (survol / menu générique = peu découvrable et peu accessible) ; actions groupées via cases à cocher + « tout sélectionner ».
+F3 (S9) Mobile : colonnes lisibles sans zoom ; en-têtes collants ; indiquer clairement un défilement horizontal (flèche ou élément coupé, les points sont moins visibles) ; figer la colonne gauche ; laisser choisir les données à voir ; accordéons pour groupes de données ; la rotation du téléphone est un dernier recours.
+F4 (S8) Un état vide non conçu crée de la confusion sur l'état du système (chargement ? erreur ? filtre trop restrictif ?). Message court du type « aucun enregistrement pour la période choisie » ; les états vides servent aussi à guider (signaux d'apprentissage, chemin direct vers la tâche clé).
+F5 (S1) GOV.UK : tableau = comparer des informations ; légende (caption) obligatoire en pratique comme un titre ; en-têtes de colonne scope="col", en-tête de ligne scope="row" ; format numérique aligné (classes --numeric) ; jamais pour la mise en page.
+F6 (S2) Summary list : synthétiser des informations (ex. réponses d'un formulaire) en paires clé/valeur avec action « Modifier » par ligne et texte caché pour lecteurs d'écran.
+F7 (S3) Task list : tâches dans l'ordre choisi par l'utilisateur, statut par tâche (« Completed » ou tag), à ne pas utiliser pour un parcours imposé et ordonné.
+F8 (S5) Tag : indique un statut, jamais interactif ; adjectifs plutôt que verbes ; commencer par le plus petit nombre de statuts possible, en ajouter seulement si la recherche utilisateur le montre ; un statut unique « Completed » suffit parfois (l'absence de tag = incomplet).
+F9 (S4) Notification banner : informer d'un problème global, d'une échéance ou du résultat d'une action précédente ; à utiliser avec parcimonie car « les gens les manquent souvent » ; si l'info concerne la tâche en cours, la mettre dans le contenu principal.
+F10 (S18-S20, W3C) Balisage structurel (th/td, scope, caption, éventuellement summary pour structure complexe) = condition pour que lecteurs d'écran et logiciels déterminent les relations ; H51 se rattache au critère WCAG 1.3.1 ; les techniques sont des exemples « non obligatoires » ; la légende n'est pas exigée dans chaque cas par WCAG mais recommandée ; si légende et résumé coexistent, ne pas dupliquer.
+
+4.2 États financiers et paiement (documentation publique de plateformes)
+F11 (S12 Stripe) Deux états de solde : « pending » (transactions entrantes pas encore réglées ; fonds non retirables) et « available » (réglés ; utilisables pour virements, remboursements, etc.) ; un solde de réserve (« reserve ») peut retenir des fonds ; le délai de règlement est un paramètre (T+X) distinct du calendrier de virement (S10).
+F12 (S10, S13 Stripe) Statut d'un virement (payout) : pending → in_transit → paid, ou failed / canceled ; un virement peut apparaître « paid » puis passer à « failed » dans les 5 jours ouvrés ; un virement peut avoir un montant négatif ; échec = notification e-mail et Dashboard.
+F13 (S11 Stripe) Cycle de paiement : requires_payment_method → requires_confirmation → requires_action → processing → succeeded / canceled ; « succeeded » = fonds acquis, on peut livrer en confiance ; retour à requires_payment_method après échec.
+F14 (S14 commercetools) Trois axes d'état distincts sur la commande : OrderState (Open = défaut ; Confirmed = « acceptée et en traitement » ; Complete = « exécutée » ; Cancelled) ; PaymentState (BalanceDue, Failed, Pending, CreditOwed, Paid) ; ShipmentState (Pending, Ready, Shipped, Delivered, Delayed, Partial, Backorder, Canceled). Les mises à jour d'état se font par actions explicites (changeOrderState, changePaymentState, changeShipmentState).
+F15 (S21 Notch Pay, guide) Statuts de transfert : pending, sent, processing, complete, failed, reversed ; webhooks transfer.pending / processing / complete / failed / reversed ; étape « Approval Checks » : selon montant ou politiques, un transfert peut requérir une approbation ; comptes de paiement « high-privilege » créés seulement via le tableau de bord (pas par API) ; option d'exiger une approbation au-delà de seuils (la formulation exacte des seuils n'est pas fixée dans la page lue).
+F16 (S22 Notch Pay, référence API) Statuts listés : pending, processing, complete, failed, canceled ; annulation possible seulement en « pending ». (Voir contradiction C1.)
+
+4.3 Sécurité, séparation des responsabilités, journalisation
+F17 (S16 OWASP) « Enforce workflows as explicit state machines » ; l'état vit côté serveur ; une action terminale (approuver, transférer des fonds) ne s'exécute que si l'état est exactement celui requis ; expiration des états partiels ; prévenir les courses (transactions atomiques).
+F18 (S16) Exemples d'invariants à écrire en clair : « Un utilisateur ne peut pas approuver sa propre demande » ; « un workflow atteint "approved" seulement après approbation par le relecteur A et le relecteur B » ; « un transfert ne peut pas laisser le solde source sous zéro » ; autorisation contextuelle : « peut-il faire X sur CET objet, dans CET état, maintenant » ; un test par invariant (ex. tenter d'approuver sa propre demande et vérifier le rejet).
+F19 (S16) Fonctions « magnets à abus » : parrainage/commissions. Schémas : auto-parrainage, multi-comptes ; contrôles : limites par fonctionnalité, signaux d'identité (téléphone vérifié, etc.), journaux d'audit sur toute opération qui distribue de la valeur (qui, cible, IP, horodatage), plafonds à plusieurs niveaux, surveillance de pics anormaux.
+F20 (S15 OWASP) Moindre privilège horizontal et vertical ; refus par défaut ; vérifier les permissions à chaque requête, côté serveur (jamais seulement côté client) ; revue périodique contre la dérive de privilèges (« privilege creep ») ; risque d'« explosion de rôles » en RBAC ; ABAC/ReBAC comme alternatives ; éviter d'exposer des identifiants et contrôler l'accès objet par objet (IDOR).
+F21 (S17 OWASP) Un journal doit enregistrer « quand, où, qui, quoi » ; journaliser les activités métier suspectes ; assainir les données (injection de journaux) ; protéger les journaux (compte d'écriture restreint) ; limiter les données sensibles/personnelles dans les journaux.
+F22 (S23 Fowler) Journal d'audit : enregistrer chaque événement significatif avec ce qui s'est passé et quand ; simple à écrire, plus difficile à lire à grande échelle ; une table de base de données convient. (Matériau en brouillon.)
+F23 (S24 Fowler) Transaction comptable : toute écriture est équilibrée (somme des écritures = 0), l'argent est déplacé, jamais créé ; transactions à deux ou plusieurs branches.
+
+4.4 Affiliés (peu de sources)
+F24 (S25 laravel-affiliate) Cycle : demande (partenaire « pending »), approbation/rejet/suspension par un admin ; clôture mensuelle idempotente qui fige les taux par ligne ; tableau de bord partenaire « selon l'état » (pas de partenaire / en attente / approuvé / rejeté / suspendu) ; estimation du mois en cours affichée ; demande de retrait par le partenaire avec approbation admin, puis « marqué payé » ; relevés (statements) IMMUABLES : les corrections passent par des lignes d'ajustement, jamais par modification ; remboursements réconciliés sur les derniers mois (ajustement soustrait du prochain paiement) ; solde minimum pour demander un retrait (paramètre configurable, valeur par défaut propre à ce paquet : ne pas la reprendre).
+F25 (S26 DevDiggers) Lien de parrainage généré dans le tableau de bord ; cookie de parrainage de durée configurable ; tableau de bord : total gagné / payé / non payé / conversions, historique des retraits avec statut, comparaison avec la période précédente ; approbation/rejet/bannissement des affiliés ; actions assistant journalisées ; versions gratuite/Pro différenciées (fonctionnalités de vendeur, non neutres).
+F26 Aucune des deux sources n'est « mobile-first » dans ses propres termes : NON TROUVÉ de guide de conception d'espace d'affiliation mobile-first sur les domaines autorisés.
+
+5. CONTRADICTIONS / ÉCARTS
+C1. Notch Pay (S21 vs S22) : le guide cite « sent » et « reversed » (et des webhooks transfer.reversed) ; la référence API cite « canceled » et ni « sent » ni « reversed ». Une intégration réelle devrait traiter l'ensemble des statuts de façon tolérante (statut inconnu → « à vérifier ») et demander une clarification au prestataire. Confiance sur la liste exacte : FAIBLE ; sur l'existence d'états intermédiaires et d'un état d'annulation/inversion : MOYENNE.
+C2. S25 (immutabilité des relevés) vs un journal modifiable : pas une contradiction de sources mais un choix de conception (voir recommandations).
+C3. NN/g S7 (2017) vise des tableaux de bord de données/graphiques ; leur application à un tableau d'accueil d'un e-commerce camerounais est une transposition (HYPOTHÈSE).
+
+6. CONCLUSIONS AVEC CONFIANCE
+(Triangulation : ≥ 3 organismes indépendants cités quand possible ; sinon dit.)
+
+K1. Un accueil d'administration doit montrer peu d'indicateurs, orientés action (ce qui attend quelqu'un), avec liens directs vers les listes filtrées. Sources : NN/g S7 (définition, un coup d'œil, orienté action), GOV.UK S4 (bandeau d'information à parcimonie) / S3 (liste de tâches avec statuts), NN/g S8 (états vides utiles). Organismes : 2 (NN/g, GOV.UK) : confiance MOYENNE (2 organismes ; transposition ; test utilisateur à prévoir avec 3-5 membres de l'équipe réelle).
+K2. Les listes de travail sont des tableaux (comparer, filtrer, agir) avec identifiant lisible en 1re colonne, statut visible par un mot (pas par la couleur seule), peu d'actions en ligne et actions groupées. Sources : NN/g S6, S9 ; GOV.UK S1, S5 ; W3C S18-S20. Organismes : 3 (NN/g, GOV.UK, W3C) : confiance ÉLEVÉE pour structure/accessibilité (le critère WCAG 1.3.1 fait autorité ; test complémentaire : parcours au lecteur d'écran et au clavier ; zoom 200 %), MOYENNE pour la hiérarchie des colonnes.
+K3. Il est utile de séparer plusieurs axes d'état (commande / paiement / expédition) plutôt qu'un seul statut. Sources : commercetools S14 (trois axes), Stripe S11/S12/S13 (solde pending/available, payout pending/in_transit/paid/failed, paiement succeeded), Notch Pay S21/S22. Organismes : 3 éditeurs commerciaux (convergents mais non neutres) : confiance MOYENNE à ÉLEVÉE pour le principe ; FAIBLE pour tout nom d'état précis (ils diffèrent d'un éditeur à l'autre).
+K4. Les opérations financières sensibles gagnent à être pilotées par une machine à états côté serveur, avec règles « pas d'auto-approbation » et approbation par une seconde personne au-delà d'un seuil À DÉFINIR. Sources : OWASP S16 (explicite : invariants, auto-approbation interdite, deux approbateurs), S15 (moindre privilège, contrôle serveur), Notch Pay S21 (approbation selon montant/politiques). NIST non consulté (domaine non autorisé) : NON VÉRIFIÉ. Organismes : 3 (OWASP, Notch Pay, avec OWASP S15 en second document) : confiance MOYENNE ; OWASP fait autorité sur le principe, mais aucune source lue n'impose la validation à deux personnes pour une boutique de cette taille : c'est une OPTION.
+K5. Toute opération qui crée ou déplace de la valeur (commission, ajustement, retrait, changement d'état, annulation) doit laisser une trace « qui / quoi / quand / avant-après / motif », non modifiable par l'utilisateur ; corrections par écritures d'ajustement et non par modification. Sources : OWASP S17 et S16 (journaux d'audit sur opérations distribuant de la valeur), Fowler S23-S24 (journal d'audit ; écritures conservées), S25 (relevés immuables, ajustements). Organismes : 3 (OWASP, Fowler, a2zwebltd) : confiance MOYENNE à ÉLEVÉE (Fowler en brouillon ; a2zweb est un éditeur).
+K6. L'espace d'affiliation mobile : lien personnel généré, totaux simples (gagné / en attente / payé), historique avec statuts, comparaison à la période précédente, retraits avec statut visible. Sources : S25, S26 (deux éditeurs commerciaux) ; guide mobile : NN/g S9 (tableaux sur mobile). Organismes : 3 mais de qualité inégale (2 éditeurs + NN/g sur la table) : confiance FAIBLE à MOYENNE ; aucune source camerounaise ; à valider par un test de 5 affiliés réels sur téléphone (Android bas de gamme, réseau lent : voir RECHERCHE_BIS_S5 déjà documenté).
+K7. Prévention de l'abus des affiliés : auto-parrainage, multi-comptes, plafonds par palier, journal d'audit : OWASP S16 seul organisme neutre : confiance MOYENNE ; test complémentaire : scénarios de tests « utilisateur malhonnête ». Les règles de lutte contre la fraude (chiffres) ne sont pas fixées ici.
+
+7. LIMITES
+- Aucune source camerounaise/africaine pour l'UX d'administration ou d'affiliation ; usage local (téléphone, réseau, Mobile Money) = HYPOTHÈSE à tester.
+- NIST non consulté ; OWASP ASVS (document) non consulté : seules 3 cheat sheets lues (ASVS « chapitres » : NON VÉRIFIÉ).
+- Aucune source dédiée à la file de rappel d'un centre d'appels de boutique en ligne : NON TROUVÉ sur les domaines autorisés (l'approche vient de NN/g tables + GOV.UK task list + OWASP logs : transposition).
+- Dates de publication non indiquées pour la plupart des pages de documentation (versions vivantes).
+- Plusieurs sources sont de type vendeur : elles décrivent leur produit, pas une norme.
+- Les modèles d'états ci-dessous sont une synthèse proposée : ils n'ont pas été comparés à un produit réel ni testés.
+- Notch Pay : documentation contradictoire (C1) ; statut réglementaire NON TROUVÉ (déjà documenté S2).
+
+8. HYPOTHÈSES (à valider)
+H1. Les agents du centre d'appels travaillent surtout au téléphone portable ou à un petit écran partagé (non vérifié).
+H2. Le volume pilote est faible (dizaines de réservations/jour) : une liste filtrable avec actions groupées suffit, sans graphiques complexes.
+H3. Les affiliés consulteront surtout depuis un téléphone Android via WhatsApp (WhatsApp simple, déjà décidé) ; le lien se partage d'un geste.
+H4. L'équipe actuelle est petite : la validation à deux personnes doit pouvoir se désactiver ou se dégrader en « alerte » si un seul responsable existe (décision du propriétaire).
+H5. Les libellés en français clair seront mieux compris que des termes anglais (statuts) : à tester.
+
+9. PRINCIPES DE CONCEPTION (OPTIONS ; jamais des règles commerciales)
+
+9.1 WORKSHOP (7 rubriques : Accueil · Produits et stocks · Commandes et clients · Finance · Affiliés · Équipe · Paramètres)
+P-W1. Accueil = « à faire maintenant » : 4 à 6 compteurs cliquables (ex. réservations à rappeler, commandes à préparer, retraits à valider, stocks bas), chacun ouvrant la liste déjà filtrée ; pas de graphique tant qu'une décision ne l'exige pas (S7 : un coup d'œil, orienté action). Confiance MOYENNE.
+P-W2. Même gabarit pour toutes les listes : titre/légende, recherche, filtres de statut, tableau avec identifiant lisible en 1re colonne, statut en mot, 1 action principale par ligne, actions groupées par cases (S6, S1, S5). Confiance MOYENNE.
+P-W3. Ne montrer que les rubriques/menus autorisés au rôle (OWASP S15 : le contrôle réel est côté serveur ; l'interface masque seulement pour la clarté) ; ne rien supprimer sans autorisation (règle du dépôt). Confiance ÉLEVÉE sur le contrôle serveur (OWASP).
+P-W4. États vides rédigés (message + prochaine étape) pour chaque liste (S8) ; bandeau d'information réservé aux messages globaux ou au résultat d'une action (S4). Confiance MOYENNE.
+P-W5. Mobile : en-têtes et colonne d'identifiant collants, défilement horizontal signalé, ou présentation en « fiche » par ligne pour les listes courtes (S9). Test : 360 px de large. Confiance MOYENNE.
+P-W6. Fiche détail en « liste récapitulative » clé/valeur avec « Modifier » par bloc (S2). Confiance MOYENNE.
+P-W7. Accessibilité : légende, th scope, pas d'info par la couleur seule (S18-S20, S5). Test : clavier + lecteur d'écran + zoom. Confiance ÉLEVÉE (WCAG fait autorité).
+
+9.2 ÉQUIPE / CENTRE D'APPELS
+P-C1. File « à rappeler » triée par échéance de rappel (l'urgence en premier), avec identifiant lisible (référence + prénom + ville), téléphone cliquable, statut en mot, âge/échéance visibles. (Transposition de S6 ; le paramètre « 30 min » est une DÉCISION PILOTE déjà validée, non une recommandation de cette mission.) Confiance FAIBLE à MOYENNE.
+P-C2. Une seule action principale par ligne (« Appeler/Traiter ») ; les autres dans la fiche (S6 : actions en ligne limitées). Confiance MOYENNE.
+P-C3. Fiche de réservation : résumé clé/valeur (S2), tentative d'appel, résultat, motif d'annulation à choisir dans une liste fermée + note libre courte, note d'appel horodatée ajoutée (jamais écrasée). Journal visible (qui/quoi/quand) (S17, S23). Confiance MOYENNE.
+P-C4. Statuts de réservation peu nombreux et adjectivaux (S5) : par exemple « à rappeler », « en cours », « confirmée », « annulée », « expirée » (noms PROPOSÉS ; à valider). Confiance FAIBLE (nommage).
+P-C5. Transitions contrôlées côté serveur (S16) : on ne confirme pas une réservation expirée sans action explicite et tracée ; double clic/onglet double géré (concurrence). Confiance MOYENNE.
+P-C6. Enregistrement des appels : non traité ici (déjà documenté S3) ; rien dans l'interface ne doit l'impliquer par défaut.
+
+9.3 AFFILIÉS (espace mobile-first)
+P-A1. Écran d'accueil de l'affilié : son lien personnel en tête avec bouton « copier » et « partager sur WhatsApp » (message prérempli ; wa.me n'est pas un envoi automatique, déjà décidé) ; puis 3 totaux : en attente / disponible / retiré (noms PROPOSÉS) ; puis la liste des ventes récentes avec statut. (S25/S26 : lien généré, totaux, historique ; transposition mobile.) Confiance FAIBLE à MOYENNE.
+P-A2. Transparence : chaque commission affiche vente, date, statut et pour les montants/taux la mention « exemple fictif » tant que les règles ne sont pas fixées (DEC) ; aucune promesse chiffrée dans l'interface. Confiance MOYENNE (principe de transparence : S25 snapshot du taux par ligne).
+P-A3. Un lien « Comment ça marche » en texte court ; états vides invitant à partager son premier lien (S8). Confiance MOYENNE.
+P-A4. Retrait : demande simple, statut visible (en traitement / confirmé / échoué), motif lisible en cas d'échec (S10, S13, S21). Confiance MOYENNE.
+P-A5. Liste de ventes en cartes ou lignes empilées sur mobile avec 2-3 colonnes max ; tableau complet seulement en grand écran (S9). Confiance MOYENNE.
+P-A6. Protections contre l'abus (auto-parrainage, multi-comptes) conçues côté serveur (S16) ; message neutre à l'affilié (pas d'accusation). Confiance MOYENNE.
+
+9.4 FINANCE
+P-F1. Séparer visuellement quatre notions : réservation (intention), commande confirmée, vente encaissée, commission/retrait (S14 : axes séparés ; S11 : « succeeded » = fonds acquis). Confiance MOYENNE.
+P-F2. Vocabulaire fixe et défini (glossaire dans l'interface) : un terme = une définition ; éviter « payé » seul (ambigu). (HYPOTHÈSE ; test de compréhension à faire avec le responsable financier.)
+P-F3. Écriture comptable à somme nulle ou journal d'écritures immuable : toute commission/ajustement/retrait est une ligne ; correction par contre-écriture (S24, S25). Confiance MOYENNE.
+P-F4. Retraits : file « à valider » ; auto-approbation interdite ; seconde validation au-delà d'un seuil À FIXER (S16, S21) ; rejet avec motif ; journal complet (S17). Confiance MOYENNE.
+P-F5. Rapprochement : l'écart entre ce qui est attendu et ce qui est reçu est affiché ; les échecs d'envoi sont visibles et relançables (S10 : un virement « paid » peut devenir « failed » ; S21 : « reversed »). Confiance MOYENNE.
+P-F6. Aucun taux, seuil ni délai n'est présenté comme définitif dans l'interface tant que le propriétaire n'a pas décidé (consigne).
+
+10. MODÈLE D'ÉTATS FINANCIERS — PROPOSÉ COMME OPTION (non une règle commerciale)
+Principe : plusieurs axes indépendants (S14), plutôt qu'un statut unique ; noms en français PROPOSÉS, à valider ; aucun délai, taux ni seuil.
+
+Axe A — Réservation (DEC-201 à 224 déjà validées) : à rappeler → en cours → confirmée / annulée / expirée.
+Axe B — Commande : ouverte (ex. « confirmée par le centre d'appels ») → en préparation → livrée / annulée. (S14 : Open/Confirmed/Complete/Cancelled).
+Axe C — Encaissement (conditionné au mode de paiement ; paiement à la livraison compatible mais désactivé) : non encaissé → en attente → encaissé / échoué / remboursé (S14 PaymentState ; S11 succeeded).
+Axe D — Commission (par vente d'affilié) : en attente (vente non encaissée ou période de rétractation éventuelle : durée NON FIXÉE) → disponible → incluse dans un retrait / annulée (vente annulée ou remboursée : ajustement négatif). (S12 pending/available ; S25 ajustements.)
+Axe E — Retrait : demandé → en attente de validation → approuvé → en traitement → confirmé / échoué / annulé ; éventuel « inversé » (S10 payout ; S21 Notch ; S25 payout request). Tout statut inconnu venant du prestataire → « à vérifier » (C1).
+Règles de cohérence PROPOSÉES (invariants, à valider) : la commission ne peut devenir « disponible » que si la vente est « encaissée » ; un retrait ne peut dépasser le solde disponible (atomicité : S16) ; personne n'approuve son propre retrait ; chaque changement d'état est une ligne de journal immuable (S17, S23).
+Statut de ce modèle : HYPOTHÈSE DE CONCEPTION. Les noms d'états et leur nombre doivent être validés par le propriétaire et un juriste/financier ; aucune garantie de conformité réglementaire (déjà documenté S2 : statut réglementaire non établi).
+
+11. PROCHAINES VÉRIFICATIONS (si la mission est poursuivie)
+- NIST SP 800-53 (séparation des tâches) et OWASP ASVS : NON LUS.
+- Test utilisateur : compréhension des statuts (5 agents, 5 affiliés).
+- Clarifier les statuts réels de transfert auprès de Notch Pay.
+- Relecture détaillée de R4, R6 et ANALYSE_COMMANDES_ASSISTEES pour aligner les noms d'états avec le dépôt.

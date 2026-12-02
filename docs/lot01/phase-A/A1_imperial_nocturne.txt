@@ -1,0 +1,263 @@
+MISSION A1 — AUDIT DE CODE DE LA CHARTE « IMPERIAL NOCTURNE » — NÉVARYS BEAUTY / WORKSHOP
+Date : 2026-12-02. Dépôt lu en LECTURE SEULE : /home/user/nevarys-beauty (commit bdd3aca). Aucune recherche web (audit de code).
+Preuves : fichier:ligne. Conventions : FAIT (vérifié dans le code ou calculé), HYPOTHÈSE, RECOMMANDATION (option de conception). « NON VÉRIFIÉ » / « NON TROUVÉ » signalés.
+Script de contraste : /tmp/claude-0/-home-user-nevarys-beauty/941f6fad-60ac-57b9-8e75-5ef12f8112eb/scratchpad/a1/c.py (python3 -I, formule WCAG 2.x, luminance relative sRGB).
+Déjà documenté (réutilisé, non refait) : docs/stitch-integration/03-JETONS.md (tokens), 05-ECARTS-ET-ARBITRAGES.md, docs/responsive/03-STRATEGIE-BREAKPOINTS.md, 08-AUDIT-ACCESSIBILITE.md, 09-AUDIT-PERFORMANCE.md ; décision DEC-019 (docs/production/DECISIONS.txt:75) « Charte Imperial Nocturne conservée ». Les rapports LOT_00/LOT_00_BIS n'ont pas été relus ici (hors périmètre A1).
+
+======================================================================
+0. OBJECTIF ET PÉRIMÈTRE
+======================================================================
+Auditer dans le code ce qui constitue réellement la charte, pour que la conception LOT 01 la PRÉSERVE ET LA SIMPLIFIE sans créer de nouvelle identité.
+Fichiers lus : static/css/nevarys.css (1201 lignes, 103 787 o brut ; 21 960 o gzip), admin-nevarys.css (37 l.), sans-js.css (13 l.), static/js/composants.js, templates/includes/{tete,icone,icones}.html, storefront/templates/storefront/{base,_carte}.html, workshop/templates/workshop/base.html, identite/*.svg|png, static/img, static/fonts, mobile/src/theme.tsx, design/prototype/css/nevarys.css, docs citées.
+Limites de méthode : aucun rendu navigateur lancé (règle 6) ; les valeurs rendues (hauteurs réelles, débordements) ne sont pas mesurées ; les contrastes sont calculés à partir des valeurs CSS (les fonds translucides sont composés sur #120A18).
+
+======================================================================
+1. FAITS — INVENTAIRE DE LA CHARTE TELLE QUE CODÉE
+======================================================================
+1.1 Thème : SOMBRE UNIQUEMENT. color-scheme: dark (nevarys.css:25) ; <meta name="color-scheme" content="dark"> et theme-color #120A18 (templates/includes/tete.html:3-4). Aucun thème clair (0 @media prefers-color-scheme dans nevarys.css). Seule exception claire : page « prestataire » de paiement simulé (#EEF0F3/#1D2330/#fff, nevarys.css:511-515, 800-806), volontairement neutre (05-ECARTS : « ne doit pas ressembler à BEAUTY »).
+
+1.2 Logo et monogramme
+- 6 SVG dans identite/ et static/img : nevarys-beauty(.svg, -ivoire), nevarys-workshop(.svg, -ivoire), monogramme-nevarys(.svg, -or). Poids : 13 975 o (beauty), ~15 975 o (workshop), 629-632 o (monogramme). Favicon static/img/favicon.png 64×64, 1 811 o.
+- Utilisation réelle : BEAUTY en-tête et pied = nevarys-beauty-ivoire.svg, 168×46 (storefront base.html:~27 ; nevarys.css:314 `.b-logo img max-width 168px`) ; WORKSHOP latéral = nevarys-workshop-ivoire.svg, hauteur 52 px (nevarys.css:562), 40 px sous 900 px, 32 px sous 420 px ; monogramme-or en filigrane fixe opacité .035 (nevarys.css:296) et 260 px à .2 sur l'ouverture WORKSHOP/aperçu (≈ nevarys.css:~742 `.ouverture .monogramme`).
+- Construction du monogramme (d'après le SVG) : un « N » dont la jambe se prolonge en ruban/vague + une étincelle à 4 branches (« sparkle ») en haut à droite. Wordmark en lettres capitales vectorisées (paths, pas de police).
+- INCOHÉRENCE DE COULEURS ENTRE SOURCES : identite/*-ivoire.svg et monogramme-or = or #E8B74E + blanc #FFF8EC ; static/img/*-ivoire.svg = or #E6C477 + #FAF4FA (alignés sur les jetons) ; versions « foncées » (identite ET static) = #24072E (≠ --nx-imperial #230D30). Soit 3 couples de valeurs pour la même marque (identite : #E8B74E/#FFF8EC/#24072E ; web : #E6C477/#FAF4FA ; charte code : #230D30). Les fichiers identite/ et static/img/ ne sont donc pas identiques pour 3 des 6 logos (cmp : « differ »). Le prototype de lot 0 utilisait encore « Prune & Or » (#24072E, #E8B74E, #FFF8EC ; design/prototype/css/nevarys.css:21-25) : c'est l'héritage.
+- Le logo sombre (#24072E) n'est utilisé nulle part dans les gabarits BEAUTY/WORKSHOP lus (tout est « ivoire » sur fond nocturne) : NON VÉRIFIÉ pour les e-mails/PDF/impression.
+- Planche : identite/planche-nevarys.png 1280×903 (373 Ko), planche-declinaisons.png (160 Ko), reference-declinaisons-fournie.png 1536×1024 (1,26 Mo), logo-nevarys-original.png 1254×1254 (665 Ko). Masters raster lourds, hors service web.
+
+1.3 Couleurs (tokens :root, nevarys.css:26-89 ; détail et usages aussi dans docs/stitch-integration/03-JETONS.md)
+Surfaces : nocturne #120A18 (fond page/pied/en-tête) ; surface #18101E (fond WORKSHOP) ; surface-basse #130B19 (latéral, champs, compteurs) ; surface-1..4 #211827 #251C2B #302636 #3B3141 (photos, puces, désactivés) ; imperial #230D30 (cartes, texte sur or) ; prune #430B38 (en-têtes de tableau, bandeaux, sélection) ; carte #1E1027 (équivalent opaque de rgba(35,13,48,.72)).
+Accents : or champagne #E6C477 (CTA, surtitres, focus de champ) ; or clair #FFE1A0 (prix, liens, anneau de focus) ; or vif #F0D38E (survol) ; magenta #E500A4 (point d'accent, favori actif) ; magenta sombre #C4008C (fond sous texte blanc) ; magenta clair #FFAFD7 (info/« vérification »).
+Texte : blanc soyeux #FAF4FA (principal) ; sur-variante #D0C5B4 (secondaire) ; mauve #B89EB8 (aide, discret) ; contour #999080 (bordure de champ).
+Bordures or : rgba(230,196,119,.15/.25/.35) = faible/normale/forte.
+États fonctionnels (texte sur fond teinté, toujours icône+libellé) : ok #6FDC9C (fond rgba(39,174,96,.16)) ; attente #F2C94C (fond rgba(242,201,76,.14)) ; erreur #FF8A8A (fond rgba(235,87,87,.16)) ; vérif #FFAFD7 (fond rgba(229,0,164,.16)) ; neutre #D0C5B4 (.1).
+Marques tierces : MTN #FFCC00 ; Orange #FF7900 (--nx-mtn, --nx-orange, nevarys.css:49-50).
+Alias hérités conservés : --prune-nuit, --or, --pourpre (= or, nom trompeur), --ivoire, --encre, --papier, --blanc (= carte sombre, nom trompeur), --sourdine, --texte-2, --bordure, --voile, --sable, --prune-2, --photo (nevarys.css:52-70).
+
+1.4 Contrastes WCAG 2.x CALCULÉS (script a1/c.py ; seuils : texte 4,5:1 ; grand texte/non-textuel 3:1)
+Texte principal / secondaire :
+ #FAF4FA sur #120A18 = 17,91 ; sur carte #1E1027 = 16,73 ; sur #18101E = 17,13.
+ Mauve #B89EB8 sur #120A18 = 7,97 ; sur carte 7,44 ; sur surface-2 6,74 ; sur surface-3 5,92.
+ Sur-variante #D0C5B4 sur #120A18 = 11,39 ; sur carte 10,64.
+ Or #E6C477 sur #120A18 = 11,57 ; sur carte 10,81 ; or clair #FFE1A0 sur #120A18 = 15,27.
+Boutons :
+ BTN or (#230D30 sur #E6C477) = 10,69 ; survol (#230D30 sur #F0D38E) = 12,30 ; discret (or sur imperial) = 10,69.
+ BTN magenta blanc sur #C4008C = 5,64 ; survol #C8008F = 5,45 ; danger blanc sur #B3261E = 6,54 ; pastille panier = 5,64.
+ Blanc sur magenta VIVO #E500A4 = 4,31 (< 4,5 : c'est la raison du « magenta sombre ») ; #E500A4 sur #120A18 = 4,50 (limite : OK pour icône/point 3:1, juste pour du texte).
+États : ok 11,45 (sur nocturne) / 9,46 (sur son fond) ; attente 9,35 ; erreur 7,18 ; vérif 10,13 ; neutre 9,59.
+Composants : th de tableau (or sur prune) 9,32 ; annonce (or sur prune .85) 9,73 ; MTN sur imperial 11,85 ; Orange sur imperial 6,82 ; lien actif espace client 10,08 ; lien actif d'option 12,30 ; puce active 10,69 ; bouton désactivé (mauve sur surface-3) 5,92 ; texte « prestataire » #4A5160/#fff 7,96.
+Non textuel (WCAG 1.4.11) :
+ Contour de champ #999080 sur #120A18 = 6,15 (OK ≥ 3).
+ Bordures décoratives or : .15 -> 1,33:1 ; .25 -> 1,73:1 (SOUS 3:1). Elles bordent .option > span (nevarys.css:197), .qte, .puce (:452), .carte-produit, .panneau : l'identification du composant repose alors sur le fond + le texte, non sur la bordure ; état choisi renforcé par fond prune + bord or plein + ombre interne (nevarys.css:~206). FAIT : pas d'échec textuel ; RISQUE 1.4.11 pour puces/quantité/cartes d'options NON choisies (bordure seule 1,73:1 ; le fond #211827 sur #120A18 est lui aussi très proche : à confirmer visuellement).
+ Bouton « moins » désactivé de .qte : #3B3141 sur #130B19 = 1,56 (élément désactivé : exempté WCAG, mais illisible comme « existant »).
+Autres : anneau de focus or clair #FFE1A0 sur #120A18 = 15,27 (nevarys.css:92). prefers-contrast: more renforce déjà --bordure, --bordure-forte, --sourdine (nevarys.css:~1016).
+Conclusion (FAIT calculé) : toutes les paires TEXTE principales ≥ 5,6:1 (>= 7:1 sauf le blanc sur magenta, 5,6, et le mauve sur surface-3, 5,9). Aucun texte sous 4,5:1 identifié sur les paires listées. NON VÉRIFIÉ : paires sur photographies/dégradés (ouverture, univers, .b-banniere dégradé imperial -> #C4008C avec texte #fff : extrémité magenta = 5,64, centre non calculé), états hover/focus de tous les composants, 8 teintes #fff littérales hors boutons.
+
+1.5 Typographies réellement chargées (nevarys.css:6-20)
+- Manrope variable (latin, 200-800), manrope-latin-wght.woff2 = 24 836 o ; seule police PRÉCHARGÉE (tete.html:7).
+- Playfair Display variable normal (400-900) = 38 404 o ; italique (400-900) = 38 804 o. Chargée à l'usage (font-display: swap). Total polices actives = 102 044 o (≈ 99,7 Ko) ; sans l'italique 63 240 o (≈ 61,8 Ko).
+- ORPHELIN : static/fonts/inter-latin-wght.woff2 = 48 256 o — aucune @font-face dans static/css/nevarys.css ne la référence (grep « Inter » : 0 occurrence dans static/css, templates) ; seul le prototype design/prototype/css/nevarys.css:6 l'utilise. Poids mort de dépôt/staticfiles (48 Ko ; 32 % de l'ensemble des .woff2 = 150 300 o).
+- Piles : titre = Playfair Display, Georgia, "Times New Roman", serif ; texte = Manrope, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif (nevarys.css:73-74). Monospace ponctuel ui-monospace… (codes MFA).
+- Rôles : Playfair pour titres éditoriaux (.titre-edito w600, .t-xxl w700), titres de panneaux/KPI WORKSHOP ; Manrope pour tout le reste y compris nom de produit (.carte-produit .nom, font-family: var(--texte), nevarys.css:~433) et prix.
+- Échelle (déclarée) : .t-xxl clamp(2rem,4.2vw,3rem) = 32->48 px ; .t-xl clamp(1.625rem,3vw,2.25rem) = 26->36 ; .t-l clamp(1.5rem,2.4vw,1.875rem) = 24->30 ; .t-m 1.25rem = 20 ; corps 1rem/1.5 ; .petit 0.875rem ; .tres-petit 0.8125rem ; .surtitre 0.6875rem (11 px) w700, +0,14em, capitales (nevarys.css:135).
+- Échelle RÉELLE (comptage de font-size en rem dans nevarys.css) : 0.875 (23 occ.+2), 0.8125 (23+1), 0.9375 (19), 0.75 (17+2), 0.6875 (13), 1 (5), 1.125 (5), 1.0625 (4), 1.5 (3), 1.375 (3), 1.25 (2), 2, 2.5, 1.75, 1.625, 1.1875, 0.625 (1 chacune). => 17 tailles distinctes (en rem) dont 3 « intermédiaires » (1.0625, 1.1875, 1.375) et 0.625 (10 px).
+- Graisses utilisées : 700 (38 occ.), 600 (25), 800 (16), 400 (5), 500 (2), 200 (1). Le texte courant hérite de body (graisse 400 par défaut, non déclarée).
+- Chiffres : .num { tabular-nums + lining-nums } (nevarys.css:~121) ; titres Playfair en lining-nums (≈ nevarys.css:~963).
+- Taille corps = 16 px ; WORKSHOP offre data-texte="grand" (1.125em) et data-densite="compacte" (nevarys.css:1073-1074) (préférences utilisateur).
+
+1.6 Iconographie
+- Sprite SVG inline de 39 symboles (templates/includes/icones.html), appelé par <svg class="ico"><use href="#i-nom"> (templates/includes/icone.html:1). Style filaire : stroke currentColor, 1.6 px, round caps/joins (nevarys.css:~124). 3 tailles : 16 / 20 (défaut) / 28 px (.ico-s/.ico/.ico-l).
+- Pas de Material Symbols (05-ECARTS : choix « sprite SVG du projet conservé », CSP, pas de CDN).
+- Doublons sémantiques : « panier » (i-panier) + « boite » + « stock » ; « suivi » ; « ok »/« refus » = états. Icônes non nécessaires à la cible « réservation sans panier » : i-panier (à renommer/redessiner, à ne pas supprimer sans accord : règle « aucune suppression de fonctionnalité »).
+
+1.7 Composants (preuves)
+- Bouton .btn : min-height 48 px, padding 12×22, rayon 12 px (--r-m), fond or, texte #230D30, bordure rgba(255,225,160,.5), w700 15 px, hover or vif + halo or (nevarys.css:141-150). Variantes : --or, --discret (imperial+bord or), --magenta (#C4008C), --danger (#B3261E), --lien, --bloc (100 %), --compact (40 px ; 44 px sous 900 px et pointeur grossier, nevarys.css:~720, 880). Bouton icône .btn-icone 44×44 (--cible).
+- Champ .saisie : min-height 48 px, padding 11×14, rayon 12 px, bordure 1 px #999080, fond rgba(18,10,24,.8), 16 px (anti-zoom iOS) ; focus : bordure or + anneau 3 px fond + 2 px or clair ; erreur : bordure #FF8A8A 2 px + icône + texte (nevarys.css:176-186, 92). Étiquette 14 px w700 au-dessus ; aide 13 px mauve ; préfixe (indicatif pays ou monnaie) dans .prefixe (nevarys.css:~188).
+- Choix exclusifs .option (vrais radios) : cible ≥ 44 px, min-width 72 px, état choisi = fond prune + bordure or + 1 px d'ombre interne ; désactivé = bordure pointillée + texte barré (nevarys.css:~197-212) — bon pour variantes/quantité/ville ; .qte (stepper) 44×44 par bouton, rayon 999 (nevarys.css:258-262).
+- Carte produit .carte-produit : fond rgba(35,13,48,.72), bordure or .15, rayon 16, image 3:4, catégorie 11 px capitales mauve, nom Manrope w700 16 px, prix w800 or clair, bouton pleine largeur 44 px, favori 44×44 en haut à droite, badges rupture/promo en haut à gauche (nevarys.css:419-440, 1056-1065, 1082). Survol : -4 px + ombre prune (désactivé en hover:none, nevarys.css:~952).
+- Navigation BEAUTY : en-tête collant z-index 20, fond rgba(18,10,24,.94), flou 20 px sous @supports, hauteur min 68 px ; bandeau annonce 32 px (11 px capitales) ; nav desktop ≥ 1024 px, menu mobile en dépliant (nevarys.css:303-338). Barre d'achat fixe en bas sous 1024 px (nevarys.css:475, 710-715). Pied : 4 colonnes ≥ 720 px, liens 44 px (nevarys.css:340-355).
+- Navigation WORKSHOP : latéral 248 px ≥ 900 px (sticky 100dvh) ; sous 900 px barre collante + bouton Menu 44 px ; groupes <details> (nevarys.css:561-575, 1170-1199) ; fil d'Ariane, utilisateur, badges de rôle, pastille de compteur (nevarys.css:~570-580).
+- Tableaux : en-tête prune + texte or 11 px capitales, lignes zébrées rgba(37,28,43,.55), survol prune .45 ; sous 820 px de conteneur ou 720 px de viewport tableau → cartes avec data-libelle (nevarys.css:612-640, 859-880) ; DUPLIQUÉ en double bloc (@media + @container, 2×~12 règles identiques).
+- Modales : <dialog> natif, bordure or forte, rayon 16, ombre-3, fond dégradé, backdrop rgba(18,10,24,.72), 520 px max, animation 260 ms (nevarys.css:285-288) ; .dialogue-confirmation 460 px, boutons empilés < 420 px ; visionneuse d'images zoom (nevarys.css:~995-1005). Panneau latéral (≥ 900 px) 28 rem / feuille du bas (< 900 px) 85 vh avec poignée (nevarys.css:1167-1182).
+- Toasts : messages Django promus en toasts (composants.js:10-29) ; .toasts fixe en bas, max 32 rem, z 60, 6 s + 0,8 s par message, ERREURS persistantes, bouton fermer 36×36 (nevarys.css:1152-1157). NOTE : 36×36 < 44 (voir §1.9).
+- Squelettes : DEUX implémentations (nevarys.css:236 dégradé surface-1/3, durée 1,4 s ; nevarys.css:1159 dégradé blanc/or .04-.12, 1,2 s) ; la seconde écrase la première (dernière déclaration) : dette. Spinner .spinner 22 px (nevarys.css:~233).
+- Avis/alertes : .avis--{info,ok,attente,erreur} icône+libellé ; statuts pilule .statut 13 px (nevarys.css:219-230). Bandeau d'environnement (or plein), bandeau hors-ligne, bandeau démo (nevarys.css:~231-233, 1131).
+- Autres : chronologie .chrono, étapes .etapes, accordéon, indicateurs KPI (valeur Playfair 32 px or clair), onglets, frise de campagne, médiathèque, dépôt de fichiers, carte fidélité, barre de progression, graphique SVG accessible, infobulles.
+
+1.8 Espacements, rayons, ombres, bordures, mouvement
+- Espacement : AUCUNE échelle de jetons. Valeurs littérales dominantes 6/8/10/12/14/16/20/24/28/32/40/48 px. Un jeton --esp-6 est UTILISÉ mais JAMAIS DÉFINI (nevarys.css:1031, 2 occurrences) : fonctionne seulement via le repli 32 px. Gouttière --gouttiere 16 px (24 ≥ 720 px ; 28 ≥ 900 px) + zones sûres --marge-g/d (nevarys.css:83-85, 530, 689).
+- Rayons : jetons --r-s 4, --r 8, --r-m 12, --r-l 16, --r-xl 24 ; 999 px (pilules) 19 usages. Valeurs ORPHELINES hors jetons : 14 px (4), 12 px littéral (4), 10 px (2), 8 px littéral (3), 9 px, 2 px, 18 px (cadre aperçu), 16 px littéral (fidélité), 3 px.
+- Ombres : 3 jetons (--ombre niveau 2, --ombre-3 niveau 3 modales, --halo-or) mais 39 occurrences de box-shadow dont plusieurs ombres en dur (0 8px 24px -12px rgba(0,0,0,.6) sur .panneau ; 0 24px 48px -12px rgba(67,11,56,.55) sur carte survolée ; 0 12px 32px rgba(8,4,12,.45) sur toasts, couleur #08040C hors palette).
+- Bordures : 1 px or (.15/.25/.35) pour l'immense majorité ; bordures « grises » rgba(255,255,255,.08/.12) dans les modules plus récents (fidélité, messagerie, FAQ, contrôles : nevarys.css:1089-1130, 1137) = rupture avec la logique « filet or ».
+- Mouvement : 7 durées en jetons (100/160/220/260/300/550/600 ms) + 3 courbes (nevarys.css:94-103), conditionné à prefers-reduced-motion ; MAIS composants récents utilisent des durées en dur (.22 s toasts, .15 s barre, .4 s progression, .12 s squelette) = hors jetons.
+- Z-index : 14 valeurs (−2, −1, 1, 2, 10, 12, 15, 20, 30, 40, 49, 50, 60, 100) sans jetons (nevarys.css, grep).
+- !important : 7 occurrences (dont .sr-only, [hidden], sans-js.css : légitimes).
+
+1.9 Tailles de cibles tactiles (FAIT)
+- Jeton --cible: 44 px (nevarys.css:82). min-height déclarés : 44 px (14 occ.), 48 px (7), 40 px (4), 36 px (3), 24 px (2), 42 px (1), 32 px (1). Principes : boutons 48 ; icônes 44 ; options 44 ; puces 44 ; pied 44 ; menu mobile 48. Écarts : .btn--compact 40 px (corrigé à 44 sous 900 px et pointeur grossier) ; .bandeau-reseau .btn 36 px ; .toast-fermer 36×36 ; .w-lateral .w-groupe summary 36 px (nevarys.css:~1190) ; .surtitre a 24 px ; panneau admin Django 24 px par défaut (admin-nevarys.css:~13) et 44 px au pointeur grossier.
+- Déjà documenté (08-AUDIT-ACCESSIBILITE) : 2.5.8 AA validé (0 cible < 24 px sur 1 134 mesures) ; 2.5.5 AAA partiel ; lecteurs d'écran NON TESTÉ. Je ne les ai pas re-mesurés (pas de rendu).
+
+1.10 Photographies et visuels
+- NON TROUVÉ : aucune photographie produit réelle dans le dépôt (le dossier media/ ne contient que du code Python : 42 fichiers, 296 Ko, templatetags, migrations). Les visuels sont soit « de démonstration » (étiquette « Visuel de démonstration », nevarys.css:~246), soit un « visuel provisoire » = dégradé radial prune/imperial + monogramme à 55 % d'opacité (nevarys.css:~247-248).
+- Format imposé : cartes 3:4 ; hero 4:5 (≤ 600 px de haut) ; vignette 4:5 ; médiathèque 1:1 ; ouverture : image plein cadre + dégradé de lisibilité (rgba(18,10,24,0 -> .97)). Derivés WebP en srcset/sizes et lazy hors écran (docs/responsive/09, « existant » : NON VÉRIFIÉ dans media/templatetags/medias.py, non relu en détail).
+- Direction de photographie (cadrage, lumière, fond) : NON TROUVÉ dans le code ; seule trace = traitement par surimpression nocturne.
+
+1.11 Points de rupture et styles responsives RÉELS (grep @media / @container dans nevarys.css)
+- Largeur (px) : 380, 399.98, 419, 599, 640, 719/720, 899/899.98/900, 1023/1024, 1100, 1360, 1500, 1600, 2400 (≈ 16 valeurs, dont 3 doublons « .98 » et 719/720, 899/900 qui encadrent le même seuil).
+- Conteneur : 360, 519, 820, 860, 1100.
+- Hauteur/orientation : max-height 500 + landscape ; 640 + 500 landscape.
+- Capacités : pointer: coarse ; hover: none ; prefers-reduced-motion (reduce/no-preference) ; prefers-contrast: more ; forced-colors: active ; print. @supports backdrop-filter ; animation-timeline: view().
+- Stratégie documentée : mobile-first, seuils « selon le contenu » (docs/responsive/03-STRATEGIE-BREAKPOINTS.md). Grille produits : 2 col. à 320 px (auto-fill minmax 8.5rem) -> 3 col. ≥ 720 px -> 4 ≥ 1024 -> 5 ≥ 1600 -> 6 ≥ 2400. Largeurs max : BEAUTY 1240 px (1440 ≥ 1600) ; WORKSHOP 1360 (1600 ; 1840 ≥ 2400).
+- Admin Django : seule règle propre 768-1099 px + pointer coarse (admin-nevarys.css:1-17) ; reste = thème Django natif (clair/sombre selon préférence) avec en-tête/fil d'Ariane aux couleurs prune/or (admin-nevarys.css:21-36).
+- Mobile natif (Expo) : thème recopié (mobile/src/theme.tsx:7-10) : mêmes hex ; bordure .18 / .38 (≠ .15/.25/.35 du web) : DEUX échelles de bordure.
+
+1.12 Différences BEAUTY / WORKSHOP (FAIT)
+- Une seule feuille pour les deux (103,8 Ko, rien n'est séparé : le visiteur BEAUTY télécharge ~1/3 de règles WORKSHOP/admin : estimation fondée sur la structure : section WORKSHOP ≈ lignes 548-770 sur 1201 ; NON MESURÉ en octets).
+- Fond : BEAUTY #120A18 + filigrane monogramme ; WORKSHOP #18101E, latéral #130B19.
+- Navigation : en-tête horizontale + menu mobile (BEAUTY) vs latéral 248 px + groupes <details> + onglets (WORKSHOP).
+- Densité : BEAUTY aérée (padding 16-24, hero) ; WORKSHOP dense (tableaux 14 px, 12 px de padding), data-densite="compacte" ; préférence « texte grand » (WORKSHOP seulement).
+- Titres : Playfair partout, mais WORKSHOP l'emploie aussi pour valeurs KPI et titres de panneau (usage « data » en serif).
+- Composants spécifiques : WORKSHOP = tableaux, indicateurs, onglets, frise, dépôt, badge de rôle, MFA ; BEAUTY = carte produit, ouverture, univers, barre d'achat, réassurance.
+- Logo : beauty-ivoire vs workshop-ivoire (même monogramme, mention différente).
+- Bandeau « environnement » commun (or plein) : seul marqueur commun de statut.
+- Composants partagés réellement : boutons, champs, avis, statuts, dialog, icônes, tokens.
+
+1.13 Poids (FAIT)
+- CSS : nevarys.css 103 787 o brut / 21 960 o gzip ; admin-nevarys.css 1 998 o ; sans-js.css 647 o (noscript seulement). Total JS statique : 23 716 o brut (beauty 9 360 ; workshop 4 438 ; composants 3 912 ; menu 5 166 ; suivi 836) ≈ 8 757 o gzip (5 fichiers). Polices actives 102 044 o ; logo en-tête 13 975 o ; sprite d'icônes inline dans chaque page (taille NON MESURÉE). static/ complet : 424 Ko.
+- 677 sélecteurs, 85 occurrences de rgba(, 7 !important.
+- Doc obsolète : docs/responsive/09-AUDIT-PERFORMANCE.md:9 dit « préchargement d'Inter » (le code précharge Manrope) ; docs/responsive/04-DESIGN-SYSTEM-RESPONSIVE.md:3 parle encore de « Prune & Or » et « Instrument Serif, Inter » : les documents du lot responsive n'ont pas été mis à jour après la bascule Stitch (docs/stitch-integration/09-CHANGELOG.md). Une source de vérité : docs/stitch-integration/03-JETONS.md + nevarys.css.
+
+1.14 Décalage entre la charte et les décisions LOT 01 (FAIT, à signaler)
+- Les gabarits BEAUTY actuels exposent encore panier, « paiement MTN MoMo / Orange Money », comptes clients, fidélité, box, cartes cadeaux (storefront base.html : liens « panier », bandeau d'annonce « MTN MoMo / Orange Money », pied : « MTN Mobile Money / Orange Money »). Les décisions DEC-201 à DEC-224 (brief) imposent réservation directe sans panier/paiement. La CHARTE (couleurs/typo/composants) est compatible ; les COMPOSANTS panier, barre d'achat « total + paiement », jetons MTN/Orange (--nx-mtn, --nx-orange, .jeton-op, .paiements-agrees) sont à REMPLACER/RETIRER DU PARCOURS, sans suppression de fonctionnalité sans autorisation (« aucune suppression de fonctionnalité sans autorisation spécifique »). Cette décision appartient au propriétaire : ici signalé seulement.
+
+======================================================================
+2. (1) INVENTAIRE : CONSERVÉ / ADAPTÉ / PROPOSÉ AU REMPLACEMENT
+======================================================================
+Principe : pas de nouvelle identité. « Remplacement » = remplacer une valeur ou un composant PAR UN ÉQUIVALENT DE LA MÊME CHARTE, jamais changer l'identité.
+
+CONSERVÉ (preuve)
+C1. Palette nocturne/imperial/prune/or/blanc soyeux (nevarys.css:26-48) : contrastes texte 7,4-17,9:1 (§1.4) ; identifie la marque ; DEC-019.
+C2. Duo Playfair Display (titres) + Manrope (texte) (nevarys.css:6-20, 73-74) ; 102 Ko ; OFL ; chiffres alignés.
+C3. Monogramme « N + ruban + étincelle » et logos beauty/workshop (identite/*.svg, static/img) ; le sprite d'icônes filaire 1,6 px (icones.html).
+C4. Bouton or plein à texte imperial (10,69:1), halo or au survol (nevarys.css:141-150) = signature visuelle.
+C5. Cartes vitrées (rgba(35,13,48,.72) + filet or .15 + rayon 16) et dégradés radiaux prune->imperial->nocturne (ouverture, connexion, visuel provisoire).
+C6. Surtitre 11 px capitales or +0,14em (nevarys.css:135) ; titres Playfair avec mot en italique or (« en signature », nevarys.css:~365).
+C7. Focus visible fort (anneau or clair 3+2 px, 15,27:1) ; cibles 44-48 px ; champs 48 px/16 px ; états avec icône+libellé ; prefers-reduced-motion/contrast/forced-colors.
+C8. Jetons de mouvement (7 durées, 3 courbes) et jetons de rayon (5).
+C9. Choix exclusifs en vrais radios (.option) et steppers .qte : adaptés à la réservation (variante, quantité).
+C10. Palette d'états fonctionnels (ok/attente/erreur/vérif/neutre) : 7,2-11,5:1.
+C11. Principe « amélioration progressive » (sans JS lisible ; sans-js.css), CSP 'self', polices locales.
+
+ADAPTÉ (modifier la valeur ou l'usage, garder l'esprit)
+A1. Alignement du logo sur les jetons : unifier #E8B74E/#FFF8EC/#24072E (identite/) avec #E6C477/#FAF4FA/#230D30 (web) ; régénérer identite/*-ivoire.svg depuis static/img/ (3 fichiers divergents). Gain : une seule vérité de couleur.
+A2. Bordures or décoratives (.15 et .25 = 1,33 et 1,73:1) : pour tout composant interactif non-textuel (puces, .option, .qte, champs de recherche), passer la bordure à ≥ 3:1 (ex. rgba or .60 ≈ à recalculer) OU garantir un fond distinct ≥ 3:1. À conserver telles quelles pour les filets purement décoratifs (séparateurs).
+A3. Carte produit/« fiche » : remplacer le bouton « Ajouter » (icône panier, texte d'ajout, ajout rapide) par l'action « Réserver » (même .btn or, même hauteur 44-48) ; garder visuel 3:4, nom, prix, formats.
+A4. Barre d'achat fixe (nevarys.css:475) : conserver le mécanisme (collée en bas < 1024 px, safe-area, 112 px de réserve) pour porter « Réserver » + prix, au lieu de « Ajouter au panier » ; hauteur ≈ 64 px (hypothèse).
+A5. Toasts : ✖ 36×36 -> 44×44 ; conserver durée 6 s et persistance des erreurs.
+A6. Échelle typographique : réduire 17 tailles à ~9 jetons (§4) sans changer le rendu de plus de ±1 px.
+A7. Menu BEAUTY : conserver en-tête+menu mobile ; simplifier le contenu (retirer panier/compte du bandeau seulement par décision) ; conserver bandeau d'annonce 32 px (réutilisable pour horaires d'appel/WhatsApp).
+A8. WORKSHOP : latéral 248 px + 8 groupes -> 7 rubriques (DEC) en réutilisant le mécanisme <details> et l'ordre ; pas de changement visuel.
+A9. Valeurs MTN/Orange : jetons conservés pour l'affiliation (retraits Mobile Money) mais pas en vitrine.
+A10. Modèles « tableau -> cartes » : conserver ; dédoubler une fois (une règle + @container) au lieu de deux blocs.
+
+PROPOSÉ AU REMPLACEMENT (dette interne, sans changer l'identité)
+R1. Valeurs hex/rgba en dur -> jetons : #fff x15, #1D2330 x8 (prestataire), #C8008F, #B3261E/#93000A (danger), #e0a100, rgba(212,175,55,…) (3 occurrences : nevarys.css:1036, 1053, 1089, 1107 — ancien or #D4AF37 ≠ #E6C477), #08040C/#000, rgba(255,255,255,.08/.12) (≥ 6 occurrences).
+R2. Doublons de déclaration : .squelette (236 vs 1159), .barre-progression (1089-1090 vs ~1118), .carte-produit (419 vs 1056), .depot (2 blocs), .tableau-cadre/.cadre-apercu (2 blocs), tableau empilé (@media + @container, ≈ 24 règles dupliquées). 
+R3. Alias à noms trompeurs : --pourpre = or, --blanc = carte sombre, --papier = nocturne, --ivoire = blanc soyeux.
+R4. Police orpheline Inter (48 256 o) : à retirer du dépôt statique (aucune référence) — proposition, pas action.
+R5. Seuils responsives : fusionner 719/720, 899/899.98/900, 1023/1024 ; 16 largeurs -> ~7 (§4).
+R6. Spritesheet « panier »/« boite »/« stock » : renommer en intention (réserver/colis/inventaire) — via accord, ne pas supprimer.
+
+======================================================================
+3. (2) INCOHÉRENCES ET DETTES DE DESIGN
+======================================================================
+D1. Logo : trois valeurs de couleur pour la marque (§1.2) ; identite/ ≠ static/ pour 3 fichiers ; version « foncée » (#24072E) non alignée sur --nx-imperial #230D30 et jamais utilisée.
+D2. Ancien or #D4AF37 (rgba(212,175,55,…)) coexiste avec #E6C477 : 4 occurrences (nevarys.css:1036, 1053, 1089, 1107) ; hover/état actif légèrement différent.
+D3. Thème : sombre unique ; aucun jeton de thème clair ; la page « prestataire » (clair, #1D2330/#EEF0F3) et l'admin Django (clair/sombre natif) sont des îlots hors charte (voulu pour le prestataire).
+D4. Espacement sans échelle ; jeton --esp-6 inexistant (nevarys.css:1031).
+D5. Rayons : jetons + 9 valeurs littérales (14, 12, 10, 8, 9, 2, 3, 18, 16).
+D6. Ombres : 3 jetons + ombres littérales (.panneau, carte survolée, toasts #08040C).
+D7. Bordures : filet or (.15/.25/.35) vs gris (rgba(255,255,255,.08/.12)) selon l'ancienneté du module (fidélité D07, messagerie D10, FAQ D11, supervision D14) ; mobile = .18/.38.
+D8. Typographie : 17 tailles ; 6 graisses ; 0.625 rem (10 px) < minimum lisible habituel (NON VÉRIFIÉ où utilisé) ; Playfair pour KPI (chiffres décoratifs).
+D9. Mouvement : durées en dur coexistent avec les jetons (.22 s, .15 s, .4 s, .12 s).
+D10. Z-index : 14 valeurs sans jeton ; risque de recouvrement (toasts 60 > panneau 50 > menu 49).
+D11. Cibles : 36 px (toast, résumé de groupe, bandeau réseau) < 44 px ; .surtitre a 24 px ; admin 24 px par défaut.
+D12. Bordures décoratives sous 3:1 pour composants interactifs (§1.4).
+D13. Contraste magenta : #E500A4 vif utilisé seul pour icône/point : 4,50:1 sur nocturne, 4,31:1 avec texte blanc : ne jamais l'employer comme fond de texte (le code le respecte via #C4008C ; #C8008F au survol = 5,45).
+D14. Une seule feuille de 104 Ko pour deux produits ; pas de découpage BEAUTY / WORKSHOP / admin : le visiteur boutique charge les règles WORKSHOP (hypothèse chiffrable après coverage, NON MESURÉ).
+D15. Documents obsolètes : docs/responsive/04 et 09 citent « Prune & Or », Instrument Serif/Inter (§1.13) ; design/prototype/ contient la charte d'origine ≠ charte courante. Risque : un concepteur peut se référer à la mauvaise charte.
+D16. Design vs décisions : panier/paiement/comptes/fidélité encore dans les gabarits BEAUTY (§1.14).
+D17. Visuels : aucune photographie réelle ; « visuel provisoire » partout ; pas de directives photo (§1.10).
+D18. Skeleton double ; toasts + .messages + .avis : trois formes pour un message (alerte en page, toast, bandeau) sans règle d'usage écrite.
+D19. Incohérence de tri entre .puces (scroll horizontal ≥ 720 px, wrap < 720 px, colonne ≥ 1024 px dans le catalogue) : trois présentations d'un même composant (nevarys.css:~452, 664-680, 1055).
+D20. Responsive : seuils 16 largeurs ; 5 largeurs de conteneur ; deux mécanismes parallèles (media + container) pour le même tableau.
+D21. Accessibilité non testée sur matériel : lecteurs d'écran (TalkBack, VoiceOver, NVDA) NON TESTÉ (08-AUDIT-ACCESSIBILITE) ; LCP/INP/CLS NON MESURÉS (09-AUDIT-PERFORMANCE) : un objectif de poids ne peut pas encore s'appuyer sur des mesures de terrain.
+
+======================================================================
+4. (3) TOKENS À NORMALISER POUR UN DESIGN SYSTEM
+======================================================================
+(Conserver toutes les VALEURS ACTUELLES ; normaliser les noms, couche sémantique, et combler les trous. RECOMMANDATION.)
+T1. Couche primitive (--nx-*) : garder telle quelle (nocturne, surface, surface-basse, surface-1..4, imperial, prune, carte, or, or-clair, or-vif, magenta, magenta-sombre, magenta-clair, blanc-soyeux, sur-variante, mauve, contour). Ajouter : --nx-danger #B3261E, --nx-danger-hover #93000A, --nx-magenta-hover #C8008F, --nx-ombre-teinte #08040C, --nx-blanc #FFFFFF, --nx-voile (rgba(18,10,24,.72/.6)), --nx-bord-neutre rgba(255,255,255,.12), --nx-or-ancien (migrer #D4AF37 -> --nx-or).
+T2. Couche sémantique (renommer sans casser) : --couleur-fond-page (= nocturne), --couleur-fond-ouvrage (WORKSHOP = surface), --couleur-carte, --couleur-texte, --couleur-texte-2, --couleur-texte-doux, --couleur-lien, --couleur-accent, --couleur-focus, --couleur-bord, --couleur-bord-fort(interactif ≥ 3:1), --couleur-bord-deco, --couleur-ok|attente|erreur|info (+ -fond). Alias hérités conservés 1 cycle (--pourpre, --blanc, --papier, --ivoire).
+T3. Typographie : familles (--police-titre, --police-texte, --police-mono) ; graisses 400/500/600/700/800 (--poids-*) ; échelle PROPOSÉE à 9 niveaux issus de l'usage réel : 11 (surtitre) / 13 / 14 / 15 / 16 / 18 / 20 / 24-30 fluide / 32-48 fluide (hero) ; interlignes 1,12 (titres) / 1,3 / 1,5 ; crénage : -.02em (hero), +.14em (surtitre), +.01 (btn) ; chiffres tabulaires.
+T4. Espacement : échelle 4-8-12-16-20-24-32-40-48-64 (--esp-1 à --esp-10) ; définir --esp-6 (déjà appelé : valeur 32 px si on suit la suite 1=4,2=8,3=12,4=16,5=24,6=32…) ; gouttière 16/24/28 + safe-area (existant).
+T5. Rayons : conserver --r-s 4 / --r 8 / --r-m 12 / --r-l 16 / --r-xl 24 / --r-pilule 999 ; migrer 14->16, 10->12 ou 8, 9->pilule, 18->24 (ou garder 18 comme --r-cadre).
+T6. Élévation : --ombre-1 (panneau 0 8px 24px -12px .6), --ombre-2 (= --ombre), --ombre-3, --halo-or, --halo-magenta (0 0 20px rgba(229,0,164,.35)), --ombre-toast.
+T7. Bordures : --bord-1 (rgba or .15), --bord-2 (.25), --bord-3 (.35), --bord-champ (#999080) ; PLUS --bord-interactif (≥ 3:1, à définir) ; un seul jeu pour web et mobile (aujourd'hui .18/.38 mobile vs .15/.25/.35 web).
+T8. Cibles : --cible 44 (existant) ; --cible-confort 48 ; --cible-min 24 (plancher WCAG 2.5.8, compact) ; interdire 36 (toast ×).
+T9. Mouvement : conserver 7 durées + 3 courbes ; ajouter --d-toast = --d-modale ; --d-squelette 1,2-1,4 s ; remplacer les 4 durées en dur.
+T10. Z-index : --z-base 1, --z-sticky 15-20, --z-menu 49, --z-panneau 50, --z-toast 60, --z-evitement 100.
+T11. Points de rupture : proposer 7 seuils (content-based) à partir des 16 actuels : 380 (compact), 600, 720, 900, 1100, 1600, 2400 ; fusionner 719/720, 899/900, 1023/1024 ; hauteur 500 paysage ; pointer:coarse ; hover:none ; contrastes/mouvement/couleurs forcées (existants). (Les custom properties ne s'emploient pas dans @media : documenter les valeurs.)
+T12. Largeurs de contenu : --largeur-max 1240 / 1440 (≥ 1600), --largeur-max-w 1360 / 1600 / 1840 (existants) ; --largeur-lecture 46rem (texte édito, nevarys.css:~1111) ; --largeur-formulaire 640 ; --largeur-dialogue 460/520.
+T13. Composants : une seule source de variantes de bouton (primaire or, secondaire discret, danger, lien) + tailles (48 / 44 / 40->44) + états (hover, active, focus, disabled, busy) ; Champ (défaut, focus, erreur, désactivé, lecture seule, avec préfixe) ; Choix (option, case, stepper) ; Message (alerte en page / toast / bandeau) avec règle d'usage ; Carte (produit, indicateur, panneau, statut) ; Table (cartes < 820 px de conteneur) ; Modale/feuille/panneau ; Squelette unique.
+T14. Icônes : 3 tailles (16/20/28) ; stroke 1,6 ; catalogue de 39 symboles nommés par intention.
+T15. Marque : logos et monogramme versionnés avec jetons de couleur (or #E6C477, ivoire #FAF4FA, imperial #230D30), zone de protection et taille minimale (NON TROUVÉ dans le code : aucune règle de taille minimale ni de marge de protection ; hauteur min observée 32 px pour WORKSHOP sous 420 px).
+T16. Mobile : un seul fichier de jetons source (web) + export vers mobile/src/theme.tsx (valeurs identiques aujourd'hui, sauf bordure .18/.38 et .12 neutres).
+
+======================================================================
+5. (4) CONTRAINTES D'IDENTITÉ À PRÉSERVER ABSOLUMENT (« Imperial Nocturne »)
+======================================================================
+(FAIT = ce que le code construit ; RECOMMANDATION = à tenir pour non négociable en LOT 01.)
+I1. Fond nocturne profond #120A18 (violet-noir), jamais blanc pur ; surfaces en gradations de violet (#18101E → #3B3141) ; imperial #230D30 et prune #430B38 en second plan.
+I2. Or champagne #E6C477 comme accent unique d'action (CTA, surtitres, focus de champ) ; or clair #FFE1A0 pour prix et liens ; texte foncé #230D30 SUR or (10,69:1). Le magenta (#E500A4 / #C4008C) reste un accent RARE (point, favori, pastille, promo), jamais fond principal.
+I3. Blanc soyeux #FAF4FA (pas #FFF) comme texte principal ; mauve #B89EB8 en discret ; sur-variante #D0C5B4.
+I4. Playfair Display (serif contrasté, chiffres alignés) pour titres éditoriaux, mots d'accent en italique or ; Manrope pour interface, nom de produit, prix (w800). Pas de troisième famille.
+I5. Surtitres en capitales espacées (11 px, +0,14 em, or) comme « signature de rubrique ».
+I6. Filets or discrets (1 px, .15-.35) + cartes vitrées + rayons généreux (12/16/24) ; dégradés radiaux prune->nocturne ; flou de fond sur les en-têtes (avec repli opaque).
+I7. Monogramme (N + ruban + étincelle) en filigrane très discret (opacité .035) et sur visuel provisoire ; logo ivoire/or en tête sur fond sombre.
+I8. Icônes filaires arrondies 1,6 px de la couleur courante.
+I9. Photographies d'ambiance sombre fondues vers #120A18 par dégradé de lisibilité (rgba(18,10,24,0 -> .97)) ; texte jamais posé sur image sans ce dégradé (NON VÉRIFIÉ partout).
+I10. Accessibilité comme exigence de marque : focus visible or clair, 44 px minimum, champ 16 px, états avec icône+libellé, reduced-motion/contrast/forced-colors ; contrastes texte ≥ 4,5:1 (valeurs actuelles ≥ 5,6:1).
+I11. Sobriété du mouvement (100-600 ms ; entrées ease-out) ; aucun faux compteur/promesse (règle V5, 05-ECARTS).
+I12. Ton visuel : luxe discret, peu d'effets, pas de gamification ; WORKSHOP même univers (mêmes couleurs/typo) en version dense.
+I13. Marques MTN/Orange seulement comme repères de moyens de paiement (jaune/orange sur imperial ≥ 6,8:1), jamais comme couleur d'interface.
+
+======================================================================
+6. HYPOTHÈSES
+======================================================================
+H1. Les 36 px de toast/summary sont acceptables comme « déplacés » mais viseront 44 px si la cible de conception est AAA (2.5.5) ; non testé.
+H2. Une feuille BEAUTY seule (sans WORKSHOP/admin) gagnerait environ 30-40 % de gzip : fondée sur la position des sections, NON MESURÉE (coverage CSS à produire).
+H3. L'ordre/accents du magenta (favori, promo) seront réutilisés par l'affiliation ; non vérifié côté mobile.
+H4. Les 15 occurrences de #fff (nevarys.css, hors :root) sont du texte sur fond sombre saturé (boutons magenta/danger) ou le fond blanc des QR/prestataire ; non toutes ouvertes ligne à ligne.
+H5. La bordure d'option non choisie .25 est perceptible grâce au fond #211827 ; non confirmé visuellement.
+
+======================================================================
+7. RECOMMANDATIONS (OPTIONS DE CONCEPTION)
+======================================================================
+O1. Publier une « fiche de jetons » unique : primitives + sémantique + composants (§4), générée à partir de :root, avec alias hérités marqués dépréciés.
+O2. Corriger en premier les écarts à coût nul : jeton --esp-6 (définir), #D4AF37 -> #E6C477 (4 occ.), logos identite/ <- static/, toast 44 px, squelette unique.
+O3. Réservation : réutiliser .option (variante), .qte (quantité), .saisie + .prefixe (téléphone), .btn or (« Réserver »), .lien-prive (lien privé), .carte-statut + .rond--ok (confirmation avec référence), .avis (rappel et horaires) ; aucun composant nouveau n'est nécessaire à la charte.
+O4. Mobile affiliés : réutiliser le thème mobile (mêmes jetons), carte fidélité/indicateur pour solde et commissions (exemples fictifs seulement).
+O5. Scinder la feuille en noyau (jetons, reset, typo, boutons, champs, avis, dialog) + beauty.css + workshop.css (+ admin) ; mesurer avec un rapport de couverture avant/après (objectif exploitable une fois LCP/INP mesurés).
+O6. Définir une charte photo minimale (cadrage 3:4, fond sombre, lumière chaude, traitement dégradé) ; en attendant, garder le « visuel provisoire » identifié.
+O7. Mettre à jour/archiver docs/responsive/04 et 09 et design/prototype (charte d'origine) pour éviter la double référence.
+O8. Ajouter règle d'usage message : alerte en page (bloquant), toast (confirmation), bandeau (état système).
+O9. Si thème clair demandé un jour : hors périmètre, aucune base dans le code ; ne pas l'introduire sans décision.
+
+======================================================================
+8. LIMITES
+======================================================================
+L1. Aucun rendu navigateur : pas de mesure de cibles, de débordements, de LCP/INP/CLS ni de poids transférés réels ; les « 1 134 mesures » viennent de docs/responsive/08 (déjà documenté, non vérifié).
+L2. Contrastes calculés sur couleurs CSS, hors photographies, dégradés intermédiaires et états non listés.
+L3. Les gabarits (≈ 150 fichiers) n'ont pas été tous ouverts : base.html (BEAUTY, WORKSHOP), _carte.html, icônes lus ; les pages d'achat, de compte, de WORKSHOP par module, et les e-mails/PDF ne sont pas audités (NON VÉRIFIÉ).
+L4. Le poids du sprite d'icônes et le CSS réellement utilisé par page sont NON MESURÉS.
+L5. Pas de web : aucune référence externe ; les rapports LOT_00/LOT_00_BIS n'ont pas été relus (sujet autre).

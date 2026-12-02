@@ -1,0 +1,327 @@
+==============================================================================================================
+NÉVARYS BEAUTY — LOT 01 — PHASE A — MISSION A2
+ARCHITECTURE DE L'INFORMATION DE WORKSHOP (audit de code, lecture seule) — 2026-12-02
+==============================================================================================================
+Méthode : lecture de workshop/sections.py, menu.py, urls.py, views.py, accounts/roles.py, accounts/middleware.py,
+accounts/admin_site.py, décorateurs de chaque module workshop/*.py, gabarits base.html et tableau.html. Aucun fichier
+du dépôt modifié, aucun serveur ni test lancé. Rapport déjà documenté réutilisé : docs/production/rapports/LOT_00/
+AUDIT_MENUS_ADMINISTRATION_20261202.txt (cité « déjà documenté » ; ses constats clés ont été re-vérifiés dans le code,
+voir §0). Décisions applicables : DEC-205 (7 rubriques, quotidien/avancé, incidents, journaux de sécurité et alertes
+critiques maintenus, aucune suppression définitive) et DEC-206 (rôles, contrôle serveur, séparation financière)
+(docs/production/DECISIONS.txt:121-126).
+Légende : FAIT = vérifié dans le code (fichier:ligne) ; HYPOTHÈSE ; RECOMMANDATION (= option de conception, jamais règle
+commerciale) ; NON TROUVÉ ; NON VÉRIFIÉ.
+Abréviations rôles actuels : D = Direction, C = Catalogue et Communication, L = Logistique (accounts/roles.py:10-13).
+Rôles cibles : AG administrateur général ; AD administrateur ; AC agent commercial/centre d'appels ; GC gestionnaire
+catalogue/stock ; LG logistique ; RF responsable financier ; AF affilié ; CS consultation seule.
+Rubriques : ACC Accueil ; PS Produits et stocks ; CC Commandes et clients ; FIN Finance ; AFF Affiliés ; EQ Équipe ; PAR Paramètres.
+
+==============================================================================================================
+0. CHIFFRES ET FAITS DE BASE (re-vérifiés)
+==============================================================================================================
+F0.1 77 sections déclarées (workshop/sections.py:28-645 ; 77 occurrences, comptage par script texte). 76 rangées en onglets
+     dans le menu + « profil » hors menu (workshop/menu.py:270 ; sections.py:557-564). Aucune section ne manque au menu.
+F0.2 8 groupes, 23 entrées, 76 onglets (workshop/menu.py:35-267 ; figé par workshop/tests/test_menu_regroupe.py:19-31).
+F0.3 6 pages de Réglages ont une route mais PAS de Section : entreprise, branding, emails, integrations, paiement, affichage
+     (workshop/urls.py:51-56 ; liens dans workshop/templates/workshop/reglages.html:57-62). De même, des sous-pages sans Section :
+     stock/mouvements, stock/reservations, stock/lots (onglets internes, stock/_onglets.html:3-5), clients/vip, clients/preferences,
+     box/* (formules, renouvellements, fins, préparation, expédition, statistiques), fidelite/offres-vip. Elles héritent la
+     permission de leur @permission, pas de la Section (voir §5). Total routes workshop : 187 lignes urls.py.
+F0.4 Aucune route, Section, permission ni modèle « affilié », « commission », « retrait », « centre d'appels », « réservation
+     client » : recherche dans workshop/urls.py:32-186 et accounts/roles.py:16-51 sans résultat ; le mot « réservation » désigne
+     la réservation de STOCK liée à une commande (orders/models.py:177-195 ; workshop/stock.py:154-175, lecture seule).
+F0.5 Le menu n'est qu'une couche de présentation : chaque vue pose elle-même sa permission (@permission, workshop/catalogue.py:39-50)
+     et la route attrape-tout « <slug:cle>/ » renvoie 403/404 selon la section (workshop/urls.py:186 ; views.py:81-88).
+
+==============================================================================================================
+1. MATRICE COMPLÈTE DES 77 SECTIONS -> NAVIGATION CIBLE À 7 RUBRIQUES
+==============================================================================================================
+Colonnes : Niv. = Q (QUOTIDIEN) / A (AVANCÉ). « Rôles act. » = rôles actuels qui détiennent la permission de la Section
+(accounts/roles.py:54-100). « Rôle(s) cible » = proposition (OPTION). Décision : aucune suppression ; « masquer sous Avancé » =
+toujours présent, repliable, adresse inchangée. Préfixe de permission « accounts. » sauf catalog.view_categorie.
+FAIT : permission de Section = celle de sections.py ; elle coïncide avec le décorateur de la vue (voir §5 pour les écarts).
+HYPOTHÈSE : le niveau QUOTIDIEN/AVANCÉ est un jugement de conception (aucune mesure d'usage disponible : NON TROUVÉ).
+
+#  | Identifiant                 | Libellé                     | URL                               | Rubrique | Niv. | Perm. actuelle                | Rôles act. | Rôle(s) cible   | Décision            | Note / sous-bloc                                                                             
+---+-----------------------------+-----------------------------+-----------------------------------+----------+------+-------------------------------+------------+-----------------+---------------------+----------------------------------------------------------------------------------------------
+1  | catalogue                   | Catalogue                   | /catalogue/                       | PS       | Q    | accounts.gerer_catalogue      | D/C        | GC, AD, AG      | simplifier          | Produits ; brouillon rapide d'abord, champs réglementaires conservés                         
+2  | collections                 | Collections                 | /collections/                     | PS       | A    | accounts.gerer_catalogue      | D/C        | GC, AD          | regrouper           | Sous-bloc Vitrine                                                                            
+3  | clients                     | Clients                     | /clients/                         | CC       | Q    | accounts.voir_crm             | D          | AC, AD, AG      | conserver           | Écart : AC absent du droit voir_crm (réservé D)                                              
+4  | segments                    | Segments clients            | /clients/segments/                | CC       | A    | accounts.voir_agregats_crm    | D/C        | AD, CS          | regrouper           | Sous Clients, onglet avancé                                                                  
+5  | box                         | Box et coffrets             | /box/                             | PS       | A    | accounts.gerer_catalogue      | D/C        | GC, AD          | conserver           | Entrée Box (barre=False) gardée telle quelle                                                 
+6  | abonnements                 | Abonnements                 | /box/tableau/                     | PS       | A    | accounts.voir_agregats_crm    | D/C        | AD, CS          | regrouper           | Avec Box (statistiques)                                                                      
+7  | abonnes                     | Abonnés                     | /box/abonnes/                     | PS       | A    | accounts.voir_abonnes         | D/L        | AC, LG, AD      | regrouper           | Avec Box ; lié aux clients                                                                   
+8  | avis                        | Avis clients                | /avis/                            | CC       | A    | accounts.gerer_catalogue      | D/C        | AC, GC, AD      | regrouper           | Modération ; compteur À traiter conservé                                                     
+9  | promotions                  | Promotions                  | /promotions/                      | PS       | A    | accounts.gerer_promotions     | D/C        | AD, AG          | regrouper           | Sous-bloc Offres (valider_promotions = D)                                                    
+10 | promotions_codes            | Codes promotionnels         | /promotions/codes/                | PS       | A    | accounts.gerer_promotions     | D/C        | AD              | regrouper           | Sous-bloc Offres                                                                             
+11 | promotions_flash            | Ventes flash                | /promotions/flash/                | PS       | A    | accounts.gerer_promotions     | D/C        | AD              | masquer sous Avancé | Sous-bloc Offres                                                                             
+12 | bannieres                   | Bannières                   | /promotions/bannieres/            | PS       | A    | accounts.gerer_promotions     | D/C        | AD              | regrouper           | Sous-bloc Vitrine                                                                            
+13 | fidelite                    | PRIVILÈGE                   | /fidelite/                        | CC       | A    | accounts.gerer_fidelite       | D          | AD, AG          | regrouper           | SANS PLACE ÉVIDENTE : bloc Fidélité                                                          
+14 | fidelite_regles             | Règles PRIVILÈGE            | /fidelite/regles/                 | CC       | A    | accounts.gerer_fidelite       | D          | AG              | masquer sous Avancé | Modifications auditées                                                                       
+15 | fidelite_points             | Points clients              | /fidelite/points/                 | CC       | A    | accounts.gerer_fidelite       | D          | AD              | regrouper           | Bloc Fidélité                                                                                
+16 | fidelite_niveaux            | Niveaux VIP                 | /fidelite/niveaux/                | CC       | A    | accounts.gerer_fidelite       | D          | AD, CS          | regrouper           | Bloc Fidélité                                                                                
+17 | fidelite_recompenses        | Récompenses                 | /fidelite/recompenses/            | CC       | A    | accounts.gerer_fidelite       | D          | AD              | regrouper           | Bloc Fidélité                                                                                
+18 | fidelite_historique         | Transactions de points      | /fidelite/historique/             | CC       | A    | accounts.gerer_fidelite       | D          | AD, CS          | masquer sous Avancé | Journal ; bloc Fidélité                                                                      
+19 | fidelite_parrainage         | Parrainage                  | /fidelite/parrainage/             | CC       | A    | accounts.gerer_fidelite       | D          | AD              | regrouper           | Distinct de l'affiliation (à clarifier)                                                      
+20 | fidelite_conversions        | Conversions (parrainages)   | /fidelite/parrainage/conversions/ | CC       | A    | accounts.gerer_fidelite       | D          | AD              | simplifier          | DEC-205 « conversions simplifiées » : objet exact NON VÉRIFIÉ                                
+21 | cartes_cadeaux              | Cartes cadeaux              | /cartes-cadeaux/                  | CC       | A    | accounts.gerer_cartes_cadeaux | D          | AD, RF(lecture) | conserver           | SANS PLACE ÉVIDENTE (passif financier)                                                       
+22 | cartes_cadeaux_creer        | Créer une carte cadeau      | /cartes-cadeaux/nouvelle/         | CC       | A    | accounts.gerer_cartes_cadeaux | D          | AG              | masquer sous Avancé | Création offerte = acte sensible                                                             
+23 | cartes_cadeaux_utilisations | Utilisations de cartes      | /cartes-cadeaux/utilisations/     | CC       | A    | accounts.gerer_cartes_cadeaux | D          | RF, AD          | regrouper           | Voir aussi Finance (lecture)                                                                 
+24 | tickets                     | Tickets                     | /tickets/                         | CC       | Q    | accounts.gerer_messagerie     | D/L        | AC, LG          | conserver           | Échéance 24 h ouvrées                                                                        
+25 | messagerie                  | Messagerie client           | /messagerie/                      | CC       | Q    | accounts.gerer_messagerie     | D/L        | AC              | conserver           | Centre d'appels : liens tel:/wa.me absents                                                   
+26 | satisfaction                | Satisfaction                | /satisfaction/                    | CC       | A    | accounts.gerer_messagerie     | D/L        | AD, CS          | regrouper           | Onglet de Messagerie                                                                         
+27 | notifications_marketing     | Notifications marketing     | /notifications/marketing/         | PS       | A    | accounts.gerer_campagnes      | D/C        | AD              | regrouper           | Sous-bloc Vitrine ; SANS PLACE ÉVIDENTE                                                      
+28 | parametres_notifications    | Paramètres de notifications | /notifications/parametres/        | PAR      | A    | accounts.gerer_notifications  | D          | AG              | regrouper           | Avec Paramètres                                                                              
+29 | contenus                    | Articles et tutoriels       | /contenus/                        | PS       | A    | accounts.gerer_contenus       | D/C        | GC, AD          | regrouper           | Sous-bloc Contenus (DEC-205 : regroupables)                                                  
+30 | contenus_videos             | Vidéos                      | /contenus/videos/                 | PS       | A    | accounts.gerer_contenus       | D/C        | GC, AD          | regrouper           | Sous-bloc Contenus                                                                           
+31 | contenus_planification      | Planification éditoriale    | /contenus/planification/          | PS       | A    | accounts.gerer_contenus       | D/C        | GC, AD          | masquer sous Avancé | Sous-bloc Contenus                                                                           
+32 | contenus_publies            | Contenus publiés            | /contenus/publies/                | PS       | A    | accounts.gerer_contenus       | D/C        | GC, AD          | regrouper           | Filtre de la liste Contenus                                                                  
+33 | contenus_stats              | Statistiques des contenus   | /contenus/statistiques/           | PS       | A    | accounts.gerer_contenus       | D/C        | AD, CS          | masquer sous Avancé | Sous-bloc Contenus                                                                           
+34 | faq                         | Base de connaissances FAQ   | /faq-interne/                     | PS       | A    | accounts.gerer_faq            | D/C/L      | GC, AC, AD      | regrouper           | Sous-bloc Contenus ; utile au centre d'appels                                                
+35 | analytics                   | Analytics (synthèse)        | /analytics/                       | ACC      | Q    | accounts.voir_analytics       | D          | AG, AD, RF      | simplifier          | Synthèse intégrée à l'Accueil ; détail sous Avancé                                           
+36 | analytics_ventes            | Analyse des ventes          | /analytics/ventes/                | FIN      | A    | accounts.voir_analytics       | D          | AD, RF, CS      | regrouper           | Bloc Analyses (Finance)                                                                      
+37 | analytics_commandes         | Analyse des commandes       | /analytics/commandes/             | CC       | A    | accounts.voir_analytics       | D          | AD, CS          | regrouper           | Bloc Analyses                                                                                
+38 | analytics_produits          | Analyse des produits        | /analytics/produits/              | PS       | A    | accounts.voir_analytics       | D          | AD, GC(lecture) | regrouper           | Bloc Analyses                                                                                
+39 | analytics_clients           | Analyse des clients         | /analytics/clients/               | CC       | A    | accounts.voir_analytics       | D          | AD, CS          | regrouper           | Bloc Analyses                                                                                
+40 | analytics_geographie        | Analyse géographique        | /analytics/geographie/            | CC       | A    | accounts.voir_analytics       | D          | AD, CS          | masquer sous Avancé | Bloc Analyses                                                                                
+41 | analytics_stocks            | Analyse des stocks          | /analytics/stocks/                | PS       | A    | accounts.voir_analytics       | D          | GC, AD          | regrouper           | Recoupe stock?filtre=bas                                                                     
+42 | analytics_paiements         | Analyse des paiements       | /analytics/paiements/             | FIN      | A    | accounts.voir_analytics       | D          | RF, AD          | regrouper           | Base du futur écran Mobile Money                                                             
+43 | analytics_fidelite          | Analyse de la fidélité      | /analytics/fidelite/              | CC       | A    | accounts.voir_analytics       | D          | AD, CS          | masquer sous Avancé | Bloc Analyses                                                                                
+44 | analytics_conversions       | Analyse des conversions     | /analytics/conversions/           | CC       | A    | accounts.voir_analytics       | D          | AD, CS          | simplifier          | Funnel panier absent du parcours réservation (hypothèse)                                     
+45 | performance_campagnes       | Performance des campagnes   | /analytics/campagnes/             | PS       | A    | accounts.gerer_campagnes      | D/C        | AD              | regrouper           | Sous-bloc Vitrine ; droit gerer_campagnes (analytics.py:103)                                 
+46 | rapports                    | Centre de rapports          | /rapports/                        | FIN      | A    | accounts.voir_analytics       | D          | RF, AD          | regrouper           | Un seul point d'entrée Rapports                                                              
+47 | rapports_generer            | Générer un rapport          | /rapports/generer/                | FIN      | A    | accounts.voir_analytics       | D          | RF, AD          | simplifier          | Bouton dans Rapports                                                                         
+48 | rapports_planifies          | Rapports planifiés          | /rapports/planifies/              | FIN      | A    | accounts.voir_analytics       | D          | RF, AG          | masquer sous Avancé | DEC-205 : masquables                                                                         
+49 | rapports_historique         | Historique des exports      | /rapports/historique/             | FIN      | A    | accounts.voir_analytics       | D          | RF, AD          | regrouper           | Onglet de Rapports                                                                           
+50 | supervision                 | État des services           | /supervision/                     | PAR      | A    | accounts.voir_supervision     | D          | AG              | conserver           | ALERTES CRITIQUES : signal sur l'Accueil à ajouter                                           
+51 | supervision_taches          | Tâches de fond              | /supervision/taches/              | PAR      | A    | accounts.voir_supervision     | D          | AG              | masquer sous Avancé | Sous Supervision                                                                             
+52 | supervision_sortants        | Messages sortants           | /supervision/messages/            | PAR      | A    | accounts.voir_supervision     | D          | AG              | masquer sous Avancé | Échecs d'envoi = alerte                                                                      
+53 | supervision_sauvegardes     | Sauvegardes                 | /supervision/sauvegardes/         | PAR      | A    | accounts.voir_supervision     | D          | AG              | conserver           | Fraîcheur = alerte critique                                                                  
+54 | supervision_incidents       | Incidents                   | /supervision/incidents/           | PAR      | A    | accounts.voir_supervision     | D          | AG, AD(lecture) | conserver           | DEC-205 : reste disponible ; compteur Accueil                                                
+55 | checklist                   | Checklist de préparation    | /preparation/                     | CC       | Q    | accounts.gerer_inventaire     | D/L        | LG              | conserver           | Préparation des commandes                                                                    
+56 | inventaire                  | Inventaire physique         | /inventaire/                      | PS       | A    | accounts.gerer_inventaire     | D/L        | GC, LG          | regrouper           | Sous-bloc Stock avancé                                                                       
+57 | reappro                     | Réapprovisionnement         | /reapprovisionnement/             | PS       | A    | accounts.gerer_inventaire     | D/L        | GC, LG          | regrouper           | Sous-bloc Stock avancé                                                                       
+58 | import_produits             | Import de produits          | /import-produits/                 | PS       | A    | accounts.gerer_catalogue      | D/C        | GC              | masquer sous Avancé | Import CSV tout ou rien                                                                      
+59 | parametres_logistique       | Paramètres logistiques      | /logistique/parametres/           | PAR      | A    | accounts.valider_inventaire   | D          | AG              | regrouper           | Onglet de Paramètres                                                                         
+60 | finance                     | Tableau financier           | /finance/                         | FIN      | Q    | accounts.rapprocher_paiements | D          | RF, AG, CS      | conserver           | Tuile Encaissé Mobile Money (1 clic)                                                         
+61 | finance_transactions        | Transactions                | /finance/transactions/            | FIN      | Q    | accounts.rapprocher_paiements | D          | RF, AG, CS      | conserver           | Lecture à séparer de l'écriture                                                              
+62 | finance_remboursements      | Remboursements              | /finance/remboursements/          | FIN      | A    | accounts.rapprocher_paiements | D          | RF              | conserver           | Action = rembourser (D) : deux personnes à prévoir                                           
+63 | finance_versements          | Versements                  | /finance/versements/              | FIN      | Q    | accounts.rapprocher_paiements | D          | RF, AG          | conserver           | Base écran Mobile Money et retraits                                                          
+64 | finance_historique          | Historique financier        | /finance/historique/              | FIN      | A    | accounts.rapprocher_paiements | D          | RF, CS          | regrouper           | Onglet avancé                                                                                
+65 | securite                    | Équipe et sécurité          | /securite/                        | EQ       | Q    | accounts.gerer_equipe         | D          | AG              | simplifier          | Séparer Membres/rôles et Journal de sécurité (visible)                                       
+66 | categories                  | Catégories                  | /categories/                      | PS       | A    | catalog.view_categorie        | D          | GC, AD          | regrouper           | Écart : droit catalog.view_categorie = D seul                                                
+67 | profil                      | Mon profil                  | /profil/                          | ACC      | Q    | accounts.acces_workshop       | D/C/L      | tous            | conserver           | Hors menu (en-tête) ; menu.py:270                                                            
+68 | sav_tableau                 | Tableau SAV                 | /sav/tableau/                     | CC       | A    | accounts.voir_commandes       | D/L        | AC, AD          | regrouper           | Onglet de SAV                                                                                
+69 | offres_vip                  | Offres VIP                  | /fidelite/offres-vip/             | CC       | A    | accounts.gerer_promotions     | D/C        | AD              | regrouper           | Bloc Fidélité ; droit promotions                                                             
+70 | referentiels                | Marques et familles         | /referentiels/                    | PS       | A    | accounts.gerer_catalogue      | D/C        | GC              | regrouper           | Avec Catégories                                                                              
+71 | medias                      | Médias                      | /medias/                          | PS       | A    | accounts.gerer_medias         | D/C        | GC, AD          | conserver           | Sous-bloc Vitrine                                                                            
+72 | stock                       | Stock                       | /stock/                           | PS       | Q    | accounts.voir_stock           | D/L        | GC, LG          | conserver           | Écart : GC sans voir_stock (C actuel)                                                        
+73 | campagnes                   | Campagnes                   | /campagnes/                       | PS       | A    | accounts.gerer_campagnes      | D/C        | AD              | regrouper           | Sous-bloc Vitrine                                                                            
+74 | commandes                   | Commandes                   | /commandes/                       | CC       | Q    | accounts.voir_commandes       | D/L        | AC, LG, AD      | conserver           | Écart : C actuel sans voir_commandes                                                         
+75 | sav                         | SAV et retours              | /sav/                             | CC       | Q    | accounts.voir_commandes       | D/L        | AC, LG          | conserver           | Compteur À traiter                                                                           
+76 | rapprochement               | Rapprochement               | /rapprochement/                   | FIN      | Q    | accounts.rapprocher_paiements | D          | RF              | conserver           | Import/export par référence                                                                  
+77 | reglages                    | Réglages                    | /reglages/                        | PAR      | Q    | accounts.gerer_reglages       | D          | AG              | conserver           | + 6 sous-pages sans Section (entreprise, branding, emails, integrations, paiement, affichage)
+
+Totaux de la matrice (calculés par script sur les 77 lignes) : par rubrique cible -> Produits et stocks 27 ; Commandes et clients
+27 ; Finance 12 ; Paramètres 8 ; Accueil 2 (analytics synthèse, profil) ; Équipe 1 ; Affiliés 0 (rubrique à créer).
+Niveau : 16 QUOTIDIEN, 61 AVANCÉ. Décisions : 20 conserver, 6 simplifier, 39 regrouper, 12 masquer sous Avancé, 0 supprimer.
+Lecture : 61 sur 77 sections passent sous Avancé ou dans un sous-bloc ; les 16 quotidiennes tiennent sur un menu court.
+RISQUE : Produits et stocks et Commandes et clients concentrent chacune 27 sections ; sans sous-blocs (Vitrine, Offres, Fidélité,
+Stock avancé, Analyses) les barres d'onglets mobiles dépasseraient 24 entrées (déjà documenté : AUDIT_MENUS R8).
+
+==============================================================================================================
+2. SECTIONS SANS PLACE ÉVIDENTE ET PROPOSITION DE RANGEMENT
+==============================================================================================================
+(FAIT : l'ancien classement par métier ne correspond pas aux 7 rubriques ; HYPOTHÈSE de rangement = options.)
+S1 Fidélité PRIVILÈGE (8 sections : fidelite, regles, points, niveaux, recompenses, historique, parrainage, conversions) + offres_vip
+   -> Option A (retenue dans la matrice) : Commandes et clients > bloc « Fidélité » avancé, un seul point d'entrée, règles réservées AG.
+   -> Option B : Paramètres (seulement les règles). Écart : parrainage actuel (loyalty/parrainage.py) vs affiliation à venir : deux
+      mécanismes de recommandation ; ne pas les fusionner sans décision (NON VÉRIFIÉ : règles de commission non fixées).
+S2 Cartes cadeaux (3) : passif financier mais vendu au client. Option A : Commandes et clients > avancé (matrice). Option B : Finance
+   (lecture des utilisations pour RF). Création d'une carte offerte réservée AG.
+S3 Contenus (articles, vidéos, planification, publiés, stats, FAQ) : DEC-205 les déclare « regroupables ». Option : un bloc « Contenus » à
+   l'intérieur de Produits et stocks > Vitrine ; planifiés et statistiques sous Avancé ; FAQ lisible par AC (centre d'appels).
+S4 Campagnes, bannières, collections, médias, notifications marketing, performance campagnes : « Vitrine » (Produits et stocks > Vitrine).
+S5 Promotions, codes, ventes flash, offres VIP : « Offres » (Produits et stocks > Offres) ; ventes flash masquables.
+S6 Analytics (10 écrans) : Option : synthèse sur l'Accueil ; détails répartis par objet (ventes/paiements -> Finance ; produits/stocks ->
+   Produits et stocks ; commandes/clients/géographie/fidélité/conversions -> Commandes et clients), tous AVANCÉ ; alternative : un
+   seul bloc « Analyses » dans Finance (migration plus simple, mais Finance atteint 22 sections).
+S7 Rapports (4) : un point d'entrée « Rapports » dans Finance ; planifiés masquables (DEC-205).
+S8 Supervision (5) : Paramètres > avancé, réservé AG ; MAIS signal critique à surfacer sur l'Accueil (voir §7).
+S9 Box et abonnements (3 sections + 6 sous-pages box/*) : conserver l'entrée Box (barre=False, menu.py:95) dans Produits et stocks.
+S10 Checklist de préparation : Commandes et clients (logistique) ; inventaire et réappro : Produits et stocks > Stock avancé.
+S11 Équipe et sécurité (1 section portant membres, matrice, journal : equipe.py:37-66) : seule section de la rubrique Équipe ->
+    la scinder en 2 écrans (Membres et rôles / Journal de sécurité) évite une rubrique à une page ; l'adresse /securite/ est conservée.
+
+==============================================================================================================
+3. ÉCRANS CIBLES NOUVEAUX, ABSENTS DU CODE (NON TROUVÉ dans le dépôt)
+==============================================================================================================
+Preuve d'absence : workshop/urls.py:32-186 (aucune route), workshop/sections.py:28-645 (aucune Section), accounts/roles.py:16-51
+(aucune permission), recherche textuelle « affili|retrait|mobile money|centre d'appel » : aucun module métier (occurrences seulement
+dans le catalogue de démonstration, l'avis, PDF et diagnostic ; « retrait » = retrait de contenus/point de retrait).
+N1 Rubrique AFFILIÉS (entière) : liste des vendeurs affiliés, fiche vendeur, commissions (règles NON fixées : écrans sans valeurs
+   chiffrées, exemples fictifs), validation de commissions, demandes de RETRAITS Mobile Money (file, validation, preuve, rejet).
+N2 Espace affilié mobile-first : hors WORKSHOP (le droit a_acces_workshop exige is_staff + groupe + MFA : accounts/roles.py:123-134 ;
+   accounts/middleware.py:44-54). Surface séparée avec contrôle d'objet (un affilié ne voit que ses données : DEC-206).
+N3 Centre d'appels : file « Réservations à confirmer » (rappel sous 30 min en heures d'ouverture), fiche appel (résultat, note,
+   relance), liens tel: et wa.me préremplis. Absent : aucun tel:/wa.me dans workshop/templates (recherche vide) ; le téléphone client
+   est du texte (workshop/templates/workshop/commandes/detail.html:53, d'après l'audit déjà documenté).
+N4 Réservations : modèle, liste, confirmation/annulation/expiration, paramètres pilotes (4 h, 3 actives par numéro, 30 min). La vue
+   existante Stock > Réservations (stock.py:154-175) est une vue de stock lié aux commandes, sans personne ni action.
+N5 Finance Mobile Money : l'existant couvre Encaissé Mobile Money (finance/tableau.html:12), transactions, versements, rapprochement
+   (finance.py:28-184 ; commandes.py:309). ABSENT : décaissement (retraits d'affiliés), pistes de rapprochement des retraits,
+   lecture seule distincte de l'écriture (même permission rapprocher_paiements pour tout : sections.py:501-540).
+N6 Paramètres de réservation et d'ouverture du centre d'appels (heures, rappels) ; interrupteur « paiement à la livraison » désactivé
+   (DEC-207) : aucun paramètre existant (NON TROUVÉ).
+N7 Alertes critiques sur l'Accueil (supervision) et rôles/permissions nouveaux (voir §5).
+
+==============================================================================================================
+4. COMPARAISON AVEC LES 8 GROUPES ACTUELS ET RISQUES DE MIGRATION
+==============================================================================================================
+4.1 Correspondance groupe actuel -> rubrique(s) cible (par entrées, workshop/menu.py:35-267) :
+  Ventes (Commandes, Clients)            -> Commandes et clients
+  Service client (Messages, SAV, Avis)   -> Commandes et clients
+  Catalogue (Produits, Box, Collections, Médias) -> Produits et stocks
+  Stock (Stock, Inventaire/réappro)      -> Produits et stocks
+  Marketing (Promotions, Mise en avant, Contenus, Notifications) -> Produits et stocks (Offres, Vitrine) ; notifications -> Vitrine
+  Fidélité (PRIVILÈGE, Cartes cadeaux)   -> Commandes et clients (bloc avancé)
+  Pilotage (Analytics, Finance, Rapports)-> Finance (Finance, Rapports) ; Analytics éclaté ; synthèse -> Accueil
+  Administration (Sécurité, Réglages, Supervision) -> Équipe (Sécurité) ; Paramètres (Réglages, Supervision)
+  Nouveau : Affiliés. Bilan : 8 groupes -> 7 rubriques dont 1 nouvelle (Affiliés) et Accueil.
+4.2 Risques de migration (FAIT, preuves ; complète l'audit déjà documenté, AUDIT_MENUS §5) :
+  R1 Tests figés : workshop/tests/test_menu_regroupe.py:19-31 (liste exacte des 8 clés de groupes, 23 entrées, ENTREE_DE["finance_versements"]),
+     :42 (8 « w-groupe »), :44 (<= 25 liens), :71 (groupe « pilotage » ouvert) -> à réécrire ; 5 tests dans ce fichier.
+  R2 Les clés d'entrées/onglets sont aussi des clés `actif` posées par chaque vue (ex. "finance_versements", menu.py:271, 398) : une
+     section oubliée = entrée non active sans erreur.
+  R3 Liens et signets : AUCUN risque pour les adresses si menu.py seul change (urls.py conservé : 187 lignes, noms de routes
+     'workshop:*' utilisés dans les gabarits, ex. accounts/templates/comptes/codes_secours.html:8 vers workshop:tableau). Risque seulement si
+     une URL est renommée ou fusionnée : prévoir redirections 301 et conserver les noms de routes.
+  R4 Compteurs « À traiter » liés à Entree.compteur (menu.py:24, 399) : déplacer sans la clé les efface sans erreur.
+  R5 Barre d'onglets : Box a barre=False (menu.py:25, 95) ; double barre si regroupée à d'autres ; barre à >24 onglets sur mobile.
+  R6 Ouverture des groupes : règle « <= 12 entrées => tout ouvert » (menu.py:409-412) devient fausse avec 7 rubriques.
+  R7 Scripts de recette navigateur (non lancés) : scripts/interface-audit/menu_v7.js, scripts/responsive/parcours.js,
+     scripts/interface-audit/crm.js, scripts/responsive/pages_v7.js (déjà documenté) ; libellés « Finance », « Commandes », « PRIVILÈGE »,
+     « Clients » = clés de tests.
+  R8 Rôles : accounts/tests/test_acces.py (29 tests de matrice) et test_administration.py dépendent de DIRECTION/CATALOGUE/LOGISTIQUE
+     (roles.py:10-13 ; 51 fichiers importent ces constantes, déjà documenté).
+  R9 Alertes : masquer Supervision sans signal d'Accueil rend les alertes critiques invisibles (menu.py:284-378 : aucun compteur supervision).
+  R10 Accès direct : « masquer n'est pas interdire » ; test existant (test_menu_regroupe.py:49-62, finance 403 pour Logistique) à conserver.
+4.3 RECOMMANDATION (option) : seconde vue du même MENU (nouveau tuple de 7 rubriques, mêmes Section, mêmes clés), test « 77 sections
+    rangées une fois », ancien menu gardé en repli pendant la recette. Aucune URL ni permission modifiée.
+
+==============================================================================================================
+5. RÔLES ACTUELS -> RÔLES CIBLES ; CONTRÔLE SERVEUR
+==============================================================================================================
+5.1 FAIT : 3 groupes seulement (roles.py:10-13). Direction = les 31 permissions métier (_TOUTES, roles.py:52-71) + comptes, politiques,
+    référentiels marché. C = 9 permissions (roles.py:72-85). L = 10 permissions (roles.py:86-100). 31 permissions déclarées (roles.py:16-51).
+5.2 Correspondance proposée (OPTION ; « = » équivalent, « + » à créer) :
+  Rôle cible                          | Base actuelle                        | Écarts à combler (FAIT / à créer)
+  administrateur général (AG)         | Direction (31 permissions)           | garder gerer_equipe, voir_supervision, gerer_reglages, gerer_notifications, valider_inventaire,
+                                      |                                      | rembourser ; + autoriser_retraits (nouveau)
+  administrateur (AD)                 | Direction MOINS les droits d'AG      | n'existe pas : aujourd'hui tout ou rien. modifier_prix, rapprocher_paiements non délégables seuls.
+  agent commercial / centre d'appels  | aucun (L approche : voir_commandes,  | + traiter_appels, + voir_crm minimal (voir_crm = D seul : roles.py:57-71), pas de modifier_prix,
+  (AC)                                | voir_coordonnees_clients, messagerie)| coordonnées clients utiles à l'appel (voir_coordonnees_clients : D, L seulement)
+  gestionnaire catalogue/stock (GC)   | C (catalogue) + L (stock)            | C n'a ni voir_stock ni ajuster_stock (roles.py:72-85) ; L n'a pas gerer_catalogue : fusion
+                                      |                                      | = tous les droits des deux ; catégories (view_categorie) = D seul (roles.py:66-70)
+  logistique (LG)                     | L                                    | = (roles.py:86-100)
+  responsable financier (RF)          | aucun (D seul : rapprocher_paiements,| + voir_finance (lecture), séparer rembourser et rapprocher_paiements (déjà 2 codes : roles.py:47-48),
+                                      | rembourser)                          | + valider_commissions, + autoriser_retraits
+  vendeur affilié (AF)                | aucun                                | PAS un rôle WORKSHOP : espace externe, contrôle d'objet, pas de is_staff (middleware.py:44-54)
+  consultation seule (CS)             | aucun                                | aucune permission « voir_* » en lecture seule pour finance/supervision/analytics (une seule
+                                      |                                      | permission par section sert lecture ET écriture : sections.py:501-540)
+5.3 Séparation des responsabilités financières à prévoir (DEC-206) :
+  - FAIT : deux codes distincts existent déjà : rapprocher_paiements (rapprochement, vérification, réaffectation, clôture :
+    workshop/commandes.py:193-200, 309) et rembourser (remboursement, restitution sur carte : commandes.py:216, 227) ; les deux sont
+    détenus par Direction seule (roles.py:47-48,52).
+  - FAIT : AUCUNE permission de lecture seule pour la finance : toutes les pages finance utilisent rapprocher_paiements
+    (finance.py:24, décorateurs 28, 54, 82, 98, 120, 127, 184) -> un lecteur reçoit aussi le droit d'agir.
+  - RECOMMANDATION (option) : voir_finance (lecture) / rapprocher_paiements (écriture) / rembourser / valider_commissions / autoriser_retraits ;
+    règle d'architecture : celui qui valide une commission n'autorise pas son retrait (double contrôle) ; journaliser chaque action
+    monétaire (AuditEvent, operations/models.py:9-66 ; aujourd'hui PAIEMENT_RAPPROCHE, REMBOURSEMENT, VERSEMENT_IMPORTE).
+5.4 Contrôle serveur existant (preuves) :
+  - Middleware StaffAccessMiddleware (accounts/middleware.py:31-55) : authentification, compte actif et staff, second facteur vérifié
+    (user.is_verified, :46-50), rôle (a_acces_workshop, :53) sinon 403 ; chargé dans nevarys/settings/base.py:82 ; seules exceptions :
+    connexion, vérification, enrôlement, déconnexion, healthz, readyz (middleware.py:17-24).
+  - a_acces_workshop (accounts/roles.py:123-134) : même un superutilisateur sans groupe est refusé.
+  - Décorateur @permission (workshop/catalogue.py:39-50) : toutes les permissions requises, sinon PermissionDenied (403) ; appliqué à
+    137 occurrences (grep « @permission( » dans workshop/*.py).
+  - Contrôles dans les vues (défense en profondeur) : traiter_expeditions (commandes.py:159, 186, 424), rapprocher_paiements
+    (commandes.py:193), rembourser (commandes.py:216, 227), ajuster_stock (stock.py:59-61), modifier_prix (formulaires.py:193-195 champ
+    désactivé + catalogue.py:180), publier_catalogue (catalogue.py:394-407, 457), valider_promotions (promotions.py:148-163),
+    voir_coordonnees_clients (commandes.py:95, 265), gerer_equipe pour forcer un média (medias.py:121, 144) et pour l'admin
+    (accounts/admin_site.py:24).
+  - Section « module à venir » : views.py:81-88 applique la permission (403) même sans vue.
+  - Menu = présentation : onglets_autorises (menu.py:278-281) filtre par has_perm ; masquer ne remplace jamais le contrôle serveur.
+  - Limitation des tentatives de connexion : django-axes (nevarys/settings/base.py:139-143 ; middleware :85).
+5.5 Écarts section/rôle remarquables (FAIT) :
+  E1 « Clients » exige voir_crm = D seul (roles.py:57-71 ; sections.py:45-52) : un AC ne verrait aucun client.
+  E2 C (catalogue) n'a ni voir_commandes ni voir_stock : ne peut pas vérifier le stock d'un produit qu'il édite (produit.html:39 lien conditionné).
+  E3 « Catégories » : catalog.view_categorie détenu par D seul (roles.py:66-70) -> invisible pour C malgré sa place dans Produits.
+  E4 modifier_prix : D seul (roles.py:20, 52 ; absent de C et L) -> un gestionnaire ne peut pas changer un prix.
+  E5 Boxes : boxes.py:525-536 exige voir_commandes (non détenu par C) pour des écrans rangés dans l'entrée « Coffrets et Box » du groupe Catalogue.
+  E6 Onglets internes (stock/mouvements, reservations, lots) protégés par voir_stock (stock.py:29-179), sans Section propre.
+
+==============================================================================================================
+6. LES 6 ACTIONS RAPIDES : EXISTENCE, EMPLACEMENT, CLICS DEPUIS L'ACCUEIL (ordinateur)
+==============================================================================================================
+Méthode : clics depuis l'Accueil, barre latérale dépliée (tous les groupes ouverts sur l'accueil : menu.py:412) ; +1 clic sur mobile
+(bouton Menu, base.html:15). Clic = interaction de navigation ou de validation. « Accueil » ne propose AUCUN bouton d'action rapide
+(tableau.html : À traiter, 4 tuiles, grille « Vos espaces », activités) : FAIT.
+(1) Ajouter un produit : EXISTE. Accueil > Produits (1) > « Nouveau produit » (2, catalogue/liste.html:7 ; route catalogue/nouveau/,
+    urls.py:34) > [Créer] brouillon : nom, catégorie, accroche (3) = 3 clics jusqu'au brouillon ; 6 clics jusqu'à la publication
+    (fiche, visuel, publier : déjà documenté, AUDIT_MENUS §3[1], catalogue.py:164-176, 239-278, 393-404). Droit : gerer_catalogue (+ publier_catalogue pour publier) : D, C.
+(2) Modifier prix / stock : EXISTE en deux écrans distincts.
+    Prix : Accueil > Produits (1) > produit (2) > champ prix + [Enregistrer] (3) = 3 clics ; droit modifier_prix = D seul (E4).
+    Stock : Accueil > Stock (1) > SKU (2) > formulaire d'ajustement (type, quantité, motif) + [Enregistrer] (3) = 3 clics ; droit ajuster_stock
+    (D, L : stock.py:59-61, roles.py:91). Aucun ajustement en ligne dans la liste (NON VÉRIFIÉ sur stock/liste.html).
+(3) Consulter les réservations : PARTIEL. Réservations de STOCK uniquement : Accueil > Stock (1) > onglet Réservations (2) = 2 clics (stock.py:153-175,
+    _onglets.html:4), lecture seule, sans client. Réservations CLIENT (cible DEC-203) : ABSENTES.
+(4) Confirmer une commande : ABSENTE en tant que confirmation humaine. Paiement confirmé automatiquement par l'opérateur (orders/models.py:43-48).
+    Traiter un paiement douteux : Accueil > ligne « paiements à vérifier » de À traiter (1, menu.py:315-325, lien /commandes/?file=averifier) >
+    commande (2) > [Vérifier] (3, commandes.py:193-197) ; droit rapprocher_paiements = D seul. Confirmation par centre d'appels : NON TROUVÉ.
+(5) Consulter les encaissements : EXISTE. Accueil > Finance (1) : tuile « Encaissé Mobile Money » visible immédiatement (finance/tableau.html:12 ;
+    finance.py:28) = 1 clic ; droit rapprocher_paiements = D seul (pas de lecture seule).
+(6) Traiter les retraits : ABSENTE (aucun modèle, route ni permission : §3 N1). Aujourd'hui, seuls « versements » du prestataire existent
+    (payments/models.py:99-137 ; finance.py:120-135) : ce ne sont pas des retraits d'affiliés.
+Synthèse : 3 existent (ajouter produit 3 à 6 clics ; prix 3 ; stock 3 ; encaissements 1), 1 partielle (réservations), 2 absentes ou non humaines
+(confirmer, retraits). Aucune n'est à 1 clic depuis l'Accueil sauf encaissements.
+RECOMMANDATION (option) : bandeau « Actions rapides » sur l'Accueil selon le rôle (ajouter produit, modifier prix/stock, réservations à
+confirmer, commandes à confirmer, encaissements, retraits à traiter), chaque bouton à 1 clic, affiché seulement si has_perm ; les
+compteurs À traiter (menu.py:284-378) fournissent déjà le mécanisme.
+
+==============================================================================================================
+7. ALERTES CRITIQUES, INCIDENTS ET JOURNAUX DE SÉCURITÉ : OÙ SONT-ILS, COMMENT LES GARDER VISIBLES
+==============================================================================================================
+7.1 Où (FAIT) :
+  - Alertes de supervision (base, migrations, tâches, messages sortants, sauvegardes, stockage) : page « État des services »
+    (workshop/supervision.py:27-29 ; supervision/services.py:136-142 compte les alertes ; supervision/etat.html:7 bandeau « n alerte(s) »).
+    Droit voir_supervision = D seul. L'Accueil n'affiche AUCUN compteur de supervision (menu.py:284-378 : 8 compteurs, aucun supervision).
+  - Incidents : supervision/incidents/ (urls.py:129-134 ; section sections.py:453-460), saisis à la main.
+  - Journal de sécurité : bloc « Journal de sécurité » de /securite/ (equipe/securite.html:17), 25 derniers événements parmi 8 actions
+    (equipe.py:23-32, 53), droit gerer_equipe (D seul). Activités récentes sur l'Accueil : exclut connexions/déconnexions (views.py:57-63) et
+    ne montre que 8 lignes ; D voit l'équipe, les autres leurs propres actions.
+  - Alerte code de secours bas : bandeau d'Accueil (tableau.html:5) ; verrouillages django-axes : stockés en base (settings base.py:139-143),
+    AUCUN écran WORKSHOP dédié (NON TROUVÉ ; NON VÉRIFIÉ s'ils sont visibles dans l'administration avancée).
+  - Alertes opérationnelles (paiements à vérifier, SAV, stock bas) : bloc « À traiter » de l'Accueil (menu.py:284-378, tableau.html:7-10).
+7.2 RISQUE (déjà documenté AUDIT_MENUS R9) : placer Supervision sous Paramètres > Avancé sans signal d'Accueil rend les alertes critiques
+    invisibles, contraire à DEC-205.
+7.3 RECOMMANDATIONS (options) pour les garder visibles :
+  a) Compteur « Alertes critiques » dans À traiter de l'Accueil de AG (nombre d'alertes de services, sauvegarde périmée, messages en échec, incidents
+     ouverts), lien direct vers la sous-page concernée ; niveau « erreur » comme paiements à vérifier (menu.py:324).
+  b) Journal de sécurité : conserver visible dans Équipe (écran dédié, pas sous Avancé), et ajouter sur l'Accueil de AG les événements sensibles
+     récents (MFA réinitialisé, rôles modifiés, code de secours utilisé : operations/models.py:14,16,18).
+  c) Incidents : lien permanent dans l'en-tête ou l'Accueil de AG ; AD en lecture (consultation).
+  d) Nouvelles actions sensibles (retraits, commissions, rôles) : un type d'événement d'audit chacune et un compteur « à valider » dédié.
+  e) Rubrique Avancé : repliable mais JAMAIS retirée du DOM ni des rôles autorisés ; toute alerte rouge remonte hors Avancé.
+
+==============================================================================================================
+8. HYPOTHÈSES, LIMITES, NON VÉRIFIÉ
+==============================================================================================================
+H1 Niveaux QUOTIDIEN/AVANCÉ et rôles cibles = jugement de conception, sans données d'usage (NON TROUVÉ).
+H2 DEC-205 « conversions simplifiées » : s'agit-il des conversions de parrainage (fidelite_conversions) ou de l'analyse des conversions
+   (analytics_conversions) ? NON VÉRIFIÉ ; les deux sont marquées « simplifier ».
+H3 Aucun test ni serveur lancé (règle de la mission) : les comptes de clics viennent de la lecture du code et des gabarits, pas d'une mesure.
+H4 NON VÉRIFIÉ : migration des comptes existants vers de nouveaux noms de rôles ; contenu exact des gabarits secondaires ; aucune source
+   externe consultée dans cette mission (audit de code : pas de décompte de sources externes ; 0 organisme externe).
+H5 Le rapport LOT_00 AUDIT_MENUS contient une proposition de 4 rôles (AG, AD, Collaborateur à deux profils, AF) : elle diffère de la liste à 8
+   rôles de DEC-206 ; la présente matrice suit DEC-206 (8 rôles).

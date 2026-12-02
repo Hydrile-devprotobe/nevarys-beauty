@@ -1,0 +1,284 @@
+NÉVARYS BEAUTY — LOT 01 — PHASE A — MISSION A5
+RECHERCHE : ACCESSIBILITÉ (WCAG 2.2 AA), ERGONOMIE TACTILE, ANDROID D'ENTRÉE DE GAMME, PERFORMANCE WEB
+Date de consultation de toutes les sources : 2026-12-02. Rapport en français, UTF-8.
+Méthode : lecture réelle des pages par curl (proxy préconfiguré) + extraction de texte (python3 -I html.parser) ; fichiers téléchargés dans le scratchpad (a5dl/). Aucune modification du dépôt (lecture seule).
+Convention : FAIT = énoncé lu dans la source ; CALCUL = calcul fait par moi sur des valeurs du dépôt ; HYPOTHÈSE ; RECOMMANDATION = option de conception, jamais règle commerciale.
+
+====================================================================
+1. OBJECTIFS
+====================================================================
+Q1 WCAG 2.2 pour boutique mobile (2.5.8, 2.5.5, 1.4.3, 1.4.11, 3.3.x, 2.4.11, 1.4.10, 1.4.12).
+Q2 Tailles de cibles tactiles recommandées (Material, web.dev, GOV.UK, NN/g ; Apple).
+Q3 Formulaires accessibles (labels, erreurs, autocomplete, inputmode).
+Q4 Performance : Core Web Vitals, budgets, poids de pages, images, polices, JS.
+Q5 Connexions lentes/appareils d'entrée de gamme (connectivité = déjà documenté RECHERCHE_BIS_S5) + émulation réseau/CPU pour tester.
+Q6 Mode sombre / contrastes pour la charte « Imperial Nocturne » (violet nuit et or).
+Livrables : (a) critères d'acceptation mesurables ; (b) budget de performance OPTION ; (c) hypothèses et limites.
+
+====================================================================
+2. SOURCES (tableau) — statut : E = lecture entière, C = lecture ciblée (sections utiles, parties non lues), I = inaccessible
+Pertinence Cameroun : toutes INTERNATIONALES (aucune source camerounaise dans cette mission ; voir RECHERCHE_BIS_S5 pour le local).
+====================================================================
+ORGANISME W3C / WAI (spécification officielle)
+W1  WCAG 2.2 (Recommandation W3C, 12 décembre 2024) — https://www.w3.org/TR/WCAG22/ — spécification — C (définitions et critères utiles ; document de ~160 ko extrait)
+W2  Understanding SC 2.5.8 Target Size (Minimum) — https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html — guide officiel — date non indiquée (WCAG 2.2 : 2023/2024) — E
+W3  Understanding SC 2.5.5 Target Size (Enhanced) AAA — .../target-size-enhanced.html — E
+W4  Understanding SC 1.4.3 Contrast (Minimum) — .../contrast-minimum.html — C
+W5  Understanding SC 1.4.11 Non-text Contrast — .../non-text-contrast.html — C
+W6  Understanding SC 3.3.7 Redundant Entry — .../redundant-entry.html — C
+W7  Understanding SC 2.4.11 Focus Not Obscured (Minimum) — .../focus-not-obscured-minimum.html — C
+W8  Understanding SC 1.4.10 Reflow — .../reflow.html — C
+W9  Understanding SC 1.4.12 Text Spacing — .../text-spacing.html — C
+W10 Understanding SC 3.3.8 Accessible Authentication (Minimum) — .../accessible-authentication-minimum.html — C
+W11 Understanding SC 3.3.1 Error Identification — .../error-identification.html — C
+W12 Understanding SC 3.3.3 Error Suggestion — .../error-suggestion.html — C
+W13 Understanding SC 1.3.5 Identify Input Purpose — .../identify-input-purpose.html — C
+W14 Technique G18 (contraste 4,5:1) — https://www.w3.org/WAI/WCAG22/Techniques/general/G18.html — C
+W15 WAI Tutorial Forms : Labels — https://www.w3.org/WAI/tutorials/forms/labels/ — C
+W16 WAI Tutorial Forms : Validation — https://www.w3.org/WAI/tutorials/forms/validation/ — C
+(téléchargées mais NON exploitées, donc non comptées : Understanding 3.3.2 ; 3.3.4 ; page « New in WCAG 2.2 ; tutoriel Forms index.)
+ORGANISME GOOGLE (web.dev, Lighthouse, Chrome DevTools, Material)
+G1  Accessible tap targets — https://web.dev/articles/accessible-tap-targets — web.dev — mise à jour 2020-03-31 — E
+G2  Web Vitals — https://web.dev/articles/vitals — publié 2020-05-04, MAJ 2024-10-31 — C
+G3  Largest Contentful Paint — https://web.dev/articles/lcp — publié 2019-08-08, MAJ 2025-09-04 — C
+G4  Interaction to Next Paint — https://web.dev/articles/inp — publié 2022-05-06, MAJ 2025-09-02 — C
+G5  Cumulative Layout Shift — https://web.dev/articles/cls — C
+G6  Performance budgets 101 — https://web.dev/articles/performance-budgets-101 — MAJ 2018-11-05 (ANCIEN) — E
+G7  Font best practices — https://web.dev/articles/font-best-practices — MAJ 2022-10-04 — C
+G8  Browser-level image lazy loading — https://web.dev/articles/browser-level-image-lazy-loading — MAJ 2024-08-13 — C
+G9  Image performance (Learn Performance) — https://web.dev/learn/performance/image-performance — C (srcset/sizes/dimensions)
+G10 prefers-color-scheme (dark mode) — https://web.dev/articles/prefers-color-scheme — C (partie historique/théorique ; aucun seuil de contraste trouvé)
+G11 Lighthouse docs/throttling.md — https://raw.githubusercontent.com/GoogleChrome/lighthouse/main/docs/throttling.md — documentation de dépôt — date non indiquée — E
+G12 Lighthouse docs/emulation.md — raw.githubusercontent.com/GoogleChrome/lighthouse/main/docs/emulation.md — E
+G13 Chrome DevTools device-mode (source dans dépôt developer.chrome.com) — https://raw.githubusercontent.com/GoogleChrome/developer.chrome.com/main/site/en/docs/devtools/device-mode/index.md — C (section « Throttle the network and CPU »)
+G14 Material Components Web, package touch-target (README) — https://raw.githubusercontent.com/material-components/material-components-web/master/packages/mdc-touch-target/README.md — E (Material est un système Google : même organisme)
+ORGANISME MOZILLA (MDN)
+M1  autocomplete — https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete — MAJ 2026-08-27 — C
+M2  inputmode — .../Global_attributes/inputmode — MAJ 2026-04-17 — E
+M3  Lazy loading — .../Web/Performance/Guides/Lazy_loading — MAJ 2026-11-17 — C
+M4  font-display — .../Web/CSS/@font-face/font-display — MAJ 2026-09-10 — E
+M5  prefers-color-scheme — .../Web/CSS/@media/prefers-color-scheme — C
+ORGANISME GDS (GOV.UK Design System)
+D1  Text input — https://design-system.service.gov.uk/components/text-input/ — C
+D2  Error message — .../components/error-message/ — C
+D3  Phone numbers — .../patterns/telephone-numbers/ — E
+ORGANISME HTTP ARCHIVE (Web Almanac 2025)
+H1  Page Weight — https://almanac.httparchive.org/en/2025/page-weight — C
+H2  Performance — .../performance — C
+H3  Fonts — .../fonts — C
+H4  Accessibility — .../accessibility — C
+H5  Ecommerce — .../ecommerce — C (seulement part de sites e-commerce ; non utilisée pour les budgets)
+ORGANISME NN/g (cabinet de recherche UX ; commercial mais publie études sources)
+N1  Touch Targets on Touchscreens (A. Harley, 2019-05-05) — https://www.nngroup.com/articles/touch-target-size/ — C
+N2  Dark Mode vs. Light Mode: Which Is Better? (R. Budiu, 2020-02-02) — https://www.nngroup.com/articles/dark-mode/ — C
+N3  Error-Message Guidelines / formulaires (R. Krause, 2019-02-03, relu 2024-12-12) — https://www.nngroup.com/articles/errors-forms-design-guidelines/ — C
+ORGANISME CVS HEALTH (éditeur commercial ; guide d'équipe, NON neutre)
+V1  Minimum Touch Target Size (Android Compose) — https://raw.githubusercontent.com/cvs-health/android-compose-accessibility-techniques/main/doc/interactions/MinimumTouchTargetSize.md — C
+INACCESSIBLES / NON TROUVÉ
+- github.com (pages « blob/tree ») : HTTP 403 (accès GitHub non activé) ; contourné par raw.githubusercontent.com (domaine autorisé).
+- baymard.com (articles formulaires mobiles testés : blog/mobile-ecommerce-form-input-types, mobile-checkout-form-field-types) : réponse de 48 octets (contenu non lisible) -> NON LU ; Baymard = NON TROUVÉ pour cette mission.
+- Apple Human Interface Guidelines (44 pt) : site developer.apple.com hors des domaines autorisés ; non sur GitHub ; la valeur 44 pt n'est donc PAS vérifiée en source primaire -> NON VÉRIFIÉ. (WCAG 2.5.5 donne 44 px CSS, lu.)
+- Web Almanac 2025 /javascript et /media : 404 (déjà noté dans S5). Le poids JS/images utilisé vient de /page-weight.
+- Spec Material 3 (m3.material.io) : hors domaines autorisés ; la valeur 48 dp n'est lue que via le README MDC Web et le guide CVS (second ordre).
+- Mesures de débit/latence mobile Cameroun : NON TROUVÉ (voir S5, déjà documenté).
+
+====================================================================
+3. DÉCOMPTE
+====================================================================
+Documents réellement lus (téléchargés ET exploités) : 16 (W3C) + 14 (Google) + 5 (MDN) + 3 (GDS) + 5 (HTTP Archive) + 3 (NN/g) + 1 (CVS) = 47 documents.
+Organismes indépendants : 7 — W3C ; Google (web.dev + Lighthouse + DevTools + Material = 1) ; Mozilla (MDN) ; GDS (UK gouvernement) ; HTTP Archive ; NN/g ; CVS Health (éditeur commercial, non neutre).
+Remarque : Google est à la fois éditeur de Chrome/Lighthouse et auteur des seuils CWV : les « 14 documents Google » = 1 seul avis. Les seuils CWV n'ont donc qu'UN organisme normatif (Google) confirmé par HTTP Archive (qui les reprend, et mesure) : indépendance partielle.
+Cameroun/Afrique : 0 source directe dans cette mission (voir S5).
+
+====================================================================
+4. CONSTATS (FAITS lus)
+====================================================================
+--- 4.1 WCAG 2.2 : cibles et contrastes ---
+F1  [W1 ; W2] WCAG 2.2 est une Recommandation W3C du 12 décembre 2024. 2.5.8 Target Size (Minimum), niveau AA : la cible pour entrées pointeur fait au moins 24 x 24 pixels CSS, sauf : (Spacing) cibles < 24 px dont le cercle de 24 px de diamètre centré sur la boîte englobante ne coupe ni une autre cible ni le cercle d'une autre cible sous-dimensionnée ; (Equivalent) la fonction existe via un autre contrôle conforme sur la même page ; (Inline) cible dans une phrase ou contrainte par l'interligne du texte ; (User agent control) taille non modifiée par l'auteur ; (Essential). Le test « 24 x 24 » : un carré plein de 24 px doit tenir à l'intérieur de la cible (coins arrondis comptés). Le critère est indépendant du zoom (la taille CSS ne change pas au zoom).
+F2  [W2] W2 recommande explicitement d'atteindre au moins 24 px quel que soit l'espacement, et pour les contrôles importants de viser 2.5.5. Le Groupe a retenu 24 px parce que le critère couvre tous les pointeurs (souris incluse), et 44 px pour la version AAA.
+F3  [W3] 2.5.5 Target Size (Enhanced), niveau AAA : 44 x 44 px CSS, exceptions Equivalent, Inline (« phrase ou bloc de texte »), User agent, Essential. W3 recommande des tailles supérieures si le contrôle est fréquent, irréversible, difficile d'accès (bord d'écran) ou dans une tâche séquentielle.
+F4  [W4 ; W14] 1.4.3 Contrast (Minimum), AA : 4,5:1 pour le texte ; 3:1 pour le texte « large » (18 pt, ou 14 pt gras ; soit environ 24 px / 18,66 px gras). Exceptions : composants inactifs, décoration, logos. Aucun arrondi : le calcul n'est pas arrondi (W5 le précise pour 1.4.11 : « 2,999:1 ne passe pas »).
+F5  [W5] 1.4.11 Non-text Contrast, AA : 3:1 contre les couleurs adjacentes pour (a) les éléments nécessaires pour identifier composants d'interface et états (contour de champ, focus, état coché), sauf inactifs ou rendu par le navigateur non modifié ; (b) les parties de graphiques nécessaires à la compréhension.
+F6  [W7] 2.4.11 Focus Not Obscured (Minimum), AA : un composant qui reçoit le focus clavier n'est pas entièrement masqué par du contenu créé par l'auteur. Exemples cités : pieds de page collants, en-têtes collants, dialogues non modaux, bannière de cookies collante. Une obscuration partielle est permise en AA ; AAA (Enhanced) exige aucune obscuration.
+F7  [W8] 1.4.10 Reflow, AA : contenu défilant verticalement présentable sans perte d'information ni défilement à deux dimensions à une largeur équivalente à 320 px CSS (= 1280 px à 400 % de zoom). Exceptions : images/cartes/tableaux de données/vidéo/jeux nécessitant une disposition 2D.
+F8  [W9] 1.4.12 Text Spacing, AA : aucune perte de contenu/fonction quand l'utilisateur impose interligne 1,5 x, espacement de paragraphe 2 x, espacement de lettres 0,12 x, de mots 0,16 x la taille de police.
+F9  [W1 ; W10] 3.3.8 Accessible Authentication (Minimum), AA : pas de test cognitif (mémoriser un mot de passe, retaper un code) pour s'authentifier sauf alternative/mécanisme (gestionnaire de mots de passe, copier-coller)/reconnaissance d'objets/contenu personnel. Pertinence pour Névarys : la réservation se fait SANS compte (DEC-201..224) ; ce critère concerne l'espace affilié (connexion) et l'administration, pas la réservation publique. Le lien privé de réservation ne doit pas exiger la retranscription d'un code.
+--- 4.2 WCAG 2.2 : formulaires ---
+F10 [W11] 3.3.1 Error Identification, A : si une erreur de saisie est détectée automatiquement, l'élément en erreur est identifié et l'erreur décrite EN TEXTE.
+F11 [W12] 3.3.3 Error Suggestion, AA : si des suggestions de correction sont connues, elles sont fournies (sauf risque pour la sécurité). Exemple W11 : « Veuillez fournir une adresse e-mail valide au format nom@domaine.com » satisfait 3.3.1 et 3.3.3.
+F12 [W6] 3.3.7 Redundant Entry, A (nouveau en 2.2) : l'information déjà saisie dans le même processus est pré-remplie ou sélectionnable, sauf si la ressaisie est essentielle, requise pour la sécurité, ou si l'information n'est plus valide. L'autocomplétion du navigateur n'est PAS jugée suffisante : c'est au site de fournir la donnée. Case « adresse de facturation identique à livraison » = exemple conforme.
+F13 [W13 ; M1] 1.3.5 Identify Input Purpose, AA : le but des champs collectant des informations sur l'utilisateur est déterminable par programme ; en HTML, l'attribut autocomplete avec les jetons standards (given-name, family-name, tel, address-level2, street-address, etc.) ; GOV.UK précise que pour la production l'attribut autocomplete est requis pour respecter 1.3.5 [D3].
+F14 [W15] WAI : chaque contrôle a un <label> associé (for/id) ; un label peut être masqué visuellement mais doit rester dans le code ; aria-label seulement si le sens est clair par le contexte ; l'attribut required peut être doublé de « (obligatoire) » visible.
+F15 [W16] WAI : la validation HTML5 native (types email, url, number, date) aide la saisie (claviers adaptés) ; aria-required informe les technologies d'assistance.
+F16 [D1] GOV.UK : tout champ de texte doit avoir un label, visible dans la plupart des cas ; label au-dessus du champ ; court, direct, en minuscules de phrase, sans deux-points ; NE PAS utiliser le placeholder à la place du label ou de l'indication (liste de raisons dans la page, non reproduite).
+F17 [D1] GOV.UK : champs de largeur fixe adaptée au contenu connu (code postal, téléphone).
+F18 [D2 ; D3] GOV.UK : message d'erreur dans un <p class="govuk-error-message"> avec un préfixe masqué « Error: » pour lecteurs d'écran, relié par aria-describedby ; message spécifique par état d'erreur ; en cas d'erreur de format de téléphone : indiquer un exemple de format ; accepter les espaces, tirets, parenthèses et indicatifs ; valider avec libphonenumber ; type="tel" + autocomplete="tel" ; ne collecter un téléphone que si nécessaire.
+F19 [M2] MDN : inputmode donne une indication de clavier virtuel (numeric = chiffres 0-9 ; tel = pavé téléphonique avec * et # ; decimal ; email ; url ; search ; none) ; n'impose AUCUNE validation ; pour un téléphone, MDN indique qu'on devrait utiliser plutôt <input type="tel">. Baseline « largement disponible » (depuis déc. 2021).
+F20 [M1] MDN autocomplete : peut être « off/on » ou liste de jetons (shipping/billing, given-name, family-name, tel, address-level…) ; le champ doit avoir name ou id ; « off » n'empêche pas les gestionnaires de mots de passe de proposer le remplissage des identifiants.
+F21 [N3] NN/g (relu 2024-12-12) : validation en ligne dès que le champ est terminé ; messages à côté du champ ; ne pas utiliser des info-bulles pour les erreurs ; ne pas se limiter à un résumé en haut ; ne pas valider avant la fin de saisie ; aide supplémentaire en cas d'erreurs répétées.
+--- 4.3 Cibles tactiles ---
+F22 [G1] web.dev : taille minimale recommandée d'environ 48 pixels indépendants de l'appareil (≈ 9 mm, taille de la pulpe du doigt) sur un site au viewport mobile correct ; cibles espacées d'environ 8 px ; on peut obtenir 48 px avec du padding autour d'une icône de 24 px ; test : onglet Computed des DevTools ; media query (any-pointer: coarse) pour agrandir les cibles sur écrans tactiles. (Page de 2020 : ancienne mais stable.)
+F23 [G14 ; V1] Material : « les cibles tactiles doivent faire au moins 48 x 48 » (README MDC Web) ; un bouton peut sembler de 48 x 36 si le padding complète 48 x 48 ; le wrapper n'est nécessaire que pour éviter le chevauchement de cibles adjacentes. V1 (guide d'équipe CVS, éditeur commercial) : « au moins 48 dp, et doivent faire au moins 24 dp » (Android Compose) en citant 2.5.8, 2.5.5 et Material ; l'espacement reste nécessaire.
+F24 [N1] NN/g (2019) : taille minimale 1 cm x 1 cm (0,4 po), mesure PHYSIQUE (pas en pixels) d'après l'étude de Parhi, Karlson et Bederson ; doigts de 1,6-2 cm de large (MIT Touch Lab), pouce 2,5 cm ; la proximité cause des erreurs ; boutons empilés trop serrés = erreurs ; boutons côte à côte donnent plus de marge.
+F25 Apple 44 pt : NON VÉRIFIÉ (voir inaccessibles). Seule la valeur 44 px CSS de WCAG 2.5.5 est lue.
+--- 4.4 Performance ---
+F26 [G2 ; G3 ; G4 ; G5] Seuils Core Web Vitals au 75e percentile, mobile et ordinateur séparés : LCP ≤ 2,5 s ; INP ≤ 200 ms (à améliorer 200-500 ms ; mauvais > 500 ms) ; CLS ≤ 0,1 (mauvais > 0,25). Une page « passe » si les trois sont atteints. LCP inclut TTFB, redirections et mise en connexion. Un texte rendu avec une police web pendant la période de blocage n'est pas pris comme LCP.
+F27 [G5] Causes de CLS : images/vidéos sans dimensions, polices dont le rendu change de taille, contenus injectés dynamiquement ; mouvements à faire via transform plutôt que top/left/width/height.
+F28 [G9] web.dev : width et height sur <img> ; srcset/sizes pour servir la bonne largeur (exemple 320 px de large à DPR 3 -> candidat de 1000 px).
+F29 [G8 ; M3] loading="lazy" : les images hors écran ne sont chargées qu'à l'approche du viewport ; NE PAS le mettre sur les images susceptibles d'être dans le viewport au chargement, surtout l'image LCP ; fetchpriority="high" pour l'image LCP. MDN : code splitting, scripts type="module" différés par défaut.
+F30 [G7 ; M4 ; H3] Polices : WOFF2 seul (compression 30 % meilleure que WOFF selon G7) ; sous-ensembles et unicode-range ; font-display (swap = période de blocage extrêmement courte et période d'échange infinie ; fallback ; optional = pas d'échange) ; le swap peut causer un décalage de mise en page (G7) ; preload ignore unicode-range (G7). H3 (2025) : WOFF2 ≈ 65 % des requêtes de polices, WOFF 16 %, TTF 6,7 %, ~6-7 % servies avec un mauvais type MIME ; conseil « WOFF2, sous-ensemble, attention à l'auto-hébergement ».
+F31 [H1] Web Almanac 2025 (monde) : page d'accueil mobile médiane 2 559 Ko (2,6 Mo) ; page interne mobile médiane 1 769 Ko ; médiane mobile accueil : JS 632 Ko, images 911 Ko, polices 122 Ko, CSS 77 Ko, HTML 22 Ko (inner : JS 660 Ko, images 354 Ko, polices 119 Ko). Percentiles mobiles toutes pages : p10 516 Ko, p25 1 127 Ko, p50 2 164 Ko, p75 4 119 Ko, p90 8 337 Ko. Incohérence interne signalée dans S5 (« 2 362 Ko » ; usage : ordre de grandeur). H1 : « 100 Ko de JS est du travail » ; sur téléphone d'entrée de gamme, le JS peut figer l'écran plusieurs secondes ; plusieurs requêtes = allers-retours.
+F32 [H2] Web Almanac 2025 : sites mobiles à bons CWV : 48 % (bureau 56 %) ; LCP « bon » mobile 62 % (bureau 74 %) ; l'élément LCP est une image sur 76 % des pages mobiles, du texte sur 23,7 % ; l'écart mobile/bureau est cohérent avec réseaux plus lents et appareils moins capables.
+F33 [G6] web.dev Performance budgets 101 (2018, ANCIEN) : un budget = limites sur poids, nombre de requêtes, métriques ; valeurs de départ : TTI < 5 s ; < 170 Ko de ressources du chemin critique (compressées/minifiées) ; calculées sur appareils de référence et 3G ; exemples : page produit < 170 Ko de JS sur mobile ; accueil interactif < 5 s en 3G lente sur Moto G4 ; recommande de combiner métriques de quantité et métriques centrées utilisateur.
+--- 4.5 Émulation réseau/CPU pour tester ---
+F34 [G11] Lighthouse : par défaut « simulate » (Lantern) ; mobile = Slow 4G simulé (RTT 150 ms, 1 638,4 Kbps) et ralentissement CPU 4x ; mode « devtools » (CDP) : 562,5 ms RTT HTTP, 1 474,56 Kbps descendant, 675 Kbps montant, CPU 4x réel ; mode « provided » pour throttling externe. Le préréglage mobile vise environ le 85e percentile de vitesse mobile, « environ les 25 % inférieurs de la 4G et les 25 % supérieurs de la 3G » (et s'appelait « Fast 3G » avant). Le panneau DevTools permet de choisir ; CLI pour personnaliser débit/latence/multiplicateur CPU.
+F35 [G13] DevTools : « Mid-tier mobile » = 3G rapide + CPU 4x plus lent ; « Low-end mobile » = 3G lente + CPU 6x plus lent ; ralentissement CPU seul 4x/6x dans le panneau Performance. [G12] sur un vrai mobile, désactiver l'émulation d'écran et mettre cpuSlowdownMultiplier=1.
+F36 Limite : G11/G13 sont des documents de dépôt/spécification Google ; la correspondance exacte « 6x = Tecno/Infinix d'entrée de gamme » n'est PAS établie par les sources : NON VÉRIFIÉ.
+--- 4.6 Mode sombre et contrastes ---
+F37 [N2] NN/g (revue de littérature, NN/g n'a pas fait de recherche propre) : pour les utilisateurs à vision normale, le mode clair est meilleur la plupart du temps (acuité, relecture) ; certaines personnes à déficience visuelle (milieux oculaires troubles, cataracte) préfèrent le mode sombre ; des effets à long terme (myopie) sont suggérés pour le clair ; NN/g recommande de laisser l'utilisateur choisir (et exploiter les API du système). Lecture/étude sur de petits caractères et en journée : le clair est plus rapide (étude citée de 2017).
+F38 [M5 ; G10] prefers-color-scheme : media query reflétant le choix système clair/sombre ; MDN précise le comportement pour SVG et iframes. G10 : la lecture ciblée n'a trouvé AUCUN seuil de contraste propre au mode sombre : NON TROUVÉ.
+F39 [H4] Web Almanac 2025 Accessibilité : seuls 30 % des sites (31 % mobile) atteignent un contraste de texte suffisant ; WCAG fixe 4,5:1 / 3:1 / (AAA 7:1) ; APCA existe comme algorithme de perception alternatif (non normatif en WCAG 2.2) ; les navigateurs supportent le mode sombre/contraste élevé mais la plupart des sites n'y répondent pas.
+F40 CALCUL (auteur, formule WCAG de luminance relative, valeurs du dépôt /home/user/nevarys-beauty/static/css/nevarys.css lignes 25-45, thème sombre actuel ; AUCUNE modification) — ratios de contraste, texte sur fond :
+   blanc soyeux #FAF4FA : nocturne #120A18 17,91 ; carte #1E1027 16,73 ; surface-3 #302636 13,31 ; surface-4 #3B3141 11,39 ; impérial #230D30 16,54.
+   or #E6C477 : 11,57 / 10,81 / 8,60 / 7,36 / 10,69.   or clair #FFE1A0 : 15,27 / 14,27 / 11,35 / 9,71 / 14,11.
+   mauve #B89EB8 (« sourdine ») : 7,97 / 7,44 / 5,92 / 5,07 / 7,36.   sur-variante #D0C5B4 : 11,39 / 10,64 / 8,47 / 7,24 / 10,52.
+   contour #999080 (champs) : 6,15 / 5,74 / 4,57 / 3,91 / 5,68.
+   magenta signature #E500A4 comme TEXTE : 4,50 sur nocturne (au seuil : le calcul sans arrondi est à refaire) ; 4,20 sur carte ; 3,34 sur surface-3 ; 2,86 sur surface-4 ; 4,15 sur impérial -> INSUFFISANT pour du texte normal sur cartes ; OK seulement comme texte large ou décor.
+   magenta-clair #FFAFD7 : ≥ 7,27 partout. Texte blanc #FFFFFF sur magenta-sombre #C4008C : 5,64 ; blanc soyeux : 5,20. Texte impérial #230D30 sur or #E6C477 (bouton or) : 10,69.
+   Ce calcul concerne les couleurs déclarées, pas les rendus (transparences, images, dégradés, bordure or à 25 % d'opacité non calculée).
+F41 CALCUL : le prototype clair (/home/user/nevarys-beauty/design/prototype/css/nevarys.css lignes 24-33) déclare un contour de champ « --bordure-forte: #9C8794 (3:1 sur blanc) » ; non recalculé ici. Les deux thèmes (clair prototype / sombre statique) coexistent dans le dépôt : à arbitrer en conception.
+
+====================================================================
+5. CONCLUSIONS (confiance et sources)
+====================================================================
+C1. WCAG 2.2 AA est la référence normative pour l'accessibilité web ; c'est une spécification officielle UNIQUE (W3C) faisant autorité (pas de triangulation requise sur son contenu). Elle ne dit pas comment tester sur le terrain ni ne garantit l'utilisabilité : les tests ci-dessous la complètent (outils automatiques, vérification manuelle, lecteur d'écran, appareil réel, essais utilisateurs). Confiance : ÉLEVÉE sur le contenu des critères (W1-W16) ; MOYENNE sur le fait que le respect de l'AA suffise à une bonne expérience tactile.
+C2. Cibles : 24 x 24 px CSS = plancher AA (avec exceptions d'espacement) ; 44 px (WCAG AAA) à 48 px (Material, web.dev) = recommandation d'usage pour les boutons principaux ; NN/g donne une mesure physique (1 cm). Organismes indépendants concordants : W3C, Google (web.dev/Material), NN/g -> 3 ; (CVS 4e, non neutre). Confiance : ÉLEVÉE sur l'intervalle 44-48 px ; MOYENNE sur un chiffre unique (44 vs 48 : différences de plateforme, pas de contradiction). Pertinence Cameroun : internationale ; HYPOTHÈSE que les écrans bon marché à forte densité n'invalident pas ces tailles CSS (non testé).
+C3. Formulaires : label visible associé ; pas de placeholder en guise de label ; erreurs en texte, spécifiques, rattachées au champ (aria-describedby), avec suggestion/format ; autocomplete aux jetons standard ; type="tel" ; inputmode="numeric" pour les quantités ; pas de ressaisie. Organismes : W3C, GDS, MDN, NN/g (4). Confiance : ÉLEVÉE.
+C4. Core Web Vitals : seuils LCP 2,5 s / INP 200 ms / CLS 0,1 au 75e percentile. Organismes : Google (auteur) et HTTP Archive (reprend et mesure) ; pas d'organisme indépendant de Google qui définisse ces seuils. Confiance : ÉLEVÉE pour les valeurs (standard de fait), MOYENNE pour leur pertinence causale sur la conversion au Cameroun (non trouvé).
+C5. Le monde réel dépasse largement les budgets : médiane mobile ≈ 2,2-2,6 Mo avec 632 Ko de JS (H1) ; seuls 48 % des sites mobiles passent les CWV (H2). Un budget très inférieur à la médiane est donc réaliste pour un site sobre, mais exige une discipline (pas de bibliothèques lourdes, pas de vidéo en fond). Confiance : MOYENNE (écarts internes de H1 ; 2 organismes : HTTP Archive, Google).
+C6. Pour tester en conditions modestes, l'émulation (Lighthouse Slow 4G + CPU 4x ; DevTools Low-end 3G lente + CPU 6x) est une approximation ; la validation finale doit se faire sur un téléphone Android d'entrée de gamme réel (précaution de G12). Les préréglages Google ne se rapportent à aucun modèle précis camerounais. Confiance : MOYENNE (1 organisme : Google).
+C7. Charte sombre : il n'existe pas de seuil de contraste « mode sombre » spécial : WCAG 4,5:1 / 3:1 s'applique au rendu. NN/g indique que le clair est plus performant pour la lecture prolongée en vision normale, mais qu'il faut LAISSER le choix. Calcul : les textes principaux du thème sombre actuel dépassent largement 4,5:1 ; le point faible est le magenta #E500A4 en texte sur cartes/surfaces élevées (4,15-2,86) et la marge mince des surfaces 3-4 pour le contour #999080 (4,57 et 3,91 : acceptable en non-texte ≥ 3:1). Confiance : ÉLEVÉE sur le calcul (formule publiée dans W4), FAIBLE sur « le sombre convient à la majorité des clientes » (pas de donnée Cameroun ; NN/g plutôt favorable au clair pour la lecture).
+
+====================================================================
+6. CONTRADICTIONS / ÉCARTS
+====================================================================
+- 24 px (WCAG AA) vs 44 px (WCAG AAA) vs 48 px (web.dev/Material) vs 1 cm (NN/g) : pas une contradiction mais des niveaux ; WCAG lui-même recommande de dépasser 24 px (W2).
+- Poids médian de page : 2 164 / 2 362 / 2 559 Ko / 2,6 Mo selon le passage de H1 (même document) : définitions différentes (toutes pages vs accueil).
+- Budgets web.dev G6 (2018, 170 Ko de JS) vs médiane 632 Ko (H1 2025) : écart de 3,7 fois ; G6 est ancien (3G, Moto G4).
+- NN/g (clair meilleur en vision normale) vs recommandations de proposer le sombre (G10/M5 : support système) et vs charte sombre existante.
+- web.dev vitals : « INP ≤ 200 ms » ; Web Almanac 2025 reporte 77 % de bons INP mobile (S5) : tout à fait compatible.
+
+====================================================================
+7. LIVRABLE (a) — CRITÈRES D'ACCEPTATION MESURABLES POUR LES MAQUETTES (OPTIONS)
+====================================================================
+Chaque critère : énoncé | source | test automatisable | test manuel. « Écran » = maquette ou page livrée. Seuils = options pour la conception, pas des règles commerciales.
+
+CIBLES ET INTERACTION
+A1. Toute cible tactile ≥ 44 x 44 px CSS pour le parcours de réservation (bouton Réserver, variante, quantité, soumission, WhatsApp, lien privé) ; plancher absolu 24 x 24 px pour toute autre cible avec les exceptions de W2. | W2, W3, G1, G14, N1 | Script Playwright/Puppeteer : getBoundingClientRect de a, button, input, [role=button] ≤ 24 ou < 44 ; axe-core règle « target-size » (2.5.8) | Mesure DevTools (onglet Computed) ; test au pouce sur téléphone réel.
+A2. Espacement ≥ 8 px entre cibles adjacentes (stepper quantité, variantes, chips). | G1, W2 (cercle de 24 px), N1 | Même script : distance entre boîtes voisines | Test « fat-finger » : 5 personnes, 20 appuis, 0 erreur d'appui.
+A3. Les boutons de l'action principale en bas d'écran ne masquent pas le champ ou le bouton focalisé (barre collante). | W7 (2.4.11), W1 | Playwright : Tab sur chaque contrôle, vérifier que l'élément focalisé a au moins un pixel visible hors barre collante (scrollIntoView / elementFromPoint) | Parcours clavier et zoom 200 %.
+A4. Indicateur de focus visible et ≥ 3:1 contre fond adjacent. | W5 (1.4.11) | axe/Lighthouse (partiel), calcul de contraste du contour de focus | Navigation au clavier externe (Bluetooth) sur téléphone.
+A5. Contrôles utilisables sans geste complexe ; pas de dépendance à un glisser. | W1 (2.5.1/2.5.7, non lus en détail : NON VÉRIFIÉ ici) | revue de la maquette | Test manuel au doigt.
+
+CONTRASTES ET MODE SOMBRE
+B1. Texte normal ≥ 4,5:1 ; texte large (≥ 24 px ou ≥ 18,66 px gras) ≥ 3:1, sur CHAQUE fond effectivement rencontré (nocturne, carte, surface élevée, image). | W4, W14 | axe-core, Lighthouse, script de calcul sur tokens (sans arrondi) | Pointer de contraste sur captures ; vérifier textes sur images et dégradés.
+B2. Contours de champs, icônes porteuses de sens, états (coché, sélectionné, erreur) ≥ 3:1 contre fond adjacent. | W5 | axe (partiel), calcul sur tokens | Inspection visuelle de chaque état (repos, focus, erreur, désactivé).
+B3. Aucune information transmise par la seule couleur (erreur = icône + texte + couleur). | W11 (3.3.1) ; GDS D2 | revue de DOM : message d'erreur présent | Simuler daltonisme (DevTools « Emulate vision deficiencies »).
+B4. Les jetons de couleur critiques (magenta signature en texte) restent à ≥ 4,5:1 sur cartes ; sinon réserver le magenta au décor/au texte ≥ 24 px. | F40 (calcul), W4 | script sur tokens | Relecture des maquettes.
+B5. Option : respecter prefers-color-scheme / proposer un choix clair/sombre, avec défaut décidé par le propriétaire. | N2, M5 | test Playwright avec colorScheme émulé | Revue des deux thèmes sur tous les écrans clés.
+B6. Mode haute luminosité/extérieur : lisibilité du texte mauve (≥ 5:1 sur surfaces élevées). | F40 | calcul | Test réel sous soleil (non couvert par sources).
+
+TEXTE ET MISE EN PAGE
+C1. Aucun défilement horizontal à 320 px de large ; aucune perte de fonction à 400 % de zoom. | W8 (1.4.10) | Playwright viewport 320 x 640 : scrollWidth <= clientWidth ; axe/Lighthouse (partiel) | Zoom navigateur 400 % sur bureau et agrandissement de la police Android.
+C2. Aucune perte de contenu avec espacement de texte 1,5/2/0,12/0,16. | W9 (1.4.12) | injecter la feuille de styles de test (signet de test) via Playwright et comparer | Revue visuelle sur écrans clés.
+C3. Taille de texte courante ≥ 16 px (évite le zoom automatique iOS sur champs ; mais iOS est 15,8 % : S5) — HYPOTHÈSE de conception : 16 px pour champs et corps. | (aucune source lue sur le zoom iOS : NON VÉRIFIÉ) | Playwright : getComputedStyle font-size | Test sur iPhone et Android.
+C4. Texte redimensionnable (unités relatives rem), interface lisible à 200 %. | W1 (1.4.4, non lu en détail) | Playwright zoom texte | Réglages Android « taille de police ».
+
+FORMULAIRES (réservation : prénom, nom, téléphone, ville, quartier, variante, quantité)
+D1. Chaque champ a un <label> visible associé (for/id) ; aucun placeholder-comme-label. | W15, D1 | axe « label » ; Playwright : getByLabel | Revue de maquette.
+D2. Attributs : prénom autocomplete="given-name", nom "family-name", téléphone type="tel" autocomplete="tel", ville "address-level2" ; inputmode="numeric" pour la quantité ; quartier : champ texte ou liste (pas de jeton universel pour quartier : NON TROUVÉ dans MDN M1 lue). | W13, M1, M2, D3 | axe « autocomplete-valid » ; Playwright | Test sur Android Chrome : le clavier numérique/tel s'affiche, l'autoremplissage propose les données.
+D3. Erreurs : texte spécifique, près du champ, relié par aria-describedby, préfixe « Erreur : » pour lecteurs d'écran ; indiquer le format attendu du téléphone avec exemple ; accepter espaces, tirets et indicatif +237. | W11, W12, D2, D3, N3 | Playwright : soumission invalide -> présence de texte d'erreur et aria-describedby ; axe | NVDA/TalkBack : annonce de l'erreur et mise au focus sur le premier champ en erreur.
+D4. Validation en ligne à la fin de saisie (pas avant), sans bloquer ; résumé non unique. | N3 | Playwright | Test utilisateur.
+D5. Pas de ressaisie : si une étape ultérieure (confirmation, lien privé) redemande une donnée, elle est pré-remplie. | W6 (3.3.7) | revue de parcours | Comptage de champs : cible ≤ 5 champs saisis (DEC-2xx : prénom, nom, téléphone, ville, quartier).
+D6. Pas d'épreuve cognitive pour l'espace affilié (connexion) : gestionnaire de mots de passe autorisé, collage autorisé, pas de CAPTCHA de lecture sans alternative. | W10 (3.3.8) | Playwright : coller dans les champs autorisé ; autocomplete="current-password" | Test avec gestionnaire de mots de passe.
+D7. Objectif de parcours < 60 s (DEC) : mesure sur téléphone réel de la fiche produit à la confirmation. | brief (décision propriétaire) | script de chronométrage Playwright en réseau émulé | 5 personnes, chronomètre ; médiane < 60 s.
+
+PERFORMANCE (options)
+E1. CWV au 75e percentile mobile : LCP ≤ 2,5 s ; INP ≤ 200 ms ; CLS ≤ 0,1. | G2-G5 | Lighthouse CI (simulé, profil Slow 4G + CPU 4x), puis mesure terrain (CrUX/RUM) si volume suffisant | PageSpeed/Chrome sur appareil réel ; DevTools Low-end (6x).
+E2. Images : width/height ou aspect-ratio ; srcset/sizes ; WebP/AVIF avec repli JPEG ; image LCP SANS loading="lazy" et avec fetchpriority="high" ; images hors écran lazy. | G8, G9, M3 | Lighthouse audits « image size » ; script : attributs présents | Revue de maquette et du gabarit.
+E3. Polices : WOFF2 uniquement ; ≤ 2 familles et ≤ 4 fichiers ; sous-ensemble latin + accents français ; font-display swap/optional ; chargement préalable seulement des fontes critiques. | G7, M4, H3 | Playwright : liste des requêtes font/ ; Lighthouse | Test de rendu avec police bloquée (texte lisible avec repli).
+E4. JavaScript de page publique ≤ budget de la section 8 ; aucune bibliothèque de plus de X Ko sans justification ; scripts en defer/module. | G6, H1, M3 | Lighthouse CI budgets.json, bundle analyzer | Revue de dépendances.
+E5. Pas de décalage de mise en page à l'apparition de la barre de cookies/bandeau ; bannières en espace réservé. | G5 | Lighthouse CLS | Observation visuelle en réseau lent.
+E6. Dégradation sans JS : la fiche produit affiche contenu, prix, label et formulaire sans JS (amélioration progressive) — HYPOTHÈSE de conception ; stack Django (rendu serveur). | (aucune source lue en dehors de M3/H1) | Playwright avec JS désactivé | Test manuel navigateur sans JS.
+E7. Test réel : au moins un appareil Android d'entrée de gamme (marque Tecno/Infinix, d'après S5 : Transsion 31,2 % des visites StatCounter ; modèle NON TROUVÉ dans S5) + Chrome. | S5 (déjà documenté) | — | Journal de test avec modèle, version Android, réseau (forfait réel).
+
+ARIA / SÉMANTIQUE (tests complémentaires, hors lecture détaillée des critères 4.1.2)
+F1. Landmarks, titres hiérarchiques, boutons natifs <button>, liens natifs <a>, états annoncés. | W1 (non relu en détail : NON VÉRIFIÉ pour 4.1.2/1.3.1) | axe-core (règles) | VoiceOver/TalkBack : parcours de la fiche produit.
+
+====================================================================
+8. LIVRABLE (b) — BUDGET DE PERFORMANCE PROPOSÉ (OPTION)
+====================================================================
+Statut : OPTION de conception, à valider ; chiffres = propositions DÉRIVÉES de sources, pas des faits de marché camerounais. Avertissement : aucune mesure de débit mobile Cameroun n'a été trouvée (S5, C5) ; le budget est donc fondé sur des seuils mondiaux et une prudence.
+Principe (G6) : combiner budget de QUANTITÉ (poids, requêtes) et budget de MILESTONE (LCP/INP/CLS) ; contrôler en CI ; budget par type de page.
+
+PAGES PUBLIQUES, mobile, première visite (compressé, transfert réseau) — fiche produit (page critique) :
+| Mesure | Option « cible » | Option « plafond » | Justification (source) |
+| Poids total transféré | ≤ 700 Ko | ≤ 1,2 Mo | Médiane mondiale mobile 2,2-2,6 Mo (H1) ; p25 = 1,1 Mo (H1) : viser en dessous du premier quartile ; Mo de données = coût réel avec forfaits (S5 : Day 100 = 100 Mo pour 100 F) |
+| JavaScript (compressé) | ≤ 100 Ko | ≤ 170 Ko | G6 : 170 Ko de JS fiche produit ; médiane 632 Ko (H1) ; coût CPU sur Android modeste (H1) |
+| CSS | ≤ 40 Ko | ≤ 80 Ko | Médiane 77 Ko (H1) |
+| Images, au-dessus de la ligne de flottaison | ≤ 150 Ko (1 image LCP ≤ 100 Ko) | ≤ 250 Ko | LCP image dans 76 % des pages (H2) ; srcset/dimensions (G9) |
+| Images totales page | ≤ 400 Ko | ≤ 600 Ko | Médiane inner 354 Ko / accueil 911 Ko (H1) ; lazy-loading hors écran (G8) |
+| Polices | ≤ 2 familles, ≤ 4 fichiers WOFF2, ≤ 100 Ko | ≤ 120 Ko | Médiane 119-122 Ko (H1) ; WOFF2 seul (G7) ; charte Playfair + Manrope (brief) : sous-ensemble latin |
+| Requêtes HTTP | ≤ 30 | ≤ 50 | G6 (nombre de requêtes) ; page mobile 66 requêtes en 2024 (S5, Web Almanac 2024) ; chaque requête = aller-retour (H1) |
+| Scripts tiers | 0 au chargement initial (pixels/analytics reportés ou serveur) | ≤ 1 | G6 « scripts externes » ; H1 |
+| LCP / INP / CLS (75e centile) | ≤ 2,5 s / ≤ 200 ms / ≤ 0,1 | idem | G2-G5 |
+| TTI (laboratoire, Slow 4G + CPU 4x) | ≤ 5 s | ≤ 6 s | G6 (valeur de 2018, ancien ; à titre indicatif) |
+| TTFB | ≤ 0,8 s | ≤ 1,8 s | H2 : seuils bon/mauvais ; S5 : un TTFB hors Afrique n'est pas mesuré |
+
+Autres pages : accueil/catalogue = poids total plafond 1,2 Mo ; espace affilié et administration (usage répété, connexion) = JS plafond 250 Ko, objectif INP ≤ 200 ms ; l'administration est surtout bureau (hypothèse, non étayée par S5).
+Mise en œuvre possible : Lighthouse CI avec budgets.json, profil simulé Slow 4G + CPU 4x (G11), complété par un passage DevTools Low-end (G13) et un vrai téléphone ; mesure terrain (RUM/CrUX) quand il y a du trafic.
+Justification globale : les seuils CWV sont les standards de fait (G2-G5) ; les budgets de poids visent le premier quartile mondial (H1) car le public cible utilise principalement des forfaits Mobile Money/données à bas prix (S5 Day 100 = 100 F pour 100 Mo ; RECHERCHE_BIS_S5 déjà documenté) et des Android d'entrée de gamme (S5 : Android 84 %, Tecno/Infinix/Xiaomi/Samsung ≈ 64 % des visites StatCounter). Ces chiffres ne sont pas des « exigences normatives » ; l'option « plafond » est un garde-fou, l'option « cible » est l'ambition.
+
+Déjà documenté (réutilisé, non refait) — RECHERCHE_BIS_S5_CONNECTIVITE_20261202 : DataReportal Cameroun 29,0 M connexions mobiles (96,4 % de la population), 87,5 % haut débit, 12,6 M internautes, fixe médian 11,01 Mbps ; StatCounter nov. 2026 : mobile 74,94 % des pages vues, Android 84,07 %, Chrome 82,36 %, Tecno 23,56 % / Samsung 18,41 % / Apple 15,82 % / Xiaomi 14,21 % / Infinix 7,64 % ; ART : qualité de service MTN « perfectible » (nov. 2026) ; débit mobile médian Cameroun : NON TROUVÉ ; tarifs de données ART/MTN. Avertissement S5 : Android Cameroun = Afrique (84,07 %) à reverifier.
+
+====================================================================
+9. HYPOTHÈSES
+====================================================================
+H-1 : le public est majoritairement sur Android d'entrée de gamme avec données limitées (S5) ; aucune mesure d'appareil précis (RAM, SoC) -> les facteurs 4x/6x d'émulation sont des approximations.
+H-2 : la maquette sera implémentée en HTML rendu serveur (Django) avec JS minimal (le dépôt étant Django/PostgreSQL) ; un budget JS bas est faisable.
+H-3 : la charte sombre est conservée (brief : « à préserver et simplifier ») ; un thème clair éventuel reste une décision du propriétaire.
+H-4 : le téléphone est saisi en format local camerounais (9 chiffres, indicatif +237) ; format exact et validation : NON TROUVÉ dans cette mission (voir autres rapports).
+H-5 : la lecture à l'extérieur/sous forte luminosité est courante au Cameroun : NON VÉRIFIÉ ; on propose un contraste confortable (≥ 7:1 pour les textes critiques) sans source locale.
+H-6 : les cibles ≥ 44 px suffisent pour les écrans petits ; non testé sur appareils réels.
+
+====================================================================
+10. LIMITES
+====================================================================
+L-1 Aucune source camerounaise/africaine dans cette mission ; la connectivité vient de S5 (déjà documenté) ; débits mobiles locaux NON TROUVÉS.
+L-2 WCAG est une spécification unique : l'autorité est reconnue, mais les tests (Section 7) sont nécessaires car WCAG ne garantit pas l'utilisabilité réelle (voir W2 : une cible peut passer et rester difficile).
+L-3 Apple 44 pt NON VÉRIFIÉ ; Material 3 vu uniquement via README MDC Web (2019-2021) et un guide tiers (CVS, éditeur commercial) : le « 48 dp » est donc de second ordre.
+L-4 web.dev G1 (2020) et G6 (2018) sont anciens ; le chiffre 170 Ko vient d'un contexte 3G/Moto G4 (2018).
+L-5 Baymard NON LU (réponse de 48 octets) ; études quantitatives sur formulaires mobiles e-commerce (abandon par champ) NON TROUVÉES : les conclusions sur le nombre de champs reposent sur la décision propriétaire (DEC) et non sur une source de cette mission.
+L-6 Données HTTP Archive mondiales (CrUX, pages majoritairement hors Afrique) ; incohérences internes de H1 ; usage = ordre de grandeur.
+L-7 Les contrastes calculés (F40) concernent des valeurs CSS déclarées, sans transparence ni images ; l'arrondi à 2 décimales est insuffisant au seuil (4,50 du magenta sur nocturne à vérifier).
+L-8 Lecture « ciblée » pour la plupart des pages Understanding : critères 4.1.2, 1.3.1, 2.5.7 (glisser), 3.3.2, 3.3.4 non relus en détail -> NON VÉRIFIÉ ici.
+L-9 NN/g (N2) est une revue de littérature de 2020, sans recherche propre ; effets du mode sombre sur écrans OLED/LCD bas de gamme : NON TROUVÉ.
+L-10 Indépendance : 7 organismes mais Google domine la performance ; pas de source universitaire ou africaine indépendante.
+
+====================================================================
+11. RECOMMANDATIONS FORMULÉES COMME OPTIONS POUR LA CONCEPTION
+====================================================================
+O-1 Adopter WCAG 2.2 AA comme grille de recette des maquettes, avec 44 px (AAA) pour les actions de réservation, et conserver 24 px / espacement comme plancher.
+O-2 Formulaire de réservation : 5 champs avec labels visibles, autocomplete/inputmode adaptés, erreurs en texte (voir D1-D7).
+O-3 Fixer un budget « cible/plafond » (Section 8) et l'intégrer à la CI (Lighthouse CI) ; tester sur un Android d'entrée de gamme réel.
+O-4 Charte sombre : conserver ; interdire le magenta en texte normal sur cartes ; prévoir un thème clair OPTIONNEL selon décision du propriétaire (N2 recommande de laisser le choix) ; documenter une table de contrastes validée dans le jeu de jetons.
+O-5 Polices : sous-ensembler Playfair/Manrope en WOFF2 (≤ 4 fichiers), font-display à décider (swap : risque de CLS ; optional : pas d'échange) avec mesure.
+O-6 Images : une image principale optimisée (WebP/AVIF), dimensions fixes, pas de lazy-loading sur l'image LCP.
+O-7 Prévoir un jeu de tests automatisés (axe-core + Playwright + Lighthouse CI) ET un protocole manuel (lecteur d'écran, clavier, doigt, appareil réel) — le premier ne détecte qu'une part des défauts (H4 rappelle que les scores automatiques ne remplacent pas l'évaluation).
+
+====================================================================
+12. CORRECTIONS D'ATTENTION (auto-vérification)
+====================================================================
+- Dans F4, les conversions « environ 24 px / 18,66 px gras » pour 18 pt / 14 pt sont mon CALCUL (1 pt = 1,333 px CSS) ; W4 donne « 18 point / 14 point bold ». Le calcul est conforme à la définition CSS pt mentionnée par W14.
+- Dans C3 et A5, les critères 2.5.7 et 1.4.4 et le zoom iOS ne sont pas lus : marqués NON VÉRIFIÉ.
+- Le critère « ≥ 16 px » n'est pas sourcé.

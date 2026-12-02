@@ -1,0 +1,387 @@
+==============================================================================
+NÉVARYS BEAUTY — LOT 01 — PHASE A — MISSION A4
+RECHERCHE : STRATÉGIE UX, ERGONOMIE COGNITIVE, FORMULAIRES COURTS ET CONVERSION MOBILE
+(application : réservation directe depuis la fiche produit en moins de 60 secondes)
+==============================================================================
+Date de consultation de toutes les sources : 2026-12-02
+Statut : recherche documentaire + croisement avec la documentation LOT 00 déjà produite. Aucun fichier du dépôt modifié, aucun test lancé.
+Convention : FAIT = énoncé par une source lue ; HYPOTHÈSE = inférence non démontrée ; RECOMMANDATION = option de conception (jamais règle commerciale).
+Méthode de lecture : pages téléchargées par `curl -sL` via le proxy (WebFetch non utilisé pour la lecture), converties en texte (python3 -I html.parser), puis lues
+par sections. « entière » = lue de bout en bout ; « ciblée » = sections pertinentes lues, le reste survolé. Les extraits de WebSearch NE sont PAS comptés comme lecture.
+
+------------------------------------------------------------------------------
+0. SYNTHÈSE (à lire en premier)
+------------------------------------------------------------------------------
+- 46 documents réellement lus, 6 organismes indépendants : Baymard Institute, Nielsen Norman Group (NN/g), GOV.UK Design System (GDS), MDN (Mozilla), web.dev (Google), W3C (WAI/WCAG).
+  Aucune source n'est africaine ni camerounaise : toutes sont INTERNATIONALES (pertinence Cameroun : indirecte). Les chiffres Baymard sont surtout US/UE.
+- Constat central, bien triangulé : ce qui pèse le plus sur l'effort perçu d'un formulaire est le NOMBRE DE CHAMPS et leur lisibilité (libellés au-dessus, bon clavier, autocomplétion,
+  messages d'erreur précis), pas le nombre d'écrans (Baymard 2024). Un formulaire de 5 champs sur la fiche est donc cohérent avec les sources ; le « < 60 s » n'est mesuré par AUCUNE source.
+- Deux contradictions réelles entre sources : (a) validation à la sortie du champ (Baymard, NN/g, web.dev pour ; GOV.UK contre) ; (b) champ « nom » unique (Baymard, MDN, web.dev,
+  GOV.UK sous condition) contre la décision propriétaire prénom + nom séparés. Les deux sont à ARBITRER (section 6).
+- Lacunes : loi de Hick NON LISIBLE sur les domaines autorisés (voir 7) ; aucune source sur la page « réservation expirée » ; aucune source sur WhatsApp comme preuve/confirmation ;
+  aucune donnée Afrique sur les formulaires courts ; le détail de la page de confirmation Baymard est réservé aux abonnés (Premium).
+
+------------------------------------------------------------------------------
+1. OBJECTIFS
+------------------------------------------------------------------------------
+Q1 formulaires courts mobiles (nombre de champs, ordre, libellés, saisie inputmode/autocomplete/téléphone, validation en ligne, messages d'erreur)
+Q2 réduction du parcours sans compte ni panier (checkout invité, étapes, abandon)
+Q3 page de confirmation (référence, prochaines étapes, lien ; ce qui rassure)
+Q4 charge cognitive, hiérarchie visuelle (Hick, progressive disclosure), seulement si lisible
+Q5 tests d'utilisabilité à faible effectif (taille d'échantillon, protocole)
+Q6 pages d'erreur, d'indisponibilité, d'expiration
++ croisement avec le code (CARTOGRAPHIE_PARCOURS_UTILISATEURS_20261202, RECHERCHE_R5), principes actionnables < 60 s, hypothèses non vérifiées.
+
+Déjà documenté (réutilisé, non refait) : RECHERCHE_R5 (Baymard : abandon 70,22 %, 18 % compte obligatoire, 40 % coûts supplémentaires, 17 % checkout long ; NN/g 2015 « Don't force users to
+register » ; DataReportal : 41,9 % d'internautes au Cameroun début 2025 ; StatCounter : Android 84,07 % / iOS 15,83 % en nov. 2026 ; IFC/Banque mondiale : paiement à la livraison dominant,
+données 2018-2020 ; limites de R5 conservées). Je ne ré-affirme pas ces chiffres comme lus par moi : ils sont CITÉS depuis R5 (« déjà documenté »). Les conclusions retirées par RAPPORT_C4
+(ERRATA LOT_00_BIS) ne sont pas utilisées.
+
+------------------------------------------------------------------------------
+2. SOURCES (tableau) — 46 documents, tous consultés le 2026-12-02, pertinence : internationale (I) sauf mention
+------------------------------------------------------------------------------
+Format : ID | URL | titre | organisme | type | date de publication | lecture
+BAYMARD INSTITUTE (organisme 1 ; éditeur commercial de recherche UX : non neutre, accès partiel Premium)
+B1 | https://baymard.com/blog/checkout-flow-average-form-fields | Checkout Optimization: 5 Ways to Minimize Form Fields in Checkout | Baymard | article de recherche | 2024-06-26 | ciblée
+B2 | https://baymard.com/blog/inline-form-validation | Usability Testing of Inline Form Validation: 31% Don't Have It, 4% Get It Wrong | Baymard | article de recherche | 2024-01-09 | entière
+B3 | https://baymard.com/research-articles/mobile-ecommerce-checkout-forms | The State of Mobile Checkout & Form Usability | Baymard | article de recherche (benchmark 50 sites mobiles) | 2015-12-02 | ciblée
+B4 | https://baymard.com/blog/checkout-flow-ux-optimization | Ecommerce Checkout UX Guide - Optimize Your Order Flow | Baymard | guide | mis à jour 2026-11-02 | ciblée
+B5 | https://baymard.com/blog/reduce-cart-abandonment | How to Reduce Cart Abandonment (Data-Backed UX Strategies) | Baymard | guide | mis à jour 2026-11-02 | ciblée
+B6 | https://baymard.com/checkout-usability/benchmark/step-type/receipt | 951 'Receipt / Order Confirmation' Design Examples | Baymard | galerie + synthèse (texte court ; captures non lisibles) | non indiquée | ciblée (texte d'introduction seul)
+B7 | https://baymard.com/research-articles/order-confirmation-page | 6 Ways to Get More Out of Your Order Confirmation Page | Baymard | article de recherche | 2023-11-08 | entière
+NIELSEN NORMAN GROUP (organisme 2 ; cabinet commercial : non neutre ; résultats qualitatifs, tests utilisateurs)
+N1 | https://www.nngroup.com/articles/web-form-design/ | Website Forms Usability: Top 10 Recommendations | NN/g | article | 2016-05-01 | entière
+N2 | https://www.nngroup.com/articles/errors-forms-design-guidelines/ | 10 Design Guidelines for Reporting Errors in Forms | NN/g | article | 2019-02-03 (revu 2024-12-12) | ciblée
+N3 | https://www.nngroup.com/articles/form-design-placeholders/ | Placeholders in Form Fields Are Harmful | NN/g | article | 2014-05-11 (revu 2018-09-10) | ciblée
+N4 | https://www.nngroup.com/articles/error-message-guidelines/ | Error-Message Guidelines | NN/g | article | 2023-05-14 | ciblée
+N5 | https://www.nngroup.com/articles/improving-dreaded-404-error-message/ | Improving the Dreaded 404 Error Message | NN/g | article (J. Nielsen) | 1998-06-14 | entière
+N6 | https://www.nngroup.com/articles/mobile-ux/ | Mobile User Experience: Limitations and Strengths | NN/g | article | 2015-04-19 | ciblée
+N7 | https://www.nngroup.com/articles/required-fields/ | Marking Required Fields in Forms | NN/g | article | 2019-06-16 | ciblée
+N8 | https://www.nngroup.com/articles/minimize-cognitive-load/ | Minimize Cognitive Load to Maximize Usability | NN/g | article | 2013-12-22 | entière
+N9 | https://www.nngroup.com/articles/mobile-input-checklist/ | A Checklist for Designing Mobile Input Fields | NN/g | article | 2015-06-14 | ciblée
+N10 | https://www.nngroup.com/articles/usability-testing-101/ | Usability Testing 101 | NN/g | article | 2026-11-27 | ciblée
+N11 | https://www.nngroup.com/articles/how-many-test-users/ | How Many Test Users in a Usability Study? | NN/g | article (J. Nielsen) | 2012-06-03 | entière
+N12 | https://www.nngroup.com/articles/progressive-disclosure/ | Progressive Disclosure | NN/g | article (J. Nielsen) | 2006-12-03 | entière
+GOV.UK DESIGN SYSTEM (organisme 3 ; Government Digital Service, UK ; service public, recherche d'usage publique ; dates de page non indiquées)
+G1 | https://design-system.service.gov.uk/patterns/confirmation-pages/ | Confirmation pages | GDS | pattern | non indiquée | entière
+G2 | https://design-system.service.gov.uk/patterns/validation/ | Recover from validation errors | GDS | pattern | non indiquée | entière
+G3 | https://design-system.service.gov.uk/components/error-message/ | Error message | GDS | composant | non indiquée | ciblée
+G4 | https://design-system.service.gov.uk/patterns/question-pages/ | Question pages | GDS | pattern | non indiquée | ciblée
+G5 | https://design-system.service.gov.uk/patterns/telephone-numbers/ | Phone numbers (« Ask users for phone numbers ») | GDS | pattern | non indiquée | ciblée
+G6 | https://design-system.service.gov.uk/patterns/page-not-found-pages/ | Page not found pages | GDS | pattern | non indiquée | entière
+G7 | https://design-system.service.gov.uk/patterns/service-unavailable-pages/ | Service unavailable pages | GDS | pattern | non indiquée | ciblée
+G8 | https://design-system.service.gov.uk/patterns/problem-with-the-service-pages/ | There is a problem with the service pages | GDS | pattern | non indiquée | ciblée
+G9 | https://design-system.service.gov.uk/components/text-input/ | Text input | GDS | composant | non indiquée | ciblée
+G10 | https://design-system.service.gov.uk/patterns/names/ | Names (« Ask users for names ») | GDS | pattern | non indiquée | ciblée
+G11 | https://design-system.service.gov.uk/components/button/ | Button | GDS | composant | non indiquée | ciblée
+G12 | https://design-system.service.gov.uk/components/error-summary/ | Error summary | GDS | composant | non indiquée | ciblée
+G13 | https://design-system.service.gov.uk/patterns/addresses/ | Addresses | GDS | pattern | non indiquée | ciblée (survol)
+G14 | https://design-system.service.gov.uk/patterns/check-answers/ | Check answers | GDS | pattern | non indiquée | ciblée (survol)
+MDN WEB DOCS (organisme 4 ; Mozilla ; documentation de référence communautaire)
+M1 | https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode | inputmode global attribute | MDN | référence | modifiée 2026-04-17 | entière
+M2 | https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete | HTML attribute: autocomplete | MDN | référence | modifiée 2026-08-27 | ciblée
+M3 | https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/tel | <input type="tel"> | MDN | référence | modifiée 2026-10-14 | ciblée
+WEB.DEV (organisme 5 ; Google Chrome developers)
+W1 | https://web.dev/learn/forms/autofill | Learn Forms: Autofill | web.dev | cours | 2021-11-03 | ciblée
+W2 | https://web.dev/articles/payment-and-address-form-best-practices | Payment and address form best practices | web.dev (S. Dutton) | article | 2026-10-22 (dernière mise à jour) | ciblée
+W3 | https://web.dev/learn/forms/validation | Learn Forms: Validation | web.dev | cours | 2021-11-03 | ciblée
+W3C (organisme 6 ; WAI / WCAG 2.2 « Understanding » ; spécification faisant autorité)
+C1 | https://www.w3.org/WAI/tutorials/forms/ | Forms Tutorial | W3C WAI | tutoriel | non indiquée | entière
+C2 | https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html | Understanding SC 1.3.5 Identify Input Purpose | W3C | spécification (guide) | non indiquée | ciblée
+C3 | https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html | Understanding SC 3.3.3 Error Suggestion | W3C | spécification (guide) | non indiquée | ciblée (intention)
+C4 | https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html | Understanding SC 2.5.8 Target Size (Minimum) | W3C | spécification (guide) | non indiquée | ciblée
+C5 | https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html | Understanding SC 3.3.7 Redundant Entry | W3C | spécification (guide) | non indiquée | ciblée
+C6 | https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html | Understanding SC 2.2.1 Timing Adjustable | W3C | spécification (guide) | non indiquée | ciblée
+C7 | https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html | Understanding SC 3.3.4 Error Prevention (Legal, Financial, Data) | W3C | spécification (guide) | non indiquée | ciblée
+
+Pages ouvertes mais NON comptées (non lues ou sans contenu exploitable) : nngroup.com/videos/hicks-law-long-menus/ (page vidéo, aucun texte), nngroup.com/articles/psychology-study-guide/
+(index de liens seulement), nngroup.com/articles/hostile-error-messages/ et /ten-usability-heuristics/ (téléchargées, non lues), developer.mozilla.org .../Elements/input et .../Elements/label
+(non lues), WCAG accessible-authentication (non lue).
+Inaccessibles ou 404 (URL devinée) : baymard.com/blog/mobile-form-usability et /blog/ecommerce-checkout-usability-best-practices (page-écran d'accès Premium, 49 caractères) ;
+nngroup.com/articles/hicks-law/, /cognitive-load/, /order-confirmation/ (404) ; web.dev/learn/forms/help-users-fill (404) ; GOV.UK /patterns/gov-uk-pay/ (404) ; MDN enterkeyhint (404).
+Aucun domaine bloqué rencontré sur cette mission (tous les domaines utilisés figurent dans la liste autorisée).
+
+------------------------------------------------------------------------------
+3. DÉCOMPTE
+------------------------------------------------------------------------------
+Documents réellement lus : 46 (Baymard 7 ; NN/g 12 ; GOV.UK 14 ; MDN 3 ; web.dev 3 ; W3C 7).
+Organismes indépendants : 6 (Baymard, NN/g, GDS, Mozilla/MDN, Google/web.dev, W3C). Baymard et NN/g sont des éditeurs commerciaux (non neutres) ; MDN, web.dev et W3C sont des documents
+techniques ; GDS est un service public. Seuil de ≥ 10 sources distinctes : atteint en documents (46), et en organismes la triangulation à ≥ 3 est possible pour la plupart des points
+(voir 5) mais pas pour le protocole de test (NN/g seul), la page d'expiration (aucune) ni la page de confirmation (GDS + Baymard = 2).
+Documents dont la date est « non indiquée » : GDS (14), W3C (7), Baymard B6 : l'ancienneté de ces pages est donc NON ÉTABLIE (pages « vivantes » à contenu courant).
+
+------------------------------------------------------------------------------
+4. CONSTATS (FAITS lus), par question
+------------------------------------------------------------------------------
+Q1 — Formulaires courts sur mobile
+F1.1 Baymard (B1, 2024) : checkout moyen = 5,1 étapes et 11,3 champs ; 17 % des utilisateurs ont abandonné à cause de la complexité ; « la plupart des sites n'ont besoin que de 8 champs » ; la
+     question du nombre d'étapes est « une fausse piste » : c'est le nombre de champs qui pèse le plus. (B4 donne une autre métrique : 19,9 « form elements » en moyenne, jusqu'à 12 en optimisé ;
+     deux métriques différentes, voir contradictions.)
+F1.2 Baymard (B1) : un seul champ « nom complet » (89 % des sites ont plusieurs champs nom) : en test 42 % des participants ont tapé leur nom complet dans « Prénom » au moins une fois ;
+     avec un champ « Nom complet » seuls 4 % ont hésité brièvement. Masquer « adresse ligne 2 » (30 % des participants s'arrêtent dessus), masquer le champ code promo (35 % l'affichent par défaut),
+     adresse de facturation = livraison par défaut, retarder la création de compte.
+F1.3 MDN (M2) : autocomplete="name" (nom complet) est « généralement préféré » à la décomposition car il évite la diversité des structures de noms ; given-name / family-name existent si besoin.
+     web.dev (W2) : « Ask for names with a single input unless you have a good reason not to » ; « Don't enforce Latin-only characters for names ». GDS (G10) : un seul champ accueille la plus large
+     variété de noms mais ne permet pas d'extraire fiablement les parties ; plusieurs champs = risque que le nom ne rentre pas dans le format ; exemple de code : autocomplete="name", spellcheck=false.
+F1.4 Libellés : NN/g (N1, N9, N3), GDS (G9), web.dev (W2), Baymard (B3, B4) : libellé visible AU-DESSUS du champ, pas dans le champ, éviter le placeholder comme libellé ou comme exemple
+     (N3 : 7 raisons dont mémoire à court terme, vérification impossible avant envoi, erreurs). Baymard B3 (2015) : 38 % des sites mobiles utilisent des libellés en ligne ; sur mobile le clavier
+     occupe jusqu'à 70 % de l'écran en paysage, donc chaque champ doit porter tout son contexte à proximité.
+F1.5 Présentation : une seule colonne (NN/g N1 ; exceptions pour champs courts apparentés) ; champs dimensionnés à la longueur attendue (N1, GDS G9) ; éviter les listes déroulantes pour 2-3 options
+     (utiliser des boutons radio ; N1) ; Baymard B3 : 80 % des sites mobiles n'offrent pas d'autocomplétion à la place de longues listes déroulantes (pays/état).
+F1.6 Obligatoire/optionnel : NN/g N7 : marquer les champs requis (astérisque) et idéalement aussi les optionnels ; N1 : limiter à 1-2 champs optionnels clairement étiquetés ; Baymard B3 : 94 %
+     des sites mobiles ne marquent pas de façon cohérente requis ET optionnel ; GDS G4 : ajouter « (optional) » aux libellés optionnels, ne JAMAIS marquer les obligatoires par astérisque.
+F1.7 Téléphone : GDS G5 : type="tel" + autocomplete="tel", accepter les formats (espaces, tirets, parenthèses, indicatifs), valider avec la bibliothèque libphonenumber ; « ne demander un téléphone que
+     si on en a vraiment besoin ». MDN M3 : type="tel" n'ajoute aucune validation (identique à un champ texte) mais fait afficher un clavier numérique adapté ; « difficile de fournir une validation
+     client unique pour les téléphones » ; la validation serveur reste indispensable. web.dev W2 : type="tel" pour téléphone ; ne pas utiliser type="number" pour téléphone/carte/compte
+     (flèches inutiles) ; inputmode="numeric" avec type="text" pour des nombres non incrémentables. MDN M1 : inputmode (none, text, decimal, numeric, tel, search, email, url) est un indice de clavier,
+     « Baseline Widely available » (depuis décembre 2021) et n'impose aucune validité ; pour un téléphone, type="tel" est conseillé de préférence à inputmode. Baymard B3 : une participante a eu une
+     erreur de validation parce qu'elle avait tapé des espaces dans son numéro, un message qui ne disait pas pourquoi l'a poussée à des corrections erronées.
+F1.8 Autocomplete : W3C C2 (WCAG 1.3.5, niveau AA) : les champs collectant des informations sur l'utilisateur doivent exposer leur finalité (autocomplete) ; MDN M2 ; web.dev W1/W2 : donner des
+     name/id stables et le bon autocomplete ; GDS G5/G13 (tel, address-line1, address-level2). C5 (WCAG 3.3.7, AA) : ne pas redemander une information déjà saisie dans le même processus.
+F1.9 Validation : (i) Baymard B2 : valider en ligne ; 31 % des sites n'ont aucune validation en ligne ; 3 points critiques : pas de validation prématurée (au blur ou à la longueur atteinte), message
+     retiré dès correction (à la frappe), validation POSITIVE (coche verte) ; la validation en ligne ne dispense pas du traitement à la soumission. (ii) NN/g N2 : « viser la validation en ligne
+     chaque fois que possible », ne pas valider avant la fin de saisie, résumé d'erreurs jamais seul, pas d'infobulle pour les erreurs ; N4 : afficher une erreur trop tôt est un « motif hostile ».
+     (iii) web.dev W2 : « valider pendant la saisie, pas seulement à la soumission » ; mais ne pas désactiver le bouton d'envoi en attendant des données valides (W2 : l'utilisateur croit qu'il est
+     cassé). (iv) GDS G2 : ne PAS valider quand l'utilisateur quitte un champ ; attendre le bouton « continuer » ; n'ajouter la validation côté client que si la recherche utilisateur la justifie ;
+     désactiver la validation HTML5 (novalidate) et ne pas utiliser « required » ; toujours valider côté serveur ; ignorer les caractères parasites (espaces, tirets) ; réafficher la page avec les
+     valeurs saisies ; résumé d'erreurs en tête avec déplacement du focus + message à côté du champ ; préfixe « Error: » dans le <title>.
+F1.10 Messages d'erreur : NN/g N4 : à côté de la source, visibles (couleur + icône + texte), précis, constructifs, ton positif sans blâme (éviter « invalide », « incorrect ») ; N2 ; GDS G3/G12
+     (« There is a problem », lien vers chaque erreur, même libellé que le message au champ, ne jamais effacer les champs) ; Baymard B4 : « 98 % des sites n'ont pas de message précis du type
+     "code postal trop court" » ; W3C C3 (WCAG 3.3.3, AA) : fournir une suggestion de correction quand c'est possible.
+F1.11 Envoi : web.dev W2 : bouton avec un verbe explicite (« Proceed to Payment » plutôt que « Continue »), désactiver le bouton après le tap pour éviter le double envoi ; GDS G11 : section « Stop users
+     from accidentally sending information more than once » (double clic).
+F1.12 NN/g N1 citant Seckler et al. (CHI 2014) : formulaires conformes aux lignes directrices = 78 % de soumissions sans erreur au premier essai contre 42 % pour les formulaires qui les violent,
+     et durée de saisie réduite (source primaire non lue : valeur rapportée via NN/g).
+F1.13 NN/g N6/N9 (mobile) : saisie au clavier tactile pénible ; cibles tactiles plus grandes que pour la souris ; utiliser les capacités du téléphone ; concevoir pour les interruptions (sauver l'état) ;
+     checklist de 14 points (champ nécessaire ? libellé au-dessus ? pas de placeholder ? bon clavier ? copier-coller ? autocomplétion ? valeurs par défaut ?). W3C C4 (WCAG 2.5.8, AA) : cible
+     tactile d'au moins 24 x 24 pixels CSS (exceptions : espacement, ligne de texte, contrôle navigateur, essentiel).
+
+Q2 — Parcours sans compte ni panier
+F2.1 Baymard B5/B4 (2026) : 18 % des abandons attribués à la création de compte obligatoire ; le paiement invité doit être l'option la plus visible (62 % des sites ne le font pas) ; retarder la
+     création de compte à l'écran de confirmation (B1 : 84 % ne le font pas ; B7). Baymard B3 (mobile 2015) : 88 % des checkouts mobiles ont une mise en page où l'option invité est probablement
+     manquée (60 % des sujets l'ont manquée). NN/g : déjà documenté par R5 (achat invité recommandé, 2015).
+F2.2 Baymard B4 : le coût total et les délais de livraison doivent apparaître tôt (B3 : 33 % des sites mobiles ne montrent pas le total avant la carte ; 24 % ne montrent pas coût/vitesse de tous les
+     modes de livraison) ; web.dev W2 : « show full order details at checkout » et afficher la progression par étapes claires.
+F2.3 Étapes vs champs : B1 (voir F1.1). NN/g N12 (staged disclosure) : étude de 46 applications web, un système de réservation d'hôtel tout sur un seul écran gênait parce qu'il mêlait la
+     phase d'exploration et la saisie des coordonnées de paiement ; la solution « 2 écrans » est jugée meilleure que 1 ou 5. Baymard B4 : si parcours multi-étapes, l'indicateur de progression doit
+     correspondre 1:1 aux étapes réelles.
+F2.4 Baymard B4/B6 : retirer distractions (menus, promotions, abonnement newsletter) du flux ; enclos (checkout dépouillé de la navigation principale).
+F2.5 Aucune source lue ne traite d'une « réservation sans paiement » : tout est inférence à partir de checkouts avec paiement (voir hypothèses H1, H2).
+
+Q3 — Page de confirmation
+F3.1 GDS G1 (pattern « Confirmation pages ») : la page DOIT inclure : un numéro de référence s'il existe ; ce qui se passe ensuite et quand ; les coordonnées de contact du service ; des liens
+     vers les informations/services utiles ensuite ; un lien vers le formulaire d'avis ; un moyen d'enregistrer une trace de la transaction (ex. PDF). Titre visible dans un panneau de
+     confirmation (« Application complete » + « Your reference number »). Certains utilisateurs ajoutent la page en favori comme reçu : permettre d'y revenir, sinon répondre de façon utile
+     (suivi, nouvelle demande, qui contacter). « Known gaps » du pattern : recherche nécessaire quand la transaction fait partie d'une tâche plus large.
+F3.2 Baymard B6 : problèmes courants observés : utilisateurs qui peinent à vérifier leur achat ou attendent plusieurs minutes l'e-mail de confirmation ; la page de confirmation est souvent le
+     meilleur endroit pour les actions auxiliaires. B7 : la page de confirmation est trop souvent une impasse ; peut porter des ressources d'information (détails de livraison, itinéraire, guides)
+     qui « rendent l'utilisateur plus confiant » et réduisent les annulations (affirmation de Baymard, sans chiffre dans le texte lu) ; sondage en un tap ; création de compte en un champ (mot de passe).
+     B7 précise qu'avant tout enrichissement, la page doit remplir sa fonction première : confirmer la commande et donner les détails clés.
+F3.3 B4 : l'étape de revue doit être clairement distincte de la confirmation (bouton « Place order » très visible) ; sans objet ici si aucune étape de revue n'est ajoutée.
+F3.4 GDS G14 (check answers) : une page « vérifiez vos réponses » avec liens « Change » existe pour les parcours longs ; W3C C7 (WCAG 3.3.4, AA, exigé pour les transactions juridiques/financières) :
+     soumissions réversibles, vérifiées ou confirmées. Applicabilité à une réservation sans paiement : NON VÉRIFIÉ (interprétation).
+F3.5 Aucune source lue ne traite de WhatsApp (ou du SMS) comme canal de confirmation ni de la preuve de réservation sans e-mail.
+
+Q4 — Charge cognitive, hiérarchie, Hick
+F4.1 NN/g N8 : la charge cognitive = ressources mentales requises (slots de mémoire de travail) ; réduire la charge EXTRANÉE : éviter l'encombrement visuel, s'appuyer sur des modèles mentaux
+     existants, « délester » (afficher une image, ré-afficher une saisie, définir un défaut intelligent).
+F4.2 NN/g N12 : divulgation progressive = n'afficher d'abord que les options les plus importantes ; deux niveaux maximum (au-delà, utilisabilité faible) ; la présence d'un élément sur l'écran initial
+     signale son importance ; libellé du lien secondaire avec bonne « information scent » ; exemple e-commerce : quelques attributs clés sur la fiche, spécifications complètes ailleurs.
+     « Deferring secondary material is also a key guideline for mobile design. »
+F4.3 Baymard B1 : masquer derrière un lien les champs dont la majorité n'a pas besoin (adresse 2, code promo, facturation).
+F4.4 Loi de Hick : NON TROUVÉ en texte lisible sur les domaines autorisés (page vidéo NN/g sans transcription ; /articles/hicks-law/ en 404). Le principe (plus d'options = décision plus lente) est connu
+     mais n'est pas utilisé ici comme fait sourcé. Substitut sourcé : N8 + N12 (réduire les options visibles) et W3C C5 (réduction d'effort cognitif).
+F4.5 NN/g N6 : sur mobile, chaque nouvel élément en repousse un autre sous la ligne de flottaison : considérer le « coût d'opportunité » de chaque élément ; rapport contenu/« chrome » élevé.
+
+Q5 — Tests avec peu d'utilisateurs
+F5.1 NN/g N11 (Nielsen 2012) : test qualitatif d'un groupe d'utilisateurs = 5 participants (« presque autant de problèmes que beaucoup plus de participants ») ; mieux vaut plusieurs petites
+     études itératives qu'une grande ; plusieurs profils réellement différents = environ 3-4 par profil (3 par profil dans l'exemple à 9 participants) ; études QUANTITATIVES : au moins 20 participants ;
+     tri de cartes : 15 par groupe ; eye-tracking : 39 ; selon le coût, 2 participants par étude peuvent suffire pour une équipe agile à très faible surcoût.
+F5.2 NN/g N10 (2026) : éléments d'un test : facilitateur, tâches réalistes, produit/maquette, participant représentatif ; formulation des tâches importante (effet d'amorçage) ; lecture de la tâche à
+     voix haute ; méthode « think-aloud » ; test modéré (présentiel ou distant) vs non modéré ; mesures quantitatives usuelles = taux de réussite et temps de tâche ; 5 participants par groupe
+     pour un test qualitatif typique.
+F5.3 NN/g N1 : voir F1.12 (indicateur « soumission sans erreur au premier essai »).
+F5.4 Une seule organisation (NN/g) pour la taille d'échantillon dans ce corpus : pas de triangulation indépendante dans les domaines autorisés lus.
+
+Q6 — Pages d'erreur, d'indisponibilité, d'expiration
+F6.1 GDS G6 (page introuvable) : H1 « Page not found », 3 phrases courtes (vérifiez l'adresse saisie / copiée ; sinon contactez le service), coordonnées si utiles ; NE PAS utiliser : fil d'Ariane,
+     jargon (« 404 »), mots familiers/humoristiques (« oops »), texte rouge ; ne pas blâmer l'utilisateur. Le pattern note que la recherche manque pour savoir si les gens comprennent/corrigent seuls.
+F6.2 NN/g N5 (1998) : message en langage clair, précis, constructif ; page 404 personnalisée : courte phrase légèrement désolée, liste des erreurs d'URL courantes, correspondances proches
+     (cliquables), champ de recherche ; un gain d'au moins 40 % de 404 rapporté par un tiers après ajout d'une correction orthographique d'URL (source de seconde main, 1998, ancienne).
+F6.3 GDS G7 (service indisponible volontairement, 503) : H1 « Sorry, the service is unavailable » ; date et heure de retour (ou quoi faire si définitif) ; ce qu'il advient des réponses saisies si
+     l'utilisateur était en cours de transaction (exemple : « We saved your answers. They will be available for 30 days. ») ; coordonnées avec horaires ; lien vers un autre service ; éviter
+     « maintenance », « improvements » (mots vagues), texte rouge, fil d'Ariane. Avoir une page générique prête.
+F6.4 GDS G8 (problème inattendu, 500) : « Try again later. » ; même page pour tous les problèmes inattendus ; dire ce qu'il advient des réponses ; stocker les informations saisies « pour une durée
+     raisonnable » afin de reprendre ; éviter 500, « technical difficulties » ; afficher peu de temps (sinon passer en page d'indisponibilité). G3 : ne pas utiliser les messages d'erreur de champ
+     pour les cas d'inéligibilité ou de manque de capacité ; prévoir une page explicative avec la suite à donner.
+F6.5 NN/g N4 : exemple de rupture de stock (« Out of stock ») : indiquer quand le produit sera disponible ou proposer une alerte de réassort (conseil constructif).
+F6.6 Expiration : aucune source lue ne traite d'une page « réservation expirée ». W3C C6 (WCAG 2.2.1, A) : les limites de temps imposées par le contenu doivent pouvoir être désactivées, ajustées
+     ou prolongées (avertissement avec au moins 20 secondes et possibilité d'extension, dix fois), sauf exceptions (temps réel, essentiel, plus de 20 heures). Le texte concerne les limites de temps
+     pendant l'interaction ; sa portée sur une durée de réservation de 4 h côté serveur n'est PAS établie par la source (NON VÉRIFIÉ : interprétation). C1 : « les formulaires ne devraient pas être
+     soumis à une limite de temps » si possible.
+
+------------------------------------------------------------------------------
+5. TRIANGULATION ET CONFIANCE
+------------------------------------------------------------------------------
+Rappel : toutes les sources sont internationales ; la confiance concerne la DIRECTION générale, pas l'ampleur au Cameroun (aucune mesure locale).
+T1 Moins de champs / supprimer les champs inutiles : Baymard, NN/g, W3C WAI, web.dev, GDS (« only ask what you need ») = 5 organismes. Confiance : ÉLEVÉE.
+T2 Libellé visible au-dessus, pas de placeholder comme libellé : NN/g, GDS, web.dev, Baymard = 4. ÉLEVÉE.
+T3 Un seul champ « nom » : Baymard, MDN, web.dev, GDS (selon le besoin, avec réserve sur l'extraction) = 4. ÉLEVÉE sur la direction ; la décision propriétaire (prénom + nom) est un arbitrage de besoin métier (voir 6).
+T4 Téléphone type="tel" + autocomplete="tel", formats libres : GDS, MDN, web.dev, W3C (1.3.5 pour autocomplete), Baymard (exemple) = 5. ÉLEVÉE. Validation par libphonenumber : GDS seul (moyenne) ;
+   le code l'utilise déjà (déjà documenté, CARTOGRAPHIE : orders/services.py:154-162).
+T5 autocomplete avec valeurs standard : W3C (autorité WCAG AA), MDN, web.dev, GDS = 4. ÉLEVÉE ; le test qui la complète : vérifier sur Android Chrome réel que le remplissage automatique propose
+   effectivement prénom/nom/téléphone (comportement dépend des profils enregistrés par le client : NON VÉRIFIÉ).
+T6 Messages d'erreur précis, proches du champ, saisies conservées : NN/g, GDS, Baymard, W3C (3.3.3), web.dev = 5. ÉLEVÉE.
+T7 Moment de la validation : NON TRIANGULABLE (contradiction). Baymard + NN/g + web.dev (3) vs GDS (1). Convergence minimale : ne pas valider avant la fin de saisie, conserver les saisies, indiquer précisément
+   l'erreur. Confiance : MOYENNE-FAIBLE sur le choix blur vs soumission ; test A/B ou test d'utilisabilité requis.
+T8 Compte facultatif / achat invité : Baymard + NN/g (déjà documenté R5) = 2 organismes (Baymard lu ; NN/g via R5, non relu ici) : MOYENNE-ÉLEVÉE sur la direction (GDS : rien de lu sur ce point).
+T9 Divulgation progressive des champs secondaires : NN/g, Baymard = 2. MOYENNE.
+T10 Page de confirmation (contenu minimal) : GDS (liste « must include ») + Baymard (B6/B7, observations de tests) = 2. MOYENNE. Spécification officielle unique pour la liste du contenu (GDS) : fait autorité
+    pour un service public, pas pour une boutique ; test complémentaire : test d'utilisabilité de la page de confirmation (le client sait-il dire ce qui va se passer et quand ?).
+T11 Taille d'échantillon et protocole : NN/g seul (3 documents d'un même organisme). Autorité reconnue mais NON TRIANGULÉE : FAIBLE-MOYENNE ; test complémentaire : voir 9.
+T12 Pages 404/503/500 : GDS + NN/g = 2 ; recommandations convergentes (langage clair, pas de blâme, coordonnées, que faire ensuite). MOYENNE. Page d'expiration : AUCUNE source : transposition.
+T13 Cibles tactiles ≥ 24x24 px CSS : W3C seul (autorité, niveau AA) ; NN/g qualitatif (cibles tactiles plus grandes). Test complémentaire : test sur Android milieu de gamme avec doigts réels ; ÉLEVÉE pour la valeur minimale.
+T14 Délesté/pas de ressaisie : W3C 3.3.7 (AA), NN/g N8, Baymard (B3 : 28 % demandent deux fois la même chose) = 3. ÉLEVÉE.
+T15 Désactiver le bouton après le tap (anti double envoi) : web.dev, GDS = 2. MOYENNE ; le code a déjà un script d'envoi unique (déjà documenté, static/js/menu.js:93-106 selon CARTOGRAPHIE).
+
+------------------------------------------------------------------------------
+6. CONTRADICTIONS ET TENSIONS
+------------------------------------------------------------------------------
+C-1 Validation à la sortie du champ : Baymard (B2), NN/g (N2, N4 : valider à la sortie, pas avant la fin de saisie), web.dev (W2 : pendant la saisie) contre GDS (G2 : ne pas valider à la sortie
+    du champ ; valider à la soumission). Explication plausible (HYPOTHÈSE) : contextes différents (e-commerce testé en grand nombre vs services publics à utilisateurs lents/assistés) ; GDS précise qu'il ne
+    dispose pas de recherche prouvant un besoin de validation client (« we'd like to hear from teams whose research has identified a need »). Option : valider en ligne uniquement ce qui
+    est sans ambiguïté et APRÈS saisie (téléphone à longueur plausible, à la sortie du champ), jamais à l'entrée ; messages retirés à la frappe (Baymard) ; page d'erreurs complète à la soumission (GDS).
+C-2 Nom en un champ (Baymard, MDN, web.dev, GDS conditionnel) contre prénom + nom séparés (décision propriétaire DEC-201 à DEC-224, brief). Tensions : séparation utile pour le centre d'appels
+    (accueillir « Madame/Monsieur »), les fichiers clients, la déduplication. Options : (A) deux champs, avec autocomplete="given-name" / "family-name", libellés clairs « Prénom » / « Nom », sans
+    placeholder ; (B) un champ « Nom complet » avec autocomplete="name", séparation éventuelle côté agent. À arbitrer par le propriétaire ; aucun test local ne permet de trancher (HYPOTHÈSE : le risque
+    de « nom dans le champ prénom » de Baymard, 42 %, est mesuré aux US/UE).
+C-3 Marquage requis/optionnel : NN/g (N7 : astérisque pour requis, marquer aussi les optionnels) et Baymard (marquer les deux) contre GDS (« (optional) » seulement, jamais d'astérisque). Option : si tous les
+    champs du formulaire sont requis, le dire en une phrase et marquer seulement les optionnels (cas des 5 champs) : compatible avec GDS et avec N1 (limiter à 1-2 optionnels).
+C-4 « required » HTML : GDS (G2) l'écarte (novalidate) ; web.dev (W3) l'enseigne. Option : gérer la validation côté serveur + messages propres ; si on utilise required, tester l'accessibilité.
+C-5 Un écran vs plusieurs : GDS (G4) recommande une question par page (utilisateurs fragiles, parcours long) ; Baymard : ce sont les champs, pas les écrans ; NN/g N12 : un seul écran peut nuire si on y mélange
+    phases différentes. Pour 5 champs, la plupart des sources convergent vers un seul bloc court (HYPOTHÈSE, non testée).
+C-6 Chiffres Baymard internes divergents : 11,3 champs (B1, 2024) vs 19,9 « form elements » (B4, 2026) vs 23,48 éléments (R5, page statistiques) : métriques différentes (champs visibles vs éléments de formulaire,
+    ancienneté) ; ne pas les mélanger.
+C-7 Ancienneté : NN/g 1998-2019 sur plusieurs points, Baymard mobile 2015 (iOS 9 cité) : les principes de formulaire sont stables mais les chiffres mobiles de 2015 sont à lire comme tendance, pas comme mesure actuelle.
+C-8 Page de confirmation : Baymard encourage les actions auxiliaires (cross-sell, newsletter) ; GDS exige de la sobriété (liens utiles, avis). Pour une réservation à confirmer par appel, tout encombrement
+    risque de brouiller le message « on vous rappelle » (HYPOTHÈSE de conception).
+
+------------------------------------------------------------------------------
+7. LIMITES
+------------------------------------------------------------------------------
+L1 Aucune source africaine ni camerounaise lue : l'applicabilité à des clients camerounais sur Android milieu de gamme, avec réseau variable et souvent sans e-mail, est une EXTRAPOLATION.
+L2 Aucune source mesurant un temps de saisie « < 60 s » ni un taux de conversion en réservation sans paiement.
+L3 Loi de Hick : texte lisible NON TROUVÉ sur les domaines autorisés ; (lawsofux.com et sources académiques non autorisées).
+L4 Baymard Premium : les guides détaillés (mobile, confirmation) sont derrière un accès abonné ; seules les pages publiques et résumés lus sont utilisés ; les captures annotées des galeries ne sont pas lisibles
+    par texte. Un chiffre vu dans un extrait de moteur de recherche (« jusqu'à 10 % d'abandons mobiles si la revue est prise pour la confirmation ») N'EST PAS repris : NON VÉRIFIÉ (non retrouvé dans les pages lues).
+L5 Baymard et NN/g sont des éditeurs commerciaux ; leurs échantillons de test (taille, pays) sont en partie non détaillés dans les pages lues ; Seckler et al. (CHI 2014) non lu à la source.
+L6 GDS : conçu pour des services publics britanniques (utilisateurs contraints, accessibilité stricte) ; la transposition à une boutique premium est un jugement.
+L7 Lecture « ciblée » pour la majorité des pages (extraction texte) : des nuances d'exemples illustrés (images) ne sont pas vues.
+L8 Pas de source sur : WhatsApp comme confirmation, SMS, e-mail optionnel, quartier/repère dans les villes africaines, anti-spam/anti-abus d'un formulaire sans compte (hors périmètre de cette mission).
+
+------------------------------------------------------------------------------
+8. CROISEMENT AVEC LE CODE EXISTANT (déjà documenté ; lignes citées telles que dans CARTOGRAPHIE_PARCOURS_UTILISATEURS_20261202, NON re-vérifiées ici : dépôt non relu)
+------------------------------------------------------------------------------
+| Constat code (A3/CARTOGRAPHIE) | Source(s) A4 | Lecture pour la conception |
+| Parcours actuel : 3 écrans avant soumission (fiche, panier, commande), 7 champs obligatoires, ~8-9 interactions (achat.py:243-352, §1.2) | B1 (champs > étapes), N12, W2 | Le critère « formulaire sur la fiche » est cohérent ; le nombre de champs est à réduire |
+| E-mail obligatoire (achat.py:189 ; orders/services.py:184-186) | B1, N1 (« retirer ce qui peut être omis »), W2, C1, B3 (65 % ne justifient pas le téléphone) | Retirer l'e-mail obligatoire est cohérent avec toutes les sources ; la confirmation devra alors se faire à l'écran (voir P12) |
+| Opérateur Mobile Money imposé (MTN présélectionné, commande.html:51) ; CGV obligatoire | B1 (supprimer les champs inutiles) | Hors réservation : décision déjà prise (pas d'opérateur) |
+| « Nom complet » unique actuel (achat.py:183) ; V1 demande prénom + nom | B1, MDN, W2, G10 | Voir contradiction C-2 : l'existant est déjà conforme aux sources ; la décision propriétaire change le champ |
+| Ville en radio, quartier en liste déroulante filtrée par ville (achat.py:174-203 ; beauty.js:20-40) | N1 (radios pour 2-3 options), B3 (autocomplétion vs longues listes) | Ville en radio : conforme ; le quartier en liste longue est à tester (autocomplétion ou liste courte) |
+| Téléphone validé libphonenumber +237 (orders/services.py:154-162) | G5 | Conforme au pattern GDS ; vérifier type="tel" et autocomplete="tel" dans le gabarit (NON VÉRIFIÉ, gabarit non relu) |
+| Script d'envoi unique des POST (menu.js:93-106) ; pas d'idempotence côté web | W2, G11 | Comportement client conforme ; le risque serveur reste (déjà documenté) |
+| Variante : GET + rechargement automatique de page à chaque choix (_fiche.html:17) ; AUCUNE quantité sur la fiche | N6 (coût d'opportunité), B3 | Un rechargement par changement de variante rallonge la tâche sur réseau lent (HYPOTHÈSE) ; la quantité doit être ajoutée au formulaire |
+| Suivi par lien privé /suivi/<jeton>/ (HMAC), actualisation 10 s, noindex ; pas d'accusé à la création de commande ; e-mail seul canal (§6 CARTOGRAPHIE) | G1 (référence, suite, trace), B6 (attente de l'e-mail) | La confirmation à l'écran devra suffire sans e-mail ; lien privé = « trace » conservable (G1) |
+| Libérer le stock sans horloge propre ; réservation de stock actuelle = 15 min, dépend du prestataire (§3) | C6 (2.2.1), G7 | La réservation pilote (4 h) est une durée de DETENTION, pas une limite de saisie ; elle doit être expliquée à l'utilisateur (voir P15) |
+| Pas de page d'expiration de réservation ; pages 404/500 existantes : NON VÉRIFIÉ (non lues) | G6/G7/G8, N5 | Gabarits à créer ou à auditer selon les patterns GDS |
+Reprise de R5 (déjà documenté) : conclusions 2, 5, 7, 8 (parcours légers ; compte facultatif ; coût total et délai tôt ; quartier/repère/confirmation d'adresse par appel). A4 les confirme sur le plan UX sans nouvelle mesure locale.
+
+------------------------------------------------------------------------------
+9. HYPOTHÈSES NON VÉRIFIÉES (à tester, jamais à présenter comme faits)
+------------------------------------------------------------------------------
+H1 Un formulaire de 5 champs (+ variante et quantité) peut être rempli en moins de 60 s sur Android milieu de gamme en 4G urbaine : AUCUNE source ne le mesure. À mesurer (temps de tâche, voir P20).
+H2 La réservation sans paiement RÉDUIT la barrière de confiance et augmente la conversion : déjà signalé comme lacune par R5 (thème H) ; A4 n'a trouvé aucune source supplémentaire.
+H3 Les clients camerounais ont des profils de remplissage automatique (nom, téléphone) enregistrés dans Chrome Android : NON VÉRIFIÉ ; ne pas compter sur l'autocomplétion pour tenir les 60 s.
+H4 L'e-mail facultatif ou absent est mieux accepté (R5 : hypothèse métier non vérifiée). Sans e-mail, l'écran de confirmation devient le seul justificatif : suffisance NON VÉRIFIÉE (B6 observe déjà que l'e-mail est
+   l'attente des utilisateurs).
+H5 Deux champs prénom/nom provoquent l'erreur « nom complet dans le champ prénom » (42 % aux US/UE) au Cameroun comme ailleurs : NON VÉRIFIÉ localement.
+H6 Le quartier est la saisie la plus coûteuse (liste longue, orthographes) : aucune source ne traite des quartiers camerounais ; à tester.
+H7 La validation à la sortie du champ améliore le temps total sur ce formulaire : sources contradictoires (C-1).
+H8 Un bouton « Réserver » collant en bas d'écran sur mobile améliore la conversion : non couvert par les sources lues ; NON VÉRIFIÉ.
+H9 Un message « Nous vous rappelons sous 30 minutes en heures d'ouverture » (paramètre pilote) rassure plus qu'il ne dissuade : aucune source ; à tester.
+H10 Les utilisateurs savent retrouver leur lien privé sans e-mail (capture d'écran, WhatsApp, copier) : non couvert (G1 note que certains mettent la page en favori).
+H11 Les valeurs numériques de Baymard (42 %, 89 %, 18 %, 98 %) se transposent à un public camerounais : NON VÉRIFIÉ ; tendance seulement.
+H12 WCAG 2.2.1 et 3.3.4 s'appliquent ou non à une réservation sans paiement détenue 4 h : interprétation NON VÉRIFIÉE.
+H13 Les lecteurs d'écran/malvoyants parmi les clients : aucune donnée ; WCAG sert de garde-fou général.
+
+------------------------------------------------------------------------------
+10. PRINCIPES DE CONCEPTION ACTIONNABLES (réservation en moins de 60 s)
+Chaque principe = OPTION de conception, relié à ses sources et à son niveau de confiance. Aucun n'est une règle commerciale.
+------------------------------------------------------------------------------
+P1  Limiter le bloc de saisie au strict nécessaire (cible : 5 saisies + variante et quantité, comme prévu) ; toute donnée supplémentaire doit être justifiée ou différée après la réservation (rappel téléphonique).
+    Sources : B1, N1, W2, C1, G4 (« only ask what you need ») ; confiance ÉLEVÉE. Lien code : e-mail, opérateur, CGV retirés du parcours de réservation (déjà décidé).
+P2  Un seul bloc, une colonne, sur la fiche (ou page dédiée type /reserver/<slug>/) ; regrouper visuellement, libellés au-dessus ; ordre : choix produit (variante, quantité) puis identité, puis lieu.
+    Sources : N1, G9, W2, B3, N12 (deux écrans > un seul écran qui mélange exploration et saisie) ; confiance MOYENNE-ÉLEVÉE (ordre des champs : inférence).
+P3  Libellés visibles et persistants ; pas de placeholder comme libellé ni comme exemple de format ; texte d'aide court sous le libellé si nécessaire.
+    Sources : N3, G9, W2, B3, B4 ; confiance ÉLEVÉE.
+P4  Nom : trancher entre un champ « Nom complet » (autocomplete="name") et deux champs prénom/nom (given-name/family-name). Dans les deux cas : champ texte sans restriction Latin-only ni longueur trop courte, spellcheck désactivé.
+    Sources : B1, M2, W2, G10 ; confiance ÉLEVÉE sur « un champ » ; décision propriétaire à arbitrer (C-2) ; à vérifier par test (H5).
+P5  Téléphone : <input type="tel"> avec autocomplete="tel", indicatif +237 présenté comme repère/valeur par défaut, formats libres (espaces, tirets), nettoyage des caractères parasites côté serveur,
+    validation libphonenumber côté serveur, message d'erreur précis (« Entrez un numéro à 9 chiffres » — texte à valider avec le centre d'appels, non issu des sources).
+    Sources : G5, M3, W2, C2, G2 (ignorer les caractères parasites), B3 ; confiance ÉLEVÉE ; format camerounais : NON TROUVÉ dans les sources lues.
+P6  Quantité : contrôle par boutons +/- ou court choix visible plutôt que champ libre ; cible ≥ 24x24 px CSS (plutôt 44 px par prudence, valeur NN/g non chiffrée : à tester) ; inputmode="numeric" si champ texte.
+    Sources : C4, N6, M1, W2 ; confiance MOYENNE (valeur 24 px = spécification ; 44 px = HYPOTHÈSE).
+P7  Ville en choix visible (2 options = radios), quartier en liste dépendante courte ou autocomplétion ; ne pas ouvrir une longue liste native sur mobile ; prévoir « autre quartier » (champ libre) si la liste est fermée.
+    Sources : N1, B3, G13 (option manuelle) ; confiance MOYENNE ; données locales sur les quartiers : NON TROUVÉ.
+P8  Champs secondaires (repère, remarque, code d'affilié) en divulgation progressive derrière un lien clair ; jamais plus de 2 champs optionnels ; marquer « (facultatif) » sur les optionnels.
+    Sources : N12, B1, N1, G4 ; confiance MOYENNE-ÉLEVÉE.
+P9  Validation : ne jamais valider avant que l'utilisateur ait fini de saisir ; au minimum à la soumission avec résumé d'erreurs + message à côté du champ ; en option, validation à la sortie du champ pour le téléphone seulement,
+    message retiré dès correction à la frappe, validation positive discrète. Conserver toutes les saisies.
+    Sources : B2, N2, N4, W2 contre G2, G12, G3 ; confiance MOYENNE-FAIBLE sur le moment ; ÉLEVÉE sur « conserver les saisies » et « message précis près du champ » (C-1).
+P10 Messages d'erreur : français simple, précis, constructif, sans blâme (éviter « invalide ») ; erreur près du champ + résumé en tête avec lien ; indicateur non uniquement coloré (icône + texte) ; focus déplacé sur le résumé.
+    Sources : N2, N4, G3, G12, C3, B4 ; confiance ÉLEVÉE.
+P11 Bouton d'action unique, libellé explicite avec verbe (« Confirmer ma réservation »), toujours actif (pas désactivé tant que le formulaire est incomplet) ; désactivation / état « envoi en cours » après le tap ; pas de bouton « effacer ».
+    Sources : W2, G11, N1 ; confiance MOYENNE-ÉLEVÉE ; côté serveur : idempotence (déjà documenté comme manque).
+P12 Page de confirmation immédiate et autosuffisante (sans dépendre d'un e-mail) : (1) message « Réservation enregistrée » sans ambiguïté ; (2) référence bien visible et copiable ; (3) ce qui se passe ensuite et quand
+    (rappel sous X minutes en heures d'ouverture, sinon à l'ouverture suivante : paramètres pilotes configurables) ; (4) récapitulatif produit/variante/quantité/prix ; (5) contact direct (WhatsApp simple/téléphone avec horaires) ;
+    (6) lien privé de suivi + moyen d'en garder une trace (copier, partager, capture ; PDF en option) ; (7) pas de vente additionnelle avant l'information essentielle.
+    Sources : G1 (liste « must include »), B6, B7 (fonction première d'abord) ; confiance MOYENNE (2 organismes ; pas de source Afrique ni WhatsApp). Tester la compréhension (H9, H10).
+P13 Ne pas imposer de compte ; proposer éventuellement la création d'un espace/le rattachement APRÈS la confirmation (un seul geste), pas dans le formulaire.
+    Sources : B1, B5, B7, N (R5, déjà documenté) ; confiance ÉLEVÉE sur la direction (US/UE).
+P14 Prix, quantité et total visibles avant de valider ; frais/délai de livraison annoncés dès que connus (ou mention claire « confirmés lors de l'appel »).
+    Sources : B3, B4, W2, R5 (déjà documenté) ; confiance MOYENNE ; politique tarifaire de livraison : hors périmètre (NON FIXÉE).
+P15 Expliquer la durée de détention (paramètre pilote : 4 h) en langage simple à la confirmation et sur le lien de suivi ; avertir avant expiration si un canal le permet ; page d'expiration : dire ce qui s'est passé,
+    ce qu'il advient des informations saisies, comment réserver à nouveau (lien direct vers le produit), contact avec horaires.
+    Sources : G7, G8 (transposition ; aucune source directe sur l'expiration), N4 (constructif : proposer une suite), C6 ; confiance FAIBLE (transposition) ; à tester.
+P16 Pages d'erreur et d'indisponibilité : titre clair, 2-3 phrases, aucune mention technique (« 404 », « 500 »), pas de ton humoristique ni de blâme, retour utile (accueil + produit + contact avec horaires), une page générique
+    de secours prête ; en cas de produit indisponible, proposer une alerte ou des alternatives.
+    Sources : G6, G7, G8, N5, N4 ; confiance MOYENNE ; l'usage du rouge est déconseillé par GDS pour ces pages (à concilier avec la charte, option).
+P17 Réduire la charge cognitive : un seul appel à l'action principal sur la fiche ; masquer les secondaires (partage, avis, détails) derrière des liens ; valeurs par défaut (ville mémorisée côté appareil, quantité 1, variante déjà
+    sélectionnée) ; ne jamais redemander une information déjà saisie.
+    Sources : N8, N12, N6, C5, B1 ; confiance MOYENNE-ÉLEVÉE.
+P18 Mobile d'abord (Android) : champs pleine largeur, clavier adapté par champ (tel / texte), espacement entre cibles, contenu clé au-dessus de la ligne de flottaison même avec le clavier ouvert (le clavier peut occuper
+    jusqu'à 70 % de l'écran en paysage), sauvegarde de l'état en cas d'interruption.
+    Sources : N6, N9, B3, C4 ; confiance MOYENNE (Baymard mobile 2015) ; part Android 84,07 % (R5, déjà documenté).
+P19 Accessibilité de base comme garde-fou de simplicité : label <label for>, fieldset/legend pour groupes, autocomplete, focus visible, erreurs annoncées.
+    Sources : C1, C2, C3, G2, G12 ; confiance ÉLEVÉE (WCAG fait autorité ; test complémentaire : parcours au clavier et lecteur d'écran).
+P20 Valider le « < 60 s » par test : 5 participants par profil réel (client direct depuis lien WhatsApp, cliente d'affilié, utilisateur peu à l'aise), sur Android milieu de gamme et réseau mobile réel, scénarios écrits et lus à voix haute,
+    mesures : réussite, temps de tâche, erreurs, soumission sans erreur au premier essai ; itérer sur 2-3 petites études plutôt qu'une grande ; pour un chiffre de temps statistiquement interprétable : au moins 20 participants (NN/g)
+    ou suivi de télémétrie en pilote (hypothèse d'implémentation, non issue des sources).
+    Sources : N11, N10 (NN/g seul) ; confiance FAIBLE-MOYENNE (source unique) ; test complémentaire = mesure en conditions réelles du pilote.
+
+------------------------------------------------------------------------------
+11. RECOMMANDATIONS POUR LA SUITE (options)
+------------------------------------------------------------------------------
+O1 Faire arbitrer par le propriétaire C-2 (prénom + nom vs nom complet) en présentant les deux options et le risque associé ; consigner la décision.
+O2 Prototyper deux variantes de validation (soumission seule vs soumission + téléphone à la sortie du champ) et les comparer dans un test à 5 personnes (C-1).
+O3 Définir et tester un texte de confirmation autosuffisant (P12) et un texte de page d'expiration (P15) avec 5 personnes ; mesurer la compréhension (« que va-t-il se passer ? »).
+O4 Faire un mini-test de terrain à Douala et Yaoundé (5 + 5) sur le prototype, avec appareils réels ; relever le temps de tâche et les erreurs par champ (quartier, téléphone).
+O5 Auditer dans le code les gabarits existants (type="tel", autocomplete, libellés, états d'erreur, pages 404/500) lors d'une mission de lecture dédiée : NON FAIT ici.
+O6 Compléter la recherche par des sources Afrique/Cameroun sur la saisie de quartiers/adresses et sur la confiance dans la réservation sans paiement (aucune trouvée dans les domaines utilisés) et par un accès Baymard Premium si le propriétaire le souhaite.
+
+------------------------------------------------------------------------------
+12. TRAÇABILITÉ
+------------------------------------------------------------------------------
+Textes extraits conservés dans le répertoire de travail (non livrables) : /tmp/claude-0/-home-user-nevarys-beauty/941f6fad-60ac-57b9-8e75-5ef12f8112eb/scratchpad/lot01/phaseA/a4raw/ (pages s01..s81).
+Dépôt : lecture seule de deux rapports LOT_00 (CARTOGRAPHIE_PARCOURS_UTILISATEURS_20261202.txt, RECHERCHE_R5_ANALYSTE_PARCOURS_20261202.txt) ; aucun fichier du dépôt modifié.
+FIN DU RAPPORT A4
