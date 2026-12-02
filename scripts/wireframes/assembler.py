@@ -1,4 +1,5 @@
-"""Assemble le dossier « 09 — Wireframes » de NÉVARYS BEAUTY : planches d'images et contenu commun au PDF et au PowerPoint.
+"""Assemble le dossier « 09 — Wireframes » de NÉVARYS BEAUTY :
+planches d'images et contenu commun au PDF et au PowerPoint.
 
 Usage : python3 scripts/wireframes/assembler.py <dossier_build>
 Entrées : docs/09-wireframes/ (captures dérivées des pages réelles, variantes, mesures JSON).
@@ -22,7 +23,9 @@ DATE = "2 décembre 2026"
 
 OBJECTIFS = {
     "accueil": "Installer la marque premium, montrer la collection du moment et mener au catalogue en un geste.",
-    "catalogue": "Parcourir toute l'offre : filtres (catégorie, marque, famille, prix, disponibilité), tri, grille produits.",
+    "catalogue": (
+        "Parcourir toute l'offre : filtres (catégorie, marque, famille, prix, disponibilité), tri, grille produits."
+    ),
     "categorie": "Même gabarit que le catalogue, pré-filtré sur une catégorie (ici : Parfums).",
     "listing": "Liste éditoriale d'une collection : récit court puis grille de produits.",
     "recherche": "Résultats d'une recherche texte, avec les mêmes filtres que le catalogue.",
@@ -31,7 +34,9 @@ OBJECTIFS = {
     "wishlist": "Retrouver ses favoris (compte client) et les ajouter au panier.",
     "panier": "Vérifier ses articles, appliquer un code promo ou une carte cadeau, voir le total avant livraison.",
     "checkout": "Une page en blocs numérotés : livraison par zone et quartier, coordonnées, Mobile Money, CGV.",
-    "confirmation": "Suivi de commande par lien privé : statut du paiement, livraison, reçu, justificatif, après-vente.",
+    "confirmation": (
+        "Suivi de commande par lien privé : statut du paiement, livraison, reçu, justificatif, après-vente."
+    ),
     "secondaire-box": "Découvrir les Box et coffrets (abonnement à renouvellement manuel).",
     "secondaire-compte": "Tableau de bord du compte client : commandes, adresses, favoris, PRIVILÈGE, sécurité.",
     "secondaire-privilege": "Programme de fidélité : points, niveau, récompenses, historique.",
@@ -41,7 +46,11 @@ OBJECTIFS = {
     "secondaire-404": "Page introuvable : retour à la boutique et à la recherche.",
     "secondaire-menu": "Menu mobile déplié : recherche, catégories, compte, panier.",
 }
-FORMATS = {"desktop": ("Desktop", "1440 × 900 px"), "tablet": ("Tablet", "820 × 1180 px"), "mobile": ("Mobile", "390 × 844 px")}
+FORMATS = {
+    "desktop": ("Desktop", "1440 × 900 px"),
+    "tablet": ("Tablet", "820 × 1180 px"),
+    "mobile": ("Mobile", "390 × 844 px"),
+}
 
 
 def cle(fichier):
@@ -85,7 +94,12 @@ def ajouter(**d):
     diapos.append(d)
 
 
-ajouter(type="couverture", titre="09 — Wireframes", soustitre="NÉVARYS BEAUTY · boutique en ligne", note=f"Dossier de wireframes · {DATE}")
+ajouter(
+    type="couverture",
+    titre="09 — Wireframes",
+    soustitre="NÉVARYS BEAUTY · boutique en ligne",
+    note=f"Dossier de wireframes · {DATE}",
+)
 ajouter(
     type="sommaire",
     titre="Arborescence du dossier",
@@ -94,7 +108,11 @@ ajouter(
         ["02", "Wireframes Desktop", "16 pages (1440 px)"],
         ["03", "Wireframes Tablet", "7 pages (820 px)"],
         ["04", "Wireframes Mobile", "15 écrans (390 px)"],
-        ["05", "Composants wireframes", "Header · Footer · Menu · Boutons · Cards · Formulaires · Modales · Navigation"],
+        [
+            "05",
+            "Composants wireframes",
+            "Header · Footer · Menu · Boutons · Cards · Formulaires · Modales · Navigation",
+        ],
         ["06", "Variantes", "3 variantes de page d'accueil et comparaison"],
         ["07", "Tests structurels", "Hiérarchie · Navigation · Contenus · Cohérence · Corrections"],
         ["08", "Versions", "V01 · V02 · V03 · Version de référence"],
@@ -110,11 +128,17 @@ ajouter(
     titre="Objectifs",
     points=[
         "Donner une vue structurelle, sans couleur ni image, de chaque page clé de la boutique NÉVARYS BEAUTY.",
-        "Valider la hiérarchie et les parcours (découverte → fiche → panier → paiement Mobile Money → suivi) avant tout travail graphique.",
+        (
+            "Valider la hiérarchie et les parcours (découverte → fiche → "
+            "panier → paiement Mobile Money → suivi) avant tout travail graphique."
+        ),
         "Couvrir les trois formats réels d'usage au Cameroun : mobile d'abord, tablette, ordinateur.",
         "Servir de référence commune à la direction, au design et au développement.",
     ],
-    encadre="Méthode : les wireframes sont dérivés des pages réellement implémentées (V7), converties en niveaux de gris ; les images sont remplacées par des cadres barrés et les zones de premier niveau numérotées (Z1, Z2…).",
+    encadre=(
+        "Méthode : les wireframes sont dérivés des pages réellement implémentées (V7), converties en niveaux de "
+        "gris ; les images sont remplacées par des cadres barrés et les zones de premier niveau numérotées (Z1, Z2…)."
+    ),
 )
 ajouter(
     type="tableau",
@@ -140,7 +164,10 @@ ajouter(
         "Cadre barré : image, visuel produit ou vidéo (contenu non représenté).",
         "Fond gris clair : carte, panneau ou encart ; fond gris moyen : pied de page.",
         "Pastilles noires Z1, Z2… : zones de premier niveau du contenu principal, dans l'ordre de lecture.",
-        "Le texte affiché est le texte réel de la plateforme (données fictives de recette) : prix en FCFA, opérateurs MTN et Orange.",
+        (
+            "Le texte affiché est le texte réel de la plateforme (données "
+            "fictives de recette) : prix en FCFA, opérateurs MTN et Orange."
+        ),
     ],
 )
 ajouter(
@@ -161,7 +188,13 @@ for format_, (nom_format, dim) in FORMATS.items():
     pages = [p for p in MESURES["pages"] if p["format"] == format_]
     ajouter(type="intercalaire", num=num, titre=f"Wireframes {nom_format}", soustitre=f"{len(pages)} pages · {dim}")
     for p in pages:
-        src = WF / {"desktop": "02-wireframes-desktop", "tablet": "03-wireframes-tablet", "mobile": "04-wireframes-mobile"}[format_] / Path(p["fichier"]).name
+        src = (
+            WF
+            / {"desktop": "02-wireframes-desktop", "tablet": "03-wireframes-tablet", "mobile": "04-wireframes-mobile"}[
+                format_
+            ]
+            / Path(p["fichier"]).name
+        )
         base = f"{format_}-{Path(p['fichier']).stem}"
         d = dict(
             type="wireframe",
@@ -181,7 +214,9 @@ for format_, (nom_format, dim) in FORMATS.items():
             hv = 900 if format_ == "desktop" else 1180
             w, h = planche_haute(src, hv, PL / f"{base}-haut.png")
             tw, th = vignette(src, 300, PL / f"{base}-entier.png")
-            d.update(image=f"planches/{base}-haut.png", iw=w, ih=h, vignette=f"planches/{base}-entier.png", vw=tw, vh=th)
+            d.update(
+                image=f"planches/{base}-haut.png", iw=w, ih=h, vignette=f"planches/{base}-entier.png", vw=tw, vh=th
+            )
         ajouter(**d)
 
 # 05 Composants
@@ -196,9 +231,17 @@ COMP_TEXTE = {
     "formulaire": "Checkout en blocs numérotés : livraison, coordonnées, paiement, conditions.",
     "modale-filtres": "Feuille du bas (mobile) : filtres et tri, fermeture accessible.",
     "navigation-barre-achat": "Barre d'achat fixe en bas d'écran (mobile) : total et action principale.",
-    "navigation-etapes": "Étapes d'achat (1. Panier · 2. Livraison et paiement · 3. Suivi) en tête du panier et du checkout ; fil d'Ariane sur les fiches.",
+    "navigation-etapes": (
+        "Étapes d'achat (1. Panier · 2. Livraison et paiement · 3. "
+        "Suivi) en tête du panier et du checkout ; fil d'Ariane sur les fiches."
+    ),
 }
-ajouter(type="intercalaire", num="05", titre="Composants wireframes", soustitre="Header · Footer · Menu · Boutons · Cards · Formulaires · Modales · Navigation")
+ajouter(
+    type="intercalaire",
+    num="05",
+    titre="Composants wireframes",
+    soustitre="Header · Footer · Menu · Boutons · Cards · Formulaires · Modales · Navigation",
+)
 comps = MESURES["composants"]
 for i in range(0, len(comps), 2):
     lot = []
@@ -217,14 +260,43 @@ for i in range(0, len(comps), 2):
 # 06 Variantes
 ajouter(type="intercalaire", num="06", titre="Variantes", soustitre="Trois structures de page d'accueil (ordinateur)")
 VAR = [
-    ("Variante 01 — Éditoriale (implémentée)", "Ouverture en deux colonnes (récit + produit vedette), sélection de 4 produits, univers, atouts. C'est la structure en ligne aujourd'hui."),
-    ("Variante 02 — Catalogue d'abord (proposition)", "Grande recherche et puces de catégories en tête, meilleures ventes (8), bandeau promotion, nouveautés. Pour un public qui sait ce qu'il cherche."),
-    ("Variante 03 — Rituel et fidélité (proposition)", "Visuel plein écran, coffrets et Box, conseils, programme PRIVILÈGE, avis. Pour pousser l'abonnement et la fidélité."),
+    (
+        "Variante 01 — Éditoriale (implémentée)",
+        (
+            "Ouverture en deux colonnes (récit + produit vedette), sélection de "
+            "4 produits, univers, atouts. C'est la structure en ligne aujourd'hui."
+        ),
+    ),
+    (
+        "Variante 02 — Catalogue d'abord (proposition)",
+        (
+            "Grande recherche et puces de catégories en tête, meilleures ventes (8), "
+            "bandeau promotion, nouveautés. Pour un public qui sait ce qu'il cherche."
+        ),
+    ),
+    (
+        "Variante 03 — Rituel et fidélité (proposition)",
+        (
+            "Visuel plein écran, coffrets et Box, conseils, programme "
+            "PRIVILÈGE, avis. Pour pousser l'abonnement et la fidélité."
+        ),
+    ),
 ]
 for i, (t, txt) in enumerate(VAR, 1):
     w, h = planche_haute(WF / f"06-variantes/variante-0{i}.png", 1100, PL / f"variante-0{i}-haut.png")
     tw, th = vignette(WF / f"06-variantes/variante-0{i}.png", 300, PL / f"variante-0{i}-entier.png")
-    ajouter(type="variante", section="06 — Variantes", titre=t, texte=txt, image=f"planches/variante-0{i}-haut.png", iw=w, ih=h, vignette=f"planches/variante-0{i}-entier.png", vw=tw, vh=th)
+    ajouter(
+        type="variante",
+        section="06 — Variantes",
+        titre=t,
+        texte=txt,
+        image=f"planches/variante-0{i}-haut.png",
+        iw=w,
+        ih=h,
+        vignette=f"planches/variante-0{i}-entier.png",
+        vw=tw,
+        vh=th,
+    )
 ajouter(
     type="tableau",
     section="06 — Variantes",
@@ -238,25 +310,45 @@ ajouter(
         ["Effort de mise en œuvre", "Fait", "Faible (blocs existants)", "Moyen (nouveaux blocs)"],
         ["Recommandation", "Garder comme base", "Ajouter la recherche visible", "Réserver aux campagnes"],
     ],
-    note="Évaluation qualitative ; seule la V01 est mesurée (performance du 28 novembre 2026). Aucune variante n'est validée par la direction à ce jour.",
+    note=(
+        "Évaluation qualitative ; seule la V01 est mesurée (performance du 28 "
+        "novembre 2026). Aucune variante n'est validée par la direction à ce jour."
+    ),
 )
 
 # 07 Tests structurels
 pages = MESURES["pages"]
-ajouter(type="intercalaire", num="07", titre="Tests structurels", soustitre="Mesurés automatiquement sur les 38 captures (Chromium)")
+ajouter(
+    type="intercalaire",
+    num="07",
+    titre="Tests structurels",
+    soustitre="Mesurés automatiquement sur les 38 captures (Chromium)",
+)
 hier = []
 for nom in ("01-accueil", "05-fiche-produit", "07-panier", "08-checkout"):
     p = next(x for x in pages if x["format"] == "desktop" and nom in x["fichier"])
     hier.append([p["titre"], " › ".join(("  " * (t["n"] - 1)) + f"H{t['n']} {t['t']}" for t in p["titres"][:7])])
-ajouter(type="tableau", section="07 — Tests structurels", titre="Hiérarchie des titres (ordinateur)", entetes=["Page", "Titres H1 → H3 dans l'ordre de lecture"], lignes=hier)
+ajouter(
+    type="tableau",
+    section="07 — Tests structurels",
+    titre="Hiérarchie des titres (ordinateur)",
+    entetes=["Page", "Titres H1 → H3 dans l'ordre de lecture"],
+    lignes=hier,
+)
 ajouter(
     type="texte",
     section="07 — Tests structurels",
     titre="Navigation",
     points=[
-        "En-tête ordinateur : Boutique, Parfums d'Orient, Parfums, Brumes et colognes, Déodorants · recherche · suivi · compte · panier.",
+        (
+            "En-tête ordinateur : Boutique, Parfums d'Orient, Parfums, "
+            "Brumes et colognes, Déodorants · recherche · suivi · compte · panier."
+        ),
         "En-tête mobile : compte, panier avec compteur, bouton Menu (recherche et catégories dans le menu).",
-        "Parcours d'achat : Accueil → Fiche produit → Panier → Checkout (1 page, 3 blocs) → Prestataire Mobile Money → Suivi : 5 étapes, sans compte obligatoire.",
+        (
+            "Parcours d'achat : Accueil → Fiche produit → Panier → Checkout (1 page, 3 "
+            "blocs) → Prestataire Mobile Money → Suivi : 5 étapes, sans compte obligatoire."
+        ),
         "Mobile : barre d'achat fixe en bas sur la fiche, le panier et le checkout ; filtres en feuille du bas.",
         "Repères présents sur les 38 captures : en-tête, navigation, contenu principal, pied de page.",
     ],
@@ -266,7 +358,11 @@ ajouter(
     section="07 — Tests structurels",
     titre="Contenus par page (ordinateur)",
     entetes=["Page", "Zones", "Liens", "Champs", "Hauteur"],
-    lignes=[[p["titre"], str(len(p["zones"])), str(p["liens"]), str(p["champs"]), f"{p['hauteur']} px"] for p in pages if p["format"] == "desktop"],
+    lignes=[
+        [p["titre"], str(len(p["zones"])), str(p["liens"]), str(p["champs"]), f"{p['hauteur']} px"]
+        for p in pages
+        if p["format"] == "desktop"
+    ],
     petit=True,
 )
 total = len(pages)
@@ -277,10 +373,16 @@ ajouter(
     entetes=["Contrôle", "Résultat sur 38 captures"],
     lignes=[
         ["Un seul titre H1 par page", f"{sum(p['h1'] == 1 for p in pages)}/{total}"],
-        ["En-tête, navigation, contenu, pied de page présents", f"{sum(len(p['reperes']) == 4 for p in pages)}/{total}"],
+        [
+            "En-tête, navigation, contenu, pied de page présents",
+            f"{sum(len(p['reperes']) == 4 for p in pages)}/{total}",
+        ],
         ["Aucun défilement horizontal", f"{sum(p['debordement'] <= 0 for p in pages)}/{total}"],
         ["Même en-tête et même pied de page sur tous les gabarits", "Oui (gabarit commun)"],
-        ["Cibles de moins de 24 px", "3 à 6 par page : liens de texte (bandeau, e-mail et téléphone du pied, fil d'Ariane)"],
+        [
+            "Cibles de moins de 24 px",
+            "3 à 6 par page : liens de texte (bandeau, e-mail et téléphone du pied, fil d'Ariane)",
+        ],
     ],
 )
 ajouter(
@@ -289,9 +391,24 @@ ajouter(
     titre="Corrections",
     entetes=["Constat", "Statut", "Correction"],
     lignes=[
-        ["En-tête à 1 440 px : l'icône panier passe à la ligne (en-tête 200 px au lieu de 166 px)", "Constaté le 2/12, à corriger", "Réduire l'espacement de la navigation ou passer la navigation sur une seconde ligne entre 1 280 et 1 500 px"],
-        ["Liens de 19 px : bandeau promotionnel, e-mail et téléphone du pied de page", "Proposé", "Hauteur minimale de 24 px (zone cliquable)"],
-        ["Styles en ligne bloqués par la sécurité (barres, graphiques)", "Corrigé (V7)", "Classes CSS, garde-fou automatique"],
+        [
+            "En-tête à 1 440 px : l'icône panier passe à la ligne (en-tête 200 px au lieu de 166 px)",
+            "Constaté le 2/12, à corriger",
+            (
+                "Réduire l'espacement de la navigation ou passer la "
+                "navigation sur une seconde ligne entre 1 280 et 1 500 px"
+            ),
+        ],
+        [
+            "Liens de 19 px : bandeau promotionnel, e-mail et téléphone du pied de page",
+            "Proposé",
+            "Hauteur minimale de 24 px (zone cliquable)",
+        ],
+        [
+            "Styles en ligne bloqués par la sécurité (barres, graphiques)",
+            "Corrigé (V7)",
+            "Classes CSS, garde-fou automatique",
+        ],
         ["Liens « Se connecter / Créer un compte » qui se chevauchaient à 320 px", "Corrigé (V7)", "Boutons séparés"],
         ["En-tête qui débordait avec le texte agrandi à 200 %", "Corrigé (V7)", "Passage à la ligne"],
     ],
@@ -304,12 +421,35 @@ ajouter(
     section="08 — Versions",
     titre="Versions de la structure",
     etapes=[
-        ["V01", "27/11/2026", "Charte Imperial Nocturne (Stitch V5)", "Accueil, catalogue, fiche, panier, paiement, suivi ; achat sans compte."],
-        ["V02", "27/11/2026", "Complétude des interfaces (V6)", "Collections, aide, légal, états vides et erreurs, réglages."],
-        ["V03", "28/11/2026", "Plateforme V7", "Comptes, favoris, avis, Box et coffrets, PRIVILÈGE, cartes cadeaux, messagerie, contenus, reçu."],
-        ["Réf.", "02/12/2026", "Version de référence", "État en ligne en recette (V7), base de ce dossier : à valider par la direction."],
+        [
+            "V01",
+            "27/11/2026",
+            "Charte Imperial Nocturne (Stitch V5)",
+            "Accueil, catalogue, fiche, panier, paiement, suivi ; achat sans compte.",
+        ],
+        [
+            "V02",
+            "27/11/2026",
+            "Complétude des interfaces (V6)",
+            "Collections, aide, légal, états vides et erreurs, réglages.",
+        ],
+        [
+            "V03",
+            "28/11/2026",
+            "Plateforme V7",
+            "Comptes, favoris, avis, Box et coffrets, PRIVILÈGE, cartes cadeaux, messagerie, contenus, reçu.",
+        ],
+        [
+            "Réf.",
+            "02/12/2026",
+            "Version de référence",
+            "État en ligne en recette (V7), base de ce dossier : à valider par la direction.",
+        ],
     ],
-    note="La « Version validée » ne l'est pas encore : elle le sera par votre accord sur ce dossier et sur le choix de variante.",
+    note=(
+        "La « Version validée » ne l'est pas encore : elle le sera "
+        "par votre accord sur ce dossier et sur le choix de variante."
+    ),
 )
 
 # 09 Exports
