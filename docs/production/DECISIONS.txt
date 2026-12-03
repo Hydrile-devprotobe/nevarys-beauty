@@ -155,3 +155,23 @@ DEC-223  Travaux parallèles autorisés : préparer (sans l'exécuter) la mise �
          démarches juridiques et marchandes préparées sans activation financière ; aucune clé API ; aucune modification des bases de recette ou production.
 DEC-224  Phases : A recherche, audit UX, architecture de l'information ; B parcours et wireframes basse fidélité ; C design system et maquettes haute fidélité ; D prototypes et tests ; E spécifications d'intégration et rapport consolidé.
          À la fin de A, B, C : rapport TXT consolidé seul, puis ATTENTE de validation explicite. Aucune validation de phase n'autorise une modification applicative.
+
+-----------------------------------------------------------------------
+G. LOT 01 — PHASE B : VALIDATION DE LA PHASE A ET ARBITRAGES (2026-12-03)
+-----------------------------------------------------------------------
+DEC-225  Phase A VALIDÉE pour poursuivre la conception, sous réserve des limites documentaires identifiées. Phase B (parcours, wireframes basse fidélité) autorisée EXCLUSIVEMENT ; phases C, D, E et LOT 02 non démarrés ; aucun changement
+         applicatif, migration, déploiement ni transaction réelle. Rapport unique à remettre : RAPPORT_LOT01_PHASE_B_NEVARYS.txt ; arrêt puis attente de validation avant la phase C. Aucun nouveau domaine sans autorisation.
+DEC-226  AR-1  prénom et nom SÉPARÉS conservés, sans restriction arbitraire de caractères ; compréhension à tester.
+DEC-227  AR-2  quartier en SAISIE LIBRE ASSISTÉE par suggestions ; un quartier absent est accepté et vérifié par le centre d'appels ; ville hors liste prévue SANS promettre une livraison non disponible.
+DEC-228  AR-3  validation des champs à la soumission ; validation du téléphone après saisie complète ; erreurs accessibles ; saisies conservées ; proposition à TESTER.
+DEC-229  AR-4  modes d'achat configurables ; comportement actuel préservé pendant la migration ; réservation directe PRIORITAIRE dans les maquettes V1 ; aucun panier ni paiement obligatoire pour réserver.
+DEC-230  AR-5  orientation : application Django DÉDIÉE aux réservations, additive, analyse des dépendances en phase E, nom évitant la collision existante ; aucun code métier maintenant.
+DEC-231  AR-6  horaires STRUCTURÉS, fuseau Africa/Douala, traitement hors horaires, limitation PARTAGÉE des abus ; paramètres pilotes 4 h, 3 réservations actives, rappel 30 min : configurables et à tester.
+DEC-232  AR-7  numéro WhatsApp professionnel CONFIGURABLE, NON FOURNI à ce stade (exemple fictif non opérationnel) ; message générique sans donnée personnelle ; aucun envoi automatique via wa.me.
+DEC-233  AR-8  affiliation commerciale PRIORITAIRE sur le parrainage historique pour les ventes attribuées, SANS cumul de rémunération ; cas de conflit, attribution manuelle auditée, règles à valider au LOT 04 ; règles commerciales non figées.
+DEC-234  AR-9  indicateurs de conversion simplifiés (réservation, confirmation, encaissement, livraison) ; fonctions historiques avancées conservées sans suppression.
+DEC-235  AR-10 Imperial Nocturne préservée : #120A18, #230D30, #E6C477, #FAF4FA, #E500A4, #C4008C ; Playfair et Manrope ; normalisation et choix définitifs en phase C ; contrastes avec marge ; pas de magenta illisible ; aucun nouveau logo ni thème imposé.
+DEC-236  AR-11 trois variantes d'accueil comparables, sans choix définitif.
+DEC-237  AR-12 lien privé non prédictible, révocable, expirant, copiable et partageable volontairement avec avertissement de confidentialité ; aucune donnée personnelle dans l'URL ; aucun détail interne dans le suivi ; récupération sécurisée ; pas de fuite par journaux ou référents.
+DEC-238  AR-13 demande et approbation de retrait SÉPARÉES ; permissions serveur, journalisation, contrôles ; option de double validation selon les risques, sans seuil non validé.
+DEC-239  AR-14 statut prestataire inconnu = « À vérifier », jamais succès présumé ; empêcher les doubles versements ; prévoir le rapprochement.
