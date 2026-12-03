@@ -41,17 +41,21 @@
 
   var db = null;
   function charger() {
-    try { var s = localStorage.getItem(CLE); db = s ? JSON.parse(s) : neuf(); } catch (e) { db = neuf(); }
+    try { var s = localStorage.getItem(CLE); db = s ? JSON.parse(s) : neuf(); derniereRev = db.rev || 0; } catch (e) { db = neuf(); }
     return db;
   }
-  function sauver() { try { localStorage.setItem(CLE, JSON.stringify(db)); } catch (e) { /* stockage indisponible : mode mémoire */ } }
+  var derniereRev = 0;
+  function sauver() { try { db.rev = (db.rev || 0) + 1; derniereRev = db.rev; localStorage.setItem(CLE, JSON.stringify(db)); } catch (e) { /* stockage indisponible : mode mémoire */ } }
   function reinit() { db = neuf(); sauver(); try { sessionStorage.removeItem(CLE_APPAREIL); } catch (e) { /* ignoré */ } return db; }
 
   function appareil() { try { return JSON.parse(sessionStorage.getItem(CLE_APPAREIL) || "{}"); } catch (e) { return {}; } }
   function majAppareil(o) { try { sessionStorage.setItem(CLE_APPAREIL, JSON.stringify(o)); } catch (e) { /* ignoré */ } }
 
   function id(prefixe) { db.seq += 1; return prefixe + "-" + db.seq.toString(36).toUpperCase() + Math.floor((db.seq * 7919) % 97).toString(36).toUpperCase(); }
-  function jeton() { db.seq += 1; var s = ""; for (var i = 0; i < 4; i++) { s += Math.floor(Math.abs(Math.sin(db.seq * (i + 3)) * 1e9)).toString(36); } return s.slice(0, 22); }
+  function jeton() { /* aléatoire cryptographique du navigateur ; côté serveur : CSPRNG + stockage haché (LOT 02) */
+    var o = new Uint8Array(16); window.crypto.getRandomValues(o); var s = ""; for (var i = 0; i < o.length; i++) { s += (o[i] + 256).toString(16).slice(1); } return s;
+  }
+  function rafraichir() { try { var x = localStorage.getItem(CLE); if (x) { var o = JSON.parse(x); if ((o.rev || 0) !== derniereRev) { db = o; derniereRev = o.rev || 0; } } } catch (e) { /* mémoire */ } }
   function trace(qui, action, objet, detail) { db.journal.unshift({ t: db.t, qui: qui, action: action, objet: objet || "", detail: detail || "" }); }
 
   /* ——— Temps simulé (Africa/Douala) ——— */
@@ -107,6 +111,7 @@
     return Math.min(normale, plafond);
   }
   function reserver(d) {
+    rafraichir();
     var p = db.params;
     if (d.cle) { var ex = db.reservations.filter(function (r) { return r.cle === d.cle; })[0]; if (ex) { return { ok: true, reservation: ex, rejouee: true }; } }
     if (db.sim.reseau === "coupe") { return { ok: false, code: "reseau", message: "Connexion interrompue. Vos informations sont conservées : réessayez." }; }
@@ -116,8 +121,9 @@
     if (!pr || !va || pr.statut !== "publié") { return { ok: false, code: "indisponible", message: "Ce produit n'est plus proposé." }; }
     var qte = parseInt(d.qte, 10) || 1;
     if (qte < 1 || qte > p.maxQte) { return { ok: false, code: "quantite", message: "Quantité limitée à " + p.maxQte + " par réservation." }; }
+    var af = d.ref ? affilie(String(d.ref).toUpperCase()) : null; d.ref = af ? af.code : null;
     var tel = normTel(d.tel);
-    var actives = db.reservations.filter(function (r) { return normTel(r.client.tel) === tel && actif(r); }).length;
+    var actives = db.reservations.filter(function (r) { var c = r.commandeId && commande(r.commandeId); return normTel(r.client.tel) === tel && (actif(r) || (r.etat === "confirmée" && c && c.etat !== "annulée" && c.livraison !== "livrée")); }).length;
     if (actives >= p.maxActivesParNumero) { return { ok: false, code: "plafond_numero", message: "Vous avez déjà plusieurs réservations en cours avec ce numéro. Contactez-nous pour en ajouter." }; }
     if (dispo(pr) < qte) { return { ok: false, code: "stock", message: dispo(pr) <= 0 ? "Ce produit n'est plus disponible pour le moment." : "Il ne reste que " + dispo(pr) + " exemplaire(s).", disponible: dispo(pr) }; }
     var r = {
@@ -167,10 +173,13 @@
     var pr = produit(r.produitId), va = pr.variantes.filter(function (v) { return v.id === r.varianteId; })[0];
     return { ok: true, id: r.id, etat: etatPublic(r), produit: pr.nom + " — " + va.nom, qte: r.qte, total: r.prixUnit * r.qte, echeance: r.echeance, prenom: r.client.prenom, verification: r.verification && r.verification.etat, peutAnnuler: actif(r) || r.etat === "confirmée" };
   }
+  function lienValide(r, jetonLien) { return !!r && r.lien.jeton === jetonLien && !r.lien.revoque && r.lien.exp > db.t; }
+  function annulableEnLigne(r) { var c = r.commandeId && commande(r.commandeId); return (actif(r) || r.etat === "confirmée") && (!c || (c.etat === "confirmée" && c.encaissement === "en attente" && !c.livraison)); }
   function annulerClient(rid, jetonLien) {
+    rafraichir();
     var r = resa(rid), a = appareil();
-    if (!r || r.lien.jeton !== jetonLien) { return { ok: false, code: "inconnu", message: "Action impossible." }; }
-    if (!(actif(r) || r.etat === "confirmée") || (r.commandeId && commande(r.commandeId).etat !== "confirmée")) { return { ok: false, code: "non_annulable", message: "Cette réservation ne peut plus être annulée en ligne. Contactez-nous." }; }
+    if (!lienValide(r, jetonLien)) { return { ok: false, code: "inconnu", message: "Action impossible." }; }
+    if (!annulableEnLigne(r)) { return { ok: false, code: "non_annulable", message: "Cette réservation ne peut plus être annulée en ligne. Contactez-nous." }; }
     if (a[r.id] !== r.jetonAnnulation) { return { ok: false, code: "verification_requise", message: "Pour votre sécurité, l'annulation depuis un autre appareil demande une vérification." }; }
     return annulerInterne(r, "client (appareil d'origine)", "à la demande du client");
   }
@@ -181,7 +190,8 @@
   }
   function demanderVerification(rid, jetonLien, canal) {
     var r = resa(rid);
-    if (!r || r.lien.jeton !== jetonLien) { return { ok: false, code: "inconnu", message: "Action impossible." }; }
+    if (!lienValide(r, jetonLien)) { return { ok: false, code: "inconnu", message: "Action impossible." }; }
+    if (!annulableEnLigne(r)) { return { ok: false, code: "non_annulable", message: "Cette réservation ne peut plus être annulée en ligne. Contactez-nous." }; }
     if (r.verification && r.verification.etat === "en attente") { return { ok: true, deja: true }; }
     r.verification = { etat: "en attente", canal: canal || "appel au numéro enregistré", t: db.t };
     trace("client", "demande de vérification", r.id, "annulation depuis un autre appareil");
@@ -190,7 +200,8 @@
   function validerVerification(rid, uid, verif) {
     var r = resa(rid);
     if (!peut(uid, "annuler") || !r || !r.verification) { return { ok: false, code: "interdit", message: "Action non autorisée." }; }
-    if (!verif || !verif.appelNumeroEnregistre || verif.quatreChiffresSeuls) { return { ok: false, code: "verification_insuffisante", message: "La vérification exige un appel au numéro enregistré ; les quatre derniers chiffres ne suffisent pas." }; }
+    if (!annulableEnLigne(r)) { return { ok: false, code: "non_annulable", message: "Cette réservation ne peut plus être annulée en ligne." }; }
+    if (!verif || verif.appelNumeroEnregistre !== true || verif.quatreChiffresSeuls) { return { ok: false, code: "verification_insuffisante", message: "La vérification exige un appel au numéro enregistré ; les quatre derniers chiffres ne suffisent pas." }; }
     r.verification.etat = "validée"; return annulerInterne(r, user(uid).nom, "vérification par appel au numéro enregistré");
   }
   var recup = {};
@@ -220,6 +231,7 @@
     sauver(); return { ok: true, limite: limite };
   }
   function confirmer(rid, uid, livraison) {
+    rafraichir();
     var r = resa(rid); if (!peut(uid, "confirmer") || !r) { return { ok: false, message: "Action non autorisée." }; }
     if (r.etat === "expirée" || r.etat === "annulée") { return { ok: false, code: "etat", message: "Réservation " + r.etat + " : impossible de confirmer." }; }
     if (r.etat === "confirmée") { return { ok: true, commandeId: r.commandeId, deja: true }; }
@@ -228,12 +240,12 @@
     if (pr.stock - (reserve(pr) - r.qte) < r.qte) { return { ok: false, code: "stock", message: "Stock insuffisant à la confirmation." }; }
     var c = {
       id: id("CMD"), resaId: r.id, produitId: r.produitId, varianteId: r.varianteId, qte: r.qte, prixUnit: r.prixUnit,
-      remises: 0, remboursements: 0, livraisonFrais: parseInt(livraison, 10) || 0, client: r.client, origine: r.origine, attribution: r.attribution,
+      remises: 0, remboursements: 0, livraisonFrais: Math.max(0, parseInt(livraison, 10) || 0), client: r.client, origine: r.origine, attribution: r.attribution,
       saisiePar: r.agent || uid, confirmePar: uid, etat: "confirmée", livraison: null, encaissement: "en attente", encaisse: 0, stockEngage: true, creeA: db.t
     };
     r.etat = "confirmée"; r.commandeId = c.id; r.histoire.push({ t: db.t, e: "Confirmée avec le client" });
     db.commandes.push(c);
-    if (c.attribution) { db.commissions.push({ id: id("COM"), commandeId: c.id, affilieId: affilie(c.attribution).id, validePar: null, annulee: false, ajustement: 0 }); }
+    if (c.attribution) { db.commissions.push({ id: id("COM"), commandeId: c.id, affilieId: affilie(c.attribution).id, validePar: null, annulee: false, ajustement: 0, taux: db.params.tauxDemo }); }
     trace(user(uid).nom, "confirmation", r.id, "commande " + c.id); recalc(); sauver(); return { ok: true, commandeId: c.id };
   }
   function creerCommandeAssistee(d, uid) {
@@ -247,16 +259,18 @@
   }
   function metEnPreparation(cid, uid) { var c = commande(cid); if (!peut(uid, "confirmer") || c.etat !== "confirmée") { return { ok: false, message: "Action impossible." }; } c.etat = "en préparation"; c.livraison = "préparée"; trace(user(uid).nom, "préparation", cid); recalc(); sauver(); return { ok: true }; }
   function livrer(cid, uid, etape) { var c = commande(cid); if (!peut(uid, "confirmer") || !c.livraison) { return { ok: false, message: "Action impossible." }; } c.livraison = etape; trace(user(uid).nom, "livraison : " + etape, cid); recalc(); sauver(); return { ok: true }; }
-  function encaisser(cid, uid) { var c = commande(cid); if (!(peut(uid, "valider_commission") || peut(uid, "finance"))) { return { ok: false, message: "Action non autorisée." }; } c.encaissement = "encaissé"; c.encaisse = baseCommande(c) + c.livraisonFrais; trace(user(uid).nom, "encaissement (simulé)", cid); recalc(); sauver(); return { ok: true }; }
+  function encaisser(cid, uid) { var c = commande(cid); if (!(peut(uid, "valider_commission") || peut(uid, "finance"))) { return { ok: false, message: "Action non autorisée." }; } if (!c || c.etat === "annulée" || c.encaissement !== "en attente") { return { ok: false, message: "Encaissement impossible pour cette commande." }; } c.encaissement = "encaissé"; c.encaisse = baseCommande(c) + c.livraisonFrais; trace(user(uid).nom, "encaissement (simulé)", cid); recalc(); sauver(); return { ok: true }; }
 
   /* ——— Commission : base nette hors livraison, après remises et remboursements ——— */
   function baseCommande(c) { return Math.max(0, c.prixUnit * c.qte - c.remises - c.remboursements); }
-  function montantCommission(co) { var c = commande(co.commandeId); return Math.max(0, Math.round(baseCommande(c) * db.params.tauxDemo / 100)); }
+  function montantCommission(co) { var c = commande(co.commandeId); return Math.max(0, Math.round(baseCommande(c) * (co.taux !== undefined ? co.taux : db.params.tauxDemo) / 100)); }
   function conditionsRemplies(co) { var c = commande(co.commandeId); return c.encaissement === "encaissé" && c.livraison === "livrée" && !!co.validePar && c.etat !== "annulée" && !co.annulee; }
   function valideCommission(coid, uid) {
     var co = db.commissions.filter(function (x) { return x.id === coid; })[0], c = co && commande(co.commandeId);
     if (!peut(uid, "valider_commission") || !co) { return { ok: false, message: "Action non autorisée." }; }
     if (c.saisiePar === uid) { return { ok: false, code: "separation", message: "Séparation des tâches : la personne qui a saisi la vente ne peut pas valider sa commission." }; }
+    if (co.validePar) { return { ok: false, code: "deja", message: "Cette commission est déjà validée : la validation ne peut pas être remplacée." }; }
+    if (c.confirmePar === uid) { return { ok: false, code: "separation", message: "Séparation des tâches : la personne qui a confirmé la vente ne peut pas valider sa commission." }; }
     co.validePar = uid; trace(user(uid).nom, "validation commerciale", coid); recalc(); sauver(); return { ok: true };
   }
   function recalc() {
@@ -277,6 +291,7 @@
   }
   function remboursement(cid, montant, uid) {
     var c = commande(cid); if (!peut(uid, "valider_commission") || !c) { return { ok: false, message: "Action non autorisée." }; }
+    montant = Number(montant); if (!isFinite(montant) || montant <= 0 || Math.floor(montant) !== montant) { return { ok: false, code: "montant", message: "Montant de remboursement invalide." }; }
     montant = Math.min(montant, baseCommande(c)); c.remboursements += montant; if (baseCommande(c) === 0) { c.encaissement = "remboursé"; }
     db.commissions.filter(function (x) { return x.commandeId === cid; }).forEach(function (co) { if (soldes(co.affilieId).verse > 0) { co.ajuste = true; } });
     trace(user(uid).nom, "remboursement", cid, fcfa(montant)); recalc(); sauver(); return { ok: true };
@@ -284,8 +299,9 @@
 
   /* ——— Retraits d'argent (PP6) ——— */
   function demanderRetrait(aid, montant, requeteId) {
-    if (requeteId) { var ex = db.retraits.filter(function (r) { return r.requeteId === requeteId; })[0]; if (ex) { return { ok: true, retrait: ex, rejoue: true }; } }
-    var a = affilie(aid), s = soldes(a.id); montant = parseInt(montant, 10);
+    rafraichir();
+    if (requeteId) { var ex = db.retraits.filter(function (r) { return r.requeteId === requeteId; })[0]; if (ex && (ex.affilieId === aid || (affilie(aid) && ex.affilieId === affilie(aid).id))) { return { ok: true, retrait: ex, rejoue: true }; } if (ex) { return { ok: false, code: "requete", message: "Requête invalide." }; } }
+    var a = affilie(aid); if (!a) { return { ok: false, code: "affilie", message: "Affilié inconnu." }; } var s = soldes(a.id); montant = parseInt(montant, 10);
     if (a.suspendu) { return { ok: false, code: "suspendu", message: "Votre compte est suspendu : contactez-nous." }; }
     if (db.retraits.some(function (r) { return r.affilieId === a.id && r.etat === "à vérifier"; })) { return { ok: false, code: "a_verifier", message: "Un retrait précédent est en cours de vérification : aucune nouvelle demande pour le moment." }; }
     if (!(montant > 0)) { return { ok: false, code: "montant", message: "Indiquez un montant en FCFA." }; }
@@ -293,14 +309,23 @@
     var r = { id: id("RET"), requeteId: requeteId || null, affilieId: a.id, montant: montant, devise: "XAF", etat: "demandé", creeA: db.t, approuvePar: null, compensation: false, histoire: [{ t: db.t, e: "Demandé" }], numero: "MTN ****0000 (fictif)" };
     db.retraits.unshift(r); trace(a.nom, "demande de retrait", r.id, fcfa(montant) + " bloqués"); sauver(); return { ok: true, retrait: r };
   }
+  function retraitCouvert(r) {
+    var s = soldes(r.affilieId), total = s.lignes.reduce(function (t, l) { return t + l.dispo; }, 0);
+    return total >= s.bloque + s.verse;
+  }
   function intervenants(r) {
     var cos = db.commissions.filter(function (x) { return x.affilieId === r.affilieId; }), ids = {};
     cos.forEach(function (co) { if (co.validePar) { ids[co.validePar] = "valideur de la commission"; } var c = commande(co.commandeId); ids[c.saisiePar] = ids[c.saisiePar] || "agent ayant saisi la vente"; });
     return ids;
   }
   function approuver(rid, uid, opts) {
+    rafraichir();
     var r = db.retraits.filter(function (x) { return x.id === rid; })[0], u = user(uid);
     if (!peut(uid, "approuver") || !r) { return { ok: false, code: "interdit", message: "Action non autorisée pour votre rôle." }; }
+    if (r.etat === "approuvé" && r.attend2 && (r.approbateurs || []).indexOf(uid) < 0) {
+      if (!retraitCouvert(r)) { return { ok: false, code: "solde", message: "Le solde disponible ne couvre plus ce retrait." }; }
+      r.approbateurs.push(uid); r.attend2 = false; r.histoire.push({ t: db.t, e: "Seconde approbation par une autre personne" }); trace(u.nom, "approbation 2/2", rid); sauver(); return { ok: true };
+    }
     if (r.etat !== "demandé") { return { ok: false, code: "etat", message: "Ce retrait est déjà " + r.etat + "." }; }
     if (u.affilieId && u.affilieId === r.affilieId) { return { ok: false, code: "auto", message: "Vous ne pouvez pas approuver votre propre demande." }; }
     var conflit = intervenants(r)[uid];
@@ -308,8 +333,9 @@
       if (db.params.petiteEquipe && u.role === "admin" && opts && opts.compensation) { r.compensation = true; trace(u.nom, "contrôle compensatoire", r.id, "approbation avec " + conflit + " : revue a posteriori obligatoire"); }
       else { return { ok: false, code: "separation", message: "Séparation des tâches : vous êtes " + conflit + ". Un autre rôle doit approuver." + (db.params.petiteEquipe ? " (Petite équipe : l'administrateur peut approuver avec contrôle compensatoire.)" : "") }; }
     }
-    if (db.params.doubleValidation && !(opts && opts.secondApprobateur)) { r.etat = "approuvé"; r.approuvePar = uid; r.attend2 = true; r.histoire.push({ t: db.t, e: "Première approbation (double validation simulée)" }); trace(u.nom, "approbation 1/2", rid); sauver(); return { ok: true, attend2: true }; }
-    r.etat = "approuvé"; r.approuvePar = uid; r.histoire.push({ t: db.t, e: "Approuvé" }); trace(u.nom, "approbation", rid); sauver(); return { ok: true };
+    if (!retraitCouvert(r)) { return { ok: false, code: "solde", message: "Le solde disponible ne couvre plus ce retrait (remboursement ou ajustement) : approbation impossible." }; }
+    if (db.params.doubleValidation) { r.etat = "approuvé"; r.approuvePar = uid; r.approbateurs = [uid]; r.attend2 = true; r.histoire.push({ t: db.t, e: "Première approbation (double validation simulée)" }); trace(u.nom, "approbation 1/2", rid); sauver(); return { ok: true, attend2: true }; }
+    r.etat = "approuvé"; r.approbateurs = [uid]; r.approuvePar = uid; r.histoire.push({ t: db.t, e: "Approuvé" }); trace(u.nom, "approbation", rid); sauver(); return { ok: true };
   }
   function refuser(rid, uid, motif) {
     var r = db.retraits.filter(function (x) { return x.id === rid; })[0];
@@ -318,8 +344,11 @@
     r.etat = "refusé"; r.histoire.push({ t: db.t, e: "Refusé : " + motif }); trace(user(uid).nom, "refus", rid, motif); sauver(); return { ok: true };
   }
   function traiter(rid, uid) {
+    rafraichir();
     var r = db.retraits.filter(function (x) { return x.id === rid; })[0];
     if (!peut(uid, "traiter") || !r || r.etat !== "approuvé") { return { ok: false, message: "Action impossible : le retrait doit être approuvé." }; }
+    if (r.attend2) { return { ok: false, code: "double", message: "Seconde validation requise avant le traitement." }; }
+    if (!retraitCouvert(r)) { return { ok: false, code: "solde", message: "Le solde disponible ne couvre plus ce retrait : traitement bloqué, revue nécessaire." }; }
     r.etat = "en traitement"; r.histoire.push({ t: db.t, e: "Envoi au prestataire (simulé)" });
     var res = db.sim.prestataire;
     r.etat = res === "ok" ? "confirmé" : res === "echec" ? "échoué" : "à vérifier";
@@ -330,6 +359,7 @@
     var r = db.retraits.filter(function (x) { return x.id === rid; })[0];
     if (!peut(uid, "rapprocher") || !r || r.etat !== "à vérifier") { return { ok: false, message: "Action impossible." }; }
     if (r.approuvePar === uid) { return { ok: false, code: "separation", message: "Le rapprochement doit être fait par une autre personne que l'approbateur." }; }
+    if (resolution !== "confirme" && resolution !== "echec") { return { ok: false, code: "resolution", message: "Résolution inconnue : le retrait reste à vérifier." }; }
     if (!String(piece || "").trim()) { return { ok: false, code: "piece", message: "Indiquez la pièce du prestataire (référence du relevé)." }; }
     r.etat = resolution === "confirme" ? "confirmé" : "échoué"; r.histoire.push({ t: db.t, e: "Rapproché : " + r.etat + " (pièce " + piece + ")" });
     trace(user(uid).nom, "rapprochement", rid, r.etat + " / " + piece); sauver(); return { ok: true };
@@ -353,6 +383,8 @@
 
   function majParams(champs, uid) {
     if (!peut(uid, "parametres")) { return { ok: false, message: "Action non autorisée." }; }
+    var BORNES = { tauxDemo: [0, 100], detentionH: [1, 72], plafondAbsoluH: [1, 168], tentativesRappel: [1, 10], maxActivesParNumero: [1, 10], objectifRappelMin: [1, 240], maxQte: [1, 10], lienConsultationJours: [1, 90] };
+    for (var kk in champs) { if (BORNES[kk]) { var n = Number(champs[kk]); if (!isFinite(n) || n < BORNES[kk][0] || n > BORNES[kk][1]) { return { ok: false, code: "borne", message: "Valeur hors limites pour " + kk + " (" + BORNES[kk][0] + " à " + BORNES[kk][1] + ")." }; } champs[kk] = n; } }
     Object.keys(champs).forEach(function (k) { if (String(db.params[k]) !== String(champs[k])) { trace(user(uid).nom, "paramètre", k, db.params[k] + " → " + champs[k]); db.params[k] = champs[k]; } });
     sauver(); return { ok: true };
   }
@@ -361,10 +393,12 @@
   function lienAffilie(code, pid, canal) { return "beauty.html?ref=" + encodeURIComponent(code) + (canal ? "&canal=" + canal : "") + "#/produit/" + (pid || "kaly"); }
   function attribuerManuel(rid, code, motif, uid) {
     var r = resa(rid); if (!peut(uid, "attribuer") || !r) { return { ok: false, message: "Action non autorisée." }; }
+    if (!affilie(String(code || "").toUpperCase())) { return { ok: false, code: "affilie", message: "Code affilié inconnu." }; }
+    code = String(code).toUpperCase();
     if (!String(motif || "").trim()) { return { ok: false, code: "motif", message: "Un motif est obligatoire." }; }
     if (r.attribution) { return { ok: false, code: "deja", message: "Une attribution existe déjà : pas de cumul." }; }
     r.attribution = affilie(code).code; var c = r.commandeId && commande(r.commandeId);
-    if (c) { c.attribution = r.attribution; db.commissions.push({ id: id("COM"), commandeId: c.id, affilieId: affilie(code).id, validePar: null, annulee: false, ajustement: 0 }); }
+    if (c) { c.attribution = r.attribution; db.commissions.push({ id: id("COM"), commandeId: c.id, affilieId: affilie(code).id, validePar: null, annulee: false, ajustement: 0, taux: db.params.tauxDemo }); }
     trace(user(uid).nom, "attribution manuelle", rid, code + " — motif : " + motif); sauver(); return { ok: true };
   }
 
