@@ -1,0 +1,76 @@
+/* NÉVARYS BEAUTY — LOT 01 phase D — prototype interactif : mise en page propre au prototype.
+   Les composants viennent de ../../phase-C/design-system/composants.css ; aucun style en ligne (CSP). */
+html { scroll-padding-bottom: 8rem; scroll-padding-top: 1rem; }
+html.fige, html.fige body { overflow: hidden; }
+body { min-height: 100dvh; background: var(--nx-nocturne); }
+.coque { max-width: var(--nx-contenu-max); margin: 0 auto; padding: var(--nx-sp-4); padding-bottom: 7rem; display: flex; flex-direction: column; gap: var(--nx-sp-4); }
+.coque > main#vue { display: flex; flex-direction: column; gap: var(--nx-sp-4); padding: 0; flex-wrap: nowrap; align-items: stretch; }
+#vue h1 { font-size: var(--nx-t-xl); }
+#vue h1:focus { outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bandeau-proto { background: var(--nx-imperial); border-bottom: 1px solid var(--nx-or); padding: var(--nx-sp-2) var(--nx-sp-4); font-size: var(--nx-t-xs); color: var(--nx-texte-2); }
+.bandeau-proto strong { color: var(--nx-or-clair); }
+.entete-app { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--nx-sp-2); padding: var(--nx-sp-3) 0; border-bottom: 1px solid var(--nx-filet); }
+.entete-app nav { display: flex; flex-wrap: wrap; gap: 0 var(--nx-sp-3); }
+.entete-app a { display: inline-flex; align-items: center; min-height: var(--nx-cible); }
+.grille-produits { display: grid; gap: var(--nx-sp-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 359px) { .grille-produits { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 768px) { .grille-produits { grid-template-columns: repeat(4, minmax(0, 1fr)); } .fiche { display: grid; grid-template-columns: 1fr 1fr; gap: var(--nx-sp-5); align-items: start; } }
+.fiche > * { min-width: 0; }
+.carte-p { display: flex; flex-direction: column; gap: var(--nx-sp-2); border: 1px solid var(--nx-filet); border-radius: var(--nx-r-m); padding: var(--nx-sp-3); background: var(--nx-s1); min-width: 0; }
+.carte-p a.nom { color: var(--nx-texte); font-weight: 700; min-height: var(--nx-cible); display: flex; align-items: center; }
+.hero { display: grid; gap: var(--nx-sp-4); background: var(--nx-imperial); border: 1px solid var(--nx-filet); border-radius: var(--nx-r-l); padding: var(--nx-sp-4); }
+@media (min-width: 768px) { .hero { grid-template-columns: 1fr 1fr; align-items: center; } }
+.rassurance { display: flex; flex-wrap: wrap; gap: var(--nx-sp-2); list-style: none; margin: 0; padding: 0; }
+.rassurance li { background: var(--nx-s2); border: 1px solid var(--nx-contour); border-radius: var(--nx-r-pilule); padding: var(--nx-sp-1) var(--nx-sp-3); font-size: var(--nx-t-xs); }
+.etapes { margin: 0; padding-left: var(--nx-sp-5); display: grid; gap: var(--nx-sp-2); }
+/* Barre persistante : réellement fixée au bas de la fenêtre */
+.barre-fixe { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--nx-z-colle); background: var(--nx-s2); border-top: 1px solid var(--nx-or); padding: var(--nx-sp-3) var(--nx-sp-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--nx-sp-3); }
+.barre-fixe .btn { flex: 1 1 10rem; }
+.barre-fixe .info-barre { min-width: 0; display: grid; }
+/* Dialogue / feuille du bas */
+.dlg-voile { position: fixed; inset: 0; z-index: var(--nx-z-feuille); background: rgba(0, 0, 0, .6); display: flex; align-items: flex-end; justify-content: center; }
+.dlg { background: var(--nx-s1); border: 1px solid var(--nx-or); border-radius: var(--nx-r-l) var(--nx-r-l) 0 0; width: 100%; max-width: 40rem; max-height: 92dvh; display: flex; flex-direction: column; box-shadow: var(--nx-ombre); }
+.dlg-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--nx-sp-3); padding: var(--nx-sp-3) var(--nx-sp-4); border-bottom: 1px solid var(--nx-filet); }
+.dlg-corps { overflow-y: auto; padding: var(--nx-sp-4); display: flex; flex-direction: column; gap: var(--nx-sp-3); overscroll-behavior: contain; }
+@media (min-width: 768px) { .dlg-voile { align-items: center; } .dlg { border-radius: var(--nx-r-l); } }
+.resume-erreurs { border: 3px solid var(--nx-erreur); border-radius: var(--nx-r-m); padding: var(--nx-sp-3); background: rgba(235, 87, 87, .14); }
+.resume-erreurs ul { margin: var(--nx-sp-2) 0 0; padding-left: var(--nx-sp-5); }
+.toast { position: fixed; left: var(--nx-sp-4); right: var(--nx-sp-4); bottom: 6rem; z-index: var(--nx-z-toast); background: var(--nx-s3); border: 1px solid var(--nx-or); border-radius: var(--nx-r-m); padding: var(--nx-sp-3); }
+.toast[hidden] { display: none; }
+/* Simulateur : banc d'essai, hors interface produit */
+.sim { border: 2px dashed var(--nx-or); border-radius: var(--nx-r-m); background: var(--nx-s1); padding: var(--nx-sp-3); }
+.sim summary { min-height: var(--nx-cible); display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--nx-or-clair); }
+.sim .rang { margin-top: var(--nx-sp-2); }
+.sim select { min-height: var(--nx-cible); }
+.sim label { display: flex; flex-direction: column; gap: var(--nx-sp-1); font-size: var(--nx-t-xs); }
+/* Administration */
+.admin { display: grid; gap: var(--nx-sp-4); }
+.admin nav.rubriques { display: none; }
+.admin-mobile-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--nx-z-colle); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--nx-s2); border-top: 1px solid var(--nx-or); }
+.admin-mobile-nav a, .admin-mobile-nav button { min-height: 56px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 var(--nx-sp-1); font: inherit; font-size: var(--nx-t-xs); color: var(--nx-or-clair); background: transparent; border: 0; border-right: 1px solid var(--nx-filet); cursor: pointer; text-decoration: none; }
+.admin-mobile-nav [aria-current="page"] { background: var(--nx-or); color: var(--nx-sur-or); font-weight: 800; }
+@media (min-width: 1024px) {
+  .admin { grid-template-columns: 16rem minmax(0, 1fr); align-items: start; }
+  .admin nav.rubriques { display: block; position: sticky; top: var(--nx-sp-4); }
+  .admin-mobile-nav { display: none; }
+  .coque { padding-bottom: var(--nx-sp-6); }
+}
+nav.rubriques ul { list-style: none; margin: 0; padding: var(--nx-sp-2); display: grid; gap: var(--nx-sp-1); background: var(--nx-s1); border: 1px solid var(--nx-filet); border-radius: var(--nx-r-m); }
+nav.rubriques a { display: flex; align-items: center; min-height: var(--nx-cible); padding: 0 var(--nx-sp-3); border-radius: var(--nx-r-s); text-decoration: none; }
+nav.rubriques a[aria-current="page"] { background: var(--nx-or); color: var(--nx-sur-or); font-weight: 800; }
+.tuiles { display: grid; gap: var(--nx-sp-3); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.tuile { background: var(--nx-s1); border: 1px solid var(--nx-filet); border-radius: var(--nx-r-m); padding: var(--nx-sp-3); display: grid; gap: var(--nx-sp-1); }
+.tuile b { font-size: var(--nx-t-xl); font-family: var(--nx-police-titre); }
+.axes { display: grid; gap: var(--nx-sp-2); grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); margin: 0; }
+.axes div { border: 1px solid var(--nx-contour); border-radius: var(--nx-r-s); padding: var(--nx-sp-2); display: grid; gap: var(--nx-sp-1); min-width: 0; }
+.axes dt { font-size: var(--nx-t-xs); color: var(--nx-texte-2); }
+.axes dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.liste li .btn, .liste li .rang { align-self: flex-start; }
+.mesure { font-size: var(--nx-t-xs); color: var(--nx-texte-2); overflow-wrap: anywhere; }
+.liens-banc { display: flex; flex-wrap: wrap; gap: var(--nx-sp-2); }
+.liens-banc a { display: inline-flex; align-items: center; min-height: var(--nx-cible); padding: 0 var(--nx-sp-3); border: 1px solid var(--nx-contour); border-radius: var(--nx-r-pilule); }
+input[type="text"], input[type="tel"], input[type="number"], input[type="search"], select, textarea { font: inherit; }
+.admin > main#vue { display: flex; flex-direction: column; gap: var(--nx-sp-4); padding: 0; flex-wrap: nowrap; align-items: stretch; min-width: 0; }
+.coque > #pied footer.pied { margin: 0; }
+.entete-app label { display: flex; flex-direction: column; gap: var(--nx-sp-1); }
