@@ -33,3 +33,17 @@ Collecte (encaissement client) et retrait (versement affilié) sont DEUX flux di
 
 ## 8. Décisions à arbitrer (propriétaire)
 Taux de commission ; arrondi ; seuil de double approbation ; délai de disponibilité ; plafonds de retrait ; règle de suspension ; traitement des affiliés suspendus pour les droits acquis ; litiges (procédure, délais) ; fenêtre de rétractation ; rôle des contrôles compensatoires en petite équipe.
+
+
+## 9. Corrections issues de la revue E2 (agent, pas audit humain)
+- **Séquence d'exécution d'un retrait (anti double versement)** : (1) transaction courte : verrou, recontrôle du solde et du statut d'affilié, passage `approuvé → en_traitement`, génération de `reference_marchande` et écriture d'une INTENTION durable ; COMMIT ; (2) APPEL au prestataire HORS transaction et hors verrou ; (3) transaction : enregistrement du résultat. Contrainte `UNIQUE` partielle : au plus UNE tentative non résolue par retrait ; interdit de relancer tant que la précédente n'est pas résolue ; un « échoué » n'est valide que s'il vient du prestataire ou du rapprochement avec pièce.
+- **Sortie de `à_vérifier`** : exige la pièce prestataire ET deux personnes distinctes (le rapprocheur n'est ni demandeur, ni approbateur, ni exécutant). C'est le point de fraude interne le plus sensible.
+- **Dette** : l'invariant `solde ≥ 0` s'applique aux comptes « disponible » et « bloqué » ; la dette est un compte à part. Ordre d'imputation (à arbitrer LOT 05) : commissions futures de l'affilié, plus ancienne d'abord. Un délai avant versement est une CONDITION DE SÉCURITÉ (réduit l'exposition aux remboursements), sa durée est à arbitrer. Sort d'une dette à la clôture ou à la suspension d'un affilié, prescription : décisions propriétaire + conseil juridique.
+- **Changement de numéro de retrait** : contrôle, pas seulement signal : gel (durée à arbitrer), notification à l'affilié, nouvelle vérification (MFA affilié recommandé avant tout retrait, à décider ; sans elle, une prise de compte permet de détourner des commissions).
+- **Séparation des tâches au niveau service/modèle** : un utilisateur ne peut pas cumuler, pour un même retrait ou une même commission, les rôles demandeur, approbateur, exécutant, valideur ; contrôle fait dans le service (pas seulement dans l'interface) ; la question « approuver puis exécuter par la même personne » reste ouverte (DP-2 : contrôle compensatoire seulement après arbitrage au LOT 05).
+- **Clés** : `cle_unique` du livre et clés d'idempotence de retrait sont construites de façon DÉTERMINISTE par le serveur (type + identifiant d'objet + étape), jamais fournies par le client ; clé de demande de retrait unique PAR affilié.
+- **Immuabilité** : `AttributionVente` est immuable après `fige_le` (correction par écriture compensatoire). L'expression « délai de rétractation » est une notion juridique : ne pas l'employer sans avis ; parler de « délai de sécurité avant disponibilité » (à arbitrer).
+- **« Un seul retrait à vérifier à la fois »** : PAR affilié (pas global) ; sinon déni de service interne.
+- **Webhook** : voir 03 §8 (horodatage, état « reçu non traité », relecture du statut).
+- **Vérification de numéro** : l'essai à montant minimal peut révéler le nom du titulaire : à traiter au LOT 06 ; ne pas stocker ce nom sans base juridique.
+- **Registre** : DEC-233 (affiliation prioritaire sans cumul) existe dans docs/production/DECISIONS.txt (vérifié).
