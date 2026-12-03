@@ -59,10 +59,10 @@ body { min-height: 100dvh; background: var(--nx-nocturne); }
 nav.rubriques ul { list-style: none; margin: 0; padding: var(--nx-sp-2); display: grid; gap: var(--nx-sp-1); background: var(--nx-s1); border: 1px solid var(--nx-filet); border-radius: var(--nx-r-m); }
 nav.rubriques a { display: flex; align-items: center; min-height: var(--nx-cible); padding: 0 var(--nx-sp-3); border-radius: var(--nx-r-s); text-decoration: none; }
 nav.rubriques a[aria-current="page"] { background: var(--nx-or); color: var(--nx-sur-or); font-weight: 800; }
-.tuiles { display: grid; gap: var(--nx-sp-3); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.tuiles { display: grid; gap: var(--nx-sp-3); grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }
 .tuile { background: var(--nx-s1); border: 1px solid var(--nx-filet); border-radius: var(--nx-r-m); padding: var(--nx-sp-3); display: grid; gap: var(--nx-sp-1); }
 .tuile b { font-size: var(--nx-t-xl); font-family: var(--nx-police-titre); }
-.axes { display: grid; gap: var(--nx-sp-2); grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); margin: 0; }
+.axes { display: grid; gap: var(--nx-sp-2); grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); margin: 0; }
 .axes div { border: 1px solid var(--nx-contour); border-radius: var(--nx-r-s); padding: var(--nx-sp-2); display: grid; gap: var(--nx-sp-1); min-width: 0; }
 .axes dt { font-size: var(--nx-t-xs); color: var(--nx-texte-2); }
 .axes dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
@@ -74,3 +74,13 @@ input[type="text"], input[type="tel"], input[type="number"], input[type="search"
 .admin > main#vue { display: flex; flex-direction: column; gap: var(--nx-sp-4); padding: 0; flex-wrap: nowrap; align-items: stretch; min-width: 0; }
 .coque > #pied footer.pied { margin: 0; }
 .entete-app label { display: flex; flex-direction: column; gap: var(--nx-sp-1); }
+.sim select, .entete-app select { max-width: 100%; min-width: 0; }
+.sim label, .entete-app label { min-width: 0; max-width: 100%; }
+.bandeau-proto a, .petit-lien, #vue > a.petit, #vue a.petit { display: inline-flex; align-items: center; min-height: var(--nx-cible); }
+.barre-fixe { flex-wrap: nowrap; }
+.barre-fixe .btn { flex: 0 0 auto; min-width: 8rem; }
+.barre-fixe .info-barre { flex: 1 1 auto; }
+.barre-fixe .info-barre b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--nx-t-xs); }
+.entete-app select, .sim select, .admin select { min-height: var(--nx-cible-champ); }
+#vue select { min-height: var(--nx-cible-champ); max-width: 100%; }
+.liste li .rang { align-self: stretch; } .liste li .btn { max-width: 100%; }

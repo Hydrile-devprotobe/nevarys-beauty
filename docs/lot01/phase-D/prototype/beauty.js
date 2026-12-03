@@ -5,6 +5,8 @@
   var ACC = (P.acc || "c1").toLowerCase(), FORM = (P.form || "a").toLowerCase();
   var attribution = null;
   var brouillon = { prenom: "", nom: "", tel: "", ville: "Douala", villeAutre: "", quartier: "", varianteId: null, qte: 1 };
+  try { var bs = JSON.parse(sessionStorage.getItem("nx-brouillon") || "null"); if (bs) { brouillon = Object.assign(brouillon, bs); } } catch (e) { /* ignoré */ }
+  function garder() { try { sessionStorage.setItem("nx-brouillon", JSON.stringify(brouillon)); } catch (e) { /* ignoré */ } }
   var erreurs = {}, cle = null, envoi = false, alerteForm = "";
   var M = window.NXM = { t0: performance.now(), clics: 0, touches: 0, defil: 0, erreurs: 0, parcours: [] };
 
@@ -82,9 +84,9 @@
     h += '<button type="submit" class="btn"' + (envoi ? ' aria-disabled="true"' : "") + ">" + (envoi ? "Envoi en cours…" : "Réserver") + "</button></form>";
     return h;
   }
-  UI.action("qte", function (el) { brouillon.qte = Math.max(1, Math.min(NX.db.params.maxQte, brouillon.qte + parseInt(el.getAttribute("data-d"), 10))); rafraichirForm(el); });
+  UI.action("qte", function (el) { brouillon.qte = Math.max(1, Math.min(NX.db.params.maxQte, brouillon.qte + parseInt(el.getAttribute("data-d"), 10))); garder(); rafraichirForm(el); });
   UI.action("saisie", function (f, ev) {
-    var v = UI.valeurs(f); ["prenom", "nom", "tel", "ville", "villeAutre", "quartier", "varianteId"].forEach(function (k) { if (v[k] !== undefined) { brouillon[k] = v[k]; } });
+    var v = UI.valeurs(f); ["prenom", "nom", "tel", "ville", "villeAutre", "quartier", "varianteId"].forEach(function (k) { if (v[k] !== undefined) { brouillon[k] = v[k]; } }); garder();
     if (ev.target.name === "ville" || ev.target.name === "varianteId") { rafraichirForm(f); }
   });
   function rafraichirForm(depuis) {
@@ -104,7 +106,7 @@
     envoi = true; var r = NX.reserver(d); envoi = false;
     if (r.ok) {
       M.parcours.push({ ms: Math.round(performance.now() - M.t0), clics: M.clics, touches: M.touches, defil: M.defil, erreurs: M.erreurs, variante: FORM, accueil: ACC }); M.derniere = M.parcours[M.parcours.length - 1];
-      cle = null; var rid = r.reservation.id; brouillon = { prenom: "", nom: "", tel: "", ville: "Douala", villeAutre: "", quartier: "", varianteId: null, qte: 1 };
+      cle = null; var rid = r.reservation.id; brouillon = { prenom: "", nom: "", tel: "", ville: "Douala", villeAutre: "", quartier: "", varianteId: null, qte: 1 }; garder();
       if (UI.dialogueOuvert()) { UI.fermerDialogue(true); }
       location.hash = "#/confirmation/" + rid; return;
     }

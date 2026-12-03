@@ -21,7 +21,7 @@ nav.sommaire { padding: var(--nx-sp-2) var(--nx-sp-4); background: var(--nx-s1);
 nav.sommaire a { display: inline-flex; align-items: center; min-height: var(--nx-cible); padding: 0 var(--nx-sp-2); }
 main { padding: var(--nx-sp-3); display: flex; flex-wrap: wrap; gap: var(--nx-sp-5); align-items: flex-start; }
 .evitement { position: absolute; left: -9999px; }
-.evitement:focus { left: var(--nx-sp-2); top: var(--nx-sp-2); background: var(--nx-soyeux); color: var(--nx-nocturne); padding: var(--nx-sp-2); z-index: 99; }
+.evitement:focus { min-height: var(--nx-cible); display: inline-flex; align-items: center; left: var(--nx-sp-2); top: var(--nx-sp-2); background: var(--nx-soyeux); color: var(--nx-nocturne); padding: var(--nx-sp-2); z-index: 99; }
 figure.ecran { margin: 0; width: min(100%, 390px); background: var(--nx-nocturne); border: 1px solid var(--nx-filet); border-radius: var(--nx-r-l); overflow: hidden; }
 figure.ecran.moyen { width: min(100%, 720px); }
 figure.ecran.large { width: min(100%, 1100px); }
@@ -158,10 +158,10 @@ table.t th { background: var(--nx-s2); }
 
 /* Revue C2 : images fluides, prix insécable, grille à 1 colonne sous 360 px, défilement sous barre persistante */
 img { max-width: 100%; height: auto; }
-.prix { white-space: nowrap; }
+.barre-persistante .prix, .barre-fixe .prix { white-space: nowrap; }
 html { scroll-padding-bottom: 7rem; }
 @media (max-width: 359px) { .grille { grid-template-columns: minmax(0, 1fr); } }
-.btn { overflow-wrap: normal; hyphens: none; }
+.btn { overflow-wrap: break-word; hyphens: manual; }
 
 /* Phase D (revue C2 m-5) : états survol, actif et désactivé complétés */
 .btn.tert:hover, .btn.tert:active { background: var(--nx-s3); }
