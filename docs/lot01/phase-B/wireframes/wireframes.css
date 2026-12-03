@@ -82,6 +82,11 @@ figure.ecran a:not(.btn):not(.menu-bas a){display:inline-flex;align-items:center
 .marque{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#000;color:#fff;font-size:.7rem;font-weight:700;vertical-align:middle}
 .bandeau{background:#ddd;border-bottom:1px solid #999;padding:6px 10px;font-size:.8rem;text-align:center}
 .vide{border:1.5px dashed #888;padding:16px;text-align:center;color:#444;border-radius:8px}
+.sanspad{padding:0}
+.m0{margin:0}
+.m4{margin:4px 0}
+.casse{word-break:break-all}
+.liste-num{margin:0;padding-left:18px}
 .deux{display:grid;gap:12px;grid-template-columns:1fr}
 @media (min-width:768px){.deux{grid-template-columns:1fr 1fr}.grille.trois{grid-template-columns:repeat(3,minmax(0,1fr))}.grille.quatre{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:1024px){.grille.trois{grid-template-columns:repeat(3,minmax(0,1fr))}}
