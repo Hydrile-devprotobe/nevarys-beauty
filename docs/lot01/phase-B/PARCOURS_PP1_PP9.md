@@ -7,13 +7,17 @@ Décisions de référence : DEC-201 à DEC-239 (`docs/production/DECISIONS.txt`)
 ## 0. Principes transversaux
 
 1. **Un seul moteur** (Django/PostgreSQL) ; quatre expériences : BEAUTY, WORKSHOP, ÉQUIPE (dans WORKSHOP selon permissions), AFFILIÉS.
-2. **Cinq axes d'état indépendants** (option A7, noms à valider) :
+2. **Six axes d'état indépendants** (option A7 + livraison séparée ; noms à valider) :
    - Réservation : `reçue → rappelée → confirmée` ou `annulée` / `expirée` (+ `convertie en commande`).
-   - Commande : `confirmée → en préparation → remise au livreur → livrée` ou `annulée`.
+   - Commande : `confirmée → en préparation` ou `annulée`.
+   - Livraison : `préparée → remise au livreur → livrée` ou `échec de livraison` (retour du stock ; effet sur la commission : cas C-10).
    - Encaissement : `non encaissé → en attente → encaissé` ou `échoué` / `remboursé`.
    - Commission : `en attente → disponible → bloquée pour retrait → versée` ou `annulée` / `ajustée`.
    - Retrait : `demandé → approuvé → en traitement → confirmé` ou `échoué` / `à vérifier` / `refusé`.
-3. **Origine ≠ attribution** : origine = canal de saisie (autonome, téléphone, WhatsApp, affilié) ; attribution = affilié à l'origine de la vente (aucune ou un affilié). L'attribution est conservée quand un agent assiste.
+3. **Origine d'entrée ≠ attribution** (corrige l'incohérence relevée par la revue) :
+   - Origine d'entrée (immuable) : **Direct** (le client réserve seul, sans lien d'affilié), **Téléphone** (le client appelle, l'agent saisit), **WhatsApp** (le client écrit, l'agent saisit), **Affilié** (le client réserve via le lien personnel d'un affilié).
+   - Attribution : aucune, ou un affilié (automatique pour l'origine « Affilié » ; **manuelle, motivée, journalisée** pour Téléphone/WhatsApp). L'affilié ne saisit aucune donnée client.
+   - La saisie assistée par un agent est un attribut séparé : elle ne remplace ni l'origine d'entrée ni l'attribution.
 4. **Langage public sans terme interne** : Reçue, Confirmée, En préparation, En livraison, Livrée, Annulée, Expirée.
 5. **Jamais de succès présumé** : un statut inconnu d'un prestataire devient « À vérifier ».
 6. **Aucun PIN Mobile Money** demandé ni stocké. Aucun envoi automatique via `wa.me` (l'utilisateur appuie sur Envoyer).
@@ -28,6 +32,7 @@ Décisions de référence : DEC-201 à DEC-239 (`docs/production/DECISIONS.txt`)
 - **Champs** : 5 saisies + format et quantité (1 à 2 touches) ; **sans** compte, e-mail, opérateur, panier ni paiement.
 - **Règles** : validation à la soumission avec résumé d'erreurs et message près du champ ; téléphone validé après saisie complète ; saisies conservées ; bouton désactivé seulement pendant l'envoi ; idempotence serveur contre la double soumission.
 - **Cas limites** : stock limité ou indisponible (B06) ; ville hors liste sans promesse de livraison (B04) ; quartier absent accepté et vérifié par téléphone ; limite de 3 réservations actives par numéro (B07) ; hors horaires (B05) ; perte de connexion (B08) ; format de téléphone invalide (B03).
+- **Mesure du banc d'essai** (wireframe B01, fenêtre 844 px, photo 16/9) : premier champ à ~835 px du haut de l'écran, bouton « Réserver » à ~1 490 px : le formulaire complet ne tient pas sur un écran. Alternatives à comparer en phase C/D : bouton collant « Réserver » ouvrant une feuille du bas ; formulaire avant la description ; photo réduite. *Hypothèse HB-01.*
 - **Mesure à faire (jamais présumée)** : temps de la fiche à la confirmation (< 60 s visé), clics, écrans, réussite, erreurs, abandons, compréhension. *Hypothèse non vérifiée.*
 
 ## 2. PP2 — Confirmation et suivi sécurisé (client)
@@ -69,9 +74,14 @@ Décisions de référence : DEC-201 à DEC-239 (`docs/production/DECISIONS.txt`)
 - Montant demandé « bloqué pour retrait » immédiatement (anti double demande) ; un retrait « à vérifier » bloque une nouvelle tentative pour la même demande (anti double versement) ; rapprochement avec le relevé du prestataire.
 - Parrainage historique en points et affiliation par commissions : **un seul mécanisme par vente attribuée** (priorité à l'affiliation, DEC-233) ; cas de conflit et attribution manuelle auditée : règles à valider au LOT 04.
 
+## 6bis. Écrans d'administration ajoutés après la revue
+
+- W08 *Affiliés (administration)* : vendeurs, inscriptions à valider, **validation des commissions**, attribution manuelle. - W09 *Équipe* : membres, rôles, journal de sécurité. - F03 *Rapprochement* des retraits « À vérifier ». - W07 *Ajouter un produit*. - A00 *Connexion et inscription d'un affilié*.
+- **Séparation des fonctions** (option, sans seuil) : approbateur du retrait ≠ demandeur ≠ agent ayant saisi la vente ≠ validateur de la commission ; rapprochement par un rôle distinct de l'approbation.
+
 ## 7. PP7 — Gestion rapide produit, stock et prix (WORKSHOP)
 
-Écrans : W01, W02, W03, W04.
+Écrans : W01, W02, W03, W04, W07.
 - Six actions rapides sur l'Accueil : ajouter un produit ; modifier prix/stock ; consulter les réservations ; confirmer une commande ; consulter les encaissements ; traiter les retraits.
 - L'action « prix » est liée à la permission de prix ; une action non autorisée n'est pas affichée ; l'adresse tapée à la main répond « Accès refusé » (W06).
 
@@ -92,7 +102,7 @@ Décisions de référence : DEC-201 à DEC-239 (`docs/production/DECISIONS.txt`)
 
 | Largeur | BEAUTY | WORKSHOP / ÉQUIPE | AFFILIÉS |
 |---|---|---|---|
-| 320 à 430 px | une colonne ; formulaire d'un seul bloc ; en-tête minimal | barre inférieure 4 entrées + « Plus » (7 rubriques) | barre inférieure 4 entrées |
+| 320 à 430 px | une colonne ; formulaire d'un seul bloc ; en-tête minimal | barre inférieure personnalisée par rôle (3 tâches + « Plus » = les 7 rubriques) | barre inférieure 4 entrées |
 | 768 px | deux colonnes sur la fiche (photo / formulaire) | navigation latérale repliable | une colonne élargie |
 | 1024 px et plus | deux colonnes ; grille 4 produits | navigation latérale permanente | idem |
 
@@ -108,9 +118,62 @@ Décisions de référence : DEC-201 à DEC-239 (`docs/production/DECISIONS.txt`)
 | E05 livraison | — | oui | non | oui | non | oui | oui | non | lecture |
 | F01 approbation retrait | — | non | non | non | oui (≠ demandeur) | oui (≠ demandeur) | oui (≠ demandeur) | non | lecture |
 | F02 encaissements | — | non | non | non | oui | oui | oui | non | lecture |
-| A01–A08 | — | non | non | non | non | non | non | oui (SES données) | non |
+| W07 ajouter un produit | — | non | oui | non | non | oui | oui | non | lecture |
+| W08 affiliés / valider commissions | — | non | non | non | oui | oui | oui | non | lecture |
+| W09 équipe (membres, rôles, journal) | — | non | non | non | non | non | oui | non | lecture (journal : rôles autorisés) |
+| F03 rapprochement des retraits | — | non | non | non | oui (rôle distinct de l'approbateur) | oui | oui | non | lecture |
+| A00–A08 | — | non | non | non | non | non | non | oui (SES données) | non |
 
 « lecture » = consultation seule (permission séparée). Cumul de rôles possible si autorisé ; contrôle systématiquement côté serveur.
+
+## 11bis. Correspondance des états internes vers les états publics (suivi client, B10)
+
+| Réservation | Commande | Livraison | État public |
+|---|---|---|---|
+| reçue ou rappelée | — | — | Reçue |
+| confirmée | — ou confirmée | — | Confirmée |
+| convertie | en préparation | préparée | En préparation |
+| convertie | en préparation | remise au livreur | En livraison |
+| convertie | — | livrée | Livrée |
+| annulée (client ou agent) | — | — | Annulée |
+| expirée | — | — | Expirée |
+| (échec de livraison) | — | échec | En livraison (message : « nous vous contactons ») |
+
+Aucun détail interne (états de paiement, montants incohérents, identifiants) n'est montré au client. **Glossaire des identifiants** : référence client `RSV-xxxx-xx` (non secrète, lisible) ; lien privé = jeton long non prédictible (secret) ; identifiants internes (commande, vente, retrait, affilié) : **opaques** dans les adresses et les écrans publics ou d'affilié (les exemples `NV-0042`, `R-0412`, `A-017` ne sont que des exemples de maquette ; la forme réelle est à spécifier en phase E).
+
+## 11ter. Sécurité et fraude : exigences issues de la revue indépendante (à spécifier en phase E ; aucune n'est implémentée)
+
+- Accaparement de stock : plafond par numéro **et** par appareil/IP, plafond global de stock réservable par produit, quantité maximale, limitation du débit ; le stock exact n'est pas affiché (« stock limité »).
+- Lien privé : permet de **voir et d'annuler** ; avertissement de partage en conséquence ; annulation avec confirmation en deux temps et, en option, contrôle des 4 derniers chiffres du téléphone ; en-têtes anti-fuite (non indexé, référent restreint), jeton masqué dans les journaux, changement d'adresse après le premier accès (option).
+- Récupération : rappel uniquement au numéro enregistré, script d'identification, journal, limitation du débit.
+- Affiliation : règles anti auto-attribution (même numéro, appareil ou adresse), délai de disponibilité, rapport des attributions manuelles, double validation en option.
+- Retraits : changement de numéro protégé (réauthentification, notification, délai de carence) ; « échoué » seulement sur échec final confirmé ; clé d'idempotence ; commission déjà versée puis annulée : report sur les retraits futurs (à définir).
+- Concurrence des agents : verrou souple expirant, reprise après délai avec notification et journal.
+- Authentification affilié : connexion, inscription avec validation, second facteur en option ; contrôle d'objet côté serveur.
+
+## 11quater. Cas limites : traitement dans la maquette ou renvoi
+
+| Cas | Traitement |
+|---|---|
+| C-01 doublon (même produit, autre numéro) | motif « Doublon » (E03) ; détection à spécifier |
+| C-02 numéro déjà utilisé par un affilié | alerte à spécifier (phase E) |
+| C-03 client annule pendant la confirmation | une seule transition gagne ; message (E03) |
+| C-04 expiration au moment de la confirmation | règle déterministe à spécifier (refus ou prolongation) |
+| C-05 stock modifié sous le réservé | refusé (W04) |
+| C-06 prix modifié | prix verrouillé à la réservation (E02, E04) |
+| C-07 liste d'attente | **retirée de la V1** |
+| C-08 produit désactivé / variante indisponible | B06 (partiel) ; à spécifier |
+| C-09 horaires modifiés / jours fériés | recalcul à spécifier (phase E) |
+| C-10 échec de livraison | retour du stock, effet sur la commission : à spécifier |
+| C-11 paiement partiel ou hors délai | à spécifier (LOT 06) |
+| C-12 plusieurs affiliés successifs | règle au LOT 04 |
+| C-13 affilié suspendu | W08 : suspension, jamais de suppression ; sort des commissions à définir |
+| C-14 deux demandes de retrait simultanées | montant bloqué immédiatement (A05) |
+| C-15 numéro client erroné | correction par le centre d'appels, journalisée |
+| C-16 fuseau | heure de Douala affichée systématiquement |
+| C-17 perte de connexion de l'agent | verrou expirant, actions idempotentes |
+| C-18 consultation seule | écrans d'action sans boutons : à maquetter en phase C |
+| C-19 compte à rebours accessible | à spécifier (annonce, pas de minuterie visuelle seule) |
 
 ## 12. Hypothèses ouvertes de la phase B (à tester, jamais présentées comme acquises)
 
@@ -131,3 +194,6 @@ Décisions de référence : DEC-201 à DEC-239 (`docs/production/DECISIONS.txt`)
 - DR-5 Double validation des retraits : critères de déclenchement (aucun seuil proposé).
 - DR-6 Règles d'attribution entre deux affiliés et d'attribution manuelle (LOT 04).
 - DR-7 Libellé monétaire : « FCFA » (usage local) ou « XAF » (code ISO).
+- DR-8 Libellés : « Réserver » (client) et « Confirmer avec le client » (agent) ; « Retrait d'argent » (et non « retrait ») ; rubrique « Équipe » précisée par « membres, rôles, journal ».
+- DR-9 Contrôle des 4 derniers chiffres du téléphone pour annuler via le lien (option) ; modalités du contrôle d'identité à la récupération.
+- DR-10 Forme du formulaire sur mobile : bloc sur la fiche (maquetté) ou bouton collant + feuille du bas (à comparer).

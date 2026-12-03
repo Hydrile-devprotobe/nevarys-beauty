@@ -62,3 +62,10 @@ LOT 01 — PHASE A (2026-12-02) : EXÉCUTÉE, EN ATTENTE DE VALIDATION
 Agents A1-A7 réellement exécutés (audits de code A1-A3 ; recherches A4-A7 : 46/47/25/26 documents). Fichiers internes : docs/lot01/phase-A/. Matrice des 77 sections WORKSHOP vers 7 rubriques : A2 (77 lignes, 16 quotidien / 61 avancé ; aucune suppression).
 Rapport consolidé TXT remis séparément (RAPPORT_LOT01_PHASE_A_NEVARYS.txt). Décisions à arbitrer AR-1 à AR-14. Phase B NON commencée ; aucune modification applicative.
 Git : branche actuelle ; tag local lot-00-cloture (push de tags refusé par l'environnement) ; référence c794b5f ; 4 domaines retirés (51 autorisés).
+
+=======================================================================
+LOT 01 — PHASE B (2026-12-03) : EXÉCUTÉE, EN ATTENTE DE VALIDATION
+=======================================================================
+Arbitrages AR-1 à AR-14 enregistrés (DEC-225 à DEC-239). Fichiers internes : docs/lot01/phase-B/PARCOURS_PP1_PP9.md et docs/lot01/phase-B/wireframes/ (index.html + 5 pages, 49 écrans basse fidélité, données fictives).
+Deux revues indépendantes (B1 cohérence : 21 incohérences, 15 risques, 19 cas limites ; B2 accessibilité : 1 bloquant, 16 importants, 15 mineurs) : corrections appliquées aux maquettes et aux parcours ; points restants listés dans le rapport.
+Aucune nouvelle recherche, aucun nouveau domaine. Phase C NON commencée ; aucun changement applicatif.

@@ -67,3 +67,7 @@ Registre consolidé des anomalies : rapports/LOT_00_BIS/REGISTRE_ANOMALIES_20261
 --- Clôture LOT 00 ---
 R-25  E  Décisions D-2 à D-7 non implémentées : la V1 n'existe pas encore (R-01 inchangé) ; hypothèses commerciales H-01 à H-10 non vérifiées (ANO-038).
 R-26  M  Sauvegarde de la base de développement (avant D-4M) stockée dans l'espace temporaire de la session : à refaire avant toute opération ultérieure.
+--- LOT 01 phase B ---
+R-27  E  Fraude sur commissions et retraits (auto-attribution, attribution manuelle, changement de numéro, double versement) : exigences d'atténuation consignées (PARCOURS §11ter), non implémentées.
+R-28  M  Lien privé = capacité de voir ET d'annuler : récupération et annulation à sécuriser (spécification phase E).
+R-29  M  Formulaire de réservation mobile : premier champ mesuré à ~835 px, bouton à ~1 490 px sur le banc d'essai : l'objectif < 60 s reste une hypothèse (HB-01).

@@ -1,12 +1,12 @@
 /* NÉVARYS BEAUTY — LOT 01 phase B — wireframes basse fidélité. Niveaux de gris : ils ne prouvent ni la performance ni la conformité finales. */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;font:16px/1.45 system-ui,Arial,sans-serif;color:#222;background:#e9e9e9}
+body{margin:0;font:100%/1.45 system-ui,Arial,sans-serif;color:#222;background:#e9e9e9}
 header.page{background:#222;color:#fff;padding:12px 16px}
 header.page h1{margin:0;font-size:1.1rem}
 header.page p{margin:4px 0 0;font-size:.85rem;color:#ccc}
 nav.sommaire{padding:8px 16px;background:#fff;border-bottom:1px solid #bbb;display:flex;flex-wrap:wrap;gap:4px 12px}
-nav.sommaire a{display:inline-block;min-height:44px;line-height:44px;color:#222}
+nav.sommaire a{display:inline-block;min-height:44px;line-height:44px;padding:0 8px;color:#222}
 main{padding:12px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 figure.ecran{margin:0;width:min(100%,390px);background:#fff;border:2px solid #333;border-radius:10px;overflow:hidden}
 figure.ecran.large{width:min(100%,1100px)}
@@ -20,11 +20,14 @@ figure.ecran>figcaption b{font-size:.9rem}
 .img.carre{aspect-ratio:1/1}
 .img.haut{min-height:200px}
 .img.ratio{aspect-ratio:4/3;min-height:0}
+.img.ban{aspect-ratio:16/9;min-height:0}
+.mobile-seul{display:flex}
+@media (min-width:768px){.mobile-seul{display:none}}
 h2.t,h3.t{margin:0;font-size:1.15rem}
 h3.t{font-size:1rem}
 .surtitre{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:#555}
 .prix{font-weight:700}
-.petit{font-size:.82rem;color:#444}
+.petit{font-size:.875rem;color:#333}
 .champ{display:flex;flex-direction:column;gap:4px}
 .champ label{font-weight:600}
 .champ .aide{font-size:.82rem;color:#444}
@@ -35,16 +38,17 @@ h3.t{font-size:1rem}
 .rang>*{flex:1 1 140px}
 .btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:8px 14px;border:2px solid #222;border-radius:8px;background:#222;color:#fff;font:inherit;font-weight:700;text-decoration:none;text-align:center;width:100%}
 .btn.sec{background:#fff;color:#222}
-.btn.tert{background:transparent;border-style:dashed}
-.btn.off{background:#bbb;border-color:#888;color:#555}
+.btn.tert{background:#fff;color:#222;border-style:dashed}
+.btn.off{background:#ddd;border-color:#555;color:#222}
 .btn.petit-b{width:auto;min-height:44px}
 .option{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border:1.5px solid #333;border-radius:8px}
 .option.choisi{border-width:3px;background:#eee}
 .option.inactif{border-style:dashed;color:#666}
 .stepper{display:inline-flex;align-items:center;border:1.5px solid #333;border-radius:8px;overflow:hidden}
-.stepper span{min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:700}
-.stepper span+span{border-left:1.5px solid #333}
-.badge{display:inline-block;padding:2px 8px;border:1.5px solid #333;border-radius:999px;font-size:.78rem;font-weight:600;background:#fff}
+.stepper button,.stepper output{min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;font:inherit;font-weight:700;background:#fff;border:0;color:#222}
+.stepper button+output,.stepper output+button{border-left:1.5px solid #333}
+.stepper output{border-right:1.5px solid #333}
+.badge{display:inline-block;padding:2px 8px;border:1.5px solid #333;border-radius:999px;font-size:.875rem;font-weight:600;background:#fff;color:#222;text-decoration:none}
 .badge.plein{background:#333;color:#fff}
 .badge.alerte{border-width:3px}
 .alerte{border:3px solid #000;padding:8px 10px;border-radius:6px;background:#f6f6f6}
@@ -63,8 +67,8 @@ table.t th{background:#eee}
 .scroll-x{overflow-x:auto}
 .liste li label{display:flex;align-items:center;gap:10px;min-height:48px}
 figure.ecran a:not(.btn):not(.menu-bas a){display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 4px}
-.menu-bas{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid #333;background:#fff;position:sticky;bottom:0}
-.menu-bas a{min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8rem;border-right:1px solid #aaa;color:#222;text-decoration:none;padding:2px}
+.menu-bas{margin:0 -12px -12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid #333;background:#fff;position:sticky;bottom:0}
+.menu-bas a{overflow-wrap:anywhere;min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.875rem;border-right:1px solid #aaa;color:#222;text-decoration:none;padding:2px}
 .menu-bas a:last-child{border-right:0}
 .tiroir{border:1.5px solid #333;border-radius:8px}
 .tiroir .item{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:6px 12px;border-bottom:1px solid #bbb}
@@ -81,6 +85,13 @@ figure.ecran a:not(.btn):not(.menu-bas a){display:inline-flex;align-items:center
 .deux{display:grid;gap:12px;grid-template-columns:1fr}
 @media (min-width:768px){.deux{grid-template-columns:1fr 1fr}.grille.trois{grid-template-columns:repeat(3,minmax(0,1fr))}.grille.quatre{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:1024px){.grille.trois{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.frise{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.frise li{border:1.5px solid #555;border-radius:8px;padding:6px 10px;font-size:.875rem}
+.frise li[aria-current=step]{border-width:3px;font-weight:700;background:#eee}
+.evitement{position:absolute;left:-9999px}
+.evitement:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
+fieldset.vertical{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+fieldset.vertical legend{padding:0;margin-bottom:4px}
 .legende{background:#fff;border:1.5px solid #555;border-radius:8px;padding:10px 12px;max-width:760px}
 .legende li{margin:4px 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
