@@ -238,6 +238,7 @@
   }
   function creerCommandeAssistee(d, uid) {
     if (!peut(uid, "assistee")) { return { ok: false, message: "Action non autorisée." }; }
+    if (d.refManuelle && !peut(uid, "attribuer")) { return { ok: false, code: "interdit", message: "L'attribution manuelle est réservée aux administrateurs." }; }
     if (d.refManuelle && !String(d.motif || "").trim()) { return { ok: false, code: "motif", message: "Un motif est obligatoire pour une attribution manuelle." }; }
     d.agent = uid; d.origine = d.origine || "Téléphone"; d.ref = d.refManuelle || d.ref || null;
     var x = reserver(d); if (!x.ok) { return x; }
@@ -250,7 +251,7 @@
 
   /* ——— Commission : base nette hors livraison, après remises et remboursements ——— */
   function baseCommande(c) { return Math.max(0, c.prixUnit * c.qte - c.remises - c.remboursements); }
-  function montantCommission(co) { var c = commande(co.commandeId); return Math.max(0, Math.round(baseCommande(c) * db.params.tauxDemo / 100) + co.ajustement); }
+  function montantCommission(co) { var c = commande(co.commandeId); return Math.max(0, Math.round(baseCommande(c) * db.params.tauxDemo / 100)); }
   function conditionsRemplies(co) { var c = commande(co.commandeId); return c.encaissement === "encaissé" && c.livraison === "livrée" && !!co.validePar && c.etat !== "annulée" && !co.annulee; }
   function valideCommission(coid, uid) {
     var co = db.commissions.filter(function (x) { return x.id === coid; })[0], c = co && commande(co.commandeId);
@@ -269,7 +270,7 @@
     var verse = rets.filter(function (r) { return r.etat === "confirmé"; }).reduce(function (s, r) { return s + r.montant; }, 0);
     var lignes = cos.map(function (co) { var m = montantCommission(co); var ok = !co.annulee && conditionsRemplies(co); return { co: co, montant: m, dispo: ok ? m : 0, etat: co.annulee ? "annulée" : ok ? "disponible" : "en attente" }; });
     var rb = bloque, rv = verse;
-    lignes.forEach(function (l) { if (l.etat !== "disponible") { return; } var pris = Math.min(rv, l.dispo); rv -= pris; var rest = l.dispo - pris; var pb = Math.min(rb, rest); rb -= pb; if (pris === l.dispo && pris > 0) { l.etat = "versée"; } else if (pb > 0) { l.etat = "bloquée pour retrait"; } else if (pris > 0) { l.etat = "versée (partiel)"; } if (l.co.ajustement < 0 && pris > 0) { l.etat = "ajustée"; } });
+    lignes.forEach(function (l) { if (l.etat !== "disponible") { return; } var pris = Math.min(rv, l.dispo); rv -= pris; var rest = l.dispo - pris; var pb = Math.min(rb, rest); rb -= pb; if (pris === l.dispo && pris > 0) { l.etat = "versée"; } else if (pb > 0) { l.etat = "bloquée pour retrait"; } else if (pris > 0) { l.etat = "versée (partiel)"; } if (l.co.ajuste) { l.etat = "ajustée"; } });
     var enAttente = lignes.filter(function (l) { return l.etat === "en attente"; }).reduce(function (s, l) { return s + l.montant; }, 0);
     var totalDispo = lignes.reduce(function (s, l) { return s + l.dispo; }, 0);
     return { lignes: lignes, enAttente: enAttente, disponible: Math.max(0, totalDispo - bloque - verse), bloque: bloque, verse: verse, dette: Math.max(0, bloque + verse - totalDispo) };
@@ -277,7 +278,7 @@
   function remboursement(cid, montant, uid) {
     var c = commande(cid); if (!peut(uid, "valider_commission") || !c) { return { ok: false, message: "Action non autorisée." }; }
     montant = Math.min(montant, baseCommande(c)); c.remboursements += montant; if (baseCommande(c) === 0) { c.encaissement = "remboursé"; }
-    db.commissions.filter(function (x) { return x.commandeId === cid; }).forEach(function (co) { if (soldes(co.affilieId).verse > 0) { co.ajustement -= Math.round(montant * db.params.tauxDemo / 100); } });
+    db.commissions.filter(function (x) { return x.commandeId === cid; }).forEach(function (co) { if (soldes(co.affilieId).verse > 0) { co.ajuste = true; } });
     trace(user(uid).nom, "remboursement", cid, fcfa(montant)); recalc(); sauver(); return { ok: true };
   }
 
