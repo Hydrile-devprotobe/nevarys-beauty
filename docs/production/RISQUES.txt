@@ -116,4 +116,21 @@ R-39  Retours arrière incompatibles avec triggers et rôle de base (LOT 05/06).
       Preuve attendue : rapport de restauration daté.
       Condition de blocage : aucune migration irréversible en production sans restauration testée.
 
-DISTINCTION (clôture LOT 01) — anomalies de conception TRAITÉES dans les spécifications (sections de correction présentes : 01 §7, 02 §9, 02 §10 pour DP-3, 03 §8, 04 §9, 05 §7) ; risques d'implémentation MAINTENUS : R-34 à R-39. Aucun de ces risques n'est résolu par la seule spécification. Double versement et dette/solde (revue E2) : traitements de conception en 04 §9 ; contrôles d'implémentation suivis au plan 06 (LOT 05/06).
+DISTINCTION (clôture LOT 01) — anomalies de conception TRAITÉES dans les spécifications (sections de correction présentes : 01 §7, 02 §9, 02 §10 pour DP-3, 03 §8, 04 §9, 05 §7) ; risques d'implémentation MAINTENUS : R-34 à R-42 (R-40 à R-42 ajoutés pour les points E1/E2/E3 non couverts par R-34 à R-39). Aucun de ces risques n'est résolu par la seule spécification. Double versement et dette/solde (revue E2) : traitements de conception en 04 §9 ; risque d'implémentation R-41.
+
+--- RISQUES D'IMPLÉMENTATION AJOUTÉS À LA CLÔTURE LOT 01 (2026-12-03) — issus des revues E1/E2/E3, non couverts par R-34 à R-39 ---
+R-40  Migrations des applications accounts et operations (blocage E1, conception traitée en 01 §7).
+      Responsable : équipe technique. Lot : 02 (phase A et migrations additives).
+      Test d'acceptation : migration appliquée puis annulée sur copie PostgreSQL 17 ; compatibilité du code existant vérifiée ; aucune migration non réversible sans R-39 satisfait.
+      Preuve attendue : journal d'application et d'annulation sur copie, daté.
+      Condition de blocage : aucune migration sur accounts ou operations sans ce test vert.
+R-41  Double versement et cohérence dette/solde à l'exécution des retraits (blocages E2, conception traitée en 04 §9).
+      Responsable : équipe finance et technique ; prestataire non choisi. Lot : 05 et 06.
+      Test d'acceptation : exécution unique par clé d'idempotence ; rejeu d'une notification sans second versement ; une dette ne rend jamais le solde négatif sans écriture corrective traçable (DEC-280).
+      Preuve attendue : sortie des tests sur PostgreSQL réel, avec simulateur.
+      Condition de blocage : aucun retrait réel sans ce test vert et sans agrément ou contrat prestataire (P-04).
+R-42  Tests non exécutables en CI (blocage E3, conception traitée en 05 §7 et 06).
+      Responsable : équipe QA et exploitation. Lot : 02 et 07 (job navigateur Playwright absent de la CI).
+      Test d'acceptation : job de tests navigateur exécuté dans la CI sur le commit ; tests humains et lecteurs d'écran restent hors CI.
+      Preuve attendue : exécution CI verte incluant le job navigateur, sur le commit concerné.
+      Condition de blocage : aucune recette automatisée déclarée sans job vert sur le commit concerné.
