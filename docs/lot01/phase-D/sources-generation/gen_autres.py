@@ -2,7 +2,7 @@ from lib import *
 
 
 def carte_produit(nom="Produit fictif", prix="15 000 FCFA", bouton="Réserver"):
-    return f'<div class="carte">{img("photo produit", "carre")}<b>{e(nom)}</b><span class="prix">{e(prix)}</span>{btn(bouton, "sec")}</div>'
+    return f'<div class="carte">{img("photo produit", "carre")}<b>{e(nom)}</b><span class="prix">{e(prix)}</span>{btn(bouton, "", label=bouton + " " + nom)}</div>'
 
 
 def recherche():
@@ -287,6 +287,20 @@ def workshop():
         + champ("Durée de détention (heures)", "4", ident="p1", extra='inputmode="numeric"')
         + champ("Réservations actives maximum par numéro", "3", ident="p2", extra='inputmode="numeric"')
         + champ("Objectif de rappel (minutes, heures d'ouverture)", "30", ident="p3", extra='inputmode="numeric"')
+        + champ(
+            "Plafond absolu de détention (heures)",
+            "24",
+            ident="p3b",
+            extra='inputmode="numeric"',
+            aide="Exemple non décidé (LOT 02). Aucune détention indéfinie : au-delà, le produit est remis en vente.",
+        )
+        + champ(
+            "Tentatives de rappel avant clôture",
+            "3",
+            ident="p3c",
+            extra='inputmode="numeric"',
+            aide="Exemple non décidé (LOT 02). Au-delà, le client est averti et le produit libéré.",
+        )
         + '<table class="t"><caption>Horaires d\'ouverture, fuseau Africa/Douala (exemple)</caption><thead><tr><th scope="col">Jour</th><th scope="col">Ouverture</th><th scope="col">Fermeture</th></tr></thead><tbody><tr><th scope="row">Lun–Sam</th><td>08:00</td><td>19:00</td></tr><tr><th scope="row">Dim</th><td>fermé</td><td>—</td></tr></tbody></table>'
         + '<fieldset class="vertical"><legend><b>Hors horaires</b></legend><label class="option"><input type="radio" name="hh" checked> <span>Le décompte de détention commence à l\'ouverture</span></label><label class="option"><input type="radio" name="hh"> <span>Détention prolongée jusqu\'au rappel (plafonnée)</span></label></fieldset>'
         + champ(
@@ -331,7 +345,7 @@ def workshop():
         + '<ul class="liste"><li><div class="ligne"><b>Affilié « Aminata » (exemple)</b>'
         + badge("Actif")
         + '</div><span class="petit">Ventes apportées : 12 · commissions en attente : 3</span><div class="rang">'
-        + btn("Ouvrir", "sec")
+        + btn("Ouvrir", "sec", label="Ouvrir la fiche de l'affilié Aminata")
         + "</div></li></ul>"
         + '<h3 class="t">Valider les commissions</h3><ul class="liste"><li><div class="ligne"><b>Vente V-102</b>'
         + badge("Livrée")

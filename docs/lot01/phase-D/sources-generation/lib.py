@@ -30,7 +30,7 @@ LIENS = {
     "Nous appeler": "#numero-a-configurer",
     "WhatsApp": "#numero-a-configurer",
     "Écrire sur WhatsApp": "#numero-a-configurer",
-    "Partager sur WhatsApp": "https://wa.me/?text=Decouvrez%20ce%20parfum",
+    "Partager sur WhatsApp": "#lien-simule",
     "Ouvrir": "#",
     "Voir toute la boutique": "#",
     "Voir tous les parfums": "#",
@@ -118,6 +118,18 @@ def _uniq(corps, ident):
     return corps.replace("#REF-FORM", "#formulaire" + suf)
 
 
+def _accessibilite(corps, ident):
+    """Revue C2 : flèches décoratives masquées, noms de repères uniques, liens classés (navigation / simulation / contact)."""
+    import re as _r
+
+    corps = _r.sub(r"([←↓→↑])", r'<span aria-hidden="true">\1</span>', corps)
+    corps = _r.sub(r'(<nav [^>]*aria-label=")([^"]+)"', lambda m: f'{m.group(1)}{m.group(2)} ({ident})"', corps)
+    corps = _r.sub(r'(role="region" aria-label=")([^"]+)"', lambda m: f'{m.group(1)}{m.group(2)} ({ident})"', corps)
+    corps = corps.replace('href="#numero-a-configurer"', 'href="#numero-a-configurer" data-lien="contact-indisponible"')
+    corps = corps.replace('href="#"', 'href="#lien-simule" data-lien="simulation"')
+    return corps
+
+
 def ecran(ident, titre, corps, notes=None, tags=None, classe="", bandeau=None):
     import re as _re
 
@@ -126,6 +138,7 @@ def ecran(ident, titre, corps, notes=None, tags=None, classe="", bandeau=None):
         pos = corps.find("</div>") + len("</div>") if corps.startswith('<div class="entete"') else 0
         corps = corps[:pos] + f'<h2 class="t">{e(titre_court)}</h2>' + corps[pos:]
     corps = _uniq(corps, ident)
+    corps = _accessibilite(corps, ident)
     h = f'<figure class="ecran {classe}" id="{e(ident)}"><figcaption><b>{e(ident)}</b> — {e(titre)}</figcaption>'
     if bandeau:
         h += f'<div class="bandeau">{e(bandeau)}</div>'
@@ -151,7 +164,12 @@ def menu_bas(items):
 
 def page(nom_fichier, titre, sous_titre, ecrans, sommaire):
     s = f'<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(titre)}</title><link rel="stylesheet" href="../design-system/composants.css"></head><body><a class="evitement" href="#contenu">Aller au contenu</a>'
-    s += f'<header class="page"><h1>{e(titre)}</h1><p>{e(sous_titre)}</p></header>'
+    s += f'<header class="page"><h1>{e(titre)}</h1><p>{e(sous_titre)}</p>'
+    s += (
+        '<p id="lien-simule" tabindex="-1" class="petit">Lien simulé : cette maquette est statique et ne navigue pas ; le prototype interactif (docs/lot01/phase-D/prototype) fait fonctionner les parcours.</p>'
+        '<p id="numero-a-configurer" tabindex="-1" class="petit">Contact indisponible : aucun numéro n\'est encore configuré ; les boutons d\'appel et de WhatsApp sont masqués dans le produit.</p></header>'
+    )
+    s += ""
     s += (
         '<nav class="sommaire" aria-label="Écrans de cette page"><a href="index.html">Index</a>'
         + "".join(f'<a href="#{e(i)}">{e(i)}</a>' for i, _ in sommaire)

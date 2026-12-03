@@ -231,6 +231,26 @@ def build():
         ],
         "PP2 ; AR-7, AR-12",
     )
+    conf_hh = (
+        entete("NÉVARYS")
+        + '<div class="alerte ok" role="status"><h2 class="t">Réservation enregistrée hors horaires ✔</h2><p class="m4">Référence : <b>RSV-7K3Q-93</b></p>'
+        + btn("Copier la référence", "sec petit-b", label="Copier la référence RSV-7K3Q-93")
+        + "</div>"
+        + '<div class="carte"><b>Eau de parfum « Kaly » — 50 ml × 1</b><span class="petit">Nous sommes fermés (ouverture : demain 8 h, heure de Douala).</span></div>'
+        + "<div class=\"carte\"><h3 class=\"t\">Et maintenant ?</h3><ol class=\"petit liste-num\"><li>Votre réservation sera traitée à l'ouverture, dans l'ordre d'arrivée. Aucun délai précis n'est garanti.</li><li>Le produit est gardé pour vous <b>au plus tard jusqu'à jeudi 18 h 02</b> (limite absolue). Passé ce moment sans rappel, il est remis en vente et nous vous le disons à l'ouverture.</li><li>Vous pouvez annuler à tout moment.</li></ol></div>"
+        + btn("Copier le lien privé", label="Copier le lien privé de RSV-7K3Q-93")
+        + "<p class=\"petit\">Aucun paiement n'est demandé. Ce lien permet de <b>consulter</b> la réservation ; l'annuler demande de passer par l'appareil d'origine ou une vérification.</p>"
+    )
+    add(
+        "B09b",
+        "Confirmation hors horaires (plafond absolu affiché, aucun délai promis)",
+        conf_hh,
+        [
+            "Variante de B09 (DR-2) : la détention peut s'étendre jusqu'au rappel à l'ouverture mais reste plafonnée par un maximum ABSOLU paramétrable (W05) ; l'heure limite est affichée telle quelle, sans promesse de rappel.",
+            "Paramètres chiffrés à valider au LOT 02 ; ils sont des exemples dans ce prototype.",
+        ],
+        "PP2, PP8 ; DR-2",
+    )
     ligne_etat = '<ol class="frise" aria-label="Avancement"><li aria-current="step">Reçue<span class="petit"> (étape actuelle)</span></li><li>Confirmée</li><li>En préparation</li><li>En livraison</li><li>Livrée</li></ol>'
 
     def suivi(etat, extra=""):

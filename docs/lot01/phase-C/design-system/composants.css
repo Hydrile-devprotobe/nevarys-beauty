@@ -162,3 +162,13 @@ img { max-width: 100%; height: auto; }
 html { scroll-padding-bottom: 7rem; }
 @media (max-width: 359px) { .grille { grid-template-columns: minmax(0, 1fr); } }
 .btn { overflow-wrap: normal; hyphens: none; }
+
+/* Phase D (revue C2 m-5) : états survol, actif et désactivé complétés */
+.btn.tert:hover, .btn.tert:active { background: var(--nx-s3); }
+.btn:active { transform: translateY(1px); }
+.option:hover { background: var(--nx-s3); }
+.stepper button:hover, .stepper button:active { background: var(--nx-s4); }
+a:hover { text-decoration-thickness: 3px; }
+.btn[aria-disabled="true"], .btn:disabled { background: var(--nx-s3); color: var(--nx-texte-2); border-color: var(--nx-contour); cursor: not-allowed; }
+.menu-bas a { hyphens: manual; padding-inline: var(--nx-sp-1); }
+.pied li { margin-bottom: var(--nx-sp-2); }

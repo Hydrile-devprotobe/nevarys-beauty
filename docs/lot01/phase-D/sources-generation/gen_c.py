@@ -241,7 +241,7 @@ def build_systeme():
         + '<h2 class="t">Imperial Nocturne — jetons</h2>'
         + tab
         + '<h3 class="t">Typographie</h3><p>Titres : Playfair Display. Texte : Manrope. Échelle : 14 · 16 · 18 · 22 · 28 · 36 px ; texte courant 16 px ; plancher 14 px.</p>'
-        + '<h3 class="t">Logo : référence canonique proposée</h3><div class="grille"><div class="carte"><img src="../../../../static/img/nevarys-beauty-ivoire.svg" alt="Logo NÉVARYS BEAUTY (version claire, runtime)" width="150" height="41"><span class="petit">static/img : or #E6C477, ivoire #FAF4FA</span></div><div class="carte"><img src="../../../../static/img/monogramme-nevarys-or.svg" alt="Monogramme NÉVARYS or" width="60" height="60"><span class="petit">Monogramme or</span></div></div>'
+        + '<h3 class="t">Logo : référence canonique proposée</h3><div class="grille"><div class="carte"><img src="../../../../static/img/nevarys-beauty-ivoire.svg" alt="Logo NÉVARYS BEAUTY (version claire)" width="150" height="41"><span class="petit">static/img : or #E6C477, ivoire #FAF4FA</span></div><div class="carte"><img src="../../../../static/img/monogramme-nevarys-or.svg" alt="Monogramme NÉVARYS or" width="60" height="60"><span class="petit">Monogramme or</span></div></div>'
         + '<p class="petit">Proposition : prendre comme référence le jeu de static/img (couleurs = jetons), aligner la version sombre #24072E sur le violet impérial #230D30 (écart minime) et retirer les doublons divergents de identite/ (or #E8B74E, ivoire #FFF8EC). Aucune nouvelle identité ; aucune modification de fichier de logo n\'est faite ici.</p>',
         [
             "Logo : 3 des 6 SVG diffèrent entre identite/ et static/img (A1). La référence canonique proposée est une décision à valider, sans changement de logo."
@@ -335,6 +335,22 @@ def build_systeme():
         pied,
         [
             "Rattache FAQ, À propos et textes légaux (aujourd'hui sans lien entrant : A3) ; contacts masqués tant que non configurés."
+        ],
+        "PP9",
+    )
+    pied2 = (
+        entete("NÉVARYS")
+        + '<p class="petit">Numéros configurés (exemple fictif) : les boutons de contact apparaissent.</p><div class="pied"><ul><li><a href="#">Aide</a></li><li><a href="#">À propos</a></li><li><a href="#">Mentions légales</a></li></ul>'
+        + btn("Nous appeler", "sec", href="#numero-a-configurer")
+        + btn("Écrire sur WhatsApp", "sec", href="#numero-a-configurer")
+        + '</div><p class="petit m0">Dans le prototype interactif, un numéro FICTIF (+237 6 00 00 00 00) est saisi dans les paramètres ; aucun message n\'est envoyé automatiquement.</p>'
+    )
+    add(
+        "S05b",
+        "Pied de page — numéros configurés",
+        pied2,
+        [
+            "Deuxième état de S05 : contacts visibles. Les liens pointent ici vers une explication, jamais vers un faux numéro."
         ],
         "PP9",
     )
