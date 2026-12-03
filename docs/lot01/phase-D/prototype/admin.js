@@ -123,16 +123,23 @@
   function produits() {
     if (!peutVoir("produits")) { return refus(); }
     var h = "<h1>Produits et stocks</h1>" + alerteMsg() + '<ul class="liste">' + NX.db.produits.map(function (p) {
-      return "<li><div class=\"ligne\"><b>" + esc(p.nom) + "</b>" + badge(p.statut) + "</div><span class=\"petit\">Prix : " + NX.fcfa(p.variantes[0].prix) + " · Stock : " + p.stock + " · Réservé ou engagé : " + (p.stock - NX.dispo(p)) + " · Disponible : " + NX.dispo(p) + '</span><div class="rang"><button type="button" class="btn sec" data-action="edit-prod" data-pid="' + p.id + '" aria-label="Modifier prix et stock de ' + esc(p.nom) + '">Modifier prix / stock</button>' + (p.statut === "brouillon" ? '<button type="button" class="btn" data-action="publier" data-pid="' + p.id + '" aria-label="Publier ' + esc(p.nom) + '">Publier</button>' : "") + "</div></li>";
+      return "<li><div class=\"ligne\"><b>" + esc(p.nom) + "</b>" + badge(p.statut) + "</div><span class=\"petit\">Prix : " + NX.fcfa(p.variantes[0].prix) + " · Stock : " + p.stock + " · Réservé ou engagé : " + (p.stock - NX.dispo(p)) + " · Disponible : " + NX.dispo(p) + '</span><div class="rang"><button type="button" class="btn sec" data-action="edit-prod" data-pid="' + p.id + '" aria-label="Modifier prix / stock — ' + esc(p.nom) + '">Modifier prix / stock</button>' + (p.statut === "brouillon" ? '<button type="button" class="btn" data-action="publier" data-pid="' + p.id + '" aria-label="Publier ' + esc(p.nom) + '">Publier</button>' : "") + "</div></li>";
     }).join("") + "</ul>";
-    return h + '<h2 class="t">Ajouter un produit</h2><form data-submit="creer-prod" novalidate>' + UI.champ({ id: "np-nom", nom: "nom", label: "Nom du produit" }) + UI.champ({ id: "np-prix", nom: "prix", label: "Prix (FCFA)", mode: "numeric" }) + UI.champ({ id: "np-stock", nom: "stock", label: "Stock initial", mode: "numeric" }) + '<div class="info">Le produit est créé en brouillon ; la publication est une action séparée et journalisée.</div><button type="submit" class="btn">Enregistrer le brouillon</button></form>';
+    return h + '<h2 class="t">Ajouter un produit</h2><form data-submit="creer-prod" novalidate>' + UI.champ({ id: "np-nom", nom: "nom", label: "Nom du produit", valeur: np.nom, erreur: npErr.nom }) + UI.champ({ id: "np-prix", nom: "prix", label: "Prix (FCFA)", mode: "numeric", valeur: np.prix, erreur: npErr.prix }) + UI.champ({ id: "np-stock", nom: "stock", label: "Stock initial", mode: "numeric", valeur: np.stock }) + '<div class="info">Le produit est créé en brouillon ; la publication est une action séparée et journalisée.</div><button type="submit" class="btn">Enregistrer le brouillon</button></form>';
   }
   UI.action("edit-prod", function (el) {
     var p = NX.produit(el.getAttribute("data-pid"));
     UI.dialogue({ titre: "Prix et stock — " + p.nom, html: '<form data-submit="maj-prod" data-pid="' + p.id + '" novalidate>' + UI.champ({ id: "ep-prix", nom: "prix", label: "Prix (FCFA)", valeur: String(p.variantes[0].prix), mode: "numeric" }) + UI.champ({ id: "ep-stock", nom: "stock", label: "Stock", valeur: String(p.stock), mode: "numeric", aide: "Impossible de descendre sous le réservé ou engagé." }) + '<button type="submit" class="btn">Enregistrer (journalisé)</button></form>' });
   });
   UI.action("maj-prod", function (f) { var v = UI.valeurs(f), pid = f.getAttribute("data-pid"), r1 = NX.majProduit(pid, { prix: v.prix }, uid), r2 = r1.ok ? NX.majProduit(pid, { stock: v.stock }, uid) : r1; UI.fermerDialogue(true); res(r2, "produit mis à jour"); });
-  UI.action("creer-prod", function (f) { res(NX.creerProduit(UI.valeurs(f), uid), "brouillon créé"); });
+  var np = { nom: "", prix: "", stock: "" }, npErr = {};
+  UI.action("creer-prod", function (f) {
+    var v = UI.valeurs(f); np = { nom: v.nom || "", prix: v.prix || "", stock: v.stock || "" }; npErr = {};
+    if (!np.nom.trim()) { npErr.nom = "Indiquez le nom du produit."; }
+    if (!(parseInt(np.prix, 10) > 0)) { npErr.prix = "Indiquez un prix en FCFA supérieur à 0."; }
+    if (Object.keys(npErr).length) { res({ ok: false, message: "Corrigez les champs signalés." }); return; }
+    var r = NX.creerProduit(v, uid); if (r.ok) { np = { nom: "", prix: "", stock: "" }; } res(r, "brouillon créé");
+  });
   UI.action("publier", function (el) { res(NX.publier(el.getAttribute("data-pid"), uid), "produit publié"); });
 
   /* ——— Finance ——— */
@@ -143,15 +150,15 @@
     if (!d.retraits.length) { h += '<div class="vide"><b>Aucune demande</b><span class="petit">Les demandes des affiliés apparaissent ici.</span></div>'; }
     h += '<ul class="liste">' + d.retraits.map(function (r) {
       var a = NX.affilie(r.affilieId), b = "";
-      if (r.etat === "demandé" && NX.peut(moi(), "approuver")) { b = '<button type="button" class="btn sec" data-action="approuver" data-id="' + r.id + '" aria-label="Approuver le retrait ' + r.id + '">Approuver</button><button type="button" class="btn tert" data-action="refuser" data-id="' + r.id + '" aria-label="Refuser le retrait ' + r.id + '">Refuser (motif)</button>'; }
-      if (r.etat === "approuvé" && NX.peut(moi(), "traiter")) { b = '<button type="button" class="btn" data-action="traiter" data-id="' + r.id + '" aria-label="Envoyer le retrait ' + r.id + ' au prestataire (simulé)">Envoyer au prestataire (simulé)</button>'; }
+      if (r.etat === "demandé" && NX.peut(moi(), "approuver")) { b = '<button type="button" class="btn sec" data-action="approuver" data-id="' + r.id + '" aria-label="Approuver le retrait ' + r.id + '">Approuver</button><button type="button" class="btn tert" data-action="refuser" data-id="' + r.id + '" aria-label="Refuser (motif) — retrait ' + r.id + '">Refuser (motif)</button>'; }
+      if (r.etat === "approuvé" && NX.peut(moi(), "traiter")) { b = '<button type="button" class="btn" data-action="traiter" data-id="' + r.id + '" aria-label="Envoyer au prestataire (simulé) — retrait ' + r.id + '">Envoyer au prestataire (simulé)</button>'; }
       if (r.etat === "à vérifier" && NX.peut(moi(), "rapprocher")) { b = '<form data-submit="rapprocher" data-id="' + r.id + '" novalidate class="carte">' + UI.champ({ id: "rp-" + r.id, nom: "piece", label: "Pièce du prestataire (référence du relevé)" }) + UI.options("resolution", "Résolution", [["confirme", "Confirmé"], ["echoue", "Échoué"]], "confirme") + '<button type="submit" class="btn sec">Rapprocher</button></form>'; }
       return "<li><div class=\"ligne\"><b>" + esc(r.id) + "</b>" + badge(r.etat, false, r.etat === "à vérifier" || r.etat === "échoué") + '</div><span>' + NX.fcfa(r.montant) + " (XAF) — " + esc(a.nom) + " — " + esc(r.numero) + '</span><span class="petit">' + (r.compensation ? "Contrôle compensatoire : revue a posteriori obligatoire. " : "") + (r.attend2 ? "En attente d’une seconde approbation (double validation simulée). " : "") + "Aucun code secret (PIN) n’est demandé ni stocké.</span>" + (b ? '<div class="rang">' + b + "</div>" : "") + "</li>";
     }).join("") + "</ul>";
     h += '<h2 class="t">Commissions à valider (validation commerciale)</h2>';
     var aval = d.commissions.filter(function (c) { return !c.validePar && !c.annulee; });
-    h += aval.length ? '<ul class="liste">' + aval.map(function (co) { var c = NX.commande(co.commandeId); return "<li><div class=\"ligne\"><b>Vente " + esc(c.id) + "</b>" + badge(c.livraison || "Pas encore livrée") + badge("Encaissement : " + c.encaissement) + '</div><span class="petit">Base de calcul hors livraison : ' + NX.fcfa(NX.baseCommande(c)) + ' · Saisie par ' + esc(NX.user(c.saisiePar).nom) + '</span><button type="button" class="btn sec" data-action="valider-com" data-id="' + co.id + '" aria-label="Valider la commission de ' + esc(c.id) + '">Valider</button></li>'; }).join("") + "</ul>" : '<div class="vide"><b>Aucune commission en attente de validation</b></div>';
-    h += '<h2 class="t">Encaissements</h2>' + (d.commandes.length ? '<ul class="liste">' + d.commandes.map(function (c) { return "<li><div class=\"ligne\"><b>" + esc(c.id) + "</b>" + badge(c.encaissement) + "</div>" + (c.encaissement === "en attente" && NX.peut(moi(), "finance") ? '<button type="button" class="btn sec" data-action="encaisser" data-cid="' + c.id + '" aria-label="Marquer ' + c.id + ' encaissé (simulé)">Marquer encaissé (simulé)</button>' : "") + "</li>"; }).join("") + "</ul>" : '<div class="vide"><b>Aucune commande</b></div>');
+    h += aval.length ? '<ul class="liste">' + aval.map(function (co) { var c = NX.commande(co.commandeId); return "<li><div class=\"ligne\"><b>Vente " + esc(c.id) + "</b>" + badge(c.livraison || "Pas encore livrée") + badge("Encaissement : " + c.encaissement) + '</div><span class="petit">Base de calcul hors livraison : ' + NX.fcfa(NX.baseCommande(c)) + ' · Saisie par ' + esc(NX.user(c.saisiePar).nom) + '</span><button type="button" class="btn sec" data-action="valider-com" data-id="' + co.id + '" aria-label="Valider — commission de ' + esc(c.id) + '">Valider</button></li>'; }).join("") + "</ul>" : '<div class="vide"><b>Aucune commission en attente de validation</b></div>';
+    h += '<h2 class="t">Encaissements</h2>' + (d.commandes.length ? '<ul class="liste">' + d.commandes.map(function (c) { return "<li><div class=\"ligne\"><b>" + esc(c.id) + "</b>" + badge(c.encaissement) + "</div>" + (c.encaissement === "en attente" && NX.peut(moi(), "finance") ? '<button type="button" class="btn sec" data-action="encaisser" data-cid="' + c.id + '" aria-label="Marquer encaissé (simulé) — ' + c.id + '">Marquer encaissé (simulé)</button>' : "") + "</li>"; }).join("") + "</ul>" : '<div class="vide"><b>Aucune commande</b></div>');
     return h;
   }
   UI.action("approuver", function (el) {
@@ -162,8 +169,8 @@
     res(r, r.attend2 ? "première approbation enregistrée (seconde requise)" : "retrait approuvé");
   });
   UI.action("approuver-comp", function (el) { UI.fermerDialogue(true); res(NX.approuver(el.getAttribute("data-id"), uid, { compensation: true }), "approuvé avec contrôle compensatoire"); });
-  UI.action("refuser", function (el) { UI.dialogue({ titre: "Refuser le retrait", html: '<form data-submit="refuser-ok" data-id="' + el.getAttribute("data-id") + '" novalidate>' + UI.champ({ id: "rf-motif", nom: "motif", label: "Motif (obligatoire)" }) + '<button type="submit" class="btn">Refuser</button></form>' }); });
-  UI.action("refuser-ok", function (f) { var r = NX.refuser(f.getAttribute("data-id"), uid, UI.valeurs(f).motif); if (r.ok) { UI.fermerDialogue(true); } res(r, "retrait refusé, montant libéré"); });
+  UI.action("refuser", function (el) { UI.dialogue({ titre: "Refuser le retrait", html: '<form data-submit="refuser-ok" data-id="' + el.getAttribute("data-id") + '" novalidate><div id="rf-err" role="alert" tabindex="-1"></div>' + UI.champ({ id: "rf-motif", nom: "motif", label: "Motif (obligatoire)" }) + '<button type="submit" class="btn">Refuser</button></form>' }); });
+  UI.action("refuser-ok", function (f) { var r = NX.refuser(f.getAttribute("data-id"), uid, UI.valeurs(f).motif); if (!r.ok) { var z = UI.$("#rf-err"), m = UI.$("#rf-motif"); if (z) { z.textContent = "Erreur : " + (r.message || "Action impossible."); z.focus(); } if (m) { m.setAttribute("aria-invalid", "true"); m.setAttribute("aria-describedby", "rf-err"); } return; } UI.fermerDialogue(true); res(r, "retrait refusé, montant libéré"); });
   UI.action("traiter", function (el) { var r = NX.traiter(el.getAttribute("data-id"), uid); res(r, "envoi simulé : " + (r.etat || "")); });
   UI.action("rapprocher", function (f) { var v = UI.valeurs(f); res(NX.rapprocher(f.getAttribute("data-id"), uid, v.resolution, v.piece), "retrait rapproché"); });
   UI.action("valider-com", function (el) { res(NX.valideCommission(el.getAttribute("data-id"), uid), "commission validée"); });
@@ -200,7 +207,7 @@
       UI.champ({ id: "pa-wa", nom: "numeroWhatsApp", label: "Numéro WhatsApp professionnel (fictif)", valeur: p.numeroWhatsApp, type: "tel", aide: "Vide : les boutons WhatsApp sont masqués. Aucun envoi automatique." }) +
       '<button type="submit" class="btn">Enregistrer (journalisé)</button></form>';
   }
-  UI.action("maj-params", function (f) { var v = UI.valeurs(f); ["detentionH", "plafondAbsoluH", "tentativesRappel", "maxActivesParNumero"].forEach(function (k) { v[k] = parseInt(v[k], 10) || NX.db.params[k]; }); res(NX.majParams(v, uid), "paramètres enregistrés"); });
+  UI.action("maj-params", function (f) { var v = UI.valeurs(f); ["detentionH", "plafondAbsoluH", "tentativesRappel", "maxActivesParNumero"].forEach(function (k) { v[k] = parseInt(v[k], 10); }); var mauvais = ["detentionH", "plafondAbsoluH", "tentativesRappel", "maxActivesParNumero"].filter(function (k) { return !(v[k] > 0); }); if (mauvais.length) { res({ ok: false, message: "Valeur invalide pour : " + mauvais.join(", ") + ". Indiquez un nombre entier positif." }); return; } res(NX.majParams(v, uid), "paramètres enregistrés"); });
   var AVANCE = ["Fidélité et PRIVILÈGE", "Cartes cadeaux", "Après-vente et retours", "Analyses et rapports", "CRM et segments", "Coffrets, Box et abonnements", "Avis clients", "Messagerie et tickets", "Contenus éditoriaux", "Promotions"];
   function avance() { return '<h1>Fonctions avancées</h1><div class="info">Fonctions historiques du moteur actuel, conservées sous « Plus » selon les permissions. Non simulées dans ce prototype : consultation de la liste uniquement.</div><ul class="liste">' + AVANCE.map(function (a) { return "<li><b>" + a + '</b><span class="petit">Disponible dans le moteur actuel — hors périmètre du prototype.</span></li>'; }).join("") + "</ul>"; }
   function refus() { return '<h1>Accès refusé</h1><div class="alerte" role="alert"><b>Votre rôle ne donne pas accès à cette page</b>Les actions que vous pouvez faire sont sur l’Accueil.</div><a class="btn" href="#/accueil">Retour à l’accueil</a>'; }
@@ -229,7 +236,7 @@
     var u = moi(), opts = NX.db.utilisateurs.map(function (x) { return '<option value="' + x.id + '"' + (x.id === uid ? " selected" : "") + ">" + esc(x.nom) + "</option>"; }).join("");
     return '<header class="entete-app"><a class="logo" href="#/accueil"><img src="../../../../static/img/nevarys-beauty-ivoire.svg" alt="NÉVARYS ' + (EXP === "equipe" ? "ÉQUIPE" : "WORKSHOP") + ' — accueil" width="109" height="30"></a><label class="petit">Rôle simulé<select data-change="role" aria-label="Changer de rôle simulé">' + opts + "</select></label></header>";
   }
-  UI.action("role", function (el) { uid = el.value; try { sessionStorage.setItem("nx-user-" + EXP, uid); } catch (e) { /* ignoré */ } location.hash = "#/accueil"; UI.rendu(); });
+  UI.action("role", function (el) { uid = el.value; try { sessionStorage.setItem("nx-user-" + EXP, uid); } catch (e) { /* ignoré */ } UI.annonce("Rôle simulé : " + NX.user(uid).nom + ". Page d’accueil affichée."); if (location.hash === "#/accueil") { UI.rendu(); } else { location.hash = "#/accueil"; } });
   UI.action("plus", function () {
     var items = ordre().map(function (k) { return '<li><a class="btn sec" href="#/' + k + '" data-action="dlg-fermer-nav">' + nomR(k) + (k === "equipe" ? " (membres et rôles · journal de sécurité)" : "") + "</a></li>"; }).join("");
     UI.dialogue({ titre: "Rubriques", html: '<nav aria-label="Toutes les rubriques"><ul class="liste">' + items + '<li><a class="btn sec" href="#/avance" data-action="dlg-fermer-nav">Fonctions avancées</a></li></ul></nav>' });
@@ -244,7 +251,7 @@
     var bas = '<nav class="admin-mobile-nav" aria-label="Navigation principale">' + principal.map(function (k) { return '<a href="#/' + k + '"' + (k === c ? ' aria-current="page"' : "") + ">" + nomR(k) + "</a>"; }).join("") + '<button type="button" data-action="plus">Plus</button></nav>';
     UI.$("#vue").outerHTML = '<div class="admin">' + nav + '<main id="vue">' + vue() + "</main></div>" + bas;
     var sz = UI.$("#sim-zone"), ouvert = sz.firstChild && sz.firstChild.open; sz.innerHTML = UI.sim(""); if (ouvert) { sz.firstChild.open = true; }
-    if (location.hash !== dernierHash) { dernierHash = location.hash; UI.focusTitre(); window.scrollTo(0, 0); }
+    if (location.hash !== dernierHash) { var premier = dernierHash === null; dernierHash = location.hash; UI.focusTitre(premier); window.scrollTo(0, 0); }
   }
   UI._rendu = function () {
     var coque = UI.$(".coque"), admin = UI.$(".admin"), bas = UI.$(".admin-mobile-nav");

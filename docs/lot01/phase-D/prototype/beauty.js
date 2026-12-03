@@ -86,6 +86,7 @@
   }
   UI.action("qte", function (el) { brouillon.qte = Math.max(1, Math.min(NX.db.params.maxQte, brouillon.qte + parseInt(el.getAttribute("data-d"), 10))); garder(); rafraichirForm(el); });
   UI.action("saisie", function (f, ev) {
+    var tg = ev.target; if (tg && tg.name && erreurs[tg.name]) { delete erreurs[tg.name]; tg.removeAttribute("aria-invalid"); var ch = tg.closest(".champ"); if (ch) { ch.classList.remove("erreur"); var me = UI.$(".msg-erreur", ch); if (me) { me.parentNode.removeChild(me); } } }
     var v = UI.valeurs(f); ["prenom", "nom", "tel", "ville", "villeAutre", "quartier", "varianteId"].forEach(function (k) { if (v[k] !== undefined) { brouillon[k] = v[k]; } }); garder();
     if (ev.target.name === "ville" || ev.target.name === "varianteId") { rafraichirForm(f); }
   });
@@ -94,7 +95,7 @@
     var ou = (depuis.closest("form") || depuis).getAttribute("data-ou");
     var z = ou === "dlg" ? UI.$(".dlg-corps") : UI.$("#zone-form");
     var p = NX.produit((depuis.closest("form") || UI.$("form[data-prod]")).getAttribute("data-prod"));
-    if (z) { z.innerHTML = formulaire(p, ou); var re = focusNom && UI.$('[name="' + focusNom + '"]', z); if (re && focusNom !== "qte") { re.focus(); } else { var b = UI.$('[data-action="qte"]', z); if (b && depuis.getAttribute && depuis.getAttribute("data-action") === "qte") { UI.$('[data-d="' + depuis.getAttribute("data-d") + '"]', z).focus(); } } }
+    if (z) { z.innerHTML = formulaire(p, ou); var re = focusNom && (UI.$('[name="' + focusNom + '"]:checked', z) || UI.$('[name="' + focusNom + '"]', z)); if (re && focusNom !== "qte") { re.focus(); } else { var b = UI.$('[data-action="qte"]', z); if (b && depuis.getAttribute && depuis.getAttribute("data-action") === "qte") { UI.$('[data-d="' + depuis.getAttribute("data-d") + '"]', z).focus(); } } }
   }
   UI.action("reserver", function (f) {
     if (envoi) { return; }
@@ -135,10 +136,12 @@
   }
   UI.action("ouvrir-feuille", function (el) {
     var p = NX.produit(el.getAttribute("data-prod"));
+    erreurs = {}; alerteForm = "";
     UI.dialogue({ titre: "Réserver — " + p.nom, html: formulaire(p, "dlg") });
   });
   function ecranReserver(pid) {
     var p = NX.produit(pid);
+    if (!p || p.statut !== "publié") { return '<h1>Produit introuvable</h1><p>Ce produit n’est pas proposé.</p><a class="btn" href="#/">Voir la boutique</a>'; }
     return '<a href="#/produit/' + pid + '" class="petit">← Retour au produit</a><h1>Réserver — ' + esc(p.nom) + '</h1><div id="zone-form">' + formulaire(p, "ded") + "</div>";
   }
 
@@ -224,7 +227,7 @@
     var cible = UI.$("#vue"); cible.innerHTML = vue();
     UI.$("#entete").innerHTML = entete(); UI.$("#pied").innerHTML = pied();
     var sz = UI.$("#sim-zone"), ouvert = sz.firstChild && sz.firstChild.open; sz.innerHTML = UI.sim(selecteurVariantes() + mesure()); if (ouvert) { sz.firstChild.open = true; }
-    if (location.hash !== dernierHash) { dernierHash = location.hash; UI.focusTitre(); window.scrollTo(0, 0); if (/^#\/(confirmation|suivi)/.test(location.hash)) { UI.annonce(UI.$("#vue h1").textContent); } }
+    if (location.hash !== dernierHash) { var premier = dernierHash === null; dernierHash = location.hash; erreurs = {}; alerteForm = ""; UI.focusTitre(premier); window.scrollTo(0, 0); if (/^#\/(confirmation|suivi)/.test(location.hash)) { UI.annonce(UI.$("#vue h1").textContent); } }
   }
   function selecteurVariantes() {
     function lien(k, v, t, cur) { var q = new URLSearchParams(location.search); q.set(k, v); return '<a href="?' + q.toString() + location.hash + '"' + (cur ? ' aria-current="true"' : "") + ">" + t + "</a>"; }

@@ -113,7 +113,7 @@
 
   UI.badge = function (t, plein, crit) { return '<span class="badge' + (plein ? " plein" : "") + (crit ? " critique" : "") + '">' + UI.esc(t) + "</span>"; };
   UI.img = function (leg) { return '<div class="img carre" role="img" aria-label="Visuel provisoire — ' + UI.esc(leg) + '"><span>Visuel provisoire — ' + UI.esc(leg) + "</span></div>"; };
-  UI.focusTitre = function () { var h = UI.$("#vue h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: false }); document.title = h.textContent + " — prototype NÉVARYS (fictif)"; } };
+  UI.focusTitre = function (sansFocus) { var h = UI.$("#vue h1"); if (h) { h.setAttribute("tabindex", "-1"); if (!sansFocus) { h.focus({ preventScroll: false }); } document.title = h.textContent + " — prototype NÉVARYS (fictif)"; } };
   UI.copier = function (texte, msg) {
     try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(texte).catch(function () { /* repli : texte visible */ }); } } catch (e) { /* repli */ }
     UI.toast(msg || "Copié.");
@@ -133,15 +133,35 @@
       (extra || "") + "</details>";
   };
   function simSet(el) {
-    var NX = window.NX, cle = el.getAttribute("data-cle").split("."); NX.db[cle[0]][cle[1]] = el.value; NX.sauver(); UI.toast("Simulateur : " + el.getAttribute("data-cle") + " = " + el.value); UI.rendu();
+    var NX = window.NX, cle = el.getAttribute("data-cle").split("."); NX.db[cle[0]][cle[1]] = el.value; NX.sauver(); UI.toast("Simulateur : " + el.getAttribute("data-cle") + " = " + el.value); UI.rendu(true);
   }
   UI.action("sim-set", simSet);
-  UI.action("sim-bool", function (el) { window.NX.db.params[el.getAttribute("data-cle")] = el.checked; window.NX.sauver(); UI.toast("Paramètre simulé modifié."); UI.rendu(); });
-  UI.action("sim-avance", function (el) { window.NX.avancer(parseInt(el.getAttribute("data-min"), 10)); UI.toast("Temps avancé : " + window.NX.fmt(window.NX.db.t)); UI.rendu(); });
+  UI.action("sim-bool", function (el) { window.NX.db.params[el.getAttribute("data-cle")] = el.checked; window.NX.sauver(); UI.toast("Paramètre simulé modifié."); UI.rendu(true); });
+  UI.action("sim-avance", function (el) { window.NX.avancer(parseInt(el.getAttribute("data-min"), 10)); UI.toast("Temps avancé : " + window.NX.fmt(window.NX.db.t)); UI.rendu(true); });
   UI.action("sim-perdue", function () { window.NX.db.sim.reponsePerdue = true; window.NX.sauver(); UI.toast("La prochaine réponse sera perdue (réservation créée, réponse non reçue)."); });
   UI.action("sim-appareil", function () { window.NX.autreAppareil(); UI.toast("Vous simulez un autre appareil : l’appareil d’origine n’est plus reconnu."); UI.rendu(); });
   UI.action("sim-reinit", function () { window.NX.reinit(); UI.toast("Données réinitialisées."); UI.rendu(); });
-  UI.rendu = function () { if (UI._rendu) { UI._rendu(); } };
+  /* Re-rendu qui conserve le focus (et, si demandé, les saisies) : évite la perte de contexte au clavier */
+  function selecteurFocus(el) {
+    if (!el || el === document.body || !el.getAttribute) { return null; }
+    var t = el.tagName.toLowerCase();
+    if (el.id) { return "#" + el.id; }
+    if (el.type === "radio" && el.name) { return t + '[name="' + el.name + '"]:checked'; }
+    var s = t;
+    ["data-action", "data-id", "data-pid", "data-cid", "data-min", "data-cle", "data-d", "data-change", "name"].forEach(function (a) { var v = el.getAttribute(a); if (v !== null) { s += "[" + a + '="' + v.replace(/"/g, "") + '"]'; } });
+    return s === t ? null : s;
+  }
+  UI.rendu = function (garder) {
+    var sel = selecteurFocus(document.activeElement), saisies = {};
+    if (garder) { UI.$$("#vue input[id], #vue textarea[id]").forEach(function (i) { if (i.type !== "radio" && i.type !== "checkbox" && i.value) { saisies[i.id] = i.value; } }); }
+    if (UI._rendu) { UI._rendu(); }
+    Object.keys(saisies).forEach(function (k) { var i = document.getElementById(k); if (i && !i.value) { i.value = saisies[k]; } });
+    var a = document.activeElement;
+    if (sel && (!a || a === document.body) && !pile.length) { try { var n = document.querySelector(sel); if (n) { n.focus({ preventScroll: true }); } } catch (e) { /* sélecteur invalide : ignoré */ } }
+  };
+  /* Le bouton Retour ferme toute feuille ouverte (pas de feuille orpheline sur une autre route) */
+  window.addEventListener("hashchange", function () { while (pile.length) { UI.fermerDialogue(false); } });
+  UI.action("evite", function () { var v = UI.$("#vue"); if (v) { v.setAttribute("tabindex", "-1"); v.focus(); } });
 
   window.UI = UI;
 })();

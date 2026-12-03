@@ -5,7 +5,7 @@
   var NX = window.NX, UI = window.UI, esc = UI.esc;
   var aid = null; try { aid = sessionStorage.getItem("nx-aff"); } catch (e) { aid = null; }
   if (!aid || !NX.affilie(aid)) { aid = "A-017"; }
-  var msg = "", cleRetrait = null;
+  var msg = "", cleRetrait = null, saisie = null, errMontant = "";
   function moi() { return NX.affilie(aid); }
   function alerteMsg() { var m = msg; msg = ""; return m ? '<div class="alerte' + (/^OK/.test(m) ? " ok" : "") + '" role="' + (/^OK/.test(m) ? "status" : "alert") + '"' + (/^OK/.test(m) ? "" : ' tabindex="-1" id="al-msg"') + "><b>" + (/^OK/.test(m) ? "Fait" : "Erreur") + "</b>" + esc(m.replace(/^OK : ?/, "")) + "</div>" : ""; }
   function lien(canal, pid) { return NX.lienAffilie(moi().code, pid, canal); }
@@ -37,13 +37,13 @@
     var h = "<h1>Retrait d’argent</h1>" + alerteMsg() + '<div class="info">Disponible : <b>' + NX.fcfa(s.disponible) + "</b></div>";
     if (bloque) { h += '<div class="alerte" role="status"><b>Retrait en cours de vérification</b>Aucune nouvelle demande tant qu’il n’est pas résolu.</div>'; }
     if (s.disponible <= 0) { return h + '<div class="vide"><b>Rien à retirer pour le moment</b><span class="petit">Vos commissions deviennent disponibles après encaissement, livraison et validation.</span></div>' + historique(); }
-    h += '<form data-submit="retirer" novalidate>' + UI.champ({ id: "rt-m", nom: "montant", label: "Montant à retirer (FCFA)", valeur: String(s.disponible), mode: "numeric", aide: "Au plus le montant disponible." }) + UI.options("op", "Recevoir sur", [["MTN", "MTN Mobile Money"], ["Orange", "Orange Money"]], "MTN") + UI.champ({ id: "rt-n", nom: "numero", label: "Numéro Mobile Money", type: "tel", mode: "tel", ac: "tel-national", valeur: "6 00 00 00 00" }) +
+    h += '<form data-submit="retirer" novalidate>' + UI.champ({ id: "rt-m", nom: "montant", label: "Montant à retirer (FCFA)", valeur: saisie ? saisie.montant : String(s.disponible), erreur: errMontant, mode: "numeric", aide: "Au plus le montant disponible." }) + UI.options("op", "Recevoir sur", [["MTN", "MTN Mobile Money"], ["Orange", "Orange Money"]], "MTN") + UI.champ({ id: "rt-n", nom: "numero", label: "Numéro Mobile Money", type: "tel", mode: "tel", ac: "tel-national", valeur: saisie ? saisie.numero : "6 00 00 00 00" }) +
       '<div class="info">Nous ne vous demandons <b>jamais</b> votre code secret (PIN). Le montant demandé est bloqué dès la demande ; un clic en double ne crée qu’une seule demande.</div><button type="submit" class="btn"' + (bloque ? ' aria-disabled="true"' : "") + ">Demander le retrait</button></form>";
     return h + historique();
   }
   UI.action("retirer", function (f) {
     var v = UI.valeurs(f), r = NX.demanderRetrait(aid, v.montant, cleRetrait);
-    if (r.ok) { cleRetrait = null; msg = "OK : demande " + r.retrait.id + (r.rejoue ? " (déjà enregistrée, aucun doublon)" : " enregistrée ; " + NX.fcfa(r.retrait.montant) + " bloqués") + "."; } else { msg = r.message; }
+    if (r.ok) { cleRetrait = null; saisie = null; errMontant = ""; msg = "OK : demande " + r.retrait.id + (r.rejoue ? " (déjà enregistrée, aucun doublon)" : " enregistrée ; " + NX.fcfa(r.retrait.montant) + " bloqués") + "."; } else { msg = r.message; saisie = { montant: v.montant || "", numero: v.numero || "" }; errMontant = r.message; }
     UI.rendu(); var a = UI.$("#al-msg"); if (a) { a.focus(); UI.annonce("Erreur : " + msg); }
   });
   function historique() {
@@ -65,7 +65,7 @@
     var nav = UI.$("#nav-bas"); if (!nav) { nav = document.createElement("nav"); nav.id = "nav-bas"; nav.className = "admin-mobile-nav"; nav.setAttribute("aria-label", "Navigation principale"); document.body.appendChild(nav); }
     nav.innerHTML = ONGLETS.map(function (o) { return '<a href="#/' + o[0] + '"' + (o[0] === r ? ' aria-current="page"' : "") + ">" + o[1] + "</a>"; }).join("");
     var sz = UI.$("#sim-zone"), ouvert = sz.firstChild && sz.firstChild.open; sz.innerHTML = UI.sim(""); if (ouvert) { sz.firstChild.open = true; }
-    if (location.hash !== dernierHash) { dernierHash = location.hash; UI.focusTitre(); window.scrollTo(0, 0); }
+    if (location.hash !== dernierHash) { var premier = dernierHash === null; dernierHash = location.hash; UI.focusTitre(premier); window.scrollTo(0, 0); }
   }
   UI._rendu = rendu;
   window.addEventListener("hashchange", rendu);

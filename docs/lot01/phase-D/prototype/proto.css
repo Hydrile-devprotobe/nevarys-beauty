@@ -78,8 +78,8 @@ input[type="text"], input[type="tel"], input[type="number"], input[type="search"
 .sim label, .entete-app label { min-width: 0; max-width: 100%; }
 .bandeau-proto a, .petit-lien, #vue > a.petit, #vue a.petit { display: inline-flex; align-items: center; min-height: var(--nx-cible); }
 .barre-fixe { flex-wrap: nowrap; }
-.barre-fixe .btn { flex: 0 0 auto; min-width: 8rem; }
-.barre-fixe .info-barre { flex: 1 1 auto; }
+.barre-fixe .btn { flex: 0 0 auto; width: auto; min-width: 8rem; }
+.barre-fixe .info-barre { flex: 1 1 0; min-width: 0; }
 .barre-fixe .info-barre b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--nx-t-xs); }
 .entete-app select, .sim select, .admin select { min-height: var(--nx-cible-champ); }
 #vue select { min-height: var(--nx-cible-champ); max-width: 100%; }

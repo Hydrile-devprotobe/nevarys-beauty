@@ -6,3 +6,5 @@
 5. Logo = référence provisoire `static/img` ; deux jeux divergents dans `identite/` non traités.
 6. Seuils 768/1024 provisoires, vérifiés sur 10 largeurs seulement.
 7. Les constats des revues D1/D2 sont consignés dans le rapport final.
+8. Revues D1/D2 : reports motivés listés dans REVUES_AGENTS.md (mineurs D2, séparation approuveur/exécutant, affilié suspendu, verrous serveur).
+9. Un premier lancement de la revue D2 a été interrompu par une limite d'usage ; l'agent a été repris et a terminé. Le scénario « annuler côté client » n'a été vérifié que par lecture de code puis par les tests de parcours PP2.
