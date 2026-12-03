@@ -69,3 +69,10 @@ LOT 01 — PHASE B (2026-12-03) : EXÉCUTÉE, EN ATTENTE DE VALIDATION
 Arbitrages AR-1 à AR-14 enregistrés (DEC-225 à DEC-239). Fichiers internes : docs/lot01/phase-B/PARCOURS_PP1_PP9.md et docs/lot01/phase-B/wireframes/ (index.html + 5 pages, 49 écrans basse fidélité, données fictives).
 Deux revues indépendantes (B1 cohérence : 21 incohérences, 15 risques, 19 cas limites ; B2 accessibilité : 1 bloquant, 16 importants, 15 mineurs) : corrections appliquées aux maquettes et aux parcours ; points restants listés dans le rapport.
 Aucune nouvelle recherche, aucun nouveau domaine. Phase C NON commencée ; aucun changement applicatif.
+
+=======================================================================
+LOT 01 — PHASE D (2026-12-03) : EXÉCUTÉE, EN ATTENTE DE VALIDATION
+=======================================================================
+Corrections préalables (B09b, W05, S05/S05b, noms accessibles, 398 liens classés, contrastes) ; prototype interactif PP1–PP9 + BEAUTY/WORKSHOP/ÉQUIPE/AFFILIÉS sur moteur simulé (docs/lot01/phase-D/prototype/).
+Tests : parcours 131/131, sécurité 19/19, interactions 16/16, technique 32/32, contraste 0 sous AA sur 4 650 textes, CSP OK, ruff OK. Mesures de laboratoire seulement. Revues d'agents D1/D2 : constats corrigés ou reportés.
+Validation humaine EN ATTENTE (protocole prêt). Phase E NON commencée ; aucun changement applicatif ni déploiement.

@@ -71,3 +71,8 @@ R-26  M  Sauvegarde de la base de développement (avant D-4M) stockée dans l'es
 R-27  E  Fraude sur commissions et retraits (auto-attribution, attribution manuelle, changement de numéro, double versement) : exigences d'atténuation consignées (PARCOURS §11ter), non implémentées.
 R-28  M  Lien privé = capacité de voir ET d'annuler : récupération et annulation à sécuriser (spécification phase E).
 R-29  M  Formulaire de réservation mobile : premier champ mesuré à ~835 px, bouton à ~1 490 px sur le banc d'essai : l'objectif < 60 s reste une hypothèse (HB-01).
+--- LOT 01 phase D ---
+R-30  E  Le moteur simulé (navigateur) ne prouve aucune sécurité serveur : jetons hachés, identité de session, verrous de stock et de solde, grand livre immuable restent à construire (LOT 02, 05, 06).
+R-31  E  Validation humaine non réalisée : objectif < 60 s, compréhension « réservation sans paiement » et lisibilité des soldes restent des hypothèses (HD-01).
+R-32  M  Aucun test sur lecteur d'écran ni appareil réel (Android d'entrée de gamme) : accessibilité et performance réelles non démontrées.
+R-33  M  Mineurs D2 reportés (toast, contraste forcé, confirmation de fermeture, journal sous la barre) et séparation approuveur/exécutant en petite équipe à arbitrer.

@@ -36,3 +36,6 @@ CLÔTURE LOT 00 — 2026-12-02 (autorisations du propriétaire : points 1 à 19 
   + Base de développement locale : migrations messaging.0002 et operations.0021 appliquées (D-4M) ; sauvegarde et restauration testées ; recette/production non touchées.
   + Rapports C1 à C7 (docs/production/rapports/LOT_00_CLOTURE/) ; décisions DEC-201 à DEC-217 ; errata ERR-21 à ERR-25 ; registre des anomalies version 2.
   + Django 5.2.20 : analysée, NON appliquée (autorisation distincte requise).
+LOT 01 PHASE D — 2026-12-03
+  + docs/lot01/phase-D/ : prototype interactif simulé, tests Playwright, sources de génération, registre des ancres, comparatif, matrice sécurité/finance, protocole de tests humains, revues d'agents.
+  + DEC-253 à DEC-260 ; R-30 à R-33 ; aucun code applicatif, aucune migration, aucun déploiement.
