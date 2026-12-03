@@ -76,3 +76,10 @@ R-30  E  Le moteur simulé (navigateur) ne prouve aucune sécurité serveur : je
 R-31  E  Validation humaine non réalisée : objectif < 60 s, compréhension « réservation sans paiement » et lisibilité des soldes restent des hypothèses (HD-01).
 R-32  M  Aucun test sur lecteur d'écran ni appareil réel (Android d'entrée de gamme) : accessibilité et performance réelles non démontrées.
 R-33  M  Mineurs D2 reportés (toast, contraste forcé, confirmation de fermeture, journal sous la barre) et séparation approuveur/exécutant en petite équipe à arbitrer.
+--- LOT 01 phase E ---
+R-34  E  Interblocage paiement/annulation/expiration si l'ordre de verrouillage n'est pas unifié (existant non uniforme) : test à deux processus obligatoire au LOT 02.
+R-35  E  `creer_commande` inadapté à une confirmation par centre d'appels : exception d'AlterField sur `orders.Commande` à arbitrer.
+R-36  E  Append-only non réalisable sans rôle PostgreSQL restreint ; limite face à un administrateur de base (compensations : chaîne de hachage, ancrage).
+R-37  E  Tâche d'expiration sans exploitation dédiée : stock détenu indéfiniment si la tâche est arrêtée (alerte de retard requise).
+R-38  M  Jeton de suivi de commande existant dérivé de SECRET_KEY, sans expiration ni révocation : à ne pas copier ; chantier séparé à décider.
+R-39  M  Retours arrière incompatibles avec triggers et rôle DB (LOT 05/06) : sauvegarde/restauration testées préalables.

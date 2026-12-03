@@ -207,3 +207,17 @@ DEC-257  Finance simulée : commission nette hors livraison figée au taux de cr
 DEC-258  Variantes C1–C4 et A/B/C conservées SANS choix définitif ; comparatif objectif en docs/lot01/phase-D/COMPARATIF_VARIANTES.md ; objectif < 60 s non acquis (aucune mesure humaine) ; tests humains : protocole prêt, validation humaine EN ATTENTE.
 DEC-259  Revues D1 (sécurité/finance) et D2 (accessibilité/interactions) = revues d'agents, pas des audits humains ; constats corrigés ou reportés motivés (docs/lot01/phase-D/REVUES_AGENTS.md). Aucune nouvelle recherche documentaire (recherches antérieures réutilisées).
 DEC-260  Livrable unique de phase : RAPPORT_LOT01_PHASE_D_NEVARYS.txt ; phase E NON démarrée, en attente de validation explicite.
+
+-----------------------------------------------------------------------
+J. LOT 01 — PHASE E : SPÉCIFICATIONS D'INTÉGRATION (2026-12-03)
+-----------------------------------------------------------------------
+DEC-261  Phase D validée techniquement sous condition ; phase E autorisée EXCLUSIVEMENT (spécifications sous docs/lot01/phase-E/ ; aucun code applicatif, migration exécutée, configuration, déploiement, transaction réelle, mise à jour Django ni LOT 02). Dérogation : conception poursuivie SANS tests humains ; validation humaine EN ATTENTE.
+DEC-262  DP-1 : C4+B référence PROVISOIRE, C2+A contrôle ; C1–C4 et A/B/C conservées ; comparer aussi C et C3 ; aucun choix définitif ; objectifs pilotes inchangés (médiane < 60 s, ≥ 90 % sans aide, zéro erreur critique).
+DEC-263  DP-2 : demandeur ≠ approbateur ; aucune auto-approbation ; séparation exécution/approbation privilégiée ; contrôle compensatoire de petite équipe seulement après arbitrage explicite au LOT 05 ; revue indépendante du journal ; double approbation par personnes distinctes, seuil configurable NON fixé ; aucun retrait réel activé.
+DEC-264  DP-3 : garanties serveur spécifiées (03, 04) ; le prototype JS ne prouve aucune sécurité serveur.
+DEC-265  DP-4 : suspension d'affilié (règle à arbitrer LOT 04/05) ; calendrier Africa/Douala, jours fermés, plafond absolu de détention, expiration et libération automatiques y compris samedi soir et dimanche (arbitrage LOT 02) ; 4 h, 3 réservations actives, rappel 30 min = hypothèses configurables.
+DEC-266  DP-5 : anomalies critiques et importantes traitées dans les spécifications ; mineurs documentés (07, 08).
+DEC-267  Architecture : application additive découpée (`reservations` label `demandes_resa`, `affiliation`, `ledger`) ; related_name explicites ; collision de nom évitée avec `orders.Reservation` ; table `DetentionDemande` ; ordre de verrouillage unique Demande → Commande → Tentative → Variante ; `creer_commande` non réutilisable tel quel (service dédié) ; exception éventuelle d'AlterField sur `orders.Commande` soumise au propriétaire.
+DEC-268  Retour arrière : expand/contract (image + drapeau, schéma conservé) ; migration inverse réservée à la recette ; sauvegarde/restauration testées avant LOT 05/06.
+DEC-269  Grand livre append-only : garantie RÉELLE exigée (rôle sans UPDATE/DELETE/TRUNCATE, triggers, chaîne de hachage, ancrage externe) ; limite assumée face à un administrateur de base.
+DEC-270  Mise à jour de sécurité Django : intervention DISTINCTE, non exécutée, recommandée avant le LOT 02 ; version cible et avis officiels à vérifier au moment de l'autorisation.

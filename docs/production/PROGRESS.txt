@@ -76,3 +76,9 @@ LOT 01 — PHASE D (2026-12-03) : EXÉCUTÉE, EN ATTENTE DE VALIDATION
 Corrections préalables (B09b, W05, S05/S05b, noms accessibles, 398 liens classés, contrastes) ; prototype interactif PP1–PP9 + BEAUTY/WORKSHOP/ÉQUIPE/AFFILIÉS sur moteur simulé (docs/lot01/phase-D/prototype/).
 Tests : parcours 131/131, sécurité 19/19, interactions 16/16, technique 32/32, contraste 0 sous AA sur 4 650 textes, CSP OK, ruff OK. Mesures de laboratoire seulement. Revues d'agents D1/D2 : constats corrigés ou reportés.
 Validation humaine EN ATTENTE (protocole prêt). Phase E NON commencée ; aucun changement applicatif ni déploiement.
+
+=======================================================================
+LOT 01 — PHASE E (2026-12-03) : EXÉCUTÉE, EN ATTENTE DE VALIDATION
+=======================================================================
+Spécifications 01–08 sous docs/lot01/phase-E/ ; trois revues d'agents (E1 architecture, E2 sécurité/finance, E3 UX/QA/exploitation) : 13 bloquants, 37 importants, 19 mineurs ; corrections intégrées. Aucune nouvelle recherche. Aucun code applicatif, aucune migration exécutée, aucun déploiement.
+Validation humaine EN ATTENTE ; LOT 02 NON commencé.

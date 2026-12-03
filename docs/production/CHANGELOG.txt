@@ -39,3 +39,6 @@ CLÔTURE LOT 00 — 2026-12-02 (autorisations du propriétaire : points 1 à 19 
 LOT 01 PHASE D — 2026-12-03
   + docs/lot01/phase-D/ : prototype interactif simulé, tests Playwright, sources de génération, registre des ancres, comparatif, matrice sécurité/finance, protocole de tests humains, revues d'agents.
   + DEC-253 à DEC-260 ; R-30 à R-33 ; aucun code applicatif, aucune migration, aucun déploiement.
+LOT 01 PHASE E — 2026-12-03
+  + docs/lot01/phase-E/ (01 à 08) : spécifications d'intégration, plan des lots 02–08, décisions ouvertes, traçabilité des revues.
+  + DEC-261 à DEC-270 ; R-34 à R-39 ; aucun code applicatif, aucune migration exécutée, aucun déploiement.
