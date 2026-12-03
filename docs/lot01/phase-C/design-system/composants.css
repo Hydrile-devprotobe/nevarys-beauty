@@ -108,8 +108,8 @@ fieldset.vertical legend { padding: 0; margin-bottom: var(--nx-sp-1); }
 .badge { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px var(--nx-sp-3); border: 1.5px solid var(--nx-contour); border-radius: var(--nx-r-pilule); font-size: var(--nx-t-xs); font-weight: 700; background: var(--nx-s1); color: var(--nx-texte); text-decoration: none; }
 a.badge { min-height: var(--nx-cible); }
 .badge.plein { background: var(--nx-or); border-color: var(--nx-or); color: var(--nx-sur-or); }
-.badge.alerte { border-color: var(--nx-erreur); color: var(--nx-erreur); }
-.badge.alerte::before { content: "⚠"; }
+.badge.critique { border-color: var(--nx-erreur); color: var(--nx-erreur); }
+.badge.critique::before { content: "⚠"; }
 .alerte { border: 3px solid var(--nx-erreur); border-radius: var(--nx-r-m); padding: var(--nx-sp-3); background: rgba(235, 87, 87, .14); }
 .alerte b, .alerte h2 { display: block; color: var(--nx-texte); }
 .alerte.ok { border-color: var(--nx-ok); background: rgba(39, 174, 96, .14); }
@@ -155,3 +155,10 @@ table.t th { background: var(--nx-s2); }
 .pied { border-top: 1px solid var(--nx-filet); padding-top: var(--nx-sp-3); display: flex; flex-direction: column; gap: var(--nx-sp-2); font-size: var(--nx-t-xs); }
 .pied ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--nx-sp-3); }
 .pied a { display: inline-flex; align-items: center; min-height: var(--nx-cible); }
+
+/* Revue C2 : images fluides, prix insécable, grille à 1 colonne sous 360 px, défilement sous barre persistante */
+img { max-width: 100%; height: auto; }
+.prix { white-space: nowrap; }
+html { scroll-padding-bottom: 7rem; }
+@media (max-width: 359px) { .grille { grid-template-columns: minmax(0, 1fr); } }
+.btn { overflow-wrap: normal; hyphens: none; }
