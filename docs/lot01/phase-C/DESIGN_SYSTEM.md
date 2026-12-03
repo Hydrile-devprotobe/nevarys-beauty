@@ -1,7 +1,7 @@
 # NÉVARYS BEAUTY — LOT 01 — PHASE C — Design system « Imperial Nocturne » (fichier de travail interne)
 
 Statut : **proposition de conception**. Aucun code applicatif, aucune migration, aucun déploiement. Les valeurs de couleur et de police sont celles du dépôt (`static/css/nevarys.css`, `static/fonts/`) : **aucune nouvelle identité**.
-Fichiers : `design-system/tokens.css` (jetons), `design-system/composants.css` (composants des maquettes), `maquettes/*.html` (61 écrans, données fictives).
+Fichiers : `design-system/tokens.css` (jetons), `design-system/composants.css` (composants des maquettes), `maquettes/*.html` (63 écrans, données fictives).
 Règle CSP du dépôt appliquée aux fichiers HTML internes : aucun `style=`, aucun gestionnaire `on…=`, aucun `<script>` en ligne (test `core/tests/test_csp_gabarits.py`).
 
 ## 1. Principes
@@ -71,8 +71,8 @@ Constat : le jeu `identite/` (or `#E8B74E`, ivoire `#FFF8EC`, sombre `#24072E`) 
 ## 9. Photographies provisoires
 Chaque visuel porte l'étiquette « Visuel provisoire — … » avec le monogramme en filigrane, `role=img` et un nom accessible ; **aucun produit, prix ou avis réel n'est représenté** (noms et prix d'exemple). Les vraies photographies sont à fournir ; une direction photographique reste à définir.
 
-## 10. Passage des 49 écrans de la phase B aux 61 écrans de la phase C
-Mutualisation : 7 pages + index. B01 → trois formes F-A, F-B1/F-B2, F-C1/F-C2 (comparaison, sans choix) ; B02-B08 conservés ; B09-B15 conservés (B12 refait, B12b ajouté) ; accueils C1-C3 (+ C4) mobile et bureau ; W01-W09, F01-F03, W06 conservés ; E01-E07 ; A00-A08 ; nouveaux : S01-S05 (couleurs/logo, boutons/champs/focus, états, consultation seule/accès refusé, pied de page).
+## 10. Passage des 49 écrans de la phase B aux 63 écrans de la phase C
+Mutualisation : 7 pages + index. B01 → trois formes F-A, F-B1/F-B2, F-C1/F-C2 (comparaison, sans choix) ; B02-B08 conservés ; B09-B15 conservés (B12 refait, B12b ajouté) ; accueils C1-C3 (+ C4) mobile et bureau ; W01-W09, F01-F03, W06 conservés ; nouveaux W10 (attribution manuelle) et W11 (commandes et clients, états séparés) ; E01-E07 ; A00-A08 ; nouveaux : S01-S05 (couleurs/logo, boutons/champs/focus, états, consultation seule/accès refusé, pied de page).
 
 ## 11. Limites
 Wireframes et maquettes **statiques** : ni performance (LCP, poids) ni conformité globale ne sont affirmées. Les contrastes sont calculés sur les couleurs déclarées. Aucun lecteur d'écran réel, aucun appareil réel, aucun test avec des utilisateurs à ce stade. Les décisions de composants (partiels, application dédiée) relèvent de la phase E.
