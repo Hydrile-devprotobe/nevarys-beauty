@@ -42,3 +42,8 @@ LOT 01 PHASE D — 2026-12-03
 LOT 01 PHASE E — 2026-12-03
   + docs/lot01/phase-E/ (01 à 08) : spécifications d'intégration, plan des lots 02–08, décisions ouvertes, traçabilité des revues.
   + DEC-261 à DEC-270 ; R-34 à R-39 ; aucun code applicatif, aucune migration exécutée, aucun déploiement.
+LOT 01 CLÔTURE — 2026-12-03 (CLOS SOUS RÉSERVE : validation humaine en attente)
+  + DEC-271 à DEC-287 (arbitrages du propriétaire, dérogation écrite, paramètres différés).
+  + RISQUES : fiches complètes R-34 à R-39 ; BLOCAGES : prérequis juridiques P-01 à P-05 (non satisfaits).
+  + docs/lot01/phase-E/02 (exigence de concurrence du plafond par numéro) et 07 (arbitrages enregistrés).
+  Aucun code applicatif, aucune migration, aucune configuration, aucun déploiement, aucune fusion main, aucune mise à jour Django.

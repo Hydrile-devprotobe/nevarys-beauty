@@ -82,3 +82,10 @@ LOT 01 — PHASE E (2026-12-03) : EXÉCUTÉE, EN ATTENTE DE VALIDATION
 =======================================================================
 Spécifications 01–08 sous docs/lot01/phase-E/ ; trois revues d'agents (E1 architecture, E2 sécurité/finance, E3 UX/QA/exploitation) : 13 bloquants, 37 importants, 19 mineurs ; corrections intégrées. Aucune nouvelle recherche. Aucun code applicatif, aucune migration exécutée, aucun déploiement.
 Validation humaine EN ATTENTE ; LOT 02 NON commencé.
+
+=======================================================================
+LOT 01 — CLÔTURE DOCUMENTAIRE (2026-12-03) : CLOS SOUS RÉSERVE
+=======================================================================
+Phase E validée. Dérogation écrite (DEC-272) : « LOT 01 clos sous réserve — validation humaine en attente ». Validation humaine EN ATTENTE. Arbitrages enregistrés (DEC-271 à DEC-287) ; paramètres non décidés identifiés (07_DECISIONS_OUVERTES.md).
+Risques R-34 à R-39 maintenus ouverts, avec fiches complètes dans RISQUES.txt (responsable, lot, test d'acceptation, preuve attendue, condition de blocage).
+Prochain lot : LOT 02, sur autorisation explicite. Phase A du LOT 02 = sécurisation du socle Django (non exécutée ici). Aucun code applicatif, migration, déploiement ni fusion main dans cette clôture.

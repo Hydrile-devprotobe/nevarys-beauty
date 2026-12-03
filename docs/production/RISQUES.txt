@@ -83,3 +83,37 @@ R-36  E  Append-only non réalisable sans rôle PostgreSQL restreint ; limite fa
 R-37  E  Tâche d'expiration sans exploitation dédiée : stock détenu indéfiniment si la tâche est arrêtée (alerte de retard requise).
 R-38  M  Jeton de suivi de commande existant dérivé de SECRET_KEY, sans expiration ni révocation : à ne pas copier ; chantier séparé à décider.
 R-39  M  Retours arrière incompatibles avec triggers et rôle DB (LOT 05/06) : sauvegarde/restauration testées préalables.
+
+--- FICHES COMPLÈTES R-34 À R-39 (clôture LOT 01, 2026-12-03) — risques maintenus OUVERTS ---
+R-34  Interblocage paiement / annulation / expiration / confirmation.
+      Responsable : équipe technique (responsable du LOT 02). Lot : 02 (et 05 pour les écritures de livre).
+      Test d'acceptation : test à deux processus sur PostgreSQL réel (TransactionTestCase, jamais SQLite) pour chaque paire de chemins. Constat vérifié par lecture de payments/services.py : annuler_impaye verrouille Commande puis TentativePaiement (l. 333-334) ; confirmation, échec et clôture non payée verrouillent TentativePaiement puis Commande (l. 127-128, 139-140, 224-225, 353-354) : inversion existante, interblocage possible. La spec 02 (§4, l. 32) fixe Variante -> DemandeReservation -> Commande -> livre et omet TentativePaiement : ordre complet à trancher et à appliquer aux chemins historiques au LOT 02.
+      Preuve attendue : sortie CI du test, revue de l'ordre dans le code, liste des chemins historiques vérifiés.
+      Condition de blocage : aucune transition de stock de la réservation sans ce test vert.
+R-35  Adaptation de orders.Commande (AlterField) et service creer_commande_depuis_demande.
+      Responsable : propriétaire (décision écrite) et équipe technique. Lot : 02.
+      Test d'acceptation : champs exacts présentés, migration testée sur copie, compatibilité des usages historiques, retour arrière testé.
+      Preuve attendue : dossier de validation signé par écrit par le propriétaire.
+      Condition de blocage : aucune migration sur orders.Commande sans validation écrite (DEC-274).
+R-36  Grand livre append-only (ledger) : garantie réelle.
+      Responsable : exploitation et équipe finance. Lot : 05.
+      Test d'acceptation : rôle PostgreSQL sans UPDATE, DELETE ni TRUNCATE ; tentatives refusées ; trigger BEFORE UPDATE OR DELETE et BEFORE TRUNCATE ; chaîne de hachage vérifiée ; procédure d'ancrage externe ; limite face à un administrateur de base documentée.
+      Preuve attendue : sortie des tests, procédure d'ancrage écrite.
+      Condition de blocage : aucun module ledger en production sans ces tests verts et sans sauvegarde restaurée avec succès.
+R-37  Expiration des détentions non opérationnelle.
+      Responsable : exploitation. Lot : 02.
+      Test d'acceptation : passe isolée de la tâche d'expiration (02 §4), métrique d'âge de la plus vieille demande échue, alerte déclenchée par simulation d'arrêt, expiration paresseuse en filet, reprise après redémarrage.
+      Preuve attendue : rapport de test de l'alerte et du redémarrage.
+      Condition de blocage : aucune mise en service de la réservation sans alerte opérationnelle active (DEC-275).
+R-38  Jeton de suivi de commande existant : dérivé de SECRET_KEY, sans expiration ni révocation.
+      Responsable : équipe sécurité ; décision du propriétaire sur un chantier séparé. Lot : chantier séparé, non inclus par défaut dans le LOT 02 (décision du propriétaire).
+      Test d'acceptation : nouveaux jetons aléatoires (CSPRNG), hachés à clé dédiée, expiration et révocation vérifiées à chaque action ; test de non-dérivation de SECRET_KEY.
+      Preuve attendue : décision enregistrée ; tests des nouveaux jetons.
+      Condition de blocage : ne pas copier ce patron pour les réservations.
+R-39  Retours arrière incompatibles avec triggers et rôle de base (LOT 05/06).
+      Responsable : exploitation (DevOps). Lot : 05, 06 et 08.
+      Test d'acceptation : sauvegarde puis restauration testées sur copie avant toute migration irréversible ; retour arrière par expand/contract (image et drapeau, schéma conservé) ; migration inverse réservée à la recette.
+      Preuve attendue : rapport de restauration daté.
+      Condition de blocage : aucune migration irréversible en production sans restauration testée.
+
+DISTINCTION (clôture LOT 01) — anomalies de conception TRAITÉES dans les spécifications (sections de correction présentes : 01 §7, 02 §9, 02 §10 pour DP-3, 03 §8, 04 §9, 05 §7) ; risques d'implémentation MAINTENUS : R-34 à R-39. Aucun de ces risques n'est résolu par la seule spécification. Double versement et dette/solde (revue E2) : traitements de conception en 04 §9 ; contrôles d'implémentation suivis au plan 06 (LOT 05/06).

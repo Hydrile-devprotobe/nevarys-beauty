@@ -30,3 +30,11 @@ B-03  PARTIEL  Loi 2024/017 lue (scan, source unique, 24 pages) ; décret de l'A
 B-04  PARTIEL  Centre d'appels : NON TROUVÉ (aucune source institutionnelle) ; dernier kilomètre, paiement à la livraison, latence : peu ou pas de données Cameroun (S3, S4, S5).
 B-05  RÉSOLU   CI verte (e952eb1).      B-06  ANALYSÉ  Migrations en retard : essai sur copie ; décision d'application demandée (D-4M).
 B-12  OUVERT   Domaines supplémentaires demandés par les agents (liste nominative dans RAPPORT_M5, section 7) : non ajoutés, décision du propriétaire.
+
+--- PRÉREQUIS JURIDIQUES ET DÉMARCHES NON SATISFAITS (clôture LOT 01, 2026-12-03) ---
+P-01  Protection des données personnelles : avis juridique local requis. Constat LOT 00-BIS (B-03, statut PARTIEL) : loi 2024/017 lue (source unique) ; décret d'application, modalités d'autorisation et durées de conservation NON trouvés. BLOQUE : mise en production de tout traitement de données clients (LOT 02, LOT 08). Ne bloque pas le développement sur jeux fictifs.
+P-02  Centre d'appels et conditions de contact : non trouvé dans les sources institutionnelles (B-04). BLOQUE : la mise en service de la file de rappel réelle (LOT 02/03).
+P-03  Statut des affiliés, fiscalité des commissions, conditions de rémunération : aucun avis obtenu. BLOQUE : tout versement réel (LOT 04/05/06).
+P-04  Agrément, contrat et conditions techniques des prestataires Mobile Money : aucun prestataire choisi, aucun contrat, documents officiels non lus à ce stade (04 §7). BLOQUE : tout encaissement ou retrait réel (LOT 06).
+P-05  Conditions générales de vente, droit de la consommation, rétractation et remboursement : avis requis. BLOQUE : publication des conditions de réservation sans paiement (LOT 02).
+Aucun de ces prérequis n'est considéré comme satisfait. Aucune conformité n'est conclue.

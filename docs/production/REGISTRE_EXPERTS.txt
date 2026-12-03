@@ -23,3 +23,7 @@ LOTS SUIVANTS (non démarrés) : 01 UX/UI ; 02 Commerce ; 03 Admin-équipe ; 04 
 --- LOT 00-BIS ---
 Agents réellement exécutés (un niveau) : M5-S1 données personnelles (+ reprise), M5-S2 paiements (+ reprise), M5-S3 centre d'appels, M5-S4 logistique, M5-S5 connectivité,
 M5-S6 droit de la consommation, M6 contrôle de triangulation. Coordination et diagnostics M1-M4, M7-M10 : assistant principal.
+
+--- LOT 01 — CLÔTURE (2026-12-03) ---
+Revues d'agents (pas d'audits humains) : D1 sécurité et finance (phase D) ; D2 accessibilité et interactions (phase D) ; E1 architecture Django/PostgreSQL (phase E) ; E2 sécurité, vie privée, finance, Mobile Money (phase E) ; E3 UX, QA, exploitation (phase E). Coordination : assistant principal.
+Aucun lecteur d'écran, aucun participant humain, aucun appareil réel n'a été utilisé. Les tests humains sont en attente (DEC-272).
