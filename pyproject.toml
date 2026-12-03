@@ -39,6 +39,8 @@ ignore = ["S101"]
 "*/migrations/*" = ["E501"]
 # Scripts de données du registre V7 (tableaux et textes de décision en lignes longues).
 "scripts/v7/*" = ["E501"]
+# Générateurs des maquettes internes LOT 01 (textes d'interface en lignes longues).
+"docs/lot01/*/sources-generation/*" = ["E501", "S101", "F403", "F405"]
 
 [tool.coverage.run]
 source = ["."]
