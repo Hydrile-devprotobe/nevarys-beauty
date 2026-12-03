@@ -175,3 +175,23 @@ DEC-236  AR-11 trois variantes d'accueil comparables, sans choix définitif.
 DEC-237  AR-12 lien privé non prédictible, révocable, expirant, copiable et partageable volontairement avec avertissement de confidentialité ; aucune donnée personnelle dans l'URL ; aucun détail interne dans le suivi ; récupération sécurisée ; pas de fuite par journaux ou référents.
 DEC-238  AR-13 demande et approbation de retrait SÉPARÉES ; permissions serveur, journalisation, contrôles ; option de double validation selon les risques, sans seuil non validé.
 DEC-239  AR-14 statut prestataire inconnu = « À vérifier », jamais succès présumé ; empêcher les doubles versements ; prévoir le rapprochement.
+
+-----------------------------------------------------------------------
+H. LOT 01 — PHASE C : VALIDATION DE LA PHASE B ET ORIENTATIONS (2026-12-03)
+-----------------------------------------------------------------------
+DEC-240  Phase B VALIDÉE pour poursuivre la conception, sous réserve des limites constatées. Phase C (design system, maquettes haute fidélité) autorisée EXCLUSIVEMENT ; phase D non démarrée ; aucun code applicatif, migration, déploiement, transaction réelle, nouveau domaine ni clé API ;
+         la CSP du dépôt s'applique aussi aux fichiers HTML internes (core/tests/test_csp_gabarits.py : ni style= ni gestionnaire ni script en ligne) ; vérification de Git et de la CI avant ET après ; rapport unique TXT ; arrêt avant la phase D. La mise à jour Django reste une intervention distincte non autorisée.
+DEC-241  DR-1 : conserver et comparer les trois accueils C1, C2, C3 ; étudier aussi C2 avec une courte réassurance C3 (C4) ; aucun choix définitif imposé.
+DEC-242  DR-2 : étudier la détention hors horaires avec un PLAFOND ABSOLU, sans immobilisation indéfinie ; paramètres à valider au LOT 02 ; ne promettre AUCUN délai non garanti au client.
+DEC-243  DR-3 : tentatives de rappel configurables ; conservation des données à arbitrer après avis juridique (renvoi LOT 02 et avis juridique).
+DEC-244  DR-4 : récupération du lien via le centre d'appels avec vérification d'identité PROPORTIONNÉE ; SMS ultérieur à étudier.
+DEC-245  DR-5 : séparation demandeur/approbateur OBLIGATOIRE ; double validation selon le risque et seuil à décider au LOT 05 (renvoi lots 05 et 06).
+DEC-246  DR-6 : attribution et conflits au LOT 04 ; origine et attribution séparées ; aucun cumul parrainage/affiliation (renvoi LOT 04).
+DEC-247  DR-7 : afficher « FCFA » au client ; « XAF » = code technique.
+DEC-248  DR-8 : libellés « Réserver », « Confirmer avec le client », « Retrait d'argent », « Membres et rôles », « Journal de sécurité ».
+DEC-249  DR-9 : les quatre derniers chiffres du téléphone ne sont PAS une authentification suffisante ; distinguer le lien de CONSULTATION de l'AUTORISATION d'annuler ; proposer une vérification indépendante et une récupération sécurisée, sans exposer de données personnelles.
+DEC-250  DR-10 : comparer (a) formulaire intégré compact, (b) bouton persistant avec formulaire accessible, (c) écran dédié ; NE PAS décider avant tests ; préserver saisies, navigation clavier, focus et lisibilité à 320 px.
+DEC-251  Orientations de design (décisions de CONCEPTION, pas des règles financières ou juridiques définitives) : Imperial Nocturne préservée (#120A18, #230D30, #E6C477, #FAF4FA, #E500A4, #C4008C ; Playfair, Manrope) ; magenta jamais en texte normal si le contraste est insuffisant ; photographies produit provisoires clairement identifiées ;
+         priorité absolue à la réservation directe (sans compte, panier, e-mail, paiement) ; objectif < 60 s À TESTER, jamais déclaré atteint sans mesure humaine ; six axes d'état séparés.
+DEC-252  Orientations financières à conserver pour les lots 04 à 06 (aucun taux, seuil ou délai définitif inventé) : commission disponible UNIQUEMENT après encaissement, livraison confirmée, validation commerciale et conditions applicables ; base nette hors livraison après remises et remboursements ;
+         retrait BLOQUÉ dès la demande ; statut inconnu = « À vérifier » ; aucun PIN Mobile Money ; WhatsApp configurable, aucun envoi automatique, aucun numéro inventé présenté comme réel. Renvois : attribution et conflits → LOT 04 ; commissions et double validation → LOT 05 ; retraits, prestataires et rapprochement → LOT 06.

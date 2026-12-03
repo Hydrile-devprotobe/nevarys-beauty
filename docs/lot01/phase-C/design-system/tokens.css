@@ -1,0 +1,96 @@
+/* NÉVARYS BEAUTY — LOT 01 phase C — jetons du design system (proposition normalisée, Imperial Nocturne).
+   Valeurs de couleur et de polices = celles du dépôt (static/css/nevarys.css) ; aucune nouvelle identité.
+   Fichier de travail interne : aucun code applicatif n'est modifié. Règles CSP : pas de style en ligne, pas de script en ligne. */
+
+@font-face {
+  font-family: "Manrope";
+  src: url("../../../../static/fonts/manrope-latin-wght.woff2") format("woff2");
+  font-weight: 200 800; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("../../../../static/fonts/playfair-display-latin-wght.woff2") format("woff2");
+  font-weight: 400 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("../../../../static/fonts/playfair-display-latin-wght-italic.woff2") format("woff2");
+  font-weight: 400 900; font-style: italic; font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* — Couleurs de marque (primitives, valeurs du dépôt) — */
+  --nx-nocturne: #120A18;      /* fond de page */
+  --nx-imperial: #230D30;      /* violet impérial : fond de marque, texte foncé sur or */
+  --nx-prune: #430B38;         /* prune velours : aplats décoratifs */
+  --nx-or: #E6C477;            /* or champagne : accent d'action unique */
+  --nx-or-clair: #FFE1A0;      /* or clair : focus, liens, texte sur fond sombre */
+  --nx-soyeux: #FAF4FA;        /* blanc soyeux : texte principal */
+  --nx-magenta: #E500A4;       /* magenta signature : DÉCOR, grands textes, graphiques — JAMAIS texte normal */
+  --nx-magenta-sombre: #C4008C;/* fond d'un bouton d'accent sous texte blanc */
+
+  /* — Surfaces (échelle d'élévation par luminosité, pas par ombre) — */
+  --nx-s0: #130B19;            /* champs, creux */
+  --nx-s1: #1E1027;            /* cartes */
+  --nx-s2: #251C2B;            /* panneaux */
+  --nx-s3: #302636;            /* éléments surélevés, désactivé */
+  --nx-s4: #3B3141;            /* survol de surface */
+
+  /* — Texte — */
+  --nx-texte: #FAF4FA;         /* 17,9:1 sur nocturne */
+  --nx-texte-2: #D0C5B4;       /* texte secondaire */
+  --nx-mauve: #B89EB8;         /* texte tertiaire / aides */
+  --nx-sur-or: #230D30;        /* texte sur bouton or : 10,7:1 */
+
+  /* — Contours (≥ 3:1 pour les composants porteurs de sens) — */
+  --nx-contour: #999080;       /* champs, options, puces */
+  --nx-filet: rgba(230, 196, 119, .25);   /* DÉCORATIF seulement (≈ 1,7:1) */
+
+  /* — États (couleur + icône + libellé ; jamais la couleur seule) — */
+  --nx-ok: #6FDC9C;
+  --nx-attente: #F2C94C;
+  --nx-erreur: #FF8A8A;
+  --nx-info: #FFAFD7;
+
+  /* — Rôles sémantiques — */
+  --nx-focus: #FFE1A0;
+  --nx-action: var(--nx-or);
+
+  /* — Typographie — */
+  --nx-police-titre: "Playfair Display", Georgia, "Times New Roman", serif;
+  --nx-police-texte: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --nx-t-xs: .875rem;   /* 14 px : plancher (états, aides) */
+  --nx-t-s: 1rem;       /* 16 px : texte courant, champs */
+  --nx-t-m: 1.125rem;   /* 18 px */
+  --nx-t-l: 1.375rem;   /* 22 px */
+  --nx-t-xl: 1.75rem;   /* 28 px */
+  --nx-t-2xl: 2.25rem;  /* 36 px */
+  --nx-ih: 1.45;        /* interligne texte */
+  --nx-ih-titre: 1.2;
+
+  /* — Espacements (base 4 px) — */
+  --nx-sp-1: .25rem;  --nx-sp-2: .5rem;  --nx-sp-3: .75rem;  --nx-sp-4: 1rem;
+  --nx-sp-5: 1.5rem;  --nx-sp-6: 2rem;   --nx-sp-7: 3rem;    --nx-sp-8: 4rem;
+
+  /* — Rayons, bordures, élévation — */
+  --nx-r-s: 6px;  --nx-r-m: 10px;  --nx-r-l: 16px;  --nx-r-pilule: 999px;
+  --nx-bord: 2px;
+  --nx-ombre: 0 8px 24px rgba(0, 0, 0, .45);
+
+  /* — Cibles et mesures — */
+  --nx-cible: 44px;        /* plancher visé */
+  --nx-cible-champ: 48px;  /* champs et boutons principaux */
+  --nx-contenu-max: 1240px;
+
+  /* — Couches — */
+  --nx-z-colle: 10; --nx-z-tiroir: 20; --nx-z-feuille: 30; --nx-z-toast: 40;
+
+  /* — Mouvement — */
+  --nx-duree: .18s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --nx-duree: 0s; }
+}
