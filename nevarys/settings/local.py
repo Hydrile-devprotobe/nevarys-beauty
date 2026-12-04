@@ -7,6 +7,7 @@ NEVARYS_ENV = "local"
 DEBUG = True
 # Clé locale uniquement : production refuse toute clé « django-insecure ».
 SECRET_KEY = env("DJANGO_SECRET_KEY", "django-insecure-locale-nevarys-ne-pas-utiliser-ailleurs-0123456789")
+NEVARYS_RESA_CLE_HMAC = env("NEVARYS_RESA_CLE_HMAC", "locale-resa-ne-pas-utiliser-ailleurs-0123456789abcdef")  # noqa: S105
 
 DATABASES = {"default": database_from_env("postgres://nevarys:nevarys-local@localhost:5432/nevarys")}
 

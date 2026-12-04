@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "analytics",
     "supervision",
     "logistics",
+    "reservations",
     "storefront",
     "workshop",
 ]
@@ -211,6 +212,15 @@ NEVARYS_PAIEMENT_ADAPTATEUR = env("NEVARYS_PAIEMENT_ADAPTATEUR", "simule")
 NEVARYS_BEAUTY_URL = env("NEVARYS_BEAUTY_URL", f"http://{NEVARYS_BEAUTY_HOST}:8000").rstrip("/")
 NEVARYS_RESERVATION_MINUTES = env_int("NEVARYS_RESERVATION_MINUTES", 15)
 NEVARYS_PAIEMENT_DELAI_VERIFICATION = env_int("NEVARYS_PAIEMENT_DELAI_VERIFICATION", 60)  # secondes
+# Demandes de réservation (LOT 02) : clé HMAC DÉDIÉE (jamais dérivée de SECRET_KEY) pour les jetons de suivi,
+# les empreintes de téléphone et les limiteurs. Vide : le parcours de réservation refuse toute création.
+# Rotation : nouvelle clé dans NEVARYS_RESA_CLE_HMAC, anciennes dans NEVARYS_RESA_CLES_ANCIENNES (lecture seule).
+NEVARYS_RESA_CLE_HMAC = env("NEVARYS_RESA_CLE_HMAC", "")
+NEVARYS_RESA_CLES_ANCIENNES = env_list("NEVARYS_RESA_CLES_ANCIENNES", ())
+NEVARYS_RESA_JETON_JOURS = env_int("NEVARYS_RESA_JETON_JOURS", 7)  # hypothèse configurable, après le plafond absolu
+NEVARYS_RESA_ALERTE_RETARD_SECONDES = env_int("NEVARYS_RESA_ALERTE_RETARD_SECONDES", 600)
+# Adresse interne avertie d'une nouvelle demande (outbox ; vide = aucun e-mail équipe). Aucune adresse inventée.
+NEVARYS_RESA_EMAIL_EQUIPE = env("NEVARYS_RESA_EMAIL_EQUIPE", "")
 NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES = env_int("NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES", 60)
 NOTCHPAY_BASE_URL = env("NOTCHPAY_BASE_URL", "https://api.notchpay.co")
 NOTCHPAY_PUBLIC_KEY = env("NOTCHPAY_PUBLIC_KEY", "")

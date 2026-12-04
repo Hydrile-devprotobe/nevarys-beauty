@@ -15,6 +15,7 @@ NEVARYS_WORKSHOP_HOST = "workshop.localhost"
 NEVARYS_PROBE_HOSTS = ["localhost", "127.0.0.1"]
 ALLOWED_HOSTS = [NEVARYS_BEAUTY_HOST, NEVARYS_WORKSHOP_HOST, *NEVARYS_PROBE_HOSTS]
 
+NEVARYS_RESA_CLE_HMAC = "test-resa-" + "y" * 40  # noqa: S105
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]  # vitesse des tests
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 LOGGING["root"]["level"] = "ERROR"  # noqa: F405
