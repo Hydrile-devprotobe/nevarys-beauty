@@ -169,3 +169,11 @@ R-45  Blocage du stock vendable par des demandes de réservation fictives (numé
       Mesures à décider (seuils métier, aucun fixé ici) : part maximale du disponible détenable par variante,
       plafond de demandes actives par réseau, alerte WORKSHOP sur taux de détention, pilote restreint.
       Statut : OUVERT. Condition : décision écrite de la direction avant activation publique.
+
+--- AVANCEMENT LOT 02 PHASES D À G (2026-12-04) — CI verte : run 47248455264 sur 78d269d (5/5 jobs) ---
+R-34  Preuve fournie (tests de concurrence verts en CI). Proposé à la clôture ; décision du propriétaire.
+R-35  OUVERT : dossier AlterField soumis, non approuvé ; conversion désactivée et refusée côté serveur.
+R-37  Erreurs isolées par demande dans la passe d'expiration (revue d'agent) ; OUVERT faute de canal d'alerte externe.
+R-42  Preuve fournie : job CI « Parcours navigateur » vert (runs 47245316735 et 47248455264). Proposé à la clôture.
+R-43, R-44  Preuves fournies (concurrence et invariants verts en CI). Proposés à la clôture.
+R-36, R-38 à R-41 : hors périmètre du LOT 02, inchangés. R-45 : OUVERT (voir ci-dessus).
