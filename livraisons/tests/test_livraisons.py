@@ -316,3 +316,119 @@ class Ecrans(Base):
         self.assertEqual(TentativeLivraison.objects.count(), 1)
         self.commande.refresh_from_db()
         self.assertEqual(self.commande.statut_logistique, StatutLogistique.LIVREE)
+
+
+@override_settings(NEVARYS_COD_SIMULATION=True)
+class CorrectionsRevue(Base):
+    """Constats de la revue d'agent LOT 03 (B1, B2, I1, I2) : tests de non-régression."""
+
+    def test_refus_puis_remise_l_encaissement_redevient_du(self):
+        self.expedier()
+        ls.enregistrer_tentative(self.commande.pk, acteur=self.log, resultat="refus", cle="r1")
+        self.assertEqual(Encaissement.objects.get().statut, StatutEncaissement.REFUSE)
+        self.livrer(cle="t2")
+        self.assertEqual(Encaissement.objects.get().statut, StatutEncaissement.DU)
+        ls.declarer(self.commande.pk, acteur=self.log, montant=self.commande.total, mode="especes", cle="d")
+        self.assertEqual(Encaissement.objects.get().statut, StatutEncaissement.DECLARE)
+        self.assertTrue(AuditEvent.objects.filter(details__operation="refus_leve").exists())
+        self.commande.refresh_from_db()
+        self.assertNotEqual(self.commande.statut_paiement, StatutPaiement.PAYE)
+
+    def test_expedition_cod_exige_verification_emballage_et_livreur(self):
+        nav = client_workshop()
+        connecter(nav, self.log)
+        url = f"/commandes/{self.commande.reference}/"
+        self.assertContains(nav.get(url), "Marquer en préparation")  # I1 : bouton visible sans paiement
+        nav.post(url, {"action": "preparer"})
+        reponse = nav.post(url, {"action": "expedier", "exp-transporteur": "LIV-01", "exp-numero_suivi": ""})
+        self.assertContains(reponse, "vérifiez les articles")
+        self.commande.refresh_from_db()
+        self.assertEqual(self.commande.statut_logistique, StatutLogistique.EN_PREPARATION)
+
+    def test_marquer_livree_refuse_avec_encaissement_ou_apres_echec(self):
+        nav = self.expedier()
+        url = f"/commandes/{self.commande.reference}/"
+        self.assertNotContains(nav.get(url), "Marquer livrée")
+        nav.post(url, {"action": "livrer"})
+        self.commande.refresh_from_db()
+        self.assertEqual(self.commande.statut_logistique, StatutLogistique.EXPEDIEE)
+        # Même commande payée entre-temps : après un échec, la remise passe par l'écran Livraisons.
+        ls.enregistrer_tentative(self.commande.pk, acteur=self.log, resultat="absent", cle="a1")
+        type(self.commande).objects.filter(pk=self.commande.pk).update(statut_paiement=StatutPaiement.PAYE)
+        Encaissement.objects.all().delete()
+        nav.post(url, {"action": "livrer"})
+        self.commande.refresh_from_db()
+        self.assertEqual(self.commande.statut_logistique, StatutLogistique.EXPEDIEE)
+        self.assertEqual(Livraison.objects.get().statut, StatutLivraison.ECHEC)
+
+
+@override_settings(NEVARYS_COD_SIMULATION=True)
+class EcransFinanceEtLivraison(Base):
+    """Parcours complet par les écrans : livraison, déclaration, vérification, correction, rapprochement."""
+
+    def test_parcours_par_les_ecrans(self):
+        nav_log = self.expedier()
+        url = f"/livraisons/{self.commande.reference}/"
+        self.assertContains(nav_log.get(url), self.commande.reference)
+        self.assertEqual(nav_log.get("/livraisons/?filtre=en_cours").status_code, 200)
+        nav_log.post(url, {"action": "tentative", "resultat": "livree", "preuve": "main_propre", "cle": "e1"})
+        self.assertEqual(Livraison.objects.get().statut, StatutLivraison.LIVREE)
+        total = self.commande.total
+        nav_log.post(url, {"action": "declarer", "montant": str(total - 500), "mode": "especes", "cle": "e2"})
+        self.assertEqual(Encaissement.objects.get().statut, StatutEncaissement.DECLARE)
+        fin1, fin2 = client_workshop(), client_workshop()
+        connecter(fin1, self.fin1)
+        connecter(fin2, self.fin2)
+        ref = self.commande.reference
+        self.assertContains(fin1.get("/finance/encaissements/"), ref)
+        fin1.post("/finance/encaissements/", {"action": "verifier", "commande": ref, "montant_recu": str(total - 500)})
+        e = Encaissement.objects.get()
+        self.assertEqual(e.statut, StatutEncaissement.ECART)  # montant reçu inférieur au dû
+        fin1.post(
+            "/finance/encaissements/",
+            {"action": "corriger", "commande": ref, "apres": str(total), "motif": "Recomptage contradictoire"},
+        )
+        correction = e.corrections.get()
+        # Le vérificateur ne décide pas : refus, la correction reste en attente.
+        fin1.post(
+            "/finance/encaissements/", {"action": "decider", "correction": correction.pk, "decision": "approuver"}
+        )
+        correction.refresh_from_db()
+        self.assertEqual(correction.statut, StatutCorrection.DEMANDEE)
+        fin2.post(
+            "/finance/encaissements/", {"action": "decider", "correction": correction.pk, "decision": "approuver"}
+        )
+        e.refresh_from_db()
+        self.assertEqual(e.statut, StatutEncaissement.VERIFIE)
+        # Le correcteur ne rapproche pas ; une troisième personne de la Finance le fait.
+        fin2.post("/finance/encaissements/", {"action": "rapprocher", "commande": ref, "reference": "BRD-1"})
+        e.refresh_from_db()
+        self.assertEqual(e.statut, StatutEncaissement.VERIFIE)
+        fin3 = client_workshop()
+        connecter(fin3, creer_compte(email="fin3@nevarys.test", role=FINANCE))
+        fin3.post("/finance/encaissements/", {"action": "rapprocher", "commande": ref, "reference": "BRD-1"})
+        e.refresh_from_db()
+        self.assertEqual(e.statut, StatutEncaissement.RAPPROCHE)
+        self.commande.refresh_from_db()
+        self.assertNotEqual(self.commande.statut_paiement, StatutPaiement.PAYE)
+        self.assertEqual(fin3.get("/finance/encaissements/?statut=rapproche").status_code, 200)
+
+    def test_coursiers_et_droits_d_ecran(self):
+        nav = client_workshop()
+        connecter(nav, self.log)
+        nav.post("/livraisons/livreurs/", {"libelle": "LIV-02"})
+        self.assertTrue(Coursier.objects.filter(libelle="LIV-02").exists())
+        nav.post("/livraisons/livreurs/", {"libelle": "liv-02"})
+        self.assertEqual(Coursier.objects.filter(libelle__iexact="liv-02").count(), 1)
+        c = Coursier.objects.get(libelle="LIV-02")
+        nav.post("/livraisons/livreurs/", {"action": "basculer", "coursier": c.pk})
+        c.refresh_from_db()
+        self.assertFalse(c.actif)
+        self.assertEqual(nav.post(f"/livraisons/{self.commande.reference}/", {"action": "inconnue"}).status_code, 200)
+        lecture = client_workshop()
+        connecter(lecture, creer_compte(email="lec@nevarys.test", role=LECTURE))
+        self.assertEqual(lecture.get("/livraisons/").status_code, 403)
+        reponse = lecture.post(
+            "/finance/encaissements/", {"action": "verifier", "commande": self.commande.reference, "montant_recu": "1"}
+        )
+        self.assertEqual(reponse.status_code, 403)

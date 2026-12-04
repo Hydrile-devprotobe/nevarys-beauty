@@ -210,11 +210,12 @@ def invitation(request, jeton):
     from . import equipe
     from .forms import InvitationForm
 
-    if request.user.is_authenticated:
-        auth_logout(request)  # jamais d'acceptation depuis une autre session
     invite = equipe.invitation_par_jeton(jeton)
     if invite is None:
         return render(request, "comptes/invitation.html", {"invalide": True}, status=404)
+    if request.method == "POST" and request.user.is_authenticated:
+        # Jamais d'acceptation depuis une autre session ; un simple affichage (GET) ne déconnecte personne.
+        auth_logout(request)
     form = InvitationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data

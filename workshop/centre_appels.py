@@ -71,15 +71,25 @@ def agir(request):
             messages.success(request, _("Demande remise dans la file."))
         elif quoi == "appel":
             minutes = request.POST.get("rappel", "0")
-            ca.noter_appel(
+            rappel = int(minutes) if minutes.isdigit() else None
+            d = ca.noter_appel(
                 pk,
                 agent=request.user,
                 resultat=request.POST.get("resultat", ""),
                 canal=request.POST.get("canal", CanalAppel.TELEPHONE),
                 note=request.POST.get("note", ""),
-                rappel_dans_minutes=int(minutes) if minutes.isdigit() else None,
+                rappel_dans_minutes=rappel,
             )
-            messages.success(request, _("Appel enregistré."))
+            if rappel and d.prochain_rappel_le is None and request.POST.get("resultat") != "invalide":
+                messages.warning(
+                    request,
+                    _(
+                        "Appel enregistré, mais aucun rappel n’est programmé : le créneau tombe après l’échéance de "
+                        "détention du stock ou hors des horaires configurés. Rappelez maintenant si possible."
+                    ),
+                )
+            else:
+                messages.success(request, _("Appel enregistré."))
         else:
             messages.error(request, _("Action inconnue."))
     except DemandeReservation.DoesNotExist:

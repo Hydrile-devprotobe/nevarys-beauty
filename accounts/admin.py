@@ -9,7 +9,7 @@ from operations.models import AuditEvent, journaliser
 
 from . import mfa
 from .models import User
-from .roles import roles_de
+from .roles import DIRECTION, ROLES_SENSIBLES, combinaison_refusee, roles_de
 
 
 class CreationCompteForm(UserCreationForm):
@@ -26,6 +26,19 @@ class CreationCompteForm(UserCreationForm):
     class Meta:
         model = User
         fields = ("email", "first_name", "last_name", "groups")
+
+    def clean_groups(self):
+        groupes = self.cleaned_data["groups"]
+        noms = [g.name for g in groupes]
+        interdite = combinaison_refusee(noms)
+        if interdite:
+            raise forms.ValidationError(
+                _("Combinaison de rôles refusée (séparation des tâches) : %(c)s.")
+                % {"c": " + ".join(sorted(interdite))}
+            )
+        if set(noms) & set(ROLES_SENSIBLES) and not getattr(self, "acteur_direction", False):
+            raise forms.ValidationError(_("Seule la Direction attribue les rôles Direction et Administration."))
+        return groupes
 
 
 class ModificationCompteForm(UserChangeForm):
@@ -71,6 +84,20 @@ class UserAdmin(BaseUserAdmin):
             },
         ),
     )
+
+    def get_readonly_fields(self, request, obj=None):
+        # Revue LOT 03 (I-2) : rôles et activation d'un compte existant se gèrent depuis WORKSHOP › Équipe, qui
+        # applique combinaisons interdites, protection du dernier membre Direction, interdiction d'agir sur soi
+        # et fermeture des sessions. Seul un superutilisateur (procédure de secours) garde la main ici.
+        champs = tuple(super().get_readonly_fields(request, obj))
+        if obj is not None and not request.user.is_superuser:
+            champs += ("is_active", "groups")
+        return champs
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        form.acteur_direction = request.user.is_superuser or request.user.groups.filter(name=DIRECTION).exists()
+        return form
 
     def get_fieldsets(self, request, obj=None):
         if obj is not None and request.user.is_superuser:

@@ -18,7 +18,7 @@
 </div></section>{% endif %}
 {% if peut_livrer and commande.statut_logistique in "en_preparation expediee" and livraison.statut != "livree" and livraison.statut != "retour" and livraison.statut != "retournee" %}
 <section class="panneau marge-haut" aria-labelledby="titre-livreur"><header><h2 id="titre-livreur">{% translate "Livreur" %}</h2></header><div class="corps">
-<form method="post" class="ligne envelopper">{% csrf_token %}<input type="hidden" name="action" value="affecter"><label for="coursier">{% translate "Livreur" %}</label><select id="coursier" name="coursier" class="saisie">{% for c in coursiers %}<option value="{{ c.pk }}"{% if livraison.coursier_id == c.pk %} selected{% endif %}>{{ c.libelle }}</option>{% empty %}<option value="">{% translate "Aucun livreur actif" %}</option>{% endfor %}</select><button class="btn btn--compact" type="submit">{% translate "Affecter" %}</button></form>
+<form method="post" class="ligne envelopper">{% csrf_token %}<input type="hidden" name="action" value="affecter"><label for="coursier">{% translate "Livreur" %}</label><select id="coursier" name="coursier" class="saisie">{% for c in coursiers %}<option value="{{ c.pk }}"{% if livraison.coursier_id == c.pk %} selected{% endif %}>{{ c.libelle }}</option>{% empty %}<option value="">{% translate "Aucun livreur actif" %}</option>{% endfor %}</select><button class="btn" type="submit">{% translate "Affecter" %}</button></form>
 </div></section>{% endif %}
 {% if peut_livrer and commande.statut_logistique == "expediee" and livraison.statut in "en_cours echec" %}
 <section class="panneau marge-haut" aria-labelledby="titre-tentative"><header><h2 id="titre-tentative">{% translate "Tentative de livraison" %}</h2></header><div class="corps">

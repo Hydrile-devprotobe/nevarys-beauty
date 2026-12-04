@@ -64,7 +64,9 @@ def liste(request):
         Commande.objects.filter(annulee_le__isnull=True)
         .filter(FILTRES[filtre][1])
         .select_related("livraison__coursier", "encaissement")
-        .order_by("cree_le")
+        # À préparer : la plus ancienne d'abord (file) ; autres vues : la plus récente d'abord, pour qu'un nouvel
+        # échec ou une nouvelle remise ne disparaisse jamais derrière la limite d'affichage.
+        .order_by("cree_le" if filtre == "preparation" else "-maj_le")
     )
     return render(
         request,
@@ -72,6 +74,7 @@ def liste(request):
         {
             "actif": "livraisons",
             "commandes": qs[:PAR_PAGE],
+            "tronquee": qs.count() > PAR_PAGE,
             "filtre": filtre,
             "filtres": [(c, libelle) for c, (libelle, _q) in FILTRES.items()],
             "coursiers": Coursier.objects.all(),

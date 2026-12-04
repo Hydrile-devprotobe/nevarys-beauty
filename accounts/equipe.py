@@ -18,7 +18,7 @@ from datetime import timedelta
 from django.contrib.auth import get_user_model, password_validation
 from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -93,8 +93,24 @@ def _directions_actives(exclure=None):
     return qs.distinct().count()
 
 
+VERROU_EQUIPE = 0x4E455645  # verrou consultatif PostgreSQL propre aux changements d'équipe
+
+
 def _verrouiller(cible_id):
+    """Sérialise toutes les modifications d'équipe (verrou consultatif de transaction) puis verrouille la cible.
+
+    Sans ce verrou, deux membres de la Direction se suspendant l'un l'autre en même temps compteraient chacun
+    l'autre comme encore actif : la protection du dernier membre serait contournée (revue LOT 03, I-1)."""
+    with connection.cursor() as curseur:
+        curseur.execute("SELECT pg_advisory_xact_lock(%s)", [VERROU_EQUIPE])
     return get_user_model().objects.select_for_update().get(pk=cible_id, is_staff=True)
+
+
+def _revoquer_invitations_de(auteur, acteur):
+    """Une invitation ne survit pas à la suspension ou à la révocation de son auteur (revue LOT 03, I-3)."""
+    return Invitation.objects.filter(cree_par=auteur, acceptee_le__isnull=True, revoquee_le__isnull=True).update(
+        revoquee_le=timezone.now(), revoquee_par=acteur
+    )
 
 
 # --- Invitations ----------------------------------------------------------------------------------------
@@ -172,6 +188,13 @@ def accepter_invitation(*, jeton, prenom, nom, mot_de_passe):
         except ValidationError as exc:
             raise EquipeRefusee("mot_de_passe", " ".join(exc.messages)) from exc
         roles = _valider_roles(invitation.roles)  # revérifié à l'acceptation (règles éventuellement durcies)
+        auteur = invitation.cree_par
+        if auteur is None or not auteur.is_active or not auteur.has_perm("accounts.gerer_equipe"):
+            raise EquipeRefusee("jeton", _("Lien d'invitation invalide ou expiré : demandez une nouvelle invitation."))
+        try:
+            _exiger_portee(auteur, roles=roles)  # l'auteur doit toujours pouvoir attribuer ces rôles
+        except EquipeRefusee as refus:
+            raise EquipeRefusee("jeton", _("Lien d'invitation invalide : demandez une nouvelle invitation.")) from refus
         user = User.objects.create_user(invitation.email, mot_de_passe, first_name=prenom, last_name=nom, is_staff=True)
         user.groups.set(Group.objects.filter(name__in=roles))
         mfa.ouvrir_fenetre_enrolement(user)
@@ -194,6 +217,8 @@ def modifier_roles(*, acteur, cible_id, roles):
         cible = _verrouiller(cible_id)
         avant = sorted(_tous_roles(cible))
         _exiger_portee(acteur, cible=cible, roles=set(roles) ^ set(avant))
+        if set(avant) - set(roles):
+            _revoquer_invitations_de(cible, acteur)  # rôles retirés : ses invitations en cours ne valent plus
         if DIRECTION in avant and DIRECTION not in roles and cible.is_active and _directions_actives(cible) == 0:
             raise EquipeRefusee("derniere_direction", _("Au moins un membre actif de la Direction doit subsister."))
         if sorted(roles) == avant:
@@ -225,6 +250,7 @@ def suspendre(*, acteur, cible_id, motif):
             raise EquipeRefusee("derniere_direction", _("Au moins un membre actif de la Direction doit subsister."))
         cible.is_active = False
         cible.save(update_fields=["is_active"])
+        _revoquer_invitations_de(cible, acteur)
         mfa.supprimer_sessions(cible)
         journaliser(
             AuditEvent.Action.EQUIPE,
@@ -275,6 +301,7 @@ def revoquer(*, acteur, cible_id, motif):
         cible.is_active = False
         cible.save(update_fields=["is_active"])
         cible.groups.remove(*Group.objects.filter(name__in=ROLES_ATTRIBUABLES))
+        _revoquer_invitations_de(cible, acteur)
         mfa.reinitialiser_mfa(cible, acteur=acteur, motif=motif)  # ferme aussi les sessions
         journaliser(
             AuditEvent.Action.EQUIPE,

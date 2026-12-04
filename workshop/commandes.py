@@ -162,6 +162,16 @@ def _etape(commande, request, statut, libelle, **champs):
             raise ErreurDefinitive(_("La commande vient de changer d'état : rechargez la page."))
         if c.statut_paiement != StatutPaiement.PAYE and not resa_expediable(c, ACTIONS.get(statut, "")):
             raise ErreurDefinitive(_("Préparation impossible : paiement non confirmé."))
+        if statut in (StatutLogistique.EXPEDIEE, StatutLogistique.LIVREE):
+            from livraisons import services as livraisons
+
+            try:
+                if statut == StatutLogistique.EXPEDIEE:
+                    livraisons.controler_expedition(c)  # encaissement simulé : articles vérifiés, emballage, livreur
+                else:
+                    livraisons.controler_livraison_historique(c)  # échec, retour ou encaissement : écran Livraisons
+            except livraisons.LivraisonRefusee as refus:
+                raise ErreurDefinitive(refus.message) from refus
         for nom, valeur in champs.items():
             setattr(c, nom, valeur)
         c.statut_logistique = statut
@@ -181,6 +191,7 @@ def _etape(commande, request, statut, libelle, **champs):
         if statut == StatutLogistique.EXPEDIEE:
             mettre_en_file("expedition", f"expedition:{c.pk}", c.email, commande=str(c.pk))
         if statut == StatutLogistique.LIVREE:
+            livraisons.clore_livraison_historique(c)
             mettre_en_file("livraison", f"livraison:{c.pk}", c.email, commande=str(c.pk))
             fidelite.crediter_livraison(c)  # points PRIVILÈGE : créditées à la livraison, jamais avant
             parrainage.convertir(c)  # récompense de parrainage : première commande livrée du filleul
@@ -308,6 +319,7 @@ def detail(request, reference):
             "demandes": commande.demandes_sav.all(),
             "voir_coordonnees": user.has_perm("accounts.voir_coordonnees_clients"),
             "peut_expedier": user.has_perm("accounts.traiter_expeditions"),
+            "resa_preparable": resa_expediable(commande, "preparer"),
             "peut_annuler": user.has_perm("accounts.traiter_expeditions")
             and av.peut_annuler(commande, par="equipe")[0],
             "remboursement_du": av.remboursement_du(commande),

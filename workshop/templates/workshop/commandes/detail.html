@@ -3,9 +3,9 @@
 {% block fil %}<a href="{% url 'workshop:commandes' %}">{% translate "Commandes" %}</a> › {{ commande.reference }}{% endblock %}
 {% block contenu %}
 <div class="w-titre"><div><h1>{% translate "Commande" %} {{ commande.reference }}</h1><p class="ligne envelopper marge-haut">{% include "workshop/commandes/_statuts.html" with c=commande %}<span class="petit texte-sourdine num">{{ commande.cree_le|date:"j M Y, H:i" }} · {{ commande.get_canal_display }}</span></p></div>
-  {% if peut_expedier and commande.statut_paiement == "paye" %}<div class="actions">
+  {% if peut_expedier and commande.statut_paiement == "paye" or peut_expedier and resa_preparable %}<div class="actions">
     {% if commande.statut_logistique == "a_preparer" %}<form method="post">{% csrf_token %}<button class="btn" name="action" value="preparer">{% include "includes/icone.html" with nom="boite" %}{% translate "Marquer en préparation" %}</button></form>{% endif %}
-    {% if commande.statut_logistique == "expediee" %}<form method="post">{% csrf_token %}<button class="btn btn--discret" name="action" value="livrer">{% include "includes/icone.html" with nom="ok" %}{% translate "Marquer livrée" %}</button></form>{% endif %}
+    {% if commande.statut_logistique == "expediee" and commande.statut_paiement == "paye" and not commande.livraison or commande.statut_logistique == "expediee" and commande.statut_paiement == "paye" and commande.livraison.statut == "en_cours" %}<form method="post">{% csrf_token %}<button class="btn btn--discret" name="action" value="livrer">{% include "includes/icone.html" with nom="ok" %}{% translate "Marquer livrée" %}</button></form>{% endif %}
   </div>{% endif %}
 </div>
 {% if commande.annulee_le %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "Commande annulée" %}</strong> · {{ commande.annulee_le|date:"j M Y, H:i" }} · {% if commande.annulation_par == "client" %}{% translate "par le client" %}{% else %}{% translate "par l’équipe" %}{% endif %}{% if commande.motif_annulation %} · {{ commande.motif_annulation }}{% endif %}

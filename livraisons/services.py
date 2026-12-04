@@ -142,6 +142,37 @@ def pret_a_expedier(commande):
     return bool(livraison and livraison.articles_verifies_le and livraison.emballee_le)
 
 
+def controler_expedition(commande):
+    """Sous le verrou de la Commande, avant l'expédition historique. Commande attendue en encaissement simulé :
+    articles vérifiés, colis emballé et livreur affecté sont exigés (aucune remise d'argent sans traçabilité).
+    Commande déjà payée : comportement historique inchangé (checklist facultative décidée par la Direction)."""
+    if not cod_attendu(commande):
+        return
+    livraison = Livraison.objects.select_for_update().filter(commande=commande).first()
+    if not pret_a_expedier(commande) or livraison is None or livraison.coursier_id is None:
+        raise LivraisonRefusee(
+            "preparation", _("Encaissement à la livraison : vérifiez les articles, emballez et affectez un livreur.")
+        )
+
+
+def controler_livraison_historique(commande):
+    """« Marquer livrée » (écran historique) n'est admis que pour une livraison en cours sans encaissement à
+    percevoir : après un échec, un retour ou pour un encaissement simulé, la remise passe par l'écran Livraisons."""
+    livraison = Livraison.objects.select_for_update().filter(commande=commande).first()
+    if livraison and livraison.statut != StatutLivraison.EN_COURS:
+        raise LivraisonRefusee("etat", _("Livraison en échec ou en retour : utilisez l'écran Livraisons."))
+    if Encaissement.objects.filter(commande=commande).exists():
+        raise LivraisonRefusee(
+            "etat", _("Encaissement à la livraison : enregistrez la remise depuis l'écran Livraisons.")
+        )
+
+
+def clore_livraison_historique(commande):
+    Livraison.objects.filter(commande=commande, statut=StatutLivraison.EN_COURS).update(
+        statut=StatutLivraison.LIVREE, maj_le=timezone.now()
+    )
+
+
 def noter_expedition(commande):
     """Appelé dans la transaction de l'expédition historique (Commande déjà verrouillée)."""
     livraison, _cree = Livraison.objects.get_or_create(commande=commande)
@@ -194,6 +225,18 @@ def enregistrer_tentative(commande_id, *, acteur, resultat, cle, preuve="", comm
             cle_idempotence=cle,
         )
         if resultat == Resultat.LIVREE:
+            if encaissement and encaissement.statut == StatutEncaissement.REFUSE:
+                # Refus à une tentative précédente puis remise réussie : l'encaissement redevient dû, tracé.
+                encaissement.statut = StatutEncaissement.DU
+                encaissement.save(update_fields=["statut", "maj_le"])
+                journaliser(
+                    AuditEvent.Action.ENCAISSEMENT,
+                    acteur=acteur,
+                    cible=commande,
+                    operation="refus_leve",
+                    avant=StatutEncaissement.REFUSE,
+                    apres=StatutEncaissement.DU,
+                )
             livraison.statut = StatutLivraison.LIVREE
             commande.statut_logistique, commande.livree_le = StatutLogistique.LIVREE, timezone.now()
             commande.save(update_fields=["statut_logistique", "livree_le", "maj_le"])
@@ -360,8 +403,12 @@ def declarer(commande_id, *, acteur, montant, mode, reference="", cle):
     return encaissement
 
 
-def _statut_selon_montants(encaissement):
-    if encaissement.montant_recu == encaissement.montant_du == encaissement.montant_declare:
+def _statut_selon_montants(encaissement, apres_correction=False):
+    """Vérification : reçu = dû = déclaré. Après une correction approuvée (double validation, motif conservé),
+    seul reçu = dû compte : une déclaration erronée du livreur reste tracée mais ne bloque plus l'encaissement."""
+    if encaissement.montant_recu == encaissement.montant_du and (
+        apres_correction or encaissement.montant_recu == encaissement.montant_declare
+    ):
         return StatutEncaissement.VERIFIE
     return StatutEncaissement.ECART
 
@@ -416,7 +463,11 @@ def rapprocher(commande_id, *, acteur, reference):
         commande, _l, encaissement = _verrouiller_encaissement(commande_id)
         if encaissement.statut != StatutEncaissement.VERIFIE:
             raise LivraisonRefusee("etat", _("Rapprochement possible seulement après vérification sans écart."))
-        if acteur.pk in (encaissement.declare_par_id, encaissement.verifie_par_id):
+        corrections = encaissement.corrections.filter(statut=StatutCorrection.APPROUVEE)
+        exclus = {encaissement.declare_par_id, encaissement.verifie_par_id}
+        exclus |= set(corrections.values_list("demandee_par_id", flat=True))
+        exclus |= set(corrections.values_list("decidee_par_id", flat=True))  # le correcteur ne se rapproche pas
+        if acteur.pk in exclus:
             raise LivraisonRefusee(
                 "separation",
                 _("Séparation des tâches : le rapprochement revient à une autre personne. Opération suspendue."),
@@ -446,6 +497,11 @@ def demander_correction(commande_id, *, acteur, apres, motif):
             raise LivraisonRefusee("etat", _("Correction possible sur un encaissement vérifié ou en écart."))
         if encaissement.corrections.filter(statut=StatutCorrection.DEMANDEE).exists():
             raise LivraisonRefusee("attente", _("Une correction attend déjà une décision."))
+        if acteur.pk == encaissement.declare_par_id:
+            raise LivraisonRefusee(
+                "separation",
+                _("Séparation des tâches : le déclarant ne corrige pas son encaissement. Opération suspendue."),
+            )
         correction = CorrectionEncaissement.objects.create(
             encaissement=encaissement, avant=encaissement.montant_recu, apres=apres, motif=motif, demandee_par=acteur
         )
@@ -472,10 +528,10 @@ def decider_correction(correction_id, *, acteur, approuver):
         correction = CorrectionEncaissement.objects.select_for_update().get(pk=correction_id)
         if correction.statut != StatutCorrection.DEMANDEE:
             raise LivraisonRefusee("etat", _("Correction déjà décidée."))
-        if acteur.pk in (correction.demandee_par_id, encaissement.declare_par_id):
+        if acteur.pk in (correction.demandee_par_id, encaissement.declare_par_id, encaissement.verifie_par_id):
             raise LivraisonRefusee(
                 "separation",
-                _("Séparation des tâches : demandeur ou déclarant ne décide pas. Opération suspendue."),
+                _("Séparation des tâches : demandeur, déclarant ou vérificateur ne décide pas. Opération suspendue."),
             )
         correction.decidee_par, correction.decidee_le = acteur, timezone.now()
         if approuver:
@@ -483,7 +539,7 @@ def decider_correction(correction_id, *, acteur, approuver):
                 raise LivraisonRefusee("concurrence", _("Le montant a changé depuis la demande : refaites-la."))
             correction.statut = StatutCorrection.APPROUVEE
             encaissement.montant_recu = correction.apres
-            encaissement.statut = _statut_selon_montants(encaissement)
+            encaissement.statut = _statut_selon_montants(encaissement, apres_correction=True)
             encaissement.save()
         else:
             correction.statut = StatutCorrection.REFUSEE

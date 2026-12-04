@@ -8,7 +8,7 @@ from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 
 from accounts import equipe
@@ -279,3 +279,57 @@ class CycleDeVieTests(Base):
         )
         vendeur.refresh_from_db()
         self.assertTrue(vendeur.is_active)
+
+
+class CorrectionsRevueSecurite(TestCase):
+    """Revue d'agent LOT 03 (I-2, I-3, I-4, M-1) : tests de non-régression."""
+
+    def setUp(self):
+        from accounts.roles import DIRECTION, FINANCE
+
+        self.d1 = creer_compte(email="rd1@nevarys.test", role=DIRECTION)
+        self.d2 = creer_compte(email="rd2@nevarys.test", role=DIRECTION)
+        self.FINANCE = FINANCE
+
+    def test_invitation_revoquee_avec_son_auteur(self):
+        from accounts import equipe
+        from accounts.roles import DIRECTION
+
+        _inv, jeton = equipe.inviter(acteur=self.d1, email="depart@nevarys.test", roles=[DIRECTION])
+        equipe.suspendre(acteur=self.d2, cible_id=self.d1.pk, motif="Départ de l'entreprise")
+        with self.assertRaises(equipe.EquipeRefusee):
+            equipe.accepter_invitation(jeton=jeton, prenom="X", nom="Y", mot_de_passe="Tr3s-l0ng-mot-de-passe!")
+
+    def test_jeton_d_invitation_masque_dans_les_journaux(self):
+        from core.journal_gunicorn import masquer
+
+        self.assertEqual(masquer("/comptes/invitation/abcDEF123_-/"), "/comptes/invitation/***/")
+
+    def test_affichage_d_invitation_ne_deconnecte_pas(self):
+        nav = client_workshop()
+        connecter(nav, self.d1)
+        nav.get("/comptes/invitation/jeton-inexistant/")
+        self.assertEqual(nav.get("/").status_code, 200)
+
+    def test_admin_ne_modifie_plus_roles_ni_activation(self):
+        nav = client_workshop()
+        connecter(nav, self.d1)
+        page = nav.get(f"/admin/accounts/user/{self.d2.pk}/change/").content.decode()
+        self.assertNotIn('name="groups"', page)
+        self.assertNotIn('name="is_active"', page)
+
+
+class ConcurrenceDirection(TransactionTestCase):
+    def test_deux_directions_se_suspendent_en_meme_temps_une_seule_reussit(self):
+        from accounts.roles import DIRECTION
+        from reservations.tests.test_concurrence import sans_interblocage, simultanement
+
+        a = creer_compte(email="ca@nevarys.test", role=DIRECTION)
+        b = creer_compte(email="cb@nevarys.test", role=DIRECTION)
+        sorties = simultanement(
+            lambda: equipe.suspendre(acteur=a, cible_id=b.pk, motif="Test de concurrence"),
+            lambda: equipe.suspendre(acteur=b, cible_id=a.pk, motif="Test de concurrence"),
+        )
+        sans_interblocage(sorties)
+        actifs = get_user_model().objects.filter(is_active=True, groups__name=DIRECTION).count()
+        self.assertEqual(actifs, 1)

@@ -8,13 +8,14 @@ Règles :
   l'échéance de détention : le rappel ne prolonge jamais la détention du stock ;
 - WhatsApp : usage manuel seulement (aucun envoi automatique, aucune API) ;
 - recherche client par numéro COMPLET uniquement, jamais par les quatre derniers chiffres ; aucune fusion automatique.
-Ordre des verrous : DemandeReservation seule (aucune autre table verrouillée ici).
+Ordre des verrous : DemandeReservation seule ici. L'expiration d'une demande échue est déléguée à
+reservations.services.noter_rappel, dans SA propre transaction (ordre global des verrous du LOT 02).
 """
 
 from datetime import datetime, timedelta
 
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import Case, IntegerField, Q, Value, When
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -113,15 +114,21 @@ def _expiree(maintenant):
 
 def file_priorisee(maintenant=None):
     """Demandes à appeler, dans l'ordre de traitement :
-    1. rappel programmé échu ; 2. jamais appelée ; 3. échéance de détention la plus proche ; 4. ancienneté."""
+    1. rappel programmé échu (le plus ancien d'abord) ; 2. sans rappel programmé, jamais appelée d'abord ;
+    3. rappel programmé futur, en fin de file ; puis échéance de détention la plus proche et ancienneté."""
     maintenant = maintenant or timezone.now()
     qs = DemandeReservation.objects.filter(etat__in=ETATS_A_APPELER, detention_jusqu_a__gt=maintenant)
-    return qs.order_by(
-        F("prochain_rappel_le").asc(nulls_last=True),
-        "tentatives_rappel",
-        "detention_jusqu_a",
-        "cree_le",
-    ).select_related("agent")
+    rang = Case(
+        When(prochain_rappel_le__lte=maintenant, then=Value(0)),
+        When(prochain_rappel_le__isnull=True, then=Value(1)),
+        default=Value(2),
+        output_field=IntegerField(),
+    )
+    return (
+        qs.annotate(rang_file=rang)
+        .order_by("rang_file", "prochain_rappel_le", "tentatives_rappel", "detention_jusqu_a", "cree_le")
+        .select_related("agent")
+    )
 
 
 def disponible_pour(agent, maintenant=None):
@@ -193,8 +200,8 @@ def noter_appel(demande_id, *, agent, resultat, canal=CanalAppel.TELEPHONE, note
     if canal not in CanalAppel.values:
         raise AppelRefuse("canal", _("Canal inconnu."))
     maintenant = timezone.now()
-    with transaction.atomic():
-        demande = DemandeReservation.objects.select_for_update().get(pk=demande_id)
+
+    def _verifier_prise(demande):
         if (
             demande.agent_id
             and demande.agent_id != agent.pk
@@ -202,12 +209,18 @@ def noter_appel(demande_id, *, agent, resultat, canal=CanalAppel.TELEPHONE, note
             and demande.prise_le >= _expiree(maintenant)
         ):
             raise AppelRefuse("prise", _("Demande prise en charge par un autre membre : aucune tentative enregistrée."))
-        note = " ".join((note or "").split())[:120]
-        try:
-            rs.noter_rappel(demande.pk, acteur=agent, joint=resultat == ResultatAppel.JOINT, note=note)
-        except rs.DemandeRefusee as refus:
-            raise AppelRefuse(refus.code, refus.message) from refus
-        demande.refresh_from_db()
+
+    with transaction.atomic():
+        _verifier_prise(DemandeReservation.objects.select_for_update().get(pk=demande_id))
+    note = " ".join((note or "").split())[:120]
+    # Hors de toute transaction englobante : si la demande est échue, noter_rappel valide l'expiration et la
+    # libération du stock AVANT de refuser ; imbriquée, l'expiration serait annulée avec le refus (revue I-5).
+    try:
+        rs.noter_rappel(demande_id, acteur=agent, joint=resultat == ResultatAppel.JOINT, note=note)
+    except rs.DemandeRefusee as refus:
+        raise AppelRefuse(refus.code, refus.message) from refus
+    with transaction.atomic():
+        demande = DemandeReservation.objects.select_for_update().get(pk=demande_id)
         prochain = None
         if resultat != ResultatAppel.INVALIDE and rappel_dans_minutes:
             prochain = prochaine_ouverture(maintenant + timedelta(minutes=max(5, int(rappel_dans_minutes))))
@@ -255,5 +268,13 @@ def fiche_par_numero(numero, acteur):
         filtre |= Q(telephone_hmac__in=securite.empreintes_acceptees("tel", e164))
     demandes = DemandeReservation.objects.filter(filtre).order_by("-cree_le")[:20]
     commandes = Commande.objects.filter(telephone=e164).order_by("-cree_le")[:20]
-    journaliser(AuditEvent.Action.CRM_ACCES, acteur=acteur, operation="fiche_numero_centre_appels")
-    return {"numero": e164, "demandes": list(demandes), "commandes": list(commandes)}
+    demandes, commandes = list(demandes), list(commandes)
+    # Traçabilité « qui a consulté quel client » sans écrire le numéro : références des fiches affichées.
+    journaliser(
+        AuditEvent.Action.CRM_ACCES,
+        acteur=acteur,
+        operation="fiche_numero_centre_appels",
+        demandes=[d.reference for d in demandes],
+        commandes=[c.reference for c in commandes],
+    )
+    return {"numero": e164, "demandes": demandes, "commandes": commandes}

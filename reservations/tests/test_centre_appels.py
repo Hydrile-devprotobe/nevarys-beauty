@@ -220,3 +220,35 @@ class CanalAlertes(TestCase):
 
     def test_paliers(self):
         self.assertEqual([canal_alertes.palier(n) for n in (1, 9, 10, 99, 100, 1500)], [1, 1, 10, 10, 100, 1000])
+
+
+class CorrectionsRevue(Base):
+    def test_rappel_futur_en_fin_de_file_affichee(self):
+        d1 = creer(telephone="699000501").demande
+        d2 = creer(telephone="699000502").demande
+        DemandeReservation.objects.filter(pk=d1.pk).update(prochain_rappel_le=timezone.now() + timedelta(hours=1))
+        self.assertEqual([d.pk for d in ca.file_priorisee()], [d2.pk, d1.pk])
+
+    def test_rappel_non_programme_signale_a_l_agent(self):
+        PlageHoraire.objects.all().delete()  # aucun horaire : aucun rappel ne peut être promis
+        d = creer().demande
+        nav = client_workshop()
+        connecter(nav, self.a1)
+        reponse = nav.post(
+            "/centre-appels/agir/",
+            {"action": "appel", "demande": str(d.pk), "resultat": "injoignable", "canal": "telephone", "rappel": "30"},
+            follow=True,
+        )
+        self.assertContains(reponse, "aucun rappel n’est programmé")
+
+
+class AppelSurDemandeEchue(Base):
+    def test_l_expiration_est_conservee_et_le_stock_libere(self):
+        d = creer().demande
+        DemandeReservation.objects.filter(pk=d.pk).update(detention_jusqu_a=timezone.now() - timedelta(minutes=1))
+        with self.assertRaises(ca.AppelRefuse):
+            ca.noter_appel(d.pk, agent=self.a1, resultat="joint")
+        d.refresh_from_db()
+        self.assertEqual(d.etat, "expiree")
+        self.assertFalse(AppelDemande.objects.exists())
+        self.assertEqual(rs.verifier_invariants(), [])
