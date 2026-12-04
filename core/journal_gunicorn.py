@@ -13,6 +13,8 @@ MOTIFS = (
     (re.compile(r"^/suivi/[^/]+"), "/suivi/***"),
     (re.compile(r"^/api/checkouts/[^/]+"), "/api/checkouts/***"),
     (re.compile(r"^/paiement-simule/[^/]+"), "/paiement-simule/***"),
+    # Jeton de suivi des demandes de réservation (LOT 02) ; « annuler/ » est une action, pas un jeton.
+    (re.compile(r"^/reservation/suivi/(?!annuler/)[^/]+"), "/reservation/suivi/***"),
 )
 
 

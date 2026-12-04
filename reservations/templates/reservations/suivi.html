@@ -1,0 +1,26 @@
+{% extends "storefront/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Suivi de ma demande" %}{% endblock %}
+{% block canonique %}{% endblock %}
+{% block contenu %}
+<div class="colonnes-achat marge-haut">
+  <div class="pile">
+    {% include "reservations/_statut.html" %}
+    <section class="carte pile-s" aria-labelledby="t-chrono">
+      <h2 id="t-chrono" class="titre-edito t-m">{% translate "Historique" %}</h2>
+      <ol class="chrono">{% for e in evenements %}<li class="fait"><span class="point">{% include "includes/icone.html" with nom="ok" taille="s" %}</span><div><strong>{{ e.libelle }}</strong><small><time datetime="{{ e.le|date:'c' }}">{{ e.le|date:"j M Y, H:i" }}</time></small></div></li>{% endfor %}</ol>
+    </section>
+    {% if demande.active %}<section class="carte pile-s" aria-labelledby="t-annuler">
+      <h2 id="t-annuler" class="titre-edito t-m">{% translate "Annuler la demande" %}</h2>
+      {% if appareil_d_origine %}<form method="post" action="{% url 'resa_annuler' %}">{% csrf_token %}<p class="petit">{% translate "L’article sera remis en vente immédiatement." %}</p><button class="btn btn--discret" type="submit">{% translate "Annuler ma demande" %}</button></form>
+      {% else %}<p class="petit">{% translate "Pour votre sécurité, l’annulation en ligne se fait depuis le téléphone qui a envoyé la demande. Sinon, contactez-nous en donnant votre référence." %}</p>{% endif %}
+    </section>{% endif %}
+    {% include "reservations/_contact.html" %}
+  </div>
+  <aside class="recap" aria-labelledby="t-recap">
+    <h2 id="t-recap" class="titre-edito t-m">{% translate "Récapitulatif" %}</h2>
+    <ul class="petit liste-recap"><li class="ligne-entre"><span>{{ ligne.quantite }} × {{ ligne.produit_nom }} <span class="texte-sourdine">{{ ligne.variante_libelle }}</span></span><span class="num">{{ ligne.total|fcfa }}</span></li></ul>
+    <p class="tres-petit texte-sourdine">{% translate "Montant indicatif hors livraison." %}</p>
+    {% include "reservations/_horaires.html" %}
+  </aside>
+</div>
+{% endblock %}

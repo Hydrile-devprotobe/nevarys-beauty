@@ -1,0 +1,7 @@
+{
+  "name": "nevarys-lot02-navigateur",
+  "private": true,
+  "description": "Tests navigateur du parcours de réservation (LOT 02). Aucune publication.",
+  "scripts": { "parcours": "node parcours_reservation.js" },
+  "dependencies": { "axe-core": "4.10.3", "playwright": "1.63.0" }
+}

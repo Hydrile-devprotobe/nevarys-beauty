@@ -11,6 +11,7 @@ from catalog import recommandations, vitrine
 from catalog.models import marche_actif
 from media.templatetags.medias import url_derive
 from promotions import services as promos
+from reservations import services as resa_services
 from reviews import services as avis_services
 
 
@@ -220,6 +221,8 @@ def produit(request, slug):
             "minimum": settings.NEVARYS_AVIS_MINIMUM_MOYENNE,
             # « Complétez votre rituel » : recommandations déterministes (règle publique : catalog/recommandations.py).
             "associes": recommandations.recommander(marche, produit=obj, limite=4),
+            # LOT 02 : bouton « Réserver » seulement si le parcours est activé en base et l'article réservable.
+            "resa_possible": resa_services.reservable(choisie),
         },
     )
 

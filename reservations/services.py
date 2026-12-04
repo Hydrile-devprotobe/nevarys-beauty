@@ -180,6 +180,22 @@ def _variante_vendable(variante, marche, parametres):
     return prix
 
 
+def reservable(variante, parametres=None):
+    """Lecture seule, sans exception : le bouton « Réserver » est-il proposé pour cette variante ?
+
+    N'est jamais un contrôle de sécurité : `creer_demande` revérifie tout sous verrou.
+    """
+    parametres = parametres or ParametresReservation.courant()
+    if not parametres.mode_actif or not securite.configuration_complete() or variante is None:
+        return False
+    marche = marche_principal()
+    try:
+        _variante_vendable(variante, marche, parametres)
+    except DemandeRefusee:
+        return False
+    return variante.disponible > 0
+
+
 # --- Limiteurs persistants (LimiteAbus) -------------------------------------------------------------
 
 

@@ -1,0 +1,1 @@
+{% load i18n %}{% if horaires %}<ul class="petit liste-recap">{% for h in horaires %}<li class="ligne-entre"><span>{{ h.get_jour_display }}</span><span class="num">{{ h.ouverture|time:"H:i" }} – {{ h.fermeture|time:"H:i" }}</span></li>{% endfor %}</ul>{% endif %}{% if message_horaires %}<p class="petit texte-sourdine">{{ message_horaires }}</p>{% endif %}

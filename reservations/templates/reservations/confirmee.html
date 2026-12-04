@@ -1,0 +1,25 @@
+{% extends "storefront/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Demande envoyée" %}{% endblock %}
+{% block canonique %}{% endblock %}
+{% block contenu %}
+<ol class="etapes marge-haut" aria-label="{% translate 'Étapes' %}"><li class="fait">{% include "includes/icone.html" with nom="ok" taille="s" %}1. {% translate "Vos coordonnées" %}</li><li aria-current="step">2. {% translate "Notre appel" %}</li><li>3. {% translate "Livraison" %}</li></ol>
+<div class="colonnes-achat">
+  <div class="pile">
+    {% include "reservations/_statut.html" %}
+    <section class="carte pile-s" aria-labelledby="t-suite">
+      <h2 id="t-suite" class="titre-edito t-m">{% translate "Et maintenant ?" %}</h2>
+      <ol class="petit pile-s"><li>{% translate "Gardez votre téléphone à portée de main : nous vous appelons pour confirmer." %}</li><li>{% translate "Nous convenons ensemble de la livraison et de son coût selon votre quartier." %}</li><li>{% translate "Vous ne payez rien en ligne pour cette demande." %}</li></ol>
+      {% include "reservations/_horaires.html" %}
+    </section>
+    <div class="lien-prive">{% include "includes/icone.html" with nom="lien" %}<span>{% translate "Votre lien privé de suivi. Gardez-le pour vous : il donne accès à votre demande." %}</span><code>{{ lien_suivi }}</code></div>
+    <p class="ligne envelopper"><a class="btn" href="{% url 'resa_suivi_page' %}">{% translate "Suivre ma demande" %}</a><a class="btn btn--discret" href="{% url 'boutique' %}">{% translate "Continuer mes découvertes" %}</a></p>
+    {% include "reservations/_contact.html" %}
+  </div>
+  <aside class="recap" aria-labelledby="t-recap">
+    <h2 id="t-recap" class="titre-edito t-m">{% translate "Récapitulatif" %}</h2>
+    <ul class="petit liste-recap"><li class="ligne-entre"><span>{{ ligne.quantite }} × {{ ligne.produit_nom }} <span class="texte-sourdine">{{ ligne.variante_libelle }}</span></span><span class="num">{{ ligne.total|fcfa }}</span></li></ul>
+    <p class="tres-petit texte-sourdine">{% translate "Montant indicatif hors livraison, confirmé lors de l’appel." %}</p>
+    {% if demande.email %}<p class="tres-petit texte-sourdine">{% translate "Un accusé de réception vous sera envoyé par e-mail." %}</p>{% endif %}
+  </aside>
+</div>
+{% endblock %}

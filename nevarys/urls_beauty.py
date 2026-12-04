@@ -11,6 +11,7 @@ from giftcards import views as cartes_views
 from loyalty import views as fidelite_views
 from messaging import views as messaging_views
 from promotions import views as promo_views
+from reservations import vues_client as resa
 from reviews import views as avis
 from storefront import achat, api, apres_vente, legal, views
 
@@ -85,6 +86,11 @@ urlpatterns = [
     path("suivi/<str:jeton>/recu/", apres_vente.recu_paiement, name="recu_paiement"),
     path("suivi/<str:jeton>/justificatif.pdf", apres_vente.justificatif, name="justificatif"),
     path("aide/", achat.aide, name="aide"),
+    path("reserver/<str:sku>/", resa.reserver, name="resa_reserver"),
+    path("reservation/confirmee/", resa.confirmee, name="resa_confirmee"),
+    path("reservation/suivi/", resa.suivi, name="resa_suivi_page"),
+    path("reservation/suivi/annuler/", resa.annuler, name="resa_annuler"),
+    path("reservation/suivi/<str:jeton>/", resa.suivi_entree, name="resa_suivi"),
     path("legal/", legal.hub, name="legal"),
     path("legal/<slug:cle>/", legal.espace, name="legal_espace"),
     path("paiement-simule/<str:reference>/", achat.paiement_simule, name="paiement_simule"),

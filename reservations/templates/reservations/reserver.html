@@ -1,0 +1,54 @@
+{% extends "storefront/base.html" %}{% load i18n medias catalogue %}
+{% block titre %}{% blocktranslate with p=produit.nom %}Réserver {{ p }}{% endblocktranslate %}{% endblock %}
+{% block canonique %}{% endblock %}
+{% block contenu %}
+<ol class="etapes marge-haut" aria-label="{% translate 'Étapes' %}"><li aria-current="step">1. {% translate "Vos coordonnées" %}</li><li>2. {% translate "Notre appel" %}</li><li>3. {% translate "Livraison" %}</li></ol>
+<form method="post" class="colonnes-achat" novalidate>
+  {% csrf_token %}
+  {{ form.cle }}{{ form.prix }}<input type="hidden" name="origine" value="{{ origine }}">
+  <div>
+    <h1 class="titre-edito t-xl">{% translate "Réserver sans payer maintenant" %}</h1>
+    <p class="texte-sourdine petit">{% translate "Sans compte et sans paiement en ligne. Notre équipe vous appelle pour confirmer la commande et la livraison. Tous les champs sont obligatoires sauf mention contraire." %}</p>
+    {% if form.errors %}<div class="avis avis--erreur marge-haut" role="alert" tabindex="-1" id="resume-erreurs">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "Votre demande n’a pas été envoyée." %}</strong><ul class="liste-erreurs">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}{% for champ in form.visible_fields %}{% for e in champ.errors %}<li><a href="#{{ champ.id_for_label }}">{{ champ.label }} : {{ e }}</a></li>{% endfor %}{% endfor %}</ul></div></div>{% endif %}
+    <section class="bloc-etape" aria-labelledby="t-coordonnees">
+      <h2 id="t-coordonnees" class="titre-edito t-m"><span class="rang" aria-hidden="true">1</span>{% translate "Vos coordonnées" %}</h2>
+      <div class="grille-champs deux">
+        {% include "reservations/_champ.html" with champ=form.prenom auto="given-name" %}
+        {% include "reservations/_champ.html" with champ=form.nom auto="family-name" %}
+      </div>
+      <div class="champ">
+        <label for="id_telephone">{{ form.telephone.label }}</label>
+        <span class="aide" id="aide-tel">{{ form.telephone.help_text }}</span>
+        <div class="prefixe"><span aria-hidden="true">+237</span><input id="id_telephone" name="telephone" class="saisie" inputmode="tel" autocomplete="tel-national" maxlength="20" value="{{ form.telephone.value|default:'' }}" aria-describedby="aide-tel{% if form.telephone.errors %} err-telephone{% endif %}"{% if form.telephone.errors %} aria-invalid="true"{% endif %} required></div>
+        {% for e in form.telephone.errors %}<p class="erreur-champ" id="err-telephone">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}
+      </div>
+      <div class="grille-champs deux">
+        {% include "reservations/_champ.html" with champ=form.ville auto="address-level2" liste="villes-desservies" %}
+        {% include "reservations/_champ.html" with champ=form.quartier auto="address-level3" %}
+      </div>
+      <datalist id="villes-desservies">{% for z in zones %}<option value="{{ z.libelle }}">{% endfor %}</datalist>
+      {% include "reservations/_champ.html" with champ=form.email auto="email" facultatif=True type="email" %}
+      <p class="tres-petit texte-sourdine">{% translate "Vos coordonnées servent uniquement à traiter cette demande." %} <a href="{% url 'legal_espace' 'confidentialite' %}">{% translate "Politique de confidentialité" %}</a></p>
+    </section>
+  </div>
+  <aside class="recap" aria-labelledby="t-recap">
+    <h2 id="t-recap" class="titre-edito t-m">{% translate "Votre article" %}</h2>
+    <div class="ligne-panier">
+      <div class="visuel">{% image_media produit.images.all.0.media tailles="84px" alt="" %}</div>
+      <div><p class="nom">{{ produit.nom }}</p><p class="petit texte-sourdine">{{ variante.libelle }} · {{ prix|fcfa:marche.libelle_devise }} {% translate "l’unité" %}</p></div>
+    </div>
+    {% include "reservations/_champ.html" with champ=form.quantite type="number" %}
+    <dl><div class="total"><dt>{% translate "Montant indicatif" %}</dt><dd class="num">{{ prix|fcfa:marche.libelle_devise }} × {{ form.quantite.value|default:1 }}</dd></div></dl>
+    <p class="tres-petit texte-sourdine">{% translate "Frais de livraison communiqués lors de l’appel, selon votre quartier." %}</p>
+    <div class="barre-achat">
+      <div class="resume"><strong class="num">{{ prix|fcfa:marche.libelle_devise }}</strong><span>{% translate "Aucun paiement maintenant" %}</span></div>
+      <button class="btn" type="submit">{% translate "Envoyer ma demande" %}</button>
+    </div>
+    <div class="avis avis--info petit">{% include "includes/icone.html" with nom="horloge" %}<div>
+      <p>{% if detention_minutes %}{% blocktranslate with h=detention_heures m=detention_minutes %}L’article est mis de côté pendant {{ h }} h {{ m }} min au plus en attendant notre appel. Sans confirmation, il est remis en vente automatiquement.{% endblocktranslate %}{% else %}{% blocktranslate count h=detention_heures %}L’article est mis de côté pendant {{ h }} heure au plus en attendant notre appel. Sans confirmation, il est remis en vente automatiquement.{% plural %}L’article est mis de côté pendant {{ h }} heures au plus en attendant notre appel. Sans confirmation, il est remis en vente automatiquement.{% endblocktranslate %}{% endif %}</p>
+      {% include "reservations/_horaires.html" %}
+    </div></div>
+    <p class="tres-petit"><a href="{% url_fiche produit %}?variante={{ variante.sku }}">{% translate "Préférer payer en ligne : retour à la fiche" %}</a></p>
+  </aside>
+</form>
+{% endblock %}

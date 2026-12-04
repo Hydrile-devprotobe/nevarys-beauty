@@ -1,0 +1,9 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Lien de suivi indisponible" %}{% endblock %}
+{% block canonique %}{% endblock %}
+{% block contenu %}
+<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="lien" taille="l" %}</div>
+<h1 class="titre-edito t-l">{% translate "Ce lien de suivi n’est plus valide" %}</h1>
+<p class="texte-sourdine">{% translate "Il a peut-être expiré ou été remplacé. Si vous avez fait une demande, notre équipe peut vous renseigner avec votre référence." %}</p>
+<a class="btn" href="{% url 'boutique' %}">{% translate "Parcourir la boutique" %}</a></div>
+{% endblock %}

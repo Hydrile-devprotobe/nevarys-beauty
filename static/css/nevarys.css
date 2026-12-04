@@ -468,6 +468,7 @@ a.carte-produit, .carte-produit .carte-lien { text-decoration: none; color: inhe
 .dispo-fiche { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 0.9375rem; }
 .dispo-fiche.ok { color: var(--ok); }
 .dispo-fiche.bas { color: var(--attente); }
+.resa-fiche { display: grid; gap: 6px; margin: 0; }
 .dispo-fiche.rupture { color: var(--erreur); }
 .encart-livraison { background: rgba(35, 13, 48, .72); border: 1px solid var(--nx-bord-or-faible); border-radius: var(--r-l); padding: 16px; display: grid; gap: 8px; font-size: 0.9375rem; }
 .encart-livraison .ligne { align-items: flex-start; }

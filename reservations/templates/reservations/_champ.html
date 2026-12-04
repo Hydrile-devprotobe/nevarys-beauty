@@ -1,0 +1,6 @@
+{% load i18n %}<div class="champ">
+  <label for="{{ champ.id_for_label }}">{{ champ.label }}{% if facultatif %} <span class="facultatif">({% translate "facultatif" %})</span>{% endif %}</label>
+  {% if champ.help_text %}<span class="aide" id="aide-{{ champ.name }}">{{ champ.help_text }}</span>{% endif %}
+  <input id="{{ champ.id_for_label }}" name="{{ champ.html_name }}" class="saisie" type="{{ type|default:'text' }}"{% if type == "number" %} inputmode="numeric" min="1" max="{{ parametres.quantite_max }}"{% endif %} value="{{ champ.value|default_if_none:'' }}"{% if auto %} autocomplete="{{ auto }}"{% endif %}{% if liste %} list="{{ liste }}"{% endif %}{% if not facultatif %} required{% endif %}{% if champ.help_text or champ.errors %} aria-describedby="{% if champ.help_text %}aide-{{ champ.name }}{% endif %}{% if champ.errors %} err-{{ champ.name }}{% endif %}"{% endif %}{% if champ.errors %} aria-invalid="true"{% endif %}>
+  {% for e in champ.errors %}<p class="erreur-champ" id="err-{{ champ.name }}">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}
+</div>
