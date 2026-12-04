@@ -304,3 +304,10 @@ inaccessible) et les organismes indépendants figurent dans chaque rapport et da
   S12 https://www.antic.cm/index.php/fr/info-tic/textes-du-secteur-des-tic.html | ANTIC, « Textes du secteur des TIC » (liste officielle) | ANTIC | non indiquée | directe | lue (liste ; confirme n° et dates des lois 2010/021, 2011/012, 2010/012, 2010/013, 2015
   S13 https://www.mincommerce.gov.cm/sites/default/files/documents/strategie-nationale-du-commerce-electronique-cameroun.pdf | Stratégie nationale de commerce électronique pour le Cameroun, septembre 2019 | Secrétariat du Commonwealth (organisation intergouver
   S14 https://ictpolicyafrica.org/en/document/kq8nefl5am | Fiche de la loi 2010/021 sur ICT Policy Africa | ICT Policy Africa / CIPIT (centre de recherche universitaire, Strathmore) | fiche mise à jour le 30/01/2020 ; texte daté du 24/12/2010 | Cameroun/Afriqu
+
+--- LOT 02 (2026-12-04) ---
+Aucune nouvelle mission de recherche documentaire n'a été lancée dans ce lot (la règle des 10 sources par
+sous-spécialiste ne s'est donc pas appliquée). Sources de vérification consultées en phase A :
+  L02-1  Notes de version Django 5.2.20 — docs.djangoproject.com (officiel) ; lues.
+  L02-2  Base OSV / PyPI via pip-audit sur le lockfile ; exécuté.
+  Non lu : billet du blog www.djangoproject.com (hôte hors du réseau autorisé).

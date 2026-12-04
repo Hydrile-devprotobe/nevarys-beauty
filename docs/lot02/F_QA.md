@@ -18,11 +18,16 @@ exécution de `scripts/lot02/parcours.sh` :
   violation, aucune erreur de console ;
 - en fin : `verifier_invariants()` sans écart.
 
+Une seule erreur de console est tolérée : `InvalidStateError: Transition was aborted because of invalid state`,
+émise par Chromium quand une transition de page CSS (`@view-transition`, amélioration progressive, aucun script
+du site) est interrompue par une navigation rapide. Observée une fois en CI (run 47247154786, 320 px), sans
+effet pour l'utilisateur. Toute autre erreur de console ou de page fait échouer le job.
+
 La MFA WORKSHOP est désactivée pour ce seul serveur local de recette (`NEVARYS_MFA_OBLIGATOIRE=0`,
 refusé en production par les réglages). Aucun secret : les mots de passe sont générés à l'exécution.
 Captures publiées en artefact de run (7 jours), jamais ailleurs.
 
-Résultat local : BEAUTY OK aux 6 largeurs, WORKSHOP OK à 1440 et 375 px, 0 violation axe,
+Résultat CI : job vert sur le run 47245316735 (0b31549). Résultat local : BEAUTY OK aux 6 largeurs, WORKSHOP OK à 1440 et 375 px, 0 violation axe,
 invariants OK.
 
 ## Performance
@@ -85,3 +90,8 @@ variante détenable par des demandes, plafond de demandes actives par réseau, q
 alerte WORKSHOP au-delà d'un taux de détention, activation pilote sur un sous-ensemble d'articles.
 Garde-fou existant : le parcours reste désactivé par défaut (drapeau en base, historisé) et le retour
 arrière rend tout le stock détenu.
+
+## Suite complète après corrections
+
+1107 tests OK (452 s, PostgreSQL 17 local), couverture globale 93 % (seuil CI 85 %), code des réservations
+(`reservations/*`, `workshop/reservations.py`) 96 %. `ruff check .` et `ruff format --check .` : OK.

@@ -12,6 +12,10 @@ const SORTIE = process.env.SORTIE || '';
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const LARGEURS = [320, 375, 768, 1024, 1440, 1920];
 const echecs = [];
+// Seule erreur tolérée : Chromium signale une transition de page CSS (@view-transition, amélioration progressive,
+// aucun script du site) interrompue par une navigation rapide. Sans effet pour l'utilisateur ; toute autre erreur
+// de console ou de page fait échouer le parcours.
+const TRANSITION_INTERROMPUE = /^InvalidStateError: Transition was aborted because of invalid state/;
 
 function verifier(cond, message) { if (!cond) echecs.push(message); }
 
@@ -41,8 +45,8 @@ async function controler(page, etat, largeur) {
     const contexte = await navigateur.newContext({ viewport: { width: largeur, height: 900 }, locale: 'fr-FR' });
     const page = await contexte.newPage();
     const erreursConsole = [];
-    page.on('console', m => { if (m.type() === 'error') erreursConsole.push(m.text()); });
-    page.on('pageerror', e => erreursConsole.push(String(e)));
+    page.on('console', m => { if (m.type() === 'error' && !TRANSITION_INTERROMPUE.test(m.text())) erreursConsole.push(m.text()); });
+    page.on('pageerror', e => { if (!TRANSITION_INTERROMPUE.test(String(e))) erreursConsole.push(String(e)); });
 
     await page.goto(`${BASE}/produit/${SLUG}/`);
     const bouton = page.getByRole('link', { name: 'Réserver sans payer maintenant' });

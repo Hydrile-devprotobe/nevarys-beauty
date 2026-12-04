@@ -38,3 +38,13 @@ P-03  Statut des affiliés, fiscalité des commissions, conditions de rémunéra
 P-04  Agrément, contrat et conditions techniques des prestataires Mobile Money : aucun prestataire choisi, aucun contrat, documents officiels non lus à ce stade (04 §7). BLOQUE : tout encaissement ou retrait réel (LOT 06).
 P-05  Conditions générales de vente, droit de la consommation, rétractation et remboursement : avis requis. BLOQUE : publication des conditions de réservation sans paiement (LOT 02).
 Aucun de ces prérequis n'est considéré comme satisfait. Aucune conformité n'est conclue.
+
+--- LOT 02 (2026-12-04) ---
+B-13  OUVERT   Conversion demande → commande : DEC-274 (AlterField orders.Commande : email et operateur facultatifs,
+               canal « resa ») NON approuvé, et règle de libération du stock après conversion NON décidée
+               (docs/lot02/A_DOSSIER_ALTERFIELD_DEC274.md). Conversion désactivée et refusée côté serveur.
+B-14  OUVERT   R-45 : seuils anti-blocage du stock (part du disponible détenable, actives par réseau) à décider avant
+               activation publique.
+B-15  OUVERT   Canal d'alerte externe de l'équipe (R-37) : aucun envoi réel autorisé ; e-mail équipe seulement si une
+               adresse est configurée.
+P-01, P-02, P-05 inchangés : la file de rappel réelle et la publication des conditions de réservation restent bloquées.

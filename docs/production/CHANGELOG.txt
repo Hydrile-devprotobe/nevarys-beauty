@@ -47,3 +47,14 @@ LOT 01 CLÔTURE — 2026-12-03 (CLOS SOUS RÉSERVE : validation humaine en atten
   + RISQUES : fiches complètes R-34 à R-39 ; BLOCAGES : prérequis juridiques P-01 à P-05 (non satisfaits).
   + docs/lot01/phase-E/02 (exigence de concurrence du plafond par numéro) et 07 (arbitrages enregistrés).
   Aucun code applicatif, aucune migration, aucune configuration, aucun déploiement, aucune fusion main, aucune mise à jour Django.
+LOT 02 — 2026-12-04 (branche claude/nevarys-cameroun-b2c-fnskkl, aucune fusion main, aucun déploiement)
+  + 9d3fdcf  Django 5.2.20 ; 77416ff Pillow 13.0.0.
+  + cdc9cd3  Phase A : docs/lot02/A_* (baseline, inventaire des verrous, dossier AlterField DEC-274 soumis).
+  + 6f60689  Phase B : application reservations (demandes_resa), migration 0001, commande nevarys_resa_retour_arriere.
+  + 933d866  Phase C : services, ordre des verrous, annuler_impaye, expiration dans nevarys_taches, supervision.
+  + 747d998  Phase D : parcours client BEAUTY (/reserver/, /reservation/...), bouton sur la fiche, cookie d'appareil.
+  + 07511b6  Phase E : WORKSHOP /reservations/ (file, fiche, saisie assistée, réglages), e-mails par l'outbox.
+  + 6fcba4f  Phase F : job CI navigateur, parcours WORKSHOP ; 0b31549 mesure de latence.
+  + 40eb2ea  Phase F : corrections issues des revues d'agents (limiteur derrière Caddy, rejeu, expiration isolée,
+             session sans jeton, filtre de journal, quota d'accusés…), R-45 ouvert.
+  Aucune migration orders, aucun SQL direct, aucun envoi réel (e-mails capturés localement).

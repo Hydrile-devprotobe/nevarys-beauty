@@ -243,3 +243,25 @@ DEC-285  Identité : Imperial Nocturne préservée ; logo static/img provisoire.
 DEC-286  Mesure de performance terrain : minimale, respectueuse de la vie privée, sans donnée personnelle inutile ; validation juridique et technique avant activation.
 DEC-287  DP-1 et DP-3 confirmés : DP-1 C4+B référence provisoire et C2+A contrôle, sans figer le choix avant tests humains ; DP-3 garanties serveur OBLIGATOIRES (jetons CSPRNG, empreintes HMAC dédiées, expiration et révocation à chaque action, cookies sécurisés, identité serveur, CSRF, MFA interne, transactions, verrous, idempotence, limiteurs persistants, grand livre protégé, traçabilité), NON présentées comme implémentées ; concurrence du plafond par numéro à vérifier même sans demande existante ; ordre des verrous à vérifier sur tous les chemins historiques.
 DEC-288  DP-2, DP-4 et DP-5 : DP-2 (séparation des responsabilités et contrôles compensatoires) appliqué selon DEC-278 et DEC-279 ; DP-4 (suspension et expiration configurables, règles détaillées aux lots concernés) retenu, paramètres en base, aucune valeur de démonstration présentée comme règle (07) ; DP-5 (corriger les défauts objectifs aux lots concernés sans attendre une confirmation humaine) retenu : chaque défaut est rattaché à son lot (R-34 à R-39 ; Django en LOT 02 phase A). Aucune garantie spécifiée n'est présentée comme implémentée.
+
+-----------------------------------------------------------------------
+L. LOT 02 (2026-12-04) — DÉCISIONS TECHNIQUES PRISES DANS LE CADRE DU MANDAT (à valider par le propriétaire)
+-----------------------------------------------------------------------
+DEC-289  Django 5.2.20 et Pillow 13.0.0 appliqués en commits isolés (retour arrière : git revert + uv sync --frozen).
+DEC-290  Ordre global des verrous : LimiteAbus → DemandeReservation → TentativePaiement (pk croissant) → Commande →
+         orders.Reservation → DetentionDemande (variante_id croissant) → Variante (pk croissant) → Promotion → CarteCadeau.
+         Appliqué à tous les chemins modifiés ; annuler_impaye réordonné (Tentative puis Commande) avec revérification.
+DEC-291  Conversion demande → commande : bouton visible et désactivé, service qui refuse toujours (ConversionNonAutorisee)
+         tant que DEC-274 et la règle de libération du stock après conversion ne sont pas approuvées par écrit.
+DEC-292  Jetons de suivi : 32 octets CSPRNG, empreinte HMAC-SHA256 à clé dédiée et séparation de domaine, expiration,
+         révocation ; jeton seulement dans l'URL d'entrée (303), jamais en clair en base (la session ne garde que la clé
+         du JetonSuivi), jamais dans les e-mails ni les journaux.
+DEC-293  WORKSHOP : sections « Réservations » et « Réglages réservations » en onglets de Ventes › Commandes (menu
+         conservé à 23 entrées). Permissions : traiter_demandes (Direction, Logistique), regler_reservations (Direction).
+DEC-294  Coffrets non réservables par défaut (drapeau coffrets_reservables = False) ; Box jamais réservables.
+DEC-295  Anti-abus techniques configurables (hypothèses, pas des seuils commerciaux) : limite par réseau (adresse vue
+         par Caddy, IPv6 par /64), 3 demandes actives par numéro, 3 accusés par adresse e-mail et par 24 h.
+DEC-296  CI : job « Parcours navigateur » sans déploiement ; MFA WORKSHOP désactivée UNIQUEMENT pour le serveur local
+         de recette du job (production refuse de démarrer sans MFA) ; mots de passe générés à chaque exécution.
+DEC-297  Promotions : la demande fige le prix catalogue ; l'application des promotions aux réservations reste une
+         décision commerciale NON prise (limite documentée, le formulaire affiche le prix retenu).

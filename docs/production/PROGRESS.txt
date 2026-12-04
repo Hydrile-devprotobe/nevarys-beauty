@@ -89,3 +89,23 @@ LOT 01 — CLÔTURE DOCUMENTAIRE (2026-12-03) : CLOS SOUS RÉSERVE
 Phase E validée. Dérogation écrite (DEC-272) : « LOT 01 clos sous réserve — validation humaine en attente ». Validation humaine EN ATTENTE. Arbitrages enregistrés (DEC-271 à DEC-287) ; paramètres non décidés identifiés (07_DECISIONS_OUVERTES.md).
 Risques R-34 à R-39 maintenus ouverts, avec fiches complètes dans RISQUES.txt (responsable, lot, test d'acceptation, preuve attendue, condition de blocage).
 Prochain lot : LOT 02, sur autorisation explicite. Phase A du LOT 02 = sécurisation du socle Django (non exécutée ici). Aucun code applicatif, migration, déploiement ni fusion main dans cette clôture.
+
+=======================================================================
+LOT 02 — PHASES A À G (2026-12-04) : EXÉCUTÉ, PARTIEL (conversion bloquée par DEC-274)
+=======================================================================
+A  Socle : Django 5.2.19 → 5.2.20 (9d3fdcf), Pillow 12.3.0 → 13.0.0 (77416ff, 42 vulnérabilités connues corrigées),
+   baseline, inventaire des verrous, dossier AlterField DEC-274 SOUMIS NON APPROUVÉ (cdc9cd3). CI verte 47239182246.
+B  Application reservations (label demandes_resa), migration 0001 (10 tables, aucune table existante modifiée),
+   essai sur copie restaurée, retour arrière en 4 niveaux (6f60689).
+C  Services transactionnels, ordre global des verrous (R-34), annuler_impaye corrigé, expiration isolée et
+   supervisée (933d866).
+D  Parcours client BEAUTY sans compte ni paiement : formulaire, confirmation PRG, suivi par jeton, annulation
+   depuis l'appareil d'origine (747d998).
+E  WORKSHOP : file, fiche, rappel, confirmation, annulation motivée, lien de suivi, saisie assistée, réglages
+   historisés ; e-mails par l'outbox, aucun envoi réel (07511b6).
+F  Job CI navigateur (R-42), parcours WORKSHOP, mesure de latence, deux revues d'agents IA (pas d'audit humain)
+   et corrections (6fcba4f, 0b31549, 40eb2ea). Suite locale : 1107 tests OK, couverture 93 %.
+G  Registres, rapport partiel.
+BLOQUÉ : conversion demande → commande (DEC-274 : AlterField orders.Commande + règle de libération du stock après
+conversion), désactivée et refusée côté serveur. Parcours de réservation désactivé par défaut.
+Aucun déploiement, aucune fusion main, aucune transaction, aucun contact ni donnée réels. LOT 03 NON commencé.

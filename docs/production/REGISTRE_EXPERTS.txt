@@ -27,3 +27,9 @@ M5-S6 droit de la consommation, M6 contrôle de triangulation. Coordination et d
 --- LOT 01 — CLÔTURE (2026-12-03) ---
 Revues d'agents (pas d'audits humains) : D1 sécurité et finance (phase D) ; D2 accessibilité et interactions (phase D) ; E1 architecture Django/PostgreSQL (phase E) ; E2 sécurité, vie privée, finance, Mobile Money (phase E) ; E3 UX, QA, exploitation (phase E). Coordination : assistant principal.
 Aucun lecteur d'écran, aucun participant humain, aucun appareil réel n'a été utilisé. Les tests humains sont en attente (DEC-272).
+
+--- LOT 02 (2026-12-04) ---
+Revues d'agents IA (PAS des audits humains), lecture seule du diff cdc9cd3..HEAD : F1 sécurité (1 haute, 2 moyennes,
+4 basses, 4 info) ; F2 exactitude (2 hautes, 3 moyennes, 7 basses). Constats vérifiés un à un ; corrigés avec tests
+sauf R-45 (seuils métier) et la limite promotions (DEC-297). Coordination et implémentation : assistant principal.
+Aucun participant humain, aucun lecteur d'écran, aucun appareil réel.
