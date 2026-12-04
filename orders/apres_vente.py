@@ -19,8 +19,25 @@ from inventory.models import TypeMouvement
 from operations.models import AuditEvent, journaliser
 from operations.outbox import mettre_en_file
 
-from .models import Commande, DemandeSAV, StatutLogistique, StatutPaiement, StatutReservation, StatutSAV, TypeSAV
-from .services import ALPHABET, evenement
+from .models import (
+    Canal,
+    Commande,
+    DemandeSAV,
+    StatutLogistique,
+    StatutPaiement,
+    StatutReservation,
+    StatutSAV,
+    TypeSAV,
+)
+from .services import ALPHABET, evenement, liberer_reservations
+
+# Commande issue d'une réservation (DEC-274) : stock affecté jusqu'à l'expédition, annulable par l'équipe avant.
+LOGISTIQUE_RESA_ANNULABLE = (StatutLogistique.A_PREPARER, StatutLogistique.EN_PREPARATION)
+
+
+def _resa_non_payee(commande):
+    return commande.canal == Canal.RESA and commande.statut_paiement == StatutPaiement.EN_ATTENTE
+
 
 MOTIFS_RETOUR = [
     ("defaut", _l("Produit endommagé ou défectueux")),
@@ -40,12 +57,19 @@ class ApresVenteRefuse(Exception):
 # --- Annulation -----------------------------------------------------------------------------------------
 
 
-def peut_annuler(commande):
-    """(autorisé, raison). Avant préparation uniquement ; jamais sur une commande en cours de vérification."""
+def peut_annuler(commande, par="client"):
+    """(autorisé, raison). Avant préparation uniquement ; jamais sur une commande en cours de vérification.
+    Une commande issue d'une réservation non payée ne s'annule que par l'équipe (motif tracé)."""
     if commande.annulee_le:
         return False, _l("Cette commande est déjà annulée.")
     if commande.statut_paiement == StatutPaiement.A_VERIFIER:
         return False, _l("Le paiement est en cours de vérification : contactez le service client.")
+    if _resa_non_payee(commande):
+        if par != "equipe":
+            return False, _l("Contactez notre équipe pour annuler cette commande.")
+        if commande.statut_logistique in LOGISTIQUE_RESA_ANNULABLE:
+            return True, ""
+        return False, _l("La commande est expédiée sans paiement enregistré : décision de la Direction requise.")
     if commande.statut_paiement == StatutPaiement.EN_ATTENTE and commande.statut_logistique == StatutLogistique.AUCUNE:
         return True, ""
     if commande.statut_paiement == StatutPaiement.PAYE and commande.statut_logistique == StatutLogistique.A_PREPARER:
@@ -66,10 +90,15 @@ def annuler(commande, *, par, motif="", acteur=None):
     if par == "equipe" and not motif:
         raise ApresVenteRefuse(_l("Le motif est obligatoire."))
     commande.refresh_from_db()  # jamais d'annulation sur une vue périmée de la commande
-    ok, raison = peut_annuler(commande)
+    ok, raison = peut_annuler(commande, par=par)
     if not ok:
         raise ApresVenteRefuse(raison)
-    if commande.statut_paiement == StatutPaiement.EN_ATTENTE:
+    resa = _resa_non_payee(commande)
+    if resa:
+        if par != "equipe":
+            raise ApresVenteRefuse(_l("Contactez notre équipe pour annuler cette commande."))
+        payee = False
+    elif commande.statut_paiement == StatutPaiement.EN_ATTENTE:
         try:
             paiements.annuler_impaye(commande, libelle)
         except Exception as exc:  # noqa: BLE001 — refus du prestataire ou incertitude : rien n'est annulé
@@ -81,7 +110,13 @@ def annuler(commande, *, par, motif="", acteur=None):
         c = Commande.objects.select_for_update().get(pk=commande.pk)
         if c.annulee_le:
             raise ApresVenteRefuse(_l("Cette commande est déjà annulée."))
-        if payee:
+        if resa:
+            if c.statut_logistique not in LOGISTIQUE_RESA_ANNULABLE or c.statut_paiement != StatutPaiement.EN_ATTENTE:
+                raise ApresVenteRefuse(_l("La commande vient de changer d'état : rechargez la page."))
+            # Stock affecté non expédié : libéré une seule fois (réservations actives uniquement).
+            liberer_reservations(c)
+            c.statut_logistique = StatutLogistique.AUCUNE
+        elif payee:
             if c.statut_logistique != StatutLogistique.A_PREPARER:
                 raise ApresVenteRefuse(_l("La préparation a commencé : l'annulation n'est plus possible."))
             # Remise en stock de ce qui a été réellement consommé (articles simples ou composants des coffrets).

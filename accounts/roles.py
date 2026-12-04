@@ -65,6 +65,7 @@ ROLES = {
         # Demandes de réservation (LOT 02) : permissions portées par demandes_resa.DemandeReservation.
         ("demandes_resa", "traiter_demandes"),
         ("demandes_resa", "regler_reservations"),
+        ("demandes_resa", "convertir_demandes"),
         # Référentiels du marché, gérés dans l'administration (Direction).
         *[
             ("catalog", f"{action}_{modele}")
@@ -101,7 +102,7 @@ ROLES = {
             "gerer_inventaire",
         )
     ]
-    + [("demandes_resa", "traiter_demandes")],
+    + [("demandes_resa", "traiter_demandes"), ("demandes_resa", "convertir_demandes")],
 }
 
 

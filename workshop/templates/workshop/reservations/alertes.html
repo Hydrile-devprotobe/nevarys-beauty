@@ -1,0 +1,19 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Alertes des réservations" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:reservations' %}">{% translate "Réservations" %}</a> › {% translate "Alertes" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Alertes des réservations" %}</h1>
+  <p class="petit texte-sourdine">{% translate "Alertes locales : enregistrées ici et dans le journal. Aucun SMS, e-mail ou appel n’est envoyé à l’extérieur." %}</p></div></div>
+<section class="panneau" aria-labelledby="t-ouvertes"><header><h2 id="t-ouvertes">{% translate "À traiter" %} <span class="num">({{ ouvertes|length }})</span></h2></header><div class="corps">
+  {% if ouvertes %}<ul class="pile-s liste-nue">{% for a in ouvertes %}<li class="ligne envelopper"><span class="statut {% if a.niveau == 'critique' %}statut--erreur{% else %}statut--neutre{% endif %}">{{ a.get_niveau_display }}</span> <span>{{ a.message }}</span> <span class="tres-petit texte-sourdine num">{{ a.maj_le|date:"j M Y, H:i" }}{% if a.occurrences > 1 %} · ×{{ a.occurrences }}{% endif %}</span>
+    <form method="post">{% csrf_token %}<input type="hidden" name="alerte" value="{{ a.pk }}"><button class="btn btn--discret" type="submit">{% translate "Acquitter" %}</button></form></li>{% endfor %}</ul>
+  {% else %}<p class="petit">{% translate "Aucune alerte ouverte." %}</p>{% endif %}
+</div></section>
+<section class="panneau" aria-labelledby="t-reex"><header><h2 id="t-reex">{% translate "Commandes issues de réservation à réexaminer" %}</h2></header><div class="corps">
+  {% if reexamens %}<ul class="pile-s liste-nue">{% for a in reexamens %}<li><a href="{% url 'workshop:reservation' a.demande_id %}" class="num">{{ a.demande.reference }}</a> → <a href="{% url 'workshop:commande' a.commande.reference %}" class="num">{{ a.commande.reference }}</a> · {% blocktranslate with d=a.echeance_reexamen|date:"j M Y, H:i" %}réexamen dû depuis le {{ d }}{% endblocktranslate %}</li>{% endfor %}</ul>
+  {% else %}<p class="petit">{% translate "Aucune commande en attente de réexamen." %}</p>{% endif %}
+</div></section>
+<section class="panneau" aria-labelledby="t-acq"><header><h2 id="t-acq">{% translate "Récemment acquittées" %}</h2></header><div class="corps">
+  <ul class="pile-s liste-nue">{% for a in acquittees %}<li class="tres-petit">{{ a.message }} — <span class="num">{{ a.acquittee_le|date:"j M Y, H:i" }}</span>{% if a.acquittee_par %} · {{ a.acquittee_par.get_full_name|default:a.acquittee_par.pk }}{% endif %}</li>{% empty %}<li class="petit">{% translate "Aucune." %}</li>{% endfor %}</ul>
+</div></section>
+{% endblock %}

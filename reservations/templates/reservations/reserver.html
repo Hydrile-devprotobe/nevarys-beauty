@@ -5,7 +5,7 @@
 <ol class="etapes marge-haut" aria-label="{% translate 'Étapes' %}"><li aria-current="step">1. {% translate "Vos coordonnées" %}</li><li>2. {% translate "Notre appel" %}</li><li>3. {% translate "Livraison" %}</li></ol>
 <form method="post" class="colonnes-achat" novalidate>
   {% csrf_token %}
-  {{ form.cle }}{{ form.prix }}<input type="hidden" name="origine" value="{{ origine }}">
+  {{ form.cle }}{{ form.prix }}{{ form.promos }}<input type="hidden" name="origine" value="{{ origine }}">
   <div>
     <h1 class="titre-edito t-xl">{% translate "Réserver sans payer maintenant" %}</h1>
     <p class="texte-sourdine petit">{% translate "Sans compte et sans paiement en ligne. Notre équipe vous appelle pour confirmer la commande et la livraison. Tous les champs sont obligatoires sauf mention contraire." %}</p>
@@ -38,10 +38,13 @@
       <div><p class="nom">{{ produit.nom }}</p><p class="petit texte-sourdine">{{ variante.libelle }} · {{ prix|fcfa:marche.libelle_devise }} {% translate "l’unité" %}</p></div>
     </div>
     {% include "reservations/_champ.html" with champ=form.quantite type="number" %}
-    <dl><div class="total"><dt>{% translate "Montant indicatif" %}</dt><dd class="num">{{ prix|fcfa:marche.libelle_devise }} × {{ form.quantite.value|default:1 }}</dd></div></dl>
+    <dl>{% if offre.remise %}<div><dt>{% blocktranslate count q=offre.quantite %}Prix pour {{ q }} article{% plural %}Prix pour {{ q }} articles{% endblocktranslate %}</dt><dd class="num">{{ offre.sous_total|fcfa:marche.libelle_devise }}</dd></div>
+      {% for p in offre.promotions %}<div><dt>{% blocktranslate with n=p.nom %}Promotion « {{ n }} »{% endblocktranslate %}</dt><dd class="num">{% if forloop.first %}−{{ offre.remise|fcfa:marche.libelle_devise }}{% endif %}</dd></div>{% endfor %}{% endif %}
+      <div class="total"><dt>{% blocktranslate count q=offre.quantite %}Montant pour {{ q }} article{% plural %}Montant pour {{ q }} articles{% endblocktranslate %}</dt><dd class="num">{{ offre.total|fcfa:marche.libelle_devise }}</dd></div></dl>
+    {% if offre.remise %}<p class="tres-petit texte-sourdine">{% for p in offre.promotions %}{% if p.fin %}{% blocktranslate with n=p.nom d=p.fin|date:"j F Y, H:i" %}Offre « {{ n }} » valable jusqu’au {{ d }}.{% endblocktranslate %} {% endif %}{% endfor %}{% translate "La remise est recalculée selon la quantité choisie avec les mêmes règles. Si le montant obtenu n’est pas exactement proportionnel à celui affiché (seuil ou plafond de remise), la demande n’est pas enregistrée : le montant exact vous est d’abord présenté. Le montant enregistré reste garanti pendant la durée de votre demande. Pas de cumul avec un code promotionnel." %}</p>{% endif %}
     <p class="tres-petit texte-sourdine">{% translate "Frais de livraison communiqués lors de l’appel, selon votre quartier." %}</p>
     <div class="barre-achat">
-      <div class="resume"><strong class="num">{{ prix|fcfa:marche.libelle_devise }}</strong><span>{% translate "Aucun paiement maintenant" %}</span></div>
+      <div class="resume"><strong class="num">{{ offre.total|fcfa:marche.libelle_devise }}</strong><span class="sr-only">{% blocktranslate count q=offre.quantite %}pour {{ q }} article{% plural %}pour {{ q }} articles{% endblocktranslate %}</span><span>{% translate "Aucun paiement maintenant" %}</span></div>
       <button class="btn" type="submit">{% translate "Envoyer ma demande" %}</button>
     </div>
     <div class="avis avis--info petit">{% include "includes/icone.html" with nom="horloge" %}<div>

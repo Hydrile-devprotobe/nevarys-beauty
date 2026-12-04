@@ -27,8 +27,13 @@
   <caption class="sr-only">{% translate "Articles demandés" %}</caption>
   <thead><tr><th scope="col">{% translate "Produit" %}</th><th scope="col">SKU</th><th scope="col" class="nombre">{% translate "Quantité" %}</th><th scope="col" class="nombre">{% translate "Prix unitaire" %}</th><th scope="col" class="nombre">{% translate "Total" %}</th></tr></thead>
   <tbody>{% for l in lignes %}<tr><td data-libelle="{% translate 'Produit' %}">{{ l.produit_nom }}{% if l.variante_libelle %} · {{ l.variante_libelle }}{% endif %}</td><td data-libelle="SKU" class="num">{{ l.sku }}</td><td data-libelle="{% translate 'Quantité' %}" class="nombre">{{ l.quantite }}</td><td data-libelle="{% translate 'Prix unitaire' %}" class="nombre num">{{ l.prix_unitaire }} XAF</td><td data-libelle="{% translate 'Total' %}" class="nombre num">{{ l.total }} XAF</td></tr>{% endfor %}</tbody>
-  <tfoot><tr><th scope="row" colspan="4">{% translate "Total indicatif (hors livraison, aucun paiement pris)" %}</th><td class="nombre num">{{ demande.total }} XAF</td></tr></tfoot>
+  <tfoot>{% if demande.remise %}<tr><th scope="row" colspan="4">{% translate "Remise promotionnelle" %}{% for r in remises %} · {{ r.nom }}{% endfor %}</th><td class="nombre num">−{{ demande.remise }} XAF</td></tr>{% endif %}
+  <tr><th scope="row" colspan="4">{% translate "Total des articles convenu (hors livraison, aucun paiement pris)" %}</th><td class="nombre num">{{ demande.total }} XAF</td></tr></tfoot>
 </table></div></section>
+{% if demande.verification_renforcee or demande.derogation_motif %}<div class="avis avis--attention" role="note">{% include "includes/icone.html" with nom="alerte" %}<div class="pile-s">
+  {% if demande.verification_renforcee %}<p><strong>{% translate "Vérification renforcée" %}</strong> — {% if demande.verification_attestee_le %}{% blocktranslate with d=demande.verification_attestee_le|date:"j M Y, H:i" %}attestée le {{ d }}.{% endblocktranslate %}{% else %}{% translate "grande quantité : vérifiez par téléphone l’identité et la quantité avant de confirmer." %}{% endif %}</p>{% endif %}
+  {% if demande.derogation_motif %}<p><strong>{% translate "Dérogation" %}</strong> — {{ demande.derogation_motif }}</p>{% endif %}
+</div></div>{% endif %}
 {% if demande.active %}
 <section class="panneau" aria-labelledby="t-actions"><header><h2 id="t-actions">{% translate "Traitement" %}</h2></header><div class="corps pile">
   {% if rappel_possible %}
@@ -38,13 +43,38 @@
       <label class="case"><input type="radio" name="joint" value="0"> <span>{% translate "Injoignable" %}</span></label></div></fieldset>
     <div class="champ"><label for="note">{% translate "Note interne" %} <span class="facultatif">({% translate "jamais montrée au client" %})</span></label><input id="note" name="note" class="saisie" maxlength="120"></div>
     <button class="btn btn--discret" type="submit">{% translate "Noter l’appel" %}</button></form>
-  <form method="post" action="{% url 'workshop:reservation_action' demande.pk %}" class="ligne">{% csrf_token %}<input type="hidden" name="action" value="confirmer"><button class="btn" type="submit">{% translate "Confirmer la demande" %}</button><span class="tres-petit texte-sourdine">{% translate "Le stock reste retenu jusqu’au plafond absolu." %}</span></form>
+  <form method="post" action="{% url 'workshop:reservation_action' demande.pk %}" class="pile-s">{% csrf_token %}<input type="hidden" name="action" value="confirmer">
+    {% if demande.verification_renforcee %}<label class="case"><input type="checkbox" name="verifiee" value="1" required> <span>{% translate "J’atteste avoir vérifié la demande par téléphone (identité cohérente, quantité confirmée)." %}</span></label>{% endif %}
+    <div class="ligne envelopper"><button class="btn" type="submit">{% translate "Confirmer la demande" %}</button><span class="tres-petit texte-sourdine">{% translate "Le stock reste retenu jusqu’au plafond absolu." %}</span></div></form>
   {% endif %}
   <form method="post" action="{% url 'workshop:reservation_action' demande.pk %}" class="pile-s">{% csrf_token %}<input type="hidden" name="action" value="annuler">
     <div class="champ"><label for="motif">{% translate "Motif de l’annulation" %}</label><input id="motif" name="motif" class="saisie" maxlength="200" required></div>
     <button class="btn btn--discret" type="submit" data-confirmer="{% translate 'Le stock retenu est remis en vente immédiatement.' %}" data-confirmer-titre="{% translate 'Annuler cette demande ?' %}" data-confirmer-libelle="{% translate 'Annuler la demande' %}" data-confirmer-danger>{% translate "Annuler la demande" %}</button></form>
-  <div class="pile-s"><button class="btn btn--discret" type="button" disabled aria-describedby="conv-raison">{% translate "Convertir en commande" %}</button>
-    <p id="conv-raison" class="tres-petit texte-sourdine">{% translate "Indisponible : la conversion attend l’approbation écrite de la décision DEC-274 (modification du modèle des commandes et règle du stock après conversion)." %}</p></div>
+  {% if peut_convertir %}
+  <form method="post" action="{% url 'workshop:reservation_action' demande.pk %}" class="pile-s" aria-labelledby="t-convertir">{% csrf_token %}<input type="hidden" name="action" value="convertir">
+    <h3 id="t-convertir" class="legende">{% translate "Convertir en commande" %}</h3>
+    <p class="tres-petit texte-sourdine">{% translate "Le stock retenu est affecté à la commande (aucune déduction en double). Aucun paiement n’est lancé et aucun message n’est envoyé au client." %}</p>
+    <div class="champ"><label for="zone">{% translate "Ville de livraison (frais de la zone)" %}</label><select id="zone" name="zone" class="saisie" required>
+      <option value="">—</option>{% for z in zones %}<option value="{{ z.pk }}"{% if demande.zone_id == z.pk %} selected{% endif %}>{{ z.libelle }} — {% blocktranslate with f=z.frais t=demande.total|add:z.frais %}livraison {{ f }} XAF, total {{ t }} XAF{% endblocktranslate %}</option>{% endfor %}</select></div>
+    <div class="champ"><label for="repere">{% translate "Repère" %} <span class="facultatif">({% translate "facultatif" %})</span></label><input id="repere" name="repere" class="saisie" maxlength="96"></div>
+    <label class="case"><input type="checkbox" name="accord_client" value="1" required> <span>{% translate "Le client a accepté au téléphone le total affiché, frais de livraison compris." %}</span></label>
+    <button class="btn" type="submit">{% translate "Créer la commande" %}</button></form>
+  {% elif demande.etat == "confirmee" %}<p class="tres-petit texte-sourdine">{% translate "La conversion en commande est réservée aux personnes habilitées." %}</p>
+  {% else %}<p class="tres-petit texte-sourdine">{% translate "Confirmez d’abord la demande pour pouvoir la convertir en commande." %}</p>{% endif %}
+</div></section>
+{% endif %}
+{% if affectation %}
+<section class="panneau" aria-labelledby="t-affect"><header><h2 id="t-affect">{% translate "Commande et stock affecté" %}</h2></header><div class="corps pile-s"><dl class="liste-definitions">
+  <div><dt>{% translate "Commande" %}</dt><dd><a href="{% url 'workshop:commande' affectation.commande.reference %}" class="num">{{ affectation.commande.reference }}</a> · {{ affectation.commande.get_statut_logistique_display }}{% if affectation.commande.annulee_le %} · {% translate "annulée" %}{% endif %}</dd></div>
+  <div><dt>{% translate "Réexamen au plus tard" %}</dt><dd class="num">{{ affectation.echeance_reexamen|date:"j M Y, H:i" }}{% if affectation.echeance_reexamen <= maintenant %} <strong>· {% translate "dû" %}</strong>{% endif %}</dd></div>
+  <div><dt>{% translate "Plafond" %}</dt><dd class="num">{{ affectation.plafond_le|date:"j M Y, H:i" }}</dd></div>
+  <div><dt>{% translate "Prolongations" %}</dt><dd class="num">{{ affectation.prolongations }} / {{ prolongations_max }}</dd></div>
+</dl>
+  {% if peut_convertir_droit and not affectation.commande.annulee_le and affectation.commande.statut_logistique in "a_preparer en_preparation" %}
+  <form method="post" action="{% url 'workshop:reservation_action' demande.pk %}" class="pile-s">{% csrf_token %}<input type="hidden" name="action" value="prolonger"><input type="hidden" name="prolongations_vues" value="{{ affectation.prolongations }}">
+    <div class="champ"><label for="motif-prol">{% translate "Motif de la prolongation" %}</label><input id="motif-prol" name="motif" class="saisie" maxlength="200" required></div>
+    <button class="btn btn--discret" type="submit">{% translate "Prolonger le réexamen" %}</button>
+    <p class="tres-petit texte-sourdine">{% translate "Aucune annulation automatique pour non-paiement : au-delà du plafond, expédiez ou annulez la commande depuis sa fiche (motif tracé)." %}</p></form>{% endif %}
 </div></section>
 {% endif %}
 <section class="panneau" aria-labelledby="t-lien"><header><h2 id="t-lien">{% translate "Lien de suivi du client" %}</h2></header><div class="corps pile-s">

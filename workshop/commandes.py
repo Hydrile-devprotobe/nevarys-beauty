@@ -3,6 +3,7 @@
 import csv
 
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
@@ -26,7 +27,7 @@ from operations.outbox import mettre_en_file
 from orders import apres_vente as av
 from orders import pdf
 from orders import services as commandes
-from orders.models import Commande, DemandeSAV, StatutLogistique, StatutPaiement, StatutSAV, TypeSAV
+from orders.models import Canal, Commande, DemandeSAV, StatutLogistique, StatutPaiement, StatutSAV, TypeSAV
 from payments import services as paiements
 from payments.fournisseurs.base import ErreurDefinitive, ErreurIncertaine, NonSupporte, fournisseur
 from payments.models import ModeRemboursement, Remboursement, StatutTentative, TentativePaiement
@@ -127,13 +128,50 @@ class RemboursementForm(forms.Form):
     )
 
 
+def resa_expediable(commande, action):
+    """Commande issue d'une réservation, non payée : préparation et expédition seulement si la Direction a décidé
+    le paiement à la livraison (NEVARYS_RESA_EXPEDITION_SANS_PAIEMENT, désactivé par défaut). La livraison
+    (encaissement) reste toujours soumise au paiement confirmé."""
+    return (
+        settings.NEVARYS_RESA_EXPEDITION_SANS_PAIEMENT
+        and commande.canal == Canal.RESA
+        and commande.statut_paiement == StatutPaiement.EN_ATTENTE
+        and not commande.annulee_le
+        and action in ("preparer", "expedier")
+    )
+
+
+ACTIONS = {
+    StatutLogistique.EN_PREPARATION: "preparer",
+    StatutLogistique.EXPEDIEE: "expedier",
+    StatutLogistique.LIVREE: "livrer",
+}
+PRECEDENT = {
+    StatutLogistique.EN_PREPARATION: StatutLogistique.A_PREPARER,
+    StatutLogistique.EXPEDIEE: StatutLogistique.EN_PREPARATION,
+    StatutLogistique.LIVREE: StatutLogistique.EXPEDIEE,
+}
+
+
 def _etape(commande, request, statut, libelle, **champs):
     with transaction.atomic():
         c = Commande.objects.select_for_update().get(pk=commande.pk)
+        # Revérifié sous verrou : une annulation ou une autre étape concurrente ne doit pas être écrasée
+        # (ex. expédier une commande annulée entre l'affichage et le clic).
+        if c.annulee_le or c.statut_logistique != PRECEDENT.get(statut, c.statut_logistique):
+            raise ErreurDefinitive(_("La commande vient de changer d'état : rechargez la page."))
+        if c.statut_paiement != StatutPaiement.PAYE and not resa_expediable(c, ACTIONS.get(statut, "")):
+            raise ErreurDefinitive(_("Préparation impossible : paiement non confirmé."))
         for nom, valeur in champs.items():
             setattr(c, nom, valeur)
         c.statut_logistique = statut
         c.save()
+        if statut == StatutLogistique.EXPEDIEE and c.canal == Canal.RESA:
+            # Commande issue d'une réservation : le stock affecté est consommé ici, une seule fois
+            # (réservations actives → vendues ; rien à consommer si elles l'ont déjà été).
+            if not commandes.consommer_reservations(c):
+                # Aucun stock affecté à consommer : incohérence en amont, l'expédition est refusée (rollback).
+                raise ErreurDefinitive(_("Stock affecté introuvable pour cette commande : contactez la Direction."))
         commandes.evenement(c, f"logistique_{statut}", libelle, request.user.get_username())
         journaliser(AuditEvent.Action.COMMANDE_LOGISTIQUE, acteur=request.user, cible=c, statut=statut)
         if statut == StatutLogistique.EXPEDIEE:
@@ -158,7 +196,7 @@ def detail(request, reference):
             if action in ("preparer", "expedier", "livrer"):
                 if not user.has_perm("accounts.traiter_expeditions"):
                     raise PermissionDenied
-                if commande.statut_paiement != StatutPaiement.PAYE:
+                if commande.statut_paiement != StatutPaiement.PAYE and not resa_expediable(commande, action):
                     raise ErreurDefinitive(_("Préparation impossible : paiement non confirmé."))
                 if action == "preparer" and commande.statut_logistique == StatutLogistique.A_PREPARER:
                     _etape(commande, request, StatutLogistique.EN_PREPARATION, _("En préparation"))
@@ -192,6 +230,8 @@ def detail(request, reference):
             elif action in ("verifier", "reaffecter", "cloturer", "resoudre"):
                 if not user.has_perm("accounts.rapprocher_paiements"):
                     raise PermissionDenied
+                if commande.canal == Canal.RESA and action != "resoudre":
+                    raise ErreurDefinitive(_("Commande issue d'une réservation : aucun paiement en ligne à traiter."))
                 if action == "verifier":
                     t = commande.tentatives.order_by("-cree_le").first()
                     paiements.verifier(t)
@@ -264,7 +304,8 @@ def detail(request, reference):
             "demandes": commande.demandes_sav.all(),
             "voir_coordonnees": user.has_perm("accounts.voir_coordonnees_clients"),
             "peut_expedier": user.has_perm("accounts.traiter_expeditions"),
-            "peut_annuler": user.has_perm("accounts.traiter_expeditions") and av.peut_annuler(commande)[0],
+            "peut_annuler": user.has_perm("accounts.traiter_expeditions")
+            and av.peut_annuler(commande, par="equipe")[0],
             "remboursement_du": av.remboursement_du(commande),
             "peut_rapprocher": user.has_perm("accounts.rapprocher_paiements"),
             "peut_rembourser": user.has_perm("accounts.rembourser") and t_payee is not None,

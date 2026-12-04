@@ -36,7 +36,15 @@ SESSION_CONFIRMATION = "resa_confirmation"
 SESSION_SUIVI = "resa_suivi"
 DUREE_COOKIE_APPAREIL = 60 * 60 * 24 * 30
 # Code HTTP par motif de refus du service (400 par défaut : saisie).
-STATUTS_REFUS = {"limite": 429, "stock": 409, "prix": 409, "plafond": 409, "idempotence": 409, "occupe": 503}
+STATUTS_REFUS = {
+    "limite": 429,
+    "stock": 409,
+    "saturation": 409,
+    "prix": 409,
+    "plafond": 409,
+    "idempotence": 409,
+    "occupe": 503,
+}
 
 
 class FormulaireDemande(forms.Form):
@@ -53,6 +61,8 @@ class FormulaireDemande(forms.Form):
     )
     cle = forms.CharField(widget=forms.HiddenInput, max_length=64)
     prix = forms.IntegerField(widget=forms.HiddenInput, required=False)
+    # Promotions affichées au client (DEC-297) : un changement entre l'affichage et l'envoi est refusé (409).
+    promos = forms.CharField(widget=forms.HiddenInput, required=False, max_length=200)
 
 
 def _entetes_secrets(reponse, referrer=False):
@@ -129,6 +139,7 @@ def reserver(request, sku):
     origine = Origine.LIEN_PRODUIT if request.GET.get("o") == "lien" else Origine.FICHE_PRODUIT
     secret = _secret_appareil(request) or securite.nouveau_secret_appareil()
     statut = 200
+    offre = None
     if request.method == "POST":
         form = FormulaireDemande(request.POST)
         if form.is_valid():
@@ -145,6 +156,7 @@ def reserver(request, sku):
                         quartier=d["quartier"],
                         email=d["email"],
                         prix_attendu=d["prix"],
+                        promotions_attendues=d["promos"] if "promos" in request.POST else None,
                         origine=request.POST.get("origine")
                         if request.POST.get("origine") in Origine.values
                         else origine,
@@ -159,8 +171,11 @@ def reserver(request, sku):
                 if not refus.champs:
                     form.add_error(None, refus.message)
                 if refus.code == "prix":
+                    # Nouvelle offre affichée pour la quantité demandée : le renvoi vaut acceptation explicite.
+                    offre = rs.offre_affichee(variante, prix, d["quantite"])
                     form.data = form.data.copy()
                     form.data["prix"] = prix
+                    form.data["promos"] = offre["signature"]
                 statut = STATUTS_REFUS.get(refus.code, 400)
             else:
                 if resultat.jeton is None:  # rejeu d'une demande déjà terminée : la session n'est pas écrasée
@@ -190,7 +205,14 @@ def reserver(request, sku):
         else:
             statut = 400
     else:
-        form = FormulaireDemande(initial={"cle": secrets.token_urlsafe(24), "prix": prix, "quantite": 1})
+        form = FormulaireDemande(
+            initial={
+                "cle": secrets.token_urlsafe(24),
+                "prix": prix,
+                "quantite": 1,
+                "promos": rs.offre_affichee(variante, prix)["signature"],
+            }
+        )
     zones = rs.zones_desservies(rs.marche_principal())
     reponse = render(
         request,
@@ -201,6 +223,7 @@ def reserver(request, sku):
             "variante": variante,
             "produit": produit,
             "prix": prix,
+            "offre": offre or rs.offre_affichee(variante, prix),
             "origine": origine,
             "zones": zones,
             "parametres": parametres,

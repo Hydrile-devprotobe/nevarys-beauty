@@ -327,6 +327,16 @@ def a_traiter(user):
             _n("%(n)d demande de réservation à rappeler", "%(n)d demandes de réservation à rappeler", n) % {"n": n},
             reverse("workshop:reservations") + "?etat=recue",
         )
+        from reservations import services as rs
+
+        n = rs.alertes_ouvertes().count() + rs.affectations_a_reexaminer().count()
+        ajouter(
+            "reservations_alertes",
+            n,
+            _n("%(n)d alerte de réservation à traiter", "%(n)d alertes de réservation à traiter", n) % {"n": n},
+            reverse("workshop:reservations_alertes"),
+            "erreur",
+        )
     if user.has_perm("accounts.rapprocher_paiements"):
         from orders.models import Commande, StatutPaiement
 

@@ -22,6 +22,14 @@
   <div class="corps grille-champs deux">{% for champ in form %}{% include "workshop/catalogue/_champ.html" with champ=champ %}{% endfor %}</div>
   <div class="corps"><button class="btn" type="submit">{% translate "Enregistrer" %}</button> <span class="tres-petit texte-sourdine">{% translate "Désactiver le parcours ne libère pas le stock déjà retenu : les demandes en cours restent à traiter." %}</span></div>
 </form>
+<section class="panneau" aria-labelledby="t-limites"><header><h2 id="t-limites">{% translate "Quantité maximale par article" %}</h2></header><div class="corps pile">
+  <p class="petit">{% translate "Plus stricte que la quantité maximale générale. Historisée comme les autres réglages." %}</p>
+  <ul class="pile-s liste-nue">{% for l in limites %}<li class="ligne-entre"><span>{{ l.variante.produit.nom }} <span class="num tres-petit texte-sourdine">{{ l.variante.sku }}</span> · <span class="num">{{ l.quantite_max }}</span></span><form method="post">{% csrf_token %}<input type="hidden" name="action" value="supprimer_limite"><input type="hidden" name="limite" value="{{ l.pk }}"><button class="btn btn--discret btn--compact" type="submit">{% translate "Retirer" %}<span class="sr-only"> {{ l.variante.sku }}</span></button></form></li>{% empty %}<li class="texte-sourdine">{% translate "Aucune limite particulière." %}</li>{% endfor %}</ul>
+  <form method="post" class="grille-champs deux">{% csrf_token %}<input type="hidden" name="action" value="limite_produit">
+    <div class="champ"><label for="lim-sku">SKU</label><input id="lim-sku" name="sku" class="saisie" maxlength="40" required></div>
+    <div class="champ"><label for="lim-q">{% translate "Quantité maximale" %}</label><input id="lim-q" name="quantite_max" class="saisie" type="number" min="1" max="99" required></div>
+    <div><button class="btn btn--discret" type="submit">{% translate "Enregistrer la limite" %}</button></div></form>
+</div></section>
 <section class="panneau" aria-labelledby="t-liens"><header><h2 id="t-liens">{% translate "Liens produits à partager" %}</h2></header><div class="corps pile-s">
   <p class="petit">{% translate "Lien direct vers le formulaire de réservation d’un article (origine « lien direct produit »). À partager à la main ; aucun envoi automatique." %}</p>
   <ul class="pile-s liste-nue">{% for p in produits %}<li><span>{{ p.variante.produit.nom }} <span class="num tres-petit texte-sourdine">{{ p.variante.sku }}</span></span><br><input class="saisie num" readonly value="{{ p.lien }}" aria-label="{% blocktranslate with s=p.variante.sku %}Lien de réservation {{ s }}{% endblocktranslate %}"></li>{% empty %}<li class="texte-sourdine">{% translate "Aucun article réservable pour l’instant (parcours désactivé, stock épuisé ou article non publié)." %}</li>{% endfor %}</ul>

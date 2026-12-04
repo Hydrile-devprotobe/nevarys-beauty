@@ -223,6 +223,9 @@ NEVARYS_RESA_ALERTE_RETARD_SECONDES = env_int("NEVARYS_RESA_ALERTE_RETARD_SECOND
 NEVARYS_RESA_EMAIL_EQUIPE = env("NEVARYS_RESA_EMAIL_EQUIPE", "")
 # Anti-abus technique (pas un seuil commercial) : accusés de réception par adresse e-mail et par 24 h.
 NEVARYS_RESA_ACCUSES_PAR_JOUR = env_int("NEVARYS_RESA_ACCUSES_PAR_JOUR", 3)
+# Commande issue d'une réservation (DEC-274) : préparer et expédier SANS paiement confirmé suppose le paiement à la
+# livraison, désactivé tant que la Direction ne l'a pas décidé. Faux : une telle commande attend un paiement.
+NEVARYS_RESA_EXPEDITION_SANS_PAIEMENT = env_bool("NEVARYS_RESA_EXPEDITION_SANS_PAIEMENT", False)
 NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES = env_int("NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES", 60)
 NOTCHPAY_BASE_URL = env("NOTCHPAY_BASE_URL", "https://api.notchpay.co")
 NOTCHPAY_PUBLIC_KEY = env("NOTCHPAY_PUBLIC_KEY", "")

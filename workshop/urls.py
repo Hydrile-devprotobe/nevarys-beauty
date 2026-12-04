@@ -177,6 +177,7 @@ urlpatterns = [
     path("commandes/<str:reference>/", commandes.detail, name="commande"),
     path("reservations/", reservations.liste, name="reservations"),
     path("reservations/nouvelle/", reservations.nouvelle, name="reservation_nouvelle"),
+    path("reservations/alertes/", reservations.alertes, name="reservations_alertes"),
     path("reservations/reglages/", reservations.reglages, name="reservations_reglages"),
     path("reservations/<uuid:pk>/", reservations.detail, name="reservation"),
     path("reservations/<uuid:pk>/action/", reservations.action, name="reservation_action"),

@@ -28,13 +28,24 @@ from django.db.models import F, Q, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from catalog.models import ComposantVariante, Marche, Nature, Prix, Statut, Variante, ZoneLivraison
-from orders.models import Reservation, StatutReservation
+from catalog.models import ClasseFiscale, ComposantVariante, Marche, Nature, Prix, Statut, Variante, ZoneLivraison
+from catalog.templatetags.catalogue import fcfa
+from orders.models import (
+    Canal,
+    Commande,
+    LigneCommande,
+    Reservation,
+    StatutLogistique,
+    StatutPaiement,
+    StatutReservation,
+)
 from orders.services import CommandeRefusee, _normaliser_texte, besoins_de, telephone_e164
 
 from . import securite
 from .models import (
     ETATS_ACTIFS,
+    AffectationCommande,
+    AlerteLocale,
     CanalEntree,
     DemandeReservation,
     DetentionDemande,
@@ -44,12 +55,19 @@ from .models import (
     JetonSuivi,
     LigneDemande,
     LimiteAbus,
+    LimiteProduit,
+    NiveauAlerte,
     Origine,
     ParametresReservation,
+    RemiseDemande,
     StatutDetention,
 )
 
 journal = logging.getLogger("nevarys.reservations")
+PERM_TRAITER = "demandes_resa.traiter_demandes"
+PERM_REGLER = "demandes_resa.regler_reservations"
+PERM_CONVERTIR = "demandes_resa.convertir_demandes"
+ETATS_NON_VERIFIES = (Etat.RECUE, Etat.RAPPELEE)
 ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 MOTIF_CLE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 MOTIF_NOM = re.compile(r"^[^\W\d_]+(?:[ '’-][^\W\d_]+)*$")  # lettres (accents compris), espaces, apostrophes, tirets
@@ -82,6 +100,7 @@ class DonneesDemande:
     quartier: str
     email: str = ""
     prix_attendu: int | None = None
+    promotions_attendues: str | None = None  # identifiants des promotions affichées au client (« 3,7 » ou « »)
     origine: str = Origine.FICHE_PRODUIT
     code_attribution: str = ""
     extra: dict = field(default_factory=dict)
@@ -109,7 +128,7 @@ def zones_desservies(marche):
     return list(ZoneLivraison.objects.livrables(marche))
 
 
-def _valider(d: DonneesDemande, marche, parametres):
+def _valider(d: DonneesDemande, marche, parametres, derogation=False):
     erreurs = {}
     prenom, nom = _texte(d.prenom, 60), _texte(d.nom, 60)
     if not prenom or not MOTIF_NOM.match(prenom):
@@ -140,8 +159,9 @@ def _valider(d: DonneesDemande, marche, parametres):
             erreurs["email"] = _("Adresse e-mail invalide. Vous pouvez aussi laisser ce champ vide.")
         if len(email) > 120:
             erreurs["email"] = _("Adresse e-mail trop longue.")
-    if not isinstance(d.quantite, int) or not 1 <= d.quantite <= parametres.quantite_max:
-        erreurs["quantite"] = _("Quantité entre 1 et %(n)d.") % {"n": parametres.quantite_max}
+    plafond_quantite = 99 if derogation else parametres.quantite_max
+    if not isinstance(d.quantite, int) or not 1 <= d.quantite <= plafond_quantite:
+        erreurs["quantite"] = _("Quantité entre 1 et %(n)d.") % {"n": plafond_quantite}
     if d.origine not in Origine.values:
         erreurs["origine"] = _("Origine inconnue.")
     if erreurs:
@@ -194,6 +214,134 @@ def reservable(variante, parametres=None, marche=None):
     except DemandeRefusee:
         return False
     return variante.disponible > 0
+
+
+# --- Prix et promotions (DEC-297) -----------------------------------------------------------------------
+
+
+def _evaluer_promotions(variante, sous_total, verrou=False, maintenant=None):
+    """Promotions publiques éligibles selon les règles serveur existantes (promotions.services), sans code."""
+    from promotions import services as promos
+
+    return promos.evaluer(
+        [{"variante": variante, "total": sous_total}], maintenant=maintenant, verrou=verrou, publiques_seulement=True
+    )
+
+
+def _signature_promotions(evaluation, quantite, total):
+    """Ce que le client a vu : promotions retenues, quantité affichée et montant affiché (« ids|quantité|total »)."""
+    ids = ",".join(str(p.pk) for p, _m in sorted(evaluation.appliquees, key=lambda x: x[0].pk))
+    return f"{ids}|{quantite}|{total}"
+
+
+def _offre_conforme(vue, evaluation, quantite, total):
+    """Le montant enregistré est-il celui que le client a vu ? Soit la signature correspond exactement à cette
+    quantité, soit le client a vu l'offre pour une autre quantité (par défaut 1) avec les mêmes promotions et le
+    montant enregistré est exactement proportionnel (aucun plafond ni seuil n'a joué). Sinon : refus explicite."""
+    if vue == _signature_promotions(evaluation, quantite, total):
+        return True
+    try:
+        ids, q_vue, t_vu = vue.split("|")
+        q_vue, t_vu = int(q_vue), int(t_vu)
+    except ValueError:
+        return False
+    attendu_ids = _signature_promotions(evaluation, quantite, total).split("|")[0]
+    return q_vue > 0 and ids == attendu_ids and t_vu * quantite == total * q_vue
+
+
+def offre_affichee(variante, prix, quantite=1):
+    """Ce que voit le client avant d'envoyer (lecture seule) : même calcul que l'enregistrement."""
+    evaluation = _evaluer_promotions(variante, prix * quantite)
+    total = prix * quantite - evaluation.remise
+    return {
+        "quantite": quantite,
+        "sous_total": prix * quantite,
+        "remise": evaluation.remise,
+        "total": total,
+        "promotions": [p for p, _m in evaluation.appliquees],
+        "signature": _signature_promotions(evaluation, quantite, total),
+    }
+
+
+# --- R-45 : disponibilité et activité inhabituelle ----------------------------------------------------------
+
+
+def _controler_part_non_verifiee(besoins, verrouillees, parametres):
+    """Sous verrou des variantes. Les demandes en ligne non encore confirmées ne retiennent qu'une part du stock
+    physique ; petits stocks : au moins une unité reste réservable (une seule demande non vérifiée peut retenir
+    la dernière unité, bornée par la détention et le plafond par numéro)."""
+    retenues = dict(
+        DetentionDemande.objects.filter(
+            variante_id__in=list(besoins),
+            statut=StatutDetention.ACTIVE,
+            demande__etat__in=ETATS_NON_VERIFIES,
+            demande__canal=CanalEntree.EN_LIGNE,
+        )
+        .values("variante_id")
+        .annotate(n=Sum("quantite"))
+        .values_list("variante_id", "n")
+    )
+    for variante_id, unites in besoins.items():
+        plafond = max(1, verrouillees[variante_id].stock_physique * parametres.part_non_verifiee_pct // 100)
+        if retenues.get(variante_id, 0) + unites > plafond:
+            raise DemandeRefusee(
+                "saturation",
+                _(
+                    "Beaucoup de demandes attendent déjà notre appel pour cet article. Réessayez plus tard "
+                    "ou contactez-nous."
+                ),
+            )
+
+
+def limite_reseau(reseau_hmac, parametres, maintenant=None):
+    """Limite horaire adaptative par réseau : un réseau partagé dont des demandes ont été confirmées par
+    l'équipe (clients réels) gagne autant de demandes que de confirmations sur 24 h, jusqu'au double."""
+    base = parametres.demandes_par_heure_reseau
+    if not reseau_hmac:
+        return base
+    maintenant = maintenant or timezone.now()
+    confirmees = DemandeReservation.objects.filter(
+        reseau_hmac=reseau_hmac, confirmee_le__gte=maintenant - timedelta(hours=24)
+    ).count()
+    return base + min(base, confirmees)
+
+
+def alerter(type_alerte, cle, message, niveau=NiveauAlerte.ATTENTION):
+    """Alerte locale dédupliquée par `cle` (R-37) : écrite en base, journalisée, jamais envoyée à l'extérieur."""
+    with transaction.atomic():
+        alerte, creee = AlerteLocale.objects.get_or_create(
+            cle=cle[:120], defaults={"type": type_alerte, "niveau": niveau, "message": str(message)[:240]}
+        )
+        if not creee:
+            AlerteLocale.objects.filter(pk=alerte.pk).update(occurrences=F("occurrences") + 1)
+    (journal.error if niveau == NiveauAlerte.CRITIQUE else journal.warning)("alerte %s : %s", type_alerte, message)
+    return alerte
+
+
+def alertes_ouvertes():
+    return AlerteLocale.objects.filter(acquittee_le__isnull=True)
+
+
+def acquitter_alerte(alerte_id, *, acteur):
+    n = AlerteLocale.objects.filter(pk=alerte_id, acquittee_le__isnull=True).update(
+        acquittee_le=timezone.now(), acquittee_par=acteur
+    )
+    return bool(n)
+
+
+def surveiller_activite(parametres, maintenant=None):
+    """Volume horaire des demandes en ligne au-delà du seuil : alerte (jamais de blocage global)."""
+    maintenant = maintenant or timezone.now()
+    n = DemandeReservation.objects.filter(
+        canal=CanalEntree.EN_LIGNE, cree_le__gte=maintenant - timedelta(hours=1)
+    ).count()
+    if n >= parametres.seuil_alerte_demandes_heure:
+        alerter(
+            "activite",
+            f"activite:{maintenant:%Y%m%d%H}",
+            _("Activité inhabituelle : %(n)d demandes en ligne sur la dernière heure.") % {"n": n},
+        )
+    return n
 
 
 # --- Limiteurs persistants (LimiteAbus) -------------------------------------------------------------
@@ -275,8 +423,12 @@ def creer_demande(
     reseau="",
     secret_appareil="",
     acteur=None,
+    derogation_motif="",
 ):
     """Crée une demande, retient le stock et émet un jeton de suivi. Idempotent par `cle_idempotence`.
+
+    `derogation_motif` (saisie assistée, Direction habilitée) : lève le plafond par numéro et les limites de
+    quantité, motif tracé ; ne lève JAMAIS le contrôle du stock disponible.
 
     Portée de l'idempotence : la clé (aléatoire, émise avec le formulaire) est unique sur toute la base,
     sans expiration. Même clé et même contenu : même demande, aucun stock retenu deux fois. Même clé et
@@ -292,14 +444,29 @@ def creer_demande(
     marche = marche_principal()
     if marche is None:
         raise DemandeRefusee("configuration", _("Les réservations sont momentanément indisponibles."))
-    propres = _valider(donnees, marche, parametres)
+    derogation_motif = _texte(derogation_motif, 200)
+    if derogation_motif and (
+        canal != CanalEntree.ASSISTEE or not getattr(acteur, "has_perm", lambda _p: False)(PERM_REGLER)
+    ):
+        raise DemandeRefusee("derogation", _("Dérogation réservée à la Direction, en saisie assistée."))
+    propres = _valider(donnees, marche, parametres, derogation=bool(derogation_motif))
     empreinte = empreinte_requete(propres)
     tel_hmac = securite.empreinte("tel", propres["telephone"])
+    propres_creation = {
+        "reseau_hmac": securite.empreinte("reseau", reseau) if reseau else "",
+        "derogation": derogation_motif,
+    }
 
     deja = DemandeReservation.objects.filter(cle_idempotence=cle_idempotence).first() if cle_idempotence else None
     # Le rejeu passe aussi par le limiteur : chaque rejeu émet un jeton de suivi (table bornée par la limite).
     if reseau and canal == CanalEntree.EN_LIGNE:
-        if not compter_fenetre("reseau", reseau, parametres.demandes_par_heure_reseau, timedelta(hours=1)):
+        limite = limite_reseau(propres_creation["reseau_hmac"], parametres)
+        if not compter_fenetre("reseau", reseau, limite, timedelta(hours=1)):
+            alerter(
+                "reseau_limite",
+                f"reseau:{propres_creation['reseau_hmac'][:16]}:{timezone.now():%Y%m%d%H}",
+                _("Limite horaire atteinte pour un réseau (%(n)d demandes) : activité à surveiller.") % {"n": limite},
+            )
             raise DemandeRefusee("limite", _("Trop de demandes depuis votre connexion. Réessayez plus tard."))
     if deja is not None:
         return _rejeu(deja, empreinte)
@@ -322,13 +489,25 @@ def creer_demande(
                 secret_appareil,
                 acteur,
                 donnees.prix_attendu,
+                donnees.promotions_attendues,
+                propres_creation,
             )
+    except DemandeRefusee as refus:
+        if refus.code == "saturation":  # alerte écrite hors de la transaction annulée
+            alerter(
+                "saturation",
+                f"saturation:{propres['sku']}:{timezone.now():%Y%m%d%H}",
+                _("Part du stock non vérifié atteinte sur %(s)s : demandes en ligne refusées.") % {"s": propres["sku"]},
+            )
+        raise
     except IntegrityError:
         # Course sur la même clé d'idempotence avec un autre numéro : la clé est déjà prise.
         deja = DemandeReservation.objects.filter(cle_idempotence=cle_idempotence).first() if cle_idempotence else None
         if deja is None:
             raise
         return _rejeu(deja, empreinte)
+    if canal == CanalEntree.EN_LIGNE:
+        surveiller_activite(parametres)
     return resultat
 
 
@@ -340,7 +519,9 @@ def _rejeu(demande, empreinte):
     return Resultat(demande, jeton, rejoue=True)
 
 
-def _creer_sous_verrous(propres, empreinte, tel_hmac, marche, parametres, canal, cle, secret_appareil, acteur, attendu):
+def _creer_sous_verrous(
+    propres, empreinte, tel_hmac, marche, parametres, canal, cle, secret_appareil, acteur, attendu, promos_vues, extra
+):
     # 1. Ligne de verrou du numéro (LimiteAbus), même s'il n'a jamais fait de demande.
     _ligne_limite(tel_hmac, "tel")
     if cle:
@@ -350,7 +531,7 @@ def _creer_sous_verrous(propres, empreinte, tel_hmac, marche, parametres, canal,
     # Toutes les clés acceptées : une rotation de clé HMAC ne remet pas le plafond par numéro à zéro.
     empreintes_tel = securite.empreintes_acceptees("tel", propres["telephone"])
     actives = DemandeReservation.objects.filter(telephone_hmac__in=empreintes_tel, etat__in=ETATS_ACTIFS).count()
-    if actives >= parametres.max_actives_par_numero:
+    if actives >= parametres.max_actives_par_numero and not extra["derogation"]:
         raise DemandeRefusee(
             "plafond",
             _("Ce numéro a déjà %(n)d demande(s) en cours. Attendez notre appel ou annulez une demande.")
@@ -372,15 +553,37 @@ def _creer_sous_verrous(propres, empreinte, tel_hmac, marche, parametres, canal,
     prix = _variante_vendable(variante, marche, parametres)
     if attendu is not None and attendu != prix:
         raise DemandeRefusee("prix", _("Le prix a changé : %(p)s FCFA.") % {"p": f"{prix:,}".replace(",", " ")})
+    limite_produit = LimiteProduit.objects.filter(variante=variante).values_list("quantite_max", flat=True).first()
+    if limite_produit and propres["quantite"] > limite_produit and not extra["derogation"]:
+        raise DemandeRefusee(
+            "saisie",
+            _("Vérifiez les champs signalés."),
+            {"quantite": _("Quantité maximale pour cet article : %(n)d.") % {"n": limite_produit}},
+        )
     try:
         besoins = besoins_de(variante, propres["quantite"])
     except CommandeRefusee as refus:
         raise DemandeRefusee("indisponible", str(refus)) from refus
     for variante_id, unites in besoins.items():
-        if verrouillees[variante_id].disponible < unites:
+        if verrouillees[variante_id].disponible < unites:  # aucune dérogation ne lève ce contrôle
             raise DemandeRefusee(
                 "stock", _("Stock insuffisant pour cette quantité."), {"quantite": _("Stock insuffisant.")}
             )
+    if canal == CanalEntree.EN_LIGNE:
+        _controler_part_non_verifiee(besoins, verrouillees, parametres)
+    sous_total = prix * propres["quantite"]
+    evaluation = _evaluer_promotions(variante, sous_total, verrou=True)
+    if promos_vues is not None and not _offre_conforme(
+        promos_vues, evaluation, propres["quantite"], sous_total - evaluation.remise
+    ):
+        raise DemandeRefusee(
+            "prix",
+            _(
+                "Montant à vérifier : pour %(q)d article(s), le total est de %(t)s FCFA (promotions appliquées selon "
+                "les règles en vigueur). Vérifiez puis renvoyez."
+            )
+            % {"q": propres["quantite"], "t": fcfa(sous_total - evaluation.remise)},
+        )
 
     maintenant = timezone.now()
     plafond = maintenant + timedelta(minutes=parametres.plafond_absolu_minutes)
@@ -406,7 +609,13 @@ def _creer_sous_verrous(propres, empreinte, tel_hmac, marche, parametres, canal,
         cle_idempotence=cle or None,
         empreinte_requete=empreinte,
         appareil_hmac=securite.empreinte("appareil", secret_appareil) if secret_appareil else "",
-        total=prix * propres["quantite"],
+        sous_total=sous_total,
+        remise=evaluation.remise,
+        devise=marche.devise,
+        total=sous_total - evaluation.remise,
+        reseau_hmac=extra["reseau_hmac"],
+        verification_renforcee=propres["quantite"] >= parametres.quantite_verification_renforcee,
+        derogation_motif=extra["derogation"],
         detention_jusqu_a=detention,
         plafond_absolu_le=plafond,
         cree_par=acteur if getattr(acteur, "pk", None) else None,
@@ -419,13 +628,17 @@ def _creer_sous_verrous(propres, empreinte, tel_hmac, marche, parametres, canal,
         variante_libelle=variante.libelle,
         quantite=propres["quantite"],
         prix_unitaire=prix,
-        total=prix * propres["quantite"],
+        total=sous_total,
     )
+    for promotion, montant in evaluation.appliquees:
+        RemiseDemande.objects.create(demande=demande, promotion=promotion, nom=promotion.nom[:120], montant=montant)
     # 3. Détentions (une par variante réellement consommée) puis stock réservé, sur des lignes déjà verrouillées.
     for variante_id in sorted(besoins):
         DetentionDemande.objects.create(demande=demande, variante_id=variante_id, quantite=besoins[variante_id])
         Variante.objects.filter(pk=variante_id).update(stock_reserve=F("stock_reserve") + besoins[variante_id])
     _evenement(demande, "creee", "", Etat.RECUE, acteur=acteur, libelle="client" if acteur is None else "")
+    if extra["derogation"]:
+        _evenement(demande, "derogation", Etat.RECUE, Etat.RECUE, acteur=acteur, detail=extra["derogation"])
     jeton = emettre_jeton(demande)
     _notifier(demande, "resa_nouvelle", accuse=propres["envoyer_accuse"])
     return Resultat(demande, jeton)
@@ -563,7 +776,20 @@ def cycle(maintenant=None):
     retard = retard_expiration(maintenant)
     bilan["resa_retard_s"] = retard
     if retard > settings.NEVARYS_RESA_ALERTE_RETARD_SECONDES:
-        journal.error("expiration des réservations en retard de %s s", retard)
+        alerter(
+            "expiration_retard",
+            f"expiration_retard:{maintenant:%Y%m%d%H}",
+            _("Expiration des réservations en retard de %(s)d s : stock immobilisé.") % {"s": retard},
+            NiveauAlerte.CRITIQUE,
+        )
+    if bilan.get("resa_expiration_erreurs"):
+        alerter(
+            "expiration_erreur",
+            f"expiration_erreur:{maintenant:%Y%m%d%H}",
+            _("%(n)d demande(s) impossible(s) à expirer : voir le journal.") % {"n": bilan["resa_expiration_erreurs"]},
+            NiveauAlerte.CRITIQUE,
+        )
+    bilan.update(surveiller_affectations(maintenant))
     return bilan
 
 
@@ -600,30 +826,297 @@ def noter_rappel(demande_id, *, acteur, joint, note=""):
     raise _refus_expiree()
 
 
-def confirmer(demande_id, *, acteur):
-    """Confirmation par l'équipe : le stock reste retenu jusqu'au plafond absolu, jamais au-delà."""
+def confirmer(demande_id, *, acteur, verification_attestee=False):
+    """Confirmation par l'équipe : le stock reste retenu jusqu'au plafond absolu, jamais au-delà.
+
+    Vérification renforcée (grande quantité) : l'agent atteste avoir vérifié la demande par téléphone
+    (identité cohérente, quantité confirmée). Aucun compte ni SMS n'est exigé du client."""
     with transaction.atomic():
         demande = _verrouiller(demande_id)
         if not _expirer_si_echue(demande):
             if demande.etat not in (Etat.RECUE, Etat.RAPPELEE):
                 message = _("Confirmation impossible dans l'état « %(e)s ».") % {"e": demande.get_etat_display()}
                 raise DemandeRefusee("etat", message)
+            if demande.verification_renforcee and not verification_attestee:
+                raise DemandeRefusee(
+                    "verification",
+                    _("Vérification renforcée : attestez la vérification téléphonique avant de confirmer."),
+                )
             de = demande.etat
             demande.etat, demande.confirmee_le, demande.confirmee_par = Etat.CONFIRMEE, timezone.now(), acteur
             demande.detention_jusqu_a = demande.plafond_absolu_le
-            demande.save(update_fields=["etat", "confirmee_le", "confirmee_par", "detention_jusqu_a", "maj_le"])
-            _evenement(demande, "confirmee", de, Etat.CONFIRMEE, acteur=acteur)
+            champs = ["etat", "confirmee_le", "confirmee_par", "detention_jusqu_a", "maj_le"]
+            if demande.verification_renforcee:
+                demande.verification_attestee_le = demande.confirmee_le
+                champs.append("verification_attestee_le")
+            demande.save(update_fields=champs)
+            _evenement(
+                demande,
+                "confirmee",
+                de,
+                Etat.CONFIRMEE,
+                acteur=acteur,
+                detail=_("vérification renforcée attestée") if demande.verification_renforcee else "",
+            )
             return demande
     raise _refus_expiree()
 
 
-def convertir_en_commande(demande_id, *, acteur):
-    """Conversion demande → commande : désactivée tant que DEC-274 (AlterField orders.Commande) et la règle
-    de libération du stock après conversion ne sont pas approuvées par écrit
-    (docs/lot02/A_DOSSIER_ALTERFIELD_DEC274.md).
+def convertible(demande):
+    """Lecture seule (affichage du bouton) : jamais un contrôle de sécurité, le service revérifie sous verrou."""
+    return demande.etat == Etat.CONFIRMEE and demande.detention_jusqu_a > timezone.now()
+
+
+def convertir_en_commande(demande_id, *, acteur, zone_id, accord_client, repere=""):
+    """Conversion demande confirmée → commande (DEC-274 approuvé, docs/lot02/A_DOSSIER_ALTERFIELD_DEC274.md).
+
+    - une commande au plus par demande (OneToOne + clé d'idempotence `resa-<demande>`) ; un second appel rend
+      la même commande, sans rien recréer ;
+    - prix convenu préservé (instantané de la demande, remise comprise) ; frais de livraison de la zone choisie,
+      montrés à l'agent et acceptés explicitement par le client (trace) ;
+    - transfert atomique des détentions en réservations de commande : `stock_reserve` inchangé, aucune
+      déduction ; le stock sera consommé une fois à l'expédition ou libéré une fois à l'annulation ;
+    - aucune tentative de paiement, aucun opérateur, aucun message envoyé au client.
+    Ordre des verrous : DemandeReservation → Commande (créée) → orders.Reservation → DetentionDemande → Variante.
     """
-    raise ConversionNonAutorisee(
-        "dec274", _("Conversion en commande non autorisée : décision DEC-274 en attente d'approbation écrite.")
+    if not getattr(acteur, "has_perm", lambda _p: False)(PERM_CONVERTIR):
+        raise ConversionNonAutorisee("permission", _("Vous n'êtes pas habilité à convertir une demande."))
+    if not accord_client:
+        raise DemandeRefusee(
+            "accord",
+            _("Confirmez que le client a accepté le total, livraison comprise."),
+            {"accord_client": _("Accord du client requis.")},
+        )
+    with transaction.atomic():
+        demande = _verrouiller(demande_id)
+        if demande.etat == Etat.CONVERTIE:
+            return demande.commande, False  # rejeu (double clic, réseau) : même commande
+        if not _expirer_si_echue(demande):
+            if demande.etat != Etat.CONFIRMEE:
+                raise DemandeRefusee(
+                    "etat",
+                    _("Seule une demande confirmée peut devenir une commande (état : %(e)s).")
+                    % {"e": demande.get_etat_display()},
+                )
+            commande = _creer_commande_depuis_demande(demande, acteur, zone_id, repere)
+            return commande, True
+    raise _refus_expiree()
+
+
+def _creer_commande_depuis_demande(demande, acteur, zone_id, repere):
+    from orders import services as commandes
+    from promotions.models import UtilisationPromotion
+
+    zone = ZoneLivraison.objects.livrables(demande.marche).filter(pk=zone_id).first()
+    if zone is None:
+        raise DemandeRefusee(
+            "zone", _("Choisissez une ville desservie."), {"zone": _("Ville non desservie ou inconnue.")}
+        )
+    lignes = list(demande.lignes.select_related("variante__produit"))
+    detentions = list(
+        demande.detentions.select_for_update().filter(statut=StatutDetention.ACTIVE).order_by("variante_id")
+    )
+    if not lignes or not detentions:
+        raise IncoherenceStock(f"demande {demande.pk} confirmée sans détention active")
+    variantes = {
+        v.pk: v
+        for v in Variante.objects.select_for_update()
+        .filter(pk__in=[d.variante_id for d in detentions])
+        .select_related("produit")
+        .order_by("pk")
+    }
+    for d in detentions:
+        if variantes[d.variante_id].stock_reserve < d.quantite:
+            raise IncoherenceStock(f"variante {d.variante_id} : stock réservé inférieur à la détention {d.pk}")
+    for concerne in {lg.variante.produit for lg in lignes} | {v.produit for v in variantes.values()}:
+        autorisees = list(concerne.zones_autorisees.values_list("pk", flat=True))
+        if autorisees and zone.pk not in autorisees:
+            raise DemandeRefusee(
+                "zone",
+                _("%(p)s ne peut pas être livré à %(z)s.") % {"p": concerne.nom, "z": zone.libelle},
+                {"zone": _("Zone non autorisée pour cet article.")},
+            )
+    taux = dict(ClasseFiscale.objects.filter(marche=demande.marche).values_list("code", "taux_pb"))
+    reste_remise, taxes, calculs = demande.remise, 0, []
+    for i, lg in enumerate(lignes):
+        part = reste_remise if i == len(lignes) - 1 else demande.remise * lg.total // max(demande.sous_total, 1)
+        reste_remise -= part
+        taux_pb = taux.get(lg.variante.produit.code_fiscal, 0)
+        taxe = round((lg.total - part) * taux_pb / (10000 + taux_pb))
+        taxes += taxe
+        calculs.append((lg, taux_pb, taxe))
+    parametres = ParametresReservation.courant()
+    echeance = timezone.now() + timedelta(hours=parametres.reexamen_heures)
+    plafond_affectation = echeance + timedelta(hours=parametres.prolongation_heures * parametres.prolongations_max)
+    commande = Commande(
+        reference=commandes._nouvelle_reference(),
+        jeton_sel=secrets.token_hex(12),
+        cle_idempotence=f"resa-{demande.pk}",
+        canal=Canal.RESA,
+        marche=demande.marche,
+        pays=demande.marche.code,
+        devise=demande.devise,
+        statut_paiement=StatutPaiement.EN_ATTENTE,
+        statut_logistique=StatutLogistique.A_PREPARER,
+        nom=f"{demande.prenom} {demande.nom}"[:96],
+        telephone=demande.telephone,
+        email=demande.email,
+        zone=zone,
+        zone_libelle=zone.libelle,
+        quartier=demande.quartier,
+        repere=_texte(repere, 96),
+        operateur="",
+        sous_total=demande.sous_total,
+        remise=demande.remise,
+        frais_livraison=zone.frais,
+        taxes_incluses=taxes,
+        total=demande.sous_total - demande.remise + zone.frais,
+        # Plafond de l'affectation (pas celui, déjà proche, de la demande) ; aucune tentative de paiement n'existe,
+        # donc aucun traitement d'impayé ne s'applique à cette commande (jamais d'annulation pour seul non-paiement).
+        reservation_expire_le=plafond_affectation,
+    )
+    commande.jeton_empreinte = commandes.empreinte_jeton(commandes.jeton_de(commande))
+    commande.save()
+    for lg, taux_pb, taxe in calculs:
+        LigneCommande.objects.create(
+            commande=commande,
+            variante=lg.variante,
+            sku=lg.sku,
+            produit_nom=lg.produit_nom,
+            variante_libelle=lg.variante_libelle,
+            quantite=lg.quantite,
+            prix_unitaire=lg.prix_unitaire,
+            taux_taxe_pb=taux_pb,
+            taxe_incluse=taxe,
+            total=lg.total,
+        )
+    maintenant = timezone.now()
+    for d in detentions:  # transfert : les unités restent comptées une fois dans stock_reserve
+        Reservation.objects.create(commande=commande, variante_id=d.variante_id, quantite=d.quantite)
+        d.statut, d.terminee_le = StatutDetention.TRANSFEREE, maintenant
+        d.save(update_fields=["statut", "terminee_le"])
+    for remise in demande.remises.select_related("promotion"):
+        UtilisationPromotion.objects.create(commande=commande, promotion=remise.promotion, montant=remise.montant)
+    AffectationCommande.objects.create(
+        demande=demande, commande=commande, echeance_reexamen=echeance, plafond_le=plafond_affectation
+    )
+    de = demande.etat
+    demande.etat, demande.commande, demande.terminee_le = Etat.CONVERTIE, commande, maintenant
+    demande.motif_fin = _("Convertie en commande %(r)s") % {"r": commande.reference}
+    demande.save(update_fields=["etat", "commande", "terminee_le", "motif_fin", "maj_le"])
+    _evenement(demande, "convertie", de, Etat.CONVERTIE, acteur=acteur, detail=commande.reference)
+    acteur_nom = acteur.get_username()
+    commandes.evenement(
+        commande,
+        "commande_creee",
+        _("Commande créée depuis la réservation %(r)s : stock affecté, aucun paiement lancé")
+        % {"r": demande.reference},
+        acteur_nom,
+    )
+    commandes.evenement(
+        commande,
+        "accord_client",
+        _("Total accepté par le client : %(t)s dont livraison %(l)s")
+        % {"t": fcfa(commande.total), "l": fcfa(zone.frais)},
+        acteur_nom,
+    )
+    return commande
+
+
+# --- Stock affecté après conversion (DEC-274 §3) -------------------------------------------------------------
+
+
+ETATS_LOGISTIQUES_AFFECTES = (StatutLogistique.A_PREPARER, StatutLogistique.EN_PREPARATION)
+
+
+def prolonger_affectation(demande_id, *, acteur, motif, prolongations_vues=None):
+    """Prolongation motivée et plafonnée de l'échéance de réexamen. Ne crée jamais d'immobilisation indéfinie.
+
+    `prolongations_vues` (nombre affiché au moment du clic) rend l'action idempotente : un double clic ou un
+    rejeu réseau ne consomme pas une deuxième prolongation."""
+    if not getattr(acteur, "has_perm", lambda _p: False)(PERM_CONVERTIR):
+        raise DemandeRefusee("permission", _("Prolongation réservée aux personnes habilitées à convertir."))
+    motif = _texte(motif, 200)
+    if not motif:
+        raise DemandeRefusee("motif", _("Le motif est obligatoire."), {"motif": _("Indiquez un motif.")})
+    with transaction.atomic():
+        demande = _verrouiller(demande_id)
+        affectation = AffectationCommande.objects.select_for_update().filter(demande=demande).first()
+        if affectation is None:
+            raise DemandeRefusee("etat", _("Aucune commande issue de cette demande."))
+        commande = Commande.objects.select_for_update().get(pk=affectation.commande_id)
+        if commande.annulee_le or commande.statut_logistique not in ETATS_LOGISTIQUES_AFFECTES:
+            raise DemandeRefusee("etat", _("La commande n'immobilise plus de stock : rien à prolonger."))
+        if prolongations_vues is not None and affectation.prolongations != prolongations_vues:
+            raise DemandeRefusee("rejeu", _("Prolongation déjà enregistrée : rechargez la fiche."))
+        parametres = ParametresReservation.courant()
+        if affectation.prolongations >= parametres.prolongations_max or affectation.echeance_reexamen >= (
+            affectation.plafond_le
+        ):
+            raise DemandeRefusee(
+                "plafond", _("Plafond des prolongations atteint : expédiez ou annulez la commande (motif tracé).")
+            )
+        base = max(timezone.now(), affectation.echeance_reexamen)
+        affectation.echeance_reexamen = min(
+            base + timedelta(hours=parametres.prolongation_heures), affectation.plafond_le
+        )
+        affectation.prolongations += 1
+        affectation.alerte_echeance_le = None
+        affectation.save(update_fields=["echeance_reexamen", "prolongations", "alerte_echeance_le"])
+        detail = _("échéance prolongée au %(d)s : %(m)s") % {
+            "d": timezone.localtime(affectation.echeance_reexamen).strftime("%d/%m/%Y %H:%M"),
+            "m": motif,
+        }
+        _evenement(demande, "prolongation", demande.etat, demande.etat, acteur=acteur, detail=detail)
+        from orders.services import evenement as evenement_commande
+
+        evenement_commande(commande, "prolongation", detail[:200], acteur.get_username())
+        return affectation
+
+
+def surveiller_affectations(maintenant=None):
+    """Alerte (sans annuler) les commandes issues de réservation dont le réexamen ou le plafond est dépassé."""
+    maintenant = maintenant or timezone.now()
+    en_cours = AffectationCommande.objects.filter(
+        commande__annulee_le__isnull=True, commande__statut_logistique__in=ETATS_LOGISTIQUES_AFFECTES
+    ).select_related("commande")
+    echeances = plafonds = 0
+    for a in en_cours.filter(echeance_reexamen__lte=maintenant, alerte_echeance_le__isnull=True):
+        with transaction.atomic():  # drapeau et alerte ensemble : jamais de drapeau posé sans alerte
+            # Échéance revérifiée dans l'UPDATE : une prolongation validée entre-temps n'est pas signalée à tort.
+            if not AffectationCommande.objects.filter(
+                pk=a.pk, alerte_echeance_le__isnull=True, echeance_reexamen__lte=maintenant
+            ).update(alerte_echeance_le=maintenant):
+                continue
+            echeances += 1
+            alerter(
+                "reexamen",
+                f"reexamen:{a.pk}:{a.prolongations}",
+                _("Commande %(r)s (réservation) : réexamen dû, stock immobilisé.") % {"r": a.commande.reference},
+            )
+    for a in en_cours.filter(plafond_le__lte=maintenant, alerte_plafond_le__isnull=True):
+        with transaction.atomic():
+            if not AffectationCommande.objects.filter(pk=a.pk, alerte_plafond_le__isnull=True).update(
+                alerte_plafond_le=maintenant
+            ):
+                continue
+            plafonds += 1
+            alerter(
+                "plafond_affectation",
+                f"plafond:{a.pk}",
+                _("Commande %(r)s : plafond dépassé, décision requise (expédier ou annuler).")
+                % {"r": a.commande.reference},
+                NiveauAlerte.CRITIQUE,
+            )
+    return {"resa_reexamens_dus": echeances, "resa_plafonds_depasses": plafonds}
+
+
+def affectations_a_reexaminer(maintenant=None):
+    maintenant = maintenant or timezone.now()
+    return AffectationCommande.objects.filter(
+        commande__annulee_le__isnull=True,
+        commande__statut_logistique__in=ETATS_LOGISTIQUES_AFFECTES,
+        echeance_reexamen__lte=maintenant,
     )
 
 
@@ -726,6 +1219,12 @@ CHAMPS_PARAMETRES = (
     "objectif_rappel_minutes",
     "quantite_max",
     "demandes_par_heure_reseau",
+    "part_non_verifiee_pct",
+    "quantite_verification_renforcee",
+    "seuil_alerte_demandes_heure",
+    "reexamen_heures",
+    "prolongation_heures",
+    "prolongations_max",
     "telephone_contact",
     "whatsapp_contact",
     "message_horaires",

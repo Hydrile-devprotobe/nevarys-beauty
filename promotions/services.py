@@ -45,6 +45,17 @@ def utilisations(promotion, email=None):
     )
     if email:
         qs = qs.filter(commande__email__iexact=email)
+    return qs.count() + _retenues_par_demandes(promotion, email)
+
+
+def _retenues_par_demandes(promotion, email=None):
+    """Demandes de réservation actives ayant retenu cette promotion (DEC-297) : elles comptent dans les limites
+    tant qu'elles ne sont pas terminées ; une fois converties, c'est la commande qui compte (jamais les deux)."""
+    from reservations.models import ETATS_ACTIFS, RemiseDemande
+
+    qs = RemiseDemande.objects.filter(promotion=promotion, demande__etat__in=ETATS_ACTIFS)
+    if email:
+        qs = qs.filter(demande__email__iexact=email)
     return qs.count()
 
 
@@ -121,13 +132,20 @@ def en_vigueur(maintenant=None):
     )
 
 
-def evaluer(lignes, code="", email="", maintenant=None, verrou=False):
-    """`lignes` : [{"variante": Variante, "total": int}]. Retourne une Evaluation (jamais d'exception)."""
+def evaluer(lignes, code="", email="", maintenant=None, verrou=False, publiques_seulement=False):
+    """`lignes` : [{"variante": Variante, "total": int}]. Retourne une Evaluation (jamais d'exception).
+
+    `publiques_seulement` (réservation, DEC-297) : seules les promotions publiques sans code, non personnelles et
+    sans niveau de fidélité ni limite par client sont candidates (le demandeur n'est pas identifié : une limite
+    par client ne pourrait pas être appliquée)."""
     resultat = Evaluation(code=(code or "").strip().upper())
     sous_total = sum(x["total"] for x in lignes)
     if sous_total <= 0:
         return resultat
     candidates = en_vigueur(maintenant)
+    if publiques_seulement:
+        candidates = candidates.filter(public=True, reserve_a="", niveau_minimum="", limite_par_client__isnull=True)
+        resultat.code = ""
     if verrou:  # création de commande : on fige l'état des promotions avant de compter les usages
         ids = list(candidates.values_list("pk", flat=True))
         if resultat.code:

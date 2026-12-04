@@ -26,6 +26,7 @@ from catalog.templatetags.catalogue import fcfa
 from inventory.models import MouvementStock, TypeMouvement
 
 from .models import (
+    Canal,
     Commande,
     EvenementCommande,
     LigneCommande,
@@ -523,7 +524,14 @@ def reaffecter_stock(commande, acteur):
     commande = Commande.objects.select_for_update().get(pk=commande.pk)
     if commande.annulee_le:
         raise CommandeRefusee("annulee", _("Commande annulée : le stock ne peut pas être réaffecté."))
-    reservations = list(commande.reservations.select_for_update().order_by("variante_id"))
+    if commande.canal == Canal.RESA:  # aucun paiement à reprendre : ce n'est jamais un succès tardif
+        raise CommandeRefusee("canal", _("Commande issue d'une réservation : aucun paiement à réaffecter."))
+    if commande.statut_paiement == StatutPaiement.PAYE:
+        raise CommandeRefusee("etat", _("Commande déjà payée : rien à réaffecter."))
+    # Seules les réservations libérées sont reprises ; une réservation encore active est déjà comptée.
+    reservations = list(
+        commande.reservations.select_for_update().filter(statut=StatutReservation.LIBEREE).order_by("variante_id")
+    )
     variantes = {
         v.pk: v
         for v in Variante.objects.select_for_update()

@@ -17,8 +17,7 @@
   </div>
   <aside class="recap" aria-labelledby="t-recap">
     <h2 id="t-recap" class="titre-edito t-m">{% translate "Récapitulatif" %}</h2>
-    <ul class="petit liste-recap"><li class="ligne-entre"><span>{{ ligne.quantite }} × {{ ligne.produit_nom }} <span class="texte-sourdine">{{ ligne.variante_libelle }}</span></span><span class="num">{{ ligne.total|fcfa }}</span></li></ul>
-    <p class="tres-petit texte-sourdine">{% translate "Montant indicatif hors livraison, confirmé lors de l’appel." %}</p>
+    {% include "reservations/_montants.html" %}
     {% if demande.email %}<p class="tres-petit texte-sourdine">{% translate "Un accusé de réception vous sera envoyé par e-mail." %}</p>{% endif %}
   </aside>
 </div>

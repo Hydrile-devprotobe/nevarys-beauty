@@ -3,7 +3,9 @@
 - File de traitement triée par échéance de détention (la plus urgente d'abord), fiche avec coordonnées,
   lignes, chronologie et notes internes ; actions : rappel (joint / injoignable + note), confirmation,
   annulation motivée, nouveau lien de suivi (affiché une seule fois, jamais stocké en clair).
-- Conversion en commande visible mais désactivée : décision DEC-274 en attente d'approbation écrite.
+- Conversion d'une demande confirmée en commande (DEC-274 approuvé) : zone desservie, frais montrés, accord
+  explicite du client tracé ; échéance de réexamen du stock affecté, prolongations motivées et plafonnées.
+- Alertes locales (activité inhabituelle, saturation, réexamen, expiration) avec acquittement tracé.
 - Saisie assistée (appel entrant) : même service, même contrôle de stock, canal « assistée ».
 - Réglages (Direction) : paramètres historisés avant/après, plages horaires, liens produits.
 Toutes les pages répondent `Cache-Control: no-store` (coordonnées clients, liens de suivi).
@@ -23,16 +25,18 @@ from django.utils.translation import gettext_lazy as _l
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
-from catalog.models import Variante
+from catalog.models import Variante, ZoneLivraison
 from reservations import securite
 from reservations import services as rs
 from reservations.models import (
     ETATS_ACTIFS,
     JOURS_SEMAINE,
+    AffectationCommande,
     CanalEntree,
     DemandeReservation,
     Etat,
     HistoriqueParametres,
+    LimiteProduit,
     Origine,
     ParametresReservation,
     PlageHoraire,
@@ -42,8 +46,9 @@ from reservations.vues_client import STATUTS_REFUS
 from .catalogue import permission
 from .formulaires import SaisieMixin
 
-TRAITER = "demandes_resa.traiter_demandes"
-REGLER = "demandes_resa.regler_reservations"
+TRAITER = rs.PERM_TRAITER
+REGLER = rs.PERM_REGLER
+CONVERTIR = rs.PERM_CONVERTIR
 PAR_PAGE = 30
 FILTRES = {
     "actives": (_l("À traiter"), ETATS_ACTIFS),
@@ -108,6 +113,7 @@ def liste(request):
                 "precedente": numero - 1 if numero > 1 else None,
                 "suivante": numero + 1 if len(page) > PAR_PAGE else None,
                 "peut_regler": request.user.has_perm(REGLER),
+                "nb_alertes": rs.alertes_ouvertes().count(),
             },
         )
     )
@@ -124,6 +130,8 @@ TYPES_EVENEMENT = {
     "expiree": _l("Expiration"),
     "convertie": _l("Conversion en commande"),
     "jeton_renouvele": _l("Nouveau lien de suivi"),
+    "derogation": _l("Dérogation"),
+    "prolongation": _l("Prolongation du réexamen"),
 }
 
 
@@ -149,6 +157,12 @@ def _fiche(request, demande, **extra):
                 "evenements": evenements,
                 "rappel_possible": demande.etat in (Etat.RECUE, Etat.RAPPELEE),
                 "maintenant": timezone.now(),
+                "remises": demande.remises.all(),
+                "peut_convertir": request.user.has_perm(CONVERTIR) and rs.convertible(demande),
+                "peut_convertir_droit": request.user.has_perm(CONVERTIR),
+                "zones": list(ZoneLivraison.objects.livrables(demande.marche)) if rs.convertible(demande) else [],
+                "affectation": AffectationCommande.objects.select_related("commande").filter(demande=demande).first(),
+                "prolongations_max": ParametresReservation.courant().prolongations_max,
                 **extra,
             },
         )
@@ -177,7 +191,7 @@ def action(request, pk):
             rs.noter_rappel(demande.pk, acteur=request.user, joint=joint, note=request.POST.get("note", ""))
             messages.success(request, _("Rappel noté."))
         elif quoi == "confirmer":
-            rs.confirmer(demande.pk, acteur=request.user)
+            rs.confirmer(demande.pk, acteur=request.user, verification_attestee=request.POST.get("verifiee") == "1")
             messages.success(request, _("Demande confirmée : le stock reste retenu jusqu'au plafond absolu."))
         elif quoi == "annuler":
             _d, fait = rs.annuler(demande.pk, motif=request.POST.get("motif", ""), acteur=request.user)
@@ -188,11 +202,42 @@ def action(request, pk):
             # Rendu direct (pas de redirection) : le lien n'est ni stocké en session ni dans un message.
             return _fiche(request, demande, lien_suivi=_lien_suivi(jeton))
         elif quoi == "convertir":
-            rs.convertir_en_commande(demande.pk, acteur=request.user)
+            zone = request.POST.get("zone", "")
+            commande, creee = rs.convertir_en_commande(
+                demande.pk,
+                acteur=request.user,
+                zone_id=int(zone) if zone.isdigit() else None,
+                accord_client=request.POST.get("accord_client") == "1",
+                repere=request.POST.get("repere", ""),
+            )
+            messages.success(
+                request,
+                (
+                    _("Commande %(r)s créée : stock affecté, aucun paiement lancé.")
+                    if creee
+                    else _("Déjà convertie en %(r)s.")
+                )
+                % {"r": commande.reference},
+            )
+            reponse = redirect("workshop:commande", reference=commande.reference)
+            reponse.status_code = 303
+            return reponse
+        elif quoi == "prolonger":
+            vues = request.POST.get("prolongations_vues", "")
+            rs.prolonger_affectation(
+                demande.pk,
+                acteur=request.user,
+                motif=request.POST.get("motif", ""),
+                prolongations_vues=int(vues) if vues.isdigit() else None,
+            )
+            messages.success(request, _("Échéance de réexamen prolongée."))
         else:
             messages.error(request, _("Action inconnue."))
     except rs.DemandeRefusee as refus:
         messages.error(request, refus.message)
+    except rs.IncoherenceStock:
+        rs.journal.exception("incohérence de stock sur la demande %s", demande.pk)
+        messages.error(request, _("Incohérence de stock détectée : action refusée, signalez-la à la Direction."))
     reponse = redirect("workshop:reservation", pk=demande.pk)
     reponse.status_code = 303
     return reponse
@@ -214,6 +259,17 @@ class FormulaireAssiste(SaisieMixin, forms.Form):
         label=_l("Origine"), choices=[(Origine.APPEL, Origine.APPEL.label), (Origine.AUTRE, Origine.AUTRE.label)]
     )
     cle = forms.CharField(widget=forms.HiddenInput, max_length=64)
+    derogation = forms.CharField(
+        label=_l("Dérogation (Direction) : motif"),
+        max_length=200,
+        required=False,
+        help_text=_l("Lève le plafond par numéro et les limites de quantité. Jamais le contrôle du stock disponible."),
+    )
+
+    def __init__(self, *args, autoriser_derogation=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not autoriser_derogation:
+            del self.fields["derogation"]
 
 
 @never_cache
@@ -221,8 +277,9 @@ class FormulaireAssiste(SaisieMixin, forms.Form):
 @permission(TRAITER)
 def nouvelle(request):
     statut = 200
+    autoriser = request.user.has_perm(REGLER)
     if request.method == "POST":
-        form = FormulaireAssiste(request.POST)
+        form = FormulaireAssiste(request.POST, autoriser_derogation=autoriser)
         if form.is_valid():
             d = form.cleaned_data
             try:
@@ -241,6 +298,7 @@ def nouvelle(request):
                     canal=CanalEntree.ASSISTEE,
                     cle_idempotence=d["cle"],
                     acteur=request.user,
+                    derogation_motif=d.get("derogation", ""),
                 )
             except rs.DemandeRefusee as refus:
                 for champ, message in (refus.champs or {}).items():
@@ -260,7 +318,10 @@ def nouvelle(request):
         else:
             statut = 400
     else:
-        form = FormulaireAssiste(initial={"cle": secrets.token_urlsafe(24), "quantite": 1, "origine": Origine.APPEL})
+        form = FormulaireAssiste(
+            initial={"cle": secrets.token_urlsafe(24), "quantite": 1, "origine": Origine.APPEL},
+            autoriser_derogation=autoriser,
+        )
     return _sans_cache(
         render(
             request,
@@ -297,6 +358,13 @@ def _plages():
     return [f"{p.jour}:{p.ouverture:%H:%M}-{p.fermeture:%H:%M}" for p in plages]
 
 
+def _limites():
+    return [
+        f"{sku}<={n}"
+        for sku, n in LimiteProduit.objects.order_by("variante__sku").values_list("variante__sku", "quantite_max")
+    ]
+
+
 def _historiser_plages(avant, acteur):
     HistoriqueParametres.objects.create(avant={"plages": avant}, apres={"plages": _plages()}, auteur=acteur)
 
@@ -329,6 +397,31 @@ def reglages(request):
                 messages.success(request, _("Plage horaire ajoutée."))
                 return redirect("workshop:reservations_reglages")
             statut = 400
+        elif quoi == "limite_produit":
+            variante = Variante.objects.filter(sku=request.POST.get("sku", "").strip().upper()).first()
+            valeur = request.POST.get("quantite_max", "")
+            if variante is None or not valeur.isdigit() or not 1 <= int(valeur) <= 99:
+                messages.error(request, _("SKU inconnu ou quantité invalide (1 à 99)."))
+            else:
+                with transaction.atomic():
+                    avant = _limites()
+                    LimiteProduit.objects.update_or_create(variante=variante, defaults={"quantite_max": int(valeur)})
+                    HistoriqueParametres.objects.create(
+                        avant={"limites": avant}, apres={"limites": _limites()}, auteur=request.user
+                    )
+                messages.success(request, _("Limite enregistrée."))
+            return redirect("workshop:reservations_reglages")
+        elif quoi == "supprimer_limite":
+            identifiant = request.POST.get("limite", "")
+            with transaction.atomic():
+                avant = _limites()
+                n = LimiteProduit.objects.filter(pk=int(identifiant)).delete()[0] if identifiant.isdigit() else 0
+                if n:
+                    HistoriqueParametres.objects.create(
+                        avant={"limites": avant}, apres={"limites": _limites()}, auteur=request.user
+                    )
+            messages.success(request, _("Limite retirée."))
+            return redirect("workshop:reservations_reglages")
         elif quoi == "supprimer_plage":
             with transaction.atomic():
                 avant = _plages()
@@ -358,7 +451,38 @@ def reglages(request):
                 "etat": rs.etat_retour_arriere(),
                 "configuration_complete": securite.configuration_complete(),
                 "produits": produits,
+                "limites": LimiteProduit.objects.select_related("variante__produit").order_by("variante__sku"),
             },
             status=statut,
+        )
+    )
+
+
+# --- Alertes locales (R-37, R-45) -------------------------------------------------------------------------------
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+@permission(TRAITER)
+def alertes(request):
+    if request.method == "POST":
+        identifiant = request.POST.get("alerte", "")
+        if identifiant.isdigit() and rs.acquitter_alerte(int(identifiant), acteur=request.user):
+            messages.success(request, _("Alerte acquittée."))
+        reponse = redirect("workshop:reservations_alertes")
+        reponse.status_code = 303
+        return reponse
+    return _sans_cache(
+        render(
+            request,
+            "workshop/reservations/alertes.html",
+            {
+                "actif": "reservations",
+                "ouvertes": rs.alertes_ouvertes()[:100],
+                "acquittees": rs.AlerteLocale.objects.filter(acquittee_le__isnull=False)
+                .select_related("acquittee_par")
+                .order_by("-acquittee_le")[:30],
+                "reexamens": rs.affectations_a_reexaminer().select_related("commande", "demande")[:100],
+            },
         )
     )
