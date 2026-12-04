@@ -101,6 +101,61 @@ jobs:
           uv run coverage run manage.py test --noinput
           uv run coverage report --skip-covered --fail-under=85
 
+  navigateur:
+    # LOT 02 (R-42) : parcours réels dans Chromium contre un serveur local et une base jetable.
+    # Aucun déploiement, aucun service externe, données fictives uniquement.
+    name: Parcours navigateur (réservation BEAUTY et WORKSHOP)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: nevarys
+          POSTGRES_USER: nevarys
+          POSTGRES_PASSWORD: nevarys-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nevarys -d nevarys"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://nevarys:nevarys-ci@localhost:5432/nevarys
+      DJANGO_SETTINGS_MODULE: nevarys.settings.local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Dépendances Python (lockfile figé)
+        run: uv sync --frozen
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: scripts/lot02/package-lock.json
+      - name: Dépendances du parcours (lockfile figé) et Chromium
+        working-directory: scripts/lot02
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Parcours réservation (6 largeurs) et WORKSHOP (375, 1440), axe-core, invariants de stock
+        env:
+          SORTIE: ${{ runner.temp }}/captures
+        run: bash scripts/lot02/parcours.sh
+      - name: Journal du serveur local
+        if: failure()
+        run: tail -80 /tmp/nevarys-parcours-serveur.log || true
+      - name: Captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-parcours-lot02
+          path: ${{ runner.temp }}/captures
+          retention-days: 7
+          if-no-files-found: ignore
+
   image:
     name: Image et recette HTTP de production
     needs: tests

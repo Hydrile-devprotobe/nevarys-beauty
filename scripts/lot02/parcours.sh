@@ -20,8 +20,22 @@ print(v.produit.slug, v.sku)
 ")
 read -r SLUG SKU <<<"$CIBLE"
 echo "Article de recette : $SLUG ($SKU)"
+# Compte WORKSHOP de recette fictif (Direction), mot de passe aléatoire propre à cette exécution.
+COMPTE="recette-resa@example.com"
+MDP=$(python3 -c 'import secrets; print(secrets.token_urlsafe(18))')
+COMPTE="$COMPTE" MDP="$MDP" "${MANAGE[@]}" shell --no-imports -c "
+import os
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from accounts.roles import DIRECTION, synchroniser_roles
+synchroniser_roles()
+u, _ = get_user_model().objects.get_or_create(email=os.environ['COMPTE'], defaults={'is_staff': True})
+u.set_password(os.environ['MDP']); u.is_staff = True; u.save()
+u.groups.add(Group.objects.get(name=DIRECTION))
+"
 
-"${MANAGE[@]}" runserver "127.0.0.1:$PORT" --noreload >/tmp/nevarys-parcours-serveur.log 2>&1 &
+# MFA désactivée pour CE serveur local de recette seulement (refusée en production par les réglages).
+NEVARYS_MFA_OBLIGATOIRE=0 NEVARYS_BEAUTY_URL="http://beauty.localhost:$PORT" "${MANAGE[@]}" runserver "127.0.0.1:$PORT" --noreload >/tmp/nevarys-parcours-serveur.log 2>&1 &
 SERVEUR=$!
 trap 'kill $SERVEUR 2>/dev/null || true' EXIT
 for _ in $(seq 1 60); do
@@ -30,6 +44,8 @@ for _ in $(seq 1 60); do
 done
 
 (cd scripts/lot02 && BASE="http://beauty.localhost:$PORT" SLUG="$SLUG" SKU="$SKU" SORTIE="$SORTIE" node parcours_reservation.js)
+(cd scripts/lot02 && BASE="http://beauty.localhost:$PORT" WBASE="http://workshop.localhost:$PORT" SKU="$SKU" \
+  COMPTE="$COMPTE" MDP="$MDP" SORTIE="$SORTIE" node workshop_reservations.js)
 "${MANAGE[@]}" shell --no-imports -c "
 from reservations import services as rs
 e = rs.verifier_invariants(); assert not e, e

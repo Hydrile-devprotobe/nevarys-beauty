@@ -52,6 +52,6 @@
   <form method="post" action="{% url 'workshop:reservation_action' demande.pk %}">{% csrf_token %}<input type="hidden" name="action" value="lien"><button class="btn btn--discret" type="submit">{% translate "Générer un nouveau lien de suivi" %}</button></form>
 </div></section>
 <section class="panneau" aria-labelledby="t-chrono"><header><h2 id="t-chrono">{% translate "Chronologie (interne)" %}</h2></header><div class="corps"><ol class="pile-s liste-nue">
-  {% for e in evenements %}<li><span class="num tres-petit texte-sourdine">{{ e.cree_le|date:"j M Y, H:i" }}</span> · <strong>{{ e.type }}</strong>{% if e.vers_etat and e.vers_etat != e.de_etat %} ({{ e.de_etat|default:"—" }} → {{ e.vers_etat }}){% endif %}{% if e.detail %} — {{ e.detail }}{% endif %} <span class="tres-petit texte-sourdine">{% if e.acteur %}{{ e.acteur.email }}{% elif e.acteur_libelle %}{{ e.acteur_libelle }}{% endif %}</span></li>{% endfor %}
+  {% for ev in evenements %}{% with e=ev.e %}<li><span class="num tres-petit texte-sourdine">{{ e.cree_le|date:"j M Y, H:i" }}</span> · <strong>{{ ev.type }}</strong>{% if e.vers_etat and e.vers_etat != e.de_etat %} ({{ ev.de|default:"—" }} → {{ ev.vers }}){% endif %}{% if e.detail %} — {{ e.detail }}{% endif %} <span class="tres-petit texte-sourdine">{% if e.acteur %}{{ e.acteur.email }}{% elif e.acteur_libelle %}{{ e.acteur_libelle }}{% endif %}</span></li>{% endwith %}{% endfor %}
 </ol></div></section>
 {% endblock %}

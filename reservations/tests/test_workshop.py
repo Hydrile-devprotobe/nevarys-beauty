@@ -102,6 +102,7 @@ class Actions(TestCase):
         page = self.nav.get(f"/reservations/{self.demande.pk}/")
         self.assertContains(page, "messagerie pleine")  # note interne visible dans WORKSHOP
         self.assertContains(page, "log@nevarys.test")
+        self.assertContains(page, "<strong>Appel</strong> (Reçue, rappel à faire → Rappel tenté)")
         self.nav.post(self.url, {"action": "confirmer"})
         self.assertEqual(self._etat(), Etat.CONFIRMEE)
         self.assertEqual(self.demande.detention_jusqu_a, self.demande.plafond_absolu_le)

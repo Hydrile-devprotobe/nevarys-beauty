@@ -115,8 +115,28 @@ def liste(request):
 # --- Fiche et actions ------------------------------------------------------------------------------------
 
 
+TYPES_EVENEMENT = {
+    "creee": _l("Demande créée"),
+    "rappel": _l("Appel"),
+    "confirmee": _l("Confirmation"),
+    "annulee": _l("Annulation"),
+    "expiree": _l("Expiration"),
+    "convertie": _l("Conversion en commande"),
+    "jeton_renouvele": _l("Nouveau lien de suivi"),
+}
+
+
 def _fiche(request, demande, **extra):
-    evenements = demande.evenements.select_related("acteur").order_by("cree_le")
+    etats = dict(Etat.choices)
+    evenements = [
+        {
+            "e": e,
+            "type": TYPES_EVENEMENT.get(e.type, e.type),
+            "de": etats.get(e.de_etat, e.de_etat),
+            "vers": etats.get(e.vers_etat, e.vers_etat),
+        }
+        for e in demande.evenements.select_related("acteur").order_by("cree_le")
+    ]
     return _sans_cache(
         render(
             request,
