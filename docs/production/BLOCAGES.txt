@@ -60,3 +60,19 @@ B-16  OUVERT   Encaissement des commandes issues de réservation : paiement à l
                Décision de la Direction requise (paiement à la livraison ou autre parcours d'encaissement).
 P-01 à P-05 inchangés et non satisfaits (dont P-05 : conditions de réservation ; cgv_acceptees_le reste vide sur les
 commandes « resa », aucun avis juridique inventé).
+
+--- LOT 03 INTÉGRAL (2026-12-04) ---
+B-14  PARTIEL  Paramètres pilotes en place et testés (4 h, 24 h max, 3 actives par numéro, rappel 30 min ouvrées,
+               50 % non vérifié avec règle de la dernière unité, réexamen 48 h + 2 × 24 h motivées) ; validation
+               commerciale toujours requise. Aucune annulation pour seul non-paiement.
+B-15  PARTIEL  Canal e-mail professionnel configurable, dédupliqué, supervisé (outbox), sans PII, capture locale ;
+               aucun SMTP réel, aucune adresse configurée : activation = décision et configuration de l'exploitant.
+B-16  PARTIEL  Paiement à la livraison préparé en SIMULATION seulement (drapeau désactivé, refusé en production) ;
+               aucun prestataire choisi, aucun Mobile Money ; décision de la Direction et tests humains requis.
+B-17  NOUVEAU  Démonstration isolée (§9) : aucune infrastructure autorisée (VM partagée avec V7, aucun achat, DNS ni
+               accès SSH) ; procédure minimale décrite dans docs/lot03/F_QA.md §7.
+B-18  NOUVEAU  Recherche documentaire : hôtes pertinents bloqués par la politique réseau (BEAC, GSMA M4D, NIST CSRC,
+               CIS, ANSSI, ISACA, OHADA biblio, presse camerounaise, ONU-Habitat…) ; dérogation explicite requise
+               pour atteindre des sources institutionnelles supplémentaires (aucun contournement effectué).
+P-01 à P-05 : inchangés, non satisfaits ; aucune conformité revendiquée. Tests humains, lecteurs d'écran et
+appareils réels : NON FAITS.

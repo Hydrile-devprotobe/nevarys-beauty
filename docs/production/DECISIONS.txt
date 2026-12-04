@@ -294,3 +294,25 @@ DEC-304  DEC-297 révisé : promotions publiques automatiques sans code, non per
 DEC-305  Correctifs issus des revues (agents IA) : « vérifier », « réaffecter », « clôturer » refusés pour une commande
          « resa » ; reaffecter_stock ne reprend que les réservations libérées (défaut préexistant corrigé) ;
          surveillance des échéances revérifiée dans l'UPDATE (TOCTOU) ; expédition refusée sans stock affecté.
+
+--- LOT 03 INTÉGRAL (2026-12-04) — décisions techniques prises dans le périmètre du mandat ---
+DEC-306  WORKSHOP regroupé en 7 rubriques ; « Affiliés » est une réserve visible de la Direction (LOT 04), sans page
+         ni fonction active ; les URL historiques et les permissions restent inchangées.
+DEC-307  Rôles LOT 03 additifs (Administration, Ventes et centre d'appels, Catalogue et stock, Finance, Lecture seule) ;
+         Affilié (futur) hors WORKSHOP et sans permission ; combinaisons refusées Finance + Logistique et
+         Finance + Ventes ; rôles sensibles (Direction, Administration) attribués par la Direction seulement.
+DEC-308  Gestion des comptes existants depuis WORKSHOP › Équipe ; l'administration Django ne modifie plus rôles ni
+         activation (hors superutilisateur de secours) ; changements d'équipe sérialisés (verrou consultatif).
+DEC-309  Centre d'appels : prise exclusive de 15 min (hypothèse pilote), rappel jamais au-delà de l'échéance de
+         détention, recherche par numéro complet uniquement (jamais par les quatre derniers chiffres), aucune fusion.
+DEC-310  B-15 : canal e-mail équipe désactivé tant que NEVARYS_ALERTES_EMAIL est vide ; un message par palier
+         (1, 10, 100, 1000 occurrences), sans texte libre ni donnée personnelle ; capture locale, aucun SMTP réel.
+DEC-311  B-16 : encaissement à la livraison SIMULÉ seulement (NEVARYS_COD_SIMULATION, faux par défaut, refusé en
+         production) ; jamais « payé » par une expédition, une remise ou une déclaration ; montants entiers XAF ;
+         aucun prestataire choisi, aucun Mobile Money réel, aucun grand livre, aucune dette client automatique.
+DEC-312  Séparation des tâches : déclarant ≠ vérificateur ≠ rapprocheur ; correction demandée (≠ déclarant) puis
+         décidée par une autre personne (≠ demandeur, ≠ déclarant, ≠ vérificateur) ; l'auteur d'une correction
+         approuvée ne rapproche pas. Petite équipe : opération suspendue, aucun contrôle compensatoire codé.
+DEC-313  « Marquer livrée » (écran historique) admis seulement pour une livraison en cours sans encaissement ; échecs,
+         retours et encaissements passent par l'écran Livraisons. Expédition d'une commande à encaisser : articles
+         vérifiés, colis emballé et livreur exigés.

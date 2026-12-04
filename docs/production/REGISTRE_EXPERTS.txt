@@ -44,3 +44,18 @@ Revues d'agents IA (PAS des audits humains), lecture seule du diff de finalisati
 Constats vérifiés un à un, corrigés avec tests ; non corrigés et documentés : B-16 (décision), R-46 (procédure),
 dérogation à 99 unités codée en dur (contrôle du stock maintenu). Coordination et implémentation : assistant principal.
 Aucun participant humain, aucun lecteur d'écran, aucun appareil réel.
+
+--- LOT 03 INTÉGRAL (2026-12-04) — agents IA (PAS des personnes, PAS des audits humains) ---
+Recherche (un sous-spécialiste par agent ; fichiers dans docs/lot03/recherches/) :
+  R1 COD et rapprochement          — 15 sources lues (plusieurs pages d'un même organisme : CNUCED ×2, commercetools ×2)
+  R2 Logistique du dernier km      — 17 sources lues (2 au contenu mince)
+  R3 IAM et sécurité               — 16 documents de 3 organismes seulement (indépendance faible : NIST, OWASP, Django)
+  R4 UX, accessibilité, mobile     — 23 sources lues ; contexte camerounais sur 2 organismes
+  R5 Centre d'appels et CRM        — 16 pages de 10 organismes
+  R6 Cadre juridique (pas un avis) — 12 documents de 10 organismes ou hébergeurs (11 sources distinctes)
+  Les premières tentatives ont échoué (hôtes bloqués, puis limite de débit de l'API) ; R1, R2 et R6 ont été repris.
+Revues (lecture seule du diff eb9c9ec..d2338cc) :
+  RV1 Architecture, concurrence, sécurité, IAM — 0 bloquant, 7 importants, 14 mineurs.
+  RV2 Commerce, logistique, finance, UX/QA       — 2 bloquants, 7 importants, 18 mineurs.
+Coordination, implémentation, tests et corrections : assistant principal. Les agents ne remplacent ni un avocat,
+ni un expert-comptable, ni un audit de sécurité humain.

@@ -195,3 +195,23 @@ R-46  NOUVEAU  Retour arrière du code avec des commandes « resa » en cours : 
       (procédure G_FINALISATION §7). Statut : OUVERT (procédure, non automatisée).
 R-47  NOUVEAU  Commande « resa » sans parcours d'encaissement (B-16) : stock affecté jusqu'à l'annulation ; borné
       par le réexamen, le plafond et les alertes. Statut : OUVERT jusqu'à décision.
+
+--- LOT 03 INTÉGRAL (2026-12-04) ---
+R-34, R-42, R-43, R-44  Preuves revérifiées au LOT 03 : tests de concurrence et d'invariants rejoués dans la suite
+      complète locale ; parcours navigateur exécuté. Clôture TECHNIQUE seulement si la CI du commit final est verte
+      (statut final consigné dans le rapport final) ; réserves commerciales, humaines et opérationnelles maintenues.
+R-35  Preuve revérifiée (orders/0008 inchangée, conversion couverte par la suite) ; même condition de CI finale.
+R-37  OUVERT : canal e-mail équipe préparé (B-15) mais désactivé sans adresse et sans SMTP réel.
+R-45  OUVERT : hypothèses pilotes B-14 en place et testées ; validation commerciale absente.
+R-46  OUVERT : procédure de retour arrière inchangée ; s'y ajoute la perte des données LOT 03 en cas de
+      `migrate … zero` (restauration de sauvegarde obligatoire, voir docs/lot03/F_QA.md §4).
+R-47  OUVERT : encaissement réel non décidé (B-16) ; seul le parcours simulé existe.
+R-48  NOUVEAU  Écart d'encaissement réel sans état de clôture : reste « à traiter » jusqu'à une décision Finance
+      (aucune dette client automatique, aucun remboursement automatique) — décision métier requise.
+R-49  NOUVEAU  Après un retour, la commande reste « Expédiée » sans nouvelle livraison possible ; suivi client à
+      revoir avant activation (revue commerce I4).
+R-50  NOUVEAU  Petite équipe : la séparation des tâches peut suspendre des encaissements faute de personnes
+      distinctes ; aucun contrôle compensatoire sans autorisation explicite.
+R-51  NOUVEAU  Constats mineurs de revue non corrigés (sécurité M-2, M-3, M-4, M-5, M-6, M-7, M-8, M-10, M-12,
+      M-13, M-14 ; commerce M1–M18) : documentés, à traiter avant production.
+R-36, R-38 à R-41 : hors périmètre, OUVERTS. Aucune conformité légale, WCAG ou de sécurité n'est revendiquée.

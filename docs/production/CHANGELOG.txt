@@ -65,3 +65,13 @@ LOT 02 FINALISATION — 2026-12-04 (branche, aucune fusion main, aucun déploiem
     paiement refusées pour les commandes « resa », annulation client impossible pour une commande « resa ».
   + Tests : test_finalisation, test_concurrence_fin, test_revues ; scripts/lot02/migration_copie.sh ; parcours
     navigateur étendus (conversion, prolongation, alertes, 320–1920 px, témoin de transition) ; perf.py (alertes).
+
+LOT 03 INTÉGRAL — 2026-12-04 (branche, aucune fusion main, aucun déploiement)
+  + accounts/0012 (Invitation), operations/0022 (actions d'audit), demandes_resa/0003 (centre d'appels),
+    livraisons/0001 (Coursier, Livraison, TentativeLivraison, Encaissement, CorrectionEncaissement) — additives.
+  + Écrans : centre d'appels, fiche par numéro, livraisons, encaissements, équipe (invitation, rôles, suspension,
+    révocation), accueil « Aujourd'hui », menu 7 rubriques.
+  + Correctifs de revue : verrou d'équipe, invitations, journaux, admin, expiration via appel, refus puis remise,
+    livraison historique bornée, séparation des corrections, ordre de la file, N+1, accessibilité (44 px, 320 px).
+  + Scripts : scripts/lot03/parcours.sh, workshop_lot03.js (10 largeurs, axe, clavier, latence, LCP),
+    migration_copie.sh (sauvegarde, migration, retour arrière, restauration sur copie fictive).

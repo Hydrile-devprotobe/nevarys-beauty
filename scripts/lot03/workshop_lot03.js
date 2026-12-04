@@ -95,6 +95,36 @@ async function controler(p, nom, largeur) {
     await controler(p, `accueil-${email.split('-')[1].split('@')[0]}`, 390);
     await p.context().close();
   }
+  // Performance (serveur local de développement, un seul client, requêtes séquentielles : latence, pas charge).
+  {
+    const p = await connecter(nav, 'recette-direction@example.com', 390);
+    await p.goto(`${W}/`);
+    for (const [nom, url] of PAGES) {
+      const durees = [];
+      for (let i = 0; i < 40; i++) {
+        // fetch dans la page : même session, résolution *.localhost assurée par Chromium.
+        const [statut, ms] = await p.evaluate(async u => {
+          const t0 = performance.now(); const r = await fetch(u, { credentials: 'same-origin' }); await r.text();
+          return [r.status, performance.now() - t0];
+        }, `${W}${url}`);
+        durees.push(Math.round(ms));
+        verifier(statut === 200, `perf ${nom} : statut ${statut}`);
+      }
+      durees.sort((a, b) => a - b);
+      const p95 = durees[Math.ceil(0.95 * durees.length) - 1];
+      console.log(`Latence ${nom} : p50 ${durees[19]} ms, p95 ${p95} ms, max ${durees[39]} ms`);
+      verifier(p95 < 500, `perf ${nom} : p95 ${p95} ms ≥ 500 ms`);
+      await p.goto(`${W}${url}`);
+      const lcp = await p.evaluate(() => new Promise(res => {
+        new PerformanceObserver(l => { const e = l.getEntries(); res(e.length ? e[e.length - 1].startTime : 0); })
+          .observe({ type: 'largest-contentful-paint', buffered: true });
+        setTimeout(() => res(-1), 3000);
+      }));
+      console.log(`LCP ${nom}@390 (sans limitation réseau ni processeur) : ${Math.round(lcp)} ms`);
+      verifier(lcp >= 0 && lcp < 2500, `LCP ${nom} : ${Math.round(lcp)} ms`);
+    }
+    await p.context().close();
+  }
   await nav.close();
   console.log(`Mesures : ${mesures.length} écrans contrôlés ; ${mesures.filter(m => m.axe).length} avec violation axe ; `
     + `${mesures.filter(m => m.debord > 0).length} avec débordement ; ${mesures.filter(m => m.petites).length} avec cibles < 44 px`);

@@ -9,7 +9,15 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from reservations import centre_appels as ca
 from reservations import services as rs
-from reservations.models import AppelDemande, CanalAppel, DemandeReservation, ParametresReservation, ResultatAppel
+from reservations.models import (
+    AppelDemande,
+    CanalAppel,
+    DemandeReservation,
+    JourFerme,
+    ParametresReservation,
+    PlageHoraire,
+    ResultatAppel,
+)
 
 from .catalogue import permission
 
@@ -24,8 +32,12 @@ def file(request):
     maintenant = timezone.now()
     parametres = ParametresReservation.courant()
     demandes = list(ca.file_priorisee(maintenant)[:50])
+    plages = list(PlageHoraire.objects.order_by("jour", "ouverture"))
+    fermes = set(JourFerme.objects.values_list("date", flat=True))
     for d in demandes:
-        d.attente_ouvree = ca.minutes_ouvrees_ecoulees(d.cree_le, maintenant) if not d.tentatives_rappel else None
+        d.attente_ouvree = (
+            ca.minutes_ouvrees_ecoulees(d.cree_le, maintenant, plages, fermes) if not d.tentatives_rappel else None
+        )
         d.prise_par_autre = bool(
             d.agent_id and d.agent_id != request.user.pk and d.prise_le and d.prise_le >= ca._expiree(maintenant)
         )

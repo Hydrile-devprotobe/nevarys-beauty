@@ -83,13 +83,16 @@ def prochaine_ouverture(instant=None, jours_max=14):
     return None
 
 
-def minutes_ouvrees_ecoulees(depuis, jusqu_a=None):
-    """Minutes écoulées pendant les heures d'ouverture seulement (objectif de rappel mesuré en heures ouvrées)."""
+def minutes_ouvrees_ecoulees(depuis, jusqu_a=None, plages=None, fermes=None):
+    """Minutes écoulées pendant les heures d'ouverture seulement (objectif de rappel mesuré en heures ouvrées).
+
+    `plages` et `fermes` peuvent être préchargés par l'appelant (liste de la file : aucune requête par ligne)."""
     jusqu_a = jusqu_a or timezone.now()
     if jusqu_a <= depuis:
         return 0
-    plages, total = _plages(), 0
-    fermes = set(JourFerme.objects.values_list("date", flat=True))
+    plages = _plages() if plages is None else plages
+    fermes = set(JourFerme.objects.values_list("date", flat=True)) if fermes is None else fermes
+    total = 0
     debut, fin = timezone.localtime(depuis), timezone.localtime(jusqu_a)
     jour = debut.date()
     while jour <= fin.date():

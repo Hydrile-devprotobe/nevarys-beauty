@@ -120,3 +120,22 @@ LOT 02 — FINALISATION (2026-12-04) : conversion réelle implémentée et test�
 - Suite complète, concurrence répétée, parcours navigateur étendu, mesures locales : voir rapport final.
 Restent ouverts : B-14 (validation commerciale), B-15 (canal externe), B-16 (encaissement), P-01 à P-05, tests
 humains, appareils réels, lecteurs d'écran, performance terrain. Aucun déploiement, aucune fusion main. LOT 03 NON commencé.
+
+=======================================================================
+LOT 03 — INTÉGRAL (2026-12-04) : WORKSHOP opérationnel, équipe, centre d'appels, livraison, COD simulé
+=======================================================================
+A  Cartographie, matrice des permissions et des transitions, ordre des verrous complété, état de référence propre
+   (1 172 tests OK à eb9c9ec sur copie de travail dédiée) — docs/lot03/A_ARCHITECTURE.md.
+B  WORKSHOP en 7 rubriques (Accueil, Produits et stocks, Commandes et clients, Finance, Affiliés en réserve, Équipe,
+   Paramètres), accueil « Aujourd'hui » et actions rapides selon les droits ; aucune page supprimée.
+C  Rôles Administration, Ventes et centre d'appels, Catalogue et stock, Finance, Lecture seule ; Affilié (futur) hors
+   WORKSHOP ; invitations à usage unique, suspension, révocation sans suppression, audit avant/après, sessions fermées.
+D  Centre d'appels : file priorisée, prise exclusive, tentatives horodatées, horaires Africa/Douala, saisie assistée
+   téléphone / WhatsApp manuel, fiche par numéro complet, alertes e-mail équipe dédupliquées (B-15, capture locale).
+E  Application livraisons : préparation, livreur, tentatives idempotentes, retours contrôlés ; encaissement à la
+   livraison SIMULÉ derrière drapeau désactivé (B-16), séparation déclarant / vérificateur / rapprocheur / approbateur.
+F  Suite complète, concurrence PostgreSQL, parcours navigateur 10 largeurs (59 écrans, 0 violation axe), latence
+   locale, répétition de migration sur copie fictive, deux revues d'agents IA (pas d'audit humain) et corrections ;
+   démonstration isolée BLOQUÉE (aucune infrastructure autorisée) — docs/lot03/F_QA.md.
+G  Registres, rapport final. Clôture TECHNIQUE seulement, sous réserves commerciales, humaines et opérationnelles.
+Aucun déploiement, aucune fusion main, aucun tag, aucune PR, V7 intact. LOT 04 NON commencé.

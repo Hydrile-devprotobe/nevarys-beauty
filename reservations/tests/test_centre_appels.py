@@ -252,3 +252,22 @@ class AppelSurDemandeEchue(Base):
         self.assertEqual(d.etat, "expiree")
         self.assertFalse(AppelDemande.objects.exists())
         self.assertEqual(rs.verifier_invariants(), [])
+
+
+class RequetesFile(Base):
+    def test_nombre_de_requetes_independant_de_la_taille_de_la_file(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        nav = client_workshop()
+        connecter(nav, self.a1)
+        nav.get("/centre-appels/")
+        for i in range(3):
+            creer(telephone=f"69900060{i}")
+        with CaptureQueriesContext(connection) as petit:
+            nav.get("/centre-appels/")
+        for i in range(3, 9):
+            creer(telephone=f"69900060{i}")
+        with CaptureQueriesContext(connection) as grand:
+            nav.get("/centre-appels/")
+        self.assertEqual(len(grand), len(petit))

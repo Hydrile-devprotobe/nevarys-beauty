@@ -321,3 +321,16 @@ sous-spécialiste ne s'est donc pas appliquée). Sources de vérification consul
   Non lus (non contournés) : www.djangoproject.com (blog, téléchargement : DNS), pillow.readthedocs.io (DNS),
   pages 3 à 7 des avis Pillow, OSV (403 du proxy). La règle des 10 sources par sous-spécialiste ne s'applique pas :
   aucune mission de recherche n'a été lancée dans la finalisation.
+
+--- LOT 03 INTÉGRAL (2026-12-04) — recherches documentaires (détail : docs/lot03/recherches/R1 à R6) ---
+Chaque fichier liste, pour chaque source réellement lue : URL, auteur ou organisme, date, passages lus, limites,
+indépendance, application au projet, puis une triangulation et les hôtes bloqués. Aucun extrait de moteur compté,
+aucune source inventée, aucune recherche antérieure recomptée.
+  R1_COD_RAPPROCHEMENT.md        15 sources ; BEAC injoignable ; données Cameroun anciennes (2019).
+  R2_LOGISTIQUE_LIVRAISON.md     17 sources ; une seule source camerounaise sur le dernier kilomètre (MINCOMMERCE 2019).
+  R3_IAM_SECURITE.md             16 documents, 3 organismes (seuil de 10 atteint, indépendance faible).
+  R4_UX_ACCESSIBILITE_MOBILE.md  23 sources ; GSMA, ITU, Banque mondiale, GOV.UK, Material Design non lus (bloqués).
+  R5_CENTRE_APPELS_CRM.md        16 pages, 10 organismes.
+  R6_JURIDIQUE.md                12 documents, 10 organismes ; AUDCIF intégral non lu ; aucun avis juridique.
+Limites communes : réseau restreint (voir BLOCAGES B-18), sources camerounaises rares et parfois anciennes ;
+dérogation explicite demandée pour élargir l'accès, aucun contournement.
