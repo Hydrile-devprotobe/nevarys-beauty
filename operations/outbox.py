@@ -16,7 +16,11 @@ ESSAIS_MAX = 5
 
 
 def mettre_en_file(type_message, cle_dedup, destinataire, **contexte):
-    """Crée l'intention une seule fois (clé unique). Retourne True si créée."""
+    """Crée l'intention une seule fois (clé unique). Retourne True si créée.
+
+    Destinataire vide (commande issue d'une réservation sans e-mail, DEC-274) : rien n'est mis en file."""
+    if not (destinataire or "").strip():
+        return False
     try:
         with transaction.atomic():
             OutboxMessage.objects.create(

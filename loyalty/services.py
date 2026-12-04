@@ -42,6 +42,8 @@ def client_de(commande):
     """Compte rattaché à la commande : le compte connecté, sinon le compte à l'e-mail vérifié identique."""
     if commande.client_id:
         return commande.client
+    if not commande.email:  # commande issue d'une réservation sans e-mail (DEC-274) : aucun rapprochement
+        return None
     return Client.objects.filter(
         email__iexact=commande.email, email_verifie_le__isnull=False, supprime_le__isnull=True
     ).first()
@@ -384,6 +386,8 @@ def membres(maintenant=None):
         if commande.total:
             base -= round(base * min(1, rembourse / commande.total))
         cle = commande.email.lower()
+        if not cle:  # sans e-mail (DEC-274) : aucun rapprochement par adresse
+            continue
         cumul[cle] = cumul.get(cle, 0) + max(0, base)
     return sorted(
         ((email, montant, niveau_pour(montant, parametres)) for email, montant in cumul.items()),

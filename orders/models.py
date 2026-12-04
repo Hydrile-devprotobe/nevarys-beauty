@@ -60,6 +60,7 @@ class StatutLogistique(models.TextChoices):
 class Canal(models.TextChoices):
     WEB = "web", _("Boutique web")
     APP = "app", _("Application mobile")
+    RESA = "resa", _("Réservation")  # DEC-274 : commande issue d'une demande de réservation convertie
 
 
 class Operateur(models.TextChoices):
@@ -87,12 +88,14 @@ class Commande(models.Model):
     # Coordonnées figées (données personnelles : jamais dans une URL ni un journal)
     nom = models.CharField(_("nom"), max_length=96)
     telephone = models.CharField(_("téléphone de livraison (E.164)"), max_length=16)
-    email = models.EmailField(_("e-mail du reçu"), max_length=120)
+    # DEC-274 : facultatif pour les commandes issues d'une réservation (les formulaires historiques l'exigent toujours).
+    email = models.EmailField(_("e-mail du reçu"), max_length=120, blank=True)
     zone = models.ForeignKey("catalog.ZoneLivraison", on_delete=models.PROTECT, related_name="+")
     zone_libelle = models.CharField(_("ville"), max_length=80)
     quartier = models.CharField(_("quartier"), max_length=80)
     repere = models.CharField(_("repère"), max_length=96, blank=True)
-    operateur = models.CharField(_("opérateur"), max_length=8, choices=Operateur.choices)
+    # DEC-274 : vide pour une commande issue d'une réservation (aucune tentative de paiement créée à la conversion).
+    operateur = models.CharField(_("opérateur"), max_length=8, choices=Operateur.choices, blank=True)
     # Montants figés (XAF, entiers, TTC)
     sous_total = models.PositiveIntegerField(_("sous-total"))
     frais_livraison = models.PositiveIntegerField(_("frais de livraison"))

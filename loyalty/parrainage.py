@@ -80,7 +80,7 @@ def _signaux(parrainage, commande):
         signaux.append(_("téléphone identique à celui du parrain"))
     if _chiffres(parrainage.filleul.telephone) in numeros:
         signaux.append(_("téléphone du compte identique à celui du parrain"))
-    if commande.email.lower() == parrain.email.lower():
+    if commande.email and commande.email.lower() == parrain.email.lower():
         signaux.append(_("e-mail de commande identique à celui du parrain"))
     return list(dict.fromkeys(signaux))
 
