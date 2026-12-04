@@ -42,6 +42,8 @@ def _rendre(message):
         from boxes.messages import contexte_message
     elif "client" in message.contexte:
         from customers.messages import contexte_message
+    elif "demande" in message.contexte:
+        from reservations.messages import contexte_message
     else:
         from orders.messages import contexte_message  # import tardif : évite une dépendance circulaire
 

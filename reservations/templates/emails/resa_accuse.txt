@@ -1,0 +1,13 @@
+{% load catalogue %}{% autoescape off %}Bonjour {{ demande.prenom }},
+
+Nous avons bien reçu votre demande de réservation {{ demande.reference }}.
+
+{% for l in lignes %}- {{ l.quantite }} × {{ l.produit_nom }} ({{ l.variante_libelle }}) : {{ l.total|fcfa }}
+{% endfor %}Montant indicatif hors livraison : {{ demande.total|fcfa }}
+
+Aucun paiement ne vous est demandé en ligne. Notre équipe vous appelle pour confirmer la commande
+et la livraison. L'article est mis de côté jusqu'au {{ demande.detention_jusqu_a|date:"j F Y" }} à {{ demande.detention_jusqu_a|time:"H:i" }} ;
+sans confirmation, il est remis en vente automatiquement.
+
+Votre lien privé de suivi vous a été affiché après l'envoi de la demande.
+NÉVARYS BEAUTY{% endautoescape %}

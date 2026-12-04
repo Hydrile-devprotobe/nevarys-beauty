@@ -41,7 +41,12 @@ MENU = (
                 "commandes",
                 _("Commandes"),
                 "suivi",
-                (("commandes", _("Commandes")), ("checklist", _("Préparation"))),
+                (
+                    ("commandes", _("Commandes")),
+                    ("checklist", _("Préparation")),
+                    ("reservations", _("Réservations")),
+                    ("reservations_reglages", _("Réglages réservations")),
+                ),
                 "commandes",
             ),
             Entree("clients", _("Clients"), "utilisateur", (("clients", _("Clients")), ("segments", _("Segments")))),
@@ -311,6 +316,16 @@ def a_traiter(user):
             n,
             _n("%(n)d demande SAV ouverte", "%(n)d demandes SAV ouvertes", n) % {"n": n},
             reverse("workshop:sav_tableau"),
+        )
+    if user.has_perm("demandes_resa.traiter_demandes"):
+        from reservations.models import DemandeReservation, Etat
+
+        n = DemandeReservation.objects.filter(etat=Etat.RECUE).count()
+        ajouter(
+            "reservations",
+            n,
+            _n("%(n)d demande de réservation à rappeler", "%(n)d demandes de réservation à rappeler", n) % {"n": n},
+            reverse("workshop:reservations") + "?etat=recue",
         )
     if user.has_perm("accounts.rapprocher_paiements"):
         from orders.models import Commande, StatutPaiement

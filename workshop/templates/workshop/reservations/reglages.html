@@ -1,0 +1,34 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Réglages des réservations" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:reservations' %}">{% translate "Réservations" %}</a> › {% translate "Réglages" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Réglages des réservations" %}</h1><p class="petit texte-sourdine">{% translate "Chaque modification est historisée (avant, après, auteur). Les valeurs par défaut sont des hypothèses pilotes à valider, pas des engagements." %}</p></div></div>
+<div class="disposition-deux">
+  <section class="panneau" aria-labelledby="t-etat"><header><h2 id="t-etat">{% translate "État" %}</h2></header><div class="corps"><dl class="liste-definitions">
+    <div><dt>{% translate "Parcours" %}</dt><dd>{% if etat.mode_actif %}<span class="statut statut--ok">{% translate "Activé" %}</span>{% else %}<span class="statut statut--neutre">{% translate "Désactivé" %}</span>{% endif %}</dd></div>
+    <div><dt>{% translate "Clé de sécurité serveur" %}</dt><dd>{% if configuration_complete %}<span class="statut statut--ok">{% translate "Présente" %}</span>{% else %}<span class="statut statut--erreur">{% translate "Absente : parcours fermé" %}</span>{% endif %}</dd></div>
+    <div><dt>{% translate "Demandes actives" %}</dt><dd class="num">{{ etat.demandes_actives }}</dd></div>
+    <div><dt>{% translate "Détentions actives" %}</dt><dd class="num">{{ etat.detentions_actives }}</dd></div>
+    <div><dt>{% translate "Écarts de stock" %}</dt><dd>{% if etat.ecarts %}<span class="statut statut--erreur">{{ etat.ecarts|length }}</span>{% else %}<span class="statut statut--ok">0</span>{% endif %}</dd></div>
+  </dl></div></section>
+  <section class="panneau" aria-labelledby="t-plages"><header><h2 id="t-plages">{% translate "Horaires de rappel affichés" %}</h2></header><div class="corps pile">
+    <ul class="pile-s liste-nue">{% for p, jour in plages %}<li class="ligne-entre"><span>{{ jour }} · <span class="num">{{ p.ouverture|time:"H:i" }}–{{ p.fermeture|time:"H:i" }}</span></span><form method="post">{% csrf_token %}<input type="hidden" name="action" value="supprimer_plage"><input type="hidden" name="plage" value="{{ p.pk }}"><button class="btn btn--discret btn--compact" type="submit">{% translate "Retirer" %}<span class="sr-only"> {{ jour }} {{ p.ouverture|time:"H:i" }}</span></button></form></li>{% empty %}<li class="texte-sourdine">{% translate "Aucune plage : aucun horaire n’est affiché au client." %}</li>{% endfor %}</ul>
+    <form method="post" class="grille-champs deux">{% csrf_token %}<input type="hidden" name="action" value="plage">{% include "workshop/catalogue/_champ.html" with champ=form_plage.jour %}{% include "workshop/catalogue/_champ.html" with champ=form_plage.ouverture %}{% include "workshop/catalogue/_champ.html" with champ=form_plage.fermeture %}{% for e in form_plage.non_field_errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}<div><button class="btn btn--discret" type="submit">{% translate "Ajouter la plage" %}</button></div></form>
+  </div></section>
+</div>
+<form method="post" class="panneau" aria-labelledby="t-param">{% csrf_token %}<input type="hidden" name="action" value="parametres">
+  <header><h2 id="t-param">{% translate "Paramètres" %}</h2></header>
+  {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <div class="corps grille-champs deux">{% for champ in form %}{% include "workshop/catalogue/_champ.html" with champ=champ %}{% endfor %}</div>
+  <div class="corps"><button class="btn" type="submit">{% translate "Enregistrer" %}</button> <span class="tres-petit texte-sourdine">{% translate "Désactiver le parcours ne libère pas le stock déjà retenu : les demandes en cours restent à traiter." %}</span></div>
+</form>
+<section class="panneau" aria-labelledby="t-liens"><header><h2 id="t-liens">{% translate "Liens produits à partager" %}</h2></header><div class="corps pile-s">
+  <p class="petit">{% translate "Lien direct vers le formulaire de réservation d’un article (origine « lien direct produit »). À partager à la main ; aucun envoi automatique." %}</p>
+  <ul class="pile-s liste-nue">{% for p in produits %}<li><span>{{ p.variante.produit.nom }} <span class="num tres-petit texte-sourdine">{{ p.variante.sku }}</span></span><br><input class="saisie num" readonly value="{{ p.lien }}" aria-label="{% blocktranslate with s=p.variante.sku %}Lien de réservation {{ s }}{% endblocktranslate %}"></li>{% empty %}<li class="texte-sourdine">{% translate "Aucun article réservable pour l’instant (parcours désactivé, stock épuisé ou article non publié)." %}</li>{% endfor %}</ul>
+</div></section>
+<section class="panneau" aria-labelledby="t-hist"><header><h2 id="t-hist">{% translate "Historique des modifications" %}</h2></header><div class="corps tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{% translate "Historique des paramètres" %}</caption>
+  <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Auteur" %}</th><th scope="col">{% translate "Avant" %}</th><th scope="col">{% translate "Après" %}</th></tr></thead>
+  <tbody>{% for h in historique %}<tr><td data-libelle="{% translate 'Date' %}" class="num">{{ h.cree_le|date:"j M Y, H:i" }}</td><td data-libelle="{% translate 'Auteur' %}">{{ h.auteur.email|default:"—" }}</td><td data-libelle="{% translate 'Avant' %}" class="tres-petit liste-sku">{% for k, v in h.avant.items %}{{ k }} = {{ v }}{% if not forloop.last %} · {% endif %}{% endfor %}</td><td data-libelle="{% translate 'Après' %}" class="tres-petit liste-sku">{% for k, v in h.apres.items %}{{ k }} = {{ v }}{% if not forloop.last %} · {% endif %}{% endfor %}</td></tr>{% empty %}<tr><td colspan="4">{% translate "Aucune modification." %}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

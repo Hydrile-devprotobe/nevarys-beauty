@@ -1,0 +1,57 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Réservation" %} {{ demande.reference }}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:reservations' %}">{% translate "Réservations" %}</a> › {{ demande.reference }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Demande" %} <span class="num">{{ demande.reference }}</span></h1>
+  <p class="petit texte-sourdine">{{ demande.get_etat_display }} · {{ demande.get_canal_display }} · {{ demande.get_origine_display }} · {% blocktranslate with d=demande.cree_le|date:"j M Y, H:i" %}reçue le {{ d }}{% endblocktranslate %}</p></div></div>
+{% if lien_suivi %}<div class="avis avis--ok" role="status">{% include "includes/icone.html" with nom="ok" %}<div class="pile-s">
+  <p><strong>{% translate "Nouveau lien de suivi (affiché une seule fois, les anciens liens ne fonctionnent plus)" %}</strong></p>
+  <p><input class="saisie num" readonly value="{{ lien_suivi }}" aria-label="{% translate 'Lien de suivi à transmettre au client' %}"></p>
+  <p class="tres-petit">{% translate "Transmettez-le au client par le canal de votre choix (SMS ou WhatsApp envoyé à la main). Il n’est conservé nulle part en clair." %}</p></div></div>{% endif %}
+<div class="disposition-deux">
+  <section class="panneau" aria-labelledby="t-client"><header><h2 id="t-client">{% translate "Client" %}</h2></header><div class="corps"><dl class="liste-definitions">
+    <div><dt>{% translate "Nom" %}</dt><dd>{{ demande.prenom }} {{ demande.nom }}</dd></div>
+    <div><dt>{% translate "Téléphone" %}</dt><dd class="num"><a href="tel:{{ demande.telephone }}">{{ demande.telephone }}</a></dd></div>
+    {% if demande.email %}<div><dt>{% translate "E-mail" %}</dt><dd>{{ demande.email }}</dd></div>{% endif %}
+    <div><dt>{% translate "Livraison souhaitée" %}</dt><dd>{{ demande.quartier }}, {{ demande.ville }}{% if demande.zone %} <span class="texte-sourdine">({{ demande.zone.libelle }})</span>{% endif %}</dd></div>
+  </dl></div></section>
+  <section class="panneau" aria-labelledby="t-stock"><header><h2 id="t-stock">{% translate "Stock retenu" %}</h2></header><div class="corps"><dl class="liste-definitions">
+    {% if demande.active %}<div><dt>{% translate "Jusqu’au" %}</dt><dd class="num">{{ demande.detention_jusqu_a|date:"j M Y, H:i" }}</dd></div>
+    <div><dt>{% translate "Plafond absolu" %}</dt><dd class="num">{{ demande.plafond_absolu_le|date:"j M Y, H:i" }}</dd></div>
+    {% else %}<div><dt>{% translate "Terminée le" %}</dt><dd class="num">{{ demande.terminee_le|date:"j M Y, H:i" }}</dd></div>
+    {% if demande.motif_fin %}<div><dt>{% translate "Motif" %}</dt><dd>{{ demande.motif_fin }}</dd></div>{% endif %}{% endif %}
+    <div><dt>{% translate "Appels" %}</dt><dd class="num">{{ demande.tentatives_rappel }}</dd></div>
+  </dl></div></section>
+</div>
+<section class="panneau" aria-labelledby="t-lignes"><header><h2 id="t-lignes">{% translate "Articles" %}</h2></header><div class="corps tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{% translate "Articles demandés" %}</caption>
+  <thead><tr><th scope="col">{% translate "Produit" %}</th><th scope="col">SKU</th><th scope="col" class="nombre">{% translate "Quantité" %}</th><th scope="col" class="nombre">{% translate "Prix unitaire" %}</th><th scope="col" class="nombre">{% translate "Total" %}</th></tr></thead>
+  <tbody>{% for l in lignes %}<tr><td data-libelle="{% translate 'Produit' %}">{{ l.produit_nom }}{% if l.variante_libelle %} · {{ l.variante_libelle }}{% endif %}</td><td data-libelle="SKU" class="num">{{ l.sku }}</td><td data-libelle="{% translate 'Quantité' %}" class="nombre">{{ l.quantite }}</td><td data-libelle="{% translate 'Prix unitaire' %}" class="nombre num">{{ l.prix_unitaire }} XAF</td><td data-libelle="{% translate 'Total' %}" class="nombre num">{{ l.total }} XAF</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><th scope="row" colspan="4">{% translate "Total indicatif (hors livraison, aucun paiement pris)" %}</th><td class="nombre num">{{ demande.total }} XAF</td></tr></tfoot>
+</table></div></section>
+{% if demande.active %}
+<section class="panneau" aria-labelledby="t-actions"><header><h2 id="t-actions">{% translate "Traitement" %}</h2></header><div class="corps pile">
+  {% if rappel_possible %}
+  <form method="post" action="{% url 'workshop:reservation_action' demande.pk %}" class="pile-s">{% csrf_token %}<input type="hidden" name="action" value="rappel">
+    <fieldset><legend class="legende">{% translate "Résultat de l’appel" %}</legend><div class="ligne envelopper">
+      <label class="case"><input type="radio" name="joint" value="1" required> <span>{% translate "Client joint" %}</span></label>
+      <label class="case"><input type="radio" name="joint" value="0"> <span>{% translate "Injoignable" %}</span></label></div></fieldset>
+    <div class="champ"><label for="note">{% translate "Note interne" %} <span class="facultatif">({% translate "jamais montrée au client" %})</span></label><input id="note" name="note" class="saisie" maxlength="120"></div>
+    <button class="btn btn--discret" type="submit">{% translate "Noter l’appel" %}</button></form>
+  <form method="post" action="{% url 'workshop:reservation_action' demande.pk %}" class="ligne">{% csrf_token %}<input type="hidden" name="action" value="confirmer"><button class="btn" type="submit">{% translate "Confirmer la demande" %}</button><span class="tres-petit texte-sourdine">{% translate "Le stock reste retenu jusqu’au plafond absolu." %}</span></form>
+  {% endif %}
+  <form method="post" action="{% url 'workshop:reservation_action' demande.pk %}" class="pile-s">{% csrf_token %}<input type="hidden" name="action" value="annuler">
+    <div class="champ"><label for="motif">{% translate "Motif de l’annulation" %}</label><input id="motif" name="motif" class="saisie" maxlength="200" required></div>
+    <button class="btn btn--discret" type="submit" data-confirmer="{% translate 'Le stock retenu est remis en vente immédiatement.' %}" data-confirmer-titre="{% translate 'Annuler cette demande ?' %}" data-confirmer-libelle="{% translate 'Annuler la demande' %}" data-confirmer-danger>{% translate "Annuler la demande" %}</button></form>
+  <div class="pile-s"><button class="btn btn--discret" type="button" disabled aria-describedby="conv-raison">{% translate "Convertir en commande" %}</button>
+    <p id="conv-raison" class="tres-petit texte-sourdine">{% translate "Indisponible : la conversion attend l’approbation écrite de la décision DEC-274 (modification du modèle des commandes et règle du stock après conversion)." %}</p></div>
+</div></section>
+{% endif %}
+<section class="panneau" aria-labelledby="t-lien"><header><h2 id="t-lien">{% translate "Lien de suivi du client" %}</h2></header><div class="corps pile-s">
+  <p class="petit">{% translate "Lien perdu ou transmis par erreur : générez-en un nouveau. Les anciens liens cessent aussitôt de fonctionner." %}</p>
+  <form method="post" action="{% url 'workshop:reservation_action' demande.pk %}">{% csrf_token %}<input type="hidden" name="action" value="lien"><button class="btn btn--discret" type="submit">{% translate "Générer un nouveau lien de suivi" %}</button></form>
+</div></section>
+<section class="panneau" aria-labelledby="t-chrono"><header><h2 id="t-chrono">{% translate "Chronologie (interne)" %}</h2></header><div class="corps"><ol class="pile-s liste-nue">
+  {% for e in evenements %}<li><span class="num tres-petit texte-sourdine">{{ e.cree_le|date:"j M Y, H:i" }}</span> · <strong>{{ e.type }}</strong>{% if e.vers_etat and e.vers_etat != e.de_etat %} ({{ e.de_etat|default:"—" }} → {{ e.vers_etat }}){% endif %}{% if e.detail %} — {{ e.detail }}{% endif %} <span class="tres-petit texte-sourdine">{% if e.acteur %}{{ e.acteur.email }}{% elif e.acteur_libelle %}{{ e.acteur_libelle }}{% endif %}</span></li>{% endfor %}
+</ol></div></section>
+{% endblock %}

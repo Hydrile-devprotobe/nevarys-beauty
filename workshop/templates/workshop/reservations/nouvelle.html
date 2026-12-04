@@ -1,0 +1,14 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Saisie assistée" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:reservations' %}">{% translate "Réservations" %}</a> › {% translate "Saisie assistée" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Saisie assistée d’une demande" %}</h1><p class="petit texte-sourdine">{% translate "Pour un client qui appelle : mêmes contrôles de stock et de prix que le formulaire en ligne. Aucun paiement n’est pris." %}</p></div></div>
+{% if not parametres.mode_actif %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Parcours désactivé : la saisie sera refusée tant qu’il n’est pas activé dans les réglages." %}</div></div>{% endif %}
+<form method="post" class="pile" novalidate>{% csrf_token %}{{ form.cle }}
+  {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  <section class="panneau"><header><h2>{% translate "Article" %}</h2></header><div class="corps grille-champs deux">{% include "workshop/catalogue/_champ.html" with champ=form.sku %}{% include "workshop/catalogue/_champ.html" with champ=form.quantite %}{% include "workshop/catalogue/_champ.html" with champ=form.origine %}</div></section>
+  <section class="panneau"><header><h2>{% translate "Client" %}</h2></header><div class="corps grille-champs deux">{% include "workshop/catalogue/_champ.html" with champ=form.prenom %}{% include "workshop/catalogue/_champ.html" with champ=form.nom %}{% include "workshop/catalogue/_champ.html" with champ=form.telephone %}{% include "workshop/catalogue/_champ.html" with champ=form.email %}{% include "workshop/catalogue/_champ.html" with champ=form.ville %}{% include "workshop/catalogue/_champ.html" with champ=form.quartier %}</div></section>
+  <p class="tres-petit texte-sourdine">{% translate "Informez le client que ses coordonnées servent uniquement à traiter sa demande (voir la politique de confidentialité de la boutique)." %}</p>
+  <div class="ligne"><button class="btn" type="submit">{% translate "Créer la demande" %}</button><a class="btn btn--discret" href="{% url 'workshop:reservations' %}">{% translate "Retour" %}</a></div>
+</form>
+{% endblock %}

@@ -619,6 +619,22 @@ SECTIONS = (
         vue="workshop:commandes",
     ),
     Section(
+        "reservations",
+        _("Réservations"),
+        "suivi",
+        "demandes_resa.traiter_demandes",
+        _("Demandes de réservation sans paiement : rappel, confirmation, annulation, saisie assistée."),
+        vue="workshop:reservations",
+    ),
+    Section(
+        "reservations_reglages",
+        _("Réglages des réservations"),
+        "reglages",
+        "demandes_resa.regler_reservations",
+        _("Durée de détention, plafonds, contacts affichés, horaires et liens produits (historisés)."),
+        vue="workshop:reservations_reglages",
+    ),
+    Section(
         "sav",
         _("SAV et retours"),
         "demitour",

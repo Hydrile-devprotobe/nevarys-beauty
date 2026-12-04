@@ -1,0 +1,24 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Réservations" %}{% endblock %}
+{% block fil %}{% translate "Réservations" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Demandes de réservation" %}</h1><p class="petit texte-sourdine">{% translate "Aucun paiement n’est pris. Le stock est retenu jusqu’à l’échéance affichée ; au-delà, il est remis en vente automatiquement." %}</p></div>
+  <div class="ligne envelopper"><a class="btn" href="{% url 'workshop:reservation_nouvelle' %}">{% include "includes/icone.html" with nom="plus" taille="s" %} {% translate "Saisie assistée" %}</a>{% if peut_regler %}<a class="btn btn--discret" href="{% url 'workshop:reservations_reglages' %}">{% translate "Réglages" %}</a>{% endif %}</div></div>
+{% if not parametres.mode_actif %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Parcours désactivé : aucune nouvelle demande ne peut être créée. Les demandes en cours restent à traiter." %}</div></div>{% elif not configuration_complete %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Clé de sécurité des réservations absente sur le serveur : le parcours reste fermé." %}</div></div>{% endif %}
+<nav class="onglets" aria-label="{% translate 'Filtrer par état' %}">
+  {% for cle, libelle in filtres %}<a href="?etat={{ cle }}"{% if filtre == cle %} aria-current="page"{% endif %}>{{ libelle }} <span class="petit">({% for k, n in compteurs.items %}{% if k == cle %}{{ n }}{% endif %}{% endfor %})</span></a>{% endfor %}
+</nav>
+<div class="panneau tableau-cadre"><table class="tableau empilable">
+  <caption class="sr-only">{% translate "Demandes de réservation" %}</caption>
+  <thead><tr><th scope="col">{% translate "Référence" %}</th><th scope="col">{% translate "Client" %}</th><th scope="col">{% translate "Articles" %}</th><th scope="col">{% translate "Ville" %}</th><th scope="col">{% translate "État" %}</th><th scope="col">{% if filtre == "terminees" %}{% translate "Terminée le" %}{% else %}{% translate "Stock retenu jusqu’au" %}{% endif %}</th></tr></thead>
+  <tbody>{% for d in demandes %}<tr>
+    <td data-libelle="{% translate 'Référence' %}" class="num"><a href="{% url 'workshop:reservation' d.pk %}">{{ d.reference }}</a>{% if d.canal == "assistee" %} <span class="badge-role">{% translate "assistée" %}</span>{% endif %}</td>
+    <td data-libelle="{% translate 'Client' %}">{{ d.prenom }} {{ d.nom }}</td>
+    <td data-libelle="{% translate 'Articles' %}">{% for l in d.lignes.all %}{{ l.quantite }} × {{ l.produit_nom }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    <td data-libelle="{% translate 'Ville' %}">{{ d.ville }}</td>
+    <td data-libelle="{% translate 'État' %}"><span class="statut {% if d.etat == 'confirmee' %}statut--ok{% elif d.etat in 'recue rappelee' %}statut--attente{% else %}statut--neutre{% endif %}">{{ d.get_etat_display }}</span>{% if d.tentatives_rappel %} <span class="tres-petit texte-sourdine">· {{ d.tentatives_rappel }} {% translate "appel(s)" %}</span>{% endif %}</td>
+    <td data-libelle="{% if filtre == 'terminees' %}{% translate 'Terminée le' %}{% else %}{% translate 'Stock retenu jusqu’au' %}{% endif %}" class="num">{% if filtre == "terminees" %}{{ d.terminee_le|date:"j M Y, H:i" }}{% else %}{% if d.detention_jusqu_a <= maintenant %}<span class="statut statut--erreur">{% translate "échue" %}</span> {% endif %}{{ d.detention_jusqu_a|date:"j M, H:i" }}{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="6">{% translate "Aucune demande dans cette vue." %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if precedente or suivante %}<nav class="ligne-entre" aria-label="{% translate 'Pagination' %}">{% if precedente %}<a class="btn btn--discret btn--compact" href="?etat={{ filtre }}&amp;page={{ precedente }}">{% translate "Précédentes" %}</a>{% else %}<span></span>{% endif %}{% if suivante %}<a class="btn btn--discret btn--compact" href="?etat={{ filtre }}&amp;page={{ suivante }}">{% translate "Suivantes" %}</a>{% endif %}</nav>{% endif %}
+{% endblock %}

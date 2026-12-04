@@ -1,0 +1,8 @@
+{% load catalogue %}{% autoescape off %}Nouvelle demande de réservation {{ demande.reference }} ({{ demande.get_canal_display }}).
+
+{% for l in lignes %}- {{ l.quantite }} × {{ l.produit_nom }} ({{ l.variante_libelle }}, {{ l.sku }})
+{% endfor %}Ville : {{ demande.ville }}
+Stock retenu jusqu'au {{ demande.detention_jusqu_a|date:"j F Y" }} à {{ demande.detention_jusqu_a|time:"H:i" }}.
+
+À traiter dans WORKSHOP > Ventes > Commandes > onglet Réservations. Les coordonnées du client y sont consultables.
+{% endautoescape %}
