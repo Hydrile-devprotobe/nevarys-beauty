@@ -124,7 +124,7 @@ class Suivi(TestCase):
         self.client = client_beauty()
         self.client.post("/reserver/SERUM-30/", FORMULAIRE)
         self.demande = DemandeReservation.objects.get()
-        self.jeton = self.client.session["resa_suivi"]  # jeton émis à la création, gardé en session
+        self.jeton = self.client.session["resa_confirmation"]  # jeton brut, en session jusqu'à la confirmation
 
     def test_entree_par_jeton_puis_page_sans_secret(self):
         autre = client_beauty()  # autre appareil, sans session

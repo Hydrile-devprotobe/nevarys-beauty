@@ -238,8 +238,8 @@ class Transitions(TestCase):
     def test_expiration_par_lots_et_reprise(self):
         self._echoir()
         self.assertGreater(rs.retard_expiration(), 0)
-        self.assertEqual(rs.expirer(), {"resa_expirees": 1})
-        self.assertEqual(rs.expirer(), {"resa_expirees": 0})  # idempotent
+        self.assertEqual(rs.expirer(), {"resa_expirees": 1, "resa_expiration_erreurs": 0})
+        self.assertEqual(rs.expirer(), {"resa_expirees": 0, "resa_expiration_erreurs": 0})  # idempotent
         self.assertEqual(rs.retard_expiration(), 0)
         self.assertEqual(reserve(self.variante), 0)
 
@@ -250,9 +250,13 @@ class Transitions(TestCase):
         demain = timezone.localtime() + timedelta(days=1)  # toutes les détentions (4 h) sont échues
         dimanche = demain + timedelta(days=(6 - demain.weekday()) % 7)
         self.assertEqual(dimanche.weekday(), 6)
-        self.assertEqual(rs.expirer(maintenant=dimanche, lot=2), {"resa_expirees": 2})  # premier lot
+        self.assertEqual(
+            rs.expirer(maintenant=dimanche, lot=2), {"resa_expirees": 2, "resa_expiration_erreurs": 0}
+        )  # premier lot
         self.assertGreater(rs.retard_expiration(dimanche), 0)  # arriéré visible
-        self.assertEqual(rs.expirer(maintenant=dimanche, lot=2), {"resa_expirees": 2})  # reprise
+        self.assertEqual(
+            rs.expirer(maintenant=dimanche, lot=2), {"resa_expirees": 2, "resa_expiration_erreurs": 0}
+        )  # reprise
         self.assertEqual(rs.retard_expiration(dimanche), 0)
         self.assertEqual(DemandeReservation.objects.filter(etat=Etat.EXPIREE).count(), 1 + len(autres))
         self.assertEqual(reserve(self.variante), 0)

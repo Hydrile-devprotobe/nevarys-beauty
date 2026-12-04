@@ -6,6 +6,7 @@ recopié). Comparaison à temps constant, aucune donnée personnelle dans les je
 
 import hashlib
 import hmac
+import ipaddress
 import secrets
 from datetime import timedelta
 
@@ -42,9 +43,24 @@ def empreinte(domaine, valeur):
 
 
 def empreintes_acceptees(domaine, valeur):
-    """Empreintes avec la clé courante puis les anciennes clés (rotation sans couper les liens émis)."""
-    cles = [_cle(), *[c for c in settings.NEVARYS_RESA_CLES_ANCIENNES if c]]
+    """Empreintes avec la clé courante puis les anciennes clés (rotation sans couper les liens émis).
+    Une ancienne clé trop courte est ignorée (même exigence que la clé courante)."""
+    cles = [_cle(), *[c for c in settings.NEVARYS_RESA_CLES_ANCIENNES if c and len(c) >= 32]]
     return [_hmac(c, domaine, valeur) for c in cles]
+
+
+def reseau_de(adresse):
+    """Clé de limitation par réseau : adresse IPv4 telle quelle, IPv6 regroupée par /64 (une machine IPv6
+    dispose en général d'un /64 entier et peut faire tourner ses adresses)."""
+    try:
+        ip = ipaddress.ip_address(adresse)
+    except ValueError:
+        return ""
+    if ip.version == 6:
+        if ip.ipv4_mapped is not None:
+            return str(ip.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False))
+    return str(ip)
 
 
 def nouveau_jeton():

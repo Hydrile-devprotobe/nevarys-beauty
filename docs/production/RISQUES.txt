@@ -160,3 +160,12 @@ R-43  Avancement : course coffret / composant seul / commande testée (×4) sans
 R-44  Avancement : détention et libération exactement une fois (concurrence), invariant vérifié après chaque
       scénario, expiration un dimanche et reprise testées, écart jamais réparé (IncoherenceStock). Reste : CI verte.
 
+
+--- LOT 02 PHASE F (2026-12-04) — nouveau risque issu de la revue sécurité (agent IA, pas un audit humain) ---
+R-45  Blocage du stock vendable par des demandes de réservation fictives (numéro non vérifié, demande gratuite).
+      Bornes en place : limite par réseau et par heure (adresse client vue par Caddy, IPv6 par /64), 3 demandes
+      actives par numéro, quantité maximale, détention 4 h (hypothèses pilotes), parcours désactivé par défaut,
+      retour arrière qui rend tout le stock détenu.
+      Mesures à décider (seuils métier, aucun fixé ici) : part maximale du disponible détenable par variante,
+      plafond de demandes actives par réseau, alerte WORKSHOP sur taux de détention, pilote restreint.
+      Statut : OUVERT. Condition : décision écrite de la direction avant activation publique.

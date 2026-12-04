@@ -28,6 +28,7 @@ from reservations import securite
 from reservations import services as rs
 from reservations.models import (
     ETATS_ACTIFS,
+    JOURS_SEMAINE,
     CanalEntree,
     DemandeReservation,
     Etat,
@@ -36,6 +37,7 @@ from reservations.models import (
     ParametresReservation,
     PlageHoraire,
 )
+from reservations.vues_client import STATUTS_REFUS
 
 from .catalogue import permission
 from .formulaires import SaisieMixin
@@ -43,7 +45,6 @@ from .formulaires import SaisieMixin
 TRAITER = "demandes_resa.traiter_demandes"
 REGLER = "demandes_resa.regler_reservations"
 PAR_PAGE = 30
-JOURS = [_l("Lundi"), _l("Mardi"), _l("Mercredi"), _l("Jeudi"), _l("Vendredi"), _l("Samedi"), _l("Dimanche")]
 FILTRES = {
     "actives": (_l("À traiter"), ETATS_ACTIFS),
     Etat.RECUE: (_l("Rappel à faire"), (Etat.RECUE,)),
@@ -84,7 +85,7 @@ def liste(request):
     demandes = DemandeReservation.objects.filter(etat__in=etats).prefetch_related("lignes")
     demandes = demandes.order_by("detention_jusqu_a") if filtre != "terminees" else demandes.order_by("-terminee_le")
     try:
-        numero = max(1, int(request.GET.get("page", 1)))
+        numero = min(max(1, int(request.GET.get("page", 1))), 10_000)
     except ValueError:
         numero = 1
     debut = (numero - 1) * PAR_PAGE
@@ -246,7 +247,7 @@ def nouvelle(request):
                     form.add_error(champ if champ in form.fields else None, message)
                 if not refus.champs:
                     form.add_error(None, refus.message)
-                statut = 409 if refus.code in ("stock", "prix", "plafond") else 400
+                statut = STATUTS_REFUS.get(refus.code, 400)
             else:
                 messages.success(
                     request,
@@ -280,7 +281,7 @@ class FormulaireParametres(SaisieMixin, forms.ModelForm):
 
 
 class FormulairePlage(SaisieMixin, forms.ModelForm):
-    jour = forms.TypedChoiceField(label=_l("Jour"), coerce=int, choices=list(enumerate(JOURS)))
+    jour = forms.TypedChoiceField(label=_l("Jour"), coerce=int, choices=list(enumerate(JOURS_SEMAINE)))
 
     class Meta:
         model = PlageHoraire
@@ -331,16 +332,18 @@ def reglages(request):
         elif quoi == "supprimer_plage":
             with transaction.atomic():
                 avant = _plages()
-                n, _d = PlageHoraire.objects.filter(pk=request.POST.get("plage") or 0).delete()
+                identifiant = request.POST.get("plage", "")
+                n = PlageHoraire.objects.filter(pk=int(identifiant)).delete()[0] if identifiant.isdigit() else 0
                 if n:
                     _historiser_plages(avant, request.user)
             messages.success(request, _("Plage horaire retirée."))
             return redirect("workshop:reservations_reglages")
+    marche = rs.marche_principal()
     publiees = Variante.objects.select_related("produit").filter(produit__statut="publie")
     produits = [
         {"variante": v, "lien": _lien_reserver(v.sku)}
         for v in publiees.order_by("produit__nom", "sku")[:200]
-        if rs.reservable(v, parametres)
+        if rs.reservable(v, parametres, marche)
     ]
     return _sans_cache(
         render(
@@ -350,7 +353,7 @@ def reglages(request):
                 "actif": "reservations_reglages",
                 "form": form,
                 "form_plage": plage,
-                "plages": [(p, JOURS[p.jour]) for p in PlageHoraire.objects.order_by("jour", "ouverture")],
+                "plages": [(p, p.libelle_jour) for p in PlageHoraire.objects.order_by("jour", "ouverture")],
                 "historique": HistoriqueParametres.objects.select_related("auteur").order_by("-cree_le")[:20],
                 "etat": rs.etat_retour_arriere(),
                 "configuration_complete": securite.configuration_complete(),

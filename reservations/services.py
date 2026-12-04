@@ -180,7 +180,7 @@ def _variante_vendable(variante, marche, parametres):
     return prix
 
 
-def reservable(variante, parametres=None):
+def reservable(variante, parametres=None, marche=None):
     """Lecture seule, sans exception : le bouton « Réserver » est-il proposé pour cette variante ?
 
     N'est jamais un contrôle de sécurité : `creer_demande` revérifie tout sous verrou.
@@ -188,7 +188,7 @@ def reservable(variante, parametres=None):
     parametres = parametres or ParametresReservation.courant()
     if not parametres.mode_actif or not securite.configuration_complete() or variante is None:
         return False
-    marche = marche_principal()
+    marche = marche or marche_principal()
     try:
         _variante_vendable(variante, marche, parametres)
     except DemandeRefusee:
@@ -227,14 +227,17 @@ def compter_fenetre(portee, valeur, maximum, fenetre):
 def purger_limites(maintenant=None):
     """Supprime les compteurs échus et les lignes de verrou des numéros sans demande active."""
     maintenant = maintenant or timezone.now()
-    n, _d = LimiteAbus.objects.exclude(portee="tel").filter(maj_le__lt=maintenant - timedelta(hours=2)).delete()
+    courts = LimiteAbus.objects.exclude(portee__in=["tel", "email"])
+    n, _d = courts.filter(maj_le__lt=maintenant - timedelta(hours=2)).delete()
+    # Quota d'accusés : fenêtre de 24 h, conservé 25 h.
+    e, _d = LimiteAbus.objects.filter(portee="email", maj_le__lt=maintenant - timedelta(hours=25)).delete()
     actifs = DemandeReservation.objects.filter(etat__in=ETATS_ACTIFS).values("telephone_hmac")
     m, _d = (
         LimiteAbus.objects.filter(portee="tel", maj_le__lt=maintenant - timedelta(days=1))
         .exclude(cle__in=actifs)
         .delete()
     )
-    return n + m
+    return n + e + m
 
 
 # --- Création ----------------------------------------------------------------------------------------
@@ -293,13 +296,18 @@ def creer_demande(
     empreinte = empreinte_requete(propres)
     tel_hmac = securite.empreinte("tel", propres["telephone"])
 
-    if cle_idempotence:
-        deja = DemandeReservation.objects.filter(cle_idempotence=cle_idempotence).first()
-        if deja is not None:
-            return _rejeu(deja, empreinte)
+    deja = DemandeReservation.objects.filter(cle_idempotence=cle_idempotence).first() if cle_idempotence else None
+    # Le rejeu passe aussi par le limiteur : chaque rejeu émet un jeton de suivi (table bornée par la limite).
     if reseau and canal == CanalEntree.EN_LIGNE:
         if not compter_fenetre("reseau", reseau, parametres.demandes_par_heure_reseau, timedelta(hours=1)):
             raise DemandeRefusee("limite", _("Trop de demandes depuis votre connexion. Réessayez plus tard."))
+    if deja is not None:
+        return _rejeu(deja, empreinte)
+    # Accusé de réception : adresse non vérifiée, donc quota par adresse (la demande, elle, n'est pas refusée).
+    propres["envoyer_accuse"] = bool(propres["email"]) and (
+        canal != CanalEntree.EN_LIGNE
+        or compter_fenetre("email", propres["email"].lower(), settings.NEVARYS_RESA_ACCUSES_PAR_JOUR, timedelta(days=1))
+    )
 
     try:
         with transaction.atomic():
@@ -339,7 +347,9 @@ def _creer_sous_verrous(propres, empreinte, tel_hmac, marche, parametres, canal,
         deja = DemandeReservation.objects.filter(cle_idempotence=cle).first()
         if deja is not None:  # rejeu concurrent sérialisé par le verrou du numéro
             raise _RejeuDetecte(deja)
-    actives = DemandeReservation.objects.filter(telephone_hmac=tel_hmac, etat__in=ETATS_ACTIFS).count()
+    # Toutes les clés acceptées : une rotation de clé HMAC ne remet pas le plafond par numéro à zéro.
+    empreintes_tel = securite.empreintes_acceptees("tel", propres["telephone"])
+    actives = DemandeReservation.objects.filter(telephone_hmac__in=empreintes_tel, etat__in=ETATS_ACTIFS).count()
     if actives >= parametres.max_actives_par_numero:
         raise DemandeRefusee(
             "plafond",
@@ -417,7 +427,7 @@ def _creer_sous_verrous(propres, empreinte, tel_hmac, marche, parametres, canal,
         Variante.objects.filter(pk=variante_id).update(stock_reserve=F("stock_reserve") + besoins[variante_id])
     _evenement(demande, "creee", "", Etat.RECUE, acteur=acteur, libelle="client" if acteur is None else "")
     jeton = emettre_jeton(demande)
-    _notifier(demande, "resa_nouvelle")
+    _notifier(demande, "resa_nouvelle", accuse=propres["envoyer_accuse"])
     return Resultat(demande, jeton)
 
 
@@ -427,14 +437,14 @@ class _RejeuDetecte(IntegrityError):
         self.demande = demande
 
 
-def _notifier(demande, type_message):
+def _notifier(demande, type_message, accuse=True):
     """Intentions de messages dans la même transaction (outbox) : envoi après commit, reprises bornées."""
     from operations.outbox import mettre_en_file
 
     equipe = settings.NEVARYS_RESA_EMAIL_EQUIPE
     if equipe:
         mettre_en_file(type_message, f"{type_message}:{demande.pk}", equipe, demande=str(demande.pk))
-    if demande.email and type_message == "resa_nouvelle":
+    if demande.email and type_message == "resa_nouvelle" and accuse:
         mettre_en_file("resa_accuse", f"resa_accuse:{demande.pk}", demande.email, demande=str(demande.pk))
 
 
@@ -476,19 +486,24 @@ def _terminer(demande, etat, motif, acteur=None, libelle=""):
     _evenement(demande, etat, de, etat, acteur=acteur, libelle=libelle, detail=motif)
 
 
-@transaction.atomic
 def annuler(demande_id, *, motif, acteur=None, par_client=False):
-    """Annulation (client sur son appareil d'origine, ou équipe habilitée avec motif). Idempotente."""
-    demande = _verrouiller(demande_id)
-    if demande.etat == Etat.ANNULEE:
-        return demande, False
-    if demande.etat not in ETATS_ACTIFS:
-        raise DemandeRefusee("etat", _("Cette demande est déjà terminée (%(e)s).") % {"e": demande.get_etat_display()})
-    motif = _texte(motif, 200)
-    if not par_client and not motif:
-        raise DemandeRefusee("motif", _("Le motif est obligatoire."), {"motif": _("Indiquez un motif.")})
-    _terminer(demande, Etat.ANNULEE, motif or _("Annulée par le client"), acteur, "client" if par_client else "")
-    return demande, True
+    """Annulation (client sur son appareil d'origine, ou équipe habilitée avec motif). Idempotente.
+    Une demande dont l'échéance est passée est expirée (pas annulée) : état et statistiques restent justes."""
+    with transaction.atomic():
+        demande = _verrouiller(demande_id)
+        if demande.etat == Etat.ANNULEE:
+            return demande, False
+        if not _expirer_si_echue(demande):
+            if demande.etat not in ETATS_ACTIFS:
+                message = _("Cette demande est déjà terminée (%(e)s).") % {"e": demande.get_etat_display()}
+                raise DemandeRefusee("etat", message)
+            motif = _texte(motif, 200)
+            if not par_client and not motif:
+                raise DemandeRefusee("motif", _("Le motif est obligatoire."), {"motif": _("Indiquez un motif.")})
+            libelle = "client" if par_client else ""
+            _terminer(demande, Etat.ANNULEE, motif or _("Annulée par le client"), acteur, libelle)
+            return demande, True
+    raise _refus_expiree()
 
 
 def _echue(demande, maintenant):
@@ -518,8 +533,14 @@ def expirer(maintenant=None, lot=100):
         .order_by("detention_jusqu_a")
         .values_list("pk", flat=True)[:lot]
     )
-    expirees = sum(1 for pk in ids if expirer_une(pk, maintenant))
-    return {"resa_expirees": expirees}
+    expirees = erreurs = 0
+    for pk in ids:
+        try:  # une demande en erreur (ex. IncoherenceStock) ne bloque jamais l'expiration des autres
+            expirees += bool(expirer_une(pk, maintenant))
+        except Exception:  # noqa: BLE001 — journalisée en ERROR, reprise au passage suivant, jamais corrigée en silence
+            erreurs += 1
+            journal.exception("expiration impossible pour la demande %s", pk)
+    return {"resa_expirees": expirees, "resa_expiration_erreurs": erreurs}
 
 
 def retard_expiration(maintenant=None):
@@ -609,15 +630,31 @@ def convertir_en_commande(demande_id, *, acteur):
 # --- Suivi privé -------------------------------------------------------------------------------------
 
 
+def jeton_valide(jeton):
+    """JetonSuivi actif (non révoqué, non expiré) correspondant au jeton brut, ou None."""
+    if not securite.configuration_complete() or not securite.jeton_bien_forme(jeton):
+        return None
+    return (
+        JetonSuivi.objects.filter(empreinte__in=securite.empreintes_acceptees("jeton", jeton))
+        .filter(revoque_le__isnull=True, expire_le__gt=timezone.now())
+        .first()
+    )
+
+
 def demande_par_jeton(jeton):
     """Lecture seule. Jeton inconnu, révoqué ou expiré : None (réponse neutre côté vue)."""
-    if not securite.configuration_complete() or not securite.jeton_bien_forme(jeton):
+    trouve = jeton_valide(jeton)
+    return _demande_du_jeton(trouve.pk) if trouve else None
+
+
+def _demande_du_jeton(jeton_id):
+    """Demande d'un JetonSuivi encore actif, par sa clé (la session ne garde que cette clé, jamais le jeton)."""
+    if not securite.configuration_complete() or not isinstance(jeton_id, int):
         return None
     maintenant = timezone.now()
     trouve = (
         JetonSuivi.objects.select_related("demande")
-        .filter(empreinte__in=securite.empreintes_acceptees("jeton", jeton), revoque_le__isnull=True)
-        .filter(expire_le__gt=maintenant)
+        .filter(pk=jeton_id, revoque_le__isnull=True, expire_le__gt=maintenant)
         .first()
     )
     if trouve is None:
@@ -627,6 +664,10 @@ def demande_par_jeton(jeton):
     if _echue(demande, maintenant) and expirer_une(demande.pk, maintenant):
         demande.refresh_from_db()
     return demande
+
+
+def demande_par_jeton_id(jeton_id):
+    return _demande_du_jeton(jeton_id)
 
 
 def appareil_d_origine(demande, secret_appareil):

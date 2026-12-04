@@ -44,3 +44,44 @@ p95 le plus élevé : 70,1 ms, objectif < 500 ms atteint **dans ces conditions**
 client séquentiel (latence, pas tenue en charge), poste de développement, base locale sans réseau ;
 ce ne sont pas des mesures de production. La tenue sous concurrence est couverte fonctionnellement
 par `reservations/tests/test_concurrence.py` (phase C), pas en débit.
+
+## Revues indépendantes (agents IA, pas un audit humain)
+
+Deux revues en lecture seule du diff `cdc9cd3..HEAD` par des sous-agents (modèle de langage) : une revue
+sécurité, une revue d'exactitude. **Ce ne sont pas des audits humains** ; elles complètent, sans les
+remplacer, une revue humaine qui reste à faire avant toute mise en production.
+
+| Constat (source) | Gravité annoncée | Vérifié | Suite |
+|---|---|---|---|
+| Limiteur réseau sur `REMOTE_ADDR` : derrière Caddy, un seul compteur pour tout le site (les deux) | haute | oui | corrigé : `core.reseau.ip_client` + IPv6 regroupée par /64 (`securite.reseau_de`) |
+| POST soumis à `reservable()` : le rejeu de la dernière unité répondait 404, un stock épuisé aussi (exactitude) | haute | oui | corrigé : en POST seul le service tranche (rejeu 303, stock 409) |
+| Une demande en erreur bloquait toute la passe d'expiration (exactitude) | moyenne | oui | corrigé : erreur isolée par demande, journal ERROR, compteur `resa_expiration_erreurs` |
+| Jour absent des horaires affichés au client (exactitude) | moyenne | oui | corrigé : `PlageHoraire.libelle_jour` |
+| Rejeu d'une demande terminée : session écrasée, suivi perdu (exactitude) | moyenne | oui | corrigé : 409 explicite, session intacte |
+| Jeton de suivi en clair dans `django_session` (sécurité) | moyenne | oui | corrigé : la session ne garde que la clé du `JetonSuivi` ; jeton brut retiré après le premier affichage |
+| Blocage du stock par des demandes fictives (sécurité) | moyenne | oui | **ouvert (R-45)** : seuils métier à décider, voir ci-dessous |
+| Accusés envoyés à des adresses non vérifiées (sécurité) | basse | oui | corrigé : quota par adresse sur 24 h (`NEVARYS_RESA_ACCUSES_PAR_JOUR`, défaut 3) |
+| Jeton dans le journal `django.request` (404) (sécurité) | basse | oui | corrigé : filtre `core.journal.FiltreSansSecret` sur la console ; masque aussi le jeton de suivi de commande qui apparaissait dans un journal CSRF (antérieur au LOT 02) |
+| Rejeu sans limite (nouveau jeton à chaque rejeu) (sécurité) | basse | oui | corrigé : le rejeu passe par le limiteur réseau |
+| Lien privé réaffiché toute la session (sécurité) | basse | oui | corrigé : affiché une fois |
+| `annuler` d'une demande échue la passait en « annulée » (exactitude) | basse | oui | corrigé : elle est expirée, refus levé après validation |
+| Plafond par numéro remis à zéro par une rotation de clé (exactitude) | basse | oui | corrigé : comptage sur toutes les clés acceptées ; anciennes clés < 32 caractères ignorées |
+| Battement écrit malgré l'échec de l'expiration (exactitude) | basse | oui | corrigé : battement seulement si tout le passage réussit |
+| 500 sur plage non numérique, page énorme (les deux) | info / basse | oui | corrigé |
+| N+1 dans les réglages (exactitude) | basse | oui | atténué : marché calculé une fois ; reste une requête de prix par variante (200 au plus) |
+| Codes HTTP « occupé » / « idempotence » (exactitude) | basse | oui | corrigé : 503 / 409 |
+| Prix promotionnel de la fiche ≠ prix figé de la demande (exactitude) | basse | oui | **limite documentée** : l'application des promotions aux réservations est une décision commerciale, non prise ici ; le formulaire affiche le prix retenu |
+| Actions CI référencées par tag (sécurité) | info | oui | inchangé, cohérent avec le reste du fichier |
+
+Chaque correction a un test de non-régression (`reservations/tests/test_revues_f.py`).
+
+### R-45 (ouvert) : blocage du stock par des demandes fictives
+
+Une demande ne coûte rien et le numéro n'est pas vérifié. Bornes actuelles : limite par réseau et par
+heure, 3 demandes actives par numéro, quantité maximale par demande, détention de 4 h (hypothèses pilotes).
+Un acteur disposant de plusieurs réseaux peut encore retenir une part du stock vendable. Mesures possibles,
+**à décider par la direction** (seuils métier, aucun fixé ici) : part maximale du disponible d'une
+variante détenable par des demandes, plafond de demandes actives par réseau, quantité maximale plus basse,
+alerte WORKSHOP au-delà d'un taux de détention, activation pilote sur un sous-ensemble d'articles.
+Garde-fou existant : le parcours reste désactivé par défaut (drapeau en base, historisé) et le retour
+arrière rend tout le stock détenu.

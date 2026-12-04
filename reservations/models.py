@@ -119,6 +119,9 @@ class HistoriqueParametres(models.Model):
         return f"paramètres modifiés le {self.cree_le:%Y-%m-%d %H:%M}"
 
 
+JOURS_SEMAINE = (_("Lundi"), _("Mardi"), _("Mercredi"), _("Jeudi"), _("Vendredi"), _("Samedi"), _("Dimanche"))
+
+
 class PlageHoraire(models.Model):
     """Créneau de rappel (fuseau Africa/Douala). Affiché honnêtement ; n'arrête jamais l'expiration."""
 
@@ -135,6 +138,10 @@ class PlageHoraire(models.Model):
 
     def __str__(self):
         return f"{self.jour} {self.ouverture:%H:%M}-{self.fermeture:%H:%M}"
+
+    @property
+    def libelle_jour(self):
+        return str(JOURS_SEMAINE[self.jour]) if 0 <= self.jour < len(JOURS_SEMAINE) else ""
 
 
 class JourFerme(models.Model):

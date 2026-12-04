@@ -221,6 +221,8 @@ NEVARYS_RESA_JETON_JOURS = env_int("NEVARYS_RESA_JETON_JOURS", 7)  # hypothèse 
 NEVARYS_RESA_ALERTE_RETARD_SECONDES = env_int("NEVARYS_RESA_ALERTE_RETARD_SECONDES", 600)
 # Adresse interne avertie d'une nouvelle demande (outbox ; vide = aucun e-mail équipe). Aucune adresse inventée.
 NEVARYS_RESA_EMAIL_EQUIPE = env("NEVARYS_RESA_EMAIL_EQUIPE", "")
+# Anti-abus technique (pas un seuil commercial) : accusés de réception par adresse e-mail et par 24 h.
+NEVARYS_RESA_ACCUSES_PAR_JOUR = env_int("NEVARYS_RESA_ACCUSES_PAR_JOUR", 3)
 NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES = env_int("NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES", 60)
 NOTCHPAY_BASE_URL = env("NOTCHPAY_BASE_URL", "https://api.notchpay.co")
 NOTCHPAY_PUBLIC_KEY = env("NOTCHPAY_PUBLIC_KEY", "")
@@ -242,7 +244,8 @@ LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {"ligne": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
-    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "ligne"}},
+    "filters": {"sans_secret": {"()": "core.journal.FiltreSansSecret"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "ligne", "filters": ["sans_secret"]}},
     "root": {"handlers": ["console"], "level": "INFO"},
     "loggers": {
         "django.request": {"handlers": ["console"], "level": "WARNING", "propagate": False},

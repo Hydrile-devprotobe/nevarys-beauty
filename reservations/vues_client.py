@@ -25,6 +25,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog.models import Variante
+from core.reseau import ip_client
 from storefront.views import _contexte
 
 from . import securite
@@ -34,6 +35,8 @@ from .models import Origine, ParametresReservation, PlageHoraire
 SESSION_CONFIRMATION = "resa_confirmation"
 SESSION_SUIVI = "resa_suivi"
 DUREE_COOKIE_APPAREIL = 60 * 60 * 24 * 30
+# Code HTTP par motif de refus du service (400 par défaut : saisie).
+STATUTS_REFUS = {"limite": 429, "stock": 409, "prix": 409, "plafond": 409, "idempotence": 409, "occupe": 503}
 
 
 class FormulaireDemande(forms.Form):
@@ -114,10 +117,15 @@ def _secret_appareil(request):
 def reserver(request, sku):
     parametres = _parametres_ou_404()
     variante = Variante.objects.select_related("produit").filter(sku=sku.upper()).first()
-    if variante is None or not rs.reservable(variante, parametres):
+    # En POST, seul le service tranche (rejeu d'abord, puis stock en 409) : la dernière unité retenue par la
+    # première requête d'un double envoi ne doit pas transformer le rejeu en 404.
+    if variante is None or (request.method != "POST" and not rs.reservable(variante, parametres)):
         raise Http404
     produit = variante.produit
-    prix = rs._variante_vendable(variante, rs.marche_principal(), parametres)
+    try:
+        prix = rs._variante_vendable(variante, rs.marche_principal(), parametres)
+    except rs.DemandeRefusee as refus:
+        raise Http404 from refus
     origine = Origine.LIEN_PRODUIT if request.GET.get("o") == "lien" else Origine.FICHE_PRODUIT
     secret = _secret_appareil(request) or securite.nouveau_secret_appareil()
     statut = 200
@@ -142,7 +150,7 @@ def reserver(request, sku):
                         else origine,
                     ),
                     cle_idempotence=d["cle"],
-                    reseau=request.META.get("REMOTE_ADDR", ""),
+                    reseau=securite.reseau_de(ip_client(request)),  # adresse vue par Caddy, pas REMOTE_ADDR
                     secret_appareil=secret,
                 )
             except rs.DemandeRefusee as refus:
@@ -153,10 +161,21 @@ def reserver(request, sku):
                 if refus.code == "prix":
                     form.data = form.data.copy()
                     form.data["prix"] = prix
-                statut = 429 if refus.code == "limite" else 409 if refus.code in ("stock", "prix", "plafond") else 400
+                statut = STATUTS_REFUS.get(refus.code, 400)
             else:
+                if resultat.jeton is None:  # rejeu d'une demande déjà terminée : la session n'est pas écrasée
+                    form.add_error(
+                        None,
+                        _("Cette demande %(r)s est déjà terminée (%(e)s). Pour réserver à nouveau, rechargez la page.")
+                        % {"r": resultat.demande.reference, "e": resultat.demande.get_etat_display()},
+                    )
+                    statut = 409
+            if statut == 200 and request.method == "POST":
+                # Le jeton brut ne reste en session que jusqu'au premier affichage de la confirmation ;
+                # le suivi ne garde que la clé du JetonSuivi (jamais le jeton en clair en base).
                 request.session[SESSION_CONFIRMATION] = resultat.jeton
-                request.session[SESSION_SUIVI] = resultat.jeton
+                trouve = rs.jeton_valide(resultat.jeton)
+                request.session[SESSION_SUIVI] = trouve.pk if trouve else None
                 reponse = redirect("resa_confirmee")
                 reponse.status_code = 303
                 reponse.set_cookie(
@@ -194,14 +213,15 @@ def reserver(request, sku):
     return reponse
 
 
-def _demande_de_session(request, cle):
-    jeton = request.session.get(cle, "")
-    return (rs.demande_par_jeton(jeton), jeton) if jeton else (None, "")
+def _demande_suivie(request):
+    return rs.demande_par_jeton_id(request.session.get(SESSION_SUIVI))
 
 
 @never_cache
 def confirmee(request):
-    demande, jeton = _demande_de_session(request, SESSION_CONFIRMATION)
+    """Affiche une seule fois le lien privé, puis retire le jeton brut de la session (appareil partagé)."""
+    jeton = request.session.pop(SESSION_CONFIRMATION, "")
+    demande = rs.demande_par_jeton(jeton) if jeton else None
     if demande is None:
         return redirect("resa_suivi_page")
     parametres = ParametresReservation.courant()
@@ -227,7 +247,8 @@ def suivi_entree(request, jeton):
     if demande is None:
         reponse = render(request, "reservations/lien_invalide.html", _contexte(request), status=404)
         return _entetes_secrets(reponse, referrer=True)
-    request.session[SESSION_SUIVI] = jeton
+    trouve = rs.jeton_valide(jeton)
+    request.session[SESSION_SUIVI] = trouve.pk if trouve else None
     reponse = redirect("resa_suivi_page")
     reponse.status_code = 303
     return _entetes_secrets(reponse, referrer=True)
@@ -235,7 +256,7 @@ def suivi_entree(request, jeton):
 
 @never_cache
 def suivi(request):
-    demande, _jeton = _demande_de_session(request, SESSION_SUIVI)
+    demande = _demande_suivie(request)
     if demande is None:
         request.session.pop(SESSION_SUIVI, None)
         reponse = render(request, "reservations/lien_invalide.html", _contexte(request), status=404)
@@ -260,7 +281,7 @@ def suivi(request):
 @never_cache
 @require_POST
 def annuler(request):
-    demande, _jeton = _demande_de_session(request, SESSION_SUIVI)
+    demande = _demande_suivie(request)
     if demande is None:
         raise Http404
     if not rs.appareil_d_origine(demande, _secret_appareil(request)):

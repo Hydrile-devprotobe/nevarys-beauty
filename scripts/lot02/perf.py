@@ -17,13 +17,16 @@ import urllib.request
 
 class Navigateur:
     def __init__(self, base, hote):
+        if not base.startswith(("http://127.0.0.1", "http://localhost")):
+            raise SystemExit("mesure réservée à un serveur local (http://127.0.0.1 ou http://localhost)")
         self.base, self.hote = base, hote
         self.jar = http.cookiejar.CookieJar()
         self.ouvreur = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar), SansRedirection)
 
     def requete(self, chemin, donnees=None):
         corps = urllib.parse.urlencode(donnees).encode() if donnees is not None else None
-        req = urllib.request.Request(self.base + chemin, data=corps, headers={"Host": self.hote})
+        # Schéma et hôte vérifiés à la construction (serveur local http uniquement).
+        req = urllib.request.Request(self.base + chemin, data=corps, headers={"Host": self.hote})  # noqa: S310
         if donnees is not None:
             req.add_header("Referer", f"http://{self.hote}{chemin}")
             req.add_header("Origin", f"http://{self.hote}")
@@ -49,8 +52,10 @@ class SansRedirection(urllib.request.HTTPRedirectHandler):
 def resume(nom, durees, statuts):
     durees = sorted(durees)
     p95 = durees[max(0, int(len(durees) * 0.95) - 1)]
-    print(f"{nom:<42} n={len(durees):<4} p50={statistics.median(durees):6.1f} ms  p95={p95:6.1f} ms  "
-          f"max={durees[-1]:6.1f} ms  statuts={sorted(set(statuts))}")
+    print(
+        f"{nom:<42} n={len(durees):<4} p50={statistics.median(durees):6.1f} ms  p95={p95:6.1f} ms  "
+        f"max={durees[-1]:6.1f} ms  statuts={sorted(set(statuts))}"
+    )
     return p95
 
 
@@ -81,9 +86,16 @@ def main():
         _ms, _s, html = client.requete(f"/reserver/{o.sku}/")
         prix = re.search(r'name="prix" value="(\d+)"', html).group(1)
         donnees = {
-            "csrfmiddlewaretoken": client.csrf(html), "quantite": "1", "prenom": "Perf", "nom": "Fictive",
-            "telephone": f"69{i:07d}", "ville": "Douala", "quartier": "Akwa", "email": "",
-            "cle": f"cle-perf-{time.time_ns()}", "prix": prix,
+            "csrfmiddlewaretoken": client.csrf(html),
+            "quantite": "1",
+            "prenom": "Perf",
+            "nom": "Fictive",
+            "telephone": f"69{i:07d}",
+            "ville": "Douala",
+            "quartier": "Akwa",
+            "email": "",
+            "cle": f"cle-perf-{time.time_ns()}",
+            "prix": prix,
         }
         ms, statut, _h = client.requete(f"/reserver/{o.sku}/", donnees)
         return ms, statut

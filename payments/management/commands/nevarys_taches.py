@@ -61,7 +61,7 @@ class Command(BaseCommand):
             except Exception as exc:  # noqa: BLE001 — le processus continue, l'erreur est journalisée
                 journal.exception("passage de tâches en échec")
                 erreur = type(exc).__name__
-            else:
+            if not erreur:  # battement seulement si TOUT le passage a réussi, expiration des réservations comprise
                 try:
                     BATTEMENT.touch()
                 except OSError:
