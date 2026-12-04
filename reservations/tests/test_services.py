@@ -278,11 +278,14 @@ class Transitions(TestCase):
         self.assertEqual(d.etat, Etat.EXPIREE)
         self.assertEqual(reserve(self.variante), 0)
 
-    def test_conversion_bloquee_par_dec274(self):
+    def test_conversion_refusee_sans_habilitation(self):
+        """DEC-274 approuvé : la conversion existe, mais reste refusée côté serveur sans la permission dédiée."""
         with self.assertRaises(rs.ConversionNonAutorisee) as r:
-            rs.convertir_en_commande(self.d.pk, acteur=self.equipe)
-        self.assertEqual(r.exception.code, "dec274")
+            rs.convertir_en_commande(self.d.pk, acteur=self.equipe, zone_id=None, accord_client=True)
+        self.assertEqual(r.exception.code, "permission")
         self.assertEqual(reserve(self.variante), 2)
+        self.d.refresh_from_db()
+        self.assertIsNone(self.d.commande)
 
     def test_evenements_traces(self):
         rs.noter_rappel(self.d.pk, acteur=self.equipe, joint=True)

@@ -85,6 +85,7 @@ def main():
     def envoyer(i):
         _ms, _s, html = client.requete(f"/reserver/{o.sku}/")
         prix = re.search(r'name="prix" value="(\d+)"', html).group(1)
+        promos = re.search(r'name="promos" value="([^"]*)"', html)
         donnees = {
             "csrfmiddlewaretoken": client.csrf(html),
             "quantite": "1",
@@ -96,6 +97,7 @@ def main():
             "email": "",
             "cle": f"cle-perf-{time.time_ns()}",
             "prix": prix,
+            "promos": promos.group(1) if promos else "",
         }
         ms, statut, _h = client.requete(f"/reserver/{o.sku}/", donnees)
         return ms, statut
@@ -114,6 +116,7 @@ def main():
     mesurer("WORKSHOP GET file (30 par page)", lambda i: equipe.requete("/reservations/")[:2])
     mesurer("WORKSHOP GET fiche", lambda i: equipe.requete(fiche)[:2])
     mesurer("WORKSHOP GET réglages", lambda i: equipe.requete("/reservations/reglages/")[:2])
+    mesurer("WORKSHOP GET alertes locales", lambda i: equipe.requete("/reservations/alertes/")[:2])
     pire = max(resultats.values())
     print(f"p95 le plus élevé : {pire:.1f} ms (objectif < 500 ms) : {'OK' if pire < 500 else 'DÉPASSÉ'}")
     raise SystemExit(0 if pire < 500 else 1)

@@ -84,14 +84,16 @@ class Actions(TestCase):
         self.demande.refresh_from_db()
         return self.demande.etat
 
-    def test_fiche_complete_et_conversion_desactivee(self):
+    def test_fiche_complete_et_conversion_apres_confirmation_seulement(self):
+        """DEC-274 approuvé : le formulaire de conversion n'apparaît qu'une fois la demande confirmée ; avant, le
+        serveur refuse quand même (l'interface n'est jamais le seul contrôle)."""
         page = self.nav.get(f"/reservations/{self.demande.pk}/")
         self.assertContains(page, "+237699000111")  # coordonnées visibles de l'équipe habilitée
-        self.assertContains(page, "DEC-274")
-        self.assertContains(page, "disabled")
+        self.assertContains(page, "Confirmez d’abord la demande")
+        self.assertNotContains(page, 'value="convertir"')
         self.assertIn("no-store", page["Cache-Control"])
-        reponse = self.nav.post(self.url, {"action": "convertir"}, follow=True)
-        self.assertContains(reponse, "non autorisée")
+        reponse = self.nav.post(self.url, {"action": "convertir", "accord_client": "1"}, follow=True)
+        self.assertContains(reponse, "Seule une demande confirmée")
         self.assertEqual(self._etat(), Etat.RECUE)
 
     def test_rappel_puis_confirmation(self):
@@ -204,6 +206,12 @@ class Reglages(TestCase):
             "objectif_rappel_minutes": "30",
             "quantite_max": "10",
             "demandes_par_heure_reseau": "20",
+            "part_non_verifiee_pct": "50",
+            "quantite_verification_renforcee": "3",
+            "seuil_alerte_demandes_heure": "30",
+            "reexamen_heures": "48",
+            "prolongation_heures": "24",
+            "prolongations_max": "2",
             "telephone_contact": "",
             "whatsapp_contact": "",
             "message_horaires": "",

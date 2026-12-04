@@ -19,8 +19,11 @@ def catalogue(stock=5, montant=14500, sku="SERUM-30", slug="serum-test"):
 
 
 def activer(**valeurs):
+    """Active le parcours. Par défaut, la part de stock détenable par des demandes non vérifiées est portée à 100 %
+    pour que les tests des autres règles (idempotence, plafond, expiration…) restent indépendants de R-45 ;
+    la règle R-45 (hypothèse pilote 50 %) a ses propres tests, qui la règlent explicitement (test_finalisation)."""
     ParametresReservation.courant()
-    return rs.modifier_parametres({"mode_actif": True, **valeurs}, acteur=None)[0]
+    return rs.modifier_parametres({"mode_actif": True, "part_non_verifiee_pct": 100, **valeurs}, acteur=None)[0]
 
 
 def donnees(sku="SERUM-30", quantite=1, telephone=TEL, **extra):
