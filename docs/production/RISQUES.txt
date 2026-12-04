@@ -134,3 +134,15 @@ R-42  Tests non exécutables en CI (blocage E3, conception traitée en 05 §7 et
       Test d'acceptation : job de tests navigateur exécuté dans la CI sur le commit ; tests humains et lecteurs d'écran restent hors CI.
       Preuve attendue : exécution CI verte incluant le job navigateur, sur le commit concerné.
       Condition de blocage : aucune recette automatisée déclarée sans job vert sur le commit concerné.
+
+--- OUVERTURE LOT 02 (2026-12-04) — fiches manquantes signalées à la clôture du LOT 01 (réserve 5.2) ---
+R-43  Coffrets et Box dans le parcours de réservation : intégrité du stock des composants partagés.
+      Responsable : équipe technique. Lot : 02 (phase C).
+      Test d'acceptation : réservation concurrente d'un coffret et de son composant vendu seul, sur PostgreSQL réel ; détention par composant ; libération exacte ; Box configurable refusée.
+      Preuve attendue : tests de concurrence verts et invariant stock_reserve vérifié après chaque scénario.
+      Condition de blocage : sans preuve, le paramètre coffrets_reservables reste à False (parcours historique intact).
+R-44  DetentionDemande : stock retenu par une demande sans paiement.
+      Responsable : équipe technique et exploitation. Lot : 02 (phases B et C).
+      Test d'acceptation : détention et libération exactement une fois ; expiration dimanche inclus ; invariant stock_reserve = réservations de commande actives + détentions actives ; aucun écart réparé silencieusement.
+      Preuve attendue : tests de concurrence et d'invariants verts ; passe d'expiration testée avec reprise.
+      Condition de blocage : aucun parcours de réservation activable sans ces tests verts.
