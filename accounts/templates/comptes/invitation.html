@@ -1,0 +1,20 @@
+{% extends "comptes/base.html" %}{% load i18n %}
+{% block carte %}
+{% if invalide %}
+<div><h1>{% translate "Invitation indisponible" %}</h1>
+<p class="petit texte-sourdine">{% translate "Ce lien est invalide, déjà utilisé, révoqué ou expiré. Demandez une nouvelle invitation à la personne qui gère l’équipe." %}</p></div>
+{% else %}
+<div><h1>{% translate "Rejoindre l’équipe" %}</h1>
+<p class="petit texte-sourdine">{% blocktranslate with e=email %}Compte nominatif pour {{ e }}.{% endblocktranslate %} {% translate "Rôle(s) proposé(s) :" %} {{ roles|join:", " }}.</p></div>
+<form method="post" class="liste-champs" novalidate>
+  {% csrf_token %}
+  {% include "comptes/_erreurs.html" %}
+  {% include "comptes/_champ.html" with champ=form.prenom %}
+  {% include "comptes/_champ.html" with champ=form.nom %}
+  {% include "comptes/_champ.html" with champ=form.mot_de_passe %}
+  {% include "comptes/_champ.html" with champ=form.confirmation %}
+  <button class="btn btn--bloc" type="submit">{% translate "Créer mon compte" %}</button>
+</form>
+<p class="tres-petit texte-sourdine">{% translate "Étape suivante : connexion puis activation du second facteur. Un compte est personnel : ne le partagez jamais." %}</p>
+{% endif %}
+{% endblock %}

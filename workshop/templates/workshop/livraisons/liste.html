@@ -1,0 +1,22 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Livraisons" %}{% endblock %}
+{% block fil %}{% translate "Livraisons" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Préparation et livraison" %}</h1><p class="petit texte-sourdine">{% translate "Vérification des articles, emballage, livreur, tentatives et retours. Livraison et paiement sont suivis séparément : rien n’est marqué payé à l’expédition ni à la remise." %}</p></div></div>
+{% if simulation %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Démonstration : paiement à la livraison SIMULÉ. Aucun encaissement réel, aucun prestataire." %}</div></div>{% endif %}
+<nav class="onglets" aria-label="{% translate 'Filtrer les livraisons' %}">{% for cle, libelle in filtres %}<a href="?filtre={{ cle }}"{% if filtre == cle %} aria-current="page"{% endif %}>{{ libelle }}</a>{% endfor %}</nav>
+<div class="panneau tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Commandes à livrer" %}</caption>
+<thead><tr><th scope="col">{% translate "Commande" %}</th><th scope="col">{% translate "Ville" %}</th><th scope="col">{% translate "Logistique" %}</th><th scope="col">{% translate "Livraison" %}</th><th scope="col">{% translate "Livreur" %}</th><th scope="col">{% translate "Paiement" %}</th></tr></thead>
+<tbody>{% for c in commandes %}<tr>
+<td data-libelle="{% translate 'Commande' %}" class="num"><a href="{% url 'workshop:livraison' c.reference %}">{{ c.reference }}</a></td>
+<td data-libelle="{% translate 'Ville' %}">{{ c.zone_libelle }}</td>
+<td data-libelle="{% translate 'Logistique' %}">{{ c.get_statut_logistique_display }}</td>
+<td data-libelle="{% translate 'Livraison' %}">{% if c.livraison %}{{ c.livraison.get_statut_display }}{% else %}—{% endif %}</td>
+<td data-libelle="{% translate 'Livreur' %}">{{ c.livraison.coursier.libelle|default:"—" }}</td>
+<td data-libelle="{% translate 'Paiement' %}">{{ c.get_statut_paiement_display }}{% if c.encaissement %} · <span class="statut statut--verif">{{ c.encaissement.get_statut_display }}</span>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="6">{% translate "Aucune commande dans cette vue." %}</td></tr>{% endfor %}</tbody></table></div>
+{% if peut_gerer_coursiers %}<section class="panneau marge-haut" aria-labelledby="titre-livreurs"><header><h2 id="titre-livreurs">{% translate "Livreurs" %}</h2></header><div class="corps">
+<form method="post" action="{% url 'workshop:livraisons_coursier' %}" class="ligne envelopper">{% csrf_token %}<input type="hidden" name="action" value="ajouter"><label for="libelle-coursier">{% translate "Libellé interne" %}</label><input id="libelle-coursier" class="saisie" name="libelle" maxlength="60" required placeholder="{% translate 'Code ou partenaire' %}"><button class="btn btn--compact" type="submit">{% translate "Ajouter" %}</button></form>
+<ul>{% for c in coursiers %}<li class="ligne petit">{{ c.libelle }} {% if c.actif %}<span class="statut statut--ok">{% translate "actif" %}</span>{% else %}<span class="statut statut--neutre">{% translate "inactif" %}</span>{% endif %}<form method="post" action="{% url 'workshop:livraisons_coursier' %}">{% csrf_token %}<input type="hidden" name="action" value="basculer"><input type="hidden" name="coursier" value="{{ c.pk }}"><button class="btn btn--discret btn--compact" type="submit">{% if c.actif %}{% translate "Désactiver" %}{% else %}{% translate "Réactiver" %}{% endif %}</button></form></li>{% empty %}<li class="etat-vide">{% translate "Aucun livreur enregistré." %}</li>{% endfor %}</ul>
+</div></section>{% endif %}
+{% endblock %}

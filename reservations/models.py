@@ -42,6 +42,7 @@ class Origine(models.TextChoices):
     LIEN_PRODUIT = "lien_produit", _("Lien direct produit")
     FICHE_PRODUIT = "fiche_produit", _("Fiche produit")
     APPEL = "appel", _("Appel entrant")
+    WHATSAPP = "whatsapp", _("Message WhatsApp (saisie manuelle)")
     AUTRE = "autre", _("Autre")
 
 
@@ -231,6 +232,12 @@ class DemandeReservation(models.Model):
     cree_par = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
+    # Centre d'appels (LOT 03) : prise en charge exclusive et prochain rappel. Colonnes nullables (ajout seul).
+    agent = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    prise_le = models.DateTimeField(null=True, blank=True)
+    prochain_rappel_le = models.DateTimeField(null=True, blank=True, db_index=True)
     cree_le = models.DateTimeField(auto_now_add=True, db_index=True)
     maj_le = models.DateTimeField(auto_now=True)
 
@@ -473,6 +480,8 @@ class AlerteLocale(models.Model):
     acquittee_par = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
+    # B-15 (LOT 03) : dernière occurrence signalée par e-mail interne (file locale, dédupliquée).
+    notifiee_occurrences = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ["-maj_le"]
@@ -480,3 +489,36 @@ class AlerteLocale(models.Model):
 
     def __str__(self):
         return f"{self.type} ({self.niveau})"
+
+
+class ResultatAppel(models.TextChoices):
+    JOINT = "joint", _("Client joint")
+    INJOIGNABLE = "injoignable", _("Pas de réponse")
+    MESSAGERIE = "messagerie", _("Messagerie vocale")
+    RAPPEL = "rappel", _("Rappel demandé par le client")
+    INVALIDE = "invalide", _("Numéro invalide ou erroné")
+
+
+class CanalAppel(models.TextChoices):
+    TELEPHONE = "telephone", _("Téléphone")
+    WHATSAPP = "whatsapp", _("WhatsApp (manuel, depuis le téléphone de l'équipe)")
+
+
+class AppelDemande(models.Model):
+    """Tentative d'appel horodatée (LOT 03). Note courte, factuelle, sans donnée sensible."""
+
+    demande = models.ForeignKey(DemandeReservation, on_delete=models.PROTECT, related_name="appels")
+    agent = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    resultat = models.CharField(max_length=12, choices=ResultatAppel.choices)
+    canal = models.CharField(max_length=10, choices=CanalAppel.choices, default=CanalAppel.TELEPHONE)
+    note = models.CharField(max_length=120, blank=True)
+    prochain_rappel_le = models.DateTimeField(null=True, blank=True)
+    hors_horaires = models.BooleanField(default=False)
+    le = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-le"]
+        verbose_name = _("appel")
+
+    def __str__(self):
+        return f"appel {self.pk} ({self.resultat})"

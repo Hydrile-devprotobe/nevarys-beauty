@@ -790,6 +790,9 @@ def cycle(maintenant=None):
             NiveauAlerte.CRITIQUE,
         )
     bilan.update(surveiller_affectations(maintenant))
+    from .canal_alertes import signaler  # B-15 : e-mail interne dédupliqué (file locale), désactivé sans adresse
+
+    bilan["resa_alertes_signalees"] = signaler()
     return bilan
 
 

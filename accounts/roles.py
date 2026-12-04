@@ -7,10 +7,27 @@ modification passe par ce fichier, revu en code, puis par
 
 from django.utils.translation import gettext_lazy as _
 
-DIRECTION = "Direction"
+DIRECTION = "Direction"  # administration générale
 CATALOGUE = "Catalogue et Communication"
 LOGISTIQUE = "Logistique"
-NOMS = (DIRECTION, CATALOGUE, LOGISTIQUE)
+# LOT 03 (ajouts, aucun rôle historique retiré ni réduit) :
+ADMINISTRATION = "Administration"
+VENTES = "Ventes et centre d'appels"
+CATALOGUE_STOCK = "Catalogue et stock"
+FINANCE = "Finance"
+LECTURE = "Lecture seule"
+NOMS = (DIRECTION, CATALOGUE, LOGISTIQUE, ADMINISTRATION, VENTES, CATALOGUE_STOCK, FINANCE, LECTURE)
+# Rôle préparé pour l'affiliation (LOT 04) : groupe sans aucune permission, jamais d'accès à WORKSHOP
+# (absent de NOMS : a_acces_workshop le refuse même si le compte est staff).
+AFFILIE = "Affilié (futur)"
+ROLES_SANS_WORKSHOP = (AFFILIE,)
+# Rôles que seule la Direction peut attribuer, retirer, suspendre ou révoquer.
+ROLES_SENSIBLES = (DIRECTION, ADMINISTRATION)
+# Combinaisons refusées à l'attribution (séparation des tâches) : qui déclare un encaissement ne le vérifie pas.
+COMBINAISONS_INTERDITES = (
+    frozenset({FINANCE, LOGISTIQUE}),
+    frozenset({FINANCE, VENTES}),
+)
 
 # Permissions métier portées par le modèle non géré accounts.Habilitation.
 PERMISSIONS = [
@@ -48,6 +65,12 @@ PERMISSIONS = [
     ("rembourser", _("Lancer un remboursement")),
     ("gerer_reglages", _("Gérer les réglages (marchés, zones)")),
     ("gerer_equipe", _("Gérer l'équipe, les rôles et le MFA")),
+    # LOT 03 : livraison, encaissement à la livraison (simulation) et séparation des tâches financières.
+    ("livrer_commandes", _("Affecter un livreur et enregistrer les tentatives de livraison")),
+    ("declarer_encaissements", _("Déclarer un encaissement à la livraison et la remise de caisse")),
+    ("gerer_encaissements", _("Vérifier et rapprocher les encaissements à la livraison (Finance)")),
+    ("approuver_corrections", _("Approuver une correction financière demandée par une autre personne")),
+    ("voir_finance", _("Consulter les encaissements et la finance sans agir")),
 ]
 _TOUTES = [("accounts", code) for code, _libelle in PERMISSIONS]
 
@@ -102,14 +125,65 @@ ROLES = {
             "gerer_inventaire",
         )
     ]
+    + [("accounts", "livrer_commandes"), ("accounts", "declarer_encaissements")]
     + [("demandes_resa", "traiter_demandes"), ("demandes_resa", "convertir_demandes")],
+    ADMINISTRATION: [
+        ("accounts", c)
+        for c in (
+            "acces_workshop",
+            "gerer_equipe",
+            "gerer_reglages",
+            "voir_supervision",
+            "voir_commandes",
+            "voir_stock",
+            "voir_finance",
+        )
+    ],
+    VENTES: [
+        ("accounts", c)
+        for c in (
+            "acces_workshop",
+            "voir_commandes",
+            "voir_coordonnees_clients",
+            "voir_crm",
+            "gerer_messagerie",
+            "gerer_faq",
+            "voir_stock",
+        )
+    ]
+    + [("demandes_resa", "traiter_demandes"), ("demandes_resa", "convertir_demandes")],
+    CATALOGUE_STOCK: [
+        ("accounts", c)
+        for c in (
+            "acces_workshop",
+            "gerer_catalogue",
+            "publier_catalogue",
+            "gerer_medias",
+            "voir_stock",
+            "ajuster_stock",
+            "gerer_inventaire",
+        )
+    ],
+    FINANCE: [
+        ("accounts", c)
+        for c in (
+            "acces_workshop",
+            "voir_commandes",
+            "voir_finance",
+            "rapprocher_paiements",
+            "gerer_encaissements",
+            "approuver_corrections",
+        )
+    ],
+    LECTURE: [("accounts", c) for c in ("acces_workshop", "voir_commandes", "voir_stock", "voir_finance")],
+    AFFILIE: [],
 }
 
 
 def synchroniser_roles(using="default"):
     from django.contrib.auth.models import Group, Permission
 
-    for nom, codes in ROLES.items():
+    for nom, codes in ROLES.items():  # rôles ajoutés au LOT 03 créés ici ; les historiques restent identiques
         groupe, _cree = Group.objects.using(using).get_or_create(name=nom)
         permissions = [
             p
@@ -137,3 +211,14 @@ def a_acces_workshop(user):
         and roles_de(user)
         and user.has_perm("accounts.acces_workshop")
     )
+
+
+def combinaison_refusee(noms):
+    """Retourne la combinaison interdite contenue dans `noms`, ou None. Un affilié ne cumule aucun rôle WORKSHOP."""
+    noms = set(noms)
+    if AFFILIE in noms and noms & set(NOMS):
+        return frozenset({AFFILIE, *(noms & set(NOMS))})
+    for combinaison in COMBINAISONS_INTERDITES:
+        if combinaison <= noms:
+            return combinaison
+    return None

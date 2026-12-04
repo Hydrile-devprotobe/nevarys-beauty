@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "supervision",
     "logistics",
     "reservations",
+    "livraisons",
     "storefront",
     "workshop",
 ]
@@ -210,6 +211,7 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
 # simule (défaut, aucun débit) ou notchpay (clés de test en recette).
 NEVARYS_PAIEMENT_ADAPTATEUR = env("NEVARYS_PAIEMENT_ADAPTATEUR", "simule")
 NEVARYS_BEAUTY_URL = env("NEVARYS_BEAUTY_URL", f"http://{NEVARYS_BEAUTY_HOST}:8000").rstrip("/")
+NEVARYS_WORKSHOP_URL = env("NEVARYS_WORKSHOP_URL", f"http://{NEVARYS_WORKSHOP_HOST}:8000").rstrip("/")
 NEVARYS_RESERVATION_MINUTES = env_int("NEVARYS_RESERVATION_MINUTES", 15)
 NEVARYS_PAIEMENT_DELAI_VERIFICATION = env_int("NEVARYS_PAIEMENT_DELAI_VERIFICATION", 60)  # secondes
 # Demandes de réservation (LOT 02) : clé HMAC DÉDIÉE (jamais dérivée de SECRET_KEY) pour les jetons de suivi,
@@ -226,6 +228,11 @@ NEVARYS_RESA_ACCUSES_PAR_JOUR = env_int("NEVARYS_RESA_ACCUSES_PAR_JOUR", 3)
 # Commande issue d'une réservation (DEC-274) : préparer et expédier SANS paiement confirmé suppose le paiement à la
 # livraison, désactivé tant que la Direction ne l'a pas décidé. Faux : une telle commande attend un paiement.
 NEVARYS_RESA_EXPEDITION_SANS_PAIEMENT = env_bool("NEVARYS_RESA_EXPEDITION_SANS_PAIEMENT", False)
+# LOT 03 (B-16) : paiement à la livraison SIMULÉ (déclaré, vérifié, rapproché). Démonstration uniquement :
+# jamais de paiement marqué réussi, aucun prestataire, aucune dette client. Refusé en production.
+NEVARYS_COD_SIMULATION = env_bool("NEVARYS_COD_SIMULATION", False)
+# LOT 03 (B-15) : alertes internes par e-mail professionnel (file locale ; vide = aucun envoi). Aucune adresse inventée.
+NEVARYS_ALERTES_EMAIL = env("NEVARYS_ALERTES_EMAIL", "")
 NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES = env_int("NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES", 60)
 NOTCHPAY_BASE_URL = env("NOTCHPAY_BASE_URL", "https://api.notchpay.co")
 NOTCHPAY_PUBLIC_KEY = env("NOTCHPAY_PUBLIC_KEY", "")

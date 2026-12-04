@@ -28,6 +28,12 @@ def chemins_libres():
     return frozenset(reverse(nom, urlconf=URLCONF) for nom in VUES_LIBRES)
 
 
+@cache
+def prefixe_invitation():
+    """Acceptation d'invitation (LOT 03) : accessible sans session, le jeton à usage unique fait foi."""
+    return reverse("comptes:invitation", args=["x"], urlconf=URLCONF)[:-2]
+
+
 class StaffAccessMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -36,7 +42,7 @@ class StaffAccessMiddleware:
         if getattr(request, "surface", None) != "workshop":
             return self.get_response(request)
         chemin = request.path_info
-        if chemin in chemins_libres() or chemin.startswith(settings.STATIC_URL):
+        if chemin in chemins_libres() or chemin.startswith((settings.STATIC_URL, prefixe_invitation())):
             return self.get_response(request)
 
         user = request.user

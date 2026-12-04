@@ -1,0 +1,1 @@
+{% autoescape off %}[WORKSHOP] Alerte {{ niveau }} : {{ type }}{% endautoescape %}

@@ -66,6 +66,11 @@ class AuditEvent(models.Model):
         CLIENT_SESSIONS_FERMEES = "client_sessions_fermees", _("Sessions client fermées")
         CLIENT_DONNEES_EXPORTEES = "client_donnees_exportees", _("Données client exportées")
         CLIENT_SUPPRIME = "client_supprime", _("Compte client supprimé et anonymisé")
+        # LOT 03
+        EQUIPE = "equipe", _("Équipe : invitation, rôles, suspension, révocation")
+        CENTRE_APPELS = "centre_appels", _("Centre d'appels")
+        LIVRAISON = "livraison", _("Livraison")
+        ENCAISSEMENT = "encaissement", _("Encaissement à la livraison (simulation)")
 
     cree_le = models.DateTimeField(_("horodatage"), auto_now_add=True, db_index=True)
     acteur = models.ForeignKey(

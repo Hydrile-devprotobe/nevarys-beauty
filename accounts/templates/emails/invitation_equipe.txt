@@ -1,0 +1,12 @@
+{% autoescape off %}Bonjour,
+
+{{ invite_par }} vous invite à rejoindre l'équipe NÉVARYS WORKSHOP.
+Rôle(s) proposé(s) : {{ roles|join:", " }}.
+
+Créez votre compte nominatif avec ce lien personnel, valable 72 heures et utilisable une seule fois :
+{{ lien }}
+
+Vous choisirez votre mot de passe, puis vous activerez le second facteur d'authentification.
+Ne transférez pas ce message. Si vous n'attendiez pas cette invitation, ignorez-le.
+
+NÉVARYS WORKSHOP{% endautoescape %}

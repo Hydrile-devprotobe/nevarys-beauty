@@ -62,3 +62,34 @@ class CodeTotpForm(CodeForm):
             }
         ),
     )
+
+
+class InvitationForm(forms.Form):
+    prenom = forms.CharField(
+        label=_("Prénom"),
+        max_length=150,
+        widget=forms.TextInput(attrs={"class": "saisie", "autocomplete": "given-name"}),
+    )
+    nom = forms.CharField(
+        label=_("Nom"),
+        max_length=150,
+        required=False,
+        widget=forms.TextInput(attrs={"class": "saisie", "autocomplete": "family-name"}),
+    )
+    mot_de_passe = forms.CharField(
+        label=_("Mot de passe"),
+        strip=False,
+        help_text=_("12 caractères minimum, propre à NÉVARYS."),
+        widget=forms.PasswordInput(attrs={"class": "saisie", "autocomplete": "new-password"}),
+    )
+    confirmation = forms.CharField(
+        label=_("Confirmation du mot de passe"),
+        strip=False,
+        widget=forms.PasswordInput(attrs={"class": "saisie", "autocomplete": "new-password"}),
+    )
+
+    def clean(self):
+        d = super().clean()
+        if d.get("mot_de_passe") and d.get("mot_de_passe") != d.get("confirmation"):
+            self.add_error("confirmation", _("Les deux mots de passe diffèrent."))
+        return d

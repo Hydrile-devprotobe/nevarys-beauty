@@ -658,6 +658,43 @@ SECTIONS = (
         _("Profil du marché, zones livrables, textes légaux et configuration en lecture."),
         vue="workshop:reglages",
     ),
+    # LOT 03
+    Section(
+        "centre_appels",
+        _("Centre d’appels"),
+        "telephone",
+        "demandes_resa.traiter_demandes",
+        _("File priorisée des rappels, prise en charge, tentatives horodatées, prochain rappel et horaires."),
+        vue="workshop:centre_appels",
+        lot="LOT 03",
+    ),
+    Section(
+        "livraisons",
+        _("Livraisons"),
+        "camion",
+        "accounts.livrer_commandes",
+        _("Vérification, emballage, livreur, tentatives, échecs et retours au dépôt."),
+        vue="workshop:livraisons",
+        lot="LOT 03",
+    ),
+    Section(
+        "encaissements",
+        _("Encaissements à la livraison"),
+        "tableau",
+        "accounts.voir_finance",
+        _("Simulation : dû, déclaré, vérifié, rapproché, écarts et corrections à double validation."),
+        vue="workshop:encaissements",
+        lot="LOT 03",
+    ),
+    Section(
+        "affilies",
+        _("Affiliés"),
+        "utilisateur",
+        "accounts.gerer_equipe",
+        _("Préparé pour un lot ultérieur : aucune affiliation, aucun lien ni aucune commission n’est actif."),
+        vue=None,
+        lot="04",
+    ),
 )
 PAR_CLE = {s.cle: s for s in SECTIONS}
 

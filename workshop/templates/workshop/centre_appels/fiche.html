@@ -1,0 +1,14 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Fiche client par numéro" %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:centre_appels' %}">{% translate "Centre d’appels" %}</a> / {% translate "Fiche client" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Fiche client par numéro" %}</h1><p class="petit texte-sourdine">{% translate "Numéro complet obligatoire. Les fiches ne sont jamais fusionnées automatiquement : deux personnes peuvent partager un téléphone. Consultation journalisée." %}</p></div></div>
+<form method="get" class="ligne envelopper panneau corps" role="search"><label for="numero">{% translate "Numéro de téléphone complet" %}</label><input id="numero" name="numero" class="saisie" inputmode="tel" autocomplete="off" value="{{ numero }}" required minlength="9" maxlength="20"><button class="btn" type="submit">{% translate "Rechercher" %}</button></form>
+{% if refus %}<div class="avis avis--erreur marge-haut" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{{ refus }}</div></div>{% endif %}
+{% if resultat %}
+<section class="panneau marge-haut" aria-labelledby="titre-demandes"><header><h2 id="titre-demandes">{% translate "Demandes de réservation" %}</h2></header><div class="corps"><ul>
+{% for d in resultat.demandes %}<li class="petit"><a href="{% url 'workshop:reservation' d.pk %}">{{ d.reference }}</a> · {{ d.prenom }} {{ d.nom }} · {{ d.get_etat_display }} · {{ d.cree_le|date:"j M Y" }}</li>{% empty %}<li class="etat-vide">{% translate "Aucune demande." %}</li>{% endfor %}</ul></div></section>
+<section class="panneau marge-haut" aria-labelledby="titre-commandes"><header><h2 id="titre-commandes">{% translate "Commandes" %}</h2></header><div class="corps"><ul>
+{% for c in resultat.commandes %}<li class="petit"><a href="{% url 'workshop:commande' c.reference %}">{{ c.reference }}</a> · {{ c.nom }} · {{ c.get_statut_paiement_display }} · {{ c.get_statut_logistique_display }} · {{ c.cree_le|date:"j M Y" }}</li>{% empty %}<li class="etat-vide">{% translate "Aucune commande." %}</li>{% endfor %}</ul></div></section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% blocktranslate with r=commande.reference %}Livraison {{ r }}{% endblocktranslate %}{% endblock %}
+{% block fil %}<a href="{% url 'workshop:livraisons' %}">{% translate "Livraisons" %}</a> / {{ commande.reference }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% blocktranslate with r=commande.reference %}Livraison {{ r }}{% endblocktranslate %}</h1>
+<p class="petit texte-sourdine">{{ commande.zone_libelle }}{% if voir_coordonnees %} · {{ commande.quartier }}{% if commande.repere %} · {{ commande.repere }}{% endif %}{% endif %} · <a href="{% url 'workshop:commande' commande.reference %}">{% translate "Fiche commande" %}</a></p></div></div>
+<dl class="panneau corps grille-infos">
+<div><dt>{% translate "Logistique" %}</dt><dd>{{ commande.get_statut_logistique_display }}</dd></div>
+<div><dt>{% translate "Livraison" %}</dt><dd>{% if livraison %}{{ livraison.get_statut_display }}{% else %}{% translate "non commencée" %}{% endif %}</dd></div>
+<div><dt>{% translate "Paiement" %}</dt><dd>{{ commande.get_statut_paiement_display }}</dd></div>
+<div><dt>{% translate "Montant total" %}</dt><dd class="num">{{ commande.total }} FCFA</dd></div>
+</dl>
+{% if peut_preparer and commande.statut_logistique == "en_preparation" %}
+<section class="panneau marge-haut" aria-labelledby="titre-prep"><header><h2 id="titre-prep">{% translate "Préparation" %}</h2></header><div class="corps ligne envelopper">
+{% if not livraison.articles_verifies_le %}<form method="post">{% csrf_token %}<button class="btn" name="action" value="verifier_articles">{% translate "Articles vérifiés" %}</button></form>{% else %}<span class="statut statut--ok">{% translate "Articles vérifiés" %}</span>{% endif %}
+{% if livraison.articles_verifies_le and not livraison.emballee_le %}<form method="post">{% csrf_token %}<button class="btn" name="action" value="emballer">{% translate "Colis emballé" %}</button></form>{% elif livraison.emballee_le %}<span class="statut statut--ok">{% translate "Colis emballé" %}</span>{% endif %}
+<p class="petit texte-sourdine">{% translate "L’expédition se fait depuis la fiche commande (étape historique inchangée)." %}</p>
+</div></section>{% endif %}
+{% if peut_livrer and commande.statut_logistique in "en_preparation expediee" and livraison.statut != "livree" and livraison.statut != "retour" and livraison.statut != "retournee" %}
+<section class="panneau marge-haut" aria-labelledby="titre-livreur"><header><h2 id="titre-livreur">{% translate "Livreur" %}</h2></header><div class="corps">
+<form method="post" class="ligne envelopper">{% csrf_token %}<input type="hidden" name="action" value="affecter"><label for="coursier">{% translate "Livreur" %}</label><select id="coursier" name="coursier" class="saisie">{% for c in coursiers %}<option value="{{ c.pk }}"{% if livraison.coursier_id == c.pk %} selected{% endif %}>{{ c.libelle }}</option>{% empty %}<option value="">{% translate "Aucun livreur actif" %}</option>{% endfor %}</select><button class="btn btn--compact" type="submit">{% translate "Affecter" %}</button></form>
+</div></section>{% endif %}
+{% if peut_livrer and commande.statut_logistique == "expediee" and livraison.statut in "en_cours echec" %}
+<section class="panneau marge-haut" aria-labelledby="titre-tentative"><header><h2 id="titre-tentative">{% translate "Tentative de livraison" %}</h2></header><div class="corps">
+<form method="post" class="liste-champs">{% csrf_token %}<input type="hidden" name="action" value="tentative"><input type="hidden" name="cle" value="{{ cle }}">
+<fieldset class="champ"><legend>{% translate "Résultat" %}</legend>{% for v, l in resultats %}<label class="case"><input type="radio" name="resultat" value="{{ v }}" required> {{ l }}</label>{% endfor %}</fieldset>
+<div class="champ"><label for="preuve">{% translate "Preuve minimale (si remise)" %}</label><select id="preuve" name="preuve" class="saisie"><option value="">—</option>{% for v, l in preuves %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select><span class="aide">{% translate "Aucune photo, signature ni pièce d’identité n’est conservée." %}</span></div>
+<div class="champ"><label for="commentaire">{% translate "Commentaire (sans donnée personnelle)" %}</label><input id="commentaire" name="commentaire" class="saisie" maxlength="120"></div>
+<button class="btn" type="submit">{% translate "Enregistrer la tentative" %}</button></form>
+{% if livraison.statut == "echec" %}<form method="post" class="liste-champs marge-haut">{% csrf_token %}<input type="hidden" name="action" value="retour"><label for="motif-retour">{% translate "Motif du retour" %}</label><input id="motif-retour" name="motif" class="saisie" required minlength="5" maxlength="200"><button class="btn btn--discret" type="submit">{% translate "Organiser le retour au dépôt" %}</button></form>{% endif %}
+</div></section>{% endif %}
+{% if peut_preparer and livraison.statut == "retour" %}
+<section class="panneau marge-haut" aria-labelledby="titre-retour"><header><h2 id="titre-retour">{% translate "Réception du retour" %}</h2></header><div class="corps">
+<form method="post" class="liste-champs">{% csrf_token %}<input type="hidden" name="action" value="recevoir_retour">
+<fieldset class="champ"><legend>{% translate "Contrôle du colis" %}</legend><label class="case"><input type="radio" name="conforme" value="1" required> {{ _("Conforme : remettre en stock") }}</label><label class="case"><input type="radio" name="conforme" value="0"> {{ _("Non conforme : ne pas remettre en stock") }}</label></fieldset>
+<label for="motif-controle">{% translate "Résultat du contrôle" %}</label><input id="motif-controle" name="motif" class="saisie" required minlength="5" maxlength="200">
+<button class="btn" type="submit">{% translate "Enregistrer la réception" %}</button><p class="aide">{% translate "Aucun remboursement automatique ; aucune somme n’est réclamée au client." %}</p></form>
+</div></section>{% endif %}
+{% if encaissement %}
+<section class="panneau marge-haut" aria-labelledby="titre-cod"><header><h2 id="titre-cod">{% translate "Paiement à la livraison (simulation)" %}</h2></header><div class="corps">
+<p><span class="statut statut--verif">{{ encaissement.get_statut_display }}</span> · {% translate "Dû :" %} <span class="num">{{ encaissement.montant_du }} FCFA</span>{% if encaissement.montant_declare is not None %} · {% translate "Déclaré :" %} <span class="num">{{ encaissement.montant_declare }} FCFA</span>{% endif %}{% if encaissement.montant_recu is not None %} · {% translate "Reçu :" %} <span class="num">{{ encaissement.montant_recu }} FCFA</span>{% endif %}</p>
+{% if simulation and peut_declarer and encaissement.statut == "du" and livraison.statut == "livree" %}
+<form method="post" class="liste-champs">{% csrf_token %}<input type="hidden" name="action" value="declarer"><input type="hidden" name="cle" value="{{ cle }}">
+<div class="champ"><label for="montant">{% translate "Montant encaissé (FCFA, entier)" %}</label><input id="montant" name="montant" class="saisie" inputmode="numeric" pattern="[0-9]*" required></div>
+<div class="champ"><label for="mode">{% translate "Mode déclaré" %}</label><select id="mode" name="mode" class="saisie">{% for v, l in modes %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+<div class="champ"><label for="reference">{% translate "Référence (facultative, jamais de code PIN)" %}</label><input id="reference" name="reference" class="saisie" maxlength="60" autocomplete="off"></div>
+<button class="btn" type="submit">{% translate "Déclarer l’encaissement" %}</button><p class="aide">{% translate "Une déclaration n’est pas un paiement : la Finance vérifie puis une autre personne rapproche." %}</p></form>{% endif %}
+</div></section>{% endif %}
+<section class="panneau marge-haut" aria-labelledby="titre-tentatives"><header><h2 id="titre-tentatives">{% translate "Historique des tentatives" %}</h2></header><div class="corps"><ul>
+{% for t in tentatives %}<li class="petit">{{ t.le|date:"j M Y, H:i" }} · {% blocktranslate with n=t.numero %}Tentative {{ n }}{% endblocktranslate %} · {{ t.get_resultat_display }}{% if t.preuve %} · {{ t.get_preuve_display }}{% endif %}{% if t.commentaire %} · {{ t.commentaire }}{% endif %}</li>{% empty %}<li class="etat-vide">{% translate "Aucune tentative." %}</li>{% endfor %}</ul></div></section>
+{% endblock %}

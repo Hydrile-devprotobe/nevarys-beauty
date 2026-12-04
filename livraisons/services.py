@@ -1,0 +1,499 @@
+"""Services de livraison et d'encaissement à la livraison simulé (LOT 03, phase E).
+
+Contrôles serveur systématiques : permission, état sous verrou, idempotence, séparation des personnes.
+Ordre des verrous : Commande → Livraison → Encaissement → CorrectionEncaissement (→ Variante via inventory).
+"""
+
+from django.conf import settings
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+from django.utils.translation import gettext as _
+
+from operations.models import AuditEvent, journaliser
+from orders import services as commandes
+from orders.models import Canal, Commande, StatutLogistique, StatutPaiement
+
+from .models import (
+    CorrectionEncaissement,
+    Coursier,
+    Encaissement,
+    Livraison,
+    ModeDeclare,
+    Preuve,
+    Resultat,
+    StatutCorrection,
+    StatutEncaissement,
+    StatutLivraison,
+    TentativeLivraison,
+)
+
+TENTATIVES_MAX = 3  # hypothèse pilote configurable en code, à valider par la logistique
+
+
+class LivraisonRefusee(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+def simulation_active():
+    return bool(settings.NEVARYS_COD_SIMULATION)
+
+
+def _exiger(acteur, perm):
+    if not acteur.has_perm(perm):
+        raise LivraisonRefusee("permission", _("Action non autorisée pour votre rôle."))
+
+
+def _texte(valeur, maximum):
+    return " ".join((valeur or "").split())[:maximum]
+
+
+def _verrouiller(commande_id):
+    """Commande puis livraison (créée au besoin), dans l'ordre global."""
+    commande = Commande.objects.select_for_update().get(pk=commande_id)
+    livraison, _cree = Livraison.objects.get_or_create(commande=commande)
+    livraison = Livraison.objects.select_for_update().get(pk=livraison.pk)
+    return commande, livraison
+
+
+def cod_attendu(commande):
+    """Commande non payée issue d'une réservation : seul cas où un encaissement à la livraison est simulé."""
+    return (
+        simulation_active()
+        and commande.canal == Canal.RESA
+        and commande.statut_paiement == StatutPaiement.EN_ATTENTE
+        and not commande.annulee_le
+    )
+
+
+def _evenement(commande, type_evt, libelle, acteur):
+    commandes.evenement(commande, type_evt, libelle, acteur.get_username())
+
+
+# --- Préparation ------------------------------------------------------------------------------------------
+
+
+def verifier_articles(commande_id, *, acteur):
+    _exiger(acteur, "accounts.traiter_expeditions")
+    with transaction.atomic():
+        commande, livraison = _verrouiller(commande_id)
+        if commande.annulee_le or commande.statut_logistique != StatutLogistique.EN_PREPARATION:
+            raise LivraisonRefusee("etat", _("Vérification possible seulement pendant la préparation."))
+        if livraison.articles_verifies_le:
+            return livraison
+        livraison.articles_verifies_le, livraison.articles_verifies_par = timezone.now(), acteur
+        livraison.save(update_fields=["articles_verifies_le", "articles_verifies_par", "maj_le"])
+        _evenement(commande, "articles_verifies", _("Articles vérifiés"), acteur)
+        journaliser(AuditEvent.Action.LIVRAISON, acteur=acteur, cible=commande, operation="articles_verifies")
+    return livraison
+
+
+def emballer(commande_id, *, acteur):
+    _exiger(acteur, "accounts.traiter_expeditions")
+    with transaction.atomic():
+        commande, livraison = _verrouiller(commande_id)
+        if commande.annulee_le or commande.statut_logistique != StatutLogistique.EN_PREPARATION:
+            raise LivraisonRefusee("etat", _("Emballage possible seulement pendant la préparation."))
+        if not livraison.articles_verifies_le:
+            raise LivraisonRefusee("ordre", _("Vérifiez d'abord les articles."))
+        if livraison.emballee_le:
+            return livraison
+        livraison.emballee_le, livraison.emballee_par = timezone.now(), acteur
+        livraison.save(update_fields=["emballee_le", "emballee_par", "maj_le"])
+        _evenement(commande, "emballee", _("Colis emballé"), acteur)
+        journaliser(AuditEvent.Action.LIVRAISON, acteur=acteur, cible=commande, operation="emballee")
+    return livraison
+
+
+def affecter_coursier(commande_id, *, acteur, coursier_id):
+    _exiger(acteur, "accounts.livrer_commandes")
+    with transaction.atomic():
+        commande, livraison = _verrouiller(commande_id)
+        if commande.annulee_le or commande.statut_logistique not in (
+            StatutLogistique.EN_PREPARATION,
+            StatutLogistique.EXPEDIEE,
+        ):
+            raise LivraisonRefusee("etat", _("Affectation possible pendant la préparation ou la livraison."))
+        if livraison.statut in (StatutLivraison.LIVREE, StatutLivraison.RETOUR, StatutLivraison.RETOURNEE):
+            raise LivraisonRefusee("etat", _("Livraison terminée : aucune nouvelle affectation."))
+        coursier = Coursier.objects.filter(pk=coursier_id, actif=True).first()
+        if coursier is None:
+            raise LivraisonRefusee("coursier", _("Livreur inconnu ou inactif."))
+        avant = livraison.coursier.libelle if livraison.coursier else ""
+        livraison.coursier, livraison.affectee_le = coursier, timezone.now()
+        livraison.save(update_fields=["coursier", "affectee_le", "maj_le"])
+        _evenement(commande, "coursier", _("Livreur affecté : %(c)s") % {"c": coursier.libelle}, acteur)
+        journaliser(
+            AuditEvent.Action.LIVRAISON,
+            acteur=acteur,
+            cible=commande,
+            operation="coursier",
+            avant=avant,
+            apres=coursier.libelle,
+        )
+    return livraison
+
+
+def pret_a_expedier(commande):
+    """Lecture seule pour l'affichage ; l'expédition historique reste le point de contrôle (workshop/commandes)."""
+    livraison = getattr(commande, "livraison", None)
+    return bool(livraison and livraison.articles_verifies_le and livraison.emballee_le)
+
+
+def noter_expedition(commande):
+    """Appelé dans la transaction de l'expédition historique (Commande déjà verrouillée)."""
+    livraison, _cree = Livraison.objects.get_or_create(commande=commande)
+    Livraison.objects.filter(pk=livraison.pk).update(statut=StatutLivraison.EN_COURS, maj_le=timezone.now())
+    if cod_attendu(commande):
+        Encaissement.objects.get_or_create(commande=commande, defaults={"montant_du": commande.total})
+
+
+# --- Tentatives, retour ------------------------------------------------------------------------------------
+
+
+def enregistrer_tentative(commande_id, *, acteur, resultat, cle, preuve="", commentaire=""):
+    """Une tentative par clé (double clic, réseau instable) ; le rejeu renvoie la tentative existante."""
+    _exiger(acteur, "accounts.livrer_commandes")
+    if resultat not in Resultat.values:
+        raise LivraisonRefusee("resultat", _("Résultat inconnu."))
+    if resultat == Resultat.LIVREE and preuve not in Preuve.values:
+        raise LivraisonRefusee("preuve", _("Indiquez la preuve minimale de remise."))
+    cle = _texte(cle, 64)
+    if not cle:
+        raise LivraisonRefusee("cle", _("Requête incomplète : rechargez la page."))
+    with transaction.atomic():
+        commande, livraison = _verrouiller(commande_id)
+        existante = TentativeLivraison.objects.filter(cle_idempotence=cle).first()
+        if existante:
+            if existante.livraison_id != livraison.pk or existante.resultat != resultat:
+                raise LivraisonRefusee("rejeu", _("Cette action a déjà été enregistrée différemment."))
+            return existante
+        if commande.annulee_le or commande.statut_logistique != StatutLogistique.EXPEDIEE:
+            raise LivraisonRefusee("etat", _("Tentative possible seulement pour une commande expédiée."))
+        if livraison.statut not in (StatutLivraison.EN_COURS, StatutLivraison.ECHEC):
+            raise LivraisonRefusee("etat", _("Livraison déjà terminée ou en retour."))
+        if livraison.coursier_id is None:
+            raise LivraisonRefusee("coursier", _("Affectez d'abord un livreur."))
+        numero = livraison.tentatives.count() + 1
+        if numero > TENTATIVES_MAX:
+            raise LivraisonRefusee("max", _("Nombre maximal de tentatives atteint : organisez le retour."))
+        encaissement = Encaissement.objects.select_for_update().filter(commande=commande).first()
+        paye = commande.statut_paiement == StatutPaiement.PAYE
+        if resultat == Resultat.LIVREE and not paye and encaissement is None:
+            # Ni paiement confirmé ni encaissement simulé : la livraison historique exige toujours le paiement.
+            raise LivraisonRefusee("paiement", _("Remise impossible : paiement non confirmé."))
+        tentative = TentativeLivraison.objects.create(
+            livraison=livraison,
+            numero=numero,
+            resultat=resultat,
+            preuve=preuve if resultat == Resultat.LIVREE else "",
+            commentaire=_texte(commentaire, 120),
+            par=acteur,
+            cle_idempotence=cle,
+        )
+        if resultat == Resultat.LIVREE:
+            livraison.statut = StatutLivraison.LIVREE
+            commande.statut_logistique, commande.livree_le = StatutLogistique.LIVREE, timezone.now()
+            commande.save(update_fields=["statut_logistique", "livree_le", "maj_le"])
+            if paye:
+                # Commande payée : effets historiques de la livraison (messages, points, parrainage).
+                from loyalty import parrainage
+                from loyalty import services as fidelite
+                from operations.outbox import mettre_en_file
+
+                mettre_en_file("livraison", f"livraison:{commande.pk}", commande.email, commande=str(commande.pk))
+                fidelite.crediter_livraison(commande)
+                parrainage.convertir(commande)
+            # Non payée (simulation) : aucun point, aucune récompense, statut de paiement inchangé.
+        else:
+            livraison.statut = StatutLivraison.ECHEC
+            if resultat == Resultat.REFUS and encaissement and encaissement.statut == StatutEncaissement.DU:
+                encaissement.statut = StatutEncaissement.REFUSE
+                encaissement.save(update_fields=["statut", "maj_le"])
+        livraison.save(update_fields=["statut", "maj_le"])
+        _evenement(
+            commande,
+            f"tentative_{resultat}",
+            _("Tentative %(n)d : %(r)s") % {"n": numero, "r": tentative.get_resultat_display()},
+            acteur,
+        )
+        journaliser(
+            AuditEvent.Action.LIVRAISON, acteur=acteur, cible=commande, operation="tentative", resultat=resultat
+        )
+    return tentative
+
+
+def organiser_retour(commande_id, *, acteur, motif):
+    _exiger(acteur, "accounts.livrer_commandes")
+    motif = _texte(motif, 200)
+    if len(motif) < 5:
+        raise LivraisonRefusee("motif", _("Indiquez le motif du retour."))
+    with transaction.atomic():
+        commande, livraison = _verrouiller(commande_id)
+        if livraison.statut != StatutLivraison.ECHEC:
+            raise LivraisonRefusee("etat", _("Retour possible seulement après une tentative échouée."))
+        livraison.statut = StatutLivraison.RETOUR
+        livraison.save(update_fields=["statut", "maj_le"])
+        Encaissement.objects.filter(
+            commande=commande, statut__in=[StatutEncaissement.DU, StatutEncaissement.REFUSE]
+        ).update(statut=StatutEncaissement.RETOURNE, maj_le=timezone.now())
+        _evenement(commande, "retour", _("Retour vers le dépôt : %(m)s") % {"m": motif[:120]}, acteur)
+        journaliser(AuditEvent.Action.LIVRAISON, acteur=acteur, cible=commande, operation="retour", motif=motif)
+    return livraison
+
+
+def recevoir_retour(commande_id, *, acteur, conforme, motif):
+    """Colis revenu au dépôt. Remise en stock seulement après contrôle conforme, motivée et tracée ;
+    jamais automatique, jamais de remboursement automatique."""
+    _exiger(acteur, "accounts.traiter_expeditions")
+    motif = _texte(motif, 200)
+    if len(motif) < 5:
+        raise LivraisonRefusee("motif", _("Indiquez le résultat du contrôle."))
+    from inventory import services as stock
+    from inventory.models import TypeMouvement
+
+    with transaction.atomic():
+        commande, livraison = _verrouiller(commande_id)
+        if livraison.statut != StatutLivraison.RETOUR:
+            raise LivraisonRefusee("etat", _("Aucun retour en cours pour cette commande."))
+        livraison.statut = StatutLivraison.RETOURNEE
+        livraison.retour_recu_le, livraison.retour_recu_par = timezone.now(), acteur
+        livraison.retour_remis_en_stock = bool(conforme)
+        livraison.save(update_fields=["statut", "retour_recu_le", "retour_recu_par", "retour_remis_en_stock", "maj_le"])
+        if conforme:
+            for variante_id, quantite in _besoins(commande):
+                stock.ajuster(
+                    variante_id,
+                    quantite,
+                    TypeMouvement.RETOUR_INSPECTE,
+                    f"Retour livraison {commande.reference} : {motif}",
+                    auteur=acteur,
+                )
+        _evenement(
+            commande,
+            "retour_recu",
+            _("Colis revenu : %(e)s") % {"e": _("remis en stock") if conforme else _("non remis en stock")},
+            acteur,
+        )
+        journaliser(
+            AuditEvent.Action.LIVRAISON,
+            acteur=acteur,
+            cible=commande,
+            operation="retour_recu",
+            conforme=bool(conforme),
+            motif=motif,
+        )
+    return livraison
+
+
+def _besoins(commande):
+    """Unités physiques de toute la commande (coffret → composants), triées par variante : ordre des verrous."""
+    from collections import Counter
+
+    total = Counter()
+    for ligne in commande.lignes.select_related("variante__produit"):
+        total.update(commandes.besoins_de(ligne.variante, ligne.quantite, ligne.selection))
+    return sorted(total.items())
+
+
+# --- Encaissement simulé -----------------------------------------------------------------------------------
+
+
+def _exiger_simulation():
+    if not simulation_active():
+        raise LivraisonRefusee("desactive", _("Paiement à la livraison non activé (décision B-16 en attente)."))
+
+
+def _verrouiller_encaissement(commande_id):
+    commande, livraison = _verrouiller(commande_id)
+    encaissement = Encaissement.objects.select_for_update().filter(commande=commande).first()
+    if encaissement is None:
+        raise LivraisonRefusee("absent", _("Aucun encaissement à la livraison pour cette commande."))
+    return commande, livraison, encaissement
+
+
+def declarer(commande_id, *, acteur, montant, mode, reference="", cle):
+    """Le livreur (ou la logistique) déclare ce qu'il a encaissé. Déclaration ≠ paiement : rien n'est marqué payé."""
+    _exiger_simulation()
+    _exiger(acteur, "accounts.declarer_encaissements")
+    if mode not in ModeDeclare.values:
+        raise LivraisonRefusee("mode", _("Mode d'encaissement inconnu."))
+    if not isinstance(montant, int) or montant <= 0:
+        raise LivraisonRefusee("montant", _("Montant entier en FCFA, supérieur à zéro."))
+    cle = _texte(cle, 64)
+    if not cle:
+        raise LivraisonRefusee("cle", _("Requête incomplète : rechargez la page."))
+    with transaction.atomic():
+        commande, livraison, encaissement = _verrouiller_encaissement(commande_id)
+        if encaissement.cle_declaration:
+            if encaissement.cle_declaration == cle and encaissement.montant_declare == montant:
+                return encaissement  # rejeu exact : aucun double encaissement
+            raise LivraisonRefusee("double", _("Encaissement déjà déclaré : toute modification passe par la Finance."))
+        if encaissement.statut != StatutEncaissement.DU:
+            raise LivraisonRefusee(
+                "etat", _("Rien à déclarer dans l'état « %(e)s ».") % {"e": encaissement.get_statut_display()}
+            )
+        if livraison.statut != StatutLivraison.LIVREE:
+            raise LivraisonRefusee("livraison", _("Déclaration possible seulement après la remise au client."))
+        encaissement.montant_declare, encaissement.mode_declare = montant, mode
+        encaissement.reference_declaree = _texte(reference, 60)
+        encaissement.declare_par, encaissement.declare_le = acteur, timezone.now()
+        encaissement.cle_declaration = cle
+        encaissement.statut = StatutEncaissement.DECLARE
+        try:
+            with transaction.atomic():
+                encaissement.save()
+        except IntegrityError as exc:
+            raise LivraisonRefusee("double", _("Cette déclaration a déjà été utilisée.")) from exc
+        _evenement(commande, "encaissement_declare", _("Encaissement déclaré (simulation, non vérifié)"), acteur)
+        journaliser(
+            AuditEvent.Action.ENCAISSEMENT,
+            acteur=acteur,
+            cible=commande,
+            operation="declaration",
+            montant=montant,
+            mode=mode,
+            simulation=True,
+        )
+    return encaissement
+
+
+def _statut_selon_montants(encaissement):
+    if encaissement.montant_recu == encaissement.montant_du == encaissement.montant_declare:
+        return StatutEncaissement.VERIFIE
+    return StatutEncaissement.ECART
+
+
+def verifier(commande_id, *, acteur, montant_recu):
+    """La Finance constate les fonds remis (caisse). Personne ne vérifie sa propre déclaration."""
+    _exiger_simulation()
+    _exiger(acteur, "accounts.gerer_encaissements")
+    if not isinstance(montant_recu, int) or montant_recu < 0:
+        raise LivraisonRefusee("montant", _("Montant entier en FCFA."))
+    with transaction.atomic():
+        commande, _l, encaissement = _verrouiller_encaissement(commande_id)
+        if encaissement.statut != StatutEncaissement.DECLARE:
+            raise LivraisonRefusee("etat", _("Vérification possible seulement pour un encaissement déclaré."))
+        if encaissement.declare_par_id == acteur.pk:
+            raise LivraisonRefusee(
+                "separation",
+                _("Séparation des tâches : la personne qui a déclaré ne vérifie pas. Opération suspendue."),
+            )
+        encaissement.montant_recu = montant_recu
+        encaissement.verifie_par, encaissement.verifie_le = acteur, timezone.now()
+        encaissement.statut = _statut_selon_montants(encaissement)
+        encaissement.save()
+        _evenement(
+            commande,
+            "encaissement_verifie",
+            _("Encaissement vérifié (simulation)")
+            if encaissement.statut == StatutEncaissement.VERIFIE
+            else _("Écart constaté à la vérification (simulation)"),
+            acteur,
+        )
+        journaliser(
+            AuditEvent.Action.ENCAISSEMENT,
+            acteur=acteur,
+            cible=commande,
+            operation="verification",
+            montant_recu=montant_recu,
+            statut=encaissement.statut,
+            simulation=True,
+        )
+    return encaissement
+
+
+def rapprocher(commande_id, *, acteur, reference):
+    """Rapprochement : une troisième personne (ni déclarant, ni vérificateur). Ne marque jamais la commande payée."""
+    _exiger_simulation()
+    _exiger(acteur, "accounts.gerer_encaissements")
+    reference = _texte(reference, 60)
+    if not reference:
+        raise LivraisonRefusee("reference", _("Indiquez la référence du relevé ou du bordereau de caisse."))
+    with transaction.atomic():
+        commande, _l, encaissement = _verrouiller_encaissement(commande_id)
+        if encaissement.statut != StatutEncaissement.VERIFIE:
+            raise LivraisonRefusee("etat", _("Rapprochement possible seulement après vérification sans écart."))
+        if acteur.pk in (encaissement.declare_par_id, encaissement.verifie_par_id):
+            raise LivraisonRefusee(
+                "separation",
+                _("Séparation des tâches : le rapprochement revient à une autre personne. Opération suspendue."),
+            )
+        encaissement.rapproche_par, encaissement.rapproche_le = acteur, timezone.now()
+        encaissement.reference_rapprochement = reference
+        encaissement.statut = StatutEncaissement.RAPPROCHE
+        encaissement.save()
+        _evenement(commande, "encaissement_rapproche", _("Encaissement rapproché (simulation)"), acteur)
+        journaliser(
+            AuditEvent.Action.ENCAISSEMENT, acteur=acteur, cible=commande, operation="rapprochement", simulation=True
+        )
+    return encaissement
+
+
+def demander_correction(commande_id, *, acteur, apres, motif):
+    _exiger_simulation()
+    _exiger(acteur, "accounts.gerer_encaissements")
+    motif = _texte(motif, 200)
+    if len(motif) < 10:
+        raise LivraisonRefusee("motif", _("Motif détaillé obligatoire (10 caractères minimum)."))
+    if not isinstance(apres, int) or apres < 0:
+        raise LivraisonRefusee("montant", _("Montant entier en FCFA."))
+    with transaction.atomic():
+        commande, _l, encaissement = _verrouiller_encaissement(commande_id)
+        if encaissement.statut not in (StatutEncaissement.ECART, StatutEncaissement.VERIFIE):
+            raise LivraisonRefusee("etat", _("Correction possible sur un encaissement vérifié ou en écart."))
+        if encaissement.corrections.filter(statut=StatutCorrection.DEMANDEE).exists():
+            raise LivraisonRefusee("attente", _("Une correction attend déjà une décision."))
+        correction = CorrectionEncaissement.objects.create(
+            encaissement=encaissement, avant=encaissement.montant_recu, apres=apres, motif=motif, demandee_par=acteur
+        )
+        journaliser(
+            AuditEvent.Action.ENCAISSEMENT,
+            acteur=acteur,
+            cible=commande,
+            operation="correction_demandee",
+            avant=encaissement.montant_recu,
+            apres=apres,
+            motif=motif,
+        )
+    return correction
+
+
+def decider_correction(correction_id, *, acteur, approuver):
+    _exiger_simulation()
+    _exiger(acteur, "accounts.approuver_corrections")
+    with transaction.atomic():
+        commande_id = CorrectionEncaissement.objects.values_list("encaissement__commande_id", flat=True).get(
+            pk=correction_id
+        )
+        commande, _l, encaissement = _verrouiller_encaissement(commande_id)
+        correction = CorrectionEncaissement.objects.select_for_update().get(pk=correction_id)
+        if correction.statut != StatutCorrection.DEMANDEE:
+            raise LivraisonRefusee("etat", _("Correction déjà décidée."))
+        if acteur.pk in (correction.demandee_par_id, encaissement.declare_par_id):
+            raise LivraisonRefusee(
+                "separation",
+                _("Séparation des tâches : demandeur ou déclarant ne décide pas. Opération suspendue."),
+            )
+        correction.decidee_par, correction.decidee_le = acteur, timezone.now()
+        if approuver:
+            if encaissement.montant_recu != correction.avant:
+                raise LivraisonRefusee("concurrence", _("Le montant a changé depuis la demande : refaites-la."))
+            correction.statut = StatutCorrection.APPROUVEE
+            encaissement.montant_recu = correction.apres
+            encaissement.statut = _statut_selon_montants(encaissement)
+            encaissement.save()
+        else:
+            correction.statut = StatutCorrection.REFUSEE
+        correction.save()
+        journaliser(
+            AuditEvent.Action.ENCAISSEMENT,
+            acteur=acteur,
+            cible=commande,
+            operation="correction_approuvee" if approuver else "correction_refusee",
+            avant=correction.avant,
+            apres=correction.apres,
+        )
+    return correction

@@ -1200,3 +1200,12 @@ body[data-animations="reduites"] .squelette, body[data-animations="reduites"] .t
 @media (prefers-reduced-motion: reduce) { .w-lateral .w-groupe > summary::after { transition: none; } }
 .w-contenu [data-a-traiter] ul { list-style: none; padding: 0; margin: 0; }
 .w-contenu [data-a-traiter] .avis { text-decoration: none; }
+/* LOT 03 : fiches de livraison et accueil opérationnel (mobile d'abord, cibles ≥ 44 px) */
+.grille-infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 12px 16px; margin: 0; }
+.grille-infos dt { font-size: .8125rem; color: var(--sourdine); }
+.grille-infos dd { margin: 2px 0 0; font-weight: 600; }
+.accueil-grille { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.accueil-grille .panneau ul { list-style: none; margin: 0; padding: 0; }
+.accueil-grille .panneau li { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--bordure); }
+.actions-rapides { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions-rapides .btn { min-height: 48px; }

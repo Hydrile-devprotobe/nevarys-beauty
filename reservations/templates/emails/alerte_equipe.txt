@@ -1,0 +1,10 @@
+{% autoescape off %}Alerte interne NÉVARYS WORKSHOP
+
+Type : {{ type }}
+Niveau : {{ niveau }}
+Occurrences : {{ occurrences }}
+Première détection : {{ cree_le|date:"j M Y, H:i" }} (heure de Douala)
+
+Détails et acquittement (connexion requise) : {{ lien }}
+
+Message automatique interne. Aucune donnée client n'est incluse.{% endautoescape %}

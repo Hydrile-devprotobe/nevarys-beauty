@@ -10,4 +10,5 @@ urlpatterns = [
     path("enrolement/", views.enrolement, name="enrolement"),
     path("mfa/", views.gestion_mfa, name="gestion_mfa"),
     path("deconnexion/", views.deconnexion, name="deconnexion"),
+    path("invitation/<str:jeton>/", views.invitation, name="invitation"),
 ]

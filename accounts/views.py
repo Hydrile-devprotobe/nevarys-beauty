@@ -196,3 +196,35 @@ def deconnexion(request):
     auth_logout(request)
     messages.info(request, _("Vous êtes déconnecté."))
     return redirect("comptes:connexion")
+
+
+# --- Invitation d'un membre (LOT 03) -----------------------------------------------------------------------
+
+
+@sensitive_post_parameters("mot_de_passe", "confirmation")
+@csrf_protect
+@never_cache
+@require_http_methods(["GET", "POST"])
+def invitation(request, jeton):
+    """Acceptation d'une invitation : compte nominatif, mot de passe choisi, puis enrôlement MFA à la connexion."""
+    from . import equipe
+    from .forms import InvitationForm
+
+    if request.user.is_authenticated:
+        auth_logout(request)  # jamais d'acceptation depuis une autre session
+    invite = equipe.invitation_par_jeton(jeton)
+    if invite is None:
+        return render(request, "comptes/invitation.html", {"invalide": True}, status=404)
+    form = InvitationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        try:
+            equipe.accepter_invitation(jeton=jeton, prenom=d["prenom"], nom=d["nom"], mot_de_passe=d["mot_de_passe"])
+        except equipe.EquipeRefusee as refus:
+            form.add_error("mot_de_passe" if refus.code == "mot_de_passe" else None, refus.message)
+        else:
+            messages.success(request, _("Compte créé : connectez-vous puis activez votre second facteur."))
+            return redirect("comptes:connexion")
+    reponse = render(request, "comptes/invitation.html", {"form": form, "email": invite.email, "roles": invite.roles})
+    reponse["Referrer-Policy"] = "no-referrer"  # le jeton figure dans l'adresse
+    return reponse

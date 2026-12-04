@@ -49,6 +49,7 @@ if not (_db["NAME"] and _db["USER"] and _db["PASSWORD"] and _db["HOST"]):
     )
 
 NEVARYS_BEAUTY_URL = f"https://{NEVARYS_BEAUTY_HOST}"
+NEVARYS_WORKSHOP_URL = f"https://{NEVARYS_WORKSHOP_HOST}"
 NEVARYS_PAIEMENT_ADAPTATEUR = env(
     "NEVARYS_PAIEMENT_ADAPTATEUR", "notchpay" if NEVARYS_ENV == "production" else "simule"
 )
@@ -66,6 +67,11 @@ if NEVARYS_PAIEMENT_ADAPTATEUR == "notchpay":
         _erreurs.append("La recette n'accepte que des clés Notch Pay de test (pk_test., sk_test., hsk_test.).")
     if NEVARYS_ENV == "production" and _test:
         _erreurs.append("La production refuse les clés Notch Pay de test.")
+
+if NEVARYS_COD_SIMULATION and NEVARYS_ENV != "demo":  # noqa: F405
+    _erreurs.append(
+        "Le paiement à la livraison simulé (NEVARYS_COD_SIMULATION) n'est admis qu'en démonstration isolée."
+    )
 
 if NEVARYS_ENV == "production" and not NEVARYS_MFA_OBLIGATOIRE:  # noqa: F405
     _erreurs.append("Le second facteur WORKSHOP est obligatoire en production (NEVARYS_MFA_OBLIGATOIRE=1).")

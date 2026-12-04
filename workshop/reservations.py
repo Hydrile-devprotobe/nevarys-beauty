@@ -256,7 +256,12 @@ class FormulaireAssiste(SaisieMixin, forms.Form):
     quartier = forms.CharField(label=_l("Quartier"), max_length=80)
     email = forms.CharField(label=_l("E-mail (facultatif)"), max_length=120, required=False)
     origine = forms.ChoiceField(
-        label=_l("Origine"), choices=[(Origine.APPEL, Origine.APPEL.label), (Origine.AUTRE, Origine.AUTRE.label)]
+        label=_l("Origine"),
+        choices=[
+            (Origine.APPEL, Origine.APPEL.label),
+            (Origine.WHATSAPP, Origine.WHATSAPP.label),
+            (Origine.AUTRE, Origine.AUTRE.label),
+        ],
     )
     cle = forms.CharField(widget=forms.HiddenInput, max_length=64)
     derogation = forms.CharField(

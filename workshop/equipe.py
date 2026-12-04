@@ -12,10 +12,13 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _l
 from django.views.decorators.http import require_http_methods, require_POST
 
+from accounts import equipe as gestion
 from accounts import mfa
-from accounts.roles import NOMS, PERMISSIONS, ROLES
+from accounts.models import Invitation
+from accounts.roles import NOMS, PERMISSIONS, ROLES, ROLES_SANS_WORKSHOP, ROLES_SENSIBLES, roles_de
 from catalog.models import Categorie
 from operations.models import AuditEvent, journaliser
 
@@ -30,6 +33,12 @@ ACTIONS_SECURITE = [
     AuditEvent.Action.MOT_DE_PASSE_MODIFIE,
     AuditEvent.Action.CODE_SECOURS_UTILISE,
     AuditEvent.Action.ROLES_MODIFIES,
+    AuditEvent.Action.EQUIPE,
+]
+PERMISSIONS_RESA = [
+    ("demandes_resa", "traiter_demandes", _l("Traiter les demandes de réservation (centre d'appels)")),
+    ("demandes_resa", "convertir_demandes", _l("Convertir une demande confirmée en commande")),
+    ("demandes_resa", "regler_reservations", _l("Régler le parcours de réservation")),
 ]
 
 
@@ -41,6 +50,7 @@ def securite(request):
         {
             "user": u,
             "roles": [g.name for g in u.groups.all()],
+            "statut": gestion.statut_membre(u),
             "mfa": mfa.a_mfa_actif(u),
             "codes": mfa.codes_restants(u),
         }
@@ -49,6 +59,9 @@ def securite(request):
     matrice = [
         {"code": code, "libelle": libelle, "roles": [("accounts", code) in ROLES[n] for n in NOMS]}
         for code, libelle in PERMISSIONS
+    ] + [
+        {"code": code, "libelle": libelle, "roles": [(app, code) in ROLES[n] for n in NOMS]}
+        for app, code, libelle in PERMISSIONS_RESA
     ]
     evenements = AuditEvent.objects.filter(action__in=ACTIONS_SECURITE).order_by("-cree_le")[:25]
     return render(
@@ -58,6 +71,12 @@ def securite(request):
             "actif": "securite",
             "membres": membres,
             "roles": NOMS,
+            "roles_attribuables": [*NOMS, *ROLES_SANS_WORKSHOP],
+            "roles_sensibles": ROLES_SENSIBLES,
+            "est_direction": "Direction" in roles_de(request.user),
+            "invitations": Invitation.objects.filter(acceptee_le__isnull=True, revoquee_le__isnull=True)
+            .select_related("cree_par")
+            .order_by("-cree_le")[:50],
             "matrice": matrice,
             "evenements": evenements,
             "mfa_obligatoire": settings.NEVARYS_MFA_OBLIGATOIRE,
@@ -71,7 +90,11 @@ def reinitialiser_mfa(request, pk):
     """Récupération d'accès (W005) : perte du téléphone et des codes de secours."""
     cible = get_object_or_404(get_user_model(), pk=pk, is_staff=True)
     motif = " ".join(request.POST.get("motif", "").split())[:200]
-    if cible == request.user:
+    if (set(roles_de(cible)) & set(ROLES_SENSIBLES)) and "Direction" not in roles_de(request.user):
+        messages.error(
+            request, _("Seule la Direction réinitialise le second facteur de la Direction ou de l'Administration.")
+        )
+    elif cible == request.user:
         messages.error(
             request,
             _("Votre propre second facteur se réinitialise par une autre personne de la Direction."),
@@ -83,6 +106,67 @@ def reinitialiser_mfa(request, pk):
         messages.success(
             request, _("Second facteur réinitialisé : sessions fermées, nouvel enrôlement possible pendant 24 h.")
         )
+    return redirect("workshop:securite")
+
+
+def _executer(request, fonction, succes, **kwargs):
+    try:
+        fonction(acteur=request.user, **kwargs)
+    except gestion.EquipeRefusee as refus:
+        messages.error(request, refus.message)
+    except get_user_model().DoesNotExist:
+        messages.error(request, _("Compte introuvable."))
+    else:
+        messages.success(request, succes)
+    return redirect("workshop:securite")
+
+
+@require_POST
+@permission("accounts.gerer_equipe")
+def inviter(request):
+    return _executer(
+        request,
+        gestion.inviter,
+        _("Invitation enregistrée : le lien personnel part par la file de messages (valable 72 h)."),
+        email=request.POST.get("email", ""),
+        roles=request.POST.getlist("roles"),
+    )
+
+
+@require_POST
+@permission("accounts.gerer_equipe")
+def revoquer_invitation(request, pk):
+    get_object_or_404(Invitation, pk=pk)
+    return _executer(request, gestion.revoquer_invitation, _("Invitation révoquée."), invitation_id=pk)
+
+
+@require_POST
+@permission("accounts.gerer_equipe")
+def membre(request, pk):
+    """Rôles, suspension, réactivation, révocation : règles et traces dans accounts/equipe.py."""
+    action = request.POST.get("action", "")
+    motif = request.POST.get("motif", "")
+    if action == "roles":
+        return _executer(
+            request,
+            gestion.modifier_roles,
+            _("Rôles enregistrés, sessions du compte fermées."),
+            cible_id=pk,
+            roles=request.POST.getlist("roles"),
+        )
+    if action == "suspendre":
+        return _executer(request, gestion.suspendre, _("Compte suspendu, sessions fermées."), cible_id=pk, motif=motif)
+    if action == "reactiver":
+        return _executer(request, gestion.reactiver, _("Compte réactivé."), cible_id=pk, motif=motif)
+    if action == "revoquer":
+        return _executer(
+            request,
+            gestion.revoquer,
+            _("Accès révoqué : compte désactivé, rôles retirés, rien supprimé."),
+            cible_id=pk,
+            motif=motif,
+        )
+    messages.error(request, _("Action inconnue."))
     return redirect("workshop:securite")
 
 

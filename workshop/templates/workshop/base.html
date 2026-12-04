@@ -18,7 +18,7 @@
         {% for g in menu.groupes %}<details class="w-groupe" data-groupe="{{ g.cle }}"{% if g.ouvert %} open{% endif %}>
           <summary>{{ g.titre }}</summary>
           <ul>{% for e in g.entrees %}<li><a href="{{ e.url }}"{% if e.actif %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom=e.icone %}{{ e.titre }}{% if e.compteur %}<span class="compteur"><span class="sr-only">{% translate "à traiter" %} : </span>{{ e.compteur }}</span>{% endif %}</a></li>{% endfor %}
-          {% if g.cle == "administration" and peut_gerer_equipe %}<li><a href="{% url 'admin:index' %}">{% include "includes/icone.html" with nom="cadenas" %}{% translate "Administration avancée" %}</a></li>{% endif %}</ul>
+          {% if g.cle == "parametres" and peut_gerer_equipe %}<li><a href="{% url 'admin:index' %}">{% include "includes/icone.html" with nom="cadenas" %}{% translate "Administration avancée" %}</a></li>{% endif %}</ul>
         </details>{% endfor %}
       </div>
       {% if bandeau_environnement %}<p class="w-env"><strong>{{ bandeau_environnement }}</strong><span class="w-env-detail"><br>{% translate "Données fictives · aucun service réel" %}</span></p>{% endif %}

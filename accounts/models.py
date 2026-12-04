@@ -81,3 +81,36 @@ class Habilitation(models.Model):
 
     def __str__(self):
         return str(self._meta.verbose_name)
+
+
+class Invitation(models.Model):
+    """Invitation nominative d'un membre de l'équipe (LOT 03).
+
+    Seule l'empreinte du jeton est conservée ; le lien part par la file de messages (capture locale hors
+    production). Les rôles proposés sont attribués à l'acceptation, jamais avant. Aucune suppression : une invitation
+    se révoque ou expire."""
+
+    email = models.EmailField(_("e-mail professionnel"))
+    roles = models.JSONField(_("rôles proposés"), default=list)
+    empreinte = models.CharField(max_length=64, unique=True, editable=False)
+    cree_par = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="+", verbose_name=_("invité par")
+    )
+    cree_le = models.DateTimeField(auto_now_add=True)
+    expire_le = models.DateTimeField(_("expire le"))
+    acceptee_le = models.DateTimeField(null=True, blank=True)
+    compte = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    revoquee_le = models.DateTimeField(null=True, blank=True)
+    revoquee_par = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        verbose_name = _("invitation")
+        verbose_name_plural = _("invitations")
+        ordering = ["-cree_le"]
+
+    def __str__(self):
+        return f"invitation {self.pk}"
+
+    @property
+    def utilisable(self):
+        return not self.acceptee_le and not self.revoquee_le and self.expire_le > timezone.now()

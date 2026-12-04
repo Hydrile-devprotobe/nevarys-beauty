@@ -1,4 +1,5 @@
-"""Menu WORKSHOP regroupé (refonte validée le 2026-11-28) : 8 groupes métier, une entrée par métier.
+"""Menu WORKSHOP en 7 rubriques (LOT 03) : Accueil, Produits et stocks, Commandes et clients, Finance, Affiliés,
+Équipe, Paramètres. Regroupement seul : aucune section supprimée (refonte précédente du 2026-11-28 : 8 groupes).
 
 Chaque entrée rassemble des sections existantes (workshop/sections.py) affichées en onglets : aucune adresse, aucune
 permission et aucune vue ne change. Une entrée n'apparaît que si l'utilisateur a le droit d'au moins un de ses
@@ -34,48 +35,42 @@ class Groupe:
 
 MENU = (
     Groupe(
-        "ventes",
-        _("Ventes"),
+        "accueil",
+        _("Accueil"),
         (
             Entree(
-                "commandes",
-                _("Commandes"),
-                "suivi",
+                "analytics",
+                _("Analytics"),
+                "tableau",
                 (
-                    ("commandes", _("Commandes")),
-                    ("checklist", _("Préparation")),
-                    ("reservations", _("Réservations")),
-                    ("reservations_reglages", _("Réglages réservations")),
+                    ("analytics", _("Synthèse")),
+                    ("analytics_ventes", _("Ventes")),
+                    ("analytics_commandes", _("Commandes")),
+                    ("analytics_produits", _("Produits")),
+                    ("analytics_clients", _("Clients")),
+                    ("analytics_geographie", _("Géographie")),
+                    ("analytics_stocks", _("Stocks")),
+                    ("analytics_paiements", _("Paiements")),
+                    ("analytics_fidelite", _("Fidélité")),
+                    ("analytics_conversions", _("Conversions")),
                 ),
-                "commandes",
             ),
-            Entree("clients", _("Clients"), "utilisateur", (("clients", _("Clients")), ("segments", _("Segments")))),
+            Entree(
+                "rapports",
+                _("Rapports"),
+                "tableau",
+                (
+                    ("rapports", _("Centre")),
+                    ("rapports_generer", _("Générer")),
+                    ("rapports_planifies", _("Planifiés")),
+                    ("rapports_historique", _("Historique")),
+                ),
+            ),
         ),
     ),
     Groupe(
-        "service",
-        _("Service client"),
-        (
-            Entree(
-                "messages",
-                _("Messages et tickets"),
-                "info",
-                (
-                    ("messagerie", _("Messages")),
-                    ("tickets", _("Tickets")),
-                    ("satisfaction", _("Satisfaction")),
-                ),
-                "messages",
-            ),
-            Entree(
-                "sav", _("SAV et retours"), "demitour", (("sav", _("Demandes")), ("sav_tableau", _("Tableau"))), "sav"
-            ),
-            Entree("avis", _("Avis"), "info", (("avis", _("Modération")),), "avis"),
-        ),
-    ),
-    Groupe(
-        "catalogue",
-        _("Catalogue"),
+        "produits_stocks",
+        _("Produits et stocks"),
         (
             Entree(
                 "produits",
@@ -87,6 +82,13 @@ MENU = (
                     ("referentiels", _("Marques et familles")),
                     ("import_produits", _("Import CSV")),
                 ),
+            ),
+            Entree("stock", _("Stock"), "stock", (("stock", _("Stock")),), "stock"),
+            Entree(
+                "inventaire",
+                _("Inventaire et réappro"),
+                "tableau",
+                (("inventaire", _("Inventaire physique")), ("reappro", _("Réapprovisionnement"))),
             ),
             Entree(
                 "box",
@@ -101,25 +103,6 @@ MENU = (
             ),
             Entree("collections", _("Collections"), "image", (("collections", _("Collections")),)),
             Entree("medias", _("Médias"), "image", (("medias", _("Médias")),)),
-        ),
-    ),
-    Groupe(
-        "stock",
-        _("Stock"),
-        (
-            Entree("stock", _("Stock"), "boite", (("stock", _("Stock")),), "stock"),
-            Entree(
-                "inventaire",
-                _("Inventaire et réappro"),
-                "tableau",
-                (("inventaire", _("Inventaire physique")), ("reappro", _("Réapprovisionnement"))),
-            ),
-        ),
-    ),
-    Groupe(
-        "marketing",
-        _("Marketing"),
-        (
             Entree(
                 "promotions",
                 _("Promotions"),
@@ -152,18 +135,48 @@ MENU = (
                     ("contenus_stats", _("Statistiques")),
                 ),
             ),
-            Entree(
-                "notifications",
-                _("Notifications clients"),
-                "campagne",
-                (("notifications_marketing", _("Notifications")),),
-            ),
         ),
     ),
     Groupe(
-        "fidelite",
-        _("Fidélité"),
+        "commandes_clients",
+        _("Commandes et clients"),
         (
+            Entree(
+                "commandes",
+                _("Commandes"),
+                "suivi",
+                (
+                    ("commandes", _("Commandes")),
+                    ("checklist", _("Préparation")),
+                    ("reservations", _("Réservations")),
+                    ("reservations_reglages", _("Réglages réservations")),
+                ),
+                "commandes",
+            ),
+            Entree(
+                "centre_appels",
+                _("Centre d’appels"),
+                "telephone",
+                (("centre_appels", _("File d’appels")),),
+                "reservations",
+            ),
+            Entree("livraisons", _("Livraisons"), "camion", (("livraisons", _("Livraisons")),)),
+            Entree("clients", _("Clients"), "utilisateur", (("clients", _("Clients")), ("segments", _("Segments")))),
+            Entree(
+                "messages",
+                _("Messages et tickets"),
+                "info",
+                (
+                    ("messagerie", _("Messages")),
+                    ("tickets", _("Tickets")),
+                    ("satisfaction", _("Satisfaction")),
+                ),
+                "messages",
+            ),
+            Entree(
+                "sav", _("SAV et retours"), "demitour", (("sav", _("Demandes")), ("sav_tableau", _("Tableau"))), "sav"
+            ),
+            Entree("avis", _("Avis"), "info", (("avis", _("Modération")),), "avis"),
             Entree(
                 "privilege",
                 _("PRIVILÈGE"),
@@ -181,41 +194,20 @@ MENU = (
                 "parrainages",
             ),
             Entree(
-                "cartes",
-                _("Cartes cadeaux"),
-                "etiquette",
-                (
-                    ("cartes_cadeaux", _("Cartes")),
-                    ("cartes_cadeaux_utilisations", _("Utilisations")),
-                    ("cartes_cadeaux_creer", _("Offrir une carte")),
-                ),
+                "notifications",
+                _("Notifications clients"),
+                "campagne",
+                (("notifications_marketing", _("Notifications")),),
             ),
         ),
     ),
     Groupe(
-        "pilotage",
-        _("Pilotage"),
+        "finance",
+        _("Finance"),
         (
             Entree(
-                "analytics",
-                _("Analytics"),
-                "tableau",
-                (
-                    ("analytics", _("Synthèse")),
-                    ("analytics_ventes", _("Ventes")),
-                    ("analytics_commandes", _("Commandes")),
-                    ("analytics_produits", _("Produits")),
-                    ("analytics_clients", _("Clients")),
-                    ("analytics_geographie", _("Géographie")),
-                    ("analytics_stocks", _("Stocks")),
-                    ("analytics_paiements", _("Paiements")),
-                    ("analytics_fidelite", _("Fidélité")),
-                    ("analytics_conversions", _("Conversions")),
-                ),
-            ),
-            Entree(
                 "finance",
-                _("Finance"),
+                _("Paiements et rapprochement"),
                 "tableau",
                 (
                     ("finance", _("Tableau")),
@@ -228,23 +220,38 @@ MENU = (
                 "paiements",
             ),
             Entree(
-                "rapports",
-                _("Rapports"),
+                "encaissements",
+                _("Encaissements à la livraison"),
                 "tableau",
+                (("encaissements", _("Encaissements")),),
+                "encaissements",
+            ),
+            Entree(
+                "cartes",
+                _("Cartes cadeaux"),
+                "etiquette",
                 (
-                    ("rapports", _("Centre")),
-                    ("rapports_generer", _("Générer")),
-                    ("rapports_planifies", _("Planifiés")),
-                    ("rapports_historique", _("Historique")),
+                    ("cartes_cadeaux", _("Cartes")),
+                    ("cartes_cadeaux_utilisations", _("Utilisations")),
+                    ("cartes_cadeaux_creer", _("Offrir une carte")),
                 ),
             ),
         ),
     ),
     Groupe(
-        "administration",
-        _("Administration"),
+        "affilies",
+        _("Affiliés"),
+        (Entree("affilies", _("Affiliés (à venir)"), "utilisateur", (("affilies", _("Présentation")),)),),
+    ),
+    Groupe(
+        "equipe",
+        _("Équipe"),
+        (Entree("securite", _("Équipe et sécurité"), "cadenas", (("securite", _("Équipe et sécurité")),)),),
+    ),
+    Groupe(
+        "parametres",
+        _("Paramètres"),
         (
-            Entree("securite", _("Équipe et sécurité"), "cadenas", (("securite", _("Équipe et sécurité")),)),
             Entree(
                 "reglages",
                 _("Réglages"),
@@ -335,6 +342,48 @@ def a_traiter(user):
             n,
             _n("%(n)d alerte de réservation à traiter", "%(n)d alertes de réservation à traiter", n) % {"n": n},
             reverse("workshop:reservations_alertes"),
+            "erreur",
+        )
+        from django.utils import timezone
+
+        maintenant = timezone.now()
+        n = DemandeReservation.objects.filter(
+            etat__in=[Etat.RECUE, Etat.RAPPELEE], prochain_rappel_le__lte=maintenant
+        ).count()
+        ajouter(
+            "rappels_dus",
+            n,
+            _n("%(n)d rappel programmé à faire", "%(n)d rappels programmés à faire", n) % {"n": n},
+            reverse("workshop:centre_appels"),
+        )
+    if user.has_perm("accounts.livrer_commandes"):
+        from livraisons.models import Livraison, StatutLivraison
+
+        n = Livraison.objects.filter(statut__in=[StatutLivraison.ECHEC, StatutLivraison.RETOUR]).count()
+        ajouter(
+            "livraisons",
+            n,
+            _n("%(n)d livraison en échec ou en retour", "%(n)d livraisons en échec ou en retour", n) % {"n": n},
+            reverse("workshop:livraisons") + "?filtre=echecs",
+            "erreur",
+        )
+    if user.has_perm("accounts.gerer_encaissements"):
+        from livraisons.models import CorrectionEncaissement, Encaissement, StatutEncaissement
+
+        n = (
+            Encaissement.objects.filter(statut__in=[StatutEncaissement.DECLARE, StatutEncaissement.ECART]).count()
+            + CorrectionEncaissement.objects.filter(statut="demandee").count()
+        )
+        ajouter(
+            "encaissements",
+            n,
+            _n(
+                "%(n)d encaissement à la livraison à vérifier (simulation)",
+                "%(n)d encaissements à la livraison à vérifier (simulation)",
+                n,
+            )
+            % {"n": n},
+            reverse("workshop:encaissements"),
             "erreur",
         )
     if user.has_perm("accounts.rapprocher_paiements"):

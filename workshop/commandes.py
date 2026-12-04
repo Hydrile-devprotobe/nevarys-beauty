@@ -133,7 +133,7 @@ def resa_expediable(commande, action):
     le paiement à la livraison (NEVARYS_RESA_EXPEDITION_SANS_PAIEMENT, désactivé par défaut). La livraison
     (encaissement) reste toujours soumise au paiement confirmé."""
     return (
-        settings.NEVARYS_RESA_EXPEDITION_SANS_PAIEMENT
+        (settings.NEVARYS_RESA_EXPEDITION_SANS_PAIEMENT or settings.NEVARYS_COD_SIMULATION)
         and commande.canal == Canal.RESA
         and commande.statut_paiement == StatutPaiement.EN_ATTENTE
         and not commande.annulee_le
@@ -172,6 +172,10 @@ def _etape(commande, request, statut, libelle, **champs):
             if not commandes.consommer_reservations(c):
                 # Aucun stock affecté à consommer : incohérence en amont, l'expédition est refusée (rollback).
                 raise ErreurDefinitive(_("Stock affecté introuvable pour cette commande : contactez la Direction."))
+        if statut == StatutLogistique.EXPEDIEE:
+            from livraisons import services as livraisons
+
+            livraisons.noter_expedition(c)  # suivi de livraison ; encaissement simulé seulement si activé (B-16)
         commandes.evenement(c, f"logistique_{statut}", libelle, request.user.get_username())
         journaliser(AuditEvent.Action.COMMANDE_LOGISTIQUE, acteur=request.user, cible=c, statut=statut)
         if statut == StatutLogistique.EXPEDIEE:

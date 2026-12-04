@@ -42,7 +42,11 @@ def mettre_en_file(type_message, cle_dedup, destinataire, **contexte):
 
 
 def _rendre(message):
-    if "abonnement" in message.contexte:
+    if "invitation" in message.contexte:
+        from accounts.messages import contexte_message
+    elif "alerte" in message.contexte:
+        from reservations.canal_alertes import contexte_message
+    elif "abonnement" in message.contexte:
         from boxes.messages import contexte_message
     elif "client" in message.contexte:
         from customers.messages import contexte_message
