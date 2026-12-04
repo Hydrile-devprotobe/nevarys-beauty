@@ -20,6 +20,7 @@ from giftcards.services import expirer as expirer_cartes
 from loyalty.services import expirer as expirer_points
 from operations.outbox import traiter_file
 from payments.services import reconcilier
+from reservations.services import cycle as cycle_reservations
 from supervision.services import enregistrer_passage
 
 journal = logging.getLogger("nevarys.taches")
@@ -42,7 +43,14 @@ class Command(BaseCommand):
             debut = time.monotonic()
             bilan, erreur = {}, ""
             try:
-                bilan = reconcilier()
+                # Expiration des demandes de réservation d'abord et isolée : une panne du prestataire de paiement
+                # ne doit jamais retarder la restitution du stock détenu (R-37).
+                bilan = cycle_reservations()
+            except Exception as exc:  # noqa: BLE001 — journalisée ; le passage continue
+                journal.exception("expiration des réservations en échec")
+                erreur = type(exc).__name__
+            try:
+                bilan.update(reconcilier())
                 bilan.update(expirer_points())
                 bilan.update(expirer_cartes())
                 bilan.update(cycle_rapports())  # points PRIVILÈGE échus

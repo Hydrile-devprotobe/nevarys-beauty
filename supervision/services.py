@@ -14,6 +14,7 @@ from .models import PassageTache, SauvegardeDeclaree
 
 SEUIL_BATTEMENT = timedelta(minutes=5)  # la boucle passe toutes les 30 s ; au-delà de 5 minutes, elle est à l'arrêt
 SEUIL_SAUVEGARDE = timedelta(hours=36)
+LIBELLE_RESA = "Expiration des réservations"
 
 
 def _controle(cle, libelle, etat, detail=""):
@@ -133,8 +134,37 @@ def sauvegardes(maintenant=None):
     )
 
 
+def reservations(maintenant=None):
+    """R-37 : l'expiration des demandes rend le stock détenu. Un retard signifie du stock bloqué à tort."""
+    try:
+        from reservations import securite
+        from reservations import services as resa
+
+        if (
+            not resa.ParametresReservation.courant().mode_actif
+            and not resa.DemandeReservation.objects.filter(etat__in=resa.ETATS_ACTIFS).exists()
+        ):
+            return _controle("reservations", LIBELLE_RESA, "ok", "parcours désactivé, aucune détention")
+        retard = resa.retard_expiration(maintenant)
+        seuil = settings.NEVARYS_RESA_ALERTE_RETARD_SECONDES
+        if not securite.configuration_complete():
+            return _controle("reservations", LIBELLE_RESA, "alerte", "clé HMAC dédiée absente")
+        if retard > seuil:
+            return _controle("reservations", LIBELLE_RESA, "alerte", f"détention échue depuis {retard} s")
+        return _controle("reservations", LIBELLE_RESA, "ok", "à jour")
+    except Exception as exc:  # noqa: BLE001
+        return _controle("reservations", LIBELLE_RESA, "inconnu", type(exc).__name__)
+
+
 def etat_global():
-    controles = [base_de_donnees(), migrations(), taches(), messages_sortants(), sauvegardes()] + stockage()
+    controles = [
+        base_de_donnees(),
+        migrations(),
+        taches(),
+        messages_sortants(),
+        reservations(),
+        sauvegardes(),
+    ] + stockage()
     return {
         "controles": controles,
         "integrations": integrations_externes(),

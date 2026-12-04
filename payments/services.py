@@ -329,15 +329,34 @@ def annuler_impaye(commande, acteur_libelle):
             raise ErreurDefinitive(_("Le prestataire indique un paiement réussi : annulation refusée."))
         if statut.statut == EN_ATTENTE and not adaptateur.annuler(t):
             raise ErreurDefinitive(_("Paiement encore en cours chez le prestataire : annulation impossible."))
-    with transaction.atomic():
-        c = Commande.objects.select_for_update().get(pk=commande.pk)
-        for tentative in TentativePaiement.objects.select_for_update().filter(commande=c, active=True):
-            tentative.statut, tentative.active = StatutTentative.ANNULEE, False
-            tentative.save()
-        liberer_reservations(c)
-        c.statut_paiement, c.anomalie = StatutPaiement.EXPIRE, ""
-        c.save()
-        evenement(c, "annulation_impaye", _("Commande annulée avant paiement"), acteur_libelle)
+    for _essai in range(3):
+        with transaction.atomic():
+            # Ordre global des verrous (R-34, docs/lot02/A_INVENTAIRE_VERROUS.md) : TentativePaiement (pk croissant)
+            # puis Commande, comme `appliquer`, `_clore_impaye` et `cloturer_non_paye`. L'ordre inverse pouvait
+            # interbloquer une annulation client et une confirmation de paiement simultanées.
+            verrouillees = list(
+                TentativePaiement.objects.select_for_update().filter(commande_id=commande.pk).order_by("pk")
+            )
+            c = Commande.objects.select_for_update().get(pk=commande.pk)
+            if {t.pk for t in verrouillees} != set(c.tentatives.values_list("pk", flat=True)):
+                # Tentative créée entre les deux verrous (relance) : on recommence, jamais Commande → Tentative.
+                continue
+            if c.statut_paiement != StatutPaiement.EN_ATTENTE:
+                # Le paiement a changé d'état depuis la consultation du prestataire (confirmation concurrente) :
+                # annuler maintenant écraserait un paiement reçu.
+                raise ErreurDefinitive(
+                    _("Le paiement vient de changer d'état : annulation refusée, rechargez la page.")
+                )
+            for tentative in verrouillees:
+                if tentative.active:
+                    tentative.statut, tentative.active = StatutTentative.ANNULEE, False
+                    tentative.save()
+            liberer_reservations(c)
+            c.statut_paiement, c.anomalie = StatutPaiement.EXPIRE, ""
+            c.save()
+            evenement(c, "annulation_impaye", _("Commande annulée avant paiement"), acteur_libelle)
+            return
+    raise ErreurDefinitive(_("Paiement relancé pendant l'annulation : réessayez dans un instant."))
 
 
 def cloturer_non_paye(commande, acteur, motif):

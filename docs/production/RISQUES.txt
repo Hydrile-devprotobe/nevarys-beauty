@@ -146,3 +146,17 @@ R-44  DetentionDemande : stock retenu par une demande sans paiement.
       Test d'acceptation : détention et libération exactement une fois ; expiration dimanche inclus ; invariant stock_reserve = réservations de commande actives + détentions actives ; aucun écart réparé silencieusement.
       Preuve attendue : tests de concurrence et d'invariants verts ; passe d'expiration testée avec reprise.
       Condition de blocage : aucun parcours de réservation activable sans ces tests verts.
+
+--- AVANCEMENT LOT 02 PHASE C (2026-12-04) — risques maintenus OUVERTS tant que la CI du commit n'est pas verte ---
+R-34  Avancement : ordre global fixé et appliqué ; annuler_impaye corrigé (Tentative puis Commande, rejeu si
+      relance) et revérification de l'état sous verrou ajoutée (défaut d'écrasement d'un paiement reçu, reproduit
+      sur l'ancien code). Tests : reservations/tests/test_concurrence.py (témoin d'interblocage, test déterministe
+      NOWAIT, course libre ×8). Reste à fournir : sortie CI verte sur le commit de la phase C.
+R-37  Avancement : passe isolée en tête de nevarys_taches, métrique retard_expiration, journal ERROR et contrôle de
+      supervision, expiration paresseuse, reprise par lots testée. Reste : canal d'alerte externe non configuré
+      (aucun envoi réel autorisé) ; DEC-275 exige une alerte opérationnelle avant mise en service.
+R-43  Avancement : course coffret / composant seul / commande testée (×4) sans survente ; coffrets_reservables reste
+      False par défaut (décision d'exploitation). Reste : CI verte.
+R-44  Avancement : détention et libération exactement une fois (concurrence), invariant vérifié après chaque
+      scénario, expiration un dimanche et reprise testées, écart jamais réparé (IncoherenceStock). Reste : CI verte.
+

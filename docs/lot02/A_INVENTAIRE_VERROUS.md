@@ -47,3 +47,6 @@ de commande respecte tous les chemins historiques (`creer_commande` verrouille l
 d'insérer une commande neuve : une insertion ne peut pas attendre une autre transaction sur cette ligne).
 Les détentions de demande ne coexistent jamais avec TentativePaiement dans une même transaction au LOT 02
 (aucun paiement créé à la réservation).
+
+> Mise à jour phase C (2026-12-04) : `annuler_impaye` corrigé (TentativePaiement pk croissant puis Commande,
+> revérification de l'état sous verrou). Preuves : docs/lot02/C_SERVICES_CONCURRENCE.md.
