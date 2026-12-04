@@ -58,3 +58,10 @@ LOT 02 — 2026-12-04 (branche claude/nevarys-cameroun-b2c-fnskkl, aucune fusion
   + 40eb2ea  Phase F : corrections issues des revues d'agents (limiteur derrière Caddy, rejeu, expiration isolée,
              session sans jeton, filtre de journal, quota d'accusés…), R-45 ouvert.
   Aucune migration orders, aucun SQL direct, aucun envoi réel (e-mails capturés localement).
+LOT 02 FINALISATION — 2026-12-04 (branche, aucune fusion main, aucun déploiement)
+  + orders/0008 (DEC-274), demandes_resa/0002 (instantané de prix, remises, limites par produit, affectations,
+    alertes, nouveaux paramètres R-45), conversion WORKSHOP, prolongation, page d'alertes, offre affichée BEAUTY.
+  + Correctifs : expédition revérifiée sous verrou, réaffectation (commandes web) sans double comptage, actions de
+    paiement refusées pour les commandes « resa », annulation client impossible pour une commande « resa ».
+  + Tests : test_finalisation, test_concurrence_fin, test_revues ; scripts/lot02/migration_copie.sh ; parcours
+    navigateur étendus (conversion, prolongation, alertes, 320–1920 px, témoin de transition) ; perf.py (alertes).

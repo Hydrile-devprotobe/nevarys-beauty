@@ -109,3 +109,14 @@ G  Registres, rapport partiel.
 BLOQUÉ : conversion demande → commande (DEC-274 : AlterField orders.Commande + règle de libération du stock après
 conversion), désactivée et refusée côté serveur. Parcours de réservation désactivé par défaut.
 Aucun déploiement, aucune fusion main, aucune transaction, aucun contact ni donnée réels. LOT 03 NON commencé.
+
+=======================================================================
+LOT 02 — FINALISATION (2026-12-04) : conversion réelle implémentée et testée
+=======================================================================
+- DEC-274 appliqué (orders/0008, aucun SQL), répété sur copie PG17 fictive avec restauration vérifiée.
+- Conversion demande → commande (WORKSHOP), stock affecté consommé/libéré une seule fois, réexamen et prolongations
+  plafonnés, alertes locales, R-45 (hypothèses pilotes), DEC-297 (promotions publiques, montant vu = enregistré).
+- Quatre revues d'agents IA (architecture/concurrence, sécurité, commerce, QA) ; constats corrigés avec tests.
+- Suite complète, concurrence répétée, parcours navigateur étendu, mesures locales : voir rapport final.
+Restent ouverts : B-14 (validation commerciale), B-15 (canal externe), B-16 (encaissement), P-01 à P-05, tests
+humains, appareils réels, lecteurs d'écran, performance terrain. Aucun déploiement, aucune fusion main. LOT 03 NON commencé.

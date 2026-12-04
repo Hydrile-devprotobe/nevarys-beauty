@@ -177,3 +177,21 @@ R-37  Erreurs isolées par demande dans la passe d'expiration (revue d'agent) ; 
 R-42  Preuve fournie : job CI « Parcours navigateur » vert (runs 47245316735 et 47248455264). Proposé à la clôture.
 R-43, R-44  Preuves fournies (concurrence et invariants verts en CI). Proposés à la clôture.
 R-36, R-38 à R-41 : hors périmètre du LOT 02, inchangés. R-45 : OUVERT (voir ci-dessus).
+
+
+--- LOT 02 FINALISATION (2026-12-04) — preuves : voir docs/lot02/G_FINALISATION.md et rapport final ---
+R-35  Preuve fournie : migration orders/0008 répétée sur copie PG17 fictive (sauvegarde, avant/après, retour
+      arrière, restauration vérifiée) ; conversion testée (unitaires, 4 conversions simultanées → 1 commande,
+      conversion contre annulation/expiration/nouvelles demandes/commande web, navigateur). Proposé à la clôture
+      après CI verte ; décision du propriétaire.
+R-45  Atténué, OUVERT : mesures DEC-302 en place et testées (saturation simulée, client légitime d'un autre réseau
+      servi, demandes simultanées sans dépassement de la part) ; chiffres non validés commercialement.
+R-37  Alerte locale, reprise et supervision testées (retard, erreur, acquittement) ; OUVERT faute de canal externe
+      autorisé et de preuve opérationnelle.
+R-34, R-42, R-43, R-44  Preuves complétées (concurrence de la conversion et du stock affecté, parcours navigateur
+      étendu) ; proposés à la clôture. R-36, R-38 à R-41 : hors périmètre, OUVERTS.
+R-46  NOUVEAU  Retour arrière du code avec des commandes « resa » en cours : l'ancien code ne consomme ni ne libère
+      leurs réservations (stock immobilisé). Mesure : annuler ou traiter ces commandes avant tout retour arrière
+      (procédure G_FINALISATION §7). Statut : OUVERT (procédure, non automatisée).
+R-47  NOUVEAU  Commande « resa » sans parcours d'encaissement (B-16) : stock affecté jusqu'à l'annulation ; borné
+      par le réexamen, le plafond et les alertes. Statut : OUVERT jusqu'à décision.

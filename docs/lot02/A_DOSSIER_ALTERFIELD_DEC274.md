@@ -1,7 +1,10 @@
-# LOT 02 — Dossier AlterField `orders.Commande` (DEC-274 / R-35) — SOUMIS, NON APPROUVÉ
+# LOT 02 — Dossier AlterField `orders.Commande` (DEC-274 / R-35) — APPROUVÉ PAR ÉCRIT, APPLIQUÉ (branche)
 
-Statut : présenté au propriétaire. **Aucune migration `orders.Commande` n'est écrite ni appliquée.**
-La conversion demande → commande reste désactivée tant que ce dossier n'est pas approuvé par écrit.
+Statut (2026-12-04, finalisation) : autorisation écrite conditionnelle reçue avec le mandat de finalisation
+(exactement trois adaptations : e-mail et opérateur facultatifs pour les commandes issues de réservation, canal
+« resa »). Appliqué par `orders/migrations/0008_dec274_reservation.py` (aucune instruction SQL), répété sur copie
+PostgreSQL 17 fictive avec sauvegarde et restauration vérifiées. Non appliqué en recette ni en production.
+Voir `G_FINALISATION.md`. Le texte ci-dessous est le dossier tel que soumis (historique conservé).
 
 ## Besoin
 Une demande de réservation n'exige ni e-mail ni opérateur Mobile Money (DEC-275, prompt LOT 02 §3).

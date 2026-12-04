@@ -265,3 +265,32 @@ DEC-296  CI : job « Parcours navigateur » sans déploiement ; MFA WORKSHOP dé
          de recette du job (production refuse de démarrer sans MFA) ; mots de passe générés à chaque exécution.
 DEC-297  Promotions : la demande fige le prix catalogue ; l'application des promotions aux réservations reste une
          décision commerciale NON prise (limite documentée, le formulaire affiche le prix retenu).
+
+-----------------------------------------------------------------------
+M. LOT 02 FINALISATION (2026-12-04) — mandat de finalisation (autorisation écrite de DEC-274 et des arbitrages)
+-----------------------------------------------------------------------
+DEC-298  DEC-274 appliqué sur la branche : orders/0008 = trois AlterField (email et operateur blank=True, choix de
+         canal « resa »), aucune instruction SQL ; validations historiques (web, API mobile) inchangées. Remplace DEC-291.
+DEC-299  Conversion : permission convertir_demandes (Direction, Logistique), accord client obligatoire et tracé,
+         demande confirmée non échue, zone livrable et autorisée, prix convenu repris, frais de zone séparés,
+         idempotence resa-<pk> (une commande au plus par demande), aucune tentative de paiement créée.
+DEC-300  Stock après conversion : détention → orders.Reservation ACTIVE (sans double déduction) ; consommation unique
+         à l'expédition ; libération unique à l'annulation par l'équipe (motif obligatoire, jamais par le client) ;
+         jamais d'annulation pour seul non-paiement ; réexamen 48 h, prolongations motivées 24 h × 2 sous plafond dur
+         (hypothèses pilotes configurables), alertes sans annulation automatique.
+DEC-301  Drapeau NEVARYS_RESA_EXPEDITION_SANS_PAIEMENT = False (défaut) : préparation et expédition d'une commande
+         « resa » non payée interdites tant que le paiement à la livraison n'est pas décidé ; livraison toujours
+         subordonnée au statut PAYÉ. Plafond commercial de commandes non activable publiquement (B-16).
+DEC-302  R-45, hypothèses pilotes configurables NON validées commercialement : 3 actives par numéro, détention 4 h,
+         plafond 24 h, rappel 30 min, 50 % du stock physique au plus détenu par des demandes en ligne non vérifiées
+         (max(1, …) : dernière unité réservable), quantité par produit, limite réseau adaptative (base + confirmations
+         24 h, au plus ×2), alerte d'activité sans blocage, dérogation Direction tracée qui ne lève jamais le contrôle
+         du stock physique, vérification renforcée par attestation d'appel (sans compte ni SMS).
+DEC-303  R-37 : alertes locales dédupliquées (AlerteLocale), page WORKSHOP et acquittement tracé ; aucun canal externe.
+DEC-304  DEC-297 révisé : promotions publiques automatiques sans code, non personnelles, sans niveau ni limite par
+         client ; instantané sous-total/remise/XAF ; montant vu = montant enregistré (signature promotions|quantité|
+         montant, refus 409 explicite sinon) ; demandes actives comptées dans la limite globale ; conversion au prix
+         convenu, jamais de hausse silencieuse.
+DEC-305  Correctifs issus des revues (agents IA) : « vérifier », « réaffecter », « clôturer » refusés pour une commande
+         « resa » ; reaffecter_stock ne reprend que les réservations libérées (défaut préexistant corrigé) ;
+         surveillance des échéances revérifiée dans l'UPDATE (TOCTOU) ; expédition refusée sans stock affecté.

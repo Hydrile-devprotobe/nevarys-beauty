@@ -48,3 +48,15 @@ B-14  OUVERT   R-45 : seuils anti-blocage du stock (part du disponible détenabl
 B-15  OUVERT   Canal d'alerte externe de l'équipe (R-37) : aucun envoi réel autorisé ; e-mail équipe seulement si une
                adresse est configurée.
 P-01, P-02, P-05 inchangés : la file de rappel réelle et la publication des conditions de réservation restent bloquées.
+
+--- LOT 02 FINALISATION (2026-12-04) ---
+B-13  RÉSOLU   DEC-274 approuvé par écrit (mandat de finalisation) et appliqué sur la branche ; conversion réelle
+               implémentée et testée (unitaires, PostgreSQL, concurrence, navigateur, copie fictive).
+B-14  PARTIEL  R-45 : hypothèses pilotes en place et testées (DEC-302) ; validation commerciale des chiffres requise
+               avant activation publique.
+B-15  OUVERT   Canal d'alerte externe (R-37) : alertes locales seulement ; aucun envoi réel autorisé.
+B-16  OUVERT   Encaissement des commandes issues de réservation : paiement à la livraison non décidé ; avec le drapeau
+               à False, une commande « resa » ne peut être ni préparée ni expédiée, seulement annulée par l'équipe.
+               Décision de la Direction requise (paiement à la livraison ou autre parcours d'encaissement).
+P-01 à P-05 inchangés et non satisfaits (dont P-05 : conditions de réservation ; cgv_acceptees_le reste vide sur les
+commandes « resa », aucun avis juridique inventé).

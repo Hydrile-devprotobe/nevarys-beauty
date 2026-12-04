@@ -311,3 +311,13 @@ sous-spécialiste ne s'est donc pas appliquée). Sources de vérification consul
   L02-1  Notes de version Django 5.2.20 — docs.djangoproject.com (officiel) ; lues.
   L02-2  Base OSV / PyPI via pip-audit sur le lockfile ; exécuté.
   Non lu : billet du blog www.djangoproject.com (hôte hors du réseau autorisé).
+
+--- LOT 02 FINALISATION (2026-12-04) — vérification des versions (aucune nouvelle mission de recherche lancée) ---
+  F-1  https://pypi.org/project/Django/ — dernière version 5.2.x : 5.2.20 ; lue.
+  F-2  Notes de version Django 5.2.20 (docs.djangoproject.com) — 2 décembre 2026, 7 CVE corrigées ; lues.
+  F-3  https://pypi.org/project/pillow/ — dernière version 13.0.0 (16 octobre 2026) ; lue.
+  F-4  Avis de sécurité GitHub de Pillow, pages 1 et 2 de la liste (20 avis ouverts un à un) : tous corrigés en
+       13.0.0 (versions affectées ≤ 12.3.0) ; lus.
+  Non lus (non contournés) : www.djangoproject.com (blog, téléchargement : DNS), pillow.readthedocs.io (DNS),
+  pages 3 à 7 des avis Pillow, OSV (403 du proxy). La règle des 10 sources par sous-spécialiste ne s'applique pas :
+  aucune mission de recherche n'a été lancée dans la finalisation.

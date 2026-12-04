@@ -33,3 +33,14 @@ Revues d'agents IA (PAS des audits humains), lecture seule du diff cdc9cd3..HEAD
 4 basses, 4 info) ; F2 exactitude (2 hautes, 3 moyennes, 7 basses). Constats vérifiés un à un ; corrigés avec tests
 sauf R-45 (seuils métier) et la limite promotions (DEC-297). Coordination et implémentation : assistant principal.
 Aucun participant humain, aucun lecteur d'écran, aucun appareil réel.
+
+--- LOT 02 FINALISATION (2026-12-04) ---
+Revues d'agents IA (PAS des audits humains), lecture seule du diff de finalisation :
+  FIN-R1 architecture/concurrence (1 majeur : réaffectation d'une commande « resa » ; 4 mineurs) ;
+  FIN-R2 sécurité (2 majeurs : limite par client des promotions, signature à quantité 1 ; 4 mineurs) ;
+  FIN-R3 commerce (1 bloquant : refus en boucle au-delà d'un article ; 3 majeurs dont l'absence d'encaissement → B-16) ;
+  FIN-R4 QA (6 majeurs : bouton d'annulation client, taxes, branches, test de permission mal ciblé, bascule d'heure,
+  assertion de concurrence trop lâche).
+Constats vérifiés un à un, corrigés avec tests ; non corrigés et documentés : B-16 (décision), R-46 (procédure),
+dérogation à 99 unités codée en dur (contrôle du stock maintenu). Coordination et implémentation : assistant principal.
+Aucun participant humain, aucun lecteur d'écran, aucun appareil réel.
