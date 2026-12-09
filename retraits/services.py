@@ -687,3 +687,59 @@ def valider_resolution(incident_id, *, acteur):
         i.clos_par, i.clos_le, i.motif_cloture = acteur, timezone.now(), "Résolution validée à quatre yeux"
         i.save(update_fields=["clos_par", "clos_le", "motif_cloture"])
     return i
+
+
+# --- Hypothèses configurables, versionnées et auditées (jamais rétroactives) ---------------------------------------
+
+
+CHAMPS_PARAMETRES = (
+    "frais_fixe",
+    "frais_pour_dix_mille",
+    "montant_minimum",
+    "montant_maximum",
+    "plafond_journalier",
+    "delai_beneficiaire_heures",
+    "delai_incertitude_minutes",
+    "jours_reserve_ancienne",
+)
+
+
+def modifier_parametres(*, acteur, motif, **valeurs):
+    """Nouvelle VERSION des hypothèses. Les demandes existantes gardent les frais et la version avec lesquels elles ont
+    été créées. Audit avant/après ; la fonction elle-même n'active rien."""
+    _exiger(acteur, PERM_APPROUVER)
+    motif = _texte(motif, 200)
+    if len(motif) < 15:
+        raise CommissionRefusee("motif", _("Motif obligatoire (15 caractères minimum)."))
+    inconnus = set(valeurs) - set(CHAMPS_PARAMETRES)
+    if inconnus or not valeurs:
+        raise CommissionRefusee("champ", _("Paramètre inconnu ou absent."))
+    for nom, v in valeurs.items():
+        if isinstance(v, bool) or not isinstance(v, int) or v < 0:
+            raise CommissionRefusee(nom, _("Valeur entière positive ou nulle attendue."))
+    with transaction.atomic():
+        p = ParametresRetrait.objects.select_for_update().get(pk=ParametresRetrait.courants().pk)
+        avant = {k: getattr(p, k) for k in valeurs}
+        merged = {k: valeurs.get(k, getattr(p, k)) for k in CHAMPS_PARAMETRES}
+        if merged["frais_pour_dix_mille"] > 3000 or merged["montant_minimum"] <= merged["frais_fixe"]:
+            raise CommissionRefusee("incoherent", _("Frais supérieurs à 30 % ou minimum inférieur aux frais fixes."))
+        if (
+            merged["montant_minimum"] > merged["montant_maximum"]
+            or merged["montant_maximum"] > merged["plafond_journalier"]
+        ):
+            raise CommissionRefusee("incoherent", _("Minimum ≤ maximum par retrait ≤ plafond journalier."))
+        for k, v in valeurs.items():
+            setattr(p, k, v)
+        p.version += 1
+        p.save()
+        journaliser(
+            AuditEvent.Action.COMMISSION,
+            acteur=acteur,
+            cible=p,
+            operation="retrait_parametres",
+            version=p.version,
+            avant=avant,
+            apres=valeurs,
+            motif=motif,
+        )
+    return p

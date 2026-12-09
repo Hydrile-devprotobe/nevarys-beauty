@@ -6,7 +6,6 @@ from django.utils import timezone
 
 from affiliation import canaux
 from commissions import services as ledger
-from commissions.models import NatureCompte, Sens, TypeEcriture
 from commissions.tests.outils import programme, socle
 from retraits import services
 from retraits.models import BeneficiaireRetrait, ParametresRetrait
@@ -32,17 +31,17 @@ def preparer(test, *, solde=50000, numero="+237655000000", actif=True, verifier=
     return p
 
 
-def crediter(affilie, montant, cle=None):
-    """Crédite du disponible : écriture VALIDATION fictive depuis la charge (équilibrée)."""
-    charge = ledger.compte(NatureCompte.CHARGE)
-    dispo = ledger.compte(NatureCompte.DISPONIBLE, affilie)
-    cle = cle or f"test:credit:{affilie.pk}:{timezone.now().timestamp()}"
-    return ledger.poster(
-        cle,
-        TypeEcriture.VALIDATION,
-        [(charge, Sens.DEBIT, montant), (dispo, Sens.CREDIT, montant)],
-        motif="Crédit de test (fictif)",
-    )[0]
+def crediter(affilie, montant):
+    """Crédite du disponible par une VRAIE commission validée (règle de test 5 %, base = marchandises) : le ledger
+    reste cohérent (aucune écriture orpheline)."""
+    from datetime import timedelta
+
+    from catalog.tests.fabriques import marche_cm, zone
+    from commissions.tests.outils import vente
+
+    commande, _att = vente(marche_cm(), zone(marche_cm()), affilie, sous_total=montant * 20)
+    ledger.traiter_commande(commande.pk, maintenant=timezone.now() + timedelta(days=20))
+    return commande
 
 
 def beneficiaire_verifie(affilie, numero="+237655000000", operateur="mtn", depuis=None):

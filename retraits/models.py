@@ -86,9 +86,10 @@ class BeneficiaireRetrait(models.Model):
         verbose_name = _("bénéficiaire de retrait")
         constraints = [
             models.UniqueConstraint(
-                fields=["affilie"],
-                condition=Q(statut__in=["a_verifier", "verifie"]),
-                name="un_beneficiaire_courant_par_affilie",
+                fields=["affilie"], condition=Q(statut="verifie"), name="un_beneficiaire_verifie_par_affilie"
+            ),
+            models.UniqueConstraint(
+                fields=["affilie"], condition=Q(statut="a_verifier"), name="un_beneficiaire_a_verifier_par_affilie"
             ),
         ]
 

@@ -204,14 +204,26 @@ def _rapprocher():
             r.ajouter("critique", "solde_negatif", f"{compte.code} : {solde}", compte.code)
         if compte.nature == NatureCompte.CREANCE and solde > 0:
             r.ajouter("avertissement", "creance_a_arbitrer", f"{compte.code} : {solde} XAF", compte.code)
-    du = totaux[NatureCompte.ATTENTE] + totaux[NatureCompte.DISPONIBLE] - totaux[NatureCompte.CREANCE]
+    du = (
+        totaux[NatureCompte.ATTENTE]
+        + totaux[NatureCompte.DISPONIBLE]
+        + totaux[NatureCompte.RESERVE]
+        + totaux[NatureCompte.VERSE]
+        + totaux[NatureCompte.FRAIS]
+        - totaux[NatureCompte.CREANCE]
+    )
     if totaux[NatureCompte.CHARGE] != du:
         r.ajouter("critique", "identite_globale", f"charge {totaux[NatureCompte.CHARGE]} ≠ dû − créances {du}")
 
     # 6. Écritures orphelines (sans commission) : interdites dans ce sous-ledger.
     r.controles += 1
-    for e in Ecriture.objects.filter(commission__isnull=True).values("cle_evenement")[:50]:
+    # (les écritures de retrait portent une référence de retrait et sont contrôlées par retraits.rapprochement).
+    for e in Ecriture.objects.filter(commission__isnull=True, retrait_ref="").values("cle_evenement")[:50]:
         r.ajouter("critique", "ecriture_orpheline", "écriture sans commission", e["cle_evenement"])
+    # LOT 06 : conservation des fonds, états, doublons et relevé simulé des retraits.
+    from retraits.rapprochement import controler as controler_retraits
+
+    controler_retraits(r)
     return r
 
 

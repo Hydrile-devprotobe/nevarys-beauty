@@ -444,3 +444,151 @@ class Orphelines(Base):
         self.assertEqual((n, d.statut), (1, "incertain"))
         self.assertEqual(PayoutSimule.objects.count(), 0)
         self.assertEqual(self.soldes()["reserve"], 10000)
+
+
+class Rapprochement(Base):
+    numero = "+237655000001"
+
+    def critiques(self):
+        from commissions import rapprochement
+
+        return {c.code for c in rapprochement.rapprocher().critiques}
+
+    def test_ledger_sain_a_chaque_transition_critique(self):
+        from commissions import rapprochement
+
+        self.assertEqual(self.critiques(), set())
+        d = self.demande()
+        self.assertEqual(self.critiques(), set())
+        services.revoir(d.pk, acteur=self.f, accepter=True)
+        services.approuver(d.pk, acteur=self.d, accepter=True)
+        d = services.soumettre(d.pk, acteur=self.f)
+        self.assertEqual(self.critiques(), set())
+        adaptateur.Simule.avancer(d.tentatives.get().cle)
+        services.interroger_en_cours()
+        self.assertEqual(self.critiques(), set())
+        self.assertEqual(rapprochement.rapprocher().critiques, [])
+
+    def test_falsifications_detectees(self):
+        from django.db import connection
+
+        d = services.soumettre(self.approuvee().pk, acteur=self.f)
+        adaptateur.Simule.avancer(d.tentatives.get().cle)
+        services.interroger_en_cours()
+        self.assertEqual(self.critiques(), set())
+        PayoutSimule.objects.update(statut="failed")  # le relevé du prestataire contredit le succès enregistré
+        self.assertIn("succes_non_confirme", self.critiques())
+        PayoutSimule.objects.update(statut="success", montant_rapporte=1, emissions=2)
+        c = self.critiques()
+        self.assertTrue({"ecart_montant_prestataire", "emission_multiple"} <= c)
+        with connection.cursor() as cur:  # états falsifiés SANS passer par le service (déclencheur désactivé en test)
+            cur.execute("SET CONSTRAINTS ALL IMMEDIATE")
+            cur.execute("ALTER TABLE retraits_demanderetrait DISABLE TRIGGER USER")
+            cur.execute("UPDATE retraits_demanderetrait SET statut = 'rejete'")
+            cur.execute("ALTER TABLE retraits_demanderetrait ENABLE TRIGGER USER")
+        c = self.critiques()
+        self.assertTrue({"liberation_discordante", "reglement_discordant", "verse_discordant"} <= c)
+
+    def test_succes_a_traiter_et_incident_en_avertissement(self):
+        from commissions import rapprochement
+
+        d = services.soumettre(self.approuvee().pk, acteur=self.f)
+        adaptateur.Simule.avancer(d.tentatives.get().cle)  # prestataire « success », retrait encore en attente
+        codes = {c.code for c in rapprochement.rapprocher().avertissements}
+        self.assertIn("succes_a_traiter", codes)
+
+
+class Beneficiaire(TestCase):
+    def setUp(self):
+        preparer(self, verifier=False)
+        self.reauth = True
+
+    def code_recu(self):
+        import re
+
+        from affiliation import canaux
+
+        msg = [m for m in canaux.BOITE_SIMULEE if m["canal"] == "sms"][-1]
+        return re.search(r"(\d{8})", msg["corps"]).group(1), msg["destinataire"]
+
+    def test_ajout_verification_et_delai_apres_remplacement(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        with self.assertRaises(CommissionRefusee) as e:  # authentification récente obligatoire
+            services.ajouter_beneficiaire(self.a1.pk, "mtn", "655 00 00 00", reauth_recente=False)
+        self.assertEqual(e.exception.code, "reauth")
+        for numero in ("123", "+33612345678", ""):
+            with self.assertRaises(CommissionRefusee):
+                services.ajouter_beneficiaire(self.a1.pk, "mtn", numero, reauth_recente=True)
+        b = services.ajouter_beneficiaire(self.a1.pk, "mtn", "655 00 00 00", reauth_recente=True)
+        self.assertEqual(b.numero_masque, "+237 6** *** 000")
+        code, destinataire = self.code_recu()
+        self.assertEqual(destinataire, "+237655000000")
+        with self.assertRaises(CommissionRefusee):
+            services.verifier_beneficiaire(self.a1.pk, "00000000")
+        b = services.verifier_beneficiaire(self.a1.pk, code)
+        self.assertEqual((b.statut, b.utilisable_des <= timezone.now()), ("verifie", True))  # premier : sans délai
+        # remplacement : nouveau numéro, délai configurable avant usage, ancien et nouveau canaux notifiés
+        n = services.ajouter_beneficiaire(self.a1.pk, "orange", "677 00 00 00", reauth_recente=True)
+        code, _d = self.code_recu()
+        nouveau = services.verifier_beneficiaire(self.a1.pk, code)
+        self.assertGreater(nouveau.utilisable_des, timezone.now() + timedelta(hours=23))
+        from retraits.models import BeneficiaireRetrait
+
+        self.assertEqual(BeneficiaireRetrait.objects.get(numero="+237655000000").statut, "remplace")
+        from affiliation import canaux
+
+        self.assertTrue(canaux.derniers(self.a1.email, "email"))
+        with self.assertRaises(CommissionRefusee) as e:  # le nouveau bénéficiaire n'est pas encore utilisable
+            services.demander_retrait(self.a1.pk, 5000, "k")
+        self.assertEqual(e.exception.code, "beneficiaire")
+        self.assertEqual(n.pk, nouveau.pk)
+
+    def test_cinq_essais_au_plus_et_expiration(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        services.ajouter_beneficiaire(self.a1.pk, "mtn", "655 00 00 00", reauth_recente=True)
+        code, _d = self.code_recu()
+        for _i in range(5):
+            with self.assertRaises(CommissionRefusee):
+                services.verifier_beneficiaire(self.a1.pk, "11111111")
+        with self.assertRaises(CommissionRefusee):  # même le bon code est refusé après 5 essais
+            services.verifier_beneficiaire(self.a1.pk, code)
+        services.ajouter_beneficiaire(self.a1.pk, "mtn", "655 00 00 00", reauth_recente=True)
+        code, _d = self.code_recu()
+        with self.assertRaises(CommissionRefusee):
+            services.verifier_beneficiaire(self.a1.pk, code, maintenant=timezone.now() + timedelta(minutes=11))
+
+
+class Parametres(Base):
+    def test_versions_non_retroactives_et_audit(self):
+        from operations.models import AuditEvent
+
+        ancien = self.demande(10000)
+        self.assertEqual((ancien.frais, ancien.parametres_version), (100, 1))
+        with self.assertRaises(CommissionRefusee):
+            services.modifier_parametres(acteur=self.f, motif="Hypothèse de test fictive", frais_pour_dix_mille=200)
+        with self.assertRaises(CommissionRefusee) as e:
+            services.modifier_parametres(acteur=self.d, motif="court", frais_pour_dix_mille=200)
+        self.assertEqual(e.exception.code, "motif")
+        with self.assertRaises(CommissionRefusee) as e:
+            services.modifier_parametres(acteur=self.d, motif="Hypothèse de test fictive", frais_pour_dix_mille=5000)
+        self.assertEqual(e.exception.code, "incoherent")
+        p = services.modifier_parametres(acteur=self.d, motif="Hypothèse de test fictive", frais_pour_dix_mille=200)
+        self.assertEqual(p.version, 2)
+        ancien.refresh_from_db()
+        self.assertEqual((ancien.frais, ancien.parametres_version), (100, 1))  # jamais rétroactif
+        nouvelle = self.demande(10000)
+        self.assertEqual((nouvelle.frais, nouvelle.montant_net, nouvelle.parametres_version), (200, 9800, 2))
+        evt = AuditEvent.objects.filter(details__operation="retrait_parametres").get()
+        self.assertEqual(evt.details["avant"], {"frais_pour_dix_mille": 100})
+
+    def test_arrondi_des_frais_a_l_unite_superieure_entiers(self):
+        p = ParametresRetrait.courants()
+        self.assertEqual([p.frais_pour(m) for m in (2000, 2001, 9999, 10001)], [20, 21, 100, 101])
+        for m in (2000, 123457):
+            self.assertIsInstance(p.frais_pour(m), int)

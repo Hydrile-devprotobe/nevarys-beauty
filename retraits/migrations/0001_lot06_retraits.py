@@ -537,9 +537,17 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="beneficiaireretrait",
             constraint=models.UniqueConstraint(
-                condition=models.Q(("statut__in", ["a_verifier", "verifie"])),
+                condition=models.Q(("statut", "verifie")),
                 fields=("affilie",),
-                name="un_beneficiaire_courant_par_affilie",
+                name="un_beneficiaire_verifie_par_affilie",
+            ),
+        ),
+        migrations.AddConstraint(
+            model_name="beneficiaireretrait",
+            constraint=models.UniqueConstraint(
+                condition=models.Q(("statut", "a_verifier")),
+                fields=("affilie",),
+                name="un_beneficiaire_a_verifier_par_affilie",
             ),
         ),
         migrations.AddConstraint(
