@@ -320,6 +320,25 @@ EXPLICATIONS = {
     "a_ajuster": _("Montant à ajuster au prochain traitement (remboursement)."),
     "a_calculer": _("Vente éligible sans commission : à calculer au prochain traitement."),
     "creance_a_arbitrer": _("Montant à régulariser par l'affilié : décision humaine requise."),
+    # LOT 06 : retraits
+    "reserve_discordante": _("Les fonds réservés du journal ne correspondent pas aux retraits en cours."),
+    "verse_discordant": _("Le total versé du journal ne correspond pas aux retraits réussis."),
+    "frais_discordants": _("Les frais retenus du journal ne correspondent pas aux retraits réussis."),
+    "ecriture_retrait_orpheline": _("Une écriture de retrait n'est rattachée à aucune demande."),
+    "reserve_absente": _("Une demande de retrait n'a pas d'écriture de réservation unique."),
+    "liberation_discordante": _("Les libérations de fonds ne correspondent pas à l'état du retrait."),
+    "reglement_discordant": _("Le règlement du journal ne correspond pas à l'état du retrait."),
+    "reference_prestataire_dupliquee": _("Une même référence prestataire est portée par plusieurs retraits."),
+    "emission_multiple": _("Une même opération a été émise plusieurs fois chez le prestataire."),
+    "operation_inconnue": _("Un retrait annoncé n'existe pas chez le prestataire."),
+    "succes_non_confirme": _("Un retrait réussi n'est pas confirmé par le relevé du prestataire."),
+    "ecart_montant_prestataire": _("Le montant du relevé du prestataire diffère de celui du retrait."),
+    "succes_a_traiter": _("Le prestataire annonce un succès : le retrait sera mis à jour à la prochaine lecture."),
+    "echec_a_traiter": _("Le prestataire annonce un échec : à instruire."),
+    "reserve_ancienne": _("Des fonds restent réservés depuis longtemps."),
+    "issue_incertaine": _("Issue incertaine : fonds conservés, investigation requise."),
+    "emission_orpheline": _("Une émission n'a jamais reçu de réponse enregistrée."),
+    "incident_ouvert": _("Un incident de retrait est ouvert."),
 }
 
 

@@ -26,6 +26,7 @@ from . import (
     referentiels,
     reglages,
     reservations,
+    retraits,
     stock,
     supervision,
     views,
@@ -204,6 +205,11 @@ urlpatterns = [
     path("finance/commissions/rapprochement/", commissions.rapprochement_vue, name="commissions_rapprochement"),
     path("finance/apres-vente/", commissions.apres_vente_vue, name="commissions_apres_vente"),
     path("affilies/corrections/", commissions.corrections, name="commissions_corrections"),
+    # LOT 06 : retraits SIMULÉS (rubrique Finance)
+    path("finance/retraits/", retraits.liste, name="retraits"),
+    path("finance/retraits/<int:pk>/", retraits.detail, name="retrait"),
+    path("finance/retraits/incidents/", retraits.incidents, name="retraits_incidents"),
+    path("finance/retraits/parametres/", retraits.parametres, name="retraits_parametres"),
     # LOT 04 : rubrique Affiliés (aucune huitième rubrique : même groupe « Affiliés » du menu).
     path("affilies/", affiliation.candidatures, name="affilies"),
     path("affilies/liste/", affiliation.liste, name="affilies_liste"),

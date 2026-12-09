@@ -27,8 +27,9 @@ class Structure(TestCase):
         self.assertEqual(len(cles), len(set(cles)), "une section dans deux entrées")
         manquantes = {s.cle for s in SECTIONS} - set(cles) - HORS_MENU
         self.assertEqual(manquantes, set(), "section existante absente du menu")
-        # LOT 05 : + « Commissions (simulation) » dans la rubrique Finance existante (toujours 7 rubriques).
-        self.assertEqual(sum(len(g.entrees) for g in MENU), 28)
+        # LOT 05 : + « Commissions (simulation) » ; LOT 06 : + « Retraits (simulation) », dans la rubrique Finance
+        # existante (toujours 7 rubriques).
+        self.assertEqual(sum(len(g.entrees) for g in MENU), 29)
         self.assertEqual(ENTREE_DE["finance_versements"].cle, "finance")
 
 
@@ -42,7 +43,7 @@ class Menu(TestCase):
         page = self._nav(DIRECTION, "md@nevarys.test").get("/").content.decode()
         self.assertEqual(page.count('class="w-groupe"'), 7)
         liens = liens_menu(page)
-        self.assertLessEqual(len(liens), 30)  # accueil + 28 entrées (LOT 05) + administration avancée (78 avant LOT 02)
+        self.assertLessEqual(len(liens), 31)  # accueil + 29 entrées (LOT 06) + administration avancée (78 avant LOT 02)
         self.assertIn("Vos espaces", page)
         self.assertIn('href="/profil/"', page)  # profil dans l'en-tête
         self.assertNotIn(">Mon profil</a>", page)

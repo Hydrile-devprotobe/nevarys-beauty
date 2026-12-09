@@ -1,0 +1,20 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Retraits (simulation)" %}{% endblock %}
+{% block fil %}{% translate "Finance" %} / {% translate "Retraits" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Retraits des affiliés (simulation)" %}</h1><p class="petit texte-sourdine">{% translate "Aucune donnée client ; bénéficiaire masqué ; deux validations par des personnes distinctes avant toute soumission." %}</p></div></div>
+{% include "workshop/retraits/_bandeau.html" %}
+<dl class="ligne envelopper marge-haut">
+  <div class="carte"><dt>{% translate "Fonds réservés (en cours)" %}</dt><dd class="num">{{ totaux.reserve|default:0|fcfa }}</dd></div>
+  <div class="carte"><dt>{% translate "Versé (net, simulé)" %}</dt><dd class="num">{{ totaux.verse|default:0|fcfa }}</dd></div>
+  <div class="carte"><dt>{% translate "À décider" %}</dt><dd class="num">{{ totaux.a_decider|default:0 }}</dd></div>
+  <div class="carte"><dt>{% translate "Issues incertaines" %}</dt><dd class="num">{{ totaux.incertains|default:0 }}</dd></div>
+  <div class="carte"><dt>{% translate "Incidents ouverts" %}</dt><dd class="num">{{ incidents_ouverts }}</dd></div>
+</dl>
+{% if peut_soumettre %}<form method="post" class="marge-haut pile">{% csrf_token %}<p class="petit">{% translate "Relit les statuts chez le prestataire simulé ; une émission sans réponse devient « incertaine » et n’est jamais renvoyée." %}</p>{% include "workshop/commissions/_confirme.html" %}<button class="btn" type="submit">{% translate "Mettre à jour les statuts" %}</button></form>{% endif %}
+<nav class="onglets marge-haut" aria-label="{% translate 'Filtrer par état' %}"><a href="?"{% if not filtre %} aria-current="page"{% endif %}>{% translate "Tous" %}</a>{% for v, l in statuts %}<a href="?statut={{ v }}"{% if filtre == v %} aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}</nav>
+<div class="panneau tableau-cadre marge-haut"><table class="tableau empilable"><caption class="sr-only">{% translate "Retraits" %}</caption>
+<thead><tr><th scope="col">{% translate "Référence" %}</th><th scope="col">{% translate "Affilié" %}</th><th scope="col" class="num">{% translate "Brut" %}</th><th scope="col" class="num">{% translate "Frais" %}</th><th scope="col" class="num">{% translate "Net" %}</th><th scope="col">{% translate "État" %}</th><th scope="col">{% translate "Créé le" %}</th></tr></thead>
+<tbody>{% for d in page %}<tr><td data-libelle="{% translate 'Référence' %}" class="num"><a href="{% url 'workshop:retrait' d.pk %}">{{ d.reference }}</a></td><td data-libelle="{% translate 'Affilié' %}" class="num">{{ d.affilie.code_public }}</td><td data-libelle="{% translate 'Brut' %}" class="num">{{ d.montant_brut|fcfa }}</td><td data-libelle="{% translate 'Frais' %}" class="num">{{ d.frais|fcfa }}</td><td data-libelle="{% translate 'Net' %}" class="num">{{ d.montant_net|fcfa }}</td><td data-libelle="{% translate 'État' %}">{{ d.get_statut_display }}</td><td data-libelle="{% translate 'Créé le' %}">{{ d.cree_le|date:"j M Y H:i" }}</td></tr>{% empty %}<tr><td colspan="7">{% translate "Aucun retrait simulé." %}</td></tr>{% endfor %}</tbody></table></div>
+{% include "workshop/_pagination.html" %}
+{% endblock %}

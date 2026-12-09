@@ -239,6 +239,17 @@ MENU = (
                 "commissions",
             ),
             Entree(
+                "retraits",
+                _("Retraits (simulation)"),
+                "tableau",
+                (
+                    ("retraits", _("Retraits")),
+                    ("retraits_incidents", _("Incidents")),
+                    ("retraits_parametres", _("Paramètres")),
+                ),
+                "retraits",
+            ),
+            Entree(
                 "cartes",
                 _("Cartes cadeaux"),
                 "etiquette",
