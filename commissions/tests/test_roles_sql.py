@@ -49,3 +49,51 @@ class RoleApplicatif(TransactionTestCase):
             cur.execute(f"GRANT UPDATE ON commissions_ecriture TO {ROLE}")
         ecarts = roles_sql.verifier(self.dsn_app, ROLE, connection.settings_dict["USER"])
         self.assertTrue(any("UPDATE" in e for e in ecarts))
+
+
+class DetectionsEtGarde(RoleApplicatif):
+    """Chaque dérive possible du rôle applicatif est DÉTECTÉE ; la garde de migration est testée directement."""
+
+    def _owner(self, instruction):
+        with psycopg.connect(_dsn(), autocommit=True) as c, c.cursor() as cur:
+            cur.execute(instruction)
+
+    def test_attribut_prive_appartenance_propriete_et_creation_detectes(self):
+        proprio = connection.settings_dict["USER"]
+        self._owner(f"ALTER ROLE {ROLE} CREATEDB")
+        self._owner(f"GRANT CREATE ON SCHEMA public TO {ROLE}")
+        self._owner(f"GRANT {proprio} TO {ROLE}")
+        self._owner(f"GRANT INSERT ON commissions_compte TO {ROLE}")
+        ecarts = " | ".join(roles_sql.verifier(self.dsn_app, ROLE, proprio))
+        for attendu in ("attribut privilégié", "membre du rôle propriétaire", "créer des objets"):
+            self.assertIn(attendu, ecarts)
+
+    def test_table_possedee_et_insert_manquant_detectes(self):
+        proprio = connection.settings_dict["USER"]
+        self._owner(f"REVOKE INSERT ON commissions_ecriture FROM {ROLE}")
+        self._owner(f"CREATE TABLE zz_possedee (x int); ALTER TABLE zz_possedee OWNER TO {ROLE}")
+        self.addCleanup(self._owner, "DROP TABLE IF EXISTS zz_possedee")
+        ecarts = " | ".join(roles_sql.verifier(self.dsn_app, ROLE, proprio))
+        self.assertIn("possède des tables", ecarts)
+        self.assertIn("SELECT/INSERT manquants", ecarts)
+
+    def test_creation_exige_un_mot_de_passe_et_mise_a_jour_d_un_role_existant(self):
+        with psycopg.connect(_dsn(), autocommit=False) as c:
+            with self.assertRaises(ValueError):
+                roles_sql.appliquer(c, "nevarys_sans_mdp_test", None)
+            roles_sql.appliquer(c, ROLE, "autre-mot-de-passe-fictif")  # rôle existant : attributs et mot de passe remis
+        self.dsn_app = _dsn(ROLE, "autre-mot-de-passe-fictif")
+        self.assertEqual(roles_sql.verifier(self.dsn_app, ROLE, connection.settings_dict["USER"]), [])
+
+    def test_garde_des_retours_arriere(self):
+        from commissions.garde_migration import refuser_retour_arriere
+
+        class Editeur:
+            def __init__(self, nom):
+                self.connection = type("C", (), {"settings_dict": {"NAME": nom}})()
+
+        for nom in ("test_nevarys", "nevarys_l06_copie"):
+            self.assertIsNone(refuser_retour_arriere(None, Editeur(nom)))
+        for nom in ("nevarys", "nevarys_copie_prod", ""):
+            with self.assertRaises(RuntimeError):
+                refuser_retour_arriere(None, Editeur(nom))

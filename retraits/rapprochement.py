@@ -37,7 +37,8 @@ def _soldes_par_affilie(nature):
 
 def controler(r, *, maintenant=None):
     maintenant = maintenant or timezone.now()
-    p = ParametresRetrait.courants()
+    # Lecture seule : jamais de création de ligne (le rapprochement s'exécute dans une transaction READ ONLY).
+    p = ParametresRetrait.objects.filter(pk=1).first() or ParametresRetrait()
     demandes = list(
         DemandeRetrait.objects.all().values(
             "pk",

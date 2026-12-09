@@ -97,9 +97,8 @@ def _comptes(affilie):
 def soldes(affilie):
     """Soldes SIMULÉS dérivés des écritures (jamais stockés). Seul `disponible` est retirable."""
     resultat = {n: 0 for n in NATURES_AFFILIE}
-    for c in ledger.Compte.objects.filter(affilie=affilie):
-        if c.nature in resultat:
-            resultat[c.nature] = ledger.solde_compte(c)
+    for c in ledger.Compte.objects.filter(affilie=affilie):  # comptes de l'affilié : natures toutes connues
+        resultat[c.nature] = ledger.solde_compte(c)
     return resultat
 
 

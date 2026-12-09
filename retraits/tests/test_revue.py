@@ -219,3 +219,12 @@ class CompteImmuable(TestCase):
 
     def test_aucune_ecriture_ne_touche_a_un_compte_de_payout_simule_inexistant(self):
         self.assertEqual(PayoutSimule.objects.count(), 0)
+
+
+class RapprochementSansEcriture(TestCase):
+    def test_le_rapprochement_ne_cree_aucune_ligne_de_parametres(self):
+        from retraits.models import ParametresRetrait
+
+        self.assertFalse(ParametresRetrait.objects.exists())
+        rapprochement.rapprocher()
+        self.assertFalse(ParametresRetrait.objects.exists())
