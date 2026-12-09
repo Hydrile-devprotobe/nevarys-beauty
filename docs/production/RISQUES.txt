@@ -287,3 +287,5 @@ R-68  NOUVEAU  Dépendances de l'application mobile (outillage de build Expo) : 
       injection de commande sous Windows au build ; node-forge ; minimatch) ; non corrigées (verrou mobile hors périmètre), à traiter au LOT 07.
 R-69  NOUVEAU  Une roue Python binaire (shellcheck-py) est suivie par git dans `deploy/` (commit d'un lot antérieur) : provenance à justifier ou à retirer au LOT 07.
 Aucune conformité légale, fiscale, WCAG ou de sécurité n'est revendiquée. Production NON prête.
+R-70  NOUVEAU  Succès tardif d'un prestataire sur un retrait dont les fonds ont été libérés : l'affilié est BLOQUÉ (incident) et le rapprochement est
+      CRITIQUE, mais la régularisation comptable (disponible → versé, éventuelle créance) reste manuelle et hors outil.
