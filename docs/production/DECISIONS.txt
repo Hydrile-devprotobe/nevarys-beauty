@@ -402,3 +402,10 @@ DEC-343  Retraits (LOT 06) : contrat préparé seulement (docs/lot05/E_RAPPROCHE
          rythme, fournisseur, frais et fiscalité NON décidés.
 DEC-344  Les valeurs de test (5 %, 14 jours, seuil de vélocité) sont des hypothèses de simulation, pas des décisions
          commerciales ; aucun traitement fiscal n'est appliqué (R7 : à valider par un expert-comptable).
+
+--- LOT 06 (2026-12-09) ---
+DEC-345  DIRECTIVE PERMANENTE « qualité maximale, consommation minimale » (LOTS 06 à 08), consignée dans CLAUDE.md :
+         remplace les exigences quantitatives de DEC-332 (quota de sources, nombre d'agents, audits systématiques,
+         longueur des rapports) sans affaiblir sécurité, confidentialité, validation financière ni autorisation du
+         propriétaire ; audit final unique au LOT 07 ; installation d'outils gratuits strictement nécessaires autorisée
+         au LOT 06 dans un environnement local isolé.

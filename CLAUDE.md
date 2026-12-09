@@ -28,6 +28,11 @@ En cas de conflit, le mandat du lot en cours et les validations explicites du pr
 
 ## Directive permanente — exploitation de l'écosystème Claude Code (depuis le LOT 05, applicable aux LOTS 06 à 08)
 
+> **Amendée au LOT 06 par la directive « Qualité maximale, consommation minimale » (section suivante) : elle remplace les
+> exigences quantitatives ci-dessous (dix documents par sous-spécialité, nombre d'agents, inventaire et audits
+> systématiques, longueur des rapports). Le reste (sécurité, chaîne d'approvisionnement, honnêteté, absence de transaction
+> réelle) demeure.**
+
 Cette directive n'autorise ni le démarrage anticipé d'un lot, ni un déploiement, un accès cloud, une installation
 externe, un achat, un transfert de données, une transaction ou une notification réels.
 
@@ -60,3 +65,27 @@ externe, un achat, un transfert de données, une transaction ou une notification
 8. **Persistance** : cette directive est aussi consignée dans `docs/production/DECISIONS.txt` (DEC-332). Ne pas
    modifier les instructions globales de l'utilisateur, les politiques de sécurité, les permissions ni les
    configurations externes.
+
+## Directive permanente — qualité maximale, consommation minimale (depuis le LOT 06, LOTS 06 à 08)
+
+Remplace les exigences quantitatives de la directive précédente (quota de sources, nombre d'agents, audits et inventaires
+systématiques, longueur des rapports) ; ne remplace aucune règle de sécurité, de confidentialité, de validation
+financière ni d'autorisation du propriétaire. Le seul audit final reste celui du LOT 07, exécuté une fois et proportionné.
+
+- Ne pas refaire un audit, une recherche ou un test déjà prouvé sur une référence applicable. Lire les résumés, décisions,
+  risques et sections utiles ; n'ouvrir que les fichiers nécessaires ; sorties filtrées (grep, diff), jamais de longs logs.
+- Vérifier vite branche, HEAD, état git et CI de référence ; ne pas relancer la suite initiale si la CI du commit exact est
+  verte. Tests ciblés pendant le développement ; suite complète en CI finale sur le commit livré (à répéter seulement si le
+  code change ou si un échec l'exige).
+- Réutiliser les recherches fiables ; sources primaires pour les questions nouvelles, incertaines ou sensibles ; recouper
+  les points critiques ; ne pas confondre résumé et lecture ; lacunes notées brièvement, sans relance sur hôtes bloqués.
+- Réutiliser le registre des capacités du lot précédent ; ne vérifier que les nouveautés ; outils et agents utilisés
+  seulement s'ils économisent du travail ou améliorent la fiabilité. Coordinateur unique ; une revue indépendante ciblée du
+  diff financier / sécurité / transactionnel, une autre seulement pour un risque distinct. Les revues IA ne sont pas des audits
+  humains. Modèle et niveau de raisonnement proportionnés à la tâche.
+- Réutiliser scripts, tests, composants et documents ; pas de refonte ni de document redondant ; rapport final synthétique
+  (3 à 5 pages, davantage seulement pour un risque critique).
+- Les économies ne justifient jamais de masquer un défaut, réduire un seuil existant ou supprimer un contrôle critique.
+- Outils gratuits strictement nécessaires : installation autorisée au LOT 06 en environnement local isolé, sans sudo, versions
+  épinglées, provenance et intégrité vérifiées, sans télémétrie ni transfert de code ou de secrets ; aucune activation
+  persistante de plugin ou de MCP sans accord distinct.
