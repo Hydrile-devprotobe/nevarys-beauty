@@ -11,22 +11,44 @@ def _saisie(champ, autocomplete=None, **attrs):
     champ.widget.attrs.update(attrs)
 
 
-class CandidatureForm(forms.Form):
+class FormulaireAccessible(forms.Form):
+    """Relie chaque champ à son aide et à son erreur (aria-describedby) et marque les champs en erreur."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for nom, champ in self.fields.items():
+            champ.widget.attrs.setdefault("aria-describedby", f"id_{nom}_helptext id_{nom}_erreur")
+
+    def full_clean(self):
+        super().full_clean()
+        for nom in self.errors:
+            if nom in self.fields:
+                self.fields[nom].widget.attrs["aria-invalid"] = "true"
+
+
+class CandidatureForm(FormulaireAccessible):
     nom_affiche = forms.CharField(
-        label=_l("Nom affiché"), max_length=40, help_text=_l("Visible seulement par l'équipe NÉVARYS.")
+        label=_l("Nom (ou pseudo)"),
+        max_length=40,
+        help_text=_l("Connu seulement de l'équipe NÉVARYS ; jamais montré aux clients."),
     )
     email = forms.EmailField(label=_l("Adresse e-mail"), max_length=120)
     telephone = forms.CharField(
         label=_l("Téléphone"), max_length=20, help_text=_l("Numéro camerounais, pour vous joindre si besoin.")
     )
-    canal = forms.ChoiceField(label=_l("Où partagerez-vous vos liens ?"), choices=CanalPartage.choices)
+    canal = forms.ChoiceField(
+        label=_l("Où partagerez-vous vos liens ?"),
+        choices=[("", _l("— Choisir —")), *CanalPartage.choices],
+        error_messages={"required": _l("Choisissez un canal de partage.")},
+    )
     mot_de_passe = forms.CharField(
         label=_l("Mot de passe"),
+        max_length=128,
         widget=forms.PasswordInput,
         help_text=_l("12 caractères minimum, sans mot de passe courant."),
     )
     charte = forms.BooleanField(
-        label=_l("J'ai lu la charte pilote et je l'accepte (un seul niveau, aucune rémunération du recrutement)."),
+        label=_l("J'ai lu la charte du programme pilote et je l'accepte."),
         error_messages={"required": _l("Acceptez la charte pour candidater.")},
     )
 
@@ -39,9 +61,9 @@ class CandidatureForm(forms.Form):
         _saisie(self.fields["mot_de_passe"], "new-password")
 
 
-class ConnexionForm(forms.Form):
+class ConnexionForm(FormulaireAccessible):
     email = forms.EmailField(label=_l("Adresse e-mail"), max_length=120)
-    mot_de_passe = forms.CharField(label=_l("Mot de passe"), widget=forms.PasswordInput)
+    mot_de_passe = forms.CharField(label=_l("Mot de passe"), max_length=128, widget=forms.PasswordInput)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -49,7 +71,7 @@ class ConnexionForm(forms.Form):
         _saisie(self.fields["mot_de_passe"], "current-password")
 
 
-class LienForm(forms.Form):
+class LienForm(FormulaireAccessible):
     produit = forms.SlugField(label=_l("Produit (facultatif)"), required=False, max_length=140)
     canal = forms.ChoiceField(label=_l("Canal de partage"), choices=CanalPartage.choices)
 
@@ -59,10 +81,13 @@ class LienForm(forms.Form):
         _saisie(self.fields["canal"])
 
 
-class MotDePasseForm(forms.Form):
-    actuel = forms.CharField(label=_l("Mot de passe actuel"), widget=forms.PasswordInput)
+class MotDePasseForm(FormulaireAccessible):
+    actuel = forms.CharField(label=_l("Mot de passe actuel"), max_length=128, widget=forms.PasswordInput)
     nouveau = forms.CharField(
-        label=_l("Nouveau mot de passe"), widget=forms.PasswordInput, help_text=_l("12 caractères minimum.")
+        label=_l("Nouveau mot de passe"),
+        max_length=128,
+        widget=forms.PasswordInput,
+        help_text=_l("12 caractères minimum."),
     )
 
     def __init__(self, *args, **kwargs):
@@ -71,8 +96,8 @@ class MotDePasseForm(forms.Form):
         _saisie(self.fields["nouveau"], "new-password")
 
 
-class ReauthForm(forms.Form):
-    mot_de_passe = forms.CharField(label=_l("Mot de passe"), widget=forms.PasswordInput)
+class ReauthForm(FormulaireAccessible):
+    mot_de_passe = forms.CharField(label=_l("Mot de passe"), max_length=128, widget=forms.PasswordInput)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

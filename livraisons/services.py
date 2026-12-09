@@ -312,7 +312,7 @@ def recevoir_retour(commande_id, *, acteur, conforme, motif):
         # été consommé à l'expédition) : un nouvel envoi passe par une nouvelle commande, décision de l'équipe.
         if commande.statut_logistique == StatutLogistique.EXPEDIEE:
             commande.statut_logistique = StatutLogistique.RETOURNEE
-            commande.save(update_fields=["statut_logistique"])
+            commande.save(update_fields=["statut_logistique", "maj_le"])
         if conforme:
             for variante_id, quantite in _besoins(commande):
                 stock.ajuster(
@@ -505,6 +505,8 @@ def demander_correction(commande_id, *, acteur, apres, motif):
             raise LivraisonRefusee("etat", _("Correction possible sur un encaissement vérifié ou en écart."))
         if encaissement.corrections.filter(statut=StatutCorrection.DEMANDEE).exists():
             raise LivraisonRefusee("attente", _("Une correction attend déjà une décision."))
+        if encaissement.resolutions.filter(statut=StatutCorrection.DEMANDEE).exists():
+            raise LivraisonRefusee("attente", _("Une résolution d'écart attend déjà une décision."))
         if acteur.pk == encaissement.declare_par_id:
             raise LivraisonRefusee(
                 "separation",
@@ -543,6 +545,8 @@ def decider_correction(correction_id, *, acteur, approuver):
             )
         correction.decidee_par, correction.decidee_le = acteur, timezone.now()
         if approuver:
+            if encaissement.statut not in (StatutEncaissement.ECART, StatutEncaissement.VERIFIE):
+                raise LivraisonRefusee("etat", _("L'encaissement n'est plus corrigeable (écart clos ou rapproché)."))
             if encaissement.montant_recu != correction.avant:
                 raise LivraisonRefusee("concurrence", _("Le montant a changé depuis la demande : refaites-la."))
             correction.statut = StatutCorrection.APPROUVEE
@@ -655,13 +659,26 @@ def decider_resolution_ecart(resolution_id, *, acteur, approuver):
 # --- R-50 : la séparation des tâches peut-elle s'appliquer ? ----------------------------------------------------
 
 
+def _comptes_autorises(permission):
+    """Identifiants des comptes actifs ayant la permission (une requête par permission, pas par compte)."""
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.models import Permission
+    from django.db.models import Q
+
+    app, _point, code = permission.partition(".")
+    perm = Permission.objects.filter(content_type__app_label=app, codename=code)
+    modele = get_user_model()
+    return set(
+        modele.objects.filter(is_active=True)
+        .filter(Q(is_superuser=True) | Q(user_permissions__in=perm) | Q(groups__permissions__in=perm))
+        .values_list("pk", flat=True)
+    )
+
+
 def personnes_distinctes(encaissement, permission, exclus):
     """Nombre de comptes actifs, autres que ceux déjà intervenus, qui ont la permission : 0 = opération suspendue
     faute de personnes distinctes (R-50). Aucun contrôle compensatoire n'est appliqué sans autorisation explicite."""
-    from django.contrib.auth import get_user_model
-
-    candidats = get_user_model().objects.filter(is_active=True).exclude(pk__in=[e for e in exclus if e])
-    return sum(1 for u in candidats if u.has_perm(permission))
+    return len(_comptes_autorises(permission) - {e for e in exclus if e})
 
 
 def diagnostic_separation(encaissement):

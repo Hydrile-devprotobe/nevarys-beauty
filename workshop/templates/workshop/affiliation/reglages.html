@@ -2,7 +2,7 @@
 {% block titre %}{% translate "Réglages pilotes de l’affiliation" %}{% endblock %}
 {% block fil %}{% translate "Affiliés" %} / {% translate "Réglages" %}{% endblock %}
 {% block contenu %}
-<div class="w-titre"><div><h1>{% translate "Réglages pilotes" %}</h1><p class="petit texte-sourdine">{% translate "Valeurs non définitives, à arbitrer. La capture des liens reste désactivée tant que la base juridique n’est pas validée (P-01)." %}</p></div></div>
+<div class="w-titre"><div><h1>{% translate "Réglages pilotes" %}</h1><p class="petit texte-sourdine">{% translate "Valeurs non définitives, à arbitrer. La capture des liens reste désactivée tant que la base juridique de la collecte n’est pas validée par un professionnel du droit." %}</p></div></div>
 <form method="post" class="panneau liste-champs">{% csrf_token %}
 <label class="ligne"><input type="checkbox" name="candidatures_ouvertes" value="1"{% if p.candidatures_ouvertes %} checked{% endif %}> {% translate "Candidatures ouvertes" %}</label>
 <label class="ligne"><input type="checkbox" name="capture_publique" value="1"{% if p.capture_publique %} checked{% endif %}> {% translate "Capture des liens sur le site public" %}</label>

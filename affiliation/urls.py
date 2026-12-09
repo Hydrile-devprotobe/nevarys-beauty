@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     path("", views.presentation, name="affilies"),
+    path("charte/", views.charte, name="affilie_charte"),
     path("candidater/", views.candidature, name="affilie_candidature"),
     path("connexion/", views.connexion, name="affilie_connexion"),
     path("deconnexion/", views.deconnexion, name="affilie_deconnexion"),

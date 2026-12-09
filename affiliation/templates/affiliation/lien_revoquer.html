@@ -1,0 +1,10 @@
+{% extends "affiliation/_base_espace.html" %}{% load i18n %}
+{% block titre %}{% translate "Révoquer un lien" %}{% endblock %}
+{% block espace %}
+<h1 class="titre-edito t-xl marge-haut">{% translate "Révoquer ce lien ?" %}</h1>
+<div class="carte pile">
+  <p><strong>{% if lien.produit %}{{ lien.produit.nom }}{% else %}{% translate "Toute la boutique" %}{% endif %}</strong> · {{ lien.get_canal_display }}</p>
+  <p>{% translate "Un lien révoqué cesse de fonctionner pour de nouvelles attributions. Les liens déjà partagés ne sont pas rappelés. Cette action est définitive pour ce lien (vous pourrez en créer un autre)." %}</p>
+  <form method="post">{% csrf_token %}<button class="btn btn--or" type="submit">{% translate "Oui, révoquer ce lien" %}</button> <a class="btn" href="{% url 'affilie_liens' %}">{% translate "Non, garder le lien" %}</a></form>
+</div>
+{% endblock %}

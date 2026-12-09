@@ -34,6 +34,7 @@ class CommandeDirecte(TestCase):
         a = AttributionVente.objects.get()
         self.assertEqual((a.commande_id, a.demande_id, a.affilie_id), (c.pk, None, self.affilie.pk))
         self.assertEqual((c.total, c.statut_paiement), (16000, "en_attente"))
+        self.assertIsNotNone(a.fige_le)  # revue : une attribution directe est figée dès sa création
 
     def test_auto_achat_avec_telephone_ou_email_de_l_affilie_refuse(self):
         nav = client_beauty()

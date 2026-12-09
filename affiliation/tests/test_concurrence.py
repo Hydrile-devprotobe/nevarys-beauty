@@ -116,7 +116,7 @@ class Concurrence(TransactionTestCase):
                 )  # jamais d'attribution non figée sur une demande convertie
                 self.assertIsNotNone(a.fige_le)
 
-    def test_deux_corrections_manuelles_simultanees_une_seule_ligne(self):
+    def test_deux_attributions_manuelles_simultanees_une_seule_ligne(self):
         d = self.demande()
         sorties = simultanement(
             lambda: attribution.attribuer_manuellement(
@@ -126,7 +126,10 @@ class Concurrence(TransactionTestCase):
                 d.pk, self.a2.pk, acteur=self.ventes, justification="Second appel : l'autre affiliée citée"
             ),
         )
-        self.assertTrue(all(exc is None for _r, exc in sorties), sorties)
+        gagnants = [r for r, exc in sorties if exc is None]
+        refus = [exc for _r, exc in sorties if exc is not None]
+        self.assertEqual(len(gagnants), 1, sorties)  # une seule attribution ; l'autre appel est refusé proprement
+        self.assertTrue(all(isinstance(e, attribution.AttributionRefusee) and e.code == "existe" for e in refus))
         self.assertEqual(AttributionVente.objects.filter(demande=d).count(), 1)
 
     def test_candidatures_simultanees_meme_adresse_un_seul_compte(self):

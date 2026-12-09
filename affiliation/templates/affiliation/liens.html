@@ -2,27 +2,30 @@
 {% block titre %}{% translate "Mes liens" %}{% endblock %}
 {% block espace %}
 <h1 class="titre-edito t-xl marge-haut">{% translate "Mes liens" %}</h1>
-<p class="petit">{% translate "Partagez-les vous-même, avec la mention de partenariat déjà incluse. Rien n’est envoyé automatiquement." %}</p>
+<p class="petit">{% translate "Partagez-les vous-même, avec la mention de partenariat déjà incluse dans le message prérempli. Rien n’est envoyé automatiquement. Commissions et retraits : non activés." %}</p>
+{% if not capture_active %}<div class="avis avis--info" role="note">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Le suivi des liens n’est pas encore activé pendant le pilote : vos liens ouvrent bien la boutique, mais aucune vente ne vous est encore attribuée." %}</div></div>{% endif %}
 <form method="post" class="carte pile" novalidate>
-  {% csrf_token %}
-  <div class="champ"><label for="{{ form.produit.id_for_label }}">{{ form.produit.label }}</label><select name="produit" id="{{ form.produit.id_for_label }}" class="saisie"><option value="">{% translate "Toute la boutique" %}</option>{% for p in produits %}<option value="{{ p.slug }}">{{ p.nom }}</option>{% endfor %}</select></div>
+  {% csrf_token %}{% include "customers/_erreurs.html" %}
+  <div class="champ"><label for="{{ form.produit.id_for_label }}">{{ form.produit.label }}</label><select name="produit" id="{{ form.produit.id_for_label }}" class="saisie"><option value="">{% translate "Toute la boutique" %}</option>{% for p in produits %}<option value="{{ p.slug }}">{{ p.nom }}</option>{% endfor %}</select>{% for e in form.produit.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</div>
   {% include "storefront/achat/_champ.html" with champ=form.canal %}
   <button class="btn btn--or btn--bloc" type="submit">{% translate "Créer un lien" %}</button>
 </form>
-{% for it in items %}<section class="carte pile" data-lien aria-label="{% translate 'Lien' %} {{ it.lien.code }}">
-  <p><strong>{% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "Toute la boutique" %}{% endif %}</strong> · {{ it.lien.get_canal_display }}{% if not it.lien.valide %} · <em>{% translate "révoqué ou expiré" %}</em>{% endif %}</p>
+<p class="petit">{% blocktranslate with max=liens_max %}Au plus {{ max }} liens actifs ; les 50 plus récents sont listés.{% endblocktranslate %}</p>
+{% for it in items %}<section class="carte pile" data-lien aria-label="{% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate 'Toute la boutique' %}{% endif %} · {{ it.lien.get_canal_display }}">
+  <p><strong>{% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "Toute la boutique" %}{% endif %}</strong> · {{ it.lien.get_canal_display }}{% if it.lien.revoque_le %} · <em>{% translate "révoqué" %}</em>{% elif not it.lien.valide %} · <em>{% translate "expiré" %}</em>{% endif %}</p>
   {% if it.url %}
-  <label class="sr-only" for="u-{{ it.lien.pk }}">{% translate "Adresse du lien" %}</label>
+  <label for="u-{{ it.lien.pk }}">{% translate "Adresse du lien (sélectionnable)" %}</label>
   <input id="u-{{ it.lien.pk }}" class="saisie" data-url readonly value="{{ it.url }}">
-  <label class="sr-only" for="m-{{ it.lien.pk }}">{% translate "Message de partage" %}</label>
+  <label for="m-{{ it.lien.pk }}">{% translate "Message de partage (avec la mention de partenariat)" %}</label>
   <textarea id="m-{{ it.lien.pk }}" class="saisie" data-message readonly rows="3">{{ it.message }}</textarea>
   <div class="ligne envelopper">
-    <button type="button" class="btn btn--or" data-copier>{% translate "Copier" %}</button>
-    <button type="button" class="btn" data-partager>{% translate "Partager" %}</button>
-    <button type="button" class="btn" data-whatsapp>{% translate "Ouvrir WhatsApp" %}</button>
+    <button type="button" class="btn btn--or" data-copier-lien hidden>{% translate "Copier le lien" %}<span class="sr-only"> — {% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "boutique" %}{% endif %}</span></button>
+    <button type="button" class="btn" data-copier-message hidden>{% translate "Copier le message" %}<span class="sr-only"> — {% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "boutique" %}{% endif %}</span></button>
+    <button type="button" class="btn" data-partager hidden>{% translate "Partager" %}<span class="sr-only"> — {% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "boutique" %}{% endif %}</span></button>
+    <a class="btn" href="{{ it.whatsapp }}" target="_blank" rel="noopener noreferrer">{% translate "Ouvrir WhatsApp" %}<span class="sr-only"> ({% translate "s’ouvre dans un nouvel onglet" %})</span></a>
   </div>
   <p role="status" class="petit"></p>
-  <form method="post" action="{% url 'affilie_lien_revoquer' it.lien.pk %}">{% csrf_token %}<button class="btn btn--discret" type="submit">{% translate "Révoquer ce lien" %}</button></form>
+  <p><a class="btn btn--discret" href="{% url 'affilie_lien_revoquer' it.lien.pk %}">{% translate "Révoquer ce lien…" %}</a></p>
   {% endif %}
 </section>{% empty %}<p class="petit">{% translate "Aucun lien pour le moment. Créez-en un ci-dessus." %}</p>{% endfor %}
 <script src="{% static 'js/affilie.js' %}" defer></script>

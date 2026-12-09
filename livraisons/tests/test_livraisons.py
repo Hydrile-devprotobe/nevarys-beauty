@@ -579,9 +579,11 @@ class Lot04PhaseA(Base):
         ls.organiser_retour(self.commande.pk, acteur=self.log, motif="Refus à la porte")
         self.commande.refresh_from_db()
         self.assertEqual(self.commande.statut_logistique, StatutLogistique.EXPEDIEE)  # retour en cours seulement
+        avant_maj = self.commande.maj_le
         ls.recevoir_retour(self.commande.pk, acteur=self.log, conforme=True, motif="Scellé intact, contrôlé")
         self.commande.refresh_from_db()
         self.assertEqual(self.commande.statut_logistique, StatutLogistique.RETOURNEE)
+        self.assertGreater(self.commande.maj_le, avant_maj)  # revue : la date de mise à jour suit le changement d'état
         self.assertEqual(self.commande.statut_paiement, StatutPaiement.EN_ATTENTE)
         self.assertFalse(self.commande.remboursements.exists())
         self.assertEqual(stock(self.variante), (10, 0))
@@ -647,3 +649,33 @@ class Lot04PhaseA(Base):
         )
         enc.refresh_from_db()
         self.assertEqual(enc.statut, StatutEncaissement.ECART_CLOS)
+
+    def test_revue_correction_et_resolution_ne_se_croisent_pas(self):
+        """Revue : pas de correction pendant une résolution, ni sur un écart clos."""
+        enc = self._ecart()
+        res = ls.demander_resolution_ecart(
+            self.commande.pk, acteur=self.fin1, nature=NatureEcart.A_RECOUVRER, motif="Manquant à recouvrer, recomptage"
+        )
+        with self.assertRaises(ls.LivraisonRefusee) as e:
+            ls.demander_correction(
+                self.commande.pk, acteur=self.fin2, apres=enc.montant_recu + 500, motif="Erreur de saisie"
+            )
+        self.assertEqual(e.exception.code, "attente")
+        ls.decider_resolution_ecart(res.pk, acteur=self.fin2, approuver=True)
+        enc.refresh_from_db()
+        self.assertEqual(enc.statut, StatutEncaissement.ECART_CLOS)
+        with self.assertRaises(ls.LivraisonRefusee) as e:  # écart clos : plus de correction
+            ls.demander_correction(
+                self.commande.pk, acteur=self.fin2, apres=enc.montant_recu + 500, motif="Erreur de saisie"
+            )
+        self.assertEqual(e.exception.code, "etat")
+
+    def test_revue_diagnostic_separation_sans_requete_par_compte(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        enc = self._ecart()
+        ls.diagnostic_separation(enc)
+        with CaptureQueriesContext(connection) as c:
+            ls.diagnostic_separation(enc)
+        self.assertLessEqual(len(c), 6)

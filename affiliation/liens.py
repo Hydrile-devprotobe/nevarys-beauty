@@ -24,7 +24,7 @@ def creer_lien(affilie_id, *, produit_slug="", canal=CanalPartage.AUTRE):
         raise LienRefuse("canal", _("Canal inconnu."))
     produit = None
     if produit_slug:
-        produit = Produit.objects.filter(slug=produit_slug).first()
+        produit = Produit.objects.filter(slug=produit_slug, statut="publie").first()
         if produit is None:
             raise LienRefuse("produit", _("Produit introuvable."))
     with transaction.atomic():

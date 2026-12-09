@@ -6,6 +6,7 @@
 {% if peut_coordonnees %}<p class="petit">{{ affilie.email }} · {{ affilie.telephone }}</p>{% endif %}
 {% if gerer %}<section class="panneau marge-haut" aria-labelledby="t-dec"><header><h2 id="t-dec">{% translate "Décision" %}</h2></header><div class="corps">
 <form method="post" class="liste-champs">{% csrf_token %}<label for="motif">{% translate "Motif (10 caractères minimum, sauf validation)" %}</label><input id="motif" name="motif" class="saisie" maxlength="200">
+<label class="ligne"><input type="checkbox" name="confirme" value="oui"> {% translate "Je confirme cette décision (obligatoire pour refuser, suspendre ou révoquer)" %}</label>
 <div class="ligne envelopper">{% if affilie.statut == "en_attente" %}<button class="btn" name="action" value="valider">{% translate "Valider" %}</button><button class="btn btn--discret" name="action" value="refuser">{% translate "Refuser" %}</button>
 {% elif affilie.statut == "actif" %}<button class="btn" name="action" value="suspendre">{% translate "Suspendre" %}</button><button class="btn btn--discret" name="action" value="revoquer">{% translate "Révoquer définitivement" %}</button>
 {% elif affilie.statut == "suspendu" %}<button class="btn" name="action" value="reactiver">{% translate "Réactiver" %}</button><button class="btn btn--discret" name="action" value="revoquer">{% translate "Révoquer définitivement" %}</button>

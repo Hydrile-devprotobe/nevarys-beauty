@@ -117,7 +117,7 @@ class Decisions(Base):
         self.assertEqual(c.statut, StatutAffilie.ACTIF)
         n.post(
             reverse("workshop:affilie", args=[c.code_public]),
-            {"action": "suspendre", "motif": "Signalement en cours d'examen"},
+            {"action": "suspendre", "motif": "Signalement en cours d'examen", "confirme": "oui"},
         )
         c.refresh_from_db()
         self.assertEqual(c.statut, StatutAffilie.SUSPENDU)

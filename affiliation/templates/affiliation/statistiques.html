@@ -3,13 +3,20 @@
 {% block espace %}
 <h1 class="titre-edito t-xl marge-haut">{% translate "Mes statistiques" %}</h1>
 <p class="petit">{% translate "Chiffres agrégés de vos propres ventes attribuées. Aucune information sur les clients n’est jamais affichée." %}</p>
+{% if vide %}
+<div class="carte pile"><p>{% translate "Aucune vente attribuée pour le moment." %}</p>{% if not capture_active %}<p class="petit">{% translate "Le suivi des liens n’est pas encore activé pendant le pilote : ce compteur reste à zéro." %}</p>{% endif %}<p><a class="btn" href="{% url 'affilie_liens' %}">{% translate "Voir mes liens" %}</a></p></div>
+{% else %}
 <dl class="carte pile">
-  <div><dt>{% translate "Réservations reçues" %}</dt><dd class="num">{{ stats.demandes }}</dd></div>
+  <div><dt>{% translate "Réservations reçues (demandes de réservation attribuées à vos liens)" %}</dt><dd class="num">{{ stats.demandes }}</dd></div>
+  <div><dt>{% translate "Commandes liées (réservations transformées en commande, ou commandes directes)" %}</dt><dd class="num">{{ stats.commandes }}</dd></div>
+  {% if detail %}
   <div><dt>{% translate "Réservations en cours" %}</dt><dd class="num">{{ stats.actives }}</dd></div>
   <div><dt>{% translate "Réservations converties en commande" %}</dt><dd class="num">{{ stats.converties }}</dd></div>
-  <div><dt>{% translate "Réservations terminées sans commande" %}</dt><dd class="num">{{ stats.terminees }}</dd></div>
-  <div><dt>{% translate "Commandes liées" %}</dt><dd class="num">{{ stats.commandes }}</dd></div>
-  <div><dt>{% translate "Commandes livrées" %}</dt><dd class="num">{{ stats.livrees }}</dd></div>
+  <div><dt>{% translate "Réservations terminées sans commande (annulées ou expirées)" %}</dt><dd class="num">{{ stats.terminees }}</dd></div>
+  <div><dt>{% translate "Commandes livrées (« livrée » ne signifie pas « payée »)" %}</dt><dd class="num">{{ stats.livrees }}</dd></div>
+  {% endif %}
 </dl>
+{% if not detail %}<p class="petit">{% blocktranslate with seuil=seuil %}Le détail par étape s’affiche à partir de {{ seuil }} ventes attribuées, pour ne pas révéler le sort d’une personne en particulier.{% endblocktranslate %}</p>{% endif %}
+{% endif %}
 <div class="avis avis--info" role="note">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Aucune commission n’est calculée : les conditions de rémunération ne sont pas encore décidées." %}</div></div>
 {% endblock %}

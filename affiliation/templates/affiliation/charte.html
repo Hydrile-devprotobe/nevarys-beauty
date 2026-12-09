@@ -1,0 +1,19 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Charte du programme pilote" %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <h1 class="titre-edito t-xl marge-haut">{% translate "Charte du programme d’affiliation (pilote)" %}</h1>
+  <p class="petit">{% translate "Version" %} {{ version }}. {% translate "Texte de travail du pilote : il n’est pas un contrat et sera complété après validation par un professionnel du droit local." %}</p>
+  <ol class="pile">
+    <li>{% translate "Un seul niveau : vous partagez vos liens personnels ; vous n’êtes jamais rémunéré pour avoir recruté d’autres affiliés, et aucun droit d’entrée n’est demandé." %}</li>
+    <li>{% translate "Partage manuel : vous partagez vous-même vos liens. N’envoyez pas de messages non sollicités en masse et ne vous faites pas passer pour NÉVARYS." %}</li>
+    <li>{% translate "Transparence : indiquez clairement que vous partagez un lien de partenariat (la mention est déjà incluse dans le message prérempli)." %}</li>
+    <li>{% translate "Honnêteté : aucune promesse de gain, aucune allégation sur les produits autre que celles de leur fiche officielle." %}</li>
+    <li>{% translate "Une vente a au plus un affilié ; votre propre achat et ceux de votre foyer ne vous sont pas attribués. Les ventes anormales sont examinées par une personne avant toute conséquence." %}</li>
+    <li>{% translate "Commissions et retraits : non activés pendant ce pilote ; aucune somme n’est due ni promise. Toute future rémunération sera décrite avant d’être appliquée." %}</li>
+    <li>{% translate "Vos données : nom, e-mail, téléphone et canal sont utilisés pour examiner votre candidature, gérer votre compte et vous joindre. L’équipe peut suspendre ou révoquer un compte, avec un motif consigné ; vos liens cessent alors de fonctionner." %}</li>
+    <li>{% translate "Vous ne voyez jamais le nom, le téléphone ou l’adresse d’un client ; ne cherchez pas à les obtenir." %}</li>
+  </ol>
+  <p><a class="btn" href="{% url 'affilie_candidature' %}">{% translate "Retour à la candidature" %}</a></p>
+</div>
+{% endblock %}

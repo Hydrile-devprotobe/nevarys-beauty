@@ -105,7 +105,8 @@ class Liens(Base):
         lien = LienAffilie.objects.get()
         self.assertContains(page, f"?aff={lien.code}")
         self.assertContains(page, "Lien de partenariat")
-        self.assertContains(page, "data-whatsapp")
+        self.assertContains(page, "https://wa.me/?text=")
+        self.assertContains(page, "Lien de partenariat")
         self.assertContains(page, "js/affilie.js")
         corps = page.content.decode()
         for interdit in (a.email, a.telephone, "699", a.nom_affiche):

@@ -2,5 +2,5 @@
   <label for="{{ champ.id_for_label }}">{{ champ.label }}{% if facultatif %} <span class="facultatif">({% translate "facultatif" %})</span>{% endif %}</label>
   {% if champ.help_text %}<span class="aide" id="{{ champ.auto_id }}_helptext">{{ champ.help_text }}</span>{% endif %}
   {{ champ }}
-  {% for e in champ.errors %}<p class="erreur-champ" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}
+  {% for e in champ.errors %}<p class="erreur-champ"{% if forloop.first %} id="{{ champ.auto_id }}_erreur"{% endif %} role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}
 </div>

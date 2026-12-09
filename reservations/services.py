@@ -1031,12 +1031,23 @@ def _figer_attribution_affilie(demande, commande):
     """LOT 04 : l'attribution éventuelle de la demande suit la commande et est figée (aucun effet sur le prix, le
     stock, le paiement ni la livraison). Point de sauvegarde : une erreur d'attribution n'annule pas la vente."""
     from affiliation import attribution
+    from affiliation.models import TypeAnomalie
 
     try:
         with transaction.atomic():
             attribution.lier_commande(demande, commande)
     except Exception:  # noqa: BLE001
         logging.getLogger("nevarys.affiliation").exception("attribution : liaison à la commande impossible")
+        try:  # trace en base HORS du point de sauvegarde annulé : l'échec reste visible à la revue
+            with transaction.atomic():
+                attribution._anomalie(
+                    TypeAnomalie.ATTRIBUTION_ECHEC,
+                    demande=demande,
+                    note="liaison à la commande à reprendre",
+                    une_par_jour=False,
+                )
+        except Exception:  # noqa: BLE001
+            logging.getLogger("nevarys.affiliation").exception("attribution : anomalie non enregistrée")
 
 
 # --- Stock affecté après conversion (DEC-274 §3) -------------------------------------------------------------

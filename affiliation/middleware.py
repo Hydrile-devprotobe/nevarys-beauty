@@ -4,15 +4,19 @@ L'affilié n'est jamais un `request.user` : aucune permission, aucun accès à W
 La capture d'un lien n'a lieu que sur l'hôte BEAUTY, en GET, si le réglage public est activé ; le visiteur est
 ensuite redirigé vers la même adresse SANS le paramètre (le code n'est pas recopié par un partage de l'adresse vue)."""
 
+import logging
 from datetime import timedelta
 from urllib.parse import urlencode
 
 from django.conf import settings
 from django.http import HttpResponseRedirect
 from django.utils import timezone
+from django.utils.http import escape_leading_slashes
 
 from . import attribution, comptes
 from .models import Affilie, StatutAffilie
+
+journal = logging.getLogger(__name__)
 
 
 class AffilieMiddleware:
@@ -55,9 +59,17 @@ class AffilieMiddleware:
         if request.method != "GET" or "aff" not in request.GET:
             return None
         code = request.GET.get("aff", "")
-        attribution.capter(request.session, code)
+        # Une sous-ressource (image, script, iframe, prélecture) n'est pas une navigation : aucune capture.
+        mode, destination = request.headers.get("Sec-Fetch-Mode"), request.headers.get("Sec-Fetch-Dest")
+        navigation = (mode in (None, "navigate")) and (destination in (None, "document"))
+        try:
+            if navigation:
+                attribution.capter(request.session, code)
+        except Exception:  # noqa: BLE001 — un lien partagé ne doit jamais produire une erreur serveur
+            journal.exception("capture : échec technique isolé")
         reste = [(k, v) for k, v in request.GET.lists() if k != "aff" for v in v]
-        cible = request.path + (("?" + urlencode(reste)) if reste else "")
+        # Un chemin « //hote/ » deviendrait une redirection protocole-relative vers un autre site.
+        cible = escape_leading_slashes(request.path) + (("?" + urlencode(reste)) if reste else "")
         reponse = HttpResponseRedirect(cible)
         reponse["Referrer-Policy"] = "no-referrer"
         reponse["Cache-Control"] = "no-store"

@@ -13,6 +13,7 @@ from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -73,6 +74,17 @@ def compter(portee, valeur, fenetre):
         return ligne.compteur
 
 
+def reserver(portee, valeur, maximum, fenetre):
+    """Incrément ATOMIQUE d'abord, contrôle ensuite : des requêtes parallèles ne peuvent pas dépasser le maximum.
+    Retourne vrai si la tentative est admise."""
+    return compter(portee, valeur, fenetre) <= maximum
+
+
+def rendre(portee, valeur):
+    """Rend une tentative admise puis réussie (réseau partagé par plusieurs personnes)."""
+    LimiteAffilie.objects.filter(cle=_cle(portee, valeur), compteur__gt=0).update(compteur=F("compteur") - 1)
+
+
 def reinitialiser_limite(portee, valeur):
     LimiteAffilie.objects.filter(cle=_cle(portee, valeur)).delete()
 
@@ -122,9 +134,8 @@ def candidater(*, email, mot_de_passe, nom_affiche, telephone, canal, charte, re
         raise CandidatureRefusee(erreurs)
     fenetre = _fenetre()
     maximum = settings.NEVARYS_AFFILIE_CANDIDATURES_PAR_RESEAU
-    if limite_atteinte("candidature-reseau", reseau, maximum, fenetre * 4):
+    if not reserver("candidature-reseau", reseau, maximum, fenetre * 4):
         raise CandidatureRefusee({"__all__": _("Trop de tentatives. Réessayez plus tard.")})
-    compter("candidature-reseau", reseau, fenetre * 4)
     empreinte_tel = securite.empreinte("tel", tel) if securite.configuration_complete() else ""
     try:
         with transaction.atomic():
@@ -146,8 +157,7 @@ def candidater(*, email, mot_de_passe, nom_affiche, telephone, canal, charte, re
                 AuditEvent.Action.AFFILIATION, acteur_libelle="candidat", cible=affilie, operation="candidature"
             )
     except IntegrityError:
-        check_password(mot_de_passe, _FAUX_HACHAGE)  # égalise le temps ; même réponse qu'une création réussie
-        return None
+        return None  # un seul hachage a déjà été calculé dans les deux cas : même durée, même réponse
     return affilie
 
 
@@ -179,9 +189,12 @@ def authentifier(email, mot_de_passe, reseau):
     email = normaliser_email(email)
     fenetre = _fenetre()
     maximum = settings.NEVARYS_AFFILIE_ECHECS_MAX
-    if limite_atteinte("connexion", email, maximum, fenetre) or limite_atteinte(
-        "connexion-reseau", reseau, maximum * 6, fenetre
-    ):
+    # Incrément atomique AVANT la vérification (aucun dépassement par rafale) ; rendu en cas de succès.
+    admis_adresse = reserver("connexion", email, maximum, fenetre)
+    admis_reseau = reserver("connexion-reseau", reseau, maximum * 6, fenetre)
+    if not (admis_adresse and admis_reseau):
+        if admis_reseau:
+            rendre("connexion-reseau", reseau)
         return None, "bride"
     affilie = Affilie.objects.filter(email=email).first()
     if affilie is None:
@@ -190,10 +203,9 @@ def authentifier(email, mot_de_passe, reseau):
     else:
         valide = affilie.verifier_mot_de_passe(mot_de_passe)
     if not valide:
-        compter("connexion", email, fenetre)
-        compter("connexion-reseau", reseau, fenetre)
         return None, "invalide"
     reinitialiser_limite("connexion", email)
+    rendre("connexion-reseau", reseau)
     return affilie, "ok"
 
 
@@ -234,10 +246,9 @@ def reauth_recente(request):
 
 def reauthentifier(request, affilie, mot_de_passe, reseau):
     fenetre = _fenetre()
-    if limite_atteinte("reauth", str(affilie.pk), settings.NEVARYS_AFFILIE_ECHECS_MAX, fenetre):
+    if not reserver("reauth", str(affilie.pk), settings.NEVARYS_AFFILIE_ECHECS_MAX, fenetre):
         return False
     if not affilie.verifier_mot_de_passe(mot_de_passe):
-        compter("reauth", str(affilie.pk), fenetre)
         return False
     reinitialiser_limite("reauth", str(affilie.pk))
     request.session[CLE_REAUTH] = int(timezone.now().timestamp())

@@ -8,7 +8,8 @@
     <li>{% translate "Un seul niveau : aucun droit d’entrée, aucune rémunération du recrutement." %}</li>
     <li>{% translate "Les commissions et les retraits ne sont pas encore ouverts : aucun solde n’est affiché." %}</li>
     <li>{% translate "Votre espace ne montre jamais le nom, le téléphone ou l’adresse d’un client." %}</li>
-    <li>{% translate "Vos données sont limitées à l’essentiel et traitées sous réserve de validation juridique locale." %}</li>
+    <li>{% translate "Vos données (nom, e-mail, téléphone, canal de partage) servent uniquement à examiner votre candidature et à vous joindre." %}</li>
+    <li><a href="{% url 'affilie_charte' %}">{% translate "Lire la charte du programme pilote" %}</a></li>
   </ul>
   {% if parametres.candidatures_ouvertes %}<p><a class="btn btn--or" href="{% url 'affilie_candidature' %}">{% translate "Candidater" %}</a></p>{% else %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Les candidatures ne sont pas ouvertes pour le moment." %}</div></div>{% endif %}
   <p class="petit"><a href="{% url 'affilie_connexion' %}">{% translate "J’ai déjà un compte affilié" %}</a></p>

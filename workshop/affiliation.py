@@ -41,12 +41,21 @@ def _entier(valeur):
         return None
 
 
+def _exiger_confirmation(request):
+    """Refuser, suspendre et révoquer sont lourds de conséquences : case de confirmation obligatoire (côté serveur)."""
+    if not request.user.has_perm(cycle.PERM_GERER):
+        raise cycle.DecisionRefusee("permission", _("Action non autorisée pour votre rôle."))
+    if request.POST.get("action") in ("refuser", "suspendre", "revoquer") and request.POST.get("confirme") != "oui":
+        raise cycle.DecisionRefusee("confirmation", _("Cochez la case « Je confirme cette décision »."))
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 @permission(cycle.PERM_VOIR)
 def candidatures(request):
     if request.method == "POST":
         try:
+            _exiger_confirmation(request)
             cycle.decider(
                 _entier(request.POST.get("affilie")),
                 acteur=request.user,
@@ -95,6 +104,7 @@ def liste(request):
             "actif": "affilies_liste",
             "page": _page(request, qs),
             "filtre": filtre,
+            "parametres": f"statut={filtre}" if filtre in StatutAffilie.values else "",
             "statuts": StatutAffilie.choices,
             "gerer": request.user.has_perm(cycle.PERM_GERER),
         },
@@ -108,6 +118,7 @@ def detail(request, code):
     affilie = get_object_or_404(Affilie, code_public=code)
     if request.method == "POST":
         try:
+            _exiger_confirmation(request)
             cycle.decider(
                 affilie.pk,
                 acteur=request.user,
@@ -123,6 +134,8 @@ def detail(request, code):
         else:
             messages.success(request, _("Décision enregistrée."))
             return redirect("workshop:affilie", code=code)
+    if request.user.has_perm(cycle.PERM_GERER):  # coordonnées visibles : consultation journalisée (sans donnée perso)
+        journaliser(AuditEvent.Action.AFFILIATION, acteur=request.user, cible=affilie, operation="consultation_fiche")
     return render(
         request,
         "workshop/affiliation/detail.html",
@@ -176,6 +189,10 @@ def liens_liste(request):
 @permission(cycle.PERM_VOIR)
 def attributions(request):
     if request.method == "POST":
+        if not request.user.has_perm(cycle.PERM_ATTRIBUER):
+            from django.core.exceptions import PermissionDenied
+
+            raise PermissionDenied
         try:
             from reservations.models import DemandeReservation
 
@@ -228,8 +245,9 @@ def anomalies(request):
             messages.success(request, _("Anomalie marquée comme revue. Aucune sanction automatique n'est appliquée."))
         return redirect("workshop:affilies_anomalies")
     qs = AnomalieAffiliation.objects.select_related("affilie").order_by("traitee_le", "-cree_le")
-    if request.GET.get("type") in TypeAnomalie.values:
-        qs = qs.filter(type=request.GET["type"])
+    type_ = request.GET.get("type", "")
+    if type_ in TypeAnomalie.values:
+        qs = qs.filter(type=type_)
     return render(
         request,
         "workshop/affiliation/anomalies.html",
@@ -238,6 +256,8 @@ def anomalies(request):
             "page": _page(request, qs),
             "gerer": request.user.has_perm(cycle.PERM_GERER),
             "types": TypeAnomalie.choices,
+            "filtre": type_ if type_ in TypeAnomalie.values else "",
+            "parametres": f"type={type_}" if type_ in TypeAnomalie.values else "",
         },
     )
 

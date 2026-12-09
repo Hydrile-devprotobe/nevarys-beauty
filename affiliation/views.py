@@ -4,12 +4,14 @@ Les commissions et les retraits NE SONT PAS ACTIVÉS (LOT 05/06) : l'interface d
 numéro et retraits est PRÉPARÉE (ré-authentification) mais n'exécute rien."""
 
 from functools import wraps
+from urllib.parse import quote
 
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog.models import Produit
@@ -57,10 +59,18 @@ def actif_requis(vue):
     @affilie_requis
     def enveloppe(request, *args, **kwargs):
         if request.affilie.statut != StatutAffilie.ACTIF:
+            messages.info(request, _("Cette page est réservée aux comptes actifs. Voici l'état de votre compte."))
             return redirect("affilie_espace")
         return vue(request, *args, **kwargs)
 
     return enveloppe
+
+
+@require_http_methods(["GET"])
+def charte(request):
+    from .comptes import VERSION_CHARTE
+
+    return _page(request, "affiliation/charte.html", {"version": VERSION_CHARTE})
 
 
 @require_http_methods(["GET"])
@@ -69,6 +79,7 @@ def presentation(request):
 
 
 @never_cache
+@sensitive_post_parameters("mot_de_passe")
 @require_http_methods(["GET", "POST"])
 def candidature(request):
     if request.affilie is not None:
@@ -103,6 +114,7 @@ def candidature(request):
 
 
 @never_cache
+@sensitive_post_parameters("mot_de_passe")
 @require_http_methods(["GET", "POST"])
 def connexion(request):
     if request.affilie is not None:
@@ -116,7 +128,13 @@ def connexion(request):
             form.add_error(None, _("Trop de tentatives. Réessayez dans quelques minutes."))
             return _page(request, "affiliation/connexion.html", {"form": form}, 429)
         if affilie is None or affilie.statut in (StatutAffilie.REFUSE, StatutAffilie.REVOQUE):
-            form.add_error(None, _("Adresse ou mot de passe incorrect."))  # message unique : aucune énumération
+            form.add_error(  # message unique : aucune énumération ; renvoie vers l'équipe pour tout accès bloqué
+                None,
+                _(
+                    "Adresse ou mot de passe incorrect, ou accès non disponible. "
+                    "En cas de doute, écrivez à l'équipe depuis la page Contact."
+                ),
+            )
             return _page(request, "affiliation/connexion.html", {"form": form}, 400)
         comptes.ouvrir_session(request, affilie)
         return redirect("affilie_espace")
@@ -170,37 +188,74 @@ def liste_liens(request):
     items = []
     for lien in LienAffilie.objects.filter(affilie=a).select_related("produit")[:50]:
         url = request.build_absolute_uri(liens.chemin(lien)) if lien.valide() else ""
-        items.append({"lien": lien, "url": url, "message": liens.message_de_partage(lien, url) if url else ""})
+        texte = liens.message_de_partage(lien, url) if url else ""
+        items.append(
+            {
+                "lien": lien,
+                "url": url,
+                "message": texte,
+                "whatsapp": "https://wa.me/?text=" + quote(texte, safe="") if texte else "",
+            }
+        )
     produits = Produit.objects.filter(statut="publie").order_by("nom")[:60]
     return _page(
         request,
         "affiliation/liens.html",
-        {"items": items, "form": form, "produits": produits, "affilie": a, "rubrique": "liens"},
+        {
+            "items": items,
+            "form": form,
+            "produits": produits,
+            "affilie": a,
+            "rubrique": "liens",
+            "capture_active": attribution.capture_active(),
+            "liens_max": ParametresAffiliation.courants().liens_max,
+        },
     )
 
 
 @actif_requis
-@require_POST
+@require_http_methods(["GET", "POST"])
 def revoquer(request, pk):
+    lien = LienAffilie.objects.filter(pk=pk, affilie=request.affilie).select_related("produit").first()
+    if lien is None:
+        raise Http404  # même réponse qu'un lien inexistant (IDOR)
+    if request.method == "GET":  # étape de confirmation : un lien déjà partagé ne se révoque pas d'un seul appui
+        return _page(
+            request, "affiliation/lien_revoquer.html", {"lien": lien, "affilie": request.affilie, "rubrique": "liens"}
+        )
     try:
         liens.revoquer_lien(pk, affilie_id=request.affilie.pk)
     except (liens.LienRefuse, LienAffilie.DoesNotExist):
         raise Http404 from None
-    messages.success(request, _("Lien révoqué : il ne produira plus d'attribution."))
+    nom = lien.produit.nom if lien.produit_id else _("Toute la boutique")
+    messages.success(request, _("Lien révoqué (%(nom)s) : il ne produira plus d'attribution.") % {"nom": nom})
     return redirect("affilie_liens")
+
+
+SEUIL_DETAIL = 5  # pilote : en dessous, le détail par étape pourrait révéler le sort d'une personne identifiable
 
 
 @actif_requis
 @require_http_methods(["GET"])
 def statistiques(request):
+    stats = attribution.statistiques(request.affilie)
     return _page(
         request,
         "affiliation/statistiques.html",
-        {"affilie": request.affilie, "stats": attribution.statistiques(request.affilie), "rubrique": "stats"},
+        {
+            "affilie": request.affilie,
+            "stats": stats,
+            "rubrique": "stats",
+            "vide": not (stats["demandes"] or stats["commandes"]),
+            "detail": max(stats["demandes"], stats["commandes"]) >= SEUIL_DETAIL,
+            "seuil": SEUIL_DETAIL,
+            "capture_active": attribution.capture_active(),
+        },
     )
 
 
 @affilie_requis
+@sensitive_post_parameters("mot_de_passe", "actuel", "nouveau")
 @require_http_methods(["GET", "POST"])
 def securite_compte(request):
     a = request.affilie
@@ -217,8 +272,10 @@ def securite_compte(request):
         elif action == "mot_de_passe":
             mdp_form = MotDePasseForm(request.POST)
             if mdp_form.is_valid():
-                if not a.verifier_mot_de_passe(mdp_form.cleaned_data["actuel"]):
-                    mdp_form.add_error("actuel", _("Mot de passe actuel incorrect."))
+                if not comptes.reauth_recente(request):
+                    mdp_form.add_error(None, _("Confirmez d'abord votre identité (formulaire ci-dessus)."))
+                elif not comptes.reauthentifier(request, a, mdp_form.cleaned_data["actuel"], _reseau(request)):
+                    mdp_form.add_error("actuel", _("Mot de passe actuel incorrect ou trop de tentatives."))
                 else:
                     erreurs = comptes.valider_mot_de_passe(mdp_form.cleaned_data["nouveau"], a)
                     if erreurs:
@@ -249,4 +306,13 @@ def securite_compte(request):
 @affilie_requis
 @require_http_methods(["GET"])
 def aide(request):
-    return _page(request, "affiliation/aide.html", {"affilie": request.affilie, "rubrique": "aide"})
+    return _page(
+        request,
+        "affiliation/aide.html",
+        {
+            "affilie": request.affilie,
+            "rubrique": "aide",
+            "capture_active": attribution.capture_active(),
+            "fenetre_jours": ParametresAffiliation.courants().fenetre_jours,
+        },
+    )

@@ -3,6 +3,7 @@ payée ET livrée du filleul. Anti-fraude : pas d'auto-parrainage, un seul parra
 uniquement, signaux de comptes multiples (téléphone ou e-mail communs) mis en examen par la Direction, plafond annuel
 par parrain, annulation au remboursement. Les récompenses sont des points D07 (lots expirables)."""
 
+import logging
 import re
 import secrets
 
@@ -154,15 +155,6 @@ def convertir(commande):
     filleul = client_de(commande)
     if filleul is None:
         return None
-    from affiliation import attribution as attribution_affilie
-
-    if not attribution_affilie.parrainage_cumulable(commande):
-        # LOT 04 (DEC-233) : l'affiliation commerciale est prioritaire ; pas de cumul de rémunération. Le rattachement
-        # de parrainage et son historique sont conservés tels quels ; seule la récompense n'est pas créditée.
-        from affiliation.models import TypeAnomalie
-
-        attribution_affilie._anomalie(TypeAnomalie.PARRAINAGE_NON_CUMULE, note=commande.reference, une_par_jour=False)
-        return None
     parrainage = (
         Parrainage.objects.select_for_update()
         .select_related("parrain", "filleul")
@@ -170,6 +162,21 @@ def convertir(commande):
         .first()
     )
     if parrainage is None:
+        return None
+    from affiliation import attribution as attribution_affilie
+
+    if not attribution_affilie.parrainage_cumulable(commande):
+        # LOT 04 (DEC-233) : l'affiliation commerciale est prioritaire ; pas de cumul de rémunération. Le rattachement
+        # de parrainage et son historique sont conservés tels quels ; seule la récompense n'est pas créditée.
+        from affiliation.models import TypeAnomalie
+
+        try:  # trace isolée : une erreur d'affiliation ne doit pas annuler l'enregistrement de la livraison
+            with transaction.atomic():
+                attribution_affilie._anomalie(
+                    TypeAnomalie.PARRAINAGE_NON_CUMULE, code=commande.reference[:12], note=commande.reference
+                )  # une seule trace par commande et par jour (la clé de limite contient la référence)
+        except Exception:  # noqa: BLE001
+            logging.getLogger("nevarys.affiliation").exception("parrainage : anomalie de non-cumul non enregistrée")
         return None
     avant = (
         Commande.objects.filter(email__iexact=filleul.email, statut_paiement=StatutPaiement.PAYE)

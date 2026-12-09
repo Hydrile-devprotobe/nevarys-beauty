@@ -211,7 +211,7 @@ class AttributionVente(models.Model):
     regle_version = models.CharField(max_length=24, default=REGLE_VERSION)
     justification = models.CharField(max_length=200, blank=True)
     attribue_par = models.ForeignKey(
-        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
     cree_le = models.DateTimeField(auto_now_add=True, db_index=True)
     fige_le = models.DateTimeField(null=True, blank=True)

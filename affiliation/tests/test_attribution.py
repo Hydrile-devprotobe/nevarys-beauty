@@ -121,9 +121,27 @@ class Capture(Base):
         self.visite(nav)
         s = nav.session
         s[attribution.CLE_CAPTURE]["recu"] = int((timezone.now() - timedelta(days=8)).timestamp())
+        s[attribution.CLE_CAPTURE]["jusqua"] = int((timezone.now() - timedelta(days=1)).timestamp())
         s.save()
         self.reserver(nav)
         self.assertFalse(AttributionVente.objects.exists())
+
+    def test_changer_la_fenetre_ne_rend_pas_valide_une_capture_ancienne(self):
+        nav = client_beauty()
+        self.visite(nav)
+        s = nav.session
+        s[attribution.CLE_CAPTURE]["recu"] = int((timezone.now() - timedelta(days=8)).timestamp())
+        s[attribution.CLE_CAPTURE]["jusqua"] = int((timezone.now() - timedelta(days=1)).timestamp())
+        s.save()
+        ouvrir(fenetre=90)  # élargir le réglage après coup n'est pas rétroactif
+        self.reserver(nav)
+        self.assertFalse(AttributionVente.objects.exists())
+
+    def test_courriel_canonique_alias_et_points_google(self):
+        self.assertTrue(attribution._meme_personne(self.affilie, email="AWA.AFFILIEE+promo@example.com"))
+        g = actif(self.direction, email="a.b@gmail.com", telephone="677 00 11 55", nom="Gina G.")
+        self.assertTrue(attribution._meme_personne(g, email="ab+x@googlemail.com"))
+        self.assertFalse(attribution._meme_personne(g, email="ab@example.com"))
 
 
 class AttributionAutomatique(Base):
@@ -266,13 +284,17 @@ class AttributionManuelle(Base):
     def test_correction_avant_conversion_puis_figee_a_la_conversion(self):
         autre = actif(self.direction, email="bea@example.com", telephone="677 00 11 22", nom="Bea B.")
         nav = client_beauty()
-        self.visite(nav)
-        self.reserver(nav, telephone="6 55 00 00 03")
+        self.reserver(nav, telephone="6 55 00 00 03")  # aucun lien suivi : pas d'attribution automatique
         d = DemandeReservation.objects.get()
         a = attribution.attribuer_manuellement(
-            d.pk, autre.pk, acteur=self.ventes, justification="Erreur de lien : c'est la seconde affiliée"
+            d.pk, autre.pk, acteur=self.ventes, justification="Lien perdu : c'est la seconde affiliée"
         )
         self.assertEqual((a.affilie_id, a.mode), (autre.pk, ModeAttribution.MANUELLE))
+        with self.assertRaises(attribution.AttributionRefusee) as e:  # jamais écrasée, pas de « correction »
+            attribution.attribuer_manuellement(
+                d.pk, self.affilie.pk, acteur=self.direction, justification="Tentative de remplacement refusée"
+            )
+        self.assertEqual(e.exception.code, "existe")
         rs.confirmer(d.pk, acteur=self.direction)
         commande, _c = rs.convertir_en_commande(d.pk, acteur=self.direction, zone_id=self.zone.pk, accord_client=True)
         a.refresh_from_db()

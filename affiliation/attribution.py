@@ -81,9 +81,16 @@ def _capture_valide(capture, maintenant=None):
     if not capture:
         return False
     maintenant = maintenant or timezone.now()
-    fenetre = timedelta(days=ParametresAffiliation.courants().fenetre_jours)
     try:
-        return maintenant - datetime.fromtimestamp(capture["recu"], tz=UTC) <= fenetre
+        recu = datetime.fromtimestamp(capture["recu"], tz=UTC)
+        # La fin de fenêtre est fixée à la capture : changer le réglage ne rend pas valides d'anciennes captures.
+        jusqua = capture.get("jusqua")
+        fin = (
+            datetime.fromtimestamp(jusqua, tz=UTC)
+            if jusqua
+            else recu + timedelta(days=ParametresAffiliation.courants().fenetre_jours)
+        )
+        return maintenant <= fin
     except (KeyError, TypeError, ValueError, OSError):
         return False
 
@@ -103,14 +110,30 @@ def capter(session, code, maintenant=None):
         return "inactif"
     if _capture_valide(session.get(CLE_CAPTURE), maintenant):
         return "conserve"
-    session[CLE_CAPTURE] = {"lien": code, "jeton": jeton_prive(), "recu": int(maintenant.timestamp())}
+    fenetre = timedelta(days=ParametresAffiliation.courants().fenetre_jours)
+    session[CLE_CAPTURE] = {
+        "lien": code,
+        "jeton": jeton_prive(),
+        "recu": int(maintenant.timestamp()),
+        "jusqua": int((maintenant + fenetre).timestamp()),
+    }
     return "capte"
+
+
+def _courriel_canonique(email):
+    """Forme comparable : minuscules, sans suffixe « +étiquette », sans points pour les domaines Google."""
+    email = (email or "").strip().lower()
+    local, _arobase, domaine = email.partition("@")
+    local = local.split("+", 1)[0]
+    if domaine in ("gmail.com", "googlemail.com"):
+        local, domaine = local.replace(".", ""), "gmail.com"
+    return f"{local}@{domaine}"
 
 
 def _meme_personne(affilie, telephone="", email=""):
     from reservations import securite
 
-    if email and email.strip().lower() == affilie.email:
+    if email and _courriel_canonique(email) == _courriel_canonique(affilie.email):
         return True
     if telephone and telephone == affilie.telephone:
         return True
@@ -134,6 +157,7 @@ def _creer(*, demande=None, commande=None, affilie, lien, capture, mode, justifi
         regle_version=REGLE_VERSION,
         justification=justification,
         attribue_par=par,
+        fige_le=timezone.now() if (commande is not None and demande is None) else None,
     )
 
 
@@ -170,6 +194,12 @@ def attribuer_depuis_session(request, *, demande=None, commande=None):
             with transaction.atomic():
                 # Verrou de l'affilié puis contrôle du statut SOUS verrou : une suspension validée avant nous est vue,
                 # une suspension concurrente attend la fin de cette transaction (aucune attribution après suspension).
+                if demande is not None:  # ordre global : Demande puis Affilié ; la demande doit être encore active
+                    from reservations.models import ETATS_ACTIFS, DemandeReservation
+
+                    figee = DemandeReservation.objects.select_for_update().get(pk=demande.pk)
+                    if figee.etat not in ETATS_ACTIFS or figee.commande_id:
+                        return None
                 verrouille = Affilie.objects.select_for_update().get(pk=affilie.pk)
                 if verrouille.statut != StatutAffilie.ACTIF:
                     _anomalie(TypeAnomalie.LIEN_INACTIF, affilie=verrouille, code=lien.code, demande=cible)
@@ -204,14 +234,33 @@ def attribuer_depuis_session(request, *, demande=None, commande=None):
 
 
 def attribuer_manuellement(demande_id, affilie_id, *, acteur, justification):
-    """Personnel habilité, AVANT conversion. Remplace une attribution automatique non figée (corrigée, tracée)."""
-    from reservations.models import ETATS_ACTIFS, DemandeReservation
-
+    """Personnel habilité, AVANT conversion, pour une demande SANS attribution (jamais d'écrasement : une attribution
+    existante, automatique ou manuelle, reste ; sa correction relève du LOT 05). Motif et audit obligatoires."""
     if not acteur.has_perm(PERM_ATTRIBUER):
         raise AttributionRefusee("permission", _("Action non autorisée pour votre rôle."))
     justification = " ".join((justification or "").split())[:200]
     if len(justification) < 15:
         raise AttributionRefusee("justification", _("Justification obligatoire (15 caractères minimum)."))
+    try:
+        return _attribuer_manuellement(demande_id, affilie_id, acteur, justification)
+    except AttributionRefusee as refus:
+        if refus.code == "auto":
+            # Anomalie écrite HORS de la transaction annulée par le refus : elle reste visible à la revue.
+            from reservations.models import DemandeReservation
+
+            _anomalie(
+                TypeAnomalie.AUTO_ATTRIBUTION,
+                affilie=Affilie.objects.filter(pk=affilie_id).first(),
+                demande=DemandeReservation.objects.filter(pk=demande_id).first(),
+                code="manuelle",
+                une_par_jour=False,
+            )
+        raise
+
+
+def _attribuer_manuellement(demande_id, affilie_id, acteur, justification):
+    from reservations.models import ETATS_ACTIFS, DemandeReservation
+
     with transaction.atomic():
         demande = DemandeReservation.objects.select_for_update().get(pk=demande_id)  # verrou de la demande d'abord
         affilie = Affilie.objects.select_for_update().get(pk=affilie_id)  # ordre : demande puis affilié
@@ -219,43 +268,36 @@ def attribuer_manuellement(demande_id, affilie_id, *, acteur, justification):
             raise AttributionRefusee("etat", _("Attribution possible seulement avant la conversion de la demande."))
         if affilie.statut != StatutAffilie.ACTIF:
             raise AttributionRefusee("affilie", _("Seul un affilié actif peut recevoir une attribution."))
+        if _courriel_canonique(acteur.email) == _courriel_canonique(affilie.email):
+            raise AttributionRefusee("separation", _("Conflit d'intérêts : une autre personne doit attribuer."))
         if _meme_personne(affilie, demande.telephone, demande.email):
-            _anomalie(TypeAnomalie.AUTO_ATTRIBUTION, affilie=affilie, demande=demande, code="manuelle")
             raise AttributionRefusee("auto", _("Auto-attribution refusée : la demande émane de l'affilié lui-même."))
-        existante = AttributionVente.objects.select_for_update().filter(demande=demande).first()
-        if existante is not None:
-            if existante.fige_le:
-                raise AttributionRefusee("fige", _("Attribution figée : correction par le LOT 05."))
-            ancien = existante.affilie.code_public
-            existante.affilie, existante.lien, existante.code_lien = affilie, None, ""
-            existante.mode, existante.justification, existante.attribue_par = (
-                ModeAttribution.MANUELLE,
-                justification,
-                acteur,
+        if AttributionVente.objects.filter(demande=demande).exists():
+            raise AttributionRefusee(
+                "existe", _("Cette demande porte déjà une attribution : elle n'est jamais écrasée.")
             )
-            existante.preuve_hmac, existante.recu_le = "", None
-            existante.save()
-            operation, details = "attribution_corrigee", {"ancien": ancien}
-            attribution = existante
-        else:
-            attribution = _creer(
-                demande=demande,
-                affilie=affilie,
-                lien=None,
-                capture=None,
-                mode=ModeAttribution.MANUELLE,
-                justification=justification,
-                par=acteur,
-            )
-            operation, details = "attribution_manuelle", {}
+        try:
+            with transaction.atomic():
+                attribution = _creer(
+                    demande=demande,
+                    affilie=affilie,
+                    lien=None,
+                    capture=None,
+                    mode=ModeAttribution.MANUELLE,
+                    justification=justification,
+                    par=acteur,
+                )
+        except IntegrityError:  # une attribution automatique concurrente a gagné
+            raise AttributionRefusee(
+                "existe", _("Cette demande porte déjà une attribution : elle n'est jamais écrasée.")
+            ) from None
         journaliser(
             AuditEvent.Action.AFFILIATION,
             acteur=acteur,
             cible=affilie,
-            operation=operation,
+            operation="attribution_manuelle",
             demande=demande.reference,
             justification=justification,
-            **details,
         )
     return attribution
 
@@ -270,6 +312,15 @@ def lier_commande(demande, commande):
         return attribution
     attribution.commande, attribution.fige_le = commande, timezone.now()
     attribution.save(update_fields=["commande", "fige_le"])
+    if attribution.affilie.statut != StatutAffilie.ACTIF:  # droit acquis conservé, mais à revoir par une personne
+        _anomalie(
+            TypeAnomalie.LIEN_INACTIF,
+            affilie=attribution.affilie,
+            code=attribution.code_lien,
+            demande=demande,
+            note="vente figée alors que l'affilié n'est plus actif : à revoir",
+            une_par_jour=False,
+        )
     journaliser(
         AuditEvent.Action.AFFILIATION,
         acteur_libelle="système",
@@ -282,7 +333,9 @@ def lier_commande(demande, commande):
 
 def parrainage_cumulable(commande):
     """Faux si la commande porte une attribution d'affilié : pas de cumul avec la rémunération de parrainage."""
-    return not AttributionVente.objects.filter(commande=commande).exists()
+    from django.db.models import Q
+
+    return not AttributionVente.objects.filter(Q(commande=commande) | Q(demande__commande=commande)).exists()
 
 
 def preuve_valide(attribution, jeton):
