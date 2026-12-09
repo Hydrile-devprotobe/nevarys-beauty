@@ -85,3 +85,9 @@ Revues indépendantes en lecture seule du diff 6c04574..HEAD (auteurs ≠ relect
 Coordination, implémentation, tests, corrections et ce registre : assistant principal (non indépendant).
 Les agents ne remplacent ni un expert-comptable, ni un avocat, ni un auditeur de sécurité, ni des tests utilisateurs :
 ZÉRO test humain réalisé au LOT 05.
+
+--- LOT 06 (2026-12-09) — agents IA (PAS des personnes) ---
+Recherche : R11 prestataires de décaissement (un agent, lecture seule). Revue indépendante ciblée du diff financier / sécurité /
+transactionnel 7d0f57f..HEAD (un agent distinct de l'auteur, lecture seule) : résultats et traitement dans docs/lot06/F_QA.md.
+Coordination, implémentation, tests, corrections, scanners et ce registre : assistant principal (non indépendant).
+ZÉRO test humain réalisé au LOT 06 ; ni avocat, ni expert-comptable, ni auditeur de sécurité humain consultés.

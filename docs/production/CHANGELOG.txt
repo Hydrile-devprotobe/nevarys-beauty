@@ -104,3 +104,13 @@ LOT 03 INTÉGRAL — 2026-12-04 (branche, aucune fusion main, aucun déploiement
   + Scripts : scripts/lot05/parcours.sh, commissions_lot05.js (10 largeurs, axe), migration_copie.sh,
     perf_reseau_lent.{sh,js} ; CLAUDE.md (directive permanente).
   + Docs : docs/lot05/ (A, B, C, E, F, registre des capacités, six recherches).
+2026-12-09 — LOT 06 (retraits d'affiliés SIMULÉS, additif ; aucun prestataire réel, aucun argent réel)
+  + Application retraits/ : bénéficiaire fictif vérifié, demandes avec réservation atomique des fonds, double validation (revue,
+    approbation, soumission), outbox, simulateur de décaissement déterministe, callbacks authentifiés dédupliqués, incidents à quatre
+    yeux, rapprochement (6 contrôles), hypothèses versionnées ; commande retraits_traiter.
+  + Migrations additives : commissions/0003 (comptes réservé/versé/frais, types d'écriture, ActivationSensible), retraits/0001.
+  + Activation à quatre yeux (calcul simulé des commissions, retraits) ; désactivation sûre par une personne.
+  + R-61 : rôle SQL de moindre privilège (roles_sql), alias « proprietaire », garde des retours arrière ; jetons hors URL (M-2) ;
+    masquage des données personnelles en texte libre ; pagination de l'après-vente ; corps de notification borné ; garde anti-réseau.
+  + WORKSHOP : Finance › Retraits (liste, détail, incidents, paramètres) ; espace affilié : onglet Retraits ; rôles mis à jour.
+  + Scripts : scripts/lot06/ (copie_roles_restauration.sh, parcours.sh, perf_affilie.sh, outils épinglés) ; docs/lot06/.

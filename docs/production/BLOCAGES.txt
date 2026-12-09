@@ -103,3 +103,15 @@ B-21  NOUVEAU  Décisions commerciales du propriétaire requises avant toute act
 B-22  NOUVEAU  Outils d'analyse de sécurité (pip-audit, bandit, semgrep, gitleaks) absents de l'environnement ; leur
       installation n'a pas été autorisée : analyse statique et audit de dépendances NON FAITS au LOT 05.
 P-01 à P-05 : inchangés, non satisfaits. Tests humains : NON FAITS (0 participant).
+
+--- LOT 06 (2026-12-09) ---
+B-17  REPORTÉ AU LOT 08  Hébergement, démonstration en ligne, configuration réelle des rôles SQL : non traités ; aucun accès cloud.
+B-18  MIS À JOUR  momodeveloper.mtn.com, developer.orange.com, api.mtn.com, docs.campay.net, docs.pawapay.io, docs.cinetpay.com, unpkg.com
+      toujours inaccessibles (non contournés, non relancés) ; Notch Pay et BEAC lus.
+B-20  INCHANGÉ  Aucun canal réel (e-mail, SMS) : vérification et step-up SIMULÉS.
+B-21  INCHANGÉ  Décisions commerciales (Q1 à Q22) requises avant toute activation.
+B-22  LEVÉ POUR L'ESSENTIEL  Outils installés avec autorisation du propriétaire, en environnement isolé (venv hors dépôt, versions et hachages
+      épinglés dans scripts/lot06/outils/) : pip-audit 2.10.1, bandit 1.9.4, detect-secrets 1.5.0, shellcheck-py 0.11.0.1. NON installés :
+      semgrep (règles distantes, doublon avec bandit), gitleaks et trivy (binaires Go hors registre de paquets), lighthouse (remplacé par Playwright + CDP).
+B-23  NOUVEAU  Avis d'un avocat (statut PSP/distributeur, LBC/FT, KYC, charte, fiscalité) et d'un expert-comptable avant toute activation réelle ;
+      choix et contrat d'un prestataire (devis, plafonds, IP fixes) ; tests humains : aucun n'a eu lieu (0 participant).

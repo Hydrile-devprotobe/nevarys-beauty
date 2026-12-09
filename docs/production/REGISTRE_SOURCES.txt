@@ -366,3 +366,10 @@ Seuil exigé : au moins 10 documents distincts réellement lus par nouvelle sous
 Méthode : lectures via l'outil de récupération web (résumés produits par un modèle, signalés comme tels) ou extraction
 directe (PDF). Aucun extrait de moteur compté comme lecture, aucune source inventée, aucune recherche antérieure recomptée.
 Triangulation par trois sources indépendantes : rarement possible (organismes trop peu nombreux), signalée par sujet.
+
+--- LOT 06 (2026-12-09) — recherche prestataires de décaissement (UNE mission ciblée, sans quota ; docs/lot06/recherches/) ---
+  R11_PRESTATAIRES_PAYOUT_CAMEROUN.md  Notch Pay : documentation officielle et fichier OpenAPI lus (transferts, webhooks, sandbox) ;
+                                       BEAC : Règlement 04/18/CEMAC/UMAC/COBAC (lu en partie) et rapport 2022 sur les services de paiement ;
+                                       MTN et Orange : NON lus (hôtes bloqués, non contournés) → cellules INCONNU ; aucun autre agrégateur lu.
+Lectures via un outil qui résume (signalé) ; points critiques recoupés entre plusieurs pages Notch Pay, l'OpenAPI et le code existant.
+Aucune relance sur hôtes bloqués. LBC/FT : texte secondaire seulement. Aucun avis juridique.

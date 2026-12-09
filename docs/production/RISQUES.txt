@@ -270,3 +270,20 @@ R-64  NOUVEAU  Rapprochement et traitement par lot synchrones et non bornés en 
 R-65  NOUVEAU  Recherche R6 (pratiques d'affiliation et fraude) : 0 document lu, NON CONFORME ; aucune pratique de marché
       triangulée pour les délais, taux ou fenêtres.
 Aucune conformité légale, fiscale, WCAG ou de sécurité n'est revendiquée. Production NON prête.
+
+--- LOT 06 (2026-12-09) ---
+R-61  TRAITÉ (code et tests) / OUVERT (déploiement)  Rôle SQL applicatif de moindre privilège testé avec sa vraie identité ; les deux
+      jeux d'identifiants et la procédure d'exploitation restent à poser au LOT 08 ; un superutilisateur PostgreSQL reste tout-puissant.
+R-62  INCHANGÉ  Arbitrages du dossier B (plafond, carte cadeau, base, SYSCOHADA…) + Q16 à Q22 (frais, limites, bénéficiaire, incertitude).
+R-63  INCHANGÉ  Quatre yeux comptés par comptes et non par personnes : aucun lien compte ↔ personne ; une petite équipe peut ne pas avoir de
+      décideur distinct (l'opération reste alors suspendue). Reporté LOT 07.
+R-64  PARTIEL  Rapprochement et interrogation par lot synchrones et bornés à 200 retraits ; pas de tâche planifiée dédiée (commande retraits_traiter).
+R-65  INCHANGÉ  R6 (pratiques d'affiliation et fraude) : lacune non comblée, non bloquante pour la technique.
+R-66  NOUVEAU  Prestataires : documentation MTN et Orange NON lue (hôtes bloqués) ; Notch Pay lu mais statuts de transferts contradictoires,
+      idempotence et anti-rejeu non documentés. Aucun adaptateur réel : tout reste à vérifier en bac à sable avec autorisation.
+R-67  NOUVEAU  Qualification juridique de NÉVARYS (PSP, distributeur, marchand) pour la collecte et le versement de commissions : avocat requis ;
+      LBC/FT et KYC des affiliés non traités.
+R-68  NOUVEAU  Dépendances de l'application mobile (outillage de build Expo) : `npm audit` signale 5 vulnérabilités (1 critique : cross-spawn,
+      injection de commande sous Windows au build ; node-forge ; minimatch) ; non corrigées (verrou mobile hors périmètre), à traiter au LOT 07.
+R-69  NOUVEAU  Une roue Python binaire (shellcheck-py) est suivie par git dans `deploy/` (commit d'un lot antérieur) : provenance à justifier ou à retirer au LOT 07.
+Aucune conformité légale, fiscale, WCAG ou de sécurité n'est revendiquée. Production NON prête.

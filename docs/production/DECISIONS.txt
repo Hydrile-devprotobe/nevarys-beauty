@@ -409,3 +409,25 @@ DEC-345  DIRECTIVE PERMANENTE « qualité maximale, consommation minimale » (LO
          longueur des rapports) sans affaiblir sécurité, confidentialité, validation financière ni autorisation du
          propriétaire ; audit final unique au LOT 07 ; installation d'outils gratuits strictement nécessaires autorisée
          au LOT 06 dans un environnement local isolé.
+DEC-346  LOT 06 : retraits d'affiliés SIMULÉS (application `retraits`) ; aucun prestataire choisi, aucun appel d'API, aucun
+         argent réel. Fonctions désactivées par défaut : `ParametresRetrait.actif` (activation à quatre yeux, DEC-348) ET
+         `NEVARYS_RETRAITS_SIMULATION` (affichage aux affiliés, refusé hors démonstration isolée).
+DEC-347  Ledger des retraits (additif) : comptes réservé / versé (par affilié) et frais (global) ; écritures réserve, libération,
+         règlement ; le solde retirable est le « disponible » dérivé du journal, jamais une commission en attente ; une créance
+         ouverte bloque tout retrait ; jamais de reprise automatique de fonds déjà envoyés.
+DEC-348  Activation sensible à quatre yeux (calcul simulé des commissions et retraits) : demande motivée puis approbation par une AUTRE
+         personne ; désactivation par une seule personne motivée (sens sûr).
+DEC-349  Double validation des retraits : revue ≠ approbation ≠ soumission (contraintes de base et contrôles serveur) ; la Direction
+         approuve, la Finance revoit et soumet ; aucun décideur distinct disponible ⇒ opération suspendue et visible, sans contournement.
+DEC-350  Émission : outbox écrite avant l'appel, appel hors transaction, une émission ouverte au plus ; issue inconnue ⇒ fonds
+         conservés, incident, jamais de ré-émission ni de libération sans preuve de non-exécution ; succès seulement sur statut LU
+         concordant (référence, montant net, devise XAF) ; résolution manuelle d'un incident à quatre yeux avec preuve.
+DEC-351  Contrat d'adaptateur versionné 1.0 (collecte, décaissement, statut, notification, rapprochement, remboursement optionnel) ; seul
+         le simulateur local existe ; garde anti-sortie réseau (NEVARYS_PAIEMENT_RESEAU_INTERDIT) et test d'absence de connexion sortante.
+DEC-352  R-61 : rôle SQL applicatif de moindre privilège (aucune propriété, aucun DDL, journal en SELECT/INSERT seulement), alias de base
+         « proprietaire » pour migrations et maintenance ; retour arrière des migrations du ledger et des retraits refusé hors base de
+         test ou copie ; configuration de déploiement réelle au LOT 08.
+DEC-353  Hypothèses de retrait (frais 1 % arrondi supérieur, minimum 2 000, maximum 200 000, plafond journalier 300 000 FCFA, délai de
+         bénéficiaire 24 h) : versionnées, auditées, non rétroactives ; AUCUNE n'est une décision commerciale (dossier B, Q16 à Q22).
+DEC-354  Bénéficiaire fictif : masqué partout, vérifié par code simulé, authentification récente, délai avant usage d'un nouveau
+         bénéficiaire, notification des anciens et nouveaux canaux ; jamais de PIN ni d'OTP opérateur ; jeton de récupération hors URL.
