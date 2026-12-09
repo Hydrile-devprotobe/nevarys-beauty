@@ -1,0 +1,59 @@
+{% extends "affiliation/_base_espace.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Mes retraits" %}{% endblock %}
+{% block espace %}
+<h1 class="titre-edito t-xl marge-haut">{% translate "Mes retraits" %}</h1>
+{% if not visible %}
+<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Les retraits ne sont pas activés. Aucun montant n’est dû et aucun versement n’est possible. Les conditions seront présentées avant toute activation." %}</div></div>
+<button class="btn" type="button" disabled>{% translate "Demander un retrait (non disponible)" %}</button>
+{% else %}
+<div class="avis avis--attente" role="note">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "SIMULATION" %}</strong> — {% translate "données fictives de démonstration : aucun argent réel, aucun opérateur contacté, aucun numéro réel. Ne saisissez jamais un code ou un PIN de votre opérateur." %}</div></div>
+<dl class="carte pile">
+  <div><dt>{% translate "Disponible pour un retrait (simulé)" %}</dt><dd class="num">{{ soldes.disponible|fcfa }}</dd></div>
+  <div><dt>{% translate "Réservé (retraits en cours)" %}</dt><dd class="num">{{ soldes.reserve|fcfa }}</dd></div>
+  <div><dt>{% translate "En attente de validation" %}</dt><dd class="num">{{ soldes.attente|fcfa }}</dd></div>
+  {% if soldes.creance %}<div><dt>{% translate "Montant à régulariser, en cours d’examen par l’équipe (simulé)" %}</dt><dd class="num">{{ soldes.creance|fcfa }}</dd></div>{% endif %}
+</dl>
+<p class="petit">{% translate "Seul le montant « disponible » peut être retiré ; une commission en attente de validation ne l’est jamais." %}</p>
+
+<section class="carte pile" aria-labelledby="t-b"><h2 id="t-b">{% translate "Bénéficiaire" %}</h2>
+  {% if beneficiaire %}<p>{{ beneficiaire.get_operateur_display }} · <span class="num">{{ beneficiaire.numero_masque }}</span>{% if beneficiaire.utilisable_des and beneficiaire.utilisable_des > now %} — {% translate "utilisable après le délai de sécurité" %} ({{ beneficiaire.utilisable_des|date:"j M Y H:i" }}){% endif %}</p>
+  {% else %}<p>{% translate "Aucun bénéficiaire vérifié." %}</p>{% endif %}
+  {% if beneficiaire_en_attente %}
+  <form method="post" class="pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="code">
+    <p class="petit">{% blocktranslate with n=beneficiaire_en_attente.numero_masque %}Un code a été adressé (simulation) à {{ n }}. Valable 10 minutes, 5 essais au plus.{% endblocktranslate %}</p>
+    <label for="code">{% translate "Code à 8 chiffres" %}</label><input id="code" name="code" class="saisie" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
+    <button class="btn btn--or" type="submit">{% translate "Valider le code" %}</button></form>
+  {% endif %}
+  {% if reauth %}
+  <form method="post" class="pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="beneficiaire">
+    <label for="op">{% translate "Opérateur" %}</label><select id="op" name="operateur" class="saisie"><option value="mtn">MTN MoMo</option><option value="orange">Orange Money</option></select>
+    <label for="num">{% translate "Numéro (fictif en simulation, 6XXXXXXXX)" %}</label><input id="num" name="numero" class="saisie" inputmode="tel" autocomplete="off" required>
+    <p class="petit">{% translate "Changer de bénéficiaire notifie l’ancien et le nouveau canal et impose un délai avant le prochain retrait." %}</p>
+    <button class="btn" type="submit">{% if beneficiaire %}{% translate "Changer de bénéficiaire" %}{% else %}{% translate "Ajouter un bénéficiaire" %}{% endif %}</button></form>
+  {% else %}<p class="petit">{% translate "Pour ajouter ou changer de bénéficiaire, confirmez d’abord votre identité depuis la page" %} <a href="{% url 'affilie_securite' %}">{% translate "Sécurité" %}</a>.</p>{% endif %}
+</section>
+
+<section class="carte pile" aria-labelledby="t-r"><h2 id="t-r">{% translate "Demander un retrait" %}</h2>
+  <p class="petit">{% blocktranslate with a=parametres.montant_minimum|fcfa b=parametres.montant_maximum|fcfa %}Entre {{ a }} et {{ b }} par retrait (hypothèses de simulation). Des frais sont retenus et affichés avant confirmation.{% endblocktranslate %}</p>
+  {% if apercu %}
+  <form method="post" class="pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="demander"><input type="hidden" name="montant" value="{{ apercu.montant }}"><input type="hidden" name="cle" value="{{ apercu.cle }}">
+    <dl class="pile"><div><dt>{% translate "Montant demandé" %}</dt><dd class="num">{{ apercu.montant|fcfa }}</dd></div><div><dt>{% translate "Frais (simulés)" %}</dt><dd class="num">{{ apercu.frais|fcfa }}</dd></div><div><dt>{% translate "Vous recevrez" %}</dt><dd class="num">{{ apercu.net|fcfa }}</dd></div></dl>
+    <label class="ligne case-confirmation"><input type="checkbox" name="confirme" value="oui" required> {% translate "Je confirme ce retrait vers le bénéficiaire indiqué" %}</label>
+    <button class="btn btn--or" type="submit">{% translate "Confirmer le retrait" %}</button></form>
+  {% elif beneficiaire %}
+  <form method="post" class="pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="apercu">
+    <label for="mt">{% translate "Montant en FCFA" %}</label><input id="mt" name="montant" class="saisie" inputmode="numeric" required>
+    <button class="btn" type="submit">{% translate "Voir les frais et le montant reçu" %}</button></form>
+  {% else %}<p class="petit">{% translate "Ajoutez et vérifiez d’abord un bénéficiaire." %}</p>{% endif %}
+</section>
+
+<section class="carte pile" aria-labelledby="t-h"><h2 id="t-h">{% translate "Historique" %}</h2>
+  {% if page.object_list %}
+  <div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Mes retraits simulés" %}</caption>
+  <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col" class="num">{% translate "Demandé" %}</th><th scope="col" class="num">{% translate "Frais" %}</th><th scope="col" class="num">{% translate "Reçu" %}</th><th scope="col">{% translate "État" %}</th><th scope="col">{% translate "Action" %}</th></tr></thead>
+  <tbody>{% for d in page %}<tr><td data-libelle="{% translate 'Date' %}">{{ d.cree_le|date:"j M Y" }}</td><td data-libelle="{% translate 'Demandé' %}" class="num">{{ d.montant_brut|fcfa }}</td><td data-libelle="{% translate 'Frais' %}" class="num">{{ d.frais|fcfa }}</td><td data-libelle="{% translate 'Reçu' %}" class="num">{{ d.montant_net|fcfa }}</td><td data-libelle="{% translate 'État' %}">{% for code, texte in etats.items %}{% if code == d.statut %}{{ texte }}{% endif %}{% endfor %}</td><td data-libelle="{% translate 'Action' %}">{% if d.statut == "reserve" or d.statut == "en_revue" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="annuler"><input type="hidden" name="demande" value="{{ d.pk }}"><button class="btn btn--discret" type="submit">{% translate "Annuler" %}<span class="sr-only"> {{ d.reference }}</span></button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  {% include "workshop/_pagination.html" %}
+  {% else %}<p class="petit">{% translate "Aucun retrait pour le moment." %}</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

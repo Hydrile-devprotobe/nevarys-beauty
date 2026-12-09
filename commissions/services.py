@@ -77,6 +77,13 @@ def _texte(valeur, maximum):
     return " ".join((valeur or "").split())[:maximum]
 
 
+def _libre(valeur, maximum):
+    """Texte LIBRE saisi par une personne : espaces normalisés puis données personnelles masquées (LOT 06)."""
+    from .confidentialite import masquer_donnees_personnelles
+
+    return _texte(masquer_donnees_personnelles(_texte(valeur, maximum * 2)), maximum)
+
+
 def _meme_personne(acteur, affilie):
     """Conflit d'intérêts : un compte du personnel dont l'e-mail est celui de l'affilié ne décide pas pour lui."""
     from affiliation.attribution import _courriel_canonique
@@ -724,7 +731,7 @@ def demander_correction(attribution_id, nouvel_affilie_id, *, acteur, motif, pre
     from affiliation.models import Affilie, AttributionVente, StatutAffilie
 
     _exiger(acteur, PERM_DEMANDER_CORRECTION)
-    motif, preuve = _texte(motif, 300), _texte(preuve, 200)
+    motif, preuve = _libre(motif, 300), _libre(preuve, 200)
     if len(motif) < 20:
         raise CommissionRefusee("motif", _("Motif détaillé obligatoire (20 caractères minimum)."))
     if len(preuve) < 6:

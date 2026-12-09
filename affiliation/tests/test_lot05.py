@@ -42,8 +42,11 @@ class Recuperation(TestCase):
         defi = DefiAffilie.objects.get(affilie=self.a)
         self.assertNotIn(jeton, defi.empreinte)  # seul un HMAC est stocké
         self.assertEqual(len(defi.empreinte), 64)
-        chemin = f"/affilies/reinitialiser/{jeton}/"
         autre = client_beauty()
+        r = autre.get(f"/affilies/reinitialiser/{jeton}/")  # M-2 : le jeton est rangé en session, l'URL est nettoyée
+        self.assertEqual((r.status_code, r["Location"]), (302, "/affilies/reinitialiser/saisie/"))
+        chemin = "/affilies/reinitialiser/saisie/"
+        self.assertNotIn(jeton, chemin)
         self.assertEqual(autre.get(chemin).status_code, 200)
         r = autre.post(chemin, {"nouveau": NOUVEAU, "confirmation": "different-1234567"})
         self.assertEqual(r.status_code, 400)  # confirmation différente : rien n'est consommé
@@ -88,10 +91,12 @@ class Recuperation(TestCase):
         self.assertTrue(recuperation.envoyer_verification_email(self.a, lambda c: "http://beauty.localhost" + c))
         jeton = lien_recu(self.a.email).rstrip("/").rsplit("/", 1)[-1]
         nav = client_beauty()
-        self.assertEqual(nav.get(f"/affilies/verifier-email/{jeton}/").status_code, 200)
+        r = nav.get(f"/affilies/verifier-email/{jeton}/")
+        self.assertEqual((r.status_code, r["Location"]), (302, "/affilies/verifier-email/saisie/"))
+        self.assertEqual(nav.get("/affilies/verifier-email/saisie/").status_code, 200)
         self.a.refresh_from_db()
         self.assertIsNone(self.a.email_verifie_le)  # un simple aperçu du lien ne confirme rien
-        nav.post(f"/affilies/verifier-email/{jeton}/")
+        nav.post("/affilies/verifier-email/saisie/")
         self.a.refresh_from_db()
         self.assertIsNotNone(self.a.email_verifie_le)
         recuperation.envoyer_code_telephone(self.a)
@@ -196,7 +201,7 @@ class LibellesApresRevueUX(TestCase):
         self.assertEqual(canaux.derniers(self.a.email), [])  # rien n'est déposé
 
     def test_lien_invalide_renvoie_vers_la_page_securite(self):
-        page = client_beauty().get("/affilies/verifier-email/" + "x" * 43 + "/")
+        page = client_beauty().get("/affilies/verifier-email/" + "x" * 43 + "/", follow=True)
         self.assertEqual(page.status_code, 400)
         self.assertContains(page, "/affilies/securite/", status_code=400)
 

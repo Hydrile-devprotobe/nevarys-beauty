@@ -464,6 +464,7 @@ def apres_vente_vue(request):
         except (DossierRemboursementSimule.DoesNotExist, ResolutionEcart.DoesNotExist):
             messages.error(request, _("Élément introuvable."))
         return redirect("workshop:commissions_apres_vente")
+    dossiers = DossierRemboursementSimule.objects.select_related("commande").order_by("-id")
     return render(
         request,
         "workshop/commissions/apres_vente.html",
@@ -471,6 +472,6 @@ def apres_vente_vue(request):
             "actif": "commissions_apres_vente",
             "ecarts": apres_vente.ecarts_a_suivre()[:50],
             "retours": apres_vente.retours_payes()[:50],
-            "dossiers": DossierRemboursementSimule.objects.select_related("commande")[:50],
+            "page": Paginator(dossiers, 20).get_page(request.GET.get("page")),
         },
     )

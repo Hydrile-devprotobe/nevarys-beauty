@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _
 from operations.models import AuditEvent, journaliser
 
 from .models import DossierRemboursementSimule, StatutDecision, SuiviEcartClos
-from .services import PERM_APRES_VENTE, CommissionRefusee, _exiger, _texte
+from .services import PERM_APRES_VENTE, CommissionRefusee, _exiger, _libre
 
 NATURES_A_SUIVRE = ("a_recouvrer", "excedent_a_rendre")
 
@@ -32,7 +32,7 @@ def solder_ecart(resolution_id, *, acteur, note):
     from livraisons.models import ResolutionEcart
 
     _exiger(acteur, PERM_APRES_VENTE)
-    note = _texte(note, 200)
+    note = _libre(note, 200)
     if len(note) < 10:
         raise CommissionRefusee("note", _("Indiquez comment l'écart a été soldé (10 caractères minimum)."))
     with transaction.atomic():
@@ -68,7 +68,7 @@ def proposer_dossier(commande_id, *, acteur, action, montant, motif):
     from payments.services import montant_rembourse
 
     _exiger(acteur, PERM_APRES_VENTE)
-    motif = _texte(motif, 300)
+    motif = _libre(motif, 300)
     if action not in ("remboursement", "nouvel_envoi", "avoir"):
         raise CommissionRefusee("action", _("Action inconnue."))
     if len(motif) < 15:

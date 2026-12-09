@@ -429,12 +429,30 @@ def mot_de_passe_oublie(request):
     )
 
 
+JETON_NEUTRE = "saisie"  # LOT 06 (M-2) : l'URL visible ne porte plus jamais le jeton
+CLE_JETON_RESET = "affilie_jeton_reset"
+CLE_JETON_VERIF = "affilie_jeton_verif"
+
+
+def _jeton_vers_session(request, jeton, cle, nom_url):
+    """Le jeton reçu par e-mail est rangé en session puis l'adresse est NETTOYÉE (redirection) : il n'apparaît ni dans
+    l'historique du navigateur, ni dans les journaux d'accès au-delà de la première requête, ni dans le Referer."""
+    if jeton != JETON_NEUTRE:
+        request.session[cle] = jeton[:80]
+        return redirect(nom_url, jeton=JETON_NEUTRE)
+    return None
+
+
 @never_cache
 @sensitive_post_parameters("nouveau", "confirmation")
 @require_http_methods(["GET", "POST"])
 def reinitialiser(request, jeton):
+    nettoyage = _jeton_vers_session(request, jeton, CLE_JETON_RESET, "affilie_reinitialiser")
+    if nettoyage is not None:
+        return nettoyage
+    jeton = request.session.get(CLE_JETON_RESET, "")
     form = NouveauMotDePasseForm(request.POST or None)
-    valide = recuperation.lien_valide(jeton, UsageDefi.REINITIALISATION)
+    valide = bool(jeton) and recuperation.lien_valide(jeton, UsageDefi.REINITIALISATION)
     if request.method == "POST" and valide and form.is_valid():
         try:
             recuperation.reinitialiser(jeton, form.cleaned_data["nouveau"])
@@ -442,6 +460,7 @@ def reinitialiser(request, jeton):
             form.add_error("nouveau" if refus.code == "mot_de_passe" else None, refus.message)
         else:
             comptes.fermer_session(request)
+            request.session.pop(CLE_JETON_RESET, None)
             messages.success(request, _("Mot de passe modifié. Toutes vos sessions ont été fermées : connectez-vous."))
             return redirect("affilie_connexion")
     statut = 200 if request.method == "GET" and valide else 400
@@ -453,13 +472,18 @@ def reinitialiser(request, jeton):
 @require_http_methods(["GET", "POST"])
 def verifier_email(request, jeton):
     """Confirmation par bouton (POST) : un aperçu automatique du lien par une messagerie ne consomme rien."""
-    valide = recuperation.lien_valide(jeton, UsageDefi.VERIFICATION_EMAIL)
+    nettoyage = _jeton_vers_session(request, jeton, CLE_JETON_VERIF, "affilie_verifier_email")
+    if nettoyage is not None:
+        return nettoyage
+    jeton = request.session.get(CLE_JETON_VERIF, "")
+    valide = bool(jeton) and recuperation.lien_valide(jeton, UsageDefi.VERIFICATION_EMAIL)
     if request.method == "POST":
         try:
             recuperation.confirmer_email(jeton)
         except recuperation.DefiRefuse as refus:
             messages.error(request, refus.message)
         else:
+            request.session.pop(CLE_JETON_VERIF, None)
             messages.success(request, _("Adresse e-mail confirmée (démonstration)."))
         return redirect("affilie_espace" if request.affilie else "affilie_connexion")
     return _page(request, "affiliation/verifier_email.html", {"valide": valide}, 200 if valide else 400)

@@ -60,7 +60,8 @@ FONDS_LIBERES = (R.ECHEC, R.REJETE, R.ANNULE)
 
 
 def _texte(valeur, maximum):
-    return " ".join((valeur or "").split())[:maximum]
+    """Texte LIBRE (motif, preuve) : espaces normalisés, données personnelles masquées (LOT 06)."""
+    return ledger._libre(valeur, maximum)
 
 
 def _exiger(acteur, permission):

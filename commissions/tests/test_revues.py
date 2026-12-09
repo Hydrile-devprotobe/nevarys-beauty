@@ -212,3 +212,33 @@ class VidageDeTestHorsPostgreSQL(TestCase):
                 raise AssertionError("aucun réglage hors PostgreSQL")
 
         self.assertIsNone(autoriser_vidage_de_test(None, Connexion()))
+
+
+class MasquageDonneesPersonnelles(TestCase):
+    def test_numero_et_email_masques_references_techniques_conservees(self):
+        from commissions.confidentialite import masquer_donnees_personnelles as m
+
+        self.assertEqual(m("appel du +237 655 000 000"), "appel du [numéro masqué]")
+        self.assertEqual(m("client 655000000 et awa@example.com"), "client [numéro masqué] et [e-mail masqué]")
+        for conserve in ("APPEL-7", "ligne 9900 ≠ 9901 XAF", "RT-AB12CD34EF", "commande T4F2A9C1B7E", "15 jours"):
+            self.assertEqual(m(conserve), conserve)
+
+    def test_motif_et_preuve_d_une_correction_sont_masques_avant_enregistrement(self):
+        from commissions.models import CorrectionAttribution
+
+        commande, attribution = vente(self.marche, self.zone, self.a1)
+        services.traiter_commande(commande.pk)
+        c = services.demander_correction(
+            attribution.pk,
+            self.a2.pk,
+            acteur=self.e["finance"],
+            motif="Le client Awa au 655 12 34 56 cite le lien de la seconde",
+            preuve="Appel +237 677 00 11 22",
+        )
+        c = CorrectionAttribution.objects.get(pk=c.pk)
+        self.assertNotIn("655", c.motif + c.preuve)
+        self.assertIn("[numéro masqué]", c.motif)
+        self.assertIn("[numéro masqué]", c.preuve)
+
+    def setUp(self):
+        socle(self)
