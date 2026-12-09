@@ -205,8 +205,12 @@ class Securite(Base):
     def test_aucune_commission_aucun_retrait_aucune_route(self):
         a = actif(self.direction)
         nav = self.connecte(a)
-        for url in ("/affilies/retrait/", "/affilies/commissions/", "/affilies/solde/", "/affilies/numero/"):
+        for url in ("/affilies/retrait/", "/affilies/solde/", "/affilies/numero/"):
             self.assertEqual(nav.get(url).status_code, 404, url)
+        # LOT 05 : la page des commissions existe mais, par défaut, n'affiche que « non activées », sans montant.
+        page = nav.get("/affilies/commissions/")
+        self.assertContains(page, "ne sont pas activées")
+        self.assertNotContains(page, 'dd class="num"')  # aucun montant affiché
 
     def test_entetes_de_securite_et_cache_des_pages_d_espace(self):
         a = actif(self.direction)
