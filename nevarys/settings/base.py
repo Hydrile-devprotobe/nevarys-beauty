@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "livraisons",
     "affiliation",
     "commissions",
+    "retraits",
     "storefront",
     "workshop",
 ]
@@ -285,6 +286,11 @@ NEVARYS_AFFILIE_CANDIDATURES_PAR_RESEAU = env_int("NEVARYS_AFFILIE_CANDIDATURES_
 NEVARYS_AFFILIE_CANAL = env("NEVARYS_AFFILIE_CANAL", "aucun")
 # LOT 05 : affichage des commissions SIMULÉES dans l'espace affilié (désactivé ; local et démonstration seulement).
 NEVARYS_COMMISSIONS_AFFILIES_SIMULATION = env_bool("NEVARYS_COMMISSIONS_AFFILIES_SIMULATION", False)
+NEVARYS_PAYOUT_ADAPTATEUR = "simule"  # LOT 06 : seul le simulateur local existe (aucun prestataire réel)
+NEVARYS_RETRAITS_SIMULATION = env_bool("NEVARYS_RETRAITS_SIMULATION", False)  # LOT 06 : affichage simulé aux affiliés
+NEVARYS_PAYOUT_SECRET_SIMULE = env(
+    "NEVARYS_PAYOUT_SECRET_SIMULE", ""
+)  # secret FICTIF du simulateur (jamais dans le dépôt)
 NEVARYS_AFFILIE_SESSION_MAX_HEURES = env_int("NEVARYS_AFFILIE_SESSION_MAX_HEURES", 12)  # R-59 : durée absolue
 # Durées de conservation : 0 = non défini (rien n'est effacé). À fixer après validation juridique.
 NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS = env_int("NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS", 0)

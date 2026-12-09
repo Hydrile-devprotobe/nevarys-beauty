@@ -18,7 +18,6 @@ TABLES_APPEND_ONLY = (
     "commissions_ligneecriture",
     "commissions_historiquecommission",
     "retraits_journalretrait",
-    "retraits_evenementrecu",
 )
 
 

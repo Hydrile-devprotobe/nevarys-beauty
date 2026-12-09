@@ -325,6 +325,7 @@ def poster(
     compensee=None,
     auteur=None,
     auteur_libelle="système",
+    retrait_ref="",
 ):
     """Écrit une écriture équilibrée et idempotente. `lignes` : [(compte, sens, montant)] avec montants > 0.
     Rejouée avec la même clé et le même contenu : retourne l'écriture existante sans rien écrire."""
@@ -340,6 +341,7 @@ def poster(
         commande=getattr(commande, "pk", None),
         regle=getattr(regle, "pk", None),
         compensee=getattr(compensee, "pk", None),
+        **({"retrait": retrait_ref} if retrait_ref else {}),  # LOT 06 : empreintes du LOT 05 inchangées
     )
     existante = Ecriture.objects.filter(cle_evenement=cle).first()
     if existante is not None:
@@ -360,6 +362,7 @@ def poster(
                 auteur_libelle=auteur_libelle if not getattr(auteur, "pk", None) else "",
                 motif=_texte(motif, 200),
                 reference_source=_source(commande) if type_ in (TypeEcriture.REDUCTION, TypeEcriture.REPRISE) else "",
+                retrait_ref=retrait_ref,
                 empreinte=empreinte,
             )
             LigneEcriture.objects.bulk_create(

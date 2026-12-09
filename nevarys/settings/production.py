@@ -74,6 +74,10 @@ if NEVARYS_AFFILIE_CANAL not in ("aucun", "simule") or (  # noqa: F405
     _erreurs.append("NEVARYS_AFFILIE_CANAL simulé n'est admis qu'en démonstration isolée (aucun canal réel au LOT 05).")
 if NEVARYS_COMMISSIONS_AFFILIES_SIMULATION and NEVARYS_ENV != "demo":  # noqa: F405
     _erreurs.append("L'affichage des commissions simulées n'est admis qu'en démonstration isolée.")
+if NEVARYS_RETRAITS_SIMULATION and NEVARYS_ENV != "demo":  # noqa: F405
+    _erreurs.append("L'affichage des retraits simulés n'est admis qu'en démonstration isolée (aucun retrait réel).")
+if NEVARYS_ENV == "production" and NEVARYS_PAYOUT_SECRET_SIMULE:  # noqa: F405
+    _erreurs.append("Aucun secret de simulateur de décaissement n'est admis en production.")
 if NEVARYS_COD_SIMULATION and NEVARYS_ENV != "demo":  # noqa: F405
     _erreurs.append(
         "Le paiement à la livraison simulé (NEVARYS_COD_SIMULATION) n'est admis qu'en démonstration isolée."

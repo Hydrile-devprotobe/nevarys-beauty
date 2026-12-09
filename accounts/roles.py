@@ -108,6 +108,9 @@ ROLES = {
                 "gerer_dossiers_apres_vente",
             )
         ],
+        # LOT 06 : retraits SIMULÉS. La Direction approuve (seconde validation) et instruit les incidents ; elle ne
+        # soumet pas, ne revoit pas (première validation) et ne rapproche pas : trois fonctions, personnes distinctes.
+        *[("retraits", c) for c in ("voir_retraits", "approuver_retraits", "gerer_incidents_retraits")],
         # Référentiels du marché, gérés dans l'administration (Direction).
         *[
             ("catalog", f"{action}_{modele}")
@@ -207,7 +210,17 @@ ROLES = {
             "rapprocher_commissions",
             "gerer_dossiers_apres_vente",
         )
-    ],  # LOT 05 : la Finance propose les règles, la Direction les approuve
+    ]
+    + [
+        ("retraits", c)
+        for c in (
+            "voir_retraits",
+            "revoir_retraits",
+            "soumettre_retraits",
+            "gerer_incidents_retraits",
+            "rapprocher_retraits",
+        )
+    ],  # LOT 05 : la Finance propose les règles, la Direction les approuve ; LOT 06 : revue, soumission, rapprochement
     LECTURE: [("accounts", c) for c in ("acces_workshop", "voir_commandes", "voir_stock", "voir_finance")],
     AFFILIE: [],
 }
