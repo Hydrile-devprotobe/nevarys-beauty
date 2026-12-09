@@ -73,6 +73,8 @@ class AuditEvent(models.Model):
         ENCAISSEMENT = "encaissement", _("Encaissement à la livraison (simulation)")
         # LOT 04
         AFFILIATION = "affiliation", _("Affiliation : candidature, statut, lien, attribution")
+        # LOT 05
+        COMMISSION = "commission", _("Commissions (simulation) : règles, ledger, corrections, rapprochement")
 
     cree_le = models.DateTimeField(_("horodatage"), auto_now_add=True, db_index=True)
     acteur = models.ForeignKey(

@@ -238,6 +238,11 @@ class TypeAnomalie(models.TextChoices):
     SESSION_AFFILIE = "session_affilie", _("Vente passée depuis une session d'affilié connectée")
     PARRAINAGE_NON_CUMULE = "parrainage_non_cumule", _("Parrainage historique non cumulé avec l'attribution")
     ATTRIBUTION_ECHEC = "attribution_echec", _("Échec technique d'enregistrement d'attribution")
+    # LOT 05 : signaux proportionnés (aucune sanction automatique, aucune donnée personnelle)
+    VELOCITE = "velocite", _("Nombre inhabituel d'attributions en 24 h")
+    TAUX_ANNULATION = "taux_annulation", _("Taux d'annulation élevé des ventes attribuées")
+    VALIDATION_SUSPENDUE = "validation_suspendue", _("Validation de commission suspendue (décision humaine)")
+    CORRECTION_ATTRIBUTION = "correction_attribution", _("Attribution corrigée par écriture compensatoire")
 
 
 class AnomalieAffiliation(models.Model):

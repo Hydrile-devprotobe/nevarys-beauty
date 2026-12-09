@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     "reservations",
     "livraisons",
     "affiliation",
+    "commissions",
     "storefront",
     "workshop",
 ]

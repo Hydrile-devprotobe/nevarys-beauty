@@ -94,6 +94,20 @@ ROLES = {
         ("affiliation", "voir_affiliation"),
         ("affiliation", "gerer_affiliation"),
         ("affiliation", "attribuer_affiliation"),
+        # LOT 05 : commissions SIMULÉES (la Direction approuve les règles ; quatre yeux imposés par les services).
+        *[
+            ("commissions", c)
+            for c in (
+                "voir_commissions",
+                "traiter_commissions",
+                "proposer_regles_commission",
+                "approuver_regles_commission",
+                "demander_correction_attribution",
+                "approuver_correction_attribution",
+                "rapprocher_commissions",
+                "gerer_dossiers_apres_vente",
+            )
+        ],
         # Référentiels du marché, gérés dans l'administration (Direction).
         *[
             ("catalog", f"{action}_{modele}")
@@ -157,7 +171,8 @@ ROLES = {
         )
     ]
     + [("demandes_resa", "traiter_demandes"), ("demandes_resa", "convertir_demandes")]
-    + [("affiliation", "voir_affiliation"), ("affiliation", "attribuer_affiliation")],  # LOT 04 : pas de validation
+    + [("affiliation", "voir_affiliation"), ("affiliation", "attribuer_affiliation")]  # LOT 04 : pas de validation
+    + [("commissions", "demander_correction_attribution")],  # LOT 05 : demande seulement, jamais la décision
     CATALOGUE_STOCK: [
         ("accounts", c)
         for c in (
@@ -180,7 +195,19 @@ ROLES = {
             "gerer_encaissements",
             "approuver_corrections",
         )
-    ],
+    ]
+    + [
+        ("commissions", c)
+        for c in (
+            "voir_commissions",
+            "traiter_commissions",
+            "proposer_regles_commission",
+            "demander_correction_attribution",
+            "approuver_correction_attribution",
+            "rapprocher_commissions",
+            "gerer_dossiers_apres_vente",
+        )
+    ],  # LOT 05 : la Finance propose les règles, la Direction les approuve
     LECTURE: [("accounts", c) for c in ("acces_workshop", "voir_commandes", "voir_stock", "voir_finance")],
     AFFILIE: [],
 }
