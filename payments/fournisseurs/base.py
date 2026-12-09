@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from django.conf import settings
 from django.utils.module_loading import import_string
 
+CONTRAT_VERSION = "1.0"  # contrat d'adaptateur (collecte ici, décaissement : retraits.adaptateur) — LOT 06
+
 # Statuts normalisés
 EN_ATTENTE, REUSSI, ECHOUE, EXPIRE, ANNULE = "en_attente", "reussi", "echoue", "expire", "annule"
 TERMINAUX_IMPAYES = (ECHOUE, EXPIRE, ANNULE)
@@ -52,6 +54,7 @@ class Notification:
 
 class Fournisseur:
     nom = "abstrait"
+    version_contrat = CONTRAT_VERSION
     remboursement_api = False
     hotes_paiement: tuple = ()
 
@@ -76,6 +79,8 @@ class Fournisseur:
 
 def fournisseur(nom=None):
     nom = nom or settings.NEVARYS_PAIEMENT_ADAPTATEUR
+    if nom != "simule" and getattr(settings, "NEVARYS_PAIEMENT_RESEAU_INTERDIT", False):
+        raise ValueError("Appel à un prestataire de paiement interdit dans cet environnement (simulation locale).")
     chemins = {
         "simule": "payments.fournisseurs.simule.Simule",
         "notchpay": "payments.fournisseurs.notchpay.NotchPay",

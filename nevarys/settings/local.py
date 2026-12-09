@@ -7,6 +7,7 @@ NEVARYS_ENV = "local"
 DEBUG = True
 # Clé locale uniquement : production refuse toute clé « django-insecure ».
 SECRET_KEY = env("DJANGO_SECRET_KEY", "django-insecure-locale-nevarys-ne-pas-utiliser-ailleurs-0123456789")
+NEVARYS_PAIEMENT_RESEAU_INTERDIT = True  # LOT 06 : aucun appel à un prestataire, même en bac à sable distant
 NEVARYS_AFFILIE_CANAL = "simule"  # LOT 05 : messages d'affiliés simulés en mémoire
 NEVARYS_COMMISSIONS_AFFILIES_SIMULATION = True  # LOT 05 : bandeau « simulation » obligatoire
 NEVARYS_RESA_CLE_HMAC = env("NEVARYS_RESA_CLE_HMAC", "locale-resa-ne-pas-utiliser-ailleurs-0123456789abcdef")  # noqa: S105

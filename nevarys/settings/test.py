@@ -17,6 +17,7 @@ ALLOWED_HOSTS = [NEVARYS_BEAUTY_HOST, NEVARYS_WORKSHOP_HOST, *NEVARYS_PROBE_HOST
 
 NEVARYS_PAYOUT_SECRET_SIMULE = "test-payout-" + "z" * 32  # noqa: S105 — secret FICTIF de test
 NEVARYS_TESTS_ATOMIQUES = True  # TestCase enveloppe tout dans une transaction : garde « hors transaction » relâchée
+NEVARYS_PAIEMENT_RESEAU_INTERDIT = True  # LOT 06 : aucun appel à un prestataire, même en bac à sable distant
 NEVARYS_AFFILIE_CANAL = "simule"  # LOT 05 : messages d'affiliés simulés en mémoire
 NEVARYS_RESA_CLE_HMAC = "test-resa-" + "y" * 40  # noqa: S105
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]  # vitesse des tests

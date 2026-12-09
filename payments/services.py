@@ -56,6 +56,9 @@ VERS_TENTATIVE = {ECHOUE: StatutTentative.ECHOUEE, EXPIRE: StatutTentative.EXPIR
 VERS_COMMANDE = {ECHOUE: StatutPaiement.ECHOUE, ANNULE: StatutPaiement.ECHOUE, EXPIRE: StatutPaiement.EXPIRE}
 
 
+TAILLE_MAX_NOTIFICATION = 16384  # octets : une notification de prestataire est un petit JSON
+
+
 def url_retour():
     from django.urls import reverse
 
@@ -236,6 +239,8 @@ def _clore_impaye(tentative_id, statut, motif=""):
 
 def traiter_notification(nom_fournisseur, corps: bytes, entetes):
     """Retourne (code HTTP, résultat). Signature vérifiée avant toute lecture."""
+    if len(corps) > TAILLE_MAX_NOTIFICATION:  # LOT 06 : corps borné avant toute lecture
+        return 413, "trop_gros"
     adaptateur = fournisseur(nom_fournisseur)
     if not adaptateur.verifier_signature(corps, entetes):
         journal.warning("notification %s : signature invalide", nom_fournisseur)
