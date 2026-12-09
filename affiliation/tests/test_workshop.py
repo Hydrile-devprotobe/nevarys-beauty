@@ -211,3 +211,39 @@ class Attributions(Base):
         self.assertEqual(res["affilies"]["nombre"], 1)
         self.assertEqual(res["affilies_anomalies"]["nombre"], 1)
         self.assertNotIn("affilies", a_traiter(self.lecture))
+
+
+class Requetes(Base):
+    """Phase F : les listes WORKSHOP exécutent un nombre de requêtes indépendant du volume (pas de N+1)."""
+
+    def compter(self, nav, nom):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        nav.get(reverse(f"workshop:{nom}"))  # échauffement (sessions, caches de permissions)
+        with CaptureQueriesContext(connection) as c:
+            self.assertEqual(nav.get(reverse(f"workshop:{nom}")).status_code, 200)
+        return len(c)
+
+    def test_nombre_de_requetes_constant_quand_le_volume_augmente(self):
+        nav = self.nav(self.direction)
+        premiere = client_beauty()
+        premiere.post("/reserver/SERUM-30/", formulaire(cle="cle-vol-0-000000000000001", telephone="6 55 40 09 00"))
+        AttributionVente.objects.create(
+            demande=DemandeReservation.objects.get(), affilie=self.affilie, mode="automatique", lien=self.lien
+        )  # base non vide : on compare une liste non vide à une liste plus grande
+        avant = {nom: self.compter(nav, nom) for nom in PAGES}
+        for i in range(8):
+            a = actif(self.direction, email=f"vol{i}@example.com", telephone=f"677 20 30 4{i}", nom=f"Vol {i}.")
+            lien_de(a)
+            lien_de(a, produit_slug="serum-test")
+            n = client_beauty()
+            n.post("/reserver/SERUM-30/", formulaire(cle=f"cle-vol-n1-{i:016d}", telephone=f"6 55 40 10 {i:02d}"))
+        for d in DemandeReservation.objects.all()[:6]:
+            AttributionVente.objects.get_or_create(
+                demande=d, defaults={"affilie": self.affilie, "mode": "automatique", "lien": self.lien}
+            )
+        apres = {nom: self.compter(nav, nom) for nom in PAGES}
+        for nom in PAGES:
+            self.assertEqual(avant[nom], apres[nom], f"{nom} : {avant[nom]} → {apres[nom]} requêtes")
+            self.assertLessEqual(apres[nom], 35, nom)  # menu, compteurs, session : constant
