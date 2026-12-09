@@ -59,3 +59,13 @@ Revues (lecture seule du diff eb9c9ec..d2338cc) :
   RV2 Commerce, logistique, finance, UX/QA       — 2 bloquants, 7 importants, 18 mineurs.
 Coordination, implémentation, tests et corrections : assistant principal. Les agents ne remplacent ni un avocat,
 ni un expert-comptable, ni un audit de sécurité humain.
+
+--- LOT 04 (2026-12-09) — sous-spécialistes réellement mobilisés (agents IA, modèle Sonnet) ---
+Recherche (lecture et rédaction seulement, aucune modification du dépôt hors docs/lot04/recherches) :
+  R1 affiliation et fraude ; R2 droit et fiscalité camerounais de l'affiliation ; R3 IAM et sécurité des affiliés ;
+  R4 UX mobile et accessibilité. La limite de débit hebdomadaire de l'API a interrompu les missions une fois ; elles
+  ont été reprises et menées à terme.
+Revues indépendantes en lecture seule du diff cae0709..HEAD : sécurité/IAM, architecture/concurrence/migrations,
+  commerce/fraude/opérations, UX/accessibilité/QA (résultats : docs/lot04/F_QA.md).
+Coordination, implémentation, tests et corrections : assistant principal. Les agents ne remplacent ni un avocat, ni un
+expert-comptable, ni un audit de sécurité humain, ni des tests utilisateurs : ZÉRO test humain réalisé au LOT 04.

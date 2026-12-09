@@ -334,3 +334,18 @@ aucune source inventée, aucune recherche antérieure recomptée.
   R6_JURIDIQUE.md                12 documents, 10 organismes ; AUDCIF intégral non lu ; aucun avis juridique.
 Limites communes : réseau restreint (voir BLOCAGES B-18), sources camerounaises rares et parfois anciennes ;
 dérogation explicite demandée pour élargir l'accès, aucun contournement.
+
+--- LOT 04 (2026-12-09) — recherches documentaires (4 sous-spécialistes, documents dans docs/lot04/recherches/) ---
+  R1_AFFILIATION_FRAUDE.md       13 documents lus mais seulement 4 organismes (CNIL, W3C, OWASP, Stripe) : seuil de 10
+                                 atteint en nombre, PAS en diversité ; aucune source d'affiliation (Awin, Impact, CJ,
+                                 Rakuten, FTC, ASA, ARPP, recherches académiques) lue : modèles d'attribution et
+                                 fenêtres usuelles NON TRIANGULÉS ; la fenêtre de 7 jours est une proposition, pas un fait.
+  R2_DROIT_FISCALITE_AFFILIATION.md  15 documents nouveaux (10 textes camerounais/CEMAC, 5 pages CNIL), 6 émetteurs ;
+                                 LF 2026 et DGI non lues ; hôtes bloqués listés ; aucun avis juridique ni fiscal.
+  R3_IAM_SECURITE_AFFILIES.md    18 documents nouveaux, 6 organismes (OWASP 9, Django 3, Axes 2, W3C 2, MDN 1,
+                                 PostgreSQL 1) ; indépendance faible ; CWE, RFC, NIST CSRC non lus (bloqués).
+  R4_UX_MOBILE_AFFILIES.md       22 pages, 7 organismes (W3C/WAI, NN/g, web.dev, WhatsApp, MDN, DataReportal, Banque
+                                 mondiale) ; 2 pages faibles ; 15 hôtes refusés ; aucune donnée Mobile Money Cameroun.
+Les quatre missions ont atteint le seuil de dix documents en nombre ; aucune n'a atteint la diversité souhaitée sur tous
+les thèmes. Aucun contournement des blocages réseau (B-18). Les conclusions juridiques et fiscales ne sont pas des avis
+professionnels : P-01 et P-03 restent à soumettre à un avocat et à un expert-comptable camerounais.

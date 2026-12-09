@@ -316,3 +316,47 @@ DEC-312  Séparation des tâches : déclarant ≠ vérificateur ≠ rapprocheur 
 DEC-313  « Marquer livrée » (écran historique) admis seulement pour une livraison en cours sans encaissement ; échecs,
          retours et encaissements passent par l'écran Livraisons. Expédition d'une commande à encaisser : articles
          vérifiés, colis emballé et livreur exigés.
+
+--- LOT 04 INTÉGRAL (2026-12-09) — décisions techniques prises dans le périmètre du mandat ---
+DEC-314  Identité d'affilié = modèle séparé affiliation.Affilie (ni compte WORKSHOP, ni client), servi sur le chemin
+         /affilies/ de l'hôte BEAUTY : aucun troisième hôte ni DNS ; clés de session propres, version de session
+         (révocation immédiate), cycle_key à la connexion ; groupe historique « Affilié » conservé sans usage.
+DEC-315  Cycle de vie candidature → en attente → actif ↔ suspendu → révoqué ; refusé. Motif ≥ 10 caractères pour
+         refuser, suspendre, réactiver, révoquer ; historique et audit sans donnée personnelle ; on ne valide ni ne
+         réactive son propre compte ; aucun candidat réel activé par le code.
+DEC-316  Permissions additives : voir_affiliation (Direction, Ventes), gerer_affiliation (Direction seulement),
+         attribuer_affiliation (Direction, Ventes). Coordonnées des affiliés visibles avec gerer_affiliation seulement.
+DEC-317  Liens personnels opaques, révocables, à partage MANUEL (copie, lien WhatsApp préparé) ; mention « Lien de
+         partenariat » ; aucun nom, e-mail ni téléphone dans l'URL ; jeton de suivi privé stocké sous forme d'empreinte
+         HMAC seulement ; code public ≠ jeton privé.
+DEC-318  Règle d'attribution PILOTE « pilote-lot04-v1 », configurable et NON définitive : attribution valide déjà portée
+         par la demande conservée ; sinon premier lien valide dans la fenêtre ; jamais écrasée. Une vente = au plus une
+         attribution (unicité en base). Figée à la conversion. Fenêtre par défaut 7 jours (proposition R1, à valider).
+DEC-319  Capture publique des liens DÉSACTIVÉE par défaut (P-01) : stockage de session technique seulement quand elle est
+         activée, aucun cookie de suivi non essentiel, aucune empreinte d'appareil ; ?aff= redirigé vers l'URL propre.
+DEC-320  Aucun cumul avec le parrainage historique (DEC-233 étendue) : une vente porteuse d'une attribution d'affilié ne
+         génère pas la rémunération de parrainage ; auto-attribution (même téléphone) = anomalie « à vérifier », sans
+         refus ni sanction automatiques.
+DEC-321  Isolation : une erreur d'affiliation est capturée dans un point de sauvegarde et n'annule jamais une vente ;
+         prix, stock, paiement et livraison inchangés ; verrous Demande → Affilié, ré-contrôle du statut après verrou.
+DEC-322  Statistiques de l'affilié = décomptes seulement (demandes, ventes actives) de SES liens : ni montant, ni date,
+         ni donnée client, ni solde fictif ; « aucune commission ni retrait n'est activé » affiché ; aucun classement.
+DEC-323  Limites persistantes en base (fenêtre fixe, clés hachées) pour candidature, connexion, création de lien et
+         ré-authentification ; réponses uniformes ; step-up par mot de passe PRÉPARÉ pour de futurs retraits (aucun
+         retrait, aucun changement de numéro exécutable).
+DEC-324  Argon2id non adopté : dépendance absente du verrou uv (contrainte --frozen) ; hachage Django en place conservé ;
+         migration de hachage à décider avec le LOT 06.
+DEC-325  Referrer-Policy « same-origin » sur les pages à formulaire (« no-referrer » casse la vérification CSRF
+         d'origine) ; Cache-Control no-store sur l'espace affilié ; CSP script-src 'self' (aucun script en ligne).
+DEC-326  R-48 : ResolutionEcart (demandée puis décidée par deux personnes distinctes du déclarant et du vérificateur) ;
+         statut d'encaissement « écart clos » sans effacer l'historique ; aucune nature ne marque la commande payée,
+         ni ne crée de dette ou de remboursement automatiques ; une seule résolution en attente (contrainte).
+DEC-327  R-49 : statut logistique « Retournée au dépôt » après retour ; aucune ré-expédition (nouvelle commande requise) ;
+         retour ≠ remboursement ≠ paiement ; suivi client web et mobile alignés.
+DEC-328  R-50 : diagnostic de séparation des tâches ; opération suspendue et visible faute de personnes distinctes ;
+         aucun contrôle compensatoire sans autorisation explicite.
+DEC-329  NEVARYS_ENV admet « demo » (isolée) pour la future démonstration (M-6) ; aucune démonstration en ligne au LOT 04.
+DEC-330  Rubrique WORKSHOP « Affiliés » (candidatures, affiliés, liens, attributions, anomalies, journal, réglages) : sept
+         rubriques conservées ; requêtes bornées (constantes quel que soit le volume, testé).
+DEC-331  LOT 05 : contrat de données seulement (docs/lot04/E_CONTRAT_DONNEES_LOT05.md) ; aucun taux, seuil, délai, arrondi,
+         solde, ledger, retrait ni fournisseur Mobile Money décidé ; passage conditionné à l'autorisation explicite.
