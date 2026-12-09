@@ -10,7 +10,14 @@ problème ; `makemigrations --check --dry-run` → aucune migration manquante.
 
 ## 2. Suite de tests sur PostgreSQL réel et couverture
 
-<!-- RESULTATS_SUITE -->
+| Mesure | Résultat | Statut |
+|---|---|---|
+| Suite complète, PostgreSQL 16 local, `coverage run --branch manage.py test --parallel 1` (arbre de travail du commit 68ad7d3) | **1 442 tests OK** (1 133 s) ; état de référence : 1 352 | VÉRIFIÉ |
+| Couverture globale (branches comprises) | **91 %** (19 353 instructions, 1 368 non couvertes) ; objectif ≥ 91 % | VÉRIFIÉ |
+| Chemins financiers critiques (`commissions/services.py`, `rapprochement.py`, `protections.py`, `apres_vente.py`, `models.py`), suite `commissions` seule (borne basse), après ajout des tests de refus de l'après-vente | **95,8 %** au total (1 078 / 1 125 instructions et branches) : services 95 %, rapprochement 95 %, modèles 95 %, après-vente 100 %, protections 100 % ; objectif ≥ 95 % | VÉRIFIÉ |
+| Mesure intermédiaire (suite complète, avant ces tests) | après-vente 89 %, protections 93 % : sous l'objectif, d'où les tests ajoutés (`test_revues.py`, classes `ApresVenteRefus` et `VidageDeTestHorsPostgreSQL`) | VÉRIFIÉ |
+| Suite `commissions` après les derniers ajouts | 77 tests OK | VÉRIFIÉ |
+| CI GitHub sur le commit final exact | voir rapport final (exécution et résultat de chaque travail) | VÉRIFIÉ au moment du rapport |
 
 Tests propres au LOT 05 (extraits) :
 - `commissions/tests/test_ledger.py` : partie double, append-only (UPDATE/DELETE/TRUNCATE refusés par PostgreSQL),

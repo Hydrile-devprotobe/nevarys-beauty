@@ -148,3 +148,67 @@ class ReferenceTechniqueAuDetail(TestCase):
         page = f.get(url_detail(self.c.pk))
         self.assertContains(page, "Référence technique")
         self.assertContains(page, reduction.reference_source)
+
+
+class ApresVenteRefus(TestCase):
+    """Chemins de refus de l'après-vente simulé (couverture des chemins financiers critiques)."""
+
+    def setUp(self):
+        from livraisons.models import Encaissement, ResolutionEcart
+
+        socle(self)
+        commande, _a = vente(self.marche, self.zone, self.a1, payee=False)
+        enc = Encaissement.objects.create(commande=commande, montant_du=commande.total, statut="ecart_clos")
+        self.resolution = ResolutionEcart.objects.create(
+            encaissement=enc,
+            nature="a_recouvrer",
+            ecart=-500,
+            motif="Manquant à recouvrer auprès du livreur",
+            statut="demandee",
+            demandee_par=self.e["finance"],
+        )
+        self.retour, _a = vente(self.marche, self.zone, self.a2)
+        self.retour.statut_logistique = "retournee"
+        self.retour.save(update_fields=["statut_logistique"])
+
+    def test_ecart_non_approuve_ne_se_solde_pas(self):
+        from commissions import apres_vente
+
+        with self.assertRaises(services.CommissionRefusee) as e:
+            apres_vente.solder_ecart(self.resolution.pk, acteur=self.e["finance2"], note="Recouvré, reçu R-1")
+        self.assertEqual(e.exception.code, "etat")
+
+    def test_dossier_action_motif_attente_et_double_decision(self):
+        from commissions import apres_vente
+
+        f, f2 = self.e["finance"], self.e["finance2"]
+        motif = "Avoir proposé au client après retour"
+        for kwargs, code in (
+            ({"action": "cadeau", "montant": 100, "motif": motif}, "action"),
+            ({"action": "avoir", "montant": 100, "motif": "court"}, "motif"),
+            ({"action": "avoir", "montant": 10**9, "motif": motif}, "montant"),
+        ):
+            with self.assertRaises(services.CommissionRefusee) as e:
+                apres_vente.proposer_dossier(self.retour.pk, acteur=f, **kwargs)
+            self.assertEqual(e.exception.code, code)
+        dossier = apres_vente.proposer_dossier(self.retour.pk, acteur=f, action="avoir", montant=1000, motif=motif)
+        with self.assertRaises(services.CommissionRefusee) as e:  # un seul dossier en attente par commande
+            apres_vente.proposer_dossier(self.retour.pk, acteur=f2, action="avoir", montant=500, motif=motif)
+        self.assertEqual(e.exception.code, "attente")
+        apres_vente.decider_dossier(dossier.pk, acteur=f2, approuver=False)
+        with self.assertRaises(services.CommissionRefusee) as e:
+            apres_vente.decider_dossier(dossier.pk, acteur=self.e["direction"], approuver=True)
+        self.assertEqual(e.exception.code, "etat")
+
+
+class VidageDeTestHorsPostgreSQL(TestCase):
+    def test_autre_moteur_aucun_reglage_de_session(self):
+        from commissions.protections import autoriser_vidage_de_test
+
+        class Connexion:
+            vendor = "sqlite"
+
+            def cursor(self):  # pragma: no cover — ne doit jamais être appelé
+                raise AssertionError("aucun réglage hors PostgreSQL")
+
+        self.assertIsNone(autoriser_vidage_de_test(None, Connexion()))

@@ -152,3 +152,18 @@ F  1352 tests OK, couverture 91 %, 160 pages × 10 largeurs sans violation axe, 
    arrière, quatre revues d'agents IA et corrections ; 0 test humain.
 G  Registres mis à jour ; CI à vérifier sur le commit final.
 Aucun déploiement, aucune fusion main, aucun tag, aucune PR, V7 intact. B-17 reporté au LOT 08. LOT 05 NON commencé.
+
+=======================================================================
+LOT 05 — COMMISSIONS SIMULÉES (2026-12-09) — clôture TECHNIQUE sous réserves, LOT 06 NON commencé
+=======================================================================
+A  État de référence (1 352 tests OK, CI verte à 6c04574) ; directive permanente (CLAUDE.md, DEC-332) ; registre des
+   capacités ; R-53 (canal simulé), R-54, R-55, R-56 (partiel), R-57, R-58, R-59, R-60 (laboratoire), R-51 traités.
+B  Dossier d'arbitrage (Q1–Q15, exemples E1–E9 fictifs) ; règles versionnées à quatre yeux, non rétroactives.
+C  Sous-ledger SIMULÉ en partie double, append-only, équilibre différé, idempotent, compensatoire.
+D  Écrans WORKSHOP dans Finance et Affiliés (7 rubriques conservées) ; onglet affilié en SIMULATION, désactivé par défaut.
+E  Rapprochement en lecture seule sur instantané, arrêt sûr ; contrat de retrait du LOT 06 préparé seulement.
+F  1 442 tests OK, couverture globale 91 %, chemins financiers critiques 95,8 % ; propriétés, concurrence ; 120
+   contrôles navigateur sur 10 largeurs ; répétition de migration avec retour arrière ; 5 revues d'agents IA et
+   corrections ; 0 test humain ; R6 non conforme (0 document) ; analyse statique de sécurité NON FAITE (B-22).
+G  Registres et documents mis à jour ; CI vérifiée sur le commit final (voir rapport).
+Aucun déploiement, aucune fusion main, aucun tag, aucune PR, aucun argent réel. B-17 reporté au LOT 08. LOT 06 NON commencé.
