@@ -187,6 +187,8 @@ def prendre(demande_id, agent, maintenant=None):
 
 
 def liberer(demande_id, agent):
+    if not agent.has_perm(rs.PERM_TRAITER):  # LOT 05 (R-51, revue M-10) : contrôle côté service aussi
+        raise AppelRefuse("permission", _("Action non autorisée pour votre rôle."))
     with transaction.atomic():
         demande = DemandeReservation.objects.select_for_update().get(pk=demande_id)
         if demande.agent_id == agent.pk:
@@ -198,6 +200,8 @@ def liberer(demande_id, agent):
 
 def noter_appel(demande_id, *, agent, resultat, canal=CanalAppel.TELEPHONE, note="", rappel_dans_minutes=None):
     """Tentative horodatée. Le prochain rappel est placé dans les horaires et borné par l'échéance de détention."""
+    if not agent.has_perm(rs.PERM_TRAITER):  # LOT 05 (R-51, revue M-10) : contrôle côté service aussi
+        raise AppelRefuse("permission", _("Action non autorisée pour votre rôle."))
     if resultat not in ResultatAppel.values:
         raise AppelRefuse("resultat", _("Résultat d'appel inconnu."))
     if canal not in CanalAppel.values:

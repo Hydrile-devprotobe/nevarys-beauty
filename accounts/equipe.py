@@ -18,7 +18,7 @@ from datetime import timedelta
 from django.contrib.auth import get_user_model, password_validation
 from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
-from django.db import connection, transaction
+from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -195,7 +195,19 @@ def accepter_invitation(*, jeton, prenom, nom, mot_de_passe):
             _exiger_portee(auteur, roles=roles)  # l'auteur doit toujours pouvoir attribuer ces rôles
         except EquipeRefusee as refus:
             raise EquipeRefusee("jeton", _("Lien d'invitation invalide : demandez une nouvelle invitation.")) from refus
-        user = User.objects.create_user(invitation.email, mot_de_passe, first_name=prenom, last_name=nom, is_staff=True)
+        # LOT 05 (R-51, revues M-2 et M-3) : deux acceptations simultanées → refus propre, jamais d'erreur 500 ;
+        # le groupe historique « Affilié » (sans aucun accès WORKSHOP) ne rend pas le compte « staff ».
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    invitation.email,
+                    mot_de_passe,
+                    first_name=prenom,
+                    last_name=nom,
+                    is_staff=not set(roles) <= {AFFILIE},
+                )
+        except IntegrityError:
+            raise EquipeRefusee("existe", _("Un compte existe déjà pour cette adresse.")) from None
         user.groups.set(Group.objects.filter(name__in=roles))
         mfa.ouvrir_fenetre_enrolement(user)
         invitation.acceptee_le, invitation.compte = timezone.now(), user

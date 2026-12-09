@@ -29,6 +29,9 @@ from .models import (
     TentativeLivraison,
 )
 
+# LOT 05 (R-51, revue M-8) : borne des montants saisis (évite un dépassement d'entier PostgreSQL, erreur 500).
+MONTANT_MAX = 1_000_000_000
+
 TENTATIVES_MAX = 3  # hypothèse pilote configurable en code, à valider par la logistique
 
 
@@ -371,8 +374,8 @@ def declarer(commande_id, *, acteur, montant, mode, reference="", cle):
     _exiger(acteur, "accounts.declarer_encaissements")
     if mode not in ModeDeclare.values:
         raise LivraisonRefusee("mode", _("Mode d'encaissement inconnu."))
-    if not isinstance(montant, int) or montant <= 0:
-        raise LivraisonRefusee("montant", _("Montant entier en FCFA, supérieur à zéro."))
+    if not isinstance(montant, int) or not 0 < montant <= MONTANT_MAX:
+        raise LivraisonRefusee("montant", _("Montant entier en FCFA, supérieur à zéro et plausible."))
     cle = _texte(cle, 64)
     if not cle:
         raise LivraisonRefusee("cle", _("Requête incomplète : rechargez la page."))
@@ -425,8 +428,8 @@ def verifier(commande_id, *, acteur, montant_recu):
     """La Finance constate les fonds remis (caisse). Personne ne vérifie sa propre déclaration."""
     _exiger_simulation()
     _exiger(acteur, "accounts.gerer_encaissements")
-    if not isinstance(montant_recu, int) or montant_recu < 0:
-        raise LivraisonRefusee("montant", _("Montant entier en FCFA."))
+    if not isinstance(montant_recu, int) or not 0 <= montant_recu <= MONTANT_MAX:
+        raise LivraisonRefusee("montant", _("Montant entier en FCFA, plausible."))
     with transaction.atomic():
         commande, _l, encaissement = _verrouiller_encaissement(commande_id)
         if encaissement.statut != StatutEncaissement.DECLARE:
@@ -497,7 +500,7 @@ def demander_correction(commande_id, *, acteur, apres, motif):
     motif = _texte(motif, 200)
     if len(motif) < 10:
         raise LivraisonRefusee("motif", _("Motif détaillé obligatoire (10 caractères minimum)."))
-    if not isinstance(apres, int) or apres < 0:
+    if not isinstance(apres, int) or not 0 <= apres <= MONTANT_MAX:
         raise LivraisonRefusee("montant", _("Montant entier en FCFA."))
     with transaction.atomic():
         commande, _l, encaissement = _verrouiller_encaissement(commande_id)

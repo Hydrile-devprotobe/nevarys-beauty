@@ -11,12 +11,15 @@
 @font-face {
   font-family: "Playfair Display";
   src: url("../fonts/playfair-display-latin-wght.woff2") format("woff2");
-  font-weight: 400 900; font-style: normal; font-display: swap;
+  /* LOT 05 (R-60) : « optional » — sur réseau lent, le titre s'affiche aussitôt avec la police de repli et
+     n'attend pas Playfair ; dès que la police est en cache (visite suivante, réseau correct), l'identité est
+     identique. Manrope (texte courant, préchargée) reste en « swap ». */
+  font-weight: 400 900; font-style: normal; font-display: optional;
 }
 @font-face {
   font-family: "Playfair Display";
   src: url("../fonts/playfair-display-latin-wght-italic.woff2") format("woff2");
-  font-weight: 400 900; font-style: italic; font-display: swap;
+  font-weight: 400 900; font-style: italic; font-display: optional;
 }
 
 :root {
