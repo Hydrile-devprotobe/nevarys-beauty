@@ -6,7 +6,7 @@
   {% if valide %}
   <form method="post" class="carte pile">{% csrf_token %}<p>{% translate "Validez pour confirmer que cette adresse vous appartient." %}</p><button class="btn btn--or" type="submit">{% translate "Confirmer mon adresse" %}</button></form>
   {% else %}
-  <div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Lien invalide ou expiré. Demandez-en un nouveau depuis la page Sécurité de votre espace." %}</div></div>
+  <div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Lien invalide ou expiré. Demandez-en un nouveau depuis la page" %} <a href="{% url 'affilie_securite' %}">{% translate "Sécurité de votre espace" %}</a>.</div></div>
   {% endif %}
 </div>
 {% endblock %}

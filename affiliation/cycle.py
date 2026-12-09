@@ -56,6 +56,9 @@ def decider(affilie_id, *, acteur, action, motif=""):
         if arrivee in (StatutAffilie.SUSPENDU, StatutAffilie.REVOQUE):
             affilie.version_session += 1  # sessions révoquées immédiatement
             champs.append("version_session")
+            from .comptes import invalider_defis
+
+            invalider_defis(affilie.pk)  # LOT 05 (revue sécurité M-3) : liens et codes en attente aussi
         affilie.save(update_fields=champs)
         if arrivee == StatutAffilie.REVOQUE:  # liens désactivés (historique conservé, jamais supprimé)
             LienAffilie.objects.filter(affilie=affilie, revoque_le__isnull=True).update(

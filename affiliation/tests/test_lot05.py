@@ -176,3 +176,34 @@ class FenetreEtSessions(TestCase):
         call_command("affilies_purger", stdout=sortie)
         self.assertIn("compteurs purgés : 1", sortie.getvalue())
         self.assertTrue(LimiteAffilie.objects.filter(cle="y" * 10).exists())
+
+
+class LibellesApresRevueUX(TestCase):
+    """Revue UX : aucun libellé interne (« LOT 05 ») et un message honnête quand aucun canal n'est configuré."""
+
+    def setUp(self):
+        canaux.BOITE_SIMULEE.clear()
+        self.direction = creer_compte(email="direction@nevarys.test", role=DIRECTION)
+        ouvrir()
+        self.a = actif(self.direction)
+
+    @override_settings(NEVARYS_AFFILIE_CANAL="aucun")
+    def test_sans_canal_la_page_dit_que_la_reinitialisation_n_est_pas_ouverte(self):
+        page = client_beauty().get("/affilies/mot-de-passe-oublie/")
+        self.assertContains(page, "pas encore ouverte")
+        self.assertNotContains(page, "LOT 05")
+        client_beauty().post("/affilies/mot-de-passe-oublie/", {"email": self.a.email})
+        self.assertEqual(canaux.derniers(self.a.email), [])  # rien n'est déposé
+
+    def test_lien_invalide_renvoie_vers_la_page_securite(self):
+        page = client_beauty().get("/affilies/verifier-email/" + "x" * 43 + "/")
+        self.assertEqual(page.status_code, 400)
+        self.assertContains(page, "/affilies/securite/", status_code=400)
+
+    def test_messages_de_securite_sans_mention_de_lot(self):
+        nav = client_beauty()
+        nav.post("/affilies/connexion/", {"email": self.a.email, "mot_de_passe": MDP})
+        page = nav.post("/affilies/securite/", {"action": "envoyer_code"}, follow=True)
+        self.assertContains(page, "Valable 10 minutes")
+        self.assertNotContains(page, "LOT 05")
+        self.assertNotContains(nav.get("/affilies/aide/"), "LOT 05")

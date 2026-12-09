@@ -9,7 +9,7 @@
     <li>{% if capture_active %}{% blocktranslate with duree=fenetre %}Quand une personne réserve ou commande après avoir ouvert votre lien, la vente vous est attribuée selon la règle pilote : le premier lien valide ouvert est conservé pendant {{ duree }} au plus (durée de la session du navigateur de la personne) et n’est jamais remplacé par un autre.{% endblocktranslate %}{% else %}{% translate "Le suivi des liens n’est pas encore activé pendant le pilote : aucune vente n’est attribuée pour le moment." %}{% endif %}</li>
     <li>{% translate "Une vente n’a jamais plus d’un affilié ; votre propre achat ne vous est pas attribué." %}</li>
     <li>{% translate "Si votre compte est suspendu, les nouvelles ventes ne vous sont plus attribuées ; votre historique reste conservé." %}</li>
-    <li>{% translate "Commissions et retraits : non activés. Aucune promesse de gain n’est faite." %}</li>
+    {% if simulation_visible %}<li>{% translate "Commissions : affichées en SIMULATION seulement (montants fictifs, non dus). Retraits : non activés. Aucune promesse de gain n’est faite." %}</li>{% else %}<li>{% translate "Commissions et retraits : non activés. Aucune promesse de gain n’est faite." %}</li>{% endif %}
   </ul>
   <p class="petit">{% translate "Pour toute question, contactez l’équipe NÉVARYS depuis la page" %} <a href="{% url 'contact' %}">{% translate "Contact" %}</a>. {% translate "Charte du programme :" %} <a href="{% url 'affilie_charte' %}">{% translate "lire la charte" %}</a>.</p>
 </div>

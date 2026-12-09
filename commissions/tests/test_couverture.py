@@ -209,7 +209,8 @@ class Falsifications(TestCase):
         disponible = services.compte(NatureCompte.DISPONIBLE, self.a1)
         self.sans_protections(
             "INSERT INTO commissions_ecriture (cle_evenement, type, motif, empreinte, simulation, cree_le, "
-            "auteur_libelle) VALUES ('falsifiee', 'reprise', 'x', '0', true, now(), '') RETURNING id"
+            "auteur_libelle, reference_source) "
+            "VALUES ('falsifiee', 'reprise', 'x', '0', true, now(), '', '') RETURNING id"
         )
         e = Ecriture.objects.get(cle_evenement="falsifiee")
         self.sans_protections(
@@ -284,7 +285,7 @@ class ApresVenteEtEcrans(TestCase):
         from commissions.models import DossierRemboursementSimule
 
         d = DossierRemboursementSimule.objects.get()
-        nav.post(url, {"action": "approuver", "dossier": d.pk})
+        nav.post(url, {"action": "approuver", "dossier": d.pk, "confirme": "oui"})
         d.refresh_from_db()
         self.assertEqual(d.statut, "demandee")  # l'auteur ne décide pas
         nav.post(url, {"action": "inconnue"})
@@ -294,28 +295,74 @@ class ApresVenteEtEcrans(TestCase):
         regle = RegleCommission.objects.get()
         r = direction.post(
             reverse("workshop:commissions_regles"),
-            {"action": "retirer", "regle": regle.pk, "motif": "Fin du pilote fictif"},
+            {"action": "retirer", "regle": regle.pk, "motif": "Fin du pilote fictif", "confirme": "oui"},
         )
         self.assertEqual(r.status_code, 302)
         regle.refresh_from_db()
         self.assertEqual(regle.statut, "retiree")
+        r = direction.post(
+            reverse("workshop:commissions_regles"),
+            {"action": "programme", "actif": "oui", "motif": "Relance du pilote fictif", "confirme": "oui"},
+            follow=True,
+        )
+        self.assertContains(r, "Aucune règle approuvée")
+        finance = client_workshop()
+        connecter(finance, self.e["finance"])
+        r = finance.post(reverse("workshop:commissions_regles"), {"action": "proposer", "effet_le": ""})
+        self.assertContains(r, 'id="e-err"', status_code=400)  # erreur affichée près du champ, saisie conservée
+        r = finance.post(
+            reverse("workshop:commissions_regles"),
+            {
+                "action": "proposer",
+                "version": "H-ERR",
+                "taux_pourcent": "abc",
+                "delai_validation_jours": "7",
+                "effet_le": "2099-01-01T10:00",
+                "motif": "Hypothèse de saisie illisible refusée",
+            },
+        )
+        self.assertContains(r, 'id="t-err"', status_code=400)
+        self.assertContains(r, 'value="H-ERR"', status_code=400)
+        self.assertFalse(RegleCommission.objects.filter(version="H-ERR").exists())
+        self.assertEqual(
+            finance.post(
+                reverse("workshop:commissions_regles"),
+                {
+                    "action": "proposer",
+                    "version": "H-OK",
+                    "taux_pourcent": "5,25",
+                    "delai_validation_jours": "7",
+                    "effet_le": "2099-01-01T10:00",
+                    "motif": "Hypothèse fictive à 5,25 % sur sept jours",
+                },
+            ).status_code,
+            302,
+        )
+        self.assertEqual(RegleCommission.objects.get(version="H-OK").taux_pour_dix_mille, 525)
         direction.post(
-            reverse("workshop:commissions_regles"), {"action": "programme", "actif": "oui"}
-        )  # aucune règle approuvée
-        direction.post(reverse("workshop:commissions_regles"), {"action": "proposer", "effet_le": ""})
-        direction.post(reverse("workshop:commissions_regles"), {"action": "approuver", "regle": 999999})
+            reverse("workshop:commissions_regles"), {"action": "approuver", "regle": 999999, "confirme": "oui"}
+        )
         rap = reverse("workshop:commissions_rapprochement")
         direction.post(rap, {"action": "consigner", "arret_sur": "oui"})
         ParametresCommission.objects.update(bloque_par_rapprochement=True)
-        r = direction.post(rap, {"action": "lever", "motif": "Contrôle repris, aucun constat critique"})
+        direction.post(
+            rap, {"action": "lever", "motif": "Contrôle repris, aucun constat critique"}
+        )  # sans confirmation
+        self.assertTrue(ParametresCommission.courants().bloque_par_rapprochement)
+        r = direction.post(
+            rap, {"action": "lever", "motif": "Contrôle repris, aucun constat critique", "confirme": "oui"}
+        )
         self.assertEqual(r.status_code, 302)
         self.assertFalse(ParametresCommission.courants().bloque_par_rapprochement)
         c, _a = vente(self.marche, self.zone, self.a1)
         self.assertEqual(direction.get(reverse("workshop:commissions") + "?statut=en_attente").status_code, 200)
         corr = reverse("workshop:commissions_corrections")
-        direction.post(corr, {"action": "demander", "commande": "INCONNUE"})
-        direction.post(corr, {"action": "demander", "commande": c.reference, "nouvel_affilie": "XXXXXX"})
-        direction.post(corr, {"action": "approuver", "correction": 999999})
+        direction.post(corr, {"action": "demander", "type": "transfert", "commande": "INCONNUE"})
+        direction.post(corr, {"action": "demander", "commande": c.reference, "nouvel_affilie": "XXXXXX"})  # type absent
+        direction.post(
+            corr, {"action": "demander", "type": "transfert", "commande": c.reference, "nouvel_affilie": "XXXXXX"}
+        )
+        direction.post(corr, {"action": "approuver", "correction": 999999, "confirme": "oui"})
         self.assertEqual(direction.get(corr).status_code, 200)
 
 
@@ -334,7 +381,10 @@ class FalsificationsDEtat(TestCase):
         with connection.cursor() as cur:
             cur.execute("SET CONSTRAINTS ALL IMMEDIATE")
             cur.execute("ALTER TABLE commissions_commission DROP CONSTRAINT commission_net_borne")
+            cur.execute("ALTER TABLE commissions_commission DISABLE TRIGGER USER")  # identité immuable (0002)
         Commission.objects.filter(pk=self.c.pk).update(montant_initial=10)
+        with connection.cursor() as cur:
+            cur.execute("ALTER TABLE commissions_commission ENABLE TRIGGER USER")
         self.assertIn("net_hors_bornes", self.codes())
 
     def test_montant_a_ajuster_signale_avant_traitement(self):

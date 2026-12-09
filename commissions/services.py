@@ -177,7 +177,7 @@ def retirer_regle(regle_id, *, acteur, motif):
 def regle_applicable(moment):
     """Règle approuvée en vigueur à `moment` (la plus récente dont l'effet est passé, non retirée à ce moment)."""
     return (
-        RegleCommission.objects.filter(effet_le__lte=moment)
+        RegleCommission.objects.filter(effet_le__lte=moment, approuvee_le__isnull=False)
         .filter(Q(statut=StatutRegle.APPROUVEE) | Q(statut=StatutRegle.RETIREE, retiree_le__gt=moment))
         .order_by("-effet_le", "-id")
         .first()
@@ -303,6 +303,14 @@ def _empreinte(type_, lignes, **refs):
     return hashlib.sha256(json.dumps(contenu, sort_keys=True).encode()).hexdigest()
 
 
+def _source(commande):
+    """Pièces source prises en compte (remboursements non échoués), sans donnée personnelle."""
+    if commande is None:
+        return ""
+    ids = commande.remboursements.exclude(statut="echoue").order_by("pk").values_list("pk", flat=True)
+    return ("remboursements:" + ",".join(str(i) for i in ids))[:120] if ids else ""
+
+
 def poster(
     cle,
     type_,
@@ -350,6 +358,7 @@ def poster(
                 auteur=auteur if getattr(auteur, "pk", None) else None,
                 auteur_libelle=auteur_libelle if not getattr(auteur, "pk", None) else "",
                 motif=_texte(motif, 200),
+                reference_source=_source(commande) if type_ in (TypeEcriture.REDUCTION, TypeEcriture.REPRISE) else "",
                 empreinte=empreinte,
             )
             LigneEcriture.objects.bulk_create(
@@ -440,7 +449,9 @@ def _calculer(commande, el, regle, maintenant):
         montant_initial=montant,
         montant_net=0,
         eligible_le=el.eligible_le,
-        disponible_a_partir_du=el.eligible_le + timedelta(days=regle.delai_validation_jours),
+        # Hypothèse prudente : une génération issue d'une correction repart d'un délai complet (contestation possible).
+        disponible_a_partir_du=(el.eligible_le if generation == 1 else max(el.eligible_le, maintenant))
+        + timedelta(days=regle.delai_validation_jours),
     )
     comptes = _comptes_affilie(el.affilie)
     ecriture, _n = poster(
@@ -491,7 +502,9 @@ def _reduire(commission, cible, *, type_, motif, par=None):
     cle = (
         f"annulation:{commission.cle}"
         if type_ == TypeEcriture.ANNULATION
-        else f"reduction:{commission.cle}:{net}->{cible}"
+        # Revue fraude n° 1 : la clé porte le RANG de l'écriture dans la commission (la ligne de la commission est
+        # verrouillée) — un second cycle « remboursement échoué → remboursement réussi » produit une nouvelle clé.
+        else f"reduction:{commission.cle}:{commission.ecritures.count()}:{net}->{cible}"
     )
     ecriture, _n = poster(
         cle,
@@ -522,10 +535,17 @@ def _reprendre(commission, cible, *, motif):
     vers = comptes[
         NatureCompte.DISPONIBLE if commission.statut == StatutCommission.DISPONIBLE else NatureCompte.ATTENTE
     ]
+    # Revue comptable C2 : une créance ouverte sur cette commission est éteinte EN PREMIER (sinon la même somme
+    # serait à la fois due à l'affilié et due par lui).
+    vers_creance = min(delta, max(parts[NatureCompte.CREANCE], 0))
     ecriture, _n = poster(
-        f"reprise:{commission.cle}:{net}->{cible}",
+        f"reprise:{commission.cle}:{commission.ecritures.count()}:{net}->{cible}",
         TypeEcriture.REPRISE,
-        [(compte(NatureCompte.CHARGE), Sens.DEBIT, delta), (vers, Sens.CREDIT, delta)],
+        [
+            (compte(NatureCompte.CHARGE), Sens.DEBIT, delta),
+            (comptes[NatureCompte.CREANCE], Sens.CREDIT, vers_creance),
+            (vers, Sens.CREDIT, delta - vers_creance),
+        ],
         motif=motif,
         commission=commission,
         commande=commission.commande,
@@ -590,11 +610,13 @@ def traiter_commande(commande_id, *, maintenant=None, par=None):
     from orders.models import Commande
 
     maintenant = maintenant or timezone.now()
-    parametres = ParametresCommission.courants()
     with transaction.atomic():
-        commande = Commande.objects.select_for_update(of=("self",)).get(pk=commande_id)
+        # Revue architecture n° 2 : verrous limités aux lignes visées (of=self) et sans bloquer les clés étrangères
+        # (NO KEY UPDATE) ; la Commande reste exclusive avec les chemins paiement et livraison (FOR UPDATE).
+        commande = Commande.objects.select_for_update(of=("self",), no_key=True).get(pk=commande_id)
+        parametres = ParametresCommission.courants()  # revue n° 12 : lus DANS la transaction, après le verrou
         actives = list(
-            Commission.objects.select_for_update()
+            Commission.objects.select_for_update(of=("self",), no_key=True)
             .select_related("affilie", "regle", "commande", "attribution")
             .filter(commande=commande)
             .exclude(statut=StatutCommission.ANNULEE)
@@ -618,9 +640,11 @@ def traiter_commande(commande_id, *, maintenant=None, par=None):
             elif attendu > active.montant_net:
                 ecriture = _reprendre(active, attendu, motif="réduction devenue sans objet")
                 _projeter(active, motif="reprise", ecriture=ecriture)
+            if active.montant_net != attendu:  # revue comptable C1 : jamais d'écart silencieux entre ledger et attendu
+                raise IncoherenceEvenement(f"commission {active.cle} : net {active.montant_net} ≠ attendu {attendu}")
             if active.statut == StatutCommission.EN_ATTENTE and maintenant >= active.disponible_a_partir_du:
-                if parametres.bloque_par_rapprochement or not parametres.programme_actif:
-                    pass  # arrêt sûr ou programme coupé : aucune validation
+                if parametres.bloque_par_rapprochement or not parametres.programme_actif or active.gelee_le:
+                    pass  # arrêt sûr, programme coupé ou commission gelée par une personne : aucune validation
                 elif active.affilie.statut != StatutAffilie.ACTIF:
                     if not active.validation_bloquee:
                         active.validation_bloquee = _texte(_("Affilié non actif : décision humaine requise"), 120)
@@ -631,7 +655,9 @@ def traiter_commande(commande_id, *, maintenant=None, par=None):
             return active  # une seule commission active par vente (contrainte) : rien d'autre à faire
         if not el.eligible or not parametres.programme_actif:
             return None
-        regle = regle_applicable(el.eligible_le)
+        # Revue fraude n° 9 : la règle est celle en vigueur à la date où l'attribution a été FIGÉE (vente),
+        # pas à la date d'éligibilité, qu'un retard de rapprochement pourrait déplacer.
+        regle = regle_applicable(el.attribution.fige_le)
         if regle is None:
             return None  # configuration absente ou non approuvée : aucun calcul
         commission = _calculer(commande, el, regle, maintenant)
@@ -747,7 +773,7 @@ def decider_correction(correction_id, *, acteur, approuver, motif=""):
         meta = CorrectionAttribution.objects.select_related("attribution").get(pk=correction_id)
         commande_id = meta.attribution.commande_id
         if commande_id:  # ordre global : Commande d'abord
-            Commande.objects.select_for_update(of=("self",)).get(pk=commande_id)
+            Commande.objects.select_for_update(of=("self",), no_key=True).get(pk=commande_id)
         correction = (
             CorrectionAttribution.objects.select_for_update(of=("self",))
             .select_related("attribution", "ancien_affilie", "nouvel_affilie")
@@ -772,6 +798,12 @@ def decider_correction(correction_id, *, acteur, approuver, motif=""):
         )
         if approuver:
             _anomalie("correction_attribution", correction.ancien_affilie, None, "attribution corrigée (quatre yeux)")
+            # Revue architecture n° 3 : comptes des DEUX affiliés verrouillés d'avance, par identifiant d'affilié
+            # croissant, pour que deux corrections croisées (A→B et B→A) prennent les verrous dans le même ordre.
+            for affilie in sorted(
+                [a for a in (correction.ancien_affilie, correction.nouvel_affilie) if a is not None], key=lambda a: a.pk
+            ):
+                _comptes_affilie(affilie)
             if commande_id:
                 traiter_commande(commande_id, par=acteur)  # compensation dans la même transaction que la décision
     return correction
@@ -786,3 +818,38 @@ def soldes_affilie(affilie):
     for c in Compte.objects.filter(affilie=affilie):
         resultat[c.nature] = solde_compte(c)
     return resultat
+
+
+# --- Revue fraude n° 6 : gel humain d'une commission (aucune sanction automatique) ----------------------------
+
+
+def geler_commission(commission_id, *, acteur, motif):
+    _exiger(acteur, PERM_TRAITER)
+    motif = _texte(motif, 200)
+    if len(motif) < 15:
+        raise CommissionRefusee("motif", _("Motif du gel obligatoire (15 caractères minimum)."))
+    with transaction.atomic():
+        c = Commission.objects.select_for_update().get(pk=commission_id)
+        if c.statut != StatutCommission.EN_ATTENTE or c.gelee_le:
+            raise CommissionRefusee("etat", _("Seule une commission en attente, non gelée, peut être gelée."))
+        c.gelee_le, c.gelee_par, c.motif_gel = timezone.now(), acteur, motif
+        c.save(update_fields=["gelee_le", "gelee_par", "motif_gel", "maj_le"])
+        journaliser(AuditEvent.Action.COMMISSION, acteur=acteur, cible=c, operation="commission_gelee", motif=motif)
+    return c
+
+
+def degeler_commission(commission_id, *, acteur, motif):
+    _exiger(acteur, PERM_TRAITER)
+    motif = _texte(motif, 200)
+    if len(motif) < 15:
+        raise CommissionRefusee("motif", _("Motif de la levée obligatoire (15 caractères minimum)."))
+    with transaction.atomic():
+        c = Commission.objects.select_for_update().get(pk=commission_id)
+        if not c.gelee_le:
+            raise CommissionRefusee("etat", _("Cette commission n'est pas gelée."))
+        if c.gelee_par_id == acteur.pk:
+            raise CommissionRefusee("separation", _("Quatre yeux : une autre personne lève le gel."))
+        c.gelee_le, c.gelee_par, c.motif_gel = None, None, ""
+        c.save(update_fields=["gelee_le", "gelee_par", "motif_gel", "maj_le"])
+        journaliser(AuditEvent.Action.COMMISSION, acteur=acteur, cible=c, operation="commission_degelee", motif=motif)
+    return c

@@ -22,7 +22,7 @@ class Rapprochement(TestCase):
     def test_ledger_sain_aucun_constat_critique_et_lecture_seule(self):
         avant = ControleRapprochement.objects.count()
         r = rapprochement.rapprocher()
-        self.assertEqual((r.critiques, r.controles), ([], 6))
+        self.assertEqual((r.critiques, r.controles), ([], 8))
         self.assertEqual(ControleRapprochement.objects.count(), avant)  # rien n'est écrit
 
     def test_projection_falsifiee_detectee_puis_arret_sur_et_levee_impossible(self):

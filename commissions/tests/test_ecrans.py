@@ -56,7 +56,8 @@ class Ecrans(TestCase):
                 403 if nom == "ventes" else attendu[nom],
                 nom,
             )
-        self.assertEqual(self.nav(self.e["ventes"]).get(reverse("workshop:commissions_corrections")).status_code, 403)
+        # revue UX : les Ventes peuvent DEMANDER une correction (page sans montant), jamais décider
+        self.assertEqual(self.nav(self.e["ventes"]).get(reverse("workshop:commissions_corrections")).status_code, 200)
 
     def test_liste_detail_sans_donnee_client_et_bandeau_simulation(self):
         n = self.nav(self.e["finance"])
@@ -72,9 +73,12 @@ class Ecrans(TestCase):
     def test_traiter_reserve_aux_habilites_et_idempotent(self):
         self.assertEqual(self.nav(self.lecture).post(reverse("workshop:commissions")).status_code, 403)
         n = self.nav(self.e["finance"])
-        for _i in range(2):
-            n.post(reverse("workshop:commissions"))
+        autre, _a = vente(self.marche, self.zone, self.a2)
+        n.post(reverse("workshop:commissions"))  # sans « Je confirme » : rien n'est traité
         self.assertEqual(Commission.objects.count(), 1)
+        for _i in range(2):
+            n.post(reverse("workshop:commissions"), {"confirme": "oui"})
+        self.assertEqual(Commission.objects.count(), 2)
 
     def test_regles_proposition_finance_approbation_direction_et_programme(self):
         n = self.nav(self.e["finance"])
@@ -84,7 +88,7 @@ class Ecrans(TestCase):
             {
                 "action": "proposer",
                 "version": "H-ECRAN",
-                "taux_pour_dix_mille": "400",
+                "taux_pourcent": "4",
                 "delai_validation_jours": "10",
                 "effet_le": effet,
                 "motif": "Hypothèse proposée depuis l'écran",
@@ -93,28 +97,46 @@ class Ecrans(TestCase):
         )
         r = RegleCommission.objects.get(version="H-ECRAN")
         self.assertEqual(
-            n.post(reverse("workshop:commissions_regles"), {"action": "approuver", "regle": r.pk}).status_code, 403
+            n.post(
+                reverse("workshop:commissions_regles"), {"action": "approuver", "regle": r.pk, "confirme": "oui"}
+            ).status_code,
+            403,
         )
         self.assertEqual(
-            n.post(reverse("workshop:commissions_regles"), {"action": "programme", "actif": "non"}).status_code, 403
+            n.post(
+                reverse("workshop:commissions_regles"),
+                {"action": "programme", "actif": "non", "motif": "Arrêt de la simulation", "confirme": "oui"},
+            ).status_code,
+            403,
         )
         d = self.nav(self.e["direction"])
-        d.post(reverse("workshop:commissions_regles"), {"action": "approuver", "regle": r.pk})
+        d.post(reverse("workshop:commissions_regles"), {"action": "approuver", "regle": r.pk})  # sans confirmation
         r.refresh_from_db()
-        self.assertEqual(r.statut, "approuvee")
-        d.post(reverse("workshop:commissions_regles"), {"action": "programme", "actif": "non"})
+        self.assertEqual(r.statut, "brouillon")
+        d.post(reverse("workshop:commissions_regles"), {"action": "approuver", "regle": r.pk, "confirme": "oui"})
+        r.refresh_from_db()
+        self.assertEqual((r.statut, r.taux_pour_dix_mille), ("approuvee", 400))
+        d.post(reverse("workshop:commissions_regles"), {"action": "programme", "actif": "non", "confirme": "oui"})
         from commissions.models import ParametresCommission
+
+        self.assertTrue(ParametresCommission.courants().programme_actif)  # motif obligatoire
+        d.post(
+            reverse("workshop:commissions_regles"),
+            {"action": "programme", "actif": "non", "motif": "Arrêt de la simulation", "confirme": "oui"},
+        )
 
         self.assertFalse(ParametresCommission.courants().programme_actif)
 
     def test_corrections_par_l_ecran_quatre_yeux(self):
-        v = self.nav(self.e["ventes"])
-        self.assertEqual(v.get(reverse("workshop:commissions_corrections")).status_code, 403)
+        v = self.nav(self.e["ventes"])  # les Ventes peuvent DEMANDER une correction (jamais décider)
+        self.assertEqual(v.get(reverse("workshop:commissions_corrections")).status_code, 200)
+        self.assertEqual(self.nav(self.lecture).get(reverse("workshop:commissions_corrections")).status_code, 403)
         f = self.nav(self.e["finance"])
         f.post(
             reverse("workshop:commissions_corrections"),
             {
                 "action": "demander",
+                "type": "transfert",
                 "commande": self.commande.reference,
                 "nouvel_affilie": self.a2.code_public,
                 "motif": "Le client cite le lien de la seconde affiliée",
@@ -122,11 +144,19 @@ class Ecrans(TestCase):
             },
         )
         correction = CorrectionAttribution.objects.get()
-        f.post(reverse("workshop:commissions_corrections"), {"action": "approuver", "correction": correction.pk})
+        f.post(
+            reverse("workshop:commissions_corrections"),
+            {"action": "approuver", "correction": correction.pk, "confirme": "oui"},
+        )
         correction.refresh_from_db()
         self.assertEqual(correction.statut, "demandee")  # le demandeur ne décide pas
-        self.nav(self.e["finance2"]).post(
-            reverse("workshop:commissions_corrections"), {"action": "approuver", "correction": correction.pk}
+        f2 = self.nav(self.e["finance2"])
+        f2.post(reverse("workshop:commissions_corrections"), {"action": "approuver", "correction": correction.pk})
+        correction.refresh_from_db()
+        self.assertEqual(correction.statut, "demandee")  # sans « Je confirme », rien n'est décidé
+        f2.post(
+            reverse("workshop:commissions_corrections"),
+            {"action": "approuver", "correction": correction.pk, "confirme": "oui"},
         )
         correction.refresh_from_db()
         self.assertEqual(correction.statut, "approuvee")
@@ -185,7 +215,7 @@ class EspaceAffilie(TestCase):
         services.traiter_commande(autre.pk)
         page = self.nav.get("/affilies/commissions/")
         self.assertContains(page, "SIMULATION")
-        self.assertEqual(page.context["soldes"]["attente"], 2000)  # pas les 4 950 de l'autre affiliée
+        self.assertIsNone(page.context["soldes"])  # sous le seuil : ni solde ni détail (sort d'une vente précise)
         self.assertFalse(page.context["detail"])
         self.assertNotContains(page, autre.reference)
         self.assertNotContains(page, "Client Fictif")
@@ -194,6 +224,7 @@ class EspaceAffilie(TestCase):
             services.traiter_commande(c.pk)
         page = self.nav.get("/affilies/commissions/")
         self.assertTrue(page.context["detail"])
+        self.assertEqual(page.context["soldes"]["attente"], 5000)  # ses 5 ventes, pas les 4 950 de l'autre affiliée
         self.assertNotContains(page, c.reference)  # mois, état et montant seulement
 
     @override_settings(NEVARYS_COMMISSIONS_AFFILIES_SIMULATION=True)

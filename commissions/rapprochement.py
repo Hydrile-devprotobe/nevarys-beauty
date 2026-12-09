@@ -58,6 +58,18 @@ def _signe(nature, sens):
 
 
 def rapprocher():
+    """Revue architecture n° 4 : hors transaction englobante, s'exécute sur un INSTANTANÉ cohérent (REPEATABLE READ,
+    lecture seule) — un traitement concurrent ne peut pas créer de faux constat critique."""
+    from django.db import connection
+
+    if connection.in_atomic_block:
+        return _rapprocher()
+    with transaction.atomic(), connection.cursor() as curseur:
+        curseur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        return _rapprocher()
+
+
+def _rapprocher():
     from . import services
 
     r = Resultat()
@@ -108,6 +120,22 @@ def rapprocher():
             r.ajouter("critique", "annulee_non_nulle", f"net {net}", commission.cle)
         if commission.statut == StatutCommission.DISPONIBLE and parts[NatureCompte.ATTENTE] != 0:
             r.ajouter("critique", "validee_avec_attente", f"attente {parts[NatureCompte.ATTENTE]}", commission.cle)
+        # Revue comptable C3 : contrôles NON tautologiques (l'équilibre des écritures ne les garantit pas).
+        if commission.statut == StatutCommission.EN_ATTENTE and parts[NatureCompte.DISPONIBLE] != 0:
+            r.ajouter(
+                "critique", "attente_avec_disponible", f"disponible {parts[NatureCompte.DISPONIBLE]}", commission.cle
+            )
+        for nature in (NatureCompte.ATTENTE, NatureCompte.DISPONIBLE, NatureCompte.CREANCE):
+            if parts[nature] < 0:
+                r.ajouter("critique", "part_negative", f"{nature} {parts[nature]}", commission.cle)
+        if commission.montant_initial != services.calculer_montant(commission.base_initiale, commission.regle):
+            r.ajouter(
+                "critique",
+                "montant_initial_incoherent",
+                f"initial {commission.montant_initial} ≠ calcul "
+                f"({commission.base_initiale}, {commission.regle.version})",
+                commission.cle,
+            )
         if commission.statut != StatutCommission.ANNULEE:
             el = services.eligibilite(commission.commande)
             if not el.eligible or el.affilie is None or el.affilie.pk != commission.affilie_id:
@@ -118,6 +146,32 @@ def rapprocher():
                 attendu = services.montant_attendu(commission)
                 if attendu != net:
                     r.ajouter("avertissement", "a_ajuster", f"attendu {attendu}, comptabilisé {net}", commission.cle)
+
+    # 3 bis. Comptes des lignes : uniquement la charge et les comptes de L'AFFILIÉ de la commission.
+    r.controles += 1
+    for ligne in (
+        LigneEcriture.objects.filter(ecriture__commission__isnull=False, compte__affilie__isnull=False)
+        .exclude(compte__affilie=F("ecriture__commission__affilie"))
+        .values("ecriture__cle_evenement")[:50]
+    ):
+        r.ajouter(
+            "critique", "compte_etranger", "ligne sur le compte d'un autre affilié", ligne["ecriture__cle_evenement"]
+        )
+
+    # 3 ter. Exhaustivité : vente éligible, programme actif, règle applicable, sans commission active.
+    r.controles += 1
+    if ParametresCommission.courants().programme_actif:
+        from affiliation.models import AttributionVente
+
+        actives = set(Commission.objects.exclude(statut=StatutCommission.ANNULEE).values_list("commande_id", flat=True))
+        for attribution in AttributionVente.objects.filter(commande__isnull=False).select_related("commande")[:2000]:
+            if attribution.commande_id in actives:
+                continue
+            el = services.eligibilite(attribution.commande)
+            if el.eligible and services.regle_applicable(attribution.fige_le) is not None:
+                r.ajouter(
+                    "avertissement", "a_calculer", "vente éligible sans commission", attribution.commande.reference
+                )
 
     # 4. Au plus une commission active et un seul bénéficiaire net par vente.
     r.controles += 1

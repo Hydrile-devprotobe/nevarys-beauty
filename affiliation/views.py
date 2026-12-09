@@ -298,14 +298,19 @@ def securite_compte(request):
         elif action == "verifier_email":
             try:
                 recuperation.envoyer_verification_email(a, request.build_absolute_uri)
-                messages.info(request, _("Lien de confirmation adressé (canal simulé au LOT 05)."))
+                messages.info(
+                    request, _("Lien de confirmation adressé (démonstration : aucun e-mail réel n'est envoyé).")
+                )
             except recuperation.DefiRefuse as refus:
                 messages.error(request, refus.message)
             return redirect("affilie_securite")
         elif action == "envoyer_code":
             try:
                 recuperation.envoyer_code_telephone(a)
-                messages.info(request, _("Code adressé par SMS simulé (aucun SMS réel au LOT 05)."))
+                messages.info(
+                    request,
+                    _("Code adressé (démonstration : aucun SMS réel). Valable 10 minutes, 5 essais au plus."),
+                )
             except recuperation.DefiRefuse as refus:
                 messages.error(request, refus.message)
             return redirect("affilie_securite")
@@ -314,7 +319,7 @@ def securite_compte(request):
             if code_form.is_valid():
                 try:
                     recuperation.confirmer_code_telephone(a, code_form.cleaned_data["code"])
-                    messages.success(request, _("Numéro confirmé (canal simulé au LOT 05)."))
+                    messages.success(request, _("Numéro confirmé (démonstration)."))
                     return redirect("affilie_securite")
                 except recuperation.DefiRefuse as refus:
                     code_form.add_error("code", refus.message)
@@ -340,26 +345,34 @@ def securite_compte(request):
 SEUIL_DETAIL_COMMISSIONS = 5  # comme les statistiques : pas de détail qui révélerait le sort d'une vente
 
 
+def _simulation_visible():
+    from django.conf import settings
+
+    from commissions.models import ParametresCommission
+
+    return bool(settings.NEVARYS_COMMISSIONS_AFFILIES_SIMULATION and ParametresCommission.courants().programme_actif)
+
+
 @actif_requis
 @require_http_methods(["GET"])
 def commissions_affilie(request):
     """LOT 05 : SES commissions SIMULÉES seulement (soldes dérivés du ledger), aucun détail client, aucun retrait."""
-    from django.conf import settings
     from django.core.paginator import Paginator
 
     from commissions import services as commissions
-    from commissions.models import Commission, ParametresCommission
+    from commissions.models import Commission
 
-    visible = settings.NEVARYS_COMMISSIONS_AFFILIES_SIMULATION and ParametresCommission.courants().programme_actif
+    visible = _simulation_visible()
     contexte = {"affilie": request.affilie, "rubrique": "commissions", "visible": visible}
     if visible:
         qs = Commission.objects.filter(affilie=request.affilie).only(
-            "statut", "montant_net", "eligible_le", "disponible_a_partir_du"
+            "statut", "montant_net", "eligible_le", "disponible_a_partir_du", "gelee_le"
         )
         nombre = qs.count()
         contexte.update(
             {
-                "soldes": commissions.soldes_affilie(request.affilie),
+                # revue UX/fraude : sous le seuil, aucun solde (il révélerait le sort d'une vente précise)
+                "soldes": commissions.soldes_affilie(request.affilie) if nombre >= SEUIL_DETAIL_COMMISSIONS else None,
                 "nombre": nombre,
                 "detail": nombre >= SEUIL_DETAIL_COMMISSIONS,
                 "seuil": SEUIL_DETAIL_COMMISSIONS,
@@ -383,6 +396,7 @@ def aide(request):
             "rubrique": "aide",
             "capture_active": attribution.capture_active(),
             "fenetre": attribution.fenetre_effective_libelle(),
+            "simulation_visible": _simulation_visible(),
         },
     )
 
@@ -404,8 +418,14 @@ def mot_de_passe_oublie(request):
             ),
         )
         return redirect("affilie_connexion")
+    from django.conf import settings
+
+    canal = settings.NEVARYS_AFFILIE_CANAL == "simule"
     return _page(
-        request, "affiliation/mot_de_passe_oublie.html", {"form": form}, 200 if request.method == "GET" else 400
+        request,
+        "affiliation/mot_de_passe_oublie.html",
+        {"form": form, "canal": canal},
+        200 if request.method == "GET" else 400,
     )
 
 
@@ -440,6 +460,6 @@ def verifier_email(request, jeton):
         except recuperation.DefiRefuse as refus:
             messages.error(request, refus.message)
         else:
-            messages.success(request, _("Adresse e-mail confirmée (canal simulé au LOT 05)."))
+            messages.success(request, _("Adresse e-mail confirmée (démonstration)."))
         return redirect("affilie_espace" if request.affilie else "affilie_connexion")
     return _page(request, "affiliation/verifier_email.html", {"valide": valide}, 200 if valide else 400)

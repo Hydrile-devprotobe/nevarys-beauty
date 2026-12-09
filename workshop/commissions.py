@@ -2,7 +2,11 @@
 
 Chaque action est vérifiée côté service (permission, quatre yeux, conflit d'intérêts) ; une adresse ne donne aucun
 accès par elle-même. Aucune donnée client n'est affichée (références de commande seulement). Montants en FCFA.
+Les décisions lourdes exigent une case de confirmation (contrôlée côté serveur) ; une saisie refusée est réaffichée
+avec l'erreur à côté du champ concerné (statut 400), sans perte de la saisie.
 """
+
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
@@ -26,6 +30,7 @@ from commissions.models import (
     StatutCommission,
     StatutRegle,
 )
+from operations.models import AuditEvent, journaliser
 
 from .catalogue import permission
 
@@ -49,6 +54,23 @@ def _refus(request, refus):
     messages.error(request, refus.message)
 
 
+def _confirmer(request):
+    """Décision lourde : case « Je confirme » obligatoire, vérifiée côté serveur."""
+    if request.POST.get("confirme") != "oui":
+        raise services.CommissionRefusee("confirmation", _("Cochez « Je confirme cette décision » pour continuer."))
+
+
+def _taux_pour_dix_mille(valeur):
+    """« 5 », « 5,25 » ou « 5.25 » (pour cent) → 500, 525 ; None si illisible."""
+    try:
+        pourcent = Decimal(str(valeur or "").strip().replace(",", ".").replace("%", ""))
+    except InvalidOperation:
+        return None
+    if not pourcent.is_finite() or abs(pourcent) > 1000:
+        return None
+    return int((pourcent * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 @permission(services.PERM_VOIR)
@@ -56,10 +78,15 @@ def liste(request):
     if request.method == "POST":
         if not request.user.has_perm(services.PERM_TRAITER):
             raise PermissionDenied
+        try:
+            _confirmer(request)
+        except services.CommissionRefusee as refus:
+            _refus(request, refus)
+            return redirect("workshop:commissions")
         resultat = services.traiter_tout(par=request.user)
         messages.success(
             request,
-            _("Traitement idempotent terminé : %(t)s vente(s), %(e)s erreur(s) isolée(s), %(i)s incohérence(s).")
+            _("Traitement terminé : %(t)s vente(s) examinée(s), %(e)s erreur(s) isolée(s), %(i)s incohérence(s).")
             % {"t": resultat["traitees"], "e": resultat["erreurs"], "i": resultat["incoherences"]},
         )
         return redirect("workshop:commissions")
@@ -70,7 +97,7 @@ def liste(request):
     totaux = Commission.objects.aggregate(
         attente=Sum("montant_net", filter=Q(statut=StatutCommission.EN_ATTENTE)),
         disponible=Sum("montant_net", filter=Q(statut=StatutCommission.DISPONIBLE)),
-        bloquees=Count("id", filter=~Q(validation_bloquee="")),
+        bloquees=Count("id", filter=~Q(validation_bloquee="") | Q(gelee_le__isnull=False)),
     )
     return render(
         request,
@@ -89,12 +116,27 @@ def liste(request):
 
 
 @never_cache
-@require_http_methods(["GET"])
+@require_http_methods(["GET", "POST"])
 @permission(services.PERM_VOIR)
 def detail(request, pk):
     commission = get_object_or_404(
-        Commission.objects.select_related("affilie", "commande", "regle", "attribution"), pk=pk
+        Commission.objects.select_related("affilie", "commande", "regle", "attribution", "gelee_par"), pk=pk
     )
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        try:
+            _confirmer(request)
+            if action == "geler":
+                services.geler_commission(commission.pk, acteur=request.user, motif=request.POST.get("motif", ""))
+                messages.success(request, _("Validation gelée : une autre personne habilitée pourra la lever."))
+            elif action == "degeler":
+                services.degeler_commission(commission.pk, acteur=request.user, motif=request.POST.get("motif", ""))
+                messages.success(request, _("Gel levé."))
+            else:
+                raise services.CommissionRefusee("action", _("Action inconnue."))
+        except services.CommissionRefusee as refus:
+            _refus(request, refus)
+        return redirect("workshop:commission", pk=commission.pk)
     ecritures = commission.ecritures.prefetch_related("lignes__compte").order_by("cree_le", "id")
     return render(
         request,
@@ -105,8 +147,35 @@ def detail(request, pk):
             "ecritures": ecritures,
             "historique": commission.historique.order_by("cree_le", "id"),
             "parts": services.parts_commission(commission),
+            "peut_traiter": request.user.has_perm(services.PERM_TRAITER),
+            "reglages": ParametresCommission.courants(),
         },
     )
+
+
+def _contexte_regles(request, p, saisie=None, erreurs=None):
+    return {
+        "actif": "commissions_regles",
+        "regles": RegleCommission.objects.select_related("proposee_par", "approuvee_par")[:50],
+        "reglages": p,
+        "peut_proposer": request.user.has_perm(services.PERM_PROPOSER),
+        "peut_approuver": request.user.has_perm(services.PERM_APPROUVER),
+        "saisie": saisie or {},
+        "erreurs": erreurs or {},
+    }
+
+
+# code de refus du service → champ du formulaire de proposition
+CHAMP_DU_REFUS = {
+    "taux": "taux_pourcent",
+    "delai": "delai_validation_jours",
+    "retroactif": "effet_le",
+    "date": "effet_le",
+    "plafond": "plafond_par_vente",
+    "arrondi": "arrondi",
+    "motif": "motif",
+    "version": "version",
+}
 
 
 @never_cache
@@ -116,20 +185,19 @@ def regles(request):
     p = ParametresCommission.courants()
     if request.method == "POST":
         action = request.POST.get("action", "")
-        try:
-            if action == "proposer":
-                effet = (
-                    parse_datetime(request.POST.get("effet_le", "") + ":00") if request.POST.get("effet_le") else None
-                )
+        if action == "proposer":
+            try:
+                texte = request.POST.get("effet_le", "")
+                effet = parse_datetime(texte + ":00") if texte else None
                 if effet is None:
-                    raise services.CommissionRefusee("date", _("Date d'effet obligatoire (AAAA-MM-JJTHH:MM)."))
+                    raise services.CommissionRefusee("date", _("Date d'effet obligatoire (jour et heure de Douala)."))
                 if timezone.is_naive(effet):
                     effet = timezone.make_aware(effet)
                 plafond = _entier(request.POST.get("plafond_par_vente"))
                 services.proposer_regle(
                     request.user,
                     version=request.POST.get("version", ""),
-                    taux_pour_dix_mille=_entier(request.POST.get("taux_pour_dix_mille")),
+                    taux_pour_dix_mille=_taux_pour_dix_mille(request.POST.get("taux_pourcent")),
                     delai_validation_jours=_entier(request.POST.get("delai_validation_jours")),
                     effet_le=effet,
                     motif=request.POST.get("motif", ""),
@@ -139,8 +207,21 @@ def regles(request):
                     plafond_par_vente=plafond if plafond else None,
                     arrondi=request.POST.get("arrondi", "inferieur"),
                 )
-                messages.success(request, _("Version proposée : une autre personne habilitée doit l'approuver."))
-            elif action == "approuver":
+            except services.CommissionRefusee as refus:
+                if refus.code == "permission":
+                    raise PermissionDenied from refus
+                erreurs = {CHAMP_DU_REFUS.get(refus.code, "general"): refus.message}
+                return render(
+                    request,
+                    "workshop/commissions/regles.html",
+                    _contexte_regles(request, p, request.POST, erreurs),
+                    status=400,
+                )
+            messages.success(request, _("Version proposée : une autre personne habilitée doit l'approuver."))
+            return redirect("workshop:commissions_regles")
+        try:
+            _confirmer(request)
+            if action == "approuver":
                 services.approuver_regle(_entier(request.POST.get("regle")), acteur=request.user)
                 messages.success(request, _("Version approuvée (hypothèse de simulation, non décision commerciale)."))
             elif action == "retirer":
@@ -152,13 +233,16 @@ def regles(request):
                 if not request.user.has_perm(services.PERM_APPROUVER):
                     raise PermissionDenied
                 actif = request.POST.get("actif") == "oui"
+                motif = " ".join(request.POST.get("motif", "").split())[:200]
+                if len(motif) < 10:
+                    raise services.CommissionRefusee("motif", _("Motif obligatoire (10 caractères minimum)."))
                 if actif and not RegleCommission.objects.filter(statut=StatutRegle.APPROUVEE).exists():
                     raise services.CommissionRefusee("regle", _("Aucune règle approuvée : le calcul reste désactivé."))
                 p.programme_actif = actif
                 p.save(update_fields=["programme_actif", "maj_le"])
-                from operations.models import AuditEvent, journaliser
-
-                journaliser(AuditEvent.Action.COMMISSION, acteur=request.user, operation="programme", actif=actif)
+                journaliser(
+                    AuditEvent.Action.COMMISSION, acteur=request.user, operation="programme", actif=actif, motif=motif
+                )
                 messages.success(request, _("Calcul simulé activé.") if actif else _("Calcul simulé désactivé."))
             else:
                 raise services.CommissionRefusee("action", _("Action inconnue."))
@@ -167,17 +251,7 @@ def regles(request):
         except RegleCommission.DoesNotExist:
             messages.error(request, _("Version introuvable."))
         return redirect("workshop:commissions_regles")
-    return render(
-        request,
-        "workshop/commissions/regles.html",
-        {
-            "actif": "commissions_regles",
-            "regles": RegleCommission.objects.select_related("proposee_par", "approuvee_par")[:50],
-            "reglages": p,
-            "peut_proposer": request.user.has_perm(services.PERM_PROPOSER),
-            "peut_approuver": request.user.has_perm(services.PERM_APPROUVER),
-        },
-    )
+    return render(request, "workshop/commissions/regles.html", _contexte_regles(request, p))
 
 
 @never_cache
@@ -186,18 +260,19 @@ def regles(request):
 def rapprochement_vue(request):
     resultat = None
     if request.method == "POST":
+        if not request.user.has_perm(services.PERM_RAPPROCHER):  # revue sécurité M-9 : contrôle coûteux, réservé
+            raise PermissionDenied
         action = request.POST.get("action", "")
         try:
             if action in ("lancer", "consigner"):
                 resultat = rapprochement.rapprocher()
                 if action == "consigner":
-                    if not request.user.has_perm(services.PERM_RAPPROCHER):
-                        raise PermissionDenied
                     controle = rapprochement.consigner(
                         resultat, acteur=request.user, arret_sur=request.POST.get("arret_sur") == "oui"
                     )
-                    messages.info(request, _("Rapprochement consigné (n° %(n)s).") % {"n": controle.pk})
+                    messages.info(request, _("Contrôle consigné (n° %(n)s).") % {"n": controle.pk})
             elif action == "lever":
+                _confirmer(request)
                 rapprochement.lever_arret(acteur=request.user, motif=request.POST.get("motif", ""))
                 messages.success(request, _("Arrêt sûr levé : aucune anomalie critique ne subsiste."))
                 return redirect("workshop:commissions_rapprochement")
@@ -212,17 +287,51 @@ def rapprochement_vue(request):
             "controles": ControleRapprochement.objects.select_related("lance_par")[:20],
             "reglages": ParametresCommission.courants(),
             "peut_rapprocher": request.user.has_perm(services.PERM_RAPPROCHER),
+            "explications": EXPLICATIONS,
         },
     )
 
 
+# Codes du rapprochement → explication en français courant (revue UX n° 16).
+EXPLICATIONS = {
+    "desequilibre_global": _("Le total des débits ne correspond plus au total des crédits."),
+    "ecriture_invalide": _("Une écriture est incomplète ou déséquilibrée."),
+    "identite_commission": _("Les montants d'une commission ne se recoupent pas."),
+    "projection": _("Le montant affiché ne correspond pas au journal."),
+    "net_hors_bornes": _("Le montant net sort des bornes permises."),
+    "annulee_non_nulle": _("Une commission annulée garde un montant."),
+    "validee_avec_attente": _("Une commission validée garde une part en attente."),
+    "attente_avec_disponible": _("Une commission en attente a déjà une part validée."),
+    "part_negative": _("Une part de commission est négative."),
+    "montant_initial_incoherent": _("Le montant initial ne correspond pas à la règle appliquée."),
+    "compte_etranger": _("Une écriture touche le compte d'un autre affilié."),
+    "double_commission_active": _("Une vente a plusieurs commissions actives."),
+    "double_beneficiaire": _("Une vente rémunère plusieurs affiliés."),
+    "solde_negatif": _("Un solde dû est négatif."),
+    "identite_globale": _("Les totaux du journal ne se recoupent pas."),
+    "ecriture_orpheline": _("Une écriture n'est rattachée à aucune commission."),
+    "a_compenser": _("Vente devenue inéligible : la commission sera compensée au prochain traitement."),
+    "a_ajuster": _("Montant à ajuster au prochain traitement (remboursement)."),
+    "a_calculer": _("Vente éligible sans commission : à calculer au prochain traitement."),
+    "creance_a_arbitrer": _("Montant à régulariser par l'affilié : décision humaine requise."),
+}
+
+
+def _peut_voir_corrections(user):
+    return user.has_perm(services.PERM_VOIR) or user.has_perm(services.PERM_DEMANDER_CORRECTION)
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
-@permission(services.PERM_VOIR)
 def corrections(request):
-    """Rubrique Affiliés : demandes de correction d'attribution (quatre yeux, motif et preuve)."""
+    """Rubrique Affiliés : demandes de correction d'attribution (quatre yeux, motif et preuve). Accessible à qui peut
+    voir les commissions ou demander une correction ; la page n'affiche aucun montant."""
     from affiliation.models import Affilie, AttributionVente
 
+    from .catalogue import permission as _permission
+
+    if not _peut_voir_corrections(request.user):
+        return _permission(services.PERM_VOIR)(lambda r: None)(request)
     if request.method == "POST":
         action = request.POST.get("action", "")
         try:
@@ -239,9 +348,16 @@ def corrections(request):
                 )
                 if attribution is None:
                     raise services.CommissionRefusee("introuvable", _("Aucune attribution pour cette référence."))
+                type_ = request.POST.get("type", "")
                 code = request.POST.get("nouvel_affilie", "").strip().upper()
-                nouvel = Affilie.objects.filter(code_public=code).first() if code else None
-                if code and nouvel is None:
+                if type_ not in ("transfert", "retrait"):
+                    raise services.CommissionRefusee(
+                        "type", _("Choisissez « Transférer » ou « Retirer l'attribution ».")
+                    )
+                if type_ == "transfert" and not code:
+                    raise services.CommissionRefusee("affilie", _("Indiquez le code du nouvel affilié."))
+                nouvel = Affilie.objects.filter(code_public=code).first() if type_ == "transfert" else None
+                if type_ == "transfert" and nouvel is None:
                     raise services.CommissionRefusee("affilie", _("Affilié introuvable."))
                 services.demander_correction(
                     attribution.pk,
@@ -252,6 +368,7 @@ def corrections(request):
                 )
                 messages.success(request, _("Demande enregistrée : une autre personne habilitée décidera."))
             elif action in ("approuver", "refuser"):
+                _confirmer(request)
                 services.decider_correction(
                     _entier(request.POST.get("correction")),
                     acteur=request.user,
@@ -286,6 +403,7 @@ def corrections(request):
 @permission(services.PERM_APRES_VENTE)
 def apres_vente_vue(request):
     """R-57 / R-58 : écarts clos à suivre et retours payés (dossiers simulés)."""
+    from livraisons.models import ResolutionEcart
     from orders.models import Commande
 
     if request.method == "POST":
@@ -309,6 +427,7 @@ def apres_vente_vue(request):
                 )
                 messages.success(request, _("Dossier simulé proposé : une autre personne décidera."))
             elif action in ("approuver", "refuser"):
+                _confirmer(request)
                 apres_vente.decider_dossier(
                     _entier(request.POST.get("dossier")), acteur=request.user, approuver=action == "approuver"
                 )
@@ -317,11 +436,9 @@ def apres_vente_vue(request):
                 raise services.CommissionRefusee("action", _("Action inconnue."))
         except services.CommissionRefusee as refus:
             _refus(request, refus)
-        except DossierRemboursementSimule.DoesNotExist:
-            messages.error(request, _("Dossier introuvable."))
+        except (DossierRemboursementSimule.DoesNotExist, ResolutionEcart.DoesNotExist):
+            messages.error(request, _("Élément introuvable."))
         return redirect("workshop:commissions_apres_vente")
-    from livraisons.models import ResolutionEcart
-
     return render(
         request,
         "workshop/commissions/apres_vente.html",
@@ -330,6 +447,5 @@ def apres_vente_vue(request):
             "ecarts": apres_vente.ecarts_a_suivre()[:50],
             "retours": apres_vente.retours_payes()[:50],
             "dossiers": DossierRemboursementSimule.objects.select_related("commande")[:50],
-            "_r": ResolutionEcart,
         },
     )

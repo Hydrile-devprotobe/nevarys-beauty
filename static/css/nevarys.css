@@ -1215,3 +1215,8 @@ body[data-animations="reduites"] .squelette, body[data-animations="reduites"] .t
 .accueil-grille .panneau li { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--bordure); }
 .actions-rapides { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions-rapides .btn { min-height: 48px; }
+
+/* LOT 05 — confirmation explicite et références techniques (WORKSHOP commissions) */
+.case-confirmation { min-height: 44px; align-items: center; gap: .5rem; }
+.case-confirmation input { inline-size: 1.25rem; block-size: 1.25rem; }
+.cle-technique { overflow-wrap: anywhere; word-break: break-all; }

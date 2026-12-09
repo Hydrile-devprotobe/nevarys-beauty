@@ -44,6 +44,7 @@ def _empreinte(secret):
 
 def _nouveau_defi(affilie, usage, secret, duree):
     maintenant = timezone.now()
+    Affilie.objects.select_for_update().filter(pk=affilie.pk).first()  # revue n° 13 : affilié d'abord (ordre unique)
     DefiAffilie.objects.filter(affilie=affilie, usage=usage, utilise_le__isnull=True, invalide_le__isnull=True).update(
         invalide_le=maintenant
     )
@@ -56,7 +57,10 @@ def _consommer_lien(jeton, usage):
     """Retourne l'affilié du défi valide et le marque utilisé (verrou de ligne) ; sinon DefiRefuse uniforme."""
     if not jeton or len(jeton) > 100:
         raise DefiRefuse("invalide", _("Lien invalide ou expiré. Demandez-en un nouveau."))
-    defi = DefiAffilie.objects.select_for_update().filter(empreinte=_empreinte(jeton), usage=usage).first()
+    trouve = DefiAffilie.objects.filter(empreinte=_empreinte(jeton), usage=usage).values("pk", "affilie_id").first()
+    if trouve is not None:  # ordre unique des verrous : affilié, puis défi (comme _nouveau_defi)
+        Affilie.objects.select_for_update().filter(pk=trouve["affilie_id"]).first()
+    defi = DefiAffilie.objects.select_for_update().filter(pk=trouve["pk"]).first() if trouve else None
     if defi is None or not defi.actif():
         raise DefiRefuse("invalide", _("Lien invalide ou expiré. Demandez-en un nouveau."))
     defi.utilise_le = timezone.now()
@@ -105,7 +109,7 @@ def demander_reinitialisation(email, reseau, construire_url):
 def reinitialiser(jeton, nouveau):
     with transaction.atomic():
         defi = _consommer_lien(jeton, UsageDefi.REINITIALISATION)
-        affilie = Affilie.objects.select_for_update().get(pk=defi.affilie_id)
+        affilie = Affilie.objects.get(pk=defi.affilie_id)  # déjà verrouillé par _consommer_lien
         erreurs = valider_mot_de_passe(nouveau, affilie)
         if erreurs:
             transaction.set_rollback(True)

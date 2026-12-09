@@ -179,6 +179,8 @@ class Ecriture(models.Model):
     )
     auteur_libelle = models.CharField(max_length=40, blank=True)
     motif = models.CharField(max_length=200)
+    # Revue comptable C4 : pièce(s) source de l'écriture (ex. remboursements pris en compte), sans donnée personnelle.
+    reference_source = models.CharField(max_length=120, blank=True)
     empreinte = models.CharField(max_length=64)
     simulation = models.BooleanField(default=True, editable=False)
     transaction_id = models.BigIntegerField(null=True, editable=False)  # posé par trigger (lignes même transaction)
@@ -245,6 +247,12 @@ class Commission(models.Model):
     eligible_le = models.DateTimeField()
     disponible_a_partir_du = models.DateTimeField()
     validation_bloquee = models.CharField(_("validation suspendue (motif)"), max_length=120, blank=True)
+    # Revue fraude n° 6 : gel HUMAIN d'une commission (signal de fraude), levé par une AUTRE personne habilitée.
+    gelee_le = models.DateTimeField(null=True, blank=True)
+    gelee_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    motif_gel = models.CharField(max_length=200, blank=True)
     validee_le = models.DateTimeField(null=True, blank=True)
     annulee_le = models.DateTimeField(null=True, blank=True)
     cree_le = models.DateTimeField(auto_now_add=True)

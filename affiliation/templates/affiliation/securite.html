@@ -16,7 +16,7 @@
   <p>{% translate "Téléphone" %} : {% if affilie.telephone_verifie_le %}<strong>{% translate "confirmé" %}</strong> ({{ affilie.telephone_verifie_le|date:"d/m/Y" }}){% else %}{% translate "non confirmé" %}{% endif %}</p>
   {% if not affilie.telephone_verifie_le %}
   <form method="post">{% csrf_token %}<input type="hidden" name="action" value="envoyer_code"><button class="btn" type="submit">{% translate "Recevoir un code par SMS" %}</button></form>
-  <form method="post" novalidate class="pile">{% csrf_token %}<input type="hidden" name="action" value="confirmer_code">{% include "storefront/achat/_champ.html" with champ=code_form.code %}<button class="btn btn--or" type="submit">{% translate "Valider le code" %}</button></form>
+  <form method="post" novalidate class="pile">{% csrf_token %}<input type="hidden" name="action" value="confirmer_code"><p class="petit">{% translate "Le code est valable 10 minutes ; 5 essais au plus, puis demandez-en un nouveau." %}</p>{% include "storefront/achat/_champ.html" with champ=code_form.code %}<button class="btn btn--or" type="submit">{% translate "Valider le code" %}</button></form>
   {% endif %}
 </section>
 <section class="carte pile" aria-labelledby="t-part"><h2 id="t-part">{% translate "Sessions" %}</h2>

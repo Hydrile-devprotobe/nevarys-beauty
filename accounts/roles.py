@@ -94,13 +94,13 @@ ROLES = {
         ("affiliation", "voir_affiliation"),
         ("affiliation", "gerer_affiliation"),
         ("affiliation", "attribuer_affiliation"),
-        # LOT 05 : commissions SIMULÉES (la Direction approuve les règles ; quatre yeux imposés par les services).
+        # LOT 05 : commissions SIMULÉES. La Direction approuve les règles mais ne les propose pas (revue fraude n° 2 :
+        # séparation par rôle, la Finance propose) ; quatre yeux imposés en plus par les services.
         *[
             ("commissions", c)
             for c in (
                 "voir_commissions",
                 "traiter_commissions",
-                "proposer_regles_commission",
                 "approuver_regles_commission",
                 "demander_correction_attribution",
                 "approuver_correction_attribution",

@@ -2,11 +2,14 @@
 
 from datetime import timedelta
 
+from django.contrib.auth.models import Permission
 from django.db import IntegrityError, connection, transaction
 from django.db.models import Q, Sum
 from django.test import TestCase
 from django.utils import timezone
 
+from accounts.roles import DIRECTION
+from accounts.tests.outils import creer_compte
 from affiliation import cycle
 from affiliation.models import AnomalieAffiliation, StatutAffilie
 from commissions import rapprochement, services
@@ -134,8 +137,21 @@ class Regles(TestCase):
         with self.assertRaises(services.CommissionRefusee) as e:
             services.approuver_regle(r.pk, acteur=self.e["finance2"])  # la Finance ne peut pas approuver
         self.assertEqual(e.exception.code, "permission")
+        with self.assertRaises(services.CommissionRefusee) as e:  # séparation par rôle : la Direction n'en propose pas
+            services.proposer_regle(
+                self.e["direction"],
+                version="H-3D",
+                taux_pour_dix_mille=300,
+                delai_validation_jours=7,
+                effet_le=demain,
+                motif="Hypothèse proposée par la Direction",
+            )
+        self.assertEqual(e.exception.code, "permission")
+        cumul = creer_compte(email="cumul@nevarys.test", role=DIRECTION)  # compte doté des deux droits (cas limite)
+        cumul.user_permissions.add(Permission.objects.get(codename="proposer_regles_commission"))
+        cumul = type(cumul).objects.get(pk=cumul.pk)  # vide le cache des permissions
         r2 = services.proposer_regle(
-            self.e["direction"],
+            cumul,
             version="H-3",
             taux_pour_dix_mille=300,
             delai_validation_jours=7,
@@ -143,7 +159,7 @@ class Regles(TestCase):
             motif="Hypothèse proposée par la Direction",
         )
         with self.assertRaises(services.CommissionRefusee) as e:
-            services.approuver_regle(r2.pk, acteur=self.e["direction"])
+            services.approuver_regle(r2.pk, acteur=cumul)
         self.assertEqual(e.exception.code, "separation")
         services.approuver_regle(r.pk, acteur=self.e["direction"])
         r.refresh_from_db()
@@ -319,6 +335,24 @@ class CycleDeVie(TestCase):
         annulation = Ecriture.objects.get(type="annulation")
         self.assertEqual(annulation.compensee.type, "calcul")  # écriture compensatoire référencée
 
+    def test_deux_cycles_remboursement_echoue_puis_reussi_toujours_imputes(self):
+        """Revue fraude n° 1 : la même transition (1 000 → 800) peut se reproduire ; elle est écrite chaque fois."""
+        for _cycle in range(2):
+            r = rembourser(self.commande, 4000)
+            services.traiter_commande(self.commande.pk)
+            self.c.refresh_from_db()
+            self.assertEqual(self.c.montant_net, 800)
+            type(r).objects.filter(pk=r.pk).update(statut="echoue")
+            services.traiter_commande(self.commande.pk)
+            self.c.refresh_from_db()
+            self.assertEqual(self.c.montant_net, 1000)
+        rembourser(self.commande, 4000)
+        services.traiter_commande(self.commande.pk)
+        self.c.refresh_from_db()
+        self.assertEqual(self.c.montant_net, 800)
+        self.assertEqual(Ecriture.objects.filter(type="reduction").count(), 3)
+        self.assertFalse(rapprochement.rapprocher().constats)
+
     def test_annulation_de_la_commande_apres_validation_compensee(self):
         services.traiter_commande(self.commande.pk, maintenant=self.plus_tard())
         self.commande.annulee_le = timezone.now()
@@ -404,3 +438,17 @@ class Corrections(TestCase):
             self.demander(self.a2)
         self.assertEqual(e.exception.code, "affilie")
         self.assertEqual(StatutAffilie.SUSPENDU, type(self.a2).objects.get(pk=self.a2.pk).statut)
+
+
+class SqlFige(TestCase):
+    """Revue architecture n° 11 : le SQL des migrations reste identique à celui documenté dans protections.py."""
+
+    def test_sql_des_migrations_identique_a_protections(self):
+        import importlib
+
+        from commissions import protections
+
+        m1 = importlib.import_module("commissions.migrations.0001_lot05_commissions")
+        m2 = importlib.import_module("commissions.migrations.0002_lot05_revues")
+        self.assertEqual(m1.SQL_INSTALLER, protections.SQL_INSTALLER)
+        self.assertEqual(m2.SQL_REVUE_INSTALLER, protections.SQL_REVUE_INSTALLER)

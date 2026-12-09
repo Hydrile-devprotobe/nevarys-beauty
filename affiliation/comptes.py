@@ -236,12 +236,22 @@ def fermer_session(request):
     request.affilie = None
 
 
+def invalider_defis(affilie_id):
+    """Revue sécurité M-3 : tout lien ou code en attente (réinitialisation, vérification) devient inutilisable."""
+    from .models import DefiAffilie
+
+    DefiAffilie.objects.filter(affilie_id=affilie_id, utilise_le__isnull=True, invalide_le__isnull=True).update(
+        invalide_le=timezone.now()
+    )
+
+
 def invalider_sessions(affilie_id):
     """Révocation de TOUTES les sessions de l'affilié (numéro de version)."""
     with transaction.atomic():
         affilie = Affilie.objects.select_for_update().get(pk=affilie_id)
         affilie.version_session += 1
         affilie.save(update_fields=["version_session", "maj_le"])
+        invalider_defis(affilie.pk)
     return affilie
 
 
@@ -268,5 +278,6 @@ def changer_mot_de_passe(affilie_id, nouveau):
         affilie.definir_mot_de_passe(nouveau)
         affilie.version_session += 1
         affilie.save(update_fields=["mot_de_passe", "version_session", "maj_le"])
+        invalider_defis(affilie.pk)
         journaliser(AuditEvent.Action.AFFILIATION, acteur_libelle="affilié", cible=affilie, operation="mot_de_passe")
     return affilie
