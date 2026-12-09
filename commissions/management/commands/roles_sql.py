@@ -10,13 +10,14 @@ import os
 import psycopg
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connections
+from psycopg.conninfo import make_conninfo
 
 from commissions import roles_sql
 
 
 def _dsn(alias):
     s = connections[alias].settings_dict
-    return f"host={s['HOST']} port={s['PORT']} dbname={s['NAME']} user={s['USER']} password={s['PASSWORD']}"
+    return make_conninfo(host=s["HOST"], port=s["PORT"], dbname=s["NAME"], user=s["USER"], password=s["PASSWORD"])
 
 
 class Command(BaseCommand):

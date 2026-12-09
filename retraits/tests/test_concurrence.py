@@ -23,7 +23,7 @@ class Concurrence(TransactionTestCase):
 
     def setUp(self):
         preparer(self, solde=30000)
-        self.f, self.d = self.e["finance"], self.e["direction"]
+        self.f, self.f2, self.d = self.e["finance"], self.e["finance2"], self.e["direction"]
 
     def approuvee(self, montant=10000, cle="c"):
         d, _c = services.demander_retrait(self.a1.pk, montant, cle)
@@ -66,7 +66,7 @@ class Concurrence(TransactionTestCase):
 
     def test_soumissions_simultanees_une_seule_emission(self):
         d = self.approuvee()
-        sorties = simultanement(*[lambda: services.soumettre(d.pk, acteur=self.f) for _i in range(4)])
+        sorties = simultanement(*[lambda: services.soumettre(d.pk, acteur=self.f2) for _i in range(4)])
         sans_erreur_inattendue(self, sorties)
         self.assertEqual(PayoutSimule.objects.count(), 1)
         self.assertEqual(PayoutSimule.objects.get().emissions, 1)
@@ -107,7 +107,7 @@ class Concurrence(TransactionTestCase):
         BeneficiaireRetrait.objects.filter(affilie=self.a1).update(statut="remplace")
         beneficiaire_verifie(self.a1, "+237655000001")  # scénario 01 : en attente puis succès
         d = self.approuvee(cle="cb")
-        d = services.soumettre(d.pk, acteur=self.f)
+        d = services.soumettre(d.pk, acteur=self.f2)
         self.assertEqual(d.statut, "en_attente")
         cle = d.tentatives.get().cle
         adaptateur.Simule.avancer(cle)

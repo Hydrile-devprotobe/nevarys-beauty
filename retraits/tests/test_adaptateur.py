@@ -69,7 +69,7 @@ class Conformite(TestCase):
             d, _c = services.demander_retrait(self.a1.pk, 10000, "reseau")
             services.revoir(d.pk, acteur=self.e["finance"], accepter=True)
             services.approuver(d.pk, acteur=self.e["direction"], accepter=True)
-            self.assertEqual(services.soumettre(d.pk, acteur=self.e["finance"]).statut, "reussi")
+            self.assertEqual(services.soumettre(d.pk, acteur=self.e["finance2"]).statut, "reussi")
 
     def test_secret_absent_refuse_toute_signature(self):
         with self.settings(NEVARYS_PAYOUT_SECRET_SIMULE=""):

@@ -127,6 +127,9 @@ def detail(request, pk):
                 nom, kwargs = ACTIONS[action]
                 getattr(services, nom)(demande.pk, acteur=request.user, motif=motif, **kwargs)
                 messages.success(request, _("Décision enregistrée."))
+            elif action == "rejeter":
+                services.rejeter(demande.pk, acteur=request.user, motif=motif)
+                messages.success(request, _("Demande rejetée : fonds libérés."))
             elif action == "soumettre":
                 resultat = services.soumettre(demande.pk, acteur=request.user)
                 messages.info(request, _("Soumission simulée terminée : %(e)s.") % {"e": resultat.get_statut_display()})
@@ -183,7 +186,9 @@ def incidents(request):
                 )
                 messages.success(request, _("Résolution proposée : une autre personne doit la valider."))
             elif action == "valider":
-                services.valider_resolution(_entier(request.POST.get("incident")), acteur=request.user)
+                services.valider_resolution(
+                    _entier(request.POST.get("incident")), acteur=request.user, version=request.POST.get("version", "")
+                )
                 messages.success(request, _("Résolution validée."))
             else:
                 raise CommissionRefusee("action", _("Action inconnue."))
@@ -193,12 +198,15 @@ def incidents(request):
             messages.error(request, _("Incident introuvable."))
         return redirect("workshop:retraits_incidents")
     qs = IncidentRetrait.objects.select_related("demande", "proposee_par", "clos_par").order_by("clos_le", "-ouvert_le")
+    page = Paginator(qs, PAR_PAGE).get_page(request.GET.get("page"))
+    for i in page:
+        i.version = services.version_proposition(i)  # la validation porte la proposition réellement affichée
     return render(
         request,
         "workshop/retraits/incidents.html",
         {
             "actif": "retraits_incidents",
-            "page": Paginator(qs, PAR_PAGE).get_page(request.GET.get("page")),
+            "page": page,
             **_contexte_commun(request),
         },
     )

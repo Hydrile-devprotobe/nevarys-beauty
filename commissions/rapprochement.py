@@ -23,6 +23,7 @@ from .models import (
     NatureCompte,
     ParametresCommission,
     StatutCommission,
+    TypeEcriture,
 )
 
 
@@ -218,7 +219,11 @@ def _rapprocher():
     # 6. Écritures orphelines (sans commission) : interdites dans ce sous-ledger.
     r.controles += 1
     # (les écritures de retrait portent une référence de retrait et sont contrôlées par retraits.rapprochement).
-    for e in Ecriture.objects.filter(commission__isnull=True, retrait_ref="").values("cle_evenement")[:50]:
+    # Une écriture de retrait = type de retrait ET référence de retrait ; toute autre combinaison sans commission
+    # est orpheline.
+    types_retrait = [t for t in TypeEcriture.values if t.startswith("ret_")]
+    orphelines = Ecriture.objects.filter(commission__isnull=True).exclude(type__in=types_retrait, retrait_ref__gt="")
+    for e in orphelines.values("cle_evenement")[:50]:
         r.ajouter("critique", "ecriture_orpheline", "écriture sans commission", e["cle_evenement"])
     # LOT 06 : conservation des fonds, états, doublons et relevé simulé des retraits.
     from retraits.rapprochement import controler as controler_retraits

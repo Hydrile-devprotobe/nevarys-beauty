@@ -18,6 +18,7 @@ TABLES_APPEND_ONLY = (
     "commissions_ligneecriture",
     "commissions_historiquecommission",
     "retraits_journalretrait",
+    "commissions_compte",  # LOT 06 (revue) : un compte ne change jamais de nature ni d'affilié
 )
 
 
@@ -44,7 +45,7 @@ def appliquer(connexion_proprietaire, role, mot_de_passe=None, *, base=None):
             c.execute(sql.SQL("ALTER ROLE {} LOGIN ").format(sql.Identifier(role)) + attributs)
             if mot_de_passe:
                 c.execute(sql.SQL("ALTER ROLE {} PASSWORD {}").format(sql.Identifier(role), sql.Literal(mot_de_passe)))
-        c.execute(sql.SQL("ALTER ROLE {} SET search_path = public, pg_catalog").format(sql.Identifier(role)))
+        c.execute(sql.SQL("ALTER ROLE {} SET search_path = pg_catalog, public").format(sql.Identifier(role)))
         r = sql.Identifier(role)
         c.execute("select current_database(), current_user")
         base_courante, proprietaire = c.fetchone()
@@ -60,7 +61,7 @@ def appliquer(connexion_proprietaire, role, mot_de_passe=None, *, base=None):
             c.execute(sql.SQL("REVOKE ALL ON TABLE {} FROM {}").format(sql.Identifier(table), r))
             c.execute(sql.SQL("GRANT SELECT, INSERT ON TABLE {} TO {}").format(sql.Identifier(table), r))
         c.execute(sql.SQL("REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM {}").format(r))
-        c.execute(sql.SQL("GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO {}").format(r))
+        c.execute(sql.SQL("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {}").format(r))
         c.execute(sql.SQL("REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC"))
         c.execute(sql.SQL("GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO {}").format(r))
         # Futures tables créées par le propriétaire (migrations) : droits courants seulement ; le journal reste
@@ -74,7 +75,7 @@ def appliquer(connexion_proprietaire, role, mot_de_passe=None, *, base=None):
         )
         c.execute(
             sql.SQL(
-                "ALTER DEFAULT PRIVILEGES FOR ROLE {} IN SCHEMA public GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO {}"
+                "ALTER DEFAULT PRIVILEGES FOR ROLE {} IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO {}"
             ).format(sql.Identifier(proprietaire), r)
         )
 
@@ -85,6 +86,8 @@ INTERDITES = (
     ("DDL : ALTER TABLE du journal", "ALTER TABLE commissions_ecriture ADD COLUMN zz_interdit int"),
     ("DDL : DROP TABLE du journal", "DROP TABLE commissions_ligneecriture"),
     ("TRUNCATE du journal", "TRUNCATE commissions_ecriture CASCADE"),
+    ("UPDATE d'un compte (nature, affilié)", "UPDATE commissions_compte SET nature = 'disponible'"),
+    ("setval d'une séquence", "SELECT setval(pg_get_serial_sequence('commissions_ecriture', 'id'), 1)"),
     ("UPDATE du journal", "UPDATE commissions_ecriture SET motif = 'falsifié'"),
     ("DELETE du journal", "DELETE FROM commissions_ligneecriture"),
     ("désactivation des déclencheurs", "ALTER TABLE commissions_ecriture DISABLE TRIGGER USER"),

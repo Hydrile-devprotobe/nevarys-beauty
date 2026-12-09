@@ -87,7 +87,7 @@ if psql_ -d "$RESTAU" -c "update commissions_ecriture set motif = 'x'" 2>/dev/nu
 echo "== 5. Retour arrière : refusé hors copie, admis sur une copie"
 proprio "$HORSCOPIE" migrate --noinput -v0
 if proprio "$HORSCOPIE" migrate retraits zero --noinput -v0 2>"$TRAVAIL/refus.txt"; then echo "ÉCHEC : retour arrière admis hors copie"; exit 1; else grep -q "Retour arrière refusé" "$TRAVAIL/refus.txt" && echo "retour arrière refusé sur une base hors copie (garde active)"; fi
-proprio "$SRC" migrate retraits zero --noinput -v0 && proprio "$SRC" migrate --noinput -v0 && echo "retour arrière puis réapplication admis sur la copie (nom contenant _copie)"
+proprio "$SRC" migrate retraits zero --noinput -v0 && proprio "$SRC" migrate --noinput -v0 && echo "retour arrière puis réapplication admis sur la copie (nom se terminant par _copie)"
 
 for base in "$SRC" "$RESTAU" "$HORSCOPIE"; do psql_ -d postgres -c "drop database if exists $base"; done
 psql_ -d postgres -c "drop role if exists $APP" 2>/dev/null || true

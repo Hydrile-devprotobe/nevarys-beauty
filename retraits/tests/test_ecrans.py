@@ -96,10 +96,16 @@ class Ecrans(TestCase):
         )
         incident.refresh_from_db()
         self.assertEqual(incident.issue_proposee, "non_execute")
-        f.post(page, {"action": "valider", "incident": incident.pk, "confirme": "oui"})  # même personne
+        version = services.version_proposition(incident)
+        f.post(
+            page, {"action": "valider", "incident": incident.pk, "version": version, "confirme": "oui"}
+        )  # même personne
         d.refresh_from_db()
         self.assertEqual(d.statut, "incertain")
-        dn.post(page, {"action": "valider", "incident": incident.pk, "confirme": "oui"})
+        dn.post(page, {"action": "valider", "incident": incident.pk, "version": "ancienne", "confirme": "oui"})
+        d.refresh_from_db()
+        self.assertEqual(d.statut, "incertain")  # version périmée : la validation ne porte pas la proposition affichée
+        dn.post(page, {"action": "valider", "incident": incident.pk, "version": version, "confirme": "oui"})
         d.refresh_from_db()
         self.assertEqual(d.statut, "echec")
         # activation des retraits : demande puis décision par une autre personne

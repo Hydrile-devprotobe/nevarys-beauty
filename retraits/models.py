@@ -177,6 +177,10 @@ class DemandeRetrait(models.Model):
                 condition=Q(soumis_par__isnull=True) | ~Q(soumis_par=F("approuve_par")),
                 name="retrait_approbation_neq_soumission",
             ),
+            models.CheckConstraint(
+                condition=Q(soumis_par__isnull=True) | ~Q(soumis_par=F("revue_par")),
+                name="retrait_revue_neq_soumission",
+            ),
         ]
 
     def __str__(self):

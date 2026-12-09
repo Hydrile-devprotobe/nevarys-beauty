@@ -193,7 +193,7 @@ class DoubleValidation(Base):
         BeneficiaireRetrait.objects.filter(pk=d.beneficiaire_id).update(statut="remplace")
         beneficiaire_verifie(self.a1, "+237677000000", "orange")
         with self.assertRaises(CommissionRefusee) as e:
-            services.soumettre(d.pk, acteur=self.f)
+            services.soumettre(d.pk, acteur=self.f2)
         self.assertEqual(e.exception.code, "beneficiaire")
         d.refresh_from_db()
         self.assertEqual((d.numero, d.statut), ("+237655000000", "approuve"))  # numéro figé, état inchangé
@@ -202,7 +202,7 @@ class DoubleValidation(Base):
 class Succes(Base):
     def test_succes_immediat_verifie_regle_la_reserve(self):
         d = self.approuvee(10000)
-        d = services.soumettre(d.pk, acteur=self.f)
+        d = services.soumettre(d.pk, acteur=self.f2)
         self.assertEqual(d.statut, "reussi")
         s = self.soldes()
         self.assertEqual((s["disponible"], s["reserve"], s["verse"]), (40000, 0, 9900))
@@ -218,7 +218,7 @@ class Succes(Base):
 
     def test_soumission_rejouee_une_seule_emission(self):
         d = self.approuvee()
-        services.soumettre(d.pk, acteur=self.f)
+        services.soumettre(d.pk, acteur=self.f2)
         with self.assertRaises(CommissionRefusee) as e:
             services.soumettre(d.pk, acteur=self.f2)
         self.assertEqual(e.exception.code, "etat")
@@ -233,7 +233,7 @@ class Scenarios(TestCase):
         d, _c = services.demander_retrait(self.a1.pk, montant, cles())
         services.revoir(d.pk, acteur=self.e["finance"], accepter=True)
         services.approuver(d.pk, acteur=self.e["direction"], accepter=True)
-        return services.soumettre(d.pk, acteur=self.e["finance"])
+        return services.soumettre(d.pk, acteur=self.e["finance2"])
 
     def test_01_attente_puis_succes_par_interrogation(self):
         d = self.lancer("01")
@@ -310,7 +310,7 @@ class Callbacks(Base):
     numero = "+237655000001"  # scénario 01 : en attente
 
     def soumise(self):
-        d = services.soumettre(self.approuvee().pk, acteur=self.f)
+        d = services.soumettre(self.approuvee().pk, acteur=self.f2)
         self.assertEqual(d.statut, "en_attente")
         return d, d.tentatives.get().cle
 
@@ -388,7 +388,7 @@ class Incidents(Base):
     numero = "+237655000004"  # scénario 04 : incertain
 
     def incertain(self):
-        d = services.soumettre(self.approuvee().pk, acteur=self.f)
+        d = services.soumettre(self.approuvee().pk, acteur=self.f2)
         self.assertEqual(d.statut, "incertain")
         return d, IncidentRetrait.objects.get(demande=d)
 
@@ -436,7 +436,7 @@ class Orphelines(Base):
 
         d = self.approuvee()
         # simulation d'un crash APRÈS l'écriture de l'outbox et AVANT l'appel
-        tentative_id = services._preparer_emission(d.pk, self.f)
+        tentative_id = services._preparer_emission(d.pk, self.f2)
         self.assertEqual(TentativeVirement.objects.get(pk=tentative_id).etat, "en_cours")
         self.assertEqual(services.reprendre_orphelines(), 0)  # trop récent
         n = services.reprendre_orphelines(maintenant=timezone.now() + timedelta(hours=1))
@@ -462,7 +462,7 @@ class Rapprochement(Base):
         self.assertEqual(self.critiques(), set())
         services.revoir(d.pk, acteur=self.f, accepter=True)
         services.approuver(d.pk, acteur=self.d, accepter=True)
-        d = services.soumettre(d.pk, acteur=self.f)
+        d = services.soumettre(d.pk, acteur=self.f2)
         self.assertEqual(self.critiques(), set())
         adaptateur.Simule.avancer(d.tentatives.get().cle)
         services.interroger_en_cours()
@@ -472,7 +472,7 @@ class Rapprochement(Base):
     def test_falsifications_detectees(self):
         from django.db import connection
 
-        d = services.soumettre(self.approuvee().pk, acteur=self.f)
+        d = services.soumettre(self.approuvee().pk, acteur=self.f2)
         adaptateur.Simule.avancer(d.tentatives.get().cle)
         services.interroger_en_cours()
         self.assertEqual(self.critiques(), set())
@@ -492,7 +492,7 @@ class Rapprochement(Base):
     def test_succes_a_traiter_et_incident_en_avertissement(self):
         from commissions import rapprochement
 
-        d = services.soumettre(self.approuvee().pk, acteur=self.f)
+        d = services.soumettre(self.approuvee().pk, acteur=self.f2)
         adaptateur.Simule.avancer(d.tentatives.get().cle)  # prestataire « success », retrait encore en attente
         codes = {c.code for c in rapprochement.rapprocher().avertissements}
         self.assertIn("succes_a_traiter", codes)
@@ -577,7 +577,7 @@ class Parametres(Base):
         self.assertEqual(e.exception.code, "motif")
         with self.assertRaises(CommissionRefusee) as e:
             services.modifier_parametres(acteur=self.d, motif="Hypothèse de test fictive", frais_pour_dix_mille=5000)
-        self.assertEqual(e.exception.code, "incoherent")
+        self.assertEqual(e.exception.code, "frais_pour_dix_mille")  # borne de sécurité
         p = services.modifier_parametres(acteur=self.d, motif="Hypothèse de test fictive", frais_pour_dix_mille=200)
         self.assertEqual(p.version, 2)
         ancien.refresh_from_db()

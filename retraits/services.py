@@ -1,6 +1,8 @@
 """Retraits d'affiliés SIMULÉS : réservation atomique, double validation, émission sans verrou, preuve avant succès.
 
-Ordre des verrous (compatible LOT 05) : Affilié → comptes de l'affilié (identifiants croissants) → demande de retrait.
+Ordre des verrous (compatible LOT 05 : verrou d'affilié FOR NO KEY UPDATE, qui ne bloque pas les insertions à clé
+étrangère faites après le verrou des comptes) : Affilié → comptes de l'affilié (identifiants croissants) →
+demande de retrait.
 Aucune émission réseau n'a lieu dans une transaction : outbox `TentativeVirement` écrite d'abord, appel ensuite,
 issue enregistrée dans une troisième transaction. Une issue INCONNUE conserve les fonds réservés : jamais de ré-émission
 à l'aveugle, jamais de libération sans preuve de non-exécution."""
@@ -132,7 +134,7 @@ def ajouter_beneficiaire(affilie_id, operateur, numero, *, reauth_recente, maint
         raise CommissionRefusee("numero", _("Numéro invalide (format camerounais 6XXXXXXXX)."))
     code = "".join(secrets.choice("0123456789") for _i in range(8))
     with transaction.atomic():
-        affilie = Affilie.objects.select_for_update().get(pk=affilie_id)
+        affilie = Affilie.objects.select_for_update(no_key=True).get(pk=affilie_id)
         if affilie.statut != StatutAffilie.ACTIF:
             raise CommissionRefusee("statut", _("Compte non actif."))
         BeneficiaireRetrait.objects.filter(affilie=affilie, statut=StatutBeneficiaire.A_VERIFIER).delete()
@@ -159,7 +161,7 @@ def verifier_beneficiaire(affilie_id, code, *, maintenant=None):
     parametres = ParametresRetrait.courants()
     invalide = False
     with transaction.atomic():
-        affilie = Affilie.objects.select_for_update().get(pk=affilie_id)
+        affilie = Affilie.objects.select_for_update(no_key=True).get(pk=affilie_id)
         b = BeneficiaireRetrait.objects.select_for_update().filter(affilie=affilie, statut="a_verifier").first()
         if b is None or b.code_expire_le is None or maintenant > b.code_expire_le or b.essais >= 5:
             invalide = True
@@ -218,6 +220,14 @@ def _controles(affilie, parametres, soldes_, *, demande=None):
         )
     if soldes_[NatureCompte.CREANCE] > 0:
         raise CommissionRefusee("creance", _("Une créance est ouverte : décision humaine requise."))
+    if IncidentRetrait.objects.filter(
+        demande__affilie=affilie,
+        clos_le__isnull=True,
+        type__in=[TypeIncident.CONTRADICTOIRE, TypeIncident.ECART],
+    ).exists():
+        raise CommissionRefusee(
+            "incident", _("Un incident de retrait est ouvert : aucun retrait tant qu'il n'est pas clos.")
+        )
 
 
 def _journaliser(demande, vers, *, acteur=None, motif="", ecriture=None, de=None):
@@ -255,7 +265,7 @@ def _passer(demande, vers, *, acteur=None, motif="", ecriture=None, **champs):
 def _verrouiller(demande_id):
     """Affilié → comptes → demande (ordre unique). Retourne (demande, affilie, comptes)."""
     d0 = DemandeRetrait.objects.only("affilie_id").get(pk=demande_id)
-    affilie = Affilie.objects.select_for_update().get(pk=d0.affilie_id)
+    affilie = Affilie.objects.select_for_update(no_key=True).get(pk=d0.affilie_id)
     comptes = _comptes(affilie)
     demande = DemandeRetrait.objects.select_for_update().get(pk=demande_id)
     return demande, affilie, comptes
@@ -270,7 +280,7 @@ def demander_retrait(affilie_id, montant_brut, cle_client, *, maintenant=None):
     if not cle_client or isinstance(montant_brut, bool) or not isinstance(montant_brut, int) or montant_brut <= 0:
         raise CommissionRefusee("montant", _("Montant entier en FCFA, supérieur à zéro."))
     with transaction.atomic():
-        affilie = Affilie.objects.select_for_update().get(pk=affilie_id)
+        affilie = Affilie.objects.select_for_update(no_key=True).get(pk=affilie_id)
         comptes = _comptes(affilie)
         existante = DemandeRetrait.objects.filter(affilie=affilie, cle_client=cle_client).first()
         if existante is not None:  # idempotence : la même demande n'est jamais réservée deux fois
@@ -412,8 +422,28 @@ def approuver(demande_id, *, acteur, accepter, motif=""):
     return demande
 
 
+def rejeter(demande_id, *, acteur, motif):
+    """Rejet motivé d'une demande NON encore soumise (réservée, revue ou approuvée) : fonds libérés. Évite qu'une
+    demande
+    approuvée dont le bénéficiaire a changé (ou devenue interdite) garde des fonds réservés indéfiniment."""
+    _exiger(acteur, PERM_APPROUVER)
+    motif = _texte(motif, 200)
+    if len(motif) < 10:
+        raise CommissionRefusee("motif", _("Motif de rejet obligatoire (10 caractères minimum)."))
+    with transaction.atomic():
+        demande, affilie, comptes = _verrouiller(demande_id)
+        if demande.statut not in (R.RESERVE, R.EN_REVUE, R.APPROUVE):
+            raise CommissionRefusee("etat", _("Cette demande ne peut plus être rejetée."))
+        if _meme_personne(acteur, affilie):
+            raise CommissionRefusee("separation", _("Conflit d'intérêts : une autre personne doit décider."))
+        _liberer(demande, comptes, R.REJETE, acteur=acteur, motif=motif)
+    return demande
+
+
 def annuler_par_affilie(demande_id, affilie_id):
     """L'affilié annule tant que la demande n'est pas approuvée."""
+    if DemandeRetrait.objects.filter(pk=demande_id).exclude(affilie_id=affilie_id).exists():
+        raise CommissionRefusee("permission", _("Demande introuvable."))  # aucun verrou sur les comptes d'autrui
     with transaction.atomic():
         demande, affilie, comptes = _verrouiller(demande_id)
         if demande.affilie_id != affilie_id:
@@ -437,8 +467,12 @@ def _preparer_emission(demande_id, acteur):
         demande, affilie, comptes = _verrouiller(demande_id)
         if demande.statut != R.APPROUVE:
             raise CommissionRefusee("etat", _("Cette demande n'est pas prête à être soumise."))
-        if demande.approuve_par_id == acteur.pk:
-            raise CommissionRefusee("separation", _("L'approbation et la soumission sont deux personnes."))
+        if demande.approuve_par_id == acteur.pk or demande.revue_par_id == acteur.pk:
+            raise CommissionRefusee(
+                "separation", _("Revue, approbation et soumission sont trois personnes distinctes.")
+            )
+        if _meme_personne(acteur, affilie):
+            raise CommissionRefusee("separation", _("Conflit d'intérêts : une autre personne doit décider."))
         _controles(affilie, ParametresRetrait.courants(), {n: ledger.solde_compte(c) for n, c in comptes.items()})
         b = demande.beneficiaire
         if b.statut != StatutBeneficiaire.VERIFIE or b.numero != demande.numero:
@@ -494,7 +528,9 @@ def _enregistrer_incertitude(tentative_id, detail):
     t = TentativeVirement.objects.get(pk=tentative_id)
     with transaction.atomic():
         demande, _a, _c = _verrouiller(t.demande_id)
-        TentativeVirement.objects.filter(pk=t.pk).update(etat=EtatTentative.INCERTAINE, erreur=_texte(detail, 200))
+        TentativeVirement.objects.filter(pk=t.pk, etat=EtatTentative.EN_COURS).update(
+            etat=EtatTentative.INCERTAINE, erreur=_texte(detail, 200)
+        )
         if demande.statut in (R.SOUMIS, R.EN_ATTENTE):
             _passer(demande, R.INCERTAIN, motif="Issue inconnue : fonds conservés")
         ouvrir_incident(demande, TypeIncident.INCERTITUDE, "Issue d'émission inconnue (aucune ré-émission)")
@@ -546,7 +582,7 @@ def appliquer_statut(demande_id, lu, *, tentative_cle):
                 _passer(demande, R.INCERTAIN, motif="Opération introuvable chez le prestataire")
             ouvrir_incident(demande, TypeIncident.INCERTITUDE, "Opération introuvable chez le prestataire")
             return demande.statut
-        if lu.reference_marchande and lu.reference_marchande != tentative_cle:
+        if lu.reference_marchande != tentative_cle:  # une référence absente ou différente n'est jamais concordante
             ouvrir_incident(demande, TypeIncident.ECART, "Référence marchande discordante")
             return demande.statut
         if demande.statut in ETATS_FINAUX:
@@ -555,7 +591,13 @@ def appliquer_statut(demande_id, lu, *, tentative_cle):
                 R.REUSSI: {adaptateurs.REUSSI},
                 R.ECHEC: {adaptateurs.ECHOUE, adaptateurs.ANNULE},
             }.get(demande.statut, set())
-            if lu.statut not in acceptables:
+            if (
+                lu.statut == adaptateurs.REUSSI
+                and demande.statut == R.REUSSI
+                and (lu.devise != demande.devise or lu.montant != demande.montant_net)
+            ):
+                ouvrir_incident(demande, TypeIncident.ECART, "Montant ou devise discordant sur un retrait réussi")
+            elif lu.statut not in acceptables:
                 ouvrir_incident(
                     demande, TypeIncident.CONTRADICTOIRE, f"Statut lu « {lu.statut} » sur retrait {demande.statut}"
                 )
@@ -640,8 +682,9 @@ def reprendre_orphelines(*, maintenant=None):
 def interroger_en_cours(*, limite=200):
     """Interroge le prestataire pour les retraits en attente ou incertains (lecture seule côté prestataire)."""
     n = 0
-    for d in DemandeRetrait.objects.filter(statut__in=[R.EN_ATTENTE, R.INCERTAIN]).order_by("pk")[:limite]:
+    for d in DemandeRetrait.objects.filter(statut__in=[R.EN_ATTENTE, R.INCERTAIN]).order_by("maj_le", "pk")[:limite]:
         rafraichir(d.pk)
+        DemandeRetrait.objects.filter(pk=d.pk).update(maj_le=timezone.now())  # tour de rôle : les plus anciens d'abord
         n += 1
     return n
 
@@ -652,32 +695,53 @@ def interroger_en_cours(*, limite=200):
 def proposer_resolution(incident_id, *, acteur, issue, preuve):
     _exiger(acteur, PERM_INCIDENTS)
     preuve = _texte(preuve, 200)
-    if issue not in ("verse", "non_execute") or len(preuve) < 10:
+    if issue not in ("verse", "non_execute", "classe") or len(preuve) < 10:
         raise CommissionRefusee("preuve", _("Issue et référence de preuve (10 caractères minimum) obligatoires."))
     with transaction.atomic():
         i = IncidentRetrait.objects.select_for_update().get(pk=incident_id)
-        if i.clos_le or i.demande is None or i.demande.statut not in (R.INCERTAIN, R.EN_ATTENTE, R.SOUMIS):
+        if i.clos_le or i.demande is None:
             raise CommissionRefusee("etat", _("Cet incident ne peut pas être résolu ainsi."))
+        ouvert = i.demande.statut in (R.INCERTAIN, R.EN_ATTENTE, R.SOUMIS)
+        # « classé » = retrait déjà clos : aucun mouvement ici, la régularisation éventuelle suit la procédure manuelle.
+        if (issue == "classe") == ouvert:
+            raise CommissionRefusee("etat", _("Cette issue ne convient pas à l'état du retrait."))
+        if i.issue_proposee:
+            raise CommissionRefusee(
+                "deja", _("Une résolution est déjà proposée : elle doit être validée ou l'incident repris.")
+            )
+        if _meme_personne(acteur, i.demande.affilie):
+            raise CommissionRefusee("separation", _("Conflit d'intérêts : une autre personne doit décider."))
         i.issue_proposee, i.preuve, i.proposee_par, i.proposee_le = issue, preuve, acteur, timezone.now()
         i.save(update_fields=["issue_proposee", "preuve", "proposee_par", "proposee_le"])
     return i
 
 
-def valider_resolution(incident_id, *, acteur):
+def version_proposition(incident):
+    """Empreinte de la proposition affichée : la validation doit porter celle que la personne a lue."""
+    return f"{incident.issue_proposee}:{incident.proposee_le.timestamp() if incident.proposee_le else 0}"
+
+
+def valider_resolution(incident_id, *, acteur, version=None):
     _exiger(acteur, PERM_INCIDENTS)
     with transaction.atomic():
         i0 = IncidentRetrait.objects.select_related("demande").get(pk=incident_id)
+        if i0.demande_id is None:
+            raise CommissionRefusee("etat", _("Incident sans retrait : rien à résoudre ainsi."))
         demande, affilie, comptes = _verrouiller(i0.demande_id)
         i = IncidentRetrait.objects.select_for_update().get(pk=incident_id)
         if i.clos_le or not i.issue_proposee:
             raise CommissionRefusee("etat", _("Aucune résolution à valider."))
+        if version is not None and version != version_proposition(i):
+            raise CommissionRefusee("version", _("La proposition a changé depuis son affichage : relisez-la."))
         if i.proposee_par_id == acteur.pk:
             raise CommissionRefusee("separation", _("Quatre yeux : une autre personne valide la résolution."))
         if _meme_personne(acteur, affilie):
             raise CommissionRefusee("separation", _("Conflit d'intérêts : une autre personne doit décider."))
-        if demande.statut not in (R.INCERTAIN, R.EN_ATTENTE, R.SOUMIS):
+        if i.issue_proposee == "classe":
+            pass  # retrait clos : l'incident est clos après décision à quatre yeux, sans mouvement de fonds
+        elif demande.statut not in (R.INCERTAIN, R.EN_ATTENTE, R.SOUMIS):
             raise CommissionRefusee("etat", _("La demande n'est plus en attente d'issue."))
-        if i.issue_proposee == "verse":
+        elif i.issue_proposee == "verse":
             if demande.statut == R.SOUMIS:
                 _passer(demande, R.EN_ATTENTE, motif="Résolution manuelle")
             _regler(demande, comptes, acteur=acteur, motif=f"Réglé sur preuve manuelle : {i.preuve}")
@@ -705,6 +769,19 @@ CHAMPS_PARAMETRES = (
 )
 
 
+# Bornes de sécurité : aucun garde-fou (délais de bénéficiaire et d'incertitude) ne peut être supprimé par un réglage.
+BORNES_PARAMETRES = {
+    "frais_fixe": (0, 100000),
+    "frais_pour_dix_mille": (0, 3000),
+    "montant_minimum": (1, 10**9),
+    "montant_maximum": (1, 10**9),
+    "plafond_journalier": (1, 10**9),
+    "delai_beneficiaire_heures": (1, 720),
+    "delai_incertitude_minutes": (5, 1440),
+    "jours_reserve_ancienne": (1, 365),
+}
+
+
 def modifier_parametres(*, acteur, motif, **valeurs):
     """Nouvelle VERSION des hypothèses. Les demandes existantes gardent les frais et la version avec lesquels elles ont
     été créées. Audit avant/après ; la fonction elle-même n'active rien."""
@@ -716,8 +793,9 @@ def modifier_parametres(*, acteur, motif, **valeurs):
     if inconnus or not valeurs:
         raise CommissionRefusee("champ", _("Paramètre inconnu ou absent."))
     for nom, v in valeurs.items():
-        if isinstance(v, bool) or not isinstance(v, int) or v < 0:
-            raise CommissionRefusee(nom, _("Valeur entière positive ou nulle attendue."))
+        bas, haut = BORNES_PARAMETRES[nom]
+        if isinstance(v, bool) or not isinstance(v, int) or not bas <= v <= haut:
+            raise CommissionRefusee(nom, _("Valeur entière entre %(a)s et %(b)s attendue.") % {"a": bas, "b": haut})
     with transaction.atomic():
         p = ParametresRetrait.objects.select_for_update().get(pk=ParametresRetrait.courants().pk)
         avant = {k: getattr(p, k) for k in valeurs}

@@ -110,6 +110,44 @@ def controler(r, *, maintenant=None):
         if (d["statut"] == "reussi") != (regle == 1) or regle > 1:
             r.ajouter("critique", "reglement_discordant", f"état {d['statut']} ≠ règlements {regle}", ref)
 
+    # 3 bis. Contenu de chaque écriture de retrait : comptes de l'affilié de la demande et montants exacts.
+    r.controles += 1
+    reel = {}
+    for ligne in (
+        LigneEcriture.objects.exclude(ecriture__retrait_ref="")
+        .values("ecriture__retrait_ref", "ecriture__type", "compte__nature", "compte__affilie_id", "sens")
+        .annotate(t=Sum("montant"))
+    ):
+        cle = (
+            ligne["ecriture__retrait_ref"],
+            ligne["ecriture__type"],
+            ligne["compte__nature"],
+            ligne["compte__affilie_id"],
+            ligne["sens"],
+        )
+        reel[cle] = ligne["t"]
+    attendu_lignes = {}
+    for ref, d in refs.items():
+        a, brut = d["affilie_id"], d["montant_brut"]
+        attendu_lignes[(ref, "ret_reserve", "disponible", a, "debit")] = brut
+        attendu_lignes[(ref, "ret_reserve", "reserve", a, "credit")] = brut
+        if d["statut"] in ("echec", "rejete", "annule"):
+            attendu_lignes[(ref, "ret_libere", "reserve", a, "debit")] = brut
+            attendu_lignes[(ref, "ret_libere", "disponible", a, "credit")] = brut
+        if d["statut"] == "reussi":
+            attendu_lignes[(ref, "ret_regle", "reserve", a, "debit")] = brut
+            attendu_lignes[(ref, "ret_regle", "verse", a, "credit")] = d["montant_net"]
+            if d["frais"]:
+                attendu_lignes[(ref, "ret_regle", "frais", None, "credit")] = d["frais"]
+    for cle in sorted(set(reel) | set(attendu_lignes), key=str):
+        if reel.get(cle) != attendu_lignes.get(cle):
+            r.ajouter(
+                "critique",
+                "ecriture_retrait_incoherente",
+                f"{cle[1]} {cle[4]} {cle[2]} (affilié {cle[3]}) : {reel.get(cle)} ≠ attendu {attendu_lignes.get(cle)}",
+                cle[0],
+            )
+
     # 4. Doublons de référence prestataire et émissions multiples (jamais deux sorties pour un retrait).
     r.controles += 1
     vus = {}
@@ -146,6 +184,11 @@ def controler(r, *, maintenant=None):
                     f"{op['montant_rapporte']} ≠ {d.montant_net} XAF",
                     d.reference,
                 )
+        elif op["statut"] == "success" and d.statut in ("echec", "rejete", "annule"):
+            # fonds libérés alors que le prestataire a payé : double sortie possible, à instruire sans délai
+            r.ajouter(
+                "critique", "succes_sur_retrait_libere", f"prestataire « success », retrait {d.statut}", d.reference
+            )
         elif op["statut"] == "success" and d.statut not in ("reussi",):
             r.ajouter("avertissement", "succes_a_traiter", f"prestataire « success », retrait {d.statut}", d.reference)
         elif op["statut"] == "failed" and d.statut in ("en_attente", "incertain"):

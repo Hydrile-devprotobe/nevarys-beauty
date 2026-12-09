@@ -333,6 +333,10 @@ EXPLICATIONS = {
     "operation_inconnue": _("Un retrait annoncé n'existe pas chez le prestataire."),
     "succes_non_confirme": _("Un retrait réussi n'est pas confirmé par le relevé du prestataire."),
     "ecart_montant_prestataire": _("Le montant du relevé du prestataire diffère de celui du retrait."),
+    "ecriture_retrait_incoherente": _("Une écriture de retrait ne touche pas les bons comptes ou les bons montants."),
+    "succes_sur_retrait_libere": _(
+        "Le prestataire a payé un retrait dont les fonds ont été libérés : double sortie possible."
+    ),
     "succes_a_traiter": _("Le prestataire annonce un succès : le retrait sera mis à jour à la prochaine lecture."),
     "echec_a_traiter": _("Le prestataire annonce un échec : à instruire."),
     "reserve_ancienne": _("Des fonds restent réservés depuis longtemps."),
