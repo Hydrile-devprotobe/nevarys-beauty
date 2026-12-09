@@ -116,6 +116,10 @@ class NatureCompte(models.TextChoices):
     ATTENTE = "attente", _("Commissions en attente de validation (dû simulé)")
     DISPONIBLE = "disponible", _("Commissions validées, disponibles (dû simulé, non retirable)")
     CREANCE = "creance", _("Créance sur l'affilié (dette à arbitrer)")
+    # LOT 06 (retraits SIMULÉS) : fonds réservés à un retrait, total versé (net), frais retenus (compte global).
+    RESERVE = "reserve", _("Réservé à un retrait (dû simulé, en cours de décaissement)")
+    VERSE = "verse", _("Total versé à l'affilié (net, simulé)")
+    FRAIS = "frais", _("Frais de retrait retenus (simulés)")
 
 
 # Sens normal du solde : débiteur pour la charge et la créance, créditeur pour les dettes envers l'affilié.
@@ -124,7 +128,12 @@ SENS_NORMAL = {
     NatureCompte.CREANCE: "debit",
     NatureCompte.ATTENTE: "credit",
     NatureCompte.DISPONIBLE: "credit",
+    NatureCompte.RESERVE: "credit",
+    NatureCompte.VERSE: "credit",
+    NatureCompte.FRAIS: "credit",
 }
+
+NATURES_GLOBALES = (NatureCompte.CHARGE, NatureCompte.FRAIS)
 
 
 class Compte(models.Model):
@@ -139,8 +148,8 @@ class Compte(models.Model):
         verbose_name = _("compte du sous-ledger")
         constraints = [
             models.CheckConstraint(
-                condition=(Q(nature="charge") & Q(affilie__isnull=True))
-                | (~Q(nature="charge") & Q(affilie__isnull=False)),
+                condition=(Q(nature__in=["charge", "frais"]) & Q(affilie__isnull=True))
+                | (~Q(nature__in=["charge", "frais"]) & Q(affilie__isnull=False)),
                 name="compte_affilie_selon_nature",
             ),
             models.UniqueConstraint(fields=["nature", "affilie"], name="un_compte_par_nature_et_affilie"),
@@ -157,6 +166,10 @@ class TypeEcriture(models.TextChoices):
     REDUCTION = "reduction", _("Réduction (remboursement partiel, retour)")
     REPRISE = "reprise", _("Reprise (réduction devenue sans objet)")
     ANNULATION = "annulation", _("Annulation compensatoire")
+    # LOT 06 : mouvements d'un retrait SIMULÉ (jamais rattachés à une commission).
+    RETRAIT_RESERVE = "ret_reserve", _("Retrait : fonds réservés")
+    RETRAIT_LIBERE = "ret_libere", _("Retrait : fonds libérés (rejet, annulation ou échec définitif)")
+    RETRAIT_REGLE = "ret_regle", _("Retrait : réglé (succès vérifié)")
 
 
 class Ecriture(models.Model):
@@ -181,6 +194,7 @@ class Ecriture(models.Model):
     motif = models.CharField(max_length=200)
     # Revue comptable C4 : pièce(s) source de l'écriture (ex. remboursements pris en compte), sans donnée personnelle.
     reference_source = models.CharField(max_length=120, blank=True)
+    retrait_ref = models.CharField(_("référence du retrait (LOT 06)"), max_length=40, blank=True, db_index=True)
     empreinte = models.CharField(max_length=64)
     simulation = models.BooleanField(default=True, editable=False)
     transaction_id = models.BigIntegerField(null=True, editable=False)  # posé par trigger (lignes même transaction)
@@ -427,3 +441,45 @@ class DossierRemboursementSimule(models.Model):
 
     def __str__(self):
         return f"Dossier {self.pk} ({self.statut})"
+
+
+# --- LOT 06 : activation sensible à quatre yeux ------------------------------------------------------------------
+
+
+class CibleActivation(models.TextChoices):
+    PROGRAMME = "programme", _("Calcul simulé des commissions")
+    RETRAITS = "retraits", _("Retraits simulés des affiliés")
+
+
+class ActivationSensible(models.Model):
+    """Demande d'activation d'une fonction financière (simulée) : proposée par une personne, approuvée par une AUTRE.
+    La désactivation, sûre, reste possible par une seule personne motivée (voir services)."""
+
+    cible = models.CharField(max_length=12, choices=CibleActivation.choices)
+    statut = models.CharField(max_length=10, choices=StatutDecision.choices, default=StatutDecision.DEMANDEE)
+    motif = models.CharField(max_length=200)
+    demandee_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    demandee_le = models.DateTimeField(default=timezone.now)
+    decidee_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    decidee_le = models.DateTimeField(null=True, blank=True)
+    motif_decision = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = _("activation sensible")
+        ordering = ["-demandee_le"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(decidee_par__isnull=True) | ~Q(decidee_par=F("demandee_par")), name="activation_quatre_yeux"
+            ),
+            models.CheckConstraint(
+                condition=Q(statut="demandee") | Q(decidee_par__isnull=False), name="activation_decision_tracee"
+            ),
+            models.UniqueConstraint(
+                fields=["cible"], condition=Q(statut="demandee"), name="une_activation_en_attente_par_cible"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_cible_display()} ({self.get_statut_display()})"

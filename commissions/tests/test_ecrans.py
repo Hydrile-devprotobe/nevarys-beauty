@@ -102,11 +102,13 @@ class Ecrans(TestCase):
             ).status_code,
             403,
         )
-        self.assertEqual(
-            n.post(
+        self.assertEqual(  # les Ventes ne touchent pas aux interrupteurs financiers
+            self.nav(self.e["ventes"])
+            .post(
                 reverse("workshop:commissions_regles"),
                 {"action": "programme", "actif": "non", "motif": "Arrêt de la simulation", "confirme": "oui"},
-            ).status_code,
+            )
+            .status_code,
             403,
         )
         d = self.nav(self.e["direction"])

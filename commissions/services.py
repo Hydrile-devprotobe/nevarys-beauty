@@ -27,6 +27,7 @@ from django.utils.translation import gettext as _
 from operations.models import AuditEvent, journaliser
 
 from .models import (
+    ActivationSensible,
     Commission,
     Compte,
     CorrectionAttribution,
@@ -853,3 +854,90 @@ def degeler_commission(commission_id, *, acteur, motif):
         c.save(update_fields=["gelee_le", "gelee_par", "motif_gel", "maj_le"])
         journaliser(AuditEvent.Action.COMMISSION, acteur=acteur, cible=c, operation="commission_degelee", motif=motif)
     return c
+
+
+# --- LOT 06 : activation sensible à quatre yeux, désactivation sûre -------------------------------------------
+
+
+def _interrupteur(cible):
+    """(objet de paramètres, nom du champ) de l'interrupteur d'une cible d'activation."""
+    from .models import CibleActivation
+
+    if cible == CibleActivation.PROGRAMME:
+        return ParametresCommission.courants(), "programme_actif"
+    if cible == CibleActivation.RETRAITS:
+        from retraits.models import ParametresRetrait
+
+        return ParametresRetrait.courants(), "actif"
+    raise CommissionRefusee("cible", _("Fonction inconnue."))
+
+
+def activation_en_attente(cible):
+    return ActivationSensible.objects.filter(cible=cible, statut=StatutDecision.DEMANDEE).first()
+
+
+def demander_activation(cible, *, acteur, motif):
+    if acteur is None or not (acteur.has_perm(PERM_PROPOSER) or acteur.has_perm(PERM_APPROUVER)):
+        raise CommissionRefusee("permission", _("Action non autorisée pour votre rôle."))
+    motif = _texte(motif, 200)
+    if len(motif) < 15:
+        raise CommissionRefusee("motif", _("Motif d'activation obligatoire (15 caractères minimum)."))
+    objet, champ = _interrupteur(cible)
+    if getattr(objet, champ):
+        raise CommissionRefusee("etat", _("Cette fonction est déjà activée."))
+    try:
+        with transaction.atomic():
+            activation = ActivationSensible.objects.create(cible=cible, motif=motif, demandee_par=acteur)
+    except IntegrityError:
+        raise CommissionRefusee("attente", _("Une demande d'activation attend déjà une décision.")) from None
+    journaliser(
+        AuditEvent.Action.COMMISSION, acteur=acteur, cible=activation, operation="activation_demandee", cible_fn=cible
+    )
+    return activation
+
+
+def decider_activation(activation_id, *, acteur, approuver, motif=""):
+    _exiger(acteur, PERM_APPROUVER)
+    motif = _texte(motif, 200)
+    if not approuver and len(motif) < 10:
+        raise CommissionRefusee("motif", _("Motif de refus obligatoire (10 caractères minimum)."))
+    with transaction.atomic():
+        activation = ActivationSensible.objects.select_for_update().get(pk=activation_id)
+        if activation.statut != StatutDecision.DEMANDEE:
+            raise CommissionRefusee("etat", _("Demande déjà décidée."))
+        if activation.demandee_par_id == acteur.pk:
+            raise CommissionRefusee("separation", _("Quatre yeux : le demandeur ne décide pas."))
+        if approuver:
+            objet, champ = _interrupteur(activation.cible)
+            if (
+                activation.cible == "programme"
+                and not RegleCommission.objects.filter(statut=StatutRegle.APPROUVEE).exists()
+            ):
+                raise CommissionRefusee("regle", _("Aucune règle approuvée : le calcul reste désactivé."))
+            setattr(objet, champ, True)
+            objet.save(update_fields=[champ, "maj_le"])
+        activation.statut = StatutDecision.APPROUVEE if approuver else StatutDecision.REFUSEE
+        activation.decidee_par, activation.decidee_le, activation.motif_decision = acteur, timezone.now(), motif
+        activation.save(update_fields=["statut", "decidee_par", "decidee_le", "motif_decision"])
+        journaliser(
+            AuditEvent.Action.COMMISSION,
+            acteur=acteur,
+            cible=activation,
+            operation="activation_approuvee" if approuver else "activation_refusee",
+            cible_fn=activation.cible,
+        )
+    return activation
+
+
+def desactiver(cible, *, acteur, motif):
+    """Désactivation : sens SÛR, une seule personne habilitée suffit (motif et audit obligatoires)."""
+    if acteur is None or not (acteur.has_perm(PERM_PROPOSER) or acteur.has_perm(PERM_APPROUVER)):
+        raise CommissionRefusee("permission", _("Action non autorisée pour votre rôle."))
+    motif = _texte(motif, 200)
+    if len(motif) < 10:
+        raise CommissionRefusee("motif", _("Motif obligatoire (10 caractères minimum)."))
+    with transaction.atomic():
+        objet, champ = _interrupteur(cible)
+        setattr(objet, champ, False)
+        objet.save(update_fields=[champ, "maj_le"])
+        journaliser(AuditEvent.Action.COMMISSION, acteur=acteur, operation="desactivation", cible_fn=cible, motif=motif)

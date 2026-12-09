@@ -5,6 +5,8 @@ import django.utils.timezone
 from django.conf import settings
 from django.db import migrations, models
 
+from commissions.garde_migration import GARDE
+
 # Protections PostgreSQL figées dans la migration (copie de commissions/protections.py au LOT 05).
 SQL_INSTALLER = r"""
 CREATE OR REPLACE FUNCTION commissions_refuser_modification() RETURNS trigger AS $$
@@ -1104,4 +1106,5 @@ class Migration(migrations.Migration):
             ),
         ),
         migrations.RunSQL(SQL_INSTALLER, reverse_sql=SQL_DESINSTALLER),
+        GARDE,  # LOT 06 : retour arrière refusé hors base de test ou copie (voir garde_migration)
     ]

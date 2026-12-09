@@ -73,3 +73,24 @@ def database_from_env(default_url=None):
         "CONN_HEALTH_CHECKS": True,
         "OPTIONS": {"connect_timeout": env_int("DB_CONNECT_TIMEOUT", 5)},
     }
+
+
+def ajouter_alias_proprietaire(databases):
+    """R-61 : alias « proprietaire » (migrations et maintenance) si DATABASE_URL_PROPRIETAIRE est défini. L'identité
+    « default » est alors celle du rôle applicatif de moindre privilège ; `manage.py migrate --database
+    proprietaire`."""
+    url = env("DATABASE_URL_PROPRIETAIRE")
+    if not url:
+        return databases
+    parts = urlsplit(url)
+    if parts.scheme not in {"postgres", "postgresql"}:
+        raise ImproperlyConfigured("DATABASE_URL_PROPRIETAIRE doit utiliser le schéma postgres://.")
+    databases["proprietaire"] = {
+        **databases["default"],
+        "NAME": unquote(parts.path.lstrip("/")),
+        "USER": unquote(parts.username or ""),
+        "PASSWORD": unquote(parts.password or ""),
+        "HOST": parts.hostname or "",
+        "PORT": str(parts.port or "5432"),
+    }
+    return databases

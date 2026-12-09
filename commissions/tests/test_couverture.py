@@ -209,8 +209,8 @@ class Falsifications(TestCase):
         disponible = services.compte(NatureCompte.DISPONIBLE, self.a1)
         self.sans_protections(
             "INSERT INTO commissions_ecriture (cle_evenement, type, motif, empreinte, simulation, cree_le, "
-            "auteur_libelle, reference_source) "
-            "VALUES ('falsifiee', 'reprise', 'x', '0', true, now(), '', '') RETURNING id"
+            "auteur_libelle, reference_source, retrait_ref) "
+            "VALUES ('falsifiee', 'reprise', 'x', '0', true, now(), '', '', '') RETURNING id"
         )
         e = Ecriture.objects.get(cle_evenement="falsifiee")
         self.sans_protections(

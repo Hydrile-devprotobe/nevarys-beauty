@@ -21,6 +21,7 @@ from django.views.decorators.http import require_http_methods
 
 from commissions import apres_vente, rapprochement, services
 from commissions.models import (
+    ActivationSensible,
     Commission,
     ControleRapprochement,
     CorrectionAttribution,
@@ -30,7 +31,6 @@ from commissions.models import (
     StatutCommission,
     StatutRegle,
 )
-from operations.models import AuditEvent, journaliser
 
 from .catalogue import permission
 
@@ -160,6 +160,7 @@ def _contexte_regles(request, p, saisie=None, erreurs=None):
         "reglages": p,
         "peut_proposer": request.user.has_perm(services.PERM_PROPOSER),
         "peut_approuver": request.user.has_perm(services.PERM_APPROUVER),
+        "activation": services.activation_en_attente("programme"),
         "saisie": saisie or {},
         "erreurs": erreurs or {},
     }
@@ -230,26 +231,31 @@ def regles(request):
                 )
                 messages.success(request, _("Version retirée : les commissions déjà calculées gardent leur règle."))
             elif action == "programme":
-                if not request.user.has_perm(services.PERM_APPROUVER):
-                    raise PermissionDenied
-                actif = request.POST.get("actif") == "oui"
-                motif = " ".join(request.POST.get("motif", "").split())[:200]
-                if len(motif) < 10:
-                    raise services.CommissionRefusee("motif", _("Motif obligatoire (10 caractères minimum)."))
-                if actif and not RegleCommission.objects.filter(statut=StatutRegle.APPROUVEE).exists():
-                    raise services.CommissionRefusee("regle", _("Aucune règle approuvée : le calcul reste désactivé."))
-                p.programme_actif = actif
-                p.save(update_fields=["programme_actif", "maj_le"])
-                journaliser(
-                    AuditEvent.Action.COMMISSION, acteur=request.user, operation="programme", actif=actif, motif=motif
+                motif = request.POST.get("motif", "")
+                if request.POST.get("actif") == "oui":
+                    if not RegleCommission.objects.filter(statut=StatutRegle.APPROUVEE).exists():
+                        raise services.CommissionRefusee(
+                            "regle", _("Aucune règle approuvée : le calcul reste désactivé.")
+                        )
+                    services.demander_activation("programme", acteur=request.user, motif=motif)
+                    messages.success(request, _("Activation demandée : une autre personne habilitée doit l'approuver."))
+                else:
+                    services.desactiver("programme", acteur=request.user, motif=motif)
+                    messages.success(request, _("Calcul simulé désactivé."))
+            elif action == "activation":
+                services.decider_activation(
+                    _entier(request.POST.get("activation")),
+                    acteur=request.user,
+                    approuver=request.POST.get("decision") == "approuver",
+                    motif=request.POST.get("motif", ""),
                 )
-                messages.success(request, _("Calcul simulé activé.") if actif else _("Calcul simulé désactivé."))
+                messages.success(request, _("Décision enregistrée."))
             else:
                 raise services.CommissionRefusee("action", _("Action inconnue."))
         except services.CommissionRefusee as refus:
             _refus(request, refus)
-        except RegleCommission.DoesNotExist:
-            messages.error(request, _("Version introuvable."))
+        except (RegleCommission.DoesNotExist, ActivationSensible.DoesNotExist):
+            messages.error(request, _("Élément introuvable."))
         return redirect("workshop:commissions_regles")
     return render(request, "workshop/commissions/regles.html", _contexte_regles(request, p))
 

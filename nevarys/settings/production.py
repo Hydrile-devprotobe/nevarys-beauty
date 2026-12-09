@@ -9,7 +9,7 @@ import re
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
-from .env import database_from_env, env, env_bool, env_int, env_list
+from .env import ajouter_alias_proprietaire, database_from_env, env, env_bool, env_int, env_list
 
 NEVARYS_ENV = env("NEVARYS_ENV", "production")
 DEBUG = False
@@ -41,7 +41,7 @@ if set(NEVARYS_PROBE_HOSTS) & {NEVARYS_BEAUTY_HOST, NEVARYS_WORKSHOP_HOST}:
     _erreurs.append("NEVARYS_PROBE_HOSTS ne doit pas contenir les hôtes publics.")
 ALLOWED_HOSTS = [NEVARYS_BEAUTY_HOST, NEVARYS_WORKSHOP_HOST, *NEVARYS_PROBE_HOSTS]
 
-DATABASES = {"default": database_from_env()}
+DATABASES = ajouter_alias_proprietaire({"default": database_from_env()})
 _db = DATABASES["default"]
 if not (_db["NAME"] and _db["USER"] and _db["PASSWORD"] and _db["HOST"]):
     _erreurs.append(
