@@ -1,0 +1,18 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Nouveau mot de passe" %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <h1 class="titre-edito t-xl marge-haut">{% translate "Choisir un nouveau mot de passe" %}</h1>
+  {% if valide %}
+  <form method="post" class="carte pile" novalidate>
+    {% csrf_token %}{% include "customers/_erreurs.html" %}
+    {% include "storefront/achat/_champ.html" with champ=form.nouveau %}
+    {% include "storefront/achat/_champ.html" with champ=form.confirmation %}
+    <button class="btn btn--or btn--bloc" type="submit">{% translate "Enregistrer et fermer mes sessions" %}</button>
+  </form>
+  {% else %}
+  <div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Lien invalide ou expiré. Demandez-en un nouveau." %}</div></div>
+  <p><a class="btn" href="{% url 'affilie_mot_de_passe_oublie' %}">{% translate "Demander un nouveau lien" %}</a></p>
+  {% endif %}
+</div>
+{% endblock %}

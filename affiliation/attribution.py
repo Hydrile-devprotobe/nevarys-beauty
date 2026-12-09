@@ -73,6 +73,22 @@ def _anomalie(type_, *, affilie=None, code="", demande=None, note="", une_par_jo
     )
 
 
+def fenetre_effective_secondes():
+    """R-54 : la capture vit dans la session technique ; sa durée réelle est bornée par la durée de session (pas de
+    cookie de suivi dédié sans validation juridique). Fenêtre affichée = fenêtre réellement appliquée."""
+    from django.conf import settings
+
+    return min(ParametresAffiliation.courants().fenetre_jours * 86400, int(settings.SESSION_COOKIE_AGE))
+
+
+def fenetre_effective_libelle():
+    secondes = fenetre_effective_secondes()
+    if secondes % 86400 == 0:
+        jours = secondes // 86400
+        return _("%(n)s jour(s)") % {"n": jours}
+    return _("%(n)s heure(s)") % {"n": max(1, secondes // 3600)}
+
+
 def capture_active():
     return ParametresAffiliation.courants().capture_publique
 
@@ -110,7 +126,7 @@ def capter(session, code, maintenant=None):
         return "inactif"
     if _capture_valide(session.get(CLE_CAPTURE), maintenant):
         return "conserve"
-    fenetre = timedelta(days=ParametresAffiliation.courants().fenetre_jours)
+    fenetre = timedelta(seconds=fenetre_effective_secondes())
     session[CLE_CAPTURE] = {
         "lien": code,
         "jeton": jeton_prive(),
@@ -339,7 +355,15 @@ def parrainage_cumulable(commande):
 
 
 def preuve_valide(attribution, jeton):
-    return bool(attribution.preuve_hmac) and hmac.compare_digest(attribution.preuve_hmac, _empreinte_jeton(jeton))
+    """R-59 : accepte aussi les empreintes calculées avec une ANCIENNE clé (rotation sans perdre les preuves)."""
+    from reservations import securite
+
+    if not attribution.preuve_hmac:
+        return False
+    candidates = (securite.empreintes_acceptees("aff-jeton", jeton) if securite.configuration_complete() else []) + [
+        _empreinte_jeton(jeton)
+    ]
+    return any(hmac.compare_digest(attribution.preuve_hmac, c) for c in candidates)
 
 
 def statistiques(affilie):

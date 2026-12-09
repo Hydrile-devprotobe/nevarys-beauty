@@ -1,0 +1,28 @@
+{% extends "affiliation/_base_espace.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Mes commissions" %}{% endblock %}
+{% block espace %}
+<h1 class="titre-edito t-xl marge-haut">{% translate "Mes commissions" %}</h1>
+{% if not visible %}
+<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Les commissions ne sont pas activées. Aucun montant n’est calculé ni dû, et aucun retrait n’est possible. Les conditions de rémunération seront présentées avant toute activation." %}</div></div>
+{% else %}
+<div class="avis avis--attente" role="note">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "SIMULATION" %}</strong> — {% translate "données fictives de démonstration : ces montants ne sont pas dus, ne sont pas de l’argent et ne peuvent pas être retirés. Aucune promesse de gain." %}</div></div>
+<dl class="carte pile">
+  <div><dt>{% translate "En attente de validation (simulé)" %}</dt><dd class="num">{{ soldes.attente|fcfa }}</dd></div>
+  <div><dt>{% translate "Validé, non retirable (simulé)" %}</dt><dd class="num">{{ soldes.disponible|fcfa }}</dd></div>
+  {% if soldes.creance %}<div><dt>{% translate "Montant à régulariser, en cours d’examen par l’équipe (simulé)" %}</dt><dd class="num">{{ soldes.creance|fcfa }}</dd></div>{% endif %}
+</dl>
+<section class="carte pile" aria-labelledby="t-regle"><h2 id="t-regle">{% translate "Comment c’est calculé (hypothèse de simulation)" %}</h2>
+  {% if regle %}<p>{% blocktranslate with taux=regle.taux_affiche delai=regle.delai_validation_jours %}{{ taux }} de la vente nette (marchandises après remise, hors livraison et taxes selon la règle), seulement après livraison ET paiement vérifié ; validation après {{ delai }} jours si aucun retour ni remboursement. Un remboursement ou une annulation réduit ou annule la commission.{% endblocktranslate %}</p>{% else %}<p>{% translate "Aucune règle en vigueur : rien n’est calculé." %}</p>{% endif %}
+  <p class="petit">{% translate "Jamais de commission sur un clic, une réservation, une commande non livrée ou le recrutement d’autres affiliés." %}</p>
+</section>
+<section class="carte pile" aria-labelledby="t-hist"><h2 id="t-hist">{% translate "Historique" %}</h2>
+  {% if detail %}
+  <div class="tableau-cadre"><table class="tableau"><caption class="sr-only">{% translate "Commissions simulées" %}</caption>
+  <thead><tr><th scope="col">{% translate "Mois" %}</th><th scope="col">{% translate "État" %}</th><th scope="col" class="num">{% translate "Montant net (simulé)" %}</th></tr></thead>
+  <tbody>{% for c in page %}<tr><td>{{ c.eligible_le|date:"F Y" }}</td><td>{{ c.get_statut_display }}</td><td class="num">{{ c.montant_net|fcfa }}</td></tr>{% endfor %}</tbody></table></div>
+  {% include "workshop/_pagination.html" %}
+  {% else %}<p class="petit">{% blocktranslate with n=nombre s=seuil %}{{ n }} commission(s) simulée(s). Le détail s’affiche à partir de {{ s }}, pour ne pas révéler le sort d’une vente en particulier.{% endblocktranslate %}</p>{% endif %}
+</section>
+{% endif %}
+<button class="btn" type="button" disabled>{% translate "Retirer (non disponible)" %}</button>
+{% endblock %}

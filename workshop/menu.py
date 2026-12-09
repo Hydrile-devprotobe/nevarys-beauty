@@ -227,6 +227,18 @@ MENU = (
                 "encaissements",
             ),
             Entree(
+                "commissions",
+                _("Commissions (simulation)"),
+                "tableau",
+                (
+                    ("commissions", _("Commissions")),
+                    ("commissions_regles", _("Règles")),
+                    ("commissions_rapprochement", _("Rapprochement")),
+                    ("commissions_apres_vente", _("Après-vente")),
+                ),
+                "commissions",
+            ),
+            Entree(
                 "cartes",
                 _("Cartes cadeaux"),
                 "etiquette",
@@ -254,6 +266,7 @@ MENU = (
                     ("affilies_anomalies", _("Anomalies")),
                     ("affilies_journal", _("Journal")),
                     ("affilies_reglages", _("Réglages")),
+                    ("commissions_corrections", _("Corrections")),
                 ),
                 "affilies",
             ),
@@ -402,6 +415,23 @@ def a_traiter(user):
             % {"n": n},
             reverse("workshop:encaissements"),
             "erreur",
+        )
+    if user.has_perm("commissions.voir_commissions"):
+        from commissions.models import CorrectionAttribution, DossierRemboursementSimule, ParametresCommission
+
+        n = CorrectionAttribution.objects.filter(statut="demandee").count()
+        n += DossierRemboursementSimule.objects.filter(statut="demandee").count()
+        n += 1 if ParametresCommission.courants().bloque_par_rapprochement else 0
+        ajouter(
+            "commissions",
+            n,
+            _n(
+                "%(n)d décision de commission simulée en attente",
+                "%(n)d décisions de commission simulées en attente",
+                n,
+            )
+            % {"n": n},
+            reverse("workshop:commissions_corrections"),
         )
     if user.has_perm("accounts.rapprocher_paiements"):
         from orders.models import Commande, StatutPaiement

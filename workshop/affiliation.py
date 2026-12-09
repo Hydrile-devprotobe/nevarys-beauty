@@ -296,4 +296,8 @@ def reglages(request):
             )
             messages.success(request, _("Réglages pilotes enregistrés."))
             return redirect("workshop:affilies_reglages")
-    return render(request, "workshop/affiliation/reglages.html", {"actif": "affilies_reglages", "p": p})
+    return render(
+        request,
+        "workshop/affiliation/reglages.html",
+        {"actif": "affilies_reglages", "p": p, "fenetre_effective": attribution.fenetre_effective_libelle()},
+    )

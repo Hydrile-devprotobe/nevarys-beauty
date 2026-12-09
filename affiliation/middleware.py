@@ -46,7 +46,9 @@ class AffilieMiddleware:
                 or affilie.statut in (StatutAffilie.REFUSE, StatutAffilie.REVOQUE)
             ):
                 comptes.fermer_session(request)
-            elif inactif:
+            elif inactif or maintenant - request.session.get(comptes.CLE_DEBUT, maintenant) > (
+                settings.NEVARYS_AFFILIE_SESSION_MAX_HEURES * 3600
+            ):
                 comptes.fermer_session(request)
                 request.affilie_session_expiree = True
             else:

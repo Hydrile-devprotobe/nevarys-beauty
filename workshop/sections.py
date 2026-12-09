@@ -749,6 +749,52 @@ SECTIONS = (
         vue="workshop:affilies_reglages",
         lot="04",
     ),
+    # LOT 05 : commissions SIMULÉES
+    Section(
+        "commissions",
+        _("Commissions (simulation)"),
+        "tableau",
+        "commissions.voir_commissions",
+        _("Commissions calculées, validées ou annulées ; montants issus du sous-ledger."),
+        vue="workshop:commissions",
+        lot="05",
+    ),
+    Section(
+        "commissions_regles",
+        _("Règles de commission"),
+        "tableau",
+        "commissions.voir_commissions",
+        _("Versions de règles : proposition, approbation à quatre yeux, retrait."),
+        vue="workshop:commissions_regles",
+        lot="05",
+    ),
+    Section(
+        "commissions_rapprochement",
+        _("Rapprochement des commissions"),
+        "tableau",
+        "commissions.voir_commissions",
+        _("Contrôles d'intégrité du sous-ledger (lecture seule), arrêt sûr."),
+        vue="workshop:commissions_rapprochement",
+        lot="05",
+    ),
+    Section(
+        "commissions_apres_vente",
+        _("Suivi après-vente"),
+        "tableau",
+        "commissions.gerer_dossiers_apres_vente",
+        _("Écarts clos à suivre et commandes payées puis retournées (dossiers simulés)."),
+        vue="workshop:commissions_apres_vente",
+        lot="05",
+    ),
+    Section(
+        "commissions_corrections",
+        _("Corrections d'attribution"),
+        "utilisateur",
+        "commissions.voir_commissions",
+        _("Demandes et décisions à quatre yeux, écritures compensatoires."),
+        vue="workshop:commissions_corrections",
+        lot="05",
+    ),
 )
 PAR_CLE = {s.cle: s for s in SECTIONS}
 

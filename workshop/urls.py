@@ -10,6 +10,7 @@ from . import (
     catalogue,
     centre_appels,
     commandes,
+    commissions,
     contenus,
     crm,
     entreprise,
@@ -196,6 +197,13 @@ urlpatterns = [
     path("livraisons/livreurs/", livraisons.coursier, name="livraisons_coursier"),
     path("livraisons/<str:reference>/", livraisons.detail, name="livraison"),
     path("finance/encaissements/", livraisons.encaissements, name="encaissements"),
+    # LOT 05 : commissions SIMULÉES (rubriques Finance et Affiliés existantes)
+    path("finance/commissions/", commissions.liste, name="commissions"),
+    path("finance/commissions/<int:pk>/", commissions.detail, name="commission"),
+    path("finance/commissions/regles/", commissions.regles, name="commissions_regles"),
+    path("finance/commissions/rapprochement/", commissions.rapprochement_vue, name="commissions_rapprochement"),
+    path("finance/apres-vente/", commissions.apres_vente_vue, name="commissions_apres_vente"),
+    path("affilies/corrections/", commissions.corrections, name="commissions_corrections"),
     # LOT 04 : rubrique Affiliés (aucune huitième rubrique : même groupe « Affiliés » du menu).
     path("affilies/", affiliation.candidatures, name="affilies"),
     path("affilies/liste/", affiliation.liste, name="affilies_liste"),

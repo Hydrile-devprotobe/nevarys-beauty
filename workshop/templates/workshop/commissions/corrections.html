@@ -1,0 +1,19 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Corrections d’attribution" %}{% endblock %}
+{% block fil %}{% translate "Affiliés" %} / {% translate "Corrections d’attribution" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Corrections d’attribution" %}</h1><p class="petit texte-sourdine">{% translate "Jamais de réécriture : l’attribution d’origine reste ; une décision à quatre yeux désigne l’affilié effectif et des écritures compensatoires ajustent les commissions simulées." %}</p></div></div>
+{% if peut_demander %}
+<section class="panneau marge-haut" aria-labelledby="t-d"><header><h2 id="t-d">{% translate "Demander une correction" %}</h2></header><div class="corps">
+<form method="post" class="liste-champs">{% csrf_token %}<input type="hidden" name="action" value="demander">
+<label for="c">{% translate "Référence de la commande ou de la demande" %}</label><input id="c" name="commande" class="saisie" maxlength="16" required>
+<label for="n">{% translate "Code du nouvel affilié (vide = retrait de l’attribution)" %}</label><input id="n" name="nouvel_affilie" class="saisie" maxlength="12">
+<label for="m">{% translate "Motif (20 caractères minimum)" %}</label><input id="m" name="motif" class="saisie" maxlength="300" required>
+<label for="p">{% translate "Référence de la preuve (appel, message, pièce)" %}</label><input id="p" name="preuve" class="saisie" maxlength="200" required>
+<button class="btn btn--or" type="submit">{% translate "Demander" %}</button></form></div></section>
+{% endif %}
+<div class="panneau tableau-cadre marge-haut"><table class="tableau empilable"><caption class="sr-only">{% translate "Demandes" %}</caption>
+<thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Vente" %}</th><th scope="col">{% translate "De → vers" %}</th><th scope="col">{% translate "Motif et preuve" %}</th><th scope="col">{% translate "État" %}</th>{% if peut_decider %}<th scope="col">{% translate "Décision" %}</th>{% endif %}</tr></thead>
+<tbody>{% for c in page %}<tr><td data-libelle="{% translate 'Date' %}">{{ c.demandee_le|date:"j M Y H:i" }}</td><td data-libelle="{% translate 'Vente' %}" class="num">{% if c.attribution.commande %}{{ c.attribution.commande.reference }}{% else %}{{ c.attribution.demande.reference }}{% endif %}</td><td data-libelle="{% translate 'De → vers' %}" class="num">{{ c.ancien_affilie.code_public }} → {% if c.nouvel_affilie %}{{ c.nouvel_affilie.code_public }}{% else %}{% translate "retrait" %}{% endif %}</td><td data-libelle="{% translate 'Motif et preuve' %}" class="petit">{{ c.motif }} · {{ c.preuve }}</td><td data-libelle="{% translate 'État' %}">{{ c.get_statut_display }}</td>{% if peut_decider %}<td data-libelle="{% translate 'Décision' %}">{% if c.statut == "demandee" %}<form method="post" class="pile">{% csrf_token %}<input type="hidden" name="correction" value="{{ c.pk }}"><label for="md-{{ c.pk }}">{% translate "Motif (obligatoire pour refuser)" %}</label><input id="md-{{ c.pk }}" name="motif" class="saisie" maxlength="200"><div class="ligne envelopper"><button class="btn" name="action" value="approuver" type="submit">{% translate "Approuver" %}</button><button class="btn btn--discret" name="action" value="refuser" type="submit">{% translate "Refuser" %}</button></div></form>{% endif %}</td>{% endif %}</tr>{% empty %}<tr><td colspan="6">{% translate "Aucune demande." %}</td></tr>{% endfor %}</tbody></table></div>
+{% include "workshop/_pagination.html" %}
+{% endblock %}

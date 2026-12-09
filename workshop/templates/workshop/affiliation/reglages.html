@@ -6,7 +6,7 @@
 <form method="post" class="panneau liste-champs">{% csrf_token %}
 <label class="ligne"><input type="checkbox" name="candidatures_ouvertes" value="1"{% if p.candidatures_ouvertes %} checked{% endif %}> {% translate "Candidatures ouvertes" %}</label>
 <label class="ligne"><input type="checkbox" name="capture_publique" value="1"{% if p.capture_publique %} checked{% endif %}> {% translate "Capture des liens sur le site public" %}</label>
-<label for="fj">{% translate "Fenêtre d’attribution (jours, 1 à 90)" %}</label><input id="fj" name="fenetre_jours" class="saisie" inputmode="numeric" value="{{ p.fenetre_jours }}" required>
+<label for="fj">{% translate "Fenêtre d’attribution (jours, 1 à 90)" %}</label><input id="fj" name="fenetre_jours" class="saisie" inputmode="numeric" value="{{ p.fenetre_jours }}" required aria-describedby="fj-aide"><p id="fj-aide" class="petit">{% blocktranslate with duree=fenetre_effective %}Fenêtre réellement appliquée : {{ duree }} (la capture vit dans la session du navigateur ; aucun cookie de suivi dédié sans validation juridique).{% endblocktranslate %}</p>
 <label for="lm">{% translate "Liens actifs au plus par affilié (1 à 50)" %}</label><input id="lm" name="liens_max" class="saisie" inputmode="numeric" value="{{ p.liens_max }}" required>
 <button class="btn">{% translate "Enregistrer" %}</button></form>
 {% endblock %}

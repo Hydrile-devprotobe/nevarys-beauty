@@ -1,0 +1,26 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Règles de commission" %}{% endblock %}
+{% block fil %}{% translate "Finance" %} / {% translate "Règles de commission" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Règles de commission (versions)" %}</h1><p class="petit texte-sourdine">{% translate "Immuables après approbation, jamais rétroactives, approuvées par une autre personne que l’auteur." %}</p></div></div>
+{% include "workshop/commissions/_bandeau.html" %}
+{% if peut_approuver %}<form method="post" class="ligne envelopper marge-haut">{% csrf_token %}<input type="hidden" name="action" value="programme"><input type="hidden" name="actif" value="{% if reglages.programme_actif %}non{% else %}oui{% endif %}"><button class="btn" type="submit">{% if reglages.programme_actif %}{% translate "Désactiver le calcul simulé" %}{% else %}{% translate "Activer le calcul simulé" %}{% endif %}</button></form>{% endif %}
+<div class="panneau tableau-cadre marge-haut"><table class="tableau empilable"><caption class="sr-only">{% translate "Versions" %}</caption>
+<thead><tr><th scope="col">{% translate "Version" %}</th><th scope="col">{% translate "Taux" %}</th><th scope="col">{% translate "Délai" %}</th><th scope="col">{% translate "Base" %}</th><th scope="col">{% translate "Effet" %}</th><th scope="col">{% translate "État" %}</th>{% if peut_approuver %}<th scope="col">{% translate "Décision" %}</th>{% endif %}</tr></thead>
+<tbody>{% for r in regles %}<tr><td data-libelle="{% translate 'Version' %}">{{ r.version }}</td><td data-libelle="{% translate 'Taux' %}">{{ r.taux_affiche }}{% if r.plafond_par_vente %} · {% translate "plafond" %} {{ r.plafond_par_vente }} FCFA{% endif %}</td><td data-libelle="{% translate 'Délai' %}">{{ r.delai_validation_jours }} {% translate "j" %} · {{ r.get_arrondi_display }}</td><td data-libelle="{% translate 'Base' %}" class="petit">{% if r.base_hors_taxes %}{% translate "HT" %}{% else %}{% translate "TTC" %}{% endif %} · {% if r.inclure_livraison %}{% translate "livraison incluse" %}{% else %}{% translate "hors livraison" %}{% endif %}{% if r.exclure_carte_cadeau %} · {% translate "hors carte cadeau" %}{% endif %}</td><td data-libelle="{% translate 'Effet' %}">{{ r.effet_le|date:"j M Y H:i" }}</td><td data-libelle="{% translate 'État' %}">{{ r.get_statut_display }}</td>{% if peut_approuver %}<td data-libelle="{% translate 'Décision' %}">{% if r.statut == "brouillon" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="approuver"><input type="hidden" name="regle" value="{{ r.pk }}"><button class="btn" type="submit">{% translate "Approuver" %}<span class="sr-only"> {{ r.version }}</span></button></form>{% elif r.statut == "approuvee" %}<form method="post" class="pile">{% csrf_token %}<input type="hidden" name="action" value="retirer"><input type="hidden" name="regle" value="{{ r.pk }}"><label for="mr-{{ r.pk }}">{% translate "Motif du retrait" %}</label><input id="mr-{{ r.pk }}" name="motif" class="saisie" maxlength="200"><button class="btn btn--discret" type="submit">{% translate "Retirer" %}<span class="sr-only"> {{ r.version }}</span></button></form>{% endif %}</td>{% endif %}</tr>{% empty %}<tr><td colspan="7">{% translate "Aucune version : sans règle approuvée, rien n’est calculé." %}</td></tr>{% endfor %}</tbody></table></div>
+{% if peut_proposer %}
+<section class="panneau marge-haut" aria-labelledby="t-p"><header><h2 id="t-p">{% translate "Proposer une version (hypothèse)" %}</h2></header><div class="corps">
+<form method="post" class="liste-champs">{% csrf_token %}<input type="hidden" name="action" value="proposer">
+<label for="v">{% translate "Version" %}</label><input id="v" name="version" class="saisie" maxlength="24" required>
+<label for="t">{% translate "Taux (pour dix mille : 500 = 5 %)" %}</label><input id="t" name="taux_pour_dix_mille" class="saisie" inputmode="numeric" required>
+<label for="d">{% translate "Délai de validation (jours)" %}</label><input id="d" name="delai_validation_jours" class="saisie" inputmode="numeric" required>
+<label for="e">{% translate "Date d’effet (future)" %}</label><input id="e" name="effet_le" type="datetime-local" class="saisie" required>
+<label for="pl">{% translate "Plafond par vente en FCFA (facultatif)" %}</label><input id="pl" name="plafond_par_vente" class="saisie" inputmode="numeric">
+<label for="ar">{% translate "Arrondi" %}</label><select id="ar" name="arrondi" class="saisie"><option value="inferieur">{% translate "À l’unité inférieure" %}</option><option value="plus_proche">{% translate "À l’unité la plus proche" %}</option></select>
+<label class="ligne"><input type="checkbox" name="base_hors_taxes" checked> {% translate "Base hors taxes incluses" %}</label>
+<label class="ligne"><input type="checkbox" name="exclure_carte_cadeau" checked> {% translate "Exclure la part réglée par carte cadeau" %}</label>
+<label class="ligne"><input type="checkbox" name="inclure_livraison"> {% translate "Inclure les frais de livraison" %}</label>
+<label for="m">{% translate "Justification (20 caractères minimum)" %}</label><input id="m" name="motif" class="saisie" maxlength="300" required>
+<button class="btn btn--or" type="submit">{% translate "Proposer" %}</button></form></div></section>
+{% endif %}
+{% endblock %}

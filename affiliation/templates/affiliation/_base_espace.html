@@ -4,7 +4,8 @@
   {% if affilie %}<nav class="onglets" aria-label="{% translate 'Espace affilié' %}">
     <a href="{% url 'affilie_espace' %}"{% if rubrique == "espace" %} aria-current="page"{% endif %}>{% translate "Mon statut" %}</a>
     {% if affilie.statut == "actif" %}<a href="{% url 'affilie_liens' %}"{% if rubrique == "liens" %} aria-current="page"{% endif %}>{% translate "Mes liens" %}</a>
-    <a href="{% url 'affilie_statistiques' %}"{% if rubrique == "stats" %} aria-current="page"{% endif %}>{% translate "Statistiques" %}</a>{% endif %}
+    <a href="{% url 'affilie_statistiques' %}"{% if rubrique == "stats" %} aria-current="page"{% endif %}>{% translate "Statistiques" %}</a>
+    <a href="{% url 'affilie_commissions' %}"{% if rubrique == "commissions" %} aria-current="page"{% endif %}>{% translate "Commissions" %}</a>{% endif %}
     <a href="{% url 'affilie_securite' %}"{% if rubrique == "securite" %} aria-current="page"{% endif %}>{% translate "Sécurité" %}</a>
     <a href="{% url 'affilie_aide' %}"{% if rubrique == "aide" %} aria-current="page"{% endif %}>{% translate "Aide" %}</a>
   </nav>{% endif %}

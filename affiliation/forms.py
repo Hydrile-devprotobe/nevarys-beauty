@@ -102,3 +102,46 @@ class ReauthForm(FormulaireAccessible):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _saisie(self.fields["mot_de_passe"], "current-password")
+
+
+class EmailRecuperationForm(FormulaireAccessible):
+    """LOT 05 (R-53) : demande de réinitialisation ; réponse toujours identique."""
+
+    email = forms.EmailField(label=_l("Adresse e-mail de votre compte affilié"), max_length=120)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _saisie(self.fields["email"], "username", inputmode="email")
+
+
+class NouveauMotDePasseForm(FormulaireAccessible):
+    nouveau = forms.CharField(
+        label=_l("Nouveau mot de passe"),
+        max_length=128,
+        widget=forms.PasswordInput,
+        help_text=_l("12 caractères minimum, sans mot de passe courant."),
+    )
+    confirmation = forms.CharField(
+        label=_l("Confirmez le nouveau mot de passe"), max_length=128, widget=forms.PasswordInput
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _saisie(self.fields["nouveau"], "new-password")
+        _saisie(self.fields["confirmation"], "new-password")
+
+    def clean(self):
+        donnees = super().clean()
+        if donnees.get("nouveau") and donnees.get("nouveau") != donnees.get("confirmation"):
+            self.add_error("confirmation", _l("Les deux mots de passe ne correspondent pas."))
+        return donnees
+
+
+class CodeForm(FormulaireAccessible):
+    code = forms.CharField(
+        label=_l("Code reçu (8 chiffres)"), max_length=12, help_text=_l("Valable 10 minutes, 5 essais.")
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _saisie(self.fields["code"], "one-time-code", inputmode="numeric")

@@ -1,0 +1,18 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Commission" %} {{ c.commande.reference }}{% endblock %}
+{% block fil %}{% translate "Finance" %} / {% translate "Commissions" %} / {{ c.commande.reference }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Commission" %} <span class="num">{{ c.commande.reference }}</span></h1><p class="petit texte-sourdine">{% translate "Affilié" %} {{ c.affilie.code_public }} · {% translate "génération" %} {{ c.generation }} · {{ c.get_statut_display }}</p></div></div>
+{% include "workshop/commissions/_bandeau.html" %}
+<dl class="carte pile marge-haut">
+  <div><dt>{% translate "Règle (figée au calcul)" %}</dt><dd>{{ c.regle.version }} · {{ c.regle.taux_affiche }} · {% translate "délai" %} {{ c.regle.delai_validation_jours }} {% translate "j" %}</dd></div>
+  <div><dt>{% translate "Base initiale" %}</dt><dd class="num">{{ c.base_initiale|fcfa }}</dd></div>
+  <div><dt>{% translate "Montant initial / net" %}</dt><dd class="num">{{ c.montant_initial|fcfa }} / {{ c.montant_net|fcfa }}</dd></div>
+  <div><dt>{% translate "Éligible le / disponible à partir du" %}</dt><dd>{{ c.eligible_le|date:"j M Y H:i" }} / {{ c.disponible_a_partir_du|date:"j M Y H:i" }}</dd></div>
+  <div><dt>{% translate "Parts au ledger (attente, disponible, créance)" %}</dt><dd class="num">{{ parts.attente|fcfa }} · {{ parts.disponible|fcfa }} · {{ parts.creance|fcfa }}</dd></div>
+</dl>
+<section class="panneau marge-haut" aria-labelledby="t-e"><header><h2 id="t-e">{% translate "Écritures (append-only)" %}</h2></header><div class="corps tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Écritures" %}</caption>
+<thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Clé d’événement" %}</th><th scope="col">{% translate "Lignes" %}</th><th scope="col">{% translate "Motif" %}</th></tr></thead>
+<tbody>{% for e in ecritures %}<tr><td data-libelle="{% translate 'Date' %}">{{ e.cree_le|date:"j M Y H:i" }}</td><td data-libelle="{% translate 'Type' %}">{{ e.get_type_display }}{% if e.compensee %} ({% translate "compense" %} n° {{ e.compensee_id }}){% endif %}</td><td data-libelle="{% translate 'Clé d’événement' %}" class="num petit">{{ e.cle_evenement }}</td><td data-libelle="{% translate 'Lignes' %}"><ul class="petit">{% for l in e.lignes.all %}<li>{{ l.get_sens_display }} {{ l.compte.get_nature_display }} : {{ l.montant|fcfa }}</li>{% endfor %}</ul></td><td data-libelle="{% translate 'Motif' %}">{{ e.motif }}</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panneau marge-haut" aria-labelledby="t-h"><header><h2 id="t-h">{% translate "Historique" %}</h2></header><div class="corps"><ul>{% for h in historique %}<li class="petit">{{ h.cree_le|date:"j M Y H:i" }} · {{ h.de|default:"—" }} → {{ h.vers }} · {{ h.net_avant|fcfa }} → {{ h.net_apres|fcfa }} · {{ h.motif }}</li>{% endfor %}</ul></div></section>
+{% endblock %}

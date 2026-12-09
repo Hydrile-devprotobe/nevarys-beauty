@@ -9,6 +9,7 @@ from urllib.parse import quote
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
@@ -19,9 +20,18 @@ from core.reseau import ip_client
 from reservations import securite
 from storefront.views import _contexte
 
-from . import attribution, comptes, liens
-from .forms import CandidatureForm, ConnexionForm, LienForm, MotDePasseForm, ReauthForm
-from .models import LienAffilie, ParametresAffiliation, StatutAffilie
+from . import attribution, comptes, liens, recuperation
+from .forms import (
+    CandidatureForm,
+    CodeForm,
+    ConnexionForm,
+    EmailRecuperationForm,
+    LienForm,
+    MotDePasseForm,
+    NouveauMotDePasseForm,
+    ReauthForm,
+)
+from .models import LienAffilie, ParametresAffiliation, StatutAffilie, UsageDefi
 
 
 def _reseau(request):
@@ -259,7 +269,7 @@ def statistiques(request):
 @require_http_methods(["GET", "POST"])
 def securite_compte(request):
     a = request.affilie
-    mdp_form, reauth_form = MotDePasseForm(), ReauthForm()
+    mdp_form, reauth_form, code_form = MotDePasseForm(), ReauthForm(), CodeForm()
     if request.method == "POST":
         action = request.POST.get("action")
         if action == "reauth":
@@ -285,6 +295,29 @@ def securite_compte(request):
                         comptes.fermer_session(request)
                         messages.success(request, _("Mot de passe modifié. Reconnectez-vous."))
                         return redirect("affilie_connexion")
+        elif action == "verifier_email":
+            try:
+                recuperation.envoyer_verification_email(a, request.build_absolute_uri)
+                messages.info(request, _("Lien de confirmation adressé (canal simulé au LOT 05)."))
+            except recuperation.DefiRefuse as refus:
+                messages.error(request, refus.message)
+            return redirect("affilie_securite")
+        elif action == "envoyer_code":
+            try:
+                recuperation.envoyer_code_telephone(a)
+                messages.info(request, _("Code adressé par SMS simulé (aucun SMS réel au LOT 05)."))
+            except recuperation.DefiRefuse as refus:
+                messages.error(request, refus.message)
+            return redirect("affilie_securite")
+        elif action == "confirmer_code":
+            code_form = CodeForm(request.POST)
+            if code_form.is_valid():
+                try:
+                    recuperation.confirmer_code_telephone(a, code_form.cleaned_data["code"])
+                    messages.success(request, _("Numéro confirmé (canal simulé au LOT 05)."))
+                    return redirect("affilie_securite")
+                except recuperation.DefiRefuse as refus:
+                    code_form.add_error("code", refus.message)
         elif action == "deconnecter_partout":
             comptes.invalider_sessions(a.pk)
             comptes.fermer_session(request)
@@ -298,9 +331,45 @@ def securite_compte(request):
             "mdp_form": mdp_form,
             "reauth_form": reauth_form,
             "reauth_ok": comptes.reauth_recente(request),
+            "code_form": code_form,
             "rubrique": "securite",
         },
     )
+
+
+SEUIL_DETAIL_COMMISSIONS = 5  # comme les statistiques : pas de détail qui révélerait le sort d'une vente
+
+
+@actif_requis
+@require_http_methods(["GET"])
+def commissions_affilie(request):
+    """LOT 05 : SES commissions SIMULÉES seulement (soldes dérivés du ledger), aucun détail client, aucun retrait."""
+    from django.conf import settings
+    from django.core.paginator import Paginator
+
+    from commissions import services as commissions
+    from commissions.models import Commission, ParametresCommission
+
+    visible = settings.NEVARYS_COMMISSIONS_AFFILIES_SIMULATION and ParametresCommission.courants().programme_actif
+    contexte = {"affilie": request.affilie, "rubrique": "commissions", "visible": visible}
+    if visible:
+        qs = Commission.objects.filter(affilie=request.affilie).only(
+            "statut", "montant_net", "eligible_le", "disponible_a_partir_du"
+        )
+        nombre = qs.count()
+        contexte.update(
+            {
+                "soldes": commissions.soldes_affilie(request.affilie),
+                "nombre": nombre,
+                "detail": nombre >= SEUIL_DETAIL_COMMISSIONS,
+                "seuil": SEUIL_DETAIL_COMMISSIONS,
+                "page": Paginator(qs.order_by("-eligible_le", "-id"), 20).get_page(request.GET.get("page"))
+                if nombre >= SEUIL_DETAIL_COMMISSIONS
+                else None,
+                "regle": commissions.regle_applicable(timezone.now()),
+            }
+        )
+    return _page(request, "affiliation/commissions.html", contexte)
 
 
 @affilie_requis
@@ -313,6 +382,64 @@ def aide(request):
             "affilie": request.affilie,
             "rubrique": "aide",
             "capture_active": attribution.capture_active(),
-            "fenetre_jours": ParametresAffiliation.courants().fenetre_jours,
+            "fenetre": attribution.fenetre_effective_libelle(),
         },
     )
+
+
+# --- LOT 05 (R-53) : récupération du compte et vérifications (canaux SIMULÉS, réponses uniformes) -------------
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def mot_de_passe_oublie(request):
+    form = EmailRecuperationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        recuperation.demander_reinitialisation(form.cleaned_data["email"], _reseau(request), request.build_absolute_uri)
+        messages.info(
+            request,
+            _(
+                "Si un compte affilié correspond à cette adresse, un lien de réinitialisation valable une heure lui "
+                "a été adressé. Aucun canal réel n'est encore branché : en cas de besoin, écrivez à l'équipe."
+            ),
+        )
+        return redirect("affilie_connexion")
+    return _page(
+        request, "affiliation/mot_de_passe_oublie.html", {"form": form}, 200 if request.method == "GET" else 400
+    )
+
+
+@never_cache
+@sensitive_post_parameters("nouveau", "confirmation")
+@require_http_methods(["GET", "POST"])
+def reinitialiser(request, jeton):
+    form = NouveauMotDePasseForm(request.POST or None)
+    valide = recuperation.lien_valide(jeton, UsageDefi.REINITIALISATION)
+    if request.method == "POST" and valide and form.is_valid():
+        try:
+            recuperation.reinitialiser(jeton, form.cleaned_data["nouveau"])
+        except recuperation.DefiRefuse as refus:
+            form.add_error("nouveau" if refus.code == "mot_de_passe" else None, refus.message)
+        else:
+            comptes.fermer_session(request)
+            messages.success(request, _("Mot de passe modifié. Toutes vos sessions ont été fermées : connectez-vous."))
+            return redirect("affilie_connexion")
+    statut = 200 if request.method == "GET" and valide else 400
+    reponse = _page(request, "affiliation/reinitialiser.html", {"form": form, "valide": valide}, statut)
+    return reponse
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def verifier_email(request, jeton):
+    """Confirmation par bouton (POST) : un aperçu automatique du lien par une messagerie ne consomme rien."""
+    valide = recuperation.lien_valide(jeton, UsageDefi.VERIFICATION_EMAIL)
+    if request.method == "POST":
+        try:
+            recuperation.confirmer_email(jeton)
+        except recuperation.DefiRefuse as refus:
+            messages.error(request, refus.message)
+        else:
+            messages.success(request, _("Adresse e-mail confirmée (canal simulé au LOT 05)."))
+        return redirect("affilie_espace" if request.affilie else "affilie_connexion")
+    return _page(request, "affiliation/verifier_email.html", {"valide": valide}, 200 if valide else 400)

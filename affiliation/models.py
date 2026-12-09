@@ -100,6 +100,9 @@ class Affilie(models.Model):
     motif = models.CharField(_("motif de la dernière décision"), max_length=200, blank=True)
     # Révocation des sessions : incrémenté à chaque suspension, révocation, changement de mot de passe ou « partout ».
     version_session = models.PositiveIntegerField(default=1)
+    # LOT 05 (R-53) : preuve de possession par canal SIMULÉ — aucune vérification réelle n'est revendiquée.
+    email_verifie_le = models.DateTimeField(null=True, blank=True)
+    telephone_verifie_le = models.DateTimeField(null=True, blank=True)
     derniere_connexion = models.DateTimeField(null=True, blank=True)
     cree_le = models.DateTimeField(auto_now_add=True, db_index=True)
     maj_le = models.DateTimeField(auto_now=True)
@@ -279,3 +282,33 @@ class LimiteAffilie(models.Model):
 
 def jeton_prive():
     return uuid.uuid4().hex + secrets.token_hex(16)
+
+
+class UsageDefi(models.TextChoices):
+    REINITIALISATION = "reinit", _("Réinitialisation du mot de passe")
+    VERIFICATION_EMAIL = "verif_email", _("Vérification de l'adresse e-mail")
+    VERIFICATION_TELEPHONE = "verif_tel", _("Vérification du numéro de téléphone")
+
+
+class DefiAffilie(models.Model):
+    """LOT 05 (R-53) : jeton ou code à usage unique. Seule une empreinte HMAC est stockée (jamais le secret) ;
+    expiration courte, essais bornés, invalidation des défis précédents et à l'usage."""
+
+    affilie = models.ForeignKey(Affilie, on_delete=models.CASCADE, related_name="defis")
+    usage = models.CharField(max_length=12, choices=UsageDefi.choices)
+    empreinte = models.CharField(max_length=64, unique=True)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    expire_le = models.DateTimeField()
+    utilise_le = models.DateTimeField(null=True, blank=True)
+    invalide_le = models.DateTimeField(null=True, blank=True)
+    essais = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        indexes = [models.Index(fields=["affilie", "usage"])]
+
+    def __str__(self):
+        return f"Défi {self.usage} ({self.affilie_id})"
+
+    def actif(self, maintenant=None):
+        maintenant = maintenant or timezone.now()
+        return self.utilise_le is None and self.invalide_le is None and self.expire_le > maintenant

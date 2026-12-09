@@ -34,6 +34,7 @@ CLE_SESSION = "affilie_id"
 CLE_VERSION = "affilie_version"
 CLE_ACTIVITE = "affilie_activite"
 CLE_REAUTH = "affilie_reauth"
+CLE_DEBUT = "affilie_debut"  # R-59 : début de session, pour une durée ABSOLUE maximale
 VERSION_CHARTE = "pilote-2026-12"  # texte de la charte non publié : à valider (P-01, P-03) avant toute ouverture
 _FAUX_HACHAGE = make_password("nevarys-affilie-hachage-factice")
 
@@ -190,9 +191,13 @@ def authentifier(email, mot_de_passe, reseau):
     fenetre = _fenetre()
     maximum = settings.NEVARYS_AFFILIE_ECHECS_MAX
     # Incrément atomique AVANT la vérification (aucun dépassement par rafale) ; rendu en cas de succès.
-    admis_adresse = reserver("connexion", email, maximum, fenetre)
+    # R-59 : le blocage « par adresse » est compté par (adresse, réseau) pour qu'un tiers ne puisse pas bloquer le
+    # titulaire depuis un autre réseau ; un plafond par adresse, dix fois plus haut, borne les attaques distribuées.
+    cle_adresse = f"{email}|{reseau}"
+    admis_adresse = reserver("connexion", cle_adresse, maximum, fenetre)
+    admis_global = reserver("connexion-email", email, maximum * 10, fenetre)
     admis_reseau = reserver("connexion-reseau", reseau, maximum * 6, fenetre)
-    if not (admis_adresse and admis_reseau):
+    if not (admis_adresse and admis_global and admis_reseau):
         if admis_reseau:
             rendre("connexion-reseau", reseau)
         return None, "bride"
@@ -204,8 +209,9 @@ def authentifier(email, mot_de_passe, reseau):
         valide = affilie.verifier_mot_de_passe(mot_de_passe)
     if not valide:
         return None, "invalide"
-    reinitialiser_limite("connexion", email)
+    reinitialiser_limite("connexion", cle_adresse)
     rendre("connexion-reseau", reseau)
+    rendre("connexion-email", email)
     return affilie, "ok"
 
 
@@ -219,12 +225,13 @@ def ouvrir_session(request, affilie):
     request.session[CLE_VERSION] = affilie.version_session
     request.session[CLE_ACTIVITE] = maintenant
     request.session[CLE_REAUTH] = maintenant  # le mot de passe vient d'être saisi
+    request.session[CLE_DEBUT] = maintenant
     Affilie.objects.filter(pk=affilie.pk).update(derniere_connexion=timezone.now())
     request.affilie = affilie
 
 
 def fermer_session(request):
-    for cle in (CLE_SESSION, CLE_VERSION, CLE_ACTIVITE, CLE_REAUTH):
+    for cle in (CLE_SESSION, CLE_VERSION, CLE_ACTIVITE, CLE_REAUTH, CLE_DEBUT):
         request.session.pop(cle, None)
     request.affilie = None
 

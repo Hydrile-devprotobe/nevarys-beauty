@@ -1,0 +1,15 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Mot de passe oublié" %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <h1 class="titre-edito t-xl marge-haut">{% translate "Mot de passe oublié" %}</h1>
+  <p>{% translate "Indiquez l’adresse de votre compte affilié. La réponse est toujours la même, que l’adresse soit connue ou non." %}</p>
+  <div class="avis avis--info" role="note">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Pendant le pilote, aucun e-mail réel n’est envoyé : si vous ne recevez rien, écrivez à l’équipe depuis la page" %} <a href="{% url 'contact' %}">{% translate "Contact" %}</a>.</div></div>
+  <form method="post" class="carte pile" novalidate>
+    {% csrf_token %}{% include "customers/_erreurs.html" %}
+    {% include "storefront/achat/_champ.html" with champ=form.email %}
+    <button class="btn btn--or btn--bloc" type="submit">{% translate "Recevoir un lien de réinitialisation" %}</button>
+  </form>
+  <p class="petit"><a href="{% url 'affilie_connexion' %}">{% translate "Retour à la connexion" %}</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "workshop/base.html" %}{% load i18n catalogue %}
+{% block titre %}{% translate "Commissions (simulation)" %}{% endblock %}
+{% block fil %}{% translate "Finance" %} / {% translate "Commissions" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Commissions d’affiliation" %}</h1><p class="petit texte-sourdine">{% translate "Montants issus du sous-ledger en partie double ; aucune donnée client." %}</p></div></div>
+{% include "workshop/commissions/_bandeau.html" %}
+<dl class="ligne envelopper marge-haut">
+  <div class="carte"><dt>{% translate "En attente de validation" %}</dt><dd class="num">{{ totaux.attente|default:0|fcfa }}</dd></div>
+  <div class="carte"><dt>{% translate "Validées (non retirables)" %}</dt><dd class="num">{{ totaux.disponible|default:0|fcfa }}</dd></div>
+  <div class="carte"><dt>{% translate "Validations suspendues" %}</dt><dd class="num">{{ totaux.bloquees|default:0 }}</dd></div>
+</dl>
+{% if peut_traiter %}<form method="post" class="marge-haut">{% csrf_token %}<button class="btn" type="submit">{% translate "Traiter les événements (idempotent)" %}</button></form>{% endif %}
+<nav class="onglets marge-haut" aria-label="{% translate 'Filtrer par état' %}"><a href="?"{% if not filtre %} aria-current="page"{% endif %}>{% translate "Toutes" %}</a>{% for v, l in statuts %}<a href="?statut={{ v }}"{% if filtre == v %} aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}</nav>
+<div class="panneau tableau-cadre marge-haut"><table class="tableau empilable"><caption class="sr-only">{% translate "Commissions" %}</caption>
+<thead><tr><th scope="col">{% translate "Commande" %}</th><th scope="col">{% translate "Affilié" %}</th><th scope="col">{% translate "Règle" %}</th><th scope="col" class="num">{% translate "Initial" %}</th><th scope="col" class="num">{% translate "Net" %}</th><th scope="col">{% translate "État" %}</th><th scope="col">{% translate "Disponible à partir du" %}</th></tr></thead>
+<tbody>{% for c in page %}<tr><td data-libelle="{% translate 'Commande' %}" class="num"><a href="{% url 'workshop:commission' c.pk %}">{{ c.commande.reference }}</a></td><td data-libelle="{% translate 'Affilié' %}" class="num">{{ c.affilie.code_public }}</td><td data-libelle="{% translate 'Règle' %}">{{ c.regle.version }}</td><td data-libelle="{% translate 'Initial' %}" class="num">{{ c.montant_initial|fcfa }}</td><td data-libelle="{% translate 'Net' %}" class="num">{{ c.montant_net|fcfa }}</td><td data-libelle="{% translate 'État' %}">{{ c.get_statut_display }}{% if c.validation_bloquee %} · <em>{{ c.validation_bloquee }}</em>{% endif %}</td><td data-libelle="{% translate 'Disponible à partir du' %}">{{ c.disponible_a_partir_du|date:"j M Y" }}</td></tr>{% empty %}<tr><td colspan="7">{% translate "Aucune commission simulée." %}</td></tr>{% endfor %}</tbody></table></div>
+{% include "workshop/_pagination.html" %}
+{% endblock %}

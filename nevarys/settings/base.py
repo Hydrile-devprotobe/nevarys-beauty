@@ -280,6 +280,12 @@ NEVARYS_AFFILIE_FENETRE_MIN = env_int("NEVARYS_AFFILIE_FENETRE_MIN", 15)
 NEVARYS_AFFILIE_INACTIVITE_MINUTES = env_int("NEVARYS_AFFILIE_INACTIVITE_MINUTES", 30)
 NEVARYS_AFFILIE_REAUTH_MINUTES = env_int("NEVARYS_AFFILIE_REAUTH_MINUTES", 10)
 NEVARYS_AFFILIE_CANDIDATURES_PAR_RESEAU = env_int("NEVARYS_AFFILIE_CANDIDATURES_PAR_RESEAU", 5)
+# LOT 05 (R-53) : canal des messages d'affiliés. « aucun » = rien n'est envoyé (aucun canal réel n'est branché) ;
+# « simule » = boîte locale en mémoire (développement, tests, démonstration isolée seulement).
+NEVARYS_AFFILIE_CANAL = env("NEVARYS_AFFILIE_CANAL", "aucun")
+# LOT 05 : affichage des commissions SIMULÉES dans l'espace affilié (désactivé ; local et démonstration seulement).
+NEVARYS_COMMISSIONS_AFFILIES_SIMULATION = env_bool("NEVARYS_COMMISSIONS_AFFILIES_SIMULATION", False)
+NEVARYS_AFFILIE_SESSION_MAX_HEURES = env_int("NEVARYS_AFFILIE_SESSION_MAX_HEURES", 12)  # R-59 : durée absolue
 # Durées de conservation : 0 = non défini (rien n'est effacé). À fixer après validation juridique.
 NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS = env_int("NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS", 0)
 

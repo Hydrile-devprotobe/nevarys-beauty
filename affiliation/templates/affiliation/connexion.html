@@ -9,7 +9,7 @@
     {% include "storefront/achat/_champ.html" with champ=form.mot_de_passe %}
     <button class="btn btn--or btn--bloc" type="submit">{% translate "Se connecter" %}</button>
   </form>
-  <p class="petit">{% translate "Mot de passe oublié, ou accès impossible ? Il n’existe pas encore de réinitialisation automatique : écrivez à l’équipe depuis la page" %} <a href="{% url 'contact' %}">{% translate "Contact" %}</a>.</p>
+  <p class="petit"><a href="{% url 'affilie_mot_de_passe_oublie' %}">{% translate "Mot de passe oublié ?" %}</a> {% translate "Accès impossible : écrivez à l’équipe depuis la page" %} <a href="{% url 'contact' %}">{% translate "Contact" %}</a>.</p>
   <p class="petit"><a href="{% url 'affilie_candidature' %}">{% translate "Candidater" %}</a> · <a href="{% url 'affilies' %}">{% translate "Découvrir le programme" %}</a></p>
 </div>
 {% endblock %}
