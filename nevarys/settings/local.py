@@ -1,7 +1,7 @@
 """Développement local : beauty.localhost et workshop.localhost."""
 
 from .base import *  # noqa: F403
-from .env import database_from_env, env, env_int
+from .env import ajouter_alias_proprietaire, database_from_env, env, env_int
 
 NEVARYS_ENV = "local"
 DEBUG = True
@@ -12,7 +12,8 @@ NEVARYS_AFFILIE_CANAL = "simule"  # LOT 05 : messages d'affiliés simulés en m�
 NEVARYS_COMMISSIONS_AFFILIES_SIMULATION = True  # LOT 05 : bandeau « simulation » obligatoire
 NEVARYS_RESA_CLE_HMAC = env("NEVARYS_RESA_CLE_HMAC", "locale-resa-ne-pas-utiliser-ailleurs-0123456789abcdef")  # noqa: S105
 
-DATABASES = {"default": database_from_env("postgres://nevarys:nevarys-local@localhost:5432/nevarys")}
+_URL = "postgres://nevarys:nevarys-local@localhost:5432/nevarys"
+DATABASES = ajouter_alias_proprietaire({"default": database_from_env(_URL)})
 
 # Mail local : Mailpit si EMAIL_HOST est défini (Compose), sinon console.
 if env("EMAIL_HOST"):
