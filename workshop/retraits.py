@@ -147,7 +147,17 @@ def detail(request, pk):
         {
             "actif": "retraits",
             "d": demande,
-            "journal": demande.journal.select_related("par").order_by("cree_le", "id"),
+            "journal": [
+                {
+                    "cree_le": j.cree_le,
+                    "de": dict(StatutRetrait.choices).get(j.de, "") if j.de else "",
+                    "vers": dict(StatutRetrait.choices).get(j.vers, j.vers),
+                    "par": j.par_id,
+                    "par_libelle": j.par_libelle,
+                    "motif": j.motif,
+                }
+                for j in demande.journal.order_by("cree_le", "id")
+            ],
             "tentatives": demande.tentatives.order_by("rang"),
             "incidents": demande.incidents.order_by("-ouvert_le"),
             "ecritures": ecritures,

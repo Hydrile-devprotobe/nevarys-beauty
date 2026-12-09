@@ -15,7 +15,7 @@ export DJANGO_SETTINGS_MODULE=nevarys.settings.local
 export DATABASE_URL="postgres://nevarys:nevarys-local@$HOTE:5432/$SRC"
 export PGPASSWORD="${PGPASSWORD:-nevarys-local}"
 MANAGE=(uv run --frozen python manage.py)
-PFX=(${PSQL_PREFIXE:-})
+read -r -a PFX <<<"${PSQL_PREFIXE:-}"
 psql_() { "${PFX[@]}" psql -h "$HOTE" -U nevarys -v ON_ERROR_STOP=1 -qAt "$@"; }
 avant_lot04() {
   "${MANAGE[@]}" migrate affiliation zero --noinput -v0
