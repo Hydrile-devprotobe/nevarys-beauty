@@ -276,7 +276,7 @@ export function PaymentScreen({ route, navigation }: Props<'Payment'>) {
     </View>
     <Group>
       <Row title="Référence" value={order.reference} /><Row title="Montant" value={fcfa(order.amount)} />
-      <Row title="Livraison" value={order.fulfillment === 'delivered' ? 'Livrée' : order.fulfillment === 'shipped' ? 'Expédiée' : order.fulfillment === 'preparing' ? 'En préparation' : '—'} last />
+      <Row title="Livraison" value={order.fulfillment === 'delivered' ? 'Livrée' : order.fulfillment === 'shipped' ? 'Expédiée' : order.fulfillment === 'returned' ? 'Retournée au dépôt' : order.fulfillment === 'preparing' ? 'En préparation' : '—'} last />
     </Group>
     {message ? <T color={colors.error} accessibilityLiveRegion="polite">{message}</T> : null}
     <T v="small">Le paiement est confirmé uniquement lorsque NÉVARYS l’a vérifié auprès du prestataire. Conservez la référence {order.reference}.</T>

@@ -55,6 +55,8 @@ class StatutLogistique(models.TextChoices):
     EXPEDIEE = "expediee", _("Expédiée")
     LIVREE = "livree", _("Livrée")
     BLOQUEE = "bloquee", _("Préparation bloquée")
+    # LOT 04 (R-49) : colis revenu au dépôt après un retour de livraison. Ni remboursement ni paiement.
+    RETOURNEE = "retournee", _("Retournée au dépôt")
 
 
 class Canal(models.TextChoices):

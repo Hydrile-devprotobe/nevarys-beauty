@@ -19,7 +19,9 @@ from livraisons.models import (
     Coursier,
     Encaissement,
     ModeDeclare,
+    NatureEcart,
     Preuve,
+    ResolutionEcart,
     Resultat,
     StatutCorrection,
     StatutEncaissement,
@@ -206,7 +208,13 @@ def encaissements(request):
     if request.method == "POST":
         action = request.POST.get("action", "")
         try:
-            if action == "decider":
+            if action == "decider_resolution":
+                ls.decider_resolution_ecart(
+                    _entier(request.POST.get("resolution")),
+                    acteur=u,
+                    approuver=request.POST.get("decision") == "approuver",
+                )
+            elif action == "decider":
                 ls.decider_correction(
                     _entier(request.POST.get("correction")),
                     acteur=u,
@@ -218,6 +226,13 @@ def encaissements(request):
                     ls.verifier(commande.pk, acteur=u, montant_recu=_entier(request.POST.get("montant_recu")))
                 elif action == "rapprocher":
                     ls.rapprocher(commande.pk, acteur=u, reference=request.POST.get("reference", ""))
+                elif action == "resoudre":
+                    ls.demander_resolution_ecart(
+                        commande.pk,
+                        acteur=u,
+                        nature=request.POST.get("nature", ""),
+                        motif=request.POST.get("motif", ""),
+                    )
                 elif action == "corriger":
                     ls.demander_correction(
                         commande.pk,
@@ -227,8 +242,8 @@ def encaissements(request):
                     )
                 else:
                     raise ls.LivraisonRefusee("action", _("Action inconnue."))
-        except CorrectionEncaissement.DoesNotExist:
-            messages.error(request, _("Correction introuvable."))
+        except (CorrectionEncaissement.DoesNotExist, ResolutionEcart.DoesNotExist):
+            messages.error(request, _("Correction ou résolution introuvable."))
         except ls.LivraisonRefusee as refus:
             if refus.code == "permission":
                 raise PermissionDenied from refus
@@ -240,12 +255,19 @@ def encaissements(request):
     qs = Encaissement.objects.select_related("commande", "declare_par", "verifie_par", "rapproche_par")
     if filtre in StatutEncaissement.values:
         qs = qs.filter(statut=filtre)
+    page = list(qs[:PAR_PAGE])
+    suspendus = {e.pk: ls.diagnostic_separation(e) for e in page if e.statut in ("declare", "verifie", "ecart")}
     return render(
         request,
         "workshop/livraisons/encaissements.html",
         {
             "actif": "encaissements",
-            "encaissements": qs[:PAR_PAGE],
+            "encaissements": page,
+            "suspendus": {k: v for k, v in suspendus.items() if v},
+            "natures": NatureEcart.choices,
+            "resolutions": ResolutionEcart.objects.filter(statut=StatutCorrection.DEMANDEE).select_related(
+                "encaissement__commande", "demandee_par"
+            ),
             "filtre": filtre,
             "statuts": StatutEncaissement.choices,
             "corrections": CorrectionEncaissement.objects.filter(statut=StatutCorrection.DEMANDEE).select_related(

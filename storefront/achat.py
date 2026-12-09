@@ -45,6 +45,7 @@ LIVRAISON_PUBLIQUE = {
     "en_preparation": "preparing",
     "expediee": "shipped",
     "livree": "delivered",
+    "retournee": "returned",  # LOT 04 (R-49) : colis revenu au dépôt ; ni remboursement ni paiement
 }
 
 
@@ -315,6 +316,9 @@ def commande(request):
             request.session.pop("code_promo", None)
             request.session.pop("carte_cadeau", None)
             _memoriser(request, nouvelle)
+            from affiliation import attribution
+
+            attribution.attribuer_depuis_session(request, commande=nouvelle)  # LOT 04 : ne lève jamais
             a_payer = paiements.tentative_active(nouvelle) or nouvelle.tentatives.first()
             if a_payer is None:  # intégralement réglée par carte cadeau
                 return redirect("suivi", jeton=commandes.jeton_de(nouvelle))

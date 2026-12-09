@@ -16,8 +16,8 @@ DEBUG = False
 
 _erreurs = []
 
-if NEVARYS_ENV not in {"production", "recette"}:
-    _erreurs.append("NEVARYS_ENV doit valoir production ou recette.")
+if NEVARYS_ENV not in {"production", "recette", "demo"}:  # LOT 04 (revue M-6) : « demo » admis pour LOT 08
+    _erreurs.append("NEVARYS_ENV doit valoir production, recette ou demo.")
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", "")
 if len(SECRET_KEY) < 50 or SECRET_KEY.startswith("django-insecure") or len(set(SECRET_KEY)) < 10:
@@ -63,7 +63,7 @@ if NEVARYS_PAIEMENT_ADAPTATEUR == "notchpay":
             _erreurs.append(f"{_nom} manquante pour l'adaptateur Notch Pay.")
     # Notch Pay délivre des clés de test « pk_test.… » (point) ou « pk_test_… » (tiret bas).
     _test = env("NOTCHPAY_PUBLIC_KEY", "").startswith(("pk_test_", "pk_test."))
-    if NEVARYS_ENV == "recette" and env("NOTCHPAY_PUBLIC_KEY") and not _test:
+    if NEVARYS_ENV in ("recette", "demo") and env("NOTCHPAY_PUBLIC_KEY") and not _test:
         _erreurs.append("La recette n'accepte que des clés Notch Pay de test (pk_test., sk_test., hsk_test.).")
     if NEVARYS_ENV == "production" and _test:
         _erreurs.append("La production refuse les clés Notch Pay de test.")

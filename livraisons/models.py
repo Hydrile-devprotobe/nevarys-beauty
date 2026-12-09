@@ -117,6 +117,8 @@ class StatutEncaissement(models.TextChoices):
     ECART = "ecart", _("Écart à traiter")
     REFUSE = "refuse", _("Refus du client : rien n'est dû")
     RETOURNE = "retourne", _("Colis retourné : rien n'est dû")
+    # LOT 04 (R-48) : écart résolu par décision motivée à double validation ; l'historique reste intact.
+    ECART_CLOS = "ecart_clos", _("Écart résolu (décision motivée)")
 
 
 class ModeDeclare(models.TextChoices):
@@ -203,3 +205,43 @@ class CorrectionEncaissement(models.Model):
 
     def __str__(self):
         return f"correction {self.pk} ({self.statut})"
+
+
+class NatureEcart(models.TextChoices):
+    """Décision de clôture d'un écart simulé. Aucune de ces natures ne marque la commande payée, ne crée de dette
+    automatique ni de remboursement automatique : la décision est un constat motivé, la suite est manuelle."""
+
+    MANQUANT_ACCEPTE = "manquant_accepte", _("Manquant constaté et pris en charge par l'entreprise")
+    A_RECOUVRER = "a_recouvrer", _("Manquant à recouvrer hors plateforme")
+    EXCEDENT_A_RENDRE = "excedent_a_rendre", _("Excédent à restituer manuellement")
+
+
+class ResolutionEcart(models.Model):
+    """R-48 : résolution motivée d'un écart d'encaissement (simulé). Demandeur ≠ approbateur ≠ déclarant ≠ vérificateur,
+    écart conservé en entier (signé), jamais supprimée, une seule en attente par encaissement."""
+
+    encaissement = models.ForeignKey(Encaissement, on_delete=models.PROTECT, related_name="resolutions")
+    nature = models.CharField(_("nature"), max_length=20, choices=NatureEcart.choices)
+    ecart = models.IntegerField(_("écart constaté (XAF, reçu − dû, signé)"))
+    motif = models.CharField(_("motif"), max_length=200)
+    statut = models.CharField(max_length=10, choices=StatutCorrection.choices, default=StatutCorrection.DEMANDEE)
+    demandee_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    demandee_le = models.DateTimeField(auto_now_add=True)
+    decidee_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    decidee_le = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-demandee_le"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["encaissement"],
+                condition=models.Q(statut="demandee"),
+                name="une_resolution_en_attente_par_encaissement",
+            ),
+            models.CheckConstraint(condition=~models.Q(ecart=0), name="resolution_ecart_non_nul"),
+        ]
+
+    def __str__(self):
+        return f"résolution {self.pk} ({self.statut})"

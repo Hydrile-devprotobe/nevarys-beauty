@@ -21,7 +21,7 @@ const PAIEMENT: Record<PaymentStatus, { label: string; tone: 'gold' | 'ok' | 'er
   expired: { label: 'Paiement expiré', tone: 'error' }, review: { label: 'Paiement en vérification', tone: 'muted' },
 };
 const LOGISTIQUE: Record<string, string> = {
-  aucune: 'Non lancée', a_preparer: 'À préparer', en_preparation: 'En préparation', expediee: 'Expédiée', livree: 'Livrée', bloquee: 'Préparation bloquée',
+  aucune: 'Non lancée', a_preparer: 'À préparer', en_preparation: 'En préparation', expediee: 'Expédiée', livree: 'Livrée', bloquee: 'Préparation bloquée', retournee: 'Retournée au dépôt',
 };
 const SAV_STATUT: Record<string, string> = { ouverte: 'Reçue', en_cours: 'En cours de traitement', retour_attendu: 'Retour attendu', retour_recu: 'Retour reçu', cloturee: 'Clôturée', refusee: 'Refusée' };
 

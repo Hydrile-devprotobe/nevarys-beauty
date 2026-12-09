@@ -16,6 +16,8 @@ from livraisons.models import (
     Coursier,
     Encaissement,
     Livraison,
+    NatureEcart,
+    ResolutionEcart,
     StatutCorrection,
     StatutEncaissement,
     StatutLivraison,
@@ -102,6 +104,23 @@ class DrapeauDesactive(Base):
         )
         self.assertNotEqual(resultat.returncode, 0)
         self.assertIn("NEVARYS_COD_SIMULATION", resultat.stderr)
+
+    def test_environnement_demo_admis_et_seul_a_accepter_la_simulation(self):
+        """LOT 04 (revue M-6) : « demo » est une valeur admise ; la simulation d'encaissement n'y est plus refusée."""
+        import subprocess
+        import sys
+
+        env = {
+            "NEVARYS_ENV": "demo",
+            "NEVARYS_COD_SIMULATION": "1",
+            "DJANGO_SETTINGS_MODULE": "nevarys.settings.production",
+            "PATH": "/usr/bin:/bin",
+        }
+        resultat = subprocess.run(
+            [sys.executable, "-c", "import django; django.setup()"], env=env, capture_output=True, text=True
+        )
+        self.assertNotIn("NEVARYS_ENV doit valoir", resultat.stderr)
+        self.assertNotIn("n'est admis qu'en démonstration isolée", resultat.stderr)
 
 
 @override_settings(NEVARYS_COD_SIMULATION=True)
@@ -432,3 +451,199 @@ class EcransFinanceEtLivraison(Base):
             "/finance/encaissements/", {"action": "verifier", "commande": self.commande.reference, "montant_recu": "1"}
         )
         self.assertEqual(reponse.status_code, 403)
+
+
+@override_settings(NEVARYS_COD_SIMULATION=True)
+class Lot04PhaseA(Base):
+    """LOT 04, phase A : R-48 (résolution d'écart), R-49 (état logistique après retour), R-50 (séparation)."""
+
+    def _ecart(self, manque=500):
+        self.expedier()
+        self.livrer()
+        total = self.commande.total
+        ls.declarer(self.commande.pk, acteur=self.log, montant=total, mode="especes", cle="d1")
+        ls.verifier(self.commande.pk, acteur=self.fin1, montant_recu=total - manque)
+        return Encaissement.objects.get()
+
+    def test_r48_resolution_motivee_a_double_validation_sans_paiement_ni_dette(self):
+        enc = self._ecart()
+        with self.assertRaises(ls.LivraisonRefusee) as e:  # motif trop court
+            ls.demander_resolution_ecart(
+                self.commande.pk, acteur=self.fin1, nature=NatureEcart.A_RECOUVRER, motif="court"
+            )
+        self.assertEqual(e.exception.code, "motif")
+        with self.assertRaises(ls.LivraisonRefusee) as e:  # un manquant n'est pas un excédent
+            ls.demander_resolution_ecart(
+                self.commande.pk,
+                acteur=self.fin1,
+                nature=NatureEcart.EXCEDENT_A_RENDRE,
+                motif="Excédent invraisemblable ici",
+            )
+        self.assertEqual(e.exception.code, "nature")
+        with self.assertRaises(ls.LivraisonRefusee) as e:  # le déclarant ne résout pas son propre écart
+            ls.demander_resolution_ecart(
+                self.commande.pk,
+                acteur=self.log,
+                nature=NatureEcart.A_RECOUVRER,
+                motif="Écart à recouvrer auprès du livreur",
+            )
+        self.assertIn(e.exception.code, ("permission", "separation"))
+        res = ls.demander_resolution_ecart(
+            self.commande.pk,
+            acteur=self.fin1,
+            nature=NatureEcart.A_RECOUVRER,
+            motif="Manquant à recouvrer, constaté au recomptage",
+        )
+        self.assertEqual(res.ecart, -500)
+        with self.assertRaises(ls.LivraisonRefusee) as e:  # une seule résolution en attente
+            ls.demander_resolution_ecart(
+                self.commande.pk,
+                acteur=self.fin2,
+                nature=NatureEcart.MANQUANT_ACCEPTE,
+                motif="Deuxième demande en double ici",
+            )
+        self.assertEqual(e.exception.code, "attente")
+        with self.assertRaises(ls.LivraisonRefusee) as e:  # le demandeur ne décide pas
+            ls.decider_resolution_ecart(res.pk, acteur=self.fin1, approuver=True)
+        self.assertEqual(e.exception.code, "separation")
+        ls.decider_resolution_ecart(res.pk, acteur=self.fin2, approuver=True)
+        enc.refresh_from_db()
+        res.refresh_from_db()
+        self.assertEqual(enc.statut, StatutEncaissement.ECART_CLOS)
+        self.assertEqual(res.statut, StatutCorrection.APPROUVEE)
+        self.assertEqual((enc.montant_declare, enc.montant_recu), (self.commande.total, self.commande.total - 500))
+        self.commande.refresh_from_db()
+        self.assertEqual(self.commande.statut_paiement, StatutPaiement.EN_ATTENTE)  # jamais marquée payée
+        self.assertFalse(self.commande.remboursements.exists())
+        self.assertTrue(
+            AuditEvent.objects.filter(
+                action=AuditEvent.Action.ENCAISSEMENT, details__operation="resolution_approuvee"
+            ).exists()
+        )
+        with self.assertRaises(ls.LivraisonRefusee):  # état terminal : ni rapprochement ni nouvelle résolution
+            ls.rapprocher(self.commande.pk, acteur=self.fin2, reference="BORD-1")
+        with self.assertRaises(ls.LivraisonRefusee):
+            ls.decider_resolution_ecart(res.pk, acteur=self.fin2, approuver=False)
+
+    def test_r48_refus_laisse_l_ecart_ouvert_et_historique_conserve(self):
+        enc = self._ecart()
+        res = ls.demander_resolution_ecart(
+            self.commande.pk,
+            acteur=self.fin1,
+            nature=NatureEcart.MANQUANT_ACCEPTE,
+            motif="Manquant pris en charge par l'entreprise",
+        )
+        ls.decider_resolution_ecart(res.pk, acteur=self.fin2, approuver=False)
+        enc.refresh_from_db()
+        self.assertEqual(enc.statut, StatutEncaissement.ECART)
+        self.assertEqual(ResolutionEcart.objects.count(), 1)  # jamais supprimée
+        again = ls.demander_resolution_ecart(
+            self.commande.pk,
+            acteur=self.fin1,
+            nature=NatureEcart.A_RECOUVRER,
+            motif="Nouvelle demande après refus motivée",
+        )
+        self.assertEqual(again.statut, StatutCorrection.DEMANDEE)
+
+    def test_r48_ecart_modifie_entre_demande_et_decision_refuse(self):
+        enc = self._ecart()
+        res = ls.demander_resolution_ecart(
+            self.commande.pk,
+            acteur=self.fin1,
+            nature=NatureEcart.A_RECOUVRER,
+            motif="Manquant à recouvrer hors plateforme",
+        )
+        Encaissement.objects.filter(pk=enc.pk).update(montant_recu=enc.montant_recu + 100)
+        with self.assertRaises(ls.LivraisonRefusee) as e:
+            ls.decider_resolution_ecart(res.pk, acteur=self.fin2, approuver=True)
+        self.assertEqual(e.exception.code, "concurrence")
+
+    def test_r48_desactive_sans_simulation(self):
+        enc = self._ecart()
+        with override_settings(NEVARYS_COD_SIMULATION=False):
+            with self.assertRaises(ls.LivraisonRefusee) as e:
+                ls.demander_resolution_ecart(
+                    self.commande.pk,
+                    acteur=self.fin1,
+                    nature=NatureEcart.A_RECOUVRER,
+                    motif="Manquant à recouvrer hors plateforme",
+                )
+        self.assertEqual(e.exception.code, "desactive")
+        enc.refresh_from_db()
+        self.assertEqual(enc.statut, StatutEncaissement.ECART)
+
+    def test_r49_commande_retournee_apres_retour_sans_paiement_ni_remboursement(self):
+        self.expedier()
+        self.assertEqual(self.commande.statut_logistique, StatutLogistique.EXPEDIEE)
+        ls.enregistrer_tentative(self.commande.pk, acteur=self.log, resultat="refus", cle="t1")
+        ls.organiser_retour(self.commande.pk, acteur=self.log, motif="Refus à la porte")
+        self.commande.refresh_from_db()
+        self.assertEqual(self.commande.statut_logistique, StatutLogistique.EXPEDIEE)  # retour en cours seulement
+        ls.recevoir_retour(self.commande.pk, acteur=self.log, conforme=True, motif="Scellé intact, contrôlé")
+        self.commande.refresh_from_db()
+        self.assertEqual(self.commande.statut_logistique, StatutLogistique.RETOURNEE)
+        self.assertEqual(self.commande.statut_paiement, StatutPaiement.EN_ATTENTE)
+        self.assertFalse(self.commande.remboursements.exists())
+        self.assertEqual(stock(self.variante), (10, 0))
+        # plus d'expédition ni de livraison sur cette commande
+        nav = client_workshop()
+        connecter(nav, self.log)
+        nav.post(f"/commandes/{self.commande.reference}/", {"action": "expedier", "exp-transporteur": "LIV-01"})
+        self.commande.refresh_from_db()
+        self.assertEqual(self.commande.statut_logistique, StatutLogistique.RETOURNEE)
+
+    def test_r49_retour_non_conforme_aussi_retournee_sans_stock(self):
+        self.expedier()
+        ls.enregistrer_tentative(self.commande.pk, acteur=self.log, resultat="absent", cle="t1")
+        ls.organiser_retour(self.commande.pk, acteur=self.log, motif="Trois rappels sans réponse")
+        ls.recevoir_retour(self.commande.pk, acteur=self.log, conforme=False, motif="Emballage écrasé")
+        self.commande.refresh_from_db()
+        self.assertEqual(self.commande.statut_logistique, StatutLogistique.RETOURNEE)
+        self.assertEqual(stock(self.variante), (8, 0))
+
+    def test_r50_separation_impossible_suspend_sans_contournement_et_le_dit(self):
+        # une seule personne Finance : après sa vérification, plus personne ne peut rapprocher
+        Livraison  # noqa: B018
+        self.expedier()
+        self.livrer()
+        total = self.commande.total
+        ls.declarer(self.commande.pk, acteur=self.log, montant=total, mode="especes", cle="d1")
+        self.fin2.is_active = False
+        self.fin2.save()
+        ls.verifier(self.commande.pk, acteur=self.fin1, montant_recu=total)
+        enc = Encaissement.objects.get()
+        self.assertEqual(ls.diagnostic_separation(enc), "rapprochement")
+        with self.assertRaises(ls.LivraisonRefusee) as e:
+            ls.rapprocher(self.commande.pk, acteur=self.fin1, reference="BORD-1")
+        self.assertEqual(e.exception.code, "separation")
+        enc.refresh_from_db()
+        self.assertEqual(enc.statut, StatutEncaissement.VERIFIE)  # rien n'a bougé
+        self.fin2.is_active = True
+        self.fin2.save()
+        self.assertFalse(ls.diagnostic_separation(Encaissement.objects.get()))
+
+    def test_r48_par_les_ecrans(self):
+        enc = self._ecart()
+        n1 = client_workshop()
+        connecter(n1, self.fin1)
+        n1.post(
+            "/finance/encaissements/",
+            {
+                "action": "resoudre",
+                "commande": self.commande.reference,
+                "nature": "a_recouvrer",
+                "motif": "Manquant à recouvrer hors plateforme",
+            },
+        )
+        res = ResolutionEcart.objects.get()
+        page = n1.get("/finance/encaissements/")
+        self.assertContains(page, "Résolutions d’écart à décider")
+        self.assertNotContains(page, 'name="action" value="decider_resolution"')  # le demandeur ne voit pas le bouton
+        n2 = client_workshop()
+        connecter(n2, self.fin2)
+        self.assertContains(n2.get("/finance/encaissements/"), 'name="action" value="decider_resolution"')
+        n2.post(
+            "/finance/encaissements/", {"action": "decider_resolution", "resolution": res.pk, "decision": "approuver"}
+        )
+        enc.refresh_from_db()
+        self.assertEqual(enc.statut, StatutEncaissement.ECART_CLOS)

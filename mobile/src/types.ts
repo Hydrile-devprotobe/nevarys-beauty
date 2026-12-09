@@ -69,7 +69,7 @@ export type Subscription = {
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired' | 'review';
 export type OrderRef = {
   id: string; reference: string; token: string; status: PaymentStatus; amount: number; currency: 'XAF';
-  paymentUrl?: string; fulfillment?: 'preparing' | 'shipped' | 'delivered';
+  paymentUrl?: string; fulfillment?: 'preparing' | 'shipped' | 'delivered' | 'returned';
 };
 export type QuoteLineInput = { sku: string; quantity: number; selection?: string[]; personalization?: { message?: string; destinataire?: string } };
 export type QuoteInput = { lines: QuoteLineInput[]; zoneId?: string; promoCode?: string; giftCardCode?: string; email?: string };

@@ -19,7 +19,9 @@ from .models import (
     Encaissement,
     Livraison,
     ModeDeclare,
+    NatureEcart,
     Preuve,
+    ResolutionEcart,
     Resultat,
     StatutCorrection,
     StatutEncaissement,
@@ -305,6 +307,12 @@ def recevoir_retour(commande_id, *, acteur, conforme, motif):
         livraison.retour_recu_le, livraison.retour_recu_par = timezone.now(), acteur
         livraison.retour_remis_en_stock = bool(conforme)
         livraison.save(update_fields=["statut", "retour_recu_le", "retour_recu_par", "retour_remis_en_stock", "maj_le"])
+        # R-49 : la commande ne reste plus « Expédiée » : elle est « Retournée au dépôt ». Ce changement ne touche NI le
+        # paiement, NI un remboursement (axes séparés) ; aucune réexpédition de la même commande (le stock affecté a
+        # été consommé à l'expédition) : un nouvel envoi passe par une nouvelle commande, décision de l'équipe.
+        if commande.statut_logistique == StatutLogistique.EXPEDIEE:
+            commande.statut_logistique = StatutLogistique.RETOURNEE
+            commande.save(update_fields=["statut_logistique"])
         if conforme:
             for variante_id, quantite in _besoins(commande):
                 stock.ajuster(
@@ -553,3 +561,123 @@ def decider_correction(correction_id, *, acteur, approuver):
             apres=correction.apres,
         )
     return correction
+
+
+# --- R-48 : résolution motivée des écarts (simulation) ------------------------------------------------------------
+
+
+def demander_resolution_ecart(commande_id, *, acteur, nature, motif):
+    """Demande de clôture d'un écart. Rien n'est marqué payé, aucune dette ni aucun remboursement n'est créé."""
+    _exiger_simulation()
+    _exiger(acteur, "accounts.gerer_encaissements")
+    motif = _texte(motif, 200)
+    if len(motif) < 20:
+        raise LivraisonRefusee("motif", _("Motif détaillé obligatoire (20 caractères minimum)."))
+    if nature not in NatureEcart.values:
+        raise LivraisonRefusee("nature", _("Nature de résolution inconnue."))
+    with transaction.atomic():
+        commande, _l, encaissement = _verrouiller_encaissement(commande_id)
+        if encaissement.statut != StatutEncaissement.ECART:
+            raise LivraisonRefusee("etat", _("Résolution possible seulement pour un écart à traiter."))
+        if encaissement.corrections.filter(statut=StatutCorrection.DEMANDEE).exists():
+            raise LivraisonRefusee("attente", _("Une correction attend déjà une décision."))
+        if encaissement.resolutions.filter(statut=StatutCorrection.DEMANDEE).exists():
+            raise LivraisonRefusee("attente", _("Une résolution attend déjà une décision."))
+        ecart = encaissement.ecart
+        if not ecart:
+            raise LivraisonRefusee("etat", _("Aucun écart à résoudre."))
+        if nature == NatureEcart.EXCEDENT_A_RENDRE and ecart < 0:
+            raise LivraisonRefusee("nature", _("Un manquant ne peut pas être traité comme un excédent."))
+        if nature != NatureEcart.EXCEDENT_A_RENDRE and ecart > 0:
+            raise LivraisonRefusee("nature", _("Un excédent se résout par une restitution manuelle."))
+        if acteur.pk == encaissement.declare_par_id:
+            raise LivraisonRefusee(
+                "separation",
+                _("Séparation des tâches : le déclarant ne résout pas son écart. Opération suspendue."),
+            )
+        resolution = ResolutionEcart.objects.create(
+            encaissement=encaissement, nature=nature, ecart=ecart, motif=motif, demandee_par=acteur
+        )
+        journaliser(
+            AuditEvent.Action.ENCAISSEMENT,
+            acteur=acteur,
+            cible=commande,
+            operation="resolution_demandee",
+            nature=nature,
+            ecart=ecart,
+            motif=motif,
+        )
+    return resolution
+
+
+def decider_resolution_ecart(resolution_id, *, acteur, approuver):
+    _exiger_simulation()
+    _exiger(acteur, "accounts.approuver_corrections")
+    with transaction.atomic():
+        commande_id = ResolutionEcart.objects.values_list("encaissement__commande_id", flat=True).get(pk=resolution_id)
+        commande, _l, encaissement = _verrouiller_encaissement(commande_id)
+        resolution = ResolutionEcart.objects.select_for_update().get(pk=resolution_id)
+        if resolution.statut != StatutCorrection.DEMANDEE:
+            raise LivraisonRefusee("etat", _("Résolution déjà décidée."))
+        interdits = {resolution.demandee_par_id, encaissement.declare_par_id, encaissement.verifie_par_id}
+        if acteur.pk in interdits:
+            raise LivraisonRefusee(
+                "separation",
+                _("Séparation des tâches : demandeur, déclarant ou vérificateur ne décide pas. Opération suspendue."),
+            )
+        resolution.decidee_par, resolution.decidee_le = acteur, timezone.now()
+        if approuver:
+            if encaissement.statut != StatutEncaissement.ECART or encaissement.ecart != resolution.ecart:
+                raise LivraisonRefusee("concurrence", _("L'écart a changé depuis la demande : refaites-la."))
+            resolution.statut = StatutCorrection.APPROUVEE
+            encaissement.statut = StatutEncaissement.ECART_CLOS
+            encaissement.save()
+            _evenement(
+                commande,
+                "ecart_resolu",
+                _("Écart d'encaissement résolu (simulation) : %(n)s") % {"n": resolution.get_nature_display()},
+                acteur,
+            )
+        else:
+            resolution.statut = StatutCorrection.REFUSEE
+        resolution.save()
+        journaliser(
+            AuditEvent.Action.ENCAISSEMENT,
+            acteur=acteur,
+            cible=commande,
+            operation="resolution_approuvee" if approuver else "resolution_refusee",
+            nature=resolution.nature,
+            ecart=resolution.ecart,
+        )
+    return resolution
+
+
+# --- R-50 : la séparation des tâches peut-elle s'appliquer ? ----------------------------------------------------
+
+
+def personnes_distinctes(encaissement, permission, exclus):
+    """Nombre de comptes actifs, autres que ceux déjà intervenus, qui ont la permission : 0 = opération suspendue
+    faute de personnes distinctes (R-50). Aucun contrôle compensatoire n'est appliqué sans autorisation explicite."""
+    from django.contrib.auth import get_user_model
+
+    candidats = get_user_model().objects.filter(is_active=True).exclude(pk__in=[e for e in exclus if e])
+    return sum(1 for u in candidats if u.has_perm(permission))
+
+
+def diagnostic_separation(encaissement):
+    """Pour l'écran Finance : ce qui est suspendu faute de personnes distinctes, sans rien contourner."""
+    d, v = encaissement.declare_par_id, encaissement.verifie_par_id
+    if encaissement.statut == StatutEncaissement.DECLARE:
+        return personnes_distinctes(encaissement, "accounts.gerer_encaissements", [d]) == 0 and "verification"
+    if encaissement.statut == StatutEncaissement.VERIFIE:
+        exclus = {d, v}
+        exclus |= set(
+            encaissement.corrections.filter(statut=StatutCorrection.APPROUVEE).values_list("demandee_par_id", flat=True)
+        )
+        exclus |= set(
+            encaissement.corrections.filter(statut=StatutCorrection.APPROUVEE).values_list("decidee_par_id", flat=True)
+        )
+        return personnes_distinctes(encaissement, "accounts.gerer_encaissements", exclus) == 0 and "rapprochement"
+    if encaissement.statut == StatutEncaissement.ECART:
+        return personnes_distinctes(encaissement, "accounts.approuver_corrections", [d, v]) == 0 and "decision"
+    return False
