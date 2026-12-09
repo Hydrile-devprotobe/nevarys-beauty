@@ -17,9 +17,9 @@
 </section>
 <section class="carte pile" aria-labelledby="t-hist"><h2 id="t-hist">{% translate "Historique" %}</h2>
   {% if detail %}
-  <div class="tableau-cadre"><table class="tableau"><caption class="sr-only">{% translate "Commissions simulées" %}</caption>
-  <thead><tr><th scope="col">{% translate "Mois" %}</th><th scope="col">{% translate "État" %}</th><th scope="col" class="num">{% translate "Montant net (simulé)" %}</th></tr></thead>
-  <tbody>{% for c in page %}<tr><td>{{ c.eligible_le|date:"F Y" }}</td><td>{{ c.get_statut_display }}{% if c.gelee_le %} · {% translate "suspendue pour vérification" %}{% endif %}</td><td class="num">{{ c.montant_net|fcfa }}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Commissions simulées" %}</caption>
+  <thead><tr><th scope="col">{% translate "Mois d’éligibilité" %}</th><th scope="col">{% translate "État" %}</th><th scope="col" class="num">{% translate "Montant net (simulé)" %}</th></tr></thead>
+  <tbody>{% for c in page %}<tr><td data-libelle="{% translate 'Mois d’éligibilité' %}">{{ c.eligible_le|date:"F Y" }}</td><td data-libelle="{% translate 'État' %}">{{ c.get_statut_display }}{% if c.gelee_le or c.validation_bloquee %} · {% translate "validation suspendue, examen par l’équipe" %}{% endif %}</td><td data-libelle="{% translate 'Montant net (simulé)' %}" class="num">{{ c.montant_net|fcfa }}</td></tr>{% endfor %}</tbody></table></div>
   {% include "workshop/_pagination.html" %}
   {% else %}<p class="petit">{% blocktranslate with n=nombre s=seuil %}{{ n }} commission(s) simulée(s). Les soldes et le détail s’affichent à partir de {{ s }}, pour ne pas révéler le sort d’une vente en particulier.{% endblocktranslate %}</p>{% endif %}
 </section>

@@ -366,7 +366,7 @@ def commissions_affilie(request):
     contexte = {"affilie": request.affilie, "rubrique": "commissions", "visible": visible}
     if visible:
         qs = Commission.objects.filter(affilie=request.affilie).only(
-            "statut", "montant_net", "eligible_le", "disponible_a_partir_du", "gelee_le"
+            "statut", "montant_net", "eligible_le", "disponible_a_partir_du", "gelee_le", "validation_bloquee"
         )
         nombre = qs.count()
         contexte.update(

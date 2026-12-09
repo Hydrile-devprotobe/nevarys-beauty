@@ -69,3 +69,19 @@ Revues indépendantes en lecture seule du diff cae0709..HEAD : sécurité/IAM, a
   commerce/fraude/opérations, UX/accessibilité/QA (résultats : docs/lot04/F_QA.md).
 Coordination, implémentation, tests et corrections : assistant principal. Les agents ne remplacent ni un avocat, ni un
 expert-comptable, ni un audit de sécurité humain, ni des tests utilisateurs : ZÉRO test humain réalisé au LOT 04.
+
+--- LOT 05 (2026-12-09) — sous-spécialistes réellement mobilisés (agents IA, PAS des personnes) ---
+Recherche (lecture et rédaction seulement, hors code) : R5 ledger en partie double ; R6 pratiques d'affiliation et fraude
+  (0 document, non conforme, nouvel essai refusé) ; R7 fiscalité camerounaise des commissions ; R8 récupération et
+  vérification de comptes ; R9 concurrence et intégrité PostgreSQL ; R10 performance en réseau lent.
+Revues indépendantes en lecture seule du diff 6c04574..HEAD (auteurs ≠ relecteurs ; 5 agents distincts) :
+  RV-S sécurité / IAM                     — 0 bloquant, 1 important, 9 mineurs.
+  RV-A architecture / concurrence / migrations — 0 bloquant, 6 importants (dont 1 déjà corrigé en cours de revue,
+                                             2 dettes LOT 06), 8 mineurs.
+  RV-C comptabilité / finance             — 1 bloquant, 5 importants, 7 mineurs.
+  RV-F fraude / abus                      — 1 bloquant (avant activation), 9 importants, 3 mineurs (recoupe RV-C n° 1).
+  RV-U UX / QA / accessibilité            — 2 bloquants (dont 1 pour un pilote réel), 13 importants, 8 mineurs.
+  Traitement de chaque constat : docs/lot05/F_QA.md §4.
+Coordination, implémentation, tests, corrections et ce registre : assistant principal (non indépendant).
+Les agents ne remplacent ni un expert-comptable, ni un avocat, ni un auditeur de sécurité, ni des tests utilisateurs :
+ZÉRO test humain réalisé au LOT 05.

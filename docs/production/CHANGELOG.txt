@@ -87,3 +87,20 @@ LOT 03 INTÉGRAL — 2026-12-04 (branche, aucune fusion main, aucun déploiement
   + Correctifs de revue : redirection ouverte, limites atomiques, attribution jamais écrasée, charte, confirmations, etc.
   + Scripts : scripts/lot04/parcours.sh, affilies_lot04.js (10 largeurs, axe, LCP/CLS), migration_copie.sh.
   + Docs : docs/lot04/ (matrice, architecture, contrat LOT 05, QA, quatre recherches).
+2026-12-09 — LOT 05 (commissions SIMULÉES, additif ; aucun retrait, aucun argent réel, aucune décision commerciale)
+  + Application commissions/ : règles versionnées à quatre yeux, sous-ledger en partie double append-only (déclencheurs
+    PostgreSQL, équilibre différé, idempotence), commissions projetées, corrections d'attribution compensatoires,
+    gel humain, suivi des écarts clos et dossiers de remboursement simulés, rapprochement en lecture seule avec arrêt
+    sûr, commande commissions_rapprocher.
+  + Migrations additives : commissions/0001-0002, affiliation/0002-0003, operations/0024.
+  + Affiliation : récupération de compte et vérifications e-mail / téléphone par canal SIMULÉ (R-53), durée absolue de
+    session, purge (affilies_purger), rotation HMAC, onglet « Mes commissions » en SIMULATION (désactivé par défaut).
+  + WORKSHOP : Finance › Commissions (liste, détail, règles, contrôle), Finance › Après-vente, Affiliés › Corrections ;
+    sept rubriques conservées ; confirmations explicites, erreurs par champ, taux saisi en pour cent.
+  + Rôles : Finance propose les règles, Direction approuve ; Ventes peut demander une correction.
+  + Correctifs R-51 (M-2, M-3, M-8, M-10) et R-60 (police de titres facultative, profil de mesure compressé).
+  + Correctifs des cinq revues indépendantes (clé de réduction répétée, créance d'abord, contrôles de rapprochement,
+    référence source, instantané, verrous, immuabilité, search_path, libellés, confirmations, confidentialité).
+  + Scripts : scripts/lot05/parcours.sh, commissions_lot05.js (10 largeurs, axe), migration_copie.sh,
+    perf_reseau_lent.{sh,js} ; CLAUDE.md (directive permanente).
+  + Docs : docs/lot05/ (A, B, C, E, F, registre des capacités, six recherches).

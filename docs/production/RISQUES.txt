@@ -242,3 +242,31 @@ R-59  NOUVEAU  Mineurs de sécurité : verrouillage par adresse (déni de servic
 R-60  NOUVEAU  Tests humains (0 participant), lecteur d'écran réel, clavier complet, zoom 200 % : NON FAITS ; LCP de 4,2 s
       en réseau dégradé émulé (laboratoire ≠ terrain).
 Aucune conformité légale, WCAG ou de sécurité n'est revendiquée.
+
+--- LOT 05 (2026-12-09) ---
+R-53  TRAITÉ EN SIMULATION  Récupération et preuves de possession par canal SIMULÉ ; aucun canal réel (B-20 ouvert) :
+      sans canal, un affilié qui oublie son mot de passe doit contacter l'équipe.
+R-54  TRAITÉ (affichage)  Fenêtre effective calculée et affichée ; décision de stockage après avis juridique (B-19).
+R-55  TRAITÉ  Correction d'attribution à quatre yeux par écritures compensatoires ; preuve en texte libre (risque de
+      donnée personnelle, consigne affichée, aucun masquage automatique).
+R-56  PARTIEL  Signaux proportionnés et gel humain ; conflit d'intérêts détecté par e-mail seulement ; aucun registre
+      des liens personnels ; attribution manuelle par une seule personne ; vélocité calculée au traitement.
+R-57  TRAITÉ  Suivi des écarts clos avec solde motivé par une personne distincte.
+R-58  TRAITÉ EN SIMULATION  Dossier de remboursement ou d'avoir simulé à quatre yeux ; aucun effet réel.
+R-59  PARTIEL  Durée absolue de session, purge, rotation HMAC, blocage par (adresse, réseau) ; restent : jeton dans
+      l'URL, écart de temps de réponse, plafond par compte × 10, Argon2id (DEC-324).
+R-60  PARTIEL  LCP p75 2,2 s avec statiques compressés, 4,2 s dans les conditions exactes du LOT 04 (laboratoire) ;
+      tests humains, lecteur d'écran, appareils réels : NON FAITS.
+R-61  NOUVEAU  Protection append-only contournable par le propriétaire des tables (désactivation des déclencheurs) : rôle
+      applicatif distinct du propriétaire, sans TRUNCATE/UPDATE/DELETE sur le ledger, à mettre en place avant tout
+      usage réel (LOT 06/08).
+R-62  NOUVEAU  Arbitrages ouverts du dossier B : plafond qui neutralise une réduction (C5), carte cadeau jamais
+      commissionnée (C6), base réduite au-delà du prorata (C7), remboursement à la livraison sans pièce (C8), pas de
+      date de valeur (C9), correspondance SYSCOHADA (C10), correction tardive validée immédiatement (C11).
+R-63  NOUVEAU  Quatre yeux comptés par comptes WORKSHOP et non par personnes ; une petite équipe peut ne pas disposer de
+      deux décideurs distincts (lié à R-50).
+R-64  NOUVEAU  Rapprochement et traitement par lot synchrones et non bornés en volume (acceptable en simulation ;
+      tâche planifiée et pagination à prévoir au LOT 06).
+R-65  NOUVEAU  Recherche R6 (pratiques d'affiliation et fraude) : 0 document lu, NON CONFORME ; aucune pratique de marché
+      triangulée pour les délais, taux ou fenêtres.
+Aucune conformité légale, fiscale, WCAG ou de sécurité n'est revendiquée. Production NON prête.

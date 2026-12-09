@@ -349,3 +349,20 @@ dérogation explicite demandée pour élargir l'accès, aucun contournement.
 Les quatre missions ont atteint le seuil de dix documents en nombre ; aucune n'a atteint la diversité souhaitée sur tous
 les thèmes. Aucun contournement des blocages réseau (B-18). Les conclusions juridiques et fiscales ne sont pas des avis
 professionnels : P-01 et P-03 restent à soumettre à un avocat et à un expert-comptable camerounais.
+
+--- LOT 05 (2026-12-09) — recherches documentaires (6 sous-spécialités, agents IA ; documents dans docs/lot05/recherches/) ---
+Seuil exigé : au moins 10 documents distincts réellement lus par nouvelle sous-spécialité (directive DEC-332).
+  R5_LEDGER_PARTIE_DOUBLE.md          13 pages ouvertes (11 substantielles, 2 minces), 5 organismes seulement : seuil
+                                      atteint en nombre, PAS en diversité ; aucune source SYSCOHADA lue.
+  R6_AFFILIATION_PRATIQUES_FRAUDE.md  0 document lu : NON CONFORME (tous les hôtes visés bloqués ; relances refusées
+                                      par le contrôle automatique, voir B-18).
+  R7_FISCALITE_CAMEROUN_COMMISSIONS.md 11 documents (9 primaires, 2 secondaires), certains lus en partie ; aucun avis
+                                      fiscal ; à valider par un expert-comptable.
+  R8_RECUPERATION_VERIFICATION_COMPTES.md 16 documents, 5 organismes (OWASP, Django, NIST via dépôt officiel, GSMA…) ;
+                                      diversité insuffisante ; pages.nist.gov et ncsc.gov.uk bloqués.
+  R9_CONCURRENCE_POSTGRESQL_LEDGER.md 18 documents, 3 voix seulement (PostgreSQL, Django, Hermitage) : seuil atteint en
+                                      nombre, indépendance faible.
+  R10_PERFORMANCE_RESEAU_LENT_MONTANTS.md 18 pages lues + 1 recherche ; 6 hôtes inaccessibles.
+Méthode : lectures via l'outil de récupération web (résumés produits par un modèle, signalés comme tels) ou extraction
+directe (PDF). Aucun extrait de moteur compté comme lecture, aucune source inventée, aucune recherche antérieure recomptée.
+Triangulation par trois sources indépendantes : rarement possible (organismes trop peu nombreux), signalée par sujet.

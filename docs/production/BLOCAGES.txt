@@ -87,3 +87,19 @@ B-19  NOUVEAU  Avis professionnels requis avant ouverture du programme : avocat 
       partenariat, charte, données P-01) et expert-comptable (fiscalité des commissions). Aucun n'a été consulté.
 B-20  NOUVEAU  Aucun canal vérifié (SMTP, OTP) pour la récupération de compte et la preuve de possession du numéro.
 P-01 à P-05 : inchangés, non satisfaits. Tests humains : NON FAITS.
+
+--- LOT 05 (2026-12-09) ---
+B-17  REPORTÉ AU LOT 08  Hébergement et démonstration en ligne : non traités ; aucun accès cloud utilisé.
+B-18  MIS À JOUR  Hôtes ajoutés à la liste par le propriétaire pendant le lot (recherches R7 à R10 rendues possibles) ;
+      restent bloqués notamment : ftc.gov, asa.org.uk, arpp.org, pages.nist.gov, ncsc.gov.uk, impots.cm (sans www),
+      sites des réseaux d'affiliation. Trois actions de relance de recherche ont été refusées par le contrôle
+      automatique de la session (relance R6 par message, nouvel agent R6, méthode de lecture proposée à R9) : non
+      contournées. R6 : 0 document (non conforme).
+B-19  INCHANGÉ  Avis d'un avocat et d'un expert-comptable requis (charte, statut de l'affilié, fiscalité des
+      commissions, correspondance SYSCOHADA) ; aucun consulté.
+B-20  PARTIEL  Récupération et vérifications implémentées avec canal SIMULÉ ; aucun canal réel (SMTP, SMS) choisi.
+B-21  NOUVEAU  Décisions commerciales du propriétaire requises avant toute activation : taux, base, plafond, délai,
+      arrondi, traitement des retours et remboursements, créances, seuils et rythme de retrait (dossier B, Q1 à Q15).
+B-22  NOUVEAU  Outils d'analyse de sécurité (pip-audit, bandit, semgrep, gitleaks) absents de l'environnement ; leur
+      installation n'a pas été autorisée : analyse statique et audit de dépendances NON FAITS au LOT 05.
+P-01 à P-05 : inchangés, non satisfaits. Tests humains : NON FAITS (0 participant).
