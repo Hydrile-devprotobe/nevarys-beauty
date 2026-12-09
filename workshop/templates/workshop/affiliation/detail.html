@@ -1,0 +1,15 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Affilié" %} {{ affilie.code_public }}{% endblock %}
+{% block fil %}{% translate "Affiliés" %} / {{ affilie.code_public }}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Affilié" %} <span class="num">{{ affilie.code_public }}</span></h1><p class="petit texte-sourdine">{{ affilie.nom_affiche }} · {{ affilie.get_statut_display }}</p></div></div>
+{% if peut_coordonnees %}<p class="petit">{{ affilie.email }} · {{ affilie.telephone }}</p>{% endif %}
+{% if gerer %}<section class="panneau marge-haut" aria-labelledby="t-dec"><header><h2 id="t-dec">{% translate "Décision" %}</h2></header><div class="corps">
+<form method="post" class="liste-champs">{% csrf_token %}<label for="motif">{% translate "Motif (10 caractères minimum, sauf validation)" %}</label><input id="motif" name="motif" class="saisie" maxlength="200">
+<div class="ligne envelopper">{% if affilie.statut == "en_attente" %}<button class="btn" name="action" value="valider">{% translate "Valider" %}</button><button class="btn btn--discret" name="action" value="refuser">{% translate "Refuser" %}</button>
+{% elif affilie.statut == "actif" %}<button class="btn" name="action" value="suspendre">{% translate "Suspendre" %}</button><button class="btn btn--discret" name="action" value="revoquer">{% translate "Révoquer définitivement" %}</button>
+{% elif affilie.statut == "suspendu" %}<button class="btn" name="action" value="reactiver">{% translate "Réactiver" %}</button><button class="btn btn--discret" name="action" value="revoquer">{% translate "Révoquer définitivement" %}</button>
+{% elif affilie.statut == "candidature" %}<button class="btn btn--discret" name="action" value="refuser">{% translate "Refuser" %}</button>{% endif %}</div></form></div></section>{% endif %}
+<section class="panneau marge-haut" aria-labelledby="t-h"><header><h2 id="t-h">{% translate "Historique des statuts" %}</h2></header><div class="corps"><ul>{% for h in historique %}<li class="petit">{{ h.cree_le|date:"j M Y H:i" }} · {{ h.de|default:"—" }} → {{ h.vers }}{% if h.motif %} · {{ h.motif }}{% endif %}</li>{% endfor %}</ul></div></section>
+<section class="panneau marge-haut" aria-labelledby="t-l"><header><h2 id="t-l">{% translate "Liens" %}</h2></header><div class="corps"><ul>{% for l in liens %}<li class="petit"><span class="num">{{ l.code }}</span> · {% if l.produit %}{{ l.produit.nom }}{% else %}{% translate "boutique" %}{% endif %} · {{ l.get_canal_display }} · {% if l.valide %}{% translate "actif" %}{% else %}{% translate "révoqué ou expiré" %}{% endif %}</li>{% empty %}<li class="petit">{% translate "Aucun lien." %}</li>{% endfor %}</ul></div></section>
+{% endblock %}

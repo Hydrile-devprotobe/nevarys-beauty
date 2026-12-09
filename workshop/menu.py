@@ -241,7 +241,23 @@ MENU = (
     Groupe(
         "affilies",
         _("Affiliés"),
-        (Entree("affilies", _("Affiliés (à venir)"), "utilisateur", (("affilies", _("Présentation")),)),),
+        (
+            Entree(
+                "affilies",
+                _("Affiliés"),
+                "utilisateur",
+                (
+                    ("affilies", _("Candidatures")),
+                    ("affilies_liste", _("Affiliés")),
+                    ("affilies_liens", _("Liens")),
+                    ("affilies_attributions", _("Attributions")),
+                    ("affilies_anomalies", _("Anomalies")),
+                    ("affilies_journal", _("Journal")),
+                    ("affilies_reglages", _("Réglages")),
+                ),
+                "affilies",
+            ),
+        ),
     ),
     Groupe(
         "equipe",
@@ -368,11 +384,12 @@ def a_traiter(user):
             "erreur",
         )
     if user.has_perm("accounts.gerer_encaissements"):
-        from livraisons.models import CorrectionEncaissement, Encaissement, StatutEncaissement
+        from livraisons.models import CorrectionEncaissement, Encaissement, ResolutionEcart, StatutEncaissement
 
         n = (
             Encaissement.objects.filter(statut__in=[StatutEncaissement.DECLARE, StatutEncaissement.ECART]).count()
             + CorrectionEncaissement.objects.filter(statut="demandee").count()
+            + ResolutionEcart.objects.filter(statut="demandee").count()
         )
         ajouter(
             "encaissements",
@@ -448,6 +465,23 @@ def a_traiter(user):
             n,
             _n("%(n)d SKU en rupture ou stock bas", "%(n)d SKU en rupture ou stock bas", n) % {"n": n},
             reverse("workshop:stock") + "?filtre=bas",
+        )
+    if user.has_perm("affiliation.voir_affiliation"):  # LOT 04 : agrégats seulement
+        from affiliation.models import Affilie, AnomalieAffiliation, StatutAffilie
+
+        n = Affilie.objects.filter(statut=StatutAffilie.EN_ATTENTE).count()
+        ajouter(
+            "affilies",
+            n,
+            _n("%(n)d candidature d'affilié à examiner", "%(n)d candidatures d'affilié à examiner", n) % {"n": n},
+            reverse("workshop:affilies"),
+        )
+        n = AnomalieAffiliation.objects.filter(traitee_le__isnull=True).count()
+        ajouter(
+            "affilies_anomalies",
+            n,
+            _n("%(n)d anomalie d'affiliation à revoir", "%(n)d anomalies d'affiliation à revoir", n) % {"n": n},
+            reverse("workshop:affilies_anomalies"),
         )
     return res
 

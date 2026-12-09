@@ -1,0 +1,11 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Affiliés" %}{% endblock %}
+{% block fil %}{% translate "Affiliés" %} / {% translate "Liste" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Affiliés" %}</h1><p class="petit texte-sourdine">{% translate "Aucun classement ni solde : les commissions ne sont pas activées (LOT 05/06)." %}</p></div></div>
+<nav class="onglets" aria-label="{% translate 'Filtrer par statut' %}"><a href="?"{% if not filtre %} aria-current="page"{% endif %}>{% translate "Tous" %}</a>{% for v, l in statuts %}<a href="?statut={{ v }}"{% if filtre == v %} aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}</nav>
+<div class="panneau tableau-cadre marge-haut"><table class="tableau empilable"><caption class="sr-only">{% translate "Affiliés" %}</caption>
+<thead><tr><th scope="col">{% translate "Code" %}</th><th scope="col">{% translate "Nom affiché" %}</th><th scope="col">{% translate "Statut" %}</th><th scope="col">{% translate "Liens actifs" %}</th><th scope="col">{% translate "Attributions" %}</th></tr></thead>
+<tbody>{% for a in page %}<tr><td data-libelle="{% translate 'Code' %}" class="num"><a href="{% url 'workshop:affilie' a.code_public %}">{{ a.code_public }}</a></td><td data-libelle="{% translate 'Nom affiché' %}">{{ a.nom_affiche }}</td><td data-libelle="{% translate 'Statut' %}"><span class="statut {% if a.statut == 'actif' %}statut--ok{% elif a.statut == 'suspendu' or a.statut == 'revoque' or a.statut == 'refuse' %}statut--erreur{% else %}statut--verif{% endif %}">{{ a.get_statut_display }}</span></td><td data-libelle="{% translate 'Liens actifs' %}" class="num">{{ a.nb_liens }}</td><td data-libelle="{% translate 'Attributions' %}" class="num">{{ a.nb_attributions }}</td></tr>{% empty %}<tr><td colspan="5">{% translate "Aucun affilié." %}</td></tr>{% endfor %}</tbody></table></div>
+{% include "workshop/_pagination.html" with parametres=filtre|yesno:",," %}
+{% endblock %}

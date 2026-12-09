@@ -1,0 +1,11 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Anomalies d’affiliation" %}{% endblock %}
+{% block fil %}{% translate "Affiliés" %} / {% translate "Anomalies" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Anomalies à revoir" %}</h1><p class="petit texte-sourdine">{% translate "Signaux sans donnée personnelle. Aucune sanction financière automatique : une personne décide." %}</p></div></div>
+<nav class="onglets" aria-label="{% translate 'Filtrer par type' %}"><a href="?">{% translate "Toutes" %}</a>{% for v, l in types %}<a href="?type={{ v }}">{{ l }}</a>{% endfor %}</nav>
+<div class="panneau tableau-cadre marge-haut"><table class="tableau empilable"><caption class="sr-only">{% translate "Anomalies" %}</caption>
+<thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Affilié" %}</th><th scope="col">{% translate "Lien" %}</th><th scope="col">{% translate "Demande" %}</th><th scope="col">{% translate "État" %}</th></tr></thead>
+<tbody>{% for a in page %}<tr><td data-libelle="{% translate 'Date' %}">{{ a.cree_le|date:"j M Y H:i" }}</td><td data-libelle="{% translate 'Type' %}">{{ a.get_type_display }}</td><td data-libelle="{% translate 'Affilié' %}" class="num">{{ a.affilie.code_public|default:"—" }}</td><td data-libelle="{% translate 'Lien' %}" class="num">{{ a.code_lien|default:"—" }}</td><td data-libelle="{% translate 'Demande' %}" class="num">{{ a.demande_reference|default:"—" }}</td><td data-libelle="{% translate 'État' %}">{% if a.traitee_le %}{% translate "Revue" %}{% elif gerer %}<form method="post">{% csrf_token %}<input type="hidden" name="anomalie" value="{{ a.pk }}"><button class="btn btn--discret btn--compact">{% translate "Marquer revue" %}</button></form>{% else %}{% translate "À revoir" %}{% endif %}</td></tr>{% empty %}<tr><td colspan="6">{% translate "Aucune anomalie." %}</td></tr>{% endfor %}</tbody></table></div>
+{% include "workshop/_pagination.html" %}
+{% endblock %}

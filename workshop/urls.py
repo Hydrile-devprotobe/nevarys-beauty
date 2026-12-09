@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import (
+    affiliation,
     analytics,
     avis,
     boxes,
@@ -195,6 +196,15 @@ urlpatterns = [
     path("livraisons/livreurs/", livraisons.coursier, name="livraisons_coursier"),
     path("livraisons/<str:reference>/", livraisons.detail, name="livraison"),
     path("finance/encaissements/", livraisons.encaissements, name="encaissements"),
+    # LOT 04 : rubrique Affiliés (aucune huitième rubrique : même groupe « Affiliés » du menu).
+    path("affilies/", affiliation.candidatures, name="affilies"),
+    path("affilies/liste/", affiliation.liste, name="affilies_liste"),
+    path("affilies/liste/<str:code>/", affiliation.detail, name="affilie"),
+    path("affilies/liens/", affiliation.liens_liste, name="affilies_liens"),
+    path("affilies/attributions/", affiliation.attributions, name="affilies_attributions"),
+    path("affilies/anomalies/", affiliation.anomalies, name="affilies_anomalies"),
+    path("affilies/journal/", affiliation.journal, name="affilies_journal"),
+    path("affilies/reglages/", affiliation.reglages, name="affilies_reglages"),
     path("securite/", equipe.securite, name="securite"),
     path("securite/<int:pk>/mfa/", equipe.reinitialiser_mfa, name="securite_mfa"),
     path("securite/inviter/", equipe.inviter, name="securite_inviter"),

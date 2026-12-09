@@ -1,0 +1,15 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Attributions" %}{% endblock %}
+{% block fil %}{% translate "Affiliés" %} / {% translate "Attributions" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Attributions de ventes" %}</h1><p class="petit texte-sourdine">{% translate "Une attribution au plus par vente. Règle pilote non définitive : lien valide déjà enregistré conservé, sinon premier lien valide dans la fenêtre. Aucune commission calculée." %}</p></div></div>
+{% if peut_attribuer %}<section class="panneau" aria-labelledby="t-man"><header><h2 id="t-man">{% translate "Attribution manuelle (avant conversion)" %}</h2></header><div class="corps"><form method="post" class="liste-champs">{% csrf_token %}
+<label for="a-d">{% translate "Référence de la demande" %}</label><input id="a-d" name="demande" class="saisie" maxlength="12" required>
+<label for="a-a">{% translate "Code de l’affilié" %}</label><input id="a-a" name="affilie" class="saisie" maxlength="12" required>
+<label for="a-j">{% translate "Justification (15 caractères minimum)" %}</label><input id="a-j" name="justification" class="saisie" maxlength="200" required minlength="15">
+<button class="btn">{% translate "Attribuer" %}</button></form></div></section>{% endif %}
+<div class="panneau tableau-cadre marge-haut"><table class="tableau empilable"><caption class="sr-only">{% translate "Attributions" %}</caption>
+<thead><tr><th scope="col">{% translate "Demande" %}</th><th scope="col">{% translate "Commande" %}</th><th scope="col">{% translate "Affilié" %}</th><th scope="col">{% translate "Mode" %}</th><th scope="col">{% translate "Figée" %}</th></tr></thead>
+<tbody>{% for a in page %}<tr><td data-libelle="{% translate 'Demande' %}" class="num">{{ a.demande.reference|default:"—" }}</td><td data-libelle="{% translate 'Commande' %}" class="num">{{ a.commande.reference|default:"—" }}</td><td data-libelle="{% translate 'Affilié' %}" class="num">{{ a.affilie.code_public }}</td><td data-libelle="{% translate 'Mode' %}">{{ a.get_mode_display }}{% if a.justification %}<br><span class="petit texte-sourdine">{{ a.justification }}</span>{% endif %}</td><td data-libelle="{% translate 'Figée' %}">{% if a.fige_le %}{{ a.fige_le|date:"j M Y" }}{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="5">{% translate "Aucune attribution." %}</td></tr>{% endfor %}</tbody></table></div>
+{% include "workshop/_pagination.html" %}
+{% endblock %}

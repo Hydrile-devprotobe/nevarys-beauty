@@ -1,0 +1,17 @@
+{% extends "workshop/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Affiliés — candidatures" %}{% endblock %}
+{% block fil %}{% translate "Affiliés" %} / {% translate "Candidatures" %}{% endblock %}
+{% block contenu %}
+<div class="w-titre"><div><h1>{% translate "Candidatures d’affiliés" %}</h1><p class="petit texte-sourdine">{% translate "Un seul niveau, aucun droit d’entrée, aucune rémunération du recrutement. Aucun candidat réel n’est activé automatiquement : chaque décision est humaine et journalisée." %}</p></div></div>
+<div class="panneau tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Candidatures" %}</caption>
+<thead><tr><th scope="col">{% translate "Code" %}</th><th scope="col">{% translate "Nom affiché" %}</th><th scope="col">{% translate "Canal" %}</th><th scope="col">{% translate "Statut" %}</th>{% if gerer %}<th scope="col">{% translate "Contact" %}</th><th scope="col">{% translate "Décision" %}</th>{% endif %}</tr></thead>
+<tbody>{% for a in page %}<tr>
+<td data-libelle="{% translate 'Code' %}" class="num"><a href="{% url 'workshop:affilie' a.code_public %}">{{ a.code_public }}</a></td>
+<td data-libelle="{% translate 'Nom affiché' %}">{{ a.nom_affiche }}</td>
+<td data-libelle="{% translate 'Canal' %}">{{ a.get_canal_principal_display }}</td>
+<td data-libelle="{% translate 'Statut' %}"><span class="statut statut--verif">{{ a.get_statut_display }}</span></td>
+{% if gerer %}<td data-libelle="{% translate 'Contact' %}" class="petit">{{ a.email }} · {{ a.telephone }}</td>
+<td data-libelle="{% translate 'Décision' %}">{% if a.statut == "en_attente" %}<form method="post" class="ligne envelopper">{% csrf_token %}<input type="hidden" name="affilie" value="{{ a.pk }}"><label class="sr-only" for="m-{{ a.pk }}">{% translate "Motif" %}</label><input id="m-{{ a.pk }}" name="motif" class="saisie" maxlength="200" placeholder="{% translate 'Motif (obligatoire pour refuser)' %}"><button class="btn" name="action" value="valider">{% translate "Valider" %}</button><button class="btn btn--discret" name="action" value="refuser">{% translate "Refuser" %}</button></form>{% else %}<span class="petit">{% translate "Non soumise" %}</span>{% endif %}</td>{% endif %}
+</tr>{% empty %}<tr><td colspan="6">{% translate "Aucune candidature en attente." %}</td></tr>{% endfor %}</tbody></table></div>
+{% include "workshop/_pagination.html" %}
+{% endblock %}
