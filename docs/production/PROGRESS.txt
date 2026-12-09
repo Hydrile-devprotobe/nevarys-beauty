@@ -167,3 +167,16 @@ F  1 442 tests OK, couverture globale 91 %, chemins financiers critiques 95,8 % 
    corrections ; 0 test humain ; R6 non conforme (0 document) ; analyse statique de sécurité NON FAITE (B-22).
 G  Registres et documents mis à jour ; CI vérifiée sur le commit final (voir rapport).
 Aucun déploiement, aucune fusion main, aucun tag, aucune PR, aucun argent réel. B-17 reporté au LOT 08. LOT 06 NON commencé.
+
+=======================================================================
+LOT 06 — RETRAITS D'AFFILIÉS EN SIMULATION (2026-12-09) — clôture TECHNIQUE sous réserves, LOT 07 NON commencé
+=======================================================================
+A  R-61 : rôle SQL de moindre privilège testé avec sa vraie identité, restauration complète, garde des retours arrière,
+   activation à quatre yeux, jetons hors URL, masquage des données personnelles, pagination.
+B  Prestataires : Notch Pay lu ; MTN et Orange NON lus (hôtes bloqués) ; contrat d'adaptateur v1.0 ; aucun prestataire choisi.
+C  Paiements clients : corps borné, garde anti-réseau, conformité au contrat ; existant conservé.
+D  Retraits : ledger réservé/versé/frais, double validation, émission hors transaction, incertitude sans ré-émission, incidents à quatre yeux.
+E  Écrans WORKSHOP (Finance) et espace affilié, désactivés par défaut ; rapprochement étendu ; 70 contrôles navigateur ; LCP p75 2,33 s (cache froid).
+F  Tests ciblés et concurrence réelle ; scanners (pip-audit, bandit, detect-secrets, shellcheck) ; revue indépendante ciblée (0 bloquant, 8 importants
+   corrigés ou documentés) ; CI finale : voir rapport. 0 test humain.
+G  Registres et documents mis à jour. Aucun déploiement, aucune fusion main, aucune PR, aucun argent réel, aucun appel à un prestataire.
