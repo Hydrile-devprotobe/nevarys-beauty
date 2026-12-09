@@ -497,6 +497,52 @@ class Rapprochement(Base):
         codes = {c.code for c in rapprochement.rapprocher().avertissements}
         self.assertIn("succes_a_traiter", codes)
 
+    def sans_declencheur(self, sql, *params):
+        """Falsification directe en SQL (déclencheurs utilisateur suspendus le temps de l'ordre) : le rapprochement
+        doit détecter ce que les services et les déclencheurs auraient empêché."""
+        from django.db import connection
+
+        with connection.cursor() as cur:
+            cur.execute("SET CONSTRAINTS ALL IMMEDIATE")
+            cur.execute("ALTER TABLE retraits_demanderetrait DISABLE TRIGGER USER")
+            cur.execute(sql, params)
+            cur.execute("ALTER TABLE retraits_demanderetrait ENABLE TRIGGER USER")
+
+    def test_avertissements_reserve_ancienne_incertitude_emission_orpheline_echec(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from commissions import rapprochement
+        from retraits.models import TentativeVirement
+
+        d = services.soumettre(self.approuvee().pk, acteur=self.f2)
+        self.sans_declencheur("UPDATE retraits_demanderetrait SET cree_le = %s", timezone.now() - timedelta(days=30))
+        PayoutSimule.objects.update(statut="failed")
+        TentativeVirement.objects.update(etat="en_cours", cree_le=timezone.now() - timedelta(hours=3))
+        codes = {c.code for c in rapprochement.rapprocher().avertissements}
+        self.assertTrue({"reserve_ancienne", "emission_orpheline", "echec_a_traiter"} <= codes)
+        self.sans_declencheur("UPDATE retraits_demanderetrait SET statut = 'incertain' WHERE id = %s", d.pk)
+        codes = {c.code for c in rapprochement.rapprocher().avertissements}
+        self.assertIn("issue_incertaine", codes)
+
+    def test_operation_inconnue_chez_le_prestataire_et_reference_dupliquee(self):
+        d = services.soumettre(self.approuvee().pk, acteur=self.f2)
+        adaptateur.Simule.avancer(d.tentatives.get().cle)
+        services.interroger_en_cours()
+        self.assertEqual(self.critiques(), set())
+        PayoutSimule.objects.all().delete()  # opération disparue du relevé alors que le retrait est « réussi »
+        self.assertIn("operation_inconnue", self.critiques())
+        d2 = DemandeRetrait.objects.get(pk=d.pk)
+        autre = self.demande(5000)
+        self.sans_declencheur(
+            "UPDATE retraits_demanderetrait SET reference_fournisseur = %s WHERE id IN (%s, %s)",
+            "REF-DUP",
+            d2.pk,
+            autre.pk,
+        )
+        self.assertIn("reference_prestataire_dupliquee", self.critiques())
+
 
 class Beneficiaire(TestCase):
     def setUp(self):

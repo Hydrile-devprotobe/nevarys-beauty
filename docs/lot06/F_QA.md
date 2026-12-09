@@ -15,6 +15,12 @@ arrière : OK) ; `parcours.sh` (Chromium, axe-core 4.10.3, 10 largeurs, 7 pages 
 cibles ≥ 44 px, console, scripts en ligne, SIMULATION, numéro jamais en clair, 7 rubriques ; examen visuel de deux pages à 390 et 1 280 px).
 Aucune conformité WCAG n'est revendiquée (contrôle automatique seulement).
 
+Couverture locale mesurée sur les modules du lot (233 tests ciblés, branches incluses, VÉRIFIÉ) : `retraits/services` 99 %, `workshop/retraits` 99 %,
+`commissions/roles_sql` 99 %, `commissions/garde_migration` 100 %, `retraits/adaptateur` 97 %, `retraits/models` 96 %, `retraits/views_affilie` 96 %,
+`commissions/rapprochement` 96 %, `commissions/models` 95 %, `commissions/services` 94 %, `retraits/rapprochement` 90 % avant ajout des tests de détection
+(avertissements, opération inconnue, référence dupliquée) ; total 94 %. `payments/services` reste à 77 % : module antérieur au LOT 06, seul son durcissement
+(corps borné, garde réseau) est couvert ; l'écart est conservé, non masqué. Seuils existants inchangés.
+
 ## 2. Performance (VÉRIFIÉ en laboratoire ; terrain NON FAIT)
 
 `scripts/lot06/perf_affilie.sh` : espace affilié authentifié, 390 × 844, 50 Ko/s, latence 400 ms, CPU × 4, **cache froid** (session portée par un
