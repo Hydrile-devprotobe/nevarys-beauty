@@ -215,3 +215,30 @@ R-50  NOUVEAU  Petite équipe : la séparation des tâches peut suspendre des en
 R-51  NOUVEAU  Constats mineurs de revue non corrigés (sécurité M-2, M-3, M-4, M-5, M-6, M-7, M-8, M-10, M-12,
       M-13, M-14 ; commerce M1–M18) : documentés, à traiter avant production.
 R-36, R-38 à R-41 : hors périmètre, OUVERTS. Aucune conformité légale, WCAG ou de sécurité n'est revendiquée.
+
+--- LOT 04 (2026-12-09) — état des risques après exécution ---
+R-48  TRAITÉ TECHNIQUEMENT  Résolution motivée des écarts d'encaissement SIMULÉS (double validation, historique conservé,
+      aucune dette ni remboursement automatiques). Reste ouvert : suivi des écarts clos « à recouvrer / à restituer »
+      (R-57) et décision Finance sur l'encaissement réel (R-47, B-16).
+R-49  PARTIEL  Commande « Retournée au dépôt » (suivi web et mobile, sans badge de succès). Reste ouvert : aucune
+      procédure d'annulation ou de remboursement d'une commande payée retournée dans l'outil (R-58).
+R-50  TRAITÉ (diagnostic)  Opération suspendue et visible faute de personnes distinctes ; aucun contrôle compensatoire.
+      Le risque d'exploitation d'une petite équipe demeure.
+R-51  PARTIEL  M-6 (environnement « demo ») traité ; les autres mineurs du LOT 03 restent documentés.
+R-52  NOUVEAU  Charte du programme pilote rédigée comme texte de travail, NON validée par un professionnel du droit
+      (P-01, P-03) : candidatures FERMÉES et capture des liens DÉSACTIVÉE par défaut ; aucune ouverture sans avis.
+R-53  NOUVEAU  Aucune réinitialisation de mot de passe ni vérification d'e-mail ou de téléphone d'affilié : à traiter
+      avant tout numéro de retrait (LOT 05/06) ; risque d'adresse « squattée » tant que rien n'est vérifié.
+R-54  NOUVEAU  Fenêtre d'attribution effective plafonnée par la durée de session (10 h par défaut) : la valeur de 7 jours
+      n'est atteinte que si la session dure ; décision de stockage après avis juridique.
+R-55  NOUVEAU  Attribution erronée non corrigeable avant le LOT 05 (jamais écrasée) ; correction par écriture
+      compensatoire à concevoir.
+R-56  NOUVEAU  Détection d'auto-attribution partielle (téléphone, e-mail normalisé) : fausses négatives (autre numéro) et
+      faux positifs (foyer) sans recours manuel.
+R-57  NOUVEAU  Écarts clos « à recouvrer » ou « à restituer » sans écran de suivi.
+R-58  NOUVEAU  Commande payée retournée sans issue d'après-vente outillée (annulation/remboursement manuels).
+R-59  NOUVEAU  Mineurs de sécurité : verrouillage par adresse (déni de service ciblé), LimiteAffilie non purgée, session
+      sans durée absolue, rotation de clé HMAC, vélocité des liens non implémentée, Argon2id non adopté (DEC-324).
+R-60  NOUVEAU  Tests humains (0 participant), lecteur d'écran réel, clavier complet, zoom 200 % : NON FAITS ; LCP de 4,2 s
+      en réseau dégradé émulé (laboratoire ≠ terrain).
+Aucune conformité légale, WCAG ou de sécurité n'est revendiquée.

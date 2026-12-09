@@ -139,3 +139,16 @@ F  Suite complète, concurrence PostgreSQL, parcours navigateur 10 largeurs (59 
    démonstration isolée BLOQUÉE (aucune infrastructure autorisée) — docs/lot03/F_QA.md.
 G  Registres, rapport final. Clôture TECHNIQUE seulement, sous réserves commerciales, humaines et opérationnelles.
 Aucun déploiement, aucune fusion main, aucun tag, aucune PR, V7 intact. LOT 04 NON commencé.
+
+=======================================================================
+LOT 04 — AFFILIATION (2026-12-09) — clôture TECHNIQUE sous réserves, LOT 05 NON commencé
+=======================================================================
+A  R-48, R-49, R-50 traités ; R-51 partiel (M-6) ; matrice de permissions et de transitions (docs/lot04/A_*).
+B  Application affiliation : identité séparée, cycle de vie audité, sessions révocables, limites persistantes.
+C  Liens opaques à partage manuel ; attribution unique, jamais écrasée, figée ; capture DÉSACTIVÉE par défaut.
+D  Espace affilié mobile d'abord et rubrique WORKSHOP « Affiliés » (7 rubriques conservées).
+E  Contrat de données LOT 05 préparé, sans aucune décision de commission (docs/lot04/E_*).
+F  1352 tests OK, couverture 91 %, 160 pages × 10 largeurs sans violation axe, répétition de migration avec retour
+   arrière, quatre revues d'agents IA et corrections ; 0 test humain.
+G  Registres mis à jour ; CI à vérifier sur le commit final.
+Aucun déploiement, aucune fusion main, aucun tag, aucune PR, V7 intact. B-17 reporté au LOT 08. LOT 05 NON commencé.

@@ -75,3 +75,15 @@ LOT 03 INTÉGRAL — 2026-12-04 (branche, aucune fusion main, aucun déploiement
     livraison historique bornée, séparation des corrections, ordre de la file, N+1, accessibilité (44 px, 320 px).
   + Scripts : scripts/lot03/parcours.sh, workshop_lot03.js (10 largeurs, axe, clavier, latence, LCP),
     migration_copie.sh (sauvegarde, migration, retour arrière, restauration sur copie fictive).
+2026-12-09 — LOT 04 (affiliation, additif ; commissions et retraits NON activés)
+  + Application affiliation/ : Affilie (identité séparée, sessions révocables), cycle candidature → actif/suspendu/refusé/
+    révoqué avec historique, liens opaques révocables à partage manuel, attribution unique par vente (règle pilote
+    pilote-lot04-v1, figée à la conversion), anomalies, limites persistantes, espace affilié mobile d'abord (/affilies/).
+  + WORKSHOP : rubrique « Affiliés » (candidatures, affiliés, liens, attributions, anomalies, journal, réglages).
+  + Migrations additives : affiliation/0001, operations/0023, orders/0009 (statut « retournée »), livraisons/0002
+    (résolution d'écart).
+  + R-48 résolution motivée des écarts COD simulés ; R-49 commande retournée ; R-50 diagnostic de séparation ; environnement
+    « demo » admis.
+  + Correctifs de revue : redirection ouverte, limites atomiques, attribution jamais écrasée, charte, confirmations, etc.
+  + Scripts : scripts/lot04/parcours.sh, affilies_lot04.js (10 largeurs, axe, LCP/CLS), migration_copie.sh.
+  + Docs : docs/lot04/ (matrice, architecture, contrat LOT 05, QA, quatre recherches).

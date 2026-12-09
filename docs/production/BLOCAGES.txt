@@ -76,3 +76,14 @@ B-18  NOUVEAU  Recherche documentaire : hôtes pertinents bloqués par la politi
                pour atteindre des sources institutionnelles supplémentaires (aucun contournement effectué).
 P-01 à P-05 : inchangés, non satisfaits ; aucune conformité revendiquée. Tests humains, lecteurs d'écran et
 appareils réels : NON FAITS.
+
+--- LOT 04 (2026-12-09) ---
+B-17  REPORTÉ AU LOT 08  Hébergement, démonstration en ligne et infrastructure cloud : non traités, non bloquants. Aucun accès
+      cloud demandé, aucun déploiement, achat, DNS, SSH ni fusion main au LOT 04.
+B-18  MIS À JOUR  Recherche documentaire : hôtes toujours bloqués (impots.cm, ftc.gov, arpp.org, asa.org.uk, gov.uk,
+      eur-lex, edpb, fatf-gafi, gabac, NIST CSRC, CWE, RFC, GSMA…) ; sources d'affiliation (Awin, Impact, CJ, Rakuten)
+      non lues ; aucun contournement. Conséquence : fenêtres d'attribution et modèles usuels non triangulés.
+B-19  NOUVEAU  Avis professionnels requis avant ouverture du programme : avocat (statut de l'affilié P-03, mentions de
+      partenariat, charte, données P-01) et expert-comptable (fiscalité des commissions). Aucun n'a été consulté.
+B-20  NOUVEAU  Aucun canal vérifié (SMTP, OTP) pour la récupération de compte et la preuve de possession du numéro.
+P-01 à P-05 : inchangés, non satisfaits. Tests humains : NON FAITS.
