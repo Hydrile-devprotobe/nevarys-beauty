@@ -1,0 +1,14 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Candidature affilié" %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <h1 class="titre-edito t-xl marge-haut">{% translate "Candidater" %}</h1>
+  {% if not parametres.candidatures_ouvertes %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Les candidatures ne sont pas ouvertes pour le moment." %}</div></div>{% endif %}
+  <form method="post" class="carte pile" novalidate>
+    {% csrf_token %}{% include "customers/_erreurs.html" %}
+    {% for champ in form %}{% if champ.name != "charte" %}{% include "storefront/achat/_champ.html" with champ=champ %}{% endif %}{% endfor %}
+    <div class="champ champ--case"><label class="ligne"><span>{{ form.charte }}</span> <span>{{ form.charte.label }}</span></label>{% for e in form.charte.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</div>
+    <button class="btn btn--or btn--bloc" type="submit">{% translate "Envoyer ma candidature" %}</button>
+  </form>
+</div>
+{% endblock %}

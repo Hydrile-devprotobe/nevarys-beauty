@@ -1,0 +1,14 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Connexion affilié" %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <h1 class="titre-edito t-xl marge-haut">{% translate "Connexion affilié" %}</h1>
+  <form method="post" class="carte pile" novalidate>
+    {% csrf_token %}{% include "customers/_erreurs.html" %}
+    {% include "storefront/achat/_champ.html" with champ=form.email %}
+    {% include "storefront/achat/_champ.html" with champ=form.mot_de_passe %}
+    <button class="btn btn--or btn--bloc" type="submit">{% translate "Se connecter" %}</button>
+  </form>
+  <p class="petit"><a href="{% url 'affilies' %}">{% translate "Découvrir le programme" %}</a></p>
+</div>
+{% endblock %}

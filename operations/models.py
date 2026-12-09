@@ -71,6 +71,8 @@ class AuditEvent(models.Model):
         CENTRE_APPELS = "centre_appels", _("Centre d'appels")
         LIVRAISON = "livraison", _("Livraison")
         ENCAISSEMENT = "encaissement", _("Encaissement à la livraison (simulation)")
+        # LOT 04
+        AFFILIATION = "affiliation", _("Affiliation : candidature, statut, lien, attribution")
 
     cree_le = models.DateTimeField(_("horodatage"), auto_now_add=True, db_index=True)
     acteur = models.ForeignKey(

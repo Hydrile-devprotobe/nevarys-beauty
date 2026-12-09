@@ -186,6 +186,9 @@ def reserver(request, sku):
                     )
                     statut = 409
             if statut == 200 and request.method == "POST":
+                from affiliation import attribution
+
+                attribution.attribuer_depuis_session(request, demande=resultat.demande)  # ne lève jamais
                 # Le jeton brut ne reste en session que jusqu'au premier affichage de la confirmation ;
                 # le suivi ne garde que la clé du JetonSuivi (jamais le jeton en clair en base).
                 request.session[SESSION_CONFIRMATION] = resultat.jeton

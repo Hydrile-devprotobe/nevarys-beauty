@@ -1,0 +1,18 @@
+{% extends "affiliation/_base_espace.html" %}{% load i18n %}
+{% block titre %}{% translate "Mon espace affilié" %}{% endblock %}
+{% block espace %}
+<h1 class="titre-edito t-xl marge-haut">{% translate "Mon statut" %}</h1>
+<div class="carte pile">
+  <p><strong>{{ affilie.get_statut_display }}</strong></p>
+  <p class="petit">{% translate "Votre code public" %} : <span class="num">{{ affilie.code_public }}</span></p>
+  {% if affilie.statut == "candidature" %}
+    <p>{% translate "Votre candidature n’est pas encore soumise à l’équipe." %}</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="soumettre"><button class="btn btn--or" type="submit">{% translate "Soumettre ma candidature" %}</button></form>
+  {% elif affilie.statut == "en_attente" %}<p>{% translate "L’équipe examine votre candidature. Aucune réponse automatique n’est envoyée : revenez consulter cette page." %}</p>
+  {% elif affilie.statut == "actif" %}<p>{% translate "Vous pouvez créer vos liens et les partager vous-même." %}</p><p><a class="btn btn--or" href="{% url 'affilie_liens' %}">{% translate "Mes liens" %}</a></p>
+  {% elif affilie.statut == "suspendu" %}<p>{% translate "Votre compte est suspendu : les nouveaux liens et les nouvelles attributions sont bloqués. Votre historique est conservé." %}</p>{% if affilie.motif %}<p class="petit">{% translate "Motif communiqué" %} : {{ affilie.motif }}</p>{% endif %}
+  {% endif %}
+  <div class="avis avis--info" role="note">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Commissions et retraits : non activés pour le moment. Aucun solde n’est calculé ni affiché." %}</div></div>
+</div>
+<form method="post" action="{% url 'affilie_deconnexion' %}">{% csrf_token %}<button class="btn btn--discret" type="submit">{% translate "Me déconnecter" %}</button></form>
+{% endblock %}

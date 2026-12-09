@@ -17,7 +17,8 @@ CATALOGUE_STOCK = "Catalogue et stock"
 FINANCE = "Finance"
 LECTURE = "Lecture seule"
 NOMS = (DIRECTION, CATALOGUE, LOGISTIQUE, ADMINISTRATION, VENTES, CATALOGUE_STOCK, FINANCE, LECTURE)
-# Rôle préparé pour l'affiliation (LOT 04) : groupe sans aucune permission, jamais d'accès à WORKSHOP
+# Groupe historique (LOT 03) conservé : l'identité d'affilié du LOT 04 est le modèle affiliation.Affilie,
+# jamais un compte WORKSHOP ; ce groupe reste sans aucune permission, jamais d'accès à WORKSHOP
 # (absent de NOMS : a_acces_workshop le refuse même si le compte est staff).
 AFFILIE = "Affilié (futur)"
 ROLES_SANS_WORKSHOP = (AFFILIE,)
@@ -89,6 +90,10 @@ ROLES = {
         ("demandes_resa", "traiter_demandes"),
         ("demandes_resa", "regler_reservations"),
         ("demandes_resa", "convertir_demandes"),
+        # LOT 04 : affiliation (voir, valider/suspendre, attribuer manuellement).
+        ("affiliation", "voir_affiliation"),
+        ("affiliation", "gerer_affiliation"),
+        ("affiliation", "attribuer_affiliation"),
         # Référentiels du marché, gérés dans l'administration (Direction).
         *[
             ("catalog", f"{action}_{modele}")
@@ -151,7 +156,8 @@ ROLES = {
             "voir_stock",
         )
     ]
-    + [("demandes_resa", "traiter_demandes"), ("demandes_resa", "convertir_demandes")],
+    + [("demandes_resa", "traiter_demandes"), ("demandes_resa", "convertir_demandes")]
+    + [("affiliation", "voir_affiliation"), ("affiliation", "attribuer_affiliation")],  # LOT 04 : pas de validation
     CATALOGUE_STOCK: [
         ("accounts", c)
         for c in (

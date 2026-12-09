@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "logistics",
     "reservations",
     "livraisons",
+    "affiliation",
     "storefront",
     "workshop",
 ]
@@ -79,6 +80,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "customers.middleware.ClientMiddleware",
+    "affiliation.middleware.AffilieMiddleware",
     "django_otp.middleware.OTPMiddleware",
     "accounts.middleware.MfaFacultatifMiddleware",
     "accounts.middleware.StaffAccessMiddleware",
@@ -271,6 +273,12 @@ NEVARYS_CLIENT_OTP_ESSAIS = env_int("NEVARYS_CLIENT_OTP_ESSAIS", 5)
 NEVARYS_CLIENT_CONNEXION_ECHECS_MAX = env_int("NEVARYS_CLIENT_CONNEXION_ECHECS_MAX", 5)
 NEVARYS_CLIENT_CONNEXION_FENETRE_MIN = env_int("NEVARYS_CLIENT_CONNEXION_FENETRE_MIN", 15)
 NEVARYS_CLIENT_INACTIVITE_MINUTES = env_int("NEVARYS_CLIENT_INACTIVITE_MINUTES", 60)
+# LOT 04 : espace affilié (identité distincte des clients et de WORKSHOP). Paramètres pilotes, non définitifs.
+NEVARYS_AFFILIE_ECHECS_MAX = env_int("NEVARYS_AFFILIE_ECHECS_MAX", 5)
+NEVARYS_AFFILIE_FENETRE_MIN = env_int("NEVARYS_AFFILIE_FENETRE_MIN", 15)
+NEVARYS_AFFILIE_INACTIVITE_MINUTES = env_int("NEVARYS_AFFILIE_INACTIVITE_MINUTES", 30)
+NEVARYS_AFFILIE_REAUTH_MINUTES = env_int("NEVARYS_AFFILIE_REAUTH_MINUTES", 10)
+NEVARYS_AFFILIE_CANDIDATURES_PAR_RESEAU = env_int("NEVARYS_AFFILIE_CANDIDATURES_PAR_RESEAU", 5)
 # Durées de conservation : 0 = non défini (rien n'est effacé). À fixer après validation juridique.
 NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS = env_int("NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS", 0)
 

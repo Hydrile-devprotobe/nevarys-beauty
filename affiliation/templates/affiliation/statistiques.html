@@ -1,0 +1,15 @@
+{% extends "affiliation/_base_espace.html" %}{% load i18n %}
+{% block titre %}{% translate "Mes statistiques" %}{% endblock %}
+{% block espace %}
+<h1 class="titre-edito t-xl marge-haut">{% translate "Mes statistiques" %}</h1>
+<p class="petit">{% translate "Chiffres agrégés de vos propres ventes attribuées. Aucune information sur les clients n’est jamais affichée." %}</p>
+<dl class="carte pile">
+  <div><dt>{% translate "Réservations reçues" %}</dt><dd class="num">{{ stats.demandes }}</dd></div>
+  <div><dt>{% translate "Réservations en cours" %}</dt><dd class="num">{{ stats.actives }}</dd></div>
+  <div><dt>{% translate "Réservations converties en commande" %}</dt><dd class="num">{{ stats.converties }}</dd></div>
+  <div><dt>{% translate "Réservations terminées sans commande" %}</dt><dd class="num">{{ stats.terminees }}</dd></div>
+  <div><dt>{% translate "Commandes liées" %}</dt><dd class="num">{{ stats.commandes }}</dd></div>
+  <div><dt>{% translate "Commandes livrées" %}</dt><dd class="num">{{ stats.livrees }}</dd></div>
+</dl>
+<div class="avis avis--info" role="note">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Aucune commission n’est calculée : les conditions de rémunération ne sont pas encore décidées." %}</div></div>
+{% endblock %}

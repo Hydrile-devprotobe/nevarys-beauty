@@ -1,0 +1,16 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Programme d’affiliation" %}{% endblock %}
+{% block contenu %}
+<div class="pile colonne-etroite">
+  <h1 class="titre-edito t-xl marge-haut">{% translate "Programme d’affiliation NÉVARYS (pilote)" %}</h1>
+  <p>{% translate "Partagez vous-même vos liens personnels vers la boutique ou un produit. Aucun message n’est envoyé à votre place." %}</p>
+  <ul>
+    <li>{% translate "Un seul niveau : aucun droit d’entrée, aucune rémunération du recrutement." %}</li>
+    <li>{% translate "Les commissions et les retraits ne sont pas encore ouverts : aucun solde n’est affiché." %}</li>
+    <li>{% translate "Votre espace ne montre jamais le nom, le téléphone ou l’adresse d’un client." %}</li>
+    <li>{% translate "Vos données sont limitées à l’essentiel et traitées sous réserve de validation juridique locale." %}</li>
+  </ul>
+  {% if parametres.candidatures_ouvertes %}<p><a class="btn btn--or" href="{% url 'affilie_candidature' %}">{% translate "Candidater" %}</a></p>{% else %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Les candidatures ne sont pas ouvertes pour le moment." %}</div></div>{% endif %}
+  <p class="petit"><a href="{% url 'affilie_connexion' %}">{% translate "J’ai déjà un compte affilié" %}</a></p>
+</div>
+{% endblock %}

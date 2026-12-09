@@ -1,0 +1,29 @@
+{% extends "affiliation/_base_espace.html" %}{% load i18n static %}
+{% block titre %}{% translate "Mes liens" %}{% endblock %}
+{% block espace %}
+<h1 class="titre-edito t-xl marge-haut">{% translate "Mes liens" %}</h1>
+<p class="petit">{% translate "Partagez-les vous-même, avec la mention de partenariat déjà incluse. Rien n’est envoyé automatiquement." %}</p>
+<form method="post" class="carte pile" novalidate>
+  {% csrf_token %}
+  <div class="champ"><label for="{{ form.produit.id_for_label }}">{{ form.produit.label }}</label><select name="produit" id="{{ form.produit.id_for_label }}" class="saisie"><option value="">{% translate "Toute la boutique" %}</option>{% for p in produits %}<option value="{{ p.slug }}">{{ p.nom }}</option>{% endfor %}</select></div>
+  {% include "storefront/achat/_champ.html" with champ=form.canal %}
+  <button class="btn btn--or btn--bloc" type="submit">{% translate "Créer un lien" %}</button>
+</form>
+{% for it in items %}<section class="carte pile" data-lien aria-label="{% translate 'Lien' %} {{ it.lien.code }}">
+  <p><strong>{% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "Toute la boutique" %}{% endif %}</strong> · {{ it.lien.get_canal_display }}{% if not it.lien.valide %} · <em>{% translate "révoqué ou expiré" %}</em>{% endif %}</p>
+  {% if it.url %}
+  <label class="sr-only" for="u-{{ it.lien.pk }}">{% translate "Adresse du lien" %}</label>
+  <input id="u-{{ it.lien.pk }}" class="saisie" data-url readonly value="{{ it.url }}">
+  <label class="sr-only" for="m-{{ it.lien.pk }}">{% translate "Message de partage" %}</label>
+  <textarea id="m-{{ it.lien.pk }}" class="saisie" data-message readonly rows="3">{{ it.message }}</textarea>
+  <div class="ligne envelopper">
+    <button type="button" class="btn btn--or" data-copier>{% translate "Copier" %}</button>
+    <button type="button" class="btn" data-partager>{% translate "Partager" %}</button>
+    <button type="button" class="btn" data-whatsapp>{% translate "Ouvrir WhatsApp" %}</button>
+  </div>
+  <p role="status" class="petit"></p>
+  <form method="post" action="{% url 'affilie_lien_revoquer' it.lien.pk %}">{% csrf_token %}<button class="btn btn--discret" type="submit">{% translate "Révoquer ce lien" %}</button></form>
+  {% endif %}
+</section>{% empty %}<p class="petit">{% translate "Aucun lien pour le moment. Créez-en un ci-dessus." %}</p>{% endfor %}
+<script src="{% static 'js/affilie.js' %}" defer></script>
+{% endblock %}

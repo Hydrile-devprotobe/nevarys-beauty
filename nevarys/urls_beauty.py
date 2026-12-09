@@ -24,6 +24,7 @@ urlpatterns = [
     path("medias/", include("media.urls")),
     path("compte/", include("customers.urls")),
     path("assistant/", include("assistant.urls")),
+    path("affilies/", include("affiliation.urls")),
     path("promotions/", promo_views.liste, name="promotions"),
     path("promotions/<slug:slug>/", promo_views.detail, name="promotion"),
     path("panier/code/", promo_views.code, name="panier_code"),

@@ -1,0 +1,16 @@
+{% extends "affiliation/_base_espace.html" %}{% load i18n %}
+{% block titre %}{% translate "Aide affilié" %}{% endblock %}
+{% block espace %}
+<h1 class="titre-edito t-xl marge-haut">{% translate "Aide" %}</h1>
+<div class="carte pile">
+  <h2>{% translate "Comment ça marche ?" %}</h2>
+  <ul>
+    <li>{% translate "Créez un lien, copiez-le ou partagez-le vous-même (WhatsApp, réseaux sociaux)." %}</li>
+    <li>{% translate "Quand une personne réserve ou commande après avoir ouvert votre lien, la vente peut vous être attribuée selon la règle pilote." %}</li>
+    <li>{% translate "Une vente n’a jamais plus d’un affilié ; votre propre achat ne vous est pas attribué." %}</li>
+    <li>{% translate "Si votre compte est suspendu, les nouvelles ventes ne vous sont plus attribuées ; votre historique reste conservé." %}</li>
+    <li>{% translate "Commissions et retraits : non activés. Aucune promesse de gain n’est faite." %}</li>
+  </ul>
+  <p class="petit">{% translate "Pour toute question, contactez l’équipe NÉVARYS depuis la page Contact du site." %}</p>
+</div>
+{% endblock %}

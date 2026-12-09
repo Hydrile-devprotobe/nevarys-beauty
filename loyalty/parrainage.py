@@ -154,6 +154,15 @@ def convertir(commande):
     filleul = client_de(commande)
     if filleul is None:
         return None
+    from affiliation import attribution as attribution_affilie
+
+    if not attribution_affilie.parrainage_cumulable(commande):
+        # LOT 04 (DEC-233) : l'affiliation commerciale est prioritaire ; pas de cumul de rémunération. Le rattachement
+        # de parrainage et son historique sont conservés tels quels ; seule la récompense n'est pas créditée.
+        from affiliation.models import TypeAnomalie
+
+        attribution_affilie._anomalie(TypeAnomalie.PARRAINAGE_NON_CUMULE, note=commande.reference, une_par_jour=False)
+        return None
     parrainage = (
         Parrainage.objects.select_for_update()
         .select_related("parrain", "filleul")

@@ -1,0 +1,19 @@
+{% extends "affiliation/_base_espace.html" %}{% load i18n %}
+{% block titre %}{% translate "Sécurité du compte" %}{% endblock %}
+{% block espace %}
+<h1 class="titre-edito t-xl marge-haut">{% translate "Sécurité" %}</h1>
+<section class="carte pile" aria-labelledby="t-reauth"><h2 id="t-reauth">{% translate "Confirmer mon identité" %}</h2>
+  <p class="petit">{% if reauth_ok %}{% translate "Identité confirmée récemment." %}{% else %}{% translate "Confirmez votre mot de passe avant une action sensible." %}{% endif %}</p>
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="reauth">{% include "customers/_erreurs.html" with form=reauth_form %}{% include "storefront/achat/_champ.html" with champ=reauth_form.mot_de_passe %}<button class="btn" type="submit">{% translate "Confirmer" %}</button></form>
+</section>
+<section class="carte pile" aria-labelledby="t-mdp"><h2 id="t-mdp">{% translate "Changer mon mot de passe" %}</h2>
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="mot_de_passe">{% include "customers/_erreurs.html" with form=mdp_form %}{% include "storefront/achat/_champ.html" with champ=mdp_form.actuel %}{% include "storefront/achat/_champ.html" with champ=mdp_form.nouveau %}<button class="btn btn--or" type="submit">{% translate "Modifier" %}</button></form>
+</section>
+<section class="carte pile" aria-labelledby="t-part"><h2 id="t-part">{% translate "Sessions" %}</h2>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="deconnecter_partout"><button class="btn btn--discret" type="submit">{% translate "Fermer toutes mes sessions" %}</button></form>
+</section>
+<section class="carte pile" aria-labelledby="t-num"><h2 id="t-num">{% translate "Numéro de retrait et retraits" %}</h2>
+  <div class="avis avis--info" role="note">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Non activé. Quand les retraits existeront, tout changement de numéro exigera une confirmation de votre identité : cette étape est préparée, mais rien ne peut être demandé ni modifié aujourd’hui." %}</div></div>
+  <button class="btn" type="button" disabled>{% translate "Changer le numéro de retrait (non disponible)" %}</button>
+</section>
+{% endblock %}

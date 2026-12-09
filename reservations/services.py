@@ -1023,7 +1023,20 @@ def _creer_commande_depuis_demande(demande, acteur, zone_id, repere):
         % {"t": fcfa(commande.total), "l": fcfa(zone.frais)},
         acteur_nom,
     )
+    _figer_attribution_affilie(demande, commande)
     return commande
+
+
+def _figer_attribution_affilie(demande, commande):
+    """LOT 04 : l'attribution éventuelle de la demande suit la commande et est figée (aucun effet sur le prix, le
+    stock, le paiement ni la livraison). Point de sauvegarde : une erreur d'attribution n'annule pas la vente."""
+    from affiliation import attribution
+
+    try:
+        with transaction.atomic():
+            attribution.lier_commande(demande, commande)
+    except Exception:  # noqa: BLE001
+        logging.getLogger("nevarys.affiliation").exception("attribution : liaison à la commande impossible")
 
 
 # --- Stock affecté après conversion (DEC-274 §3) -------------------------------------------------------------
