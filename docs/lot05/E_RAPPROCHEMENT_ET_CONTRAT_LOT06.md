@@ -2,7 +2,7 @@
 
 ## 1. Rapprochement (`commissions/rapprochement.py`, `manage.py commissions_rapprocher`)
 
-Lecture seule par défaut ; code de sortie 1 en cas de constat critique ; `--consigner` écrit une trace ;
+Lecture seule par défaut, sur un instantané cohérent (transaction REPEATABLE READ, READ ONLY) ; code de sortie 1 en cas de constat critique ; `--consigner` écrit une trace ;
 `--arret-sur` suspend en plus les validations (levée seulement par une personne habilitée, motif ≥ 20 caractères, et
 seulement si plus aucun constat critique ne subsiste). Aucun correctif financier automatique.
 
@@ -14,10 +14,18 @@ seulement si plus aucun constat critique ne subsiste). Aucun correctif financier
 | une seule commission active et un seul bénéficiaire net par vente | critique |
 | aucun dû négatif ; identité globale charge = dû − créances | critique |
 | écriture sans commission | critique |
+| ajoutés après les revues : compte d'un autre affilié touché par une écriture de la commission ; part négative par commission ; commission en attente avec une part validée ; montant initial ≠ règle appliquée à la base initiale | critique |
+| vente éligible sans commission, programme actif (exhaustivité) | avertissement |
 | vente devenue inéligible ou montant attendu ≠ comptabilisé (en attente de traitement) | avertissement |
 | créance à arbitrer | avertissement |
 
-Écran : WORKSHOP › Finance › Commissions › Rapprochement.
+Écran : WORKSHOP › Finance › Commissions › Contrôle (lancement réservé au droit de rapprochement ; explications en
+clair pour chaque code ; levée de l'arrêt sûr avec motif et case « Je confirme »).
+
+Remarque de la revue comptable (C3) : l'identité « charge = attente + disponible − créance » découle de l'équilibre des
+écritures ; elle est conservée comme garde-fou mais n'apporte pas d'assurance supplémentaire ; les contrôles ajoutés
+ci-dessus la complètent. Points à intégrer au LOT 06 (C13) : les futures écritures de retrait ne doivent pas apparaître
+comme « orphelines », et un compte « Réservé au retrait » ne doit pas faire naître de créance à tort.
 
 ## 2. Contrat futur de retrait (LOT 06) — À CONCEVOIR, rien n'est implémenté
 
