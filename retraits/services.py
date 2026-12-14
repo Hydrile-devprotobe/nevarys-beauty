@@ -415,11 +415,19 @@ def _succes_tardif_prouve(demande):
         raise CommissionRefusee("preuve", _("Le prestataire ne confirme pas un succès concordant."))
 
 
+def _deja_regularise(demande):
+    from commissions.models import Ecriture
+
+    return Ecriture.objects.filter(cle_evenement=f"ret:regularise:{demande.reference}").exists()
+
+
 def _regulariser(demande, comptes, *, acteur, motif):
     """Succès TARDIF d'un retrait dont les fonds avaient été libérés : le disponible ne devient jamais négatif. La part
     encore disponible est soldée ; l'éventuel reste (fonds déjà dépensés ou retirés) devient une CRÉANCE sur l'affilié
     (hypothèse autorisée, aucun recouvrement automatique). Écriture équilibrée, idempotente (une par retrait) ; l'état
     d'origine du retrait et la preuve restent intacts. Jamais de double débit : seule la différence est constatée."""
+    if _deja_regularise(demande):
+        raise CommissionRefusee("deja", _("Ce succès tardif est déjà régularisé."))
     dispo = max(0, ledger.solde_compte(comptes[NatureCompte.DISPONIBLE]))
     part = min(dispo, demande.montant_brut)
     reste = demande.montant_brut - part
@@ -655,6 +663,14 @@ def appliquer_statut(demande_id, lu, *, tentative_cle):
                 R.ECHEC: {adaptateurs.ECHOUE, adaptateurs.ANNULE},
             }.get(demande.statut, set())
             if (
+                demande.statut == R.ECHEC
+                and lu.statut == adaptateurs.REUSSI
+                and lu.devise == demande.devise
+                and lu.montant == demande.montant_net
+                and _deja_regularise(demande)
+            ):
+                return demande.statut  # succès tardif déjà constaté et régularisé à quatre yeux : rien de nouveau
+            if (
                 lu.statut == adaptateurs.REUSSI
                 and demande.statut == R.REUSSI
                 and (lu.devise != demande.devise or lu.montant != demande.montant_net)
@@ -760,6 +776,13 @@ def proposer_resolution(incident_id, *, acteur, issue, preuve):
     preuve = _texte(preuve, 200)
     if issue not in ("verse", "non_execute", "classe", "regularise") or len(preuve) < 10:
         raise CommissionRefusee("preuve", _("Issue et référence de preuve (10 caractères minimum) obligatoires."))
+    if issue == "regularise":
+        # Lecture chez le prestataire AVANT toute transaction (jamais d'appel externe sous verrou) ;
+        # l'état est revérifié sous verrou ci-dessous.
+        i0 = IncidentRetrait.objects.select_related("demande").filter(pk=incident_id).first()
+        if i0 is None or i0.demande is None or i0.demande.statut != R.ECHEC:
+            raise CommissionRefusee("etat", _("Seul un échec définitif se régularise par un succès tardif."))
+        _succes_tardif_prouve(i0.demande)
     with transaction.atomic():
         i = IncidentRetrait.objects.select_for_update().get(pk=incident_id)
         if i.clos_le or i.demande is None:
@@ -772,7 +795,6 @@ def proposer_resolution(incident_id, *, acteur, issue, preuve):
         if issue == "regularise":
             if i.demande.statut != R.ECHEC:
                 raise CommissionRefusee("etat", _("Seul un échec définitif se régularise par un succès tardif."))
-            _succes_tardif_prouve(i.demande)
         if i.issue_proposee:
             raise CommissionRefusee(
                 "deja", _("Une résolution est déjà proposée : elle doit être validée ou l'incident repris.")
@@ -784,6 +806,30 @@ def proposer_resolution(incident_id, *, acteur, issue, preuve):
     return i
 
 
+def refuser_resolution(incident_id, *, acteur, motif):
+    """Retire une proposition de résolution (par son auteur) ou la refuse (par une autre personne), motif et audit
+    obligatoires : l'incident reste ouvert, l'affilié reste bloqué, mais la proposition n'est plus figée."""
+    _exiger(acteur, PERM_INCIDENTS)
+    motif = _texte(motif, 200)
+    if len(motif) < 10:
+        raise CommissionRefusee("motif", _("Motif obligatoire (10 caractères minimum)."))
+    with transaction.atomic():
+        i = IncidentRetrait.objects.select_for_update().get(pk=incident_id)
+        if i.clos_le or not i.issue_proposee:
+            raise CommissionRefusee("etat", _("Aucune proposition à refuser."))
+        journaliser(
+            AuditEvent.Action.COMMISSION,
+            acteur=acteur,
+            cible=i,
+            operation="resolution_refusee",
+            issue=i.issue_proposee,
+            motif=motif,
+        )
+        i.issue_proposee, i.preuve, i.proposee_par, i.proposee_le = "", "", None, None
+        i.save(update_fields=["issue_proposee", "preuve", "proposee_par", "proposee_le"])
+    return i
+
+
 def version_proposition(incident):
     """Empreinte de la proposition affichée : la validation doit porter celle que la personne a lue."""
     return f"{incident.issue_proposee}:{incident.proposee_le.timestamp() if incident.proposee_le else 0}"
@@ -791,6 +837,9 @@ def version_proposition(incident):
 
 def valider_resolution(incident_id, *, acteur, version=None):
     _exiger(acteur, PERM_INCIDENTS)
+    avant = IncidentRetrait.objects.select_related("demande").filter(pk=incident_id).first()
+    if avant is not None and avant.issue_proposee == "regularise" and avant.demande is not None:
+        _succes_tardif_prouve(avant.demande)  # preuve RELUE hors de toute transaction, juste avant de verrouiller
     with transaction.atomic():
         i0 = IncidentRetrait.objects.select_related("demande").get(pk=incident_id)
         if i0.demande_id is None:
@@ -810,7 +859,6 @@ def valider_resolution(incident_id, *, acteur, version=None):
         elif i.issue_proposee == "regularise":
             if demande.statut != R.ECHEC:
                 raise CommissionRefusee("etat", _("Seul un échec définitif se régularise par un succès tardif."))
-            _succes_tardif_prouve(demande)  # preuve relue côté serveur AU MOMENT de la validation
             _regulariser(demande, comptes, acteur=acteur, motif=f"Succès tardif régularisé : {i.preuve}")
         elif demande.statut not in (R.INCERTAIN, R.EN_ATTENTE, R.SOUMIS):
             raise CommissionRefusee("etat", _("La demande n'est plus en attente d'issue."))

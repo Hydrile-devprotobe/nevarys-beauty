@@ -123,7 +123,7 @@ class PersonneEquipe(models.Model):
     interne (pas de donnée sensible) ; la preuve de l'identité réelle relève d'une procédure humaine (LOT 08)."""
 
     reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
-    libelle = models.CharField(_("libellé interne"), max_length=120)
+    libelle = models.CharField(_("libellé interne"), max_length=120, unique=True)
     cree_le = models.DateTimeField(auto_now_add=True)
     cree_par = models.ForeignKey("accounts.User", on_delete=models.PROTECT, related_name="+")
 

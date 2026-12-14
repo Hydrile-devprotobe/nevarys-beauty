@@ -123,3 +123,12 @@ class DetectionsEtGarde(RoleApplicatif):
             m.id for m in run_checks(include_deployment_checks=True, databases=["default"])
         }  # hors production : aucun contrôle
         self.assertNotIn("nevarys.E061", ids)
+
+    def test_privilege_de_colonne_detecte_sauf_detachement_de_l_acteur(self):
+        with psycopg.connect(self.dsn_app) as c, c.cursor() as cur:
+            self.assertEqual(roles_sql.ecarts_identite_courante(cur), [])  # acteur_id seul : toléré
+        with psycopg.connect(_dsn(), autocommit=True) as c, c.cursor() as cur:
+            cur.execute(f"GRANT UPDATE (details) ON operations_auditevent TO {ROLE}")
+        with psycopg.connect(self.dsn_app) as c, c.cursor() as cur:
+            ecarts = roles_sql.ecarts_identite_courante(cur)
+        self.assertTrue(any("operations_auditevent" in e and "details" in e for e in ecarts), ecarts)

@@ -40,6 +40,18 @@ def cle_personne(user_id):
     return ("p", personne) if personne else ("c", user_id)
 
 
+def comptes_de_la_personne(user_id):
+    """Identifiants de TOUS les comptes de la même personne (au moins le compte lui-même)."""
+    cle = cle_personne(user_id)
+    if cle[0] != "p":
+        return [user_id]
+    return list(
+        LienComptePersonne.objects.filter(personne_id=cle[1], statut=StatutLien.APPROUVE).values_list(
+            "compte_id", flat=True
+        )
+    )
+
+
 def memes_personnes(id_a, id_b):
     """Vrai si deux comptes (identifiants) relèvent de la même personne ; faux si l'un des deux est absent."""
     if id_a is None or id_b is None:

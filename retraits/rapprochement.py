@@ -35,14 +35,14 @@ def _soldes_par_affilie(nature):
     return resultat
 
 
-def controler(r, *, maintenant=None):
+def controler(r, *, maintenant=None, sans_borne=False):
     maintenant = maintenant or timezone.now()
     # Lecture seule : jamais de création de ligne (le rapprochement s'exécute dans une transaction READ ONLY).
     p = ParametresRetrait.objects.filter(pk=1).first() or ParametresRetrait()
     from commissions.rapprochement import limite_rapprochement
 
     limite = limite_rapprochement() * 20  # contrôles agrégés : bien moins coûteux que ceux par commission
-    if DemandeRetrait.objects.count() > limite:
+    if not sans_borne and DemandeRetrait.objects.count() > limite:
         r.ajouter(
             "critique",
             "rapprochement_incomplet",
@@ -217,8 +217,15 @@ def controler(r, *, maintenant=None):
                     f"{op['montant_rapporte']} ≠ {d.montant_net} XAF",
                     d.reference,
                 )
-        elif op["statut"] == "success" and d.statut == "echec" and d.reference in regularises:
-            continue  # succès tardif déjà constaté et régularisé par une décision à quatre yeux
+        elif d.statut == "echec" and d.reference in regularises:
+            # succès tardif déjà régularisé : le relevé du prestataire doit TOUJOURS le confirmer (pas d'inversion)
+            if op["statut"] != "success" or op["montant_rapporte"] != d.montant_net or op["devise"] != d.devise:
+                r.ajouter(
+                    "critique",
+                    "regularisation_non_confirmee",
+                    f"prestataire « {op['statut']} », {op['montant_rapporte']} {op['devise']} ≠ {d.montant_net} XAF",
+                    d.reference,
+                )
         elif op["statut"] == "success" and d.statut in ("echec", "rejete", "annule"):
             # fonds libérés alors que le prestataire a payé : double sortie possible, à instruire sans délai
             r.ajouter(

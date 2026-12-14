@@ -99,7 +99,7 @@ def rapprocher_par_lots(taille=None):
     fusion = Resultat()
     apres, premier = 0, True
     while True:
-        lot = _rapprocher_lot(apres, taille, agregats=premier)
+        lot = _rapprocher_lot(apres, taille, agregats=premier, sans_borne=True)
         fusion.constats += lot.constats
         fusion.controles += lot.controles
         if not lot.reste:
@@ -108,14 +108,14 @@ def rapprocher_par_lots(taille=None):
     return fusion
 
 
-def _rapprocher_lot(apres, taille, agregats):
+def _rapprocher_lot(apres, taille, agregats, sans_borne=False):
     from django.db import connection
 
     if connection.in_atomic_block:
-        return _rapprocher(apres, taille, agregats)
+        return _rapprocher(apres, taille, agregats, sans_borne)
     with transaction.atomic(), connection.cursor() as curseur:
         curseur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
-        return _rapprocher(apres, taille, agregats)
+        return _rapprocher(apres, taille, agregats, sans_borne)
 
 
 def _controler_commissions(r, apres, taille):
@@ -174,7 +174,7 @@ def _controler_commissions(r, apres, taille):
     return suivant, reste
 
 
-def _rapprocher(apres=0, taille=None, agregats=True):
+def _rapprocher(apres=0, taille=None, agregats=True, sans_borne=False):
     from . import services
 
     r = Resultat()
@@ -299,7 +299,7 @@ def _rapprocher(apres=0, taille=None, agregats=True):
         # LOT 06 : conservation des fonds, états, doublons et relevé simulé des retraits.
         from retraits.rapprochement import controler as controler_retraits
 
-        controler_retraits(r)
+        controler_retraits(r, sans_borne=sans_borne)
     return r
 
 
@@ -337,7 +337,7 @@ def lever_arret(*, acteur, motif):
     motif = _texte(motif, 200)
     if len(motif) < 20:
         raise CommissionRefusee("motif", "Motif détaillé obligatoire (20 caractères minimum).")
-    if rapprocher().critiques:
+    if rapprocher_par_lots().critiques:  # complet, quel que soit le volume (R-64)
         raise CommissionRefusee("critique", "Des constats critiques subsistent : arrêt sûr maintenu.")
     with transaction.atomic():
         p = ParametresCommission.objects.select_for_update().get(pk=ParametresCommission.courants().pk)

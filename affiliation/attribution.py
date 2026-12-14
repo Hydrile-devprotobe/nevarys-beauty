@@ -290,9 +290,17 @@ def _attribuer_manuellement(demande_id, affilie_id, acteur, justification):
         # LOT 07 : plafond de signal contre la concentration (une personne ne distribue pas des attributions en série)
         plafond = getattr(settings, "NEVARYS_ATTRIBUTIONS_MANUELLES_PAR_JOUR", 30)
         depuis = timezone.now() - timedelta(hours=24)
+        from django.contrib.auth import get_user_model
+
+        from accounts import personnes
+
+        get_user_model().objects.select_for_update().filter(
+            pk=acteur.pk
+        ).first()  # sérialise les attributions d'une personne
+        comptes = personnes.comptes_de_la_personne(acteur.pk)  # R-63 : le plafond vaut par PERSONNE, pas par compte
         if (
             AttributionVente.objects.filter(
-                mode=ModeAttribution.MANUELLE, attribue_par=acteur, cree_le__gte=depuis
+                mode=ModeAttribution.MANUELLE, attribue_par_id__in=comptes, cree_le__gte=depuis
             ).count()
             >= plafond
         ):

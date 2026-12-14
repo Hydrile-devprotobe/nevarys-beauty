@@ -16,7 +16,12 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--compte", required=True)
-        parser.add_argument("--personne", required=True, help="Libellé interne ; créé s'il n'existe pas.")
+        parser.add_argument("--personne", required=True, help="Libellé interne EXACT d'une personne existante.")
+        parser.add_argument(
+            "--nouvelle-personne",
+            action="store_true",
+            help="Crée la personne, SANS doublon existant (un doublon contournerait les quatre yeux).",
+        )
         parser.add_argument("--motif", required=True)
 
     def handle(self, *args, **o):
@@ -26,6 +31,8 @@ class Command(BaseCommand):
             raise CommandError("Compte inconnu.") from None
         personne = PersonneEquipe.objects.filter(libelle=o["personne"]).first()
         if personne is None:
+            if not o["nouvelle_personne"]:
+                raise CommandError("Personne inconnue : libellé exact requis, ou --nouvelle-personne (sans doublon).")
             personne = PersonneEquipe.objects.create(libelle=o["personne"][:120], cree_par=compte)
         try:
             lien = personnes.amorcer_lien(compte, personne, motif=o["motif"])

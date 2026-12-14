@@ -186,6 +186,11 @@ def incidents(request):
                     preuve=request.POST.get("preuve", ""),
                 )
                 messages.success(request, _("Résolution proposée : une autre personne doit la valider."))
+            elif action == "refuser_resolution":
+                services.refuser_resolution(
+                    _entier(request.POST.get("incident")), acteur=request.user, motif=request.POST.get("motif", "")
+                )
+                messages.success(request, _("Proposition retirée : l'incident reste ouvert."))
             elif action == "valider":
                 services.valider_resolution(
                     _entier(request.POST.get("incident")), acteur=request.user, version=request.POST.get("version", "")

@@ -216,6 +216,40 @@ class RegularisationSuccesTardif(Base):
         c = self.critiques()
         self.assertTrue({"regularisation_discordante", "succes_sur_retrait_libere"} & c)
 
+    def test_succes_deja_regularise_ne_rouvre_pas_d_incident_et_ne_se_regularise_pas_deux_fois(self):
+        d, incident, cle = self.echec_puis_succes_tardif()
+        self.regulariser(incident)
+        n = IncidentRetrait.objects.count()
+        services.appliquer_statut(d.pk, adaptateur.adaptateur().consulter(cle=cle), tentative_cle=cle)  # rejeu
+        self.assertEqual(IncidentRetrait.objects.count(), n)  # aucun nouvel incident
+        services.demander_retrait(self.a1.pk, 2000, "libre")  # l'affilié n'est pas re-bloqué
+        with self.assertRaises(CommissionRefusee) as e:
+            services._regulariser(d, {}, acteur=self.d, motif="rejeu")
+        self.assertEqual(e.exception.code, "deja")
+
+    def test_regularisation_inversee_par_le_prestataire_detectee(self):
+        d, incident, cle = self.echec_puis_succes_tardif()
+        self.regulariser(incident)
+        PayoutSimule.objects.update(statut="failed")  # le prestataire inverse ensuite l'opération
+        self.assertIn("regularisation_non_confirmee", self.critiques())
+
+    def test_une_proposition_se_retire_ou_se_refuse_avec_motif(self):
+        d, incident, _cle = self.echec_puis_succes_tardif()
+        services.proposer_resolution(
+            incident.pk, acteur=self.f, issue="regularise", preuve="Relevé prestataire du jour"
+        )
+        with self.assertRaises(CommissionRefusee) as e:
+            services.refuser_resolution(incident.pk, acteur=self.d, motif="court")
+        self.assertEqual(e.exception.code, "motif")
+        services.refuser_resolution(incident.pk, acteur=self.d, motif="Preuve insuffisante, à refaire")
+        incident.refresh_from_db()
+        self.assertEqual((incident.issue_proposee, incident.proposee_par_id), ("", None))
+        with self.assertRaises(CommissionRefusee):  # plus rien à refuser
+            services.refuser_resolution(incident.pk, acteur=self.d, motif="Rien à retirer ici")
+        services.proposer_resolution(
+            incident.pk, acteur=self.f, issue="classe", preuve="Régularisation manuelle hors outil"
+        )
+
 
 class Parametres(Base):
     def test_bornes_de_securite_et_maxima(self):

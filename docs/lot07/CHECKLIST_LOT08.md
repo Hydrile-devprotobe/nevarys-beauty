@@ -7,8 +7,9 @@ Statuts : ☐ à faire au LOT 08 · ✔ préparé et testé localement au LOT 07
   (`commissions_*`, `retraits_journalretrait`, `operations_auditevent`) en SELECT/INSERT seulement.
 - ✔ Mot de passe du rôle : vérificateur SCRAM-SHA-256 calculé côté client (jamais en clair dans une instruction SQL) ; valeur fournie par
   `NEVARYS_ROLE_APP_MOT_DE_PASSE` (variable d'exécution, jamais dans git ni dans les journaux).
-- ✔ Démarrage : `manage.py check --deploy` échoue (`nevarys.E061`) en production si l'identité de connexion est propriétaire, super-utilisateur
-  ou peut modifier/purger un journal.
+- ✔ Contrôle `nevarys.E061` : `NEVARYS_ENV=production manage.py check --deploy --database default` échoue si l'identité de connexion est
+  propriétaire, super-utilisateur ou peut modifier/purger un journal (privilèges de colonne inclus). ☐ À exécuter par le déploiement (avant
+  `migrate` et à l'entrée du conteneur) : il ne tourne PAS au démarrage du serveur et la CI (`NEVARYS_ENV=recette`) ne le déclenche pas.
 - ☐ Deux jeux d'identifiants (propriétaire pour les migrations, applicatif pour le service), rotation, coffre de secrets.
 - ☐ Sauvegarde et restauration chiffrées, répétées sur copie (`scripts/lot06/copie_roles_restauration.sh`) ; durée de rétention décidée par le propriétaire.
 - ☐ Rétention du journal d'audit : procédure du propriétaire seulement (`SET nevarys.retention_audit = 'oui'`), durée fixée par avis juridique.

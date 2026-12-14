@@ -271,7 +271,7 @@ def rapprochement_vue(request):
         action = request.POST.get("action", "")
         try:
             if action in ("lancer", "consigner"):
-                resultat = rapprochement.rapprocher()
+                resultat = rapprochement.rapprocher_par_lots()  # complet, lot par lot (R-64)
                 if action == "consigner":
                     controle = rapprochement.consigner(
                         resultat, acteur=request.user, arret_sur=request.POST.get("arret_sur") == "oui"

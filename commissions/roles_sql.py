@@ -185,7 +185,16 @@ def ecarts_identite_courante(curseur):
             curseur.execute("select has_table_privilege(current_user, %s, %s)", (table, privilege))
             if curseur.fetchone()[0]:
                 ecarts.append(f"{table} : privilège {privilege}")
-        curseur.execute("select has_table_privilege(current_user, %s, 'UPDATE')", (table,))
-        if curseur.fetchone()[0]:
-            ecarts.append(f"{table} : privilège UPDATE")
+        # UPDATE au niveau de la table OU d'une colonne (has_table_privilege ignore les droits de colonne), sauf le
+        # détachement de l'acteur du journal d'audit (clé SET NULL à la suppression d'un compte).
+        curseur.execute(
+            "select attname from pg_attribute where attrelid = %s::regclass and attnum > 0 and not attisdropped "
+            "and has_column_privilege(current_user, attrelid, attnum, 'UPDATE')",
+            (table,),
+        )
+        modifiables = {ligne[0] for ligne in curseur.fetchall()}
+        if table == "operations_auditevent":
+            modifiables -= {"acteur_id"}
+        if modifiables:
+            ecarts.append(f"{table} : privilège UPDATE ({', '.join(sorted(modifiables))})")
     return ecarts

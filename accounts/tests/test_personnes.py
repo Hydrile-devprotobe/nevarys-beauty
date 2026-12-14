@@ -111,6 +111,7 @@ class Liens(Base):
             "equipe_identites",
             compte="dir4@example.test",
             personne="Personne D",
+            nouvelle_personne=True,
             motif="amorçage opérateur de test",
             stdout=sortie,
         )
@@ -119,10 +120,21 @@ class Liens(Base):
             call_command(
                 "equipe_identites", compte="inconnu@example.test", personne="X", motif="amorçage opérateur de test"
             )
-        with self.assertRaises(CommandError):
+        with self.assertRaises(CommandError):  # déjà rattaché
             call_command(
                 "equipe_identites",
                 compte="dir4@example.test",
                 personne="Personne D",
                 motif="amorçage opérateur de test",
             )
+        with self.assertRaises(CommandError):  # faute de frappe : pas de création implicite d'un doublon
+            call_command(
+                "equipe_identites",
+                compte="dir4@example.test",
+                personne="Personne Z",
+                motif="amorçage opérateur de test",
+            )
+
+    def test_plafond_d_attributions_vaut_par_personne_et_comptes_de_la_personne(self):
+        self.assertEqual(sorted(personnes.comptes_de_la_personne(self.a1.pk)), sorted([self.a1.pk, self.a2.pk]))
+        self.assertEqual(personnes.comptes_de_la_personne(self.c.pk), [self.c.pk])

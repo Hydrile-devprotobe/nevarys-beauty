@@ -694,7 +694,11 @@ def _comptes_autorises(permission):
 def personnes_distinctes(encaissement, permission, exclus):
     """Nombre de comptes actifs, autres que ceux déjà intervenus, qui ont la permission : 0 = opération suspendue
     faute de personnes distinctes (R-50). Aucun contrôle compensatoire n'est appliqué sans autorisation explicite."""
-    return len(_comptes_autorises(permission) - {e for e in exclus if e})
+    from accounts import personnes
+
+    # LOT 07 (R-63) : on compte des PERSONNES (deux comptes d'une même personne n'en font qu'une).
+    interdites = {personnes.cle_personne(e) for e in exclus if e}
+    return len({personnes.cle_personne(c) for c in _comptes_autorises(permission)} - interdites)
 
 
 def diagnostic_separation(encaissement):

@@ -109,3 +109,24 @@ class Mesure(TestCase):
                 f"VOLUME commissions={total} duree_s={duree:.2f} requetes={len(q)} pic_Mo={pic / 1e6:.1f} "
                 f"critiques={len(r.critiques)} avertissements={len(r.avertissements)}"
             )
+
+
+class ArretSurEtLots(TestCase):
+    def setUp(self):
+        socle(self)
+
+    def test_l_arret_sur_se_leve_par_un_rapprochement_complet_meme_au_dela_de_la_limite(self):
+        from unittest import mock
+
+        from commissions.models import ParametresCommission
+
+        m, z = marche_cm(), zone(marche_cm())
+        for _ in range(3):
+            c, _att = vente(m, z, self.a1, sous_total=20000)
+            ledger.traiter_commande(c.pk, maintenant=timezone.now() + timedelta(days=20))
+        ParametresCommission.objects.update(bloque_par_rapprochement=True, motif_blocage="test")
+        with mock.patch("commissions.rapprochement.limite_rapprochement", return_value=2):
+            rapprochement.lever_arret(
+                acteur=self.e["finance"], motif="Contrôle complet par lots, aucun constat restant"
+            )
+        self.assertFalse(ParametresCommission.courants().bloque_par_rapprochement)
