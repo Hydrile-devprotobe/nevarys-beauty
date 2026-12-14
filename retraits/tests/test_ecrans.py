@@ -130,7 +130,7 @@ class Ecrans(TestCase):
             },
         )
         self.assertEqual(r.status_code, 400)
-        dn.post(
+        f.post(  # Finance PROPOSE : rien ne change tant qu'une autre personne n'a pas approuvé
             p,
             {
                 "action": "modifier",
@@ -138,6 +138,14 @@ class Ecrans(TestCase):
                 "motif": "Hypothèse de test fictive",
                 "confirme": "oui",
             },
+        )
+        self.assertEqual(ParametresRetrait.courants().version, 1)
+        from retraits.models import PropositionParametres
+
+        proposition = PropositionParametres.objects.get(statut="demandee")
+        dn.post(
+            p,
+            {"action": "decider_parametres", "proposition": proposition.pk, "decision": "approuver", "confirme": "oui"},
         )
         self.assertEqual(ParametresRetrait.courants().version, 2)
         dn.post(p, {"action": "desactiver", "motif": "Arrêt en attendant un contrôle", "confirme": "oui"})
@@ -232,9 +240,17 @@ class VuesRefus(TestCase):
         )
         self.assertContains(r, "introuvable")
         self.assertEqual(
-            f.post(
-                parametres, {"action": "modifier", "motif": "Hypothèse de test fictive", "confirme": "oui"}
-            ).status_code,
+            self.nav(self.e["ventes"])
+            .post(parametres, {"action": "modifier", "motif": "Hypothèse de test fictive", "confirme": "oui"})
+            .status_code,
             403,
+        )
+        self.assertContains(
+            dn.post(
+                parametres,
+                {"action": "decider_parametres", "proposition": "999999", "decision": "approuver", "confirme": "oui"},
+                follow=True,
+            ),
+            "introuvable",
         )
         self.assertEqual(f.get(parametres + "?x=1").status_code, 200)

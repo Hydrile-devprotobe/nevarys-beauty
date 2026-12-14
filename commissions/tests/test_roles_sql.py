@@ -117,7 +117,9 @@ class DetectionsEtGarde(RoleApplicatif):
         from django.test import override_settings
 
         with override_settings(NEVARYS_ENV="production"):
-            ids = {m.id for m in run_checks(include_deployment_checks=True)}
+            ids = {m.id for m in run_checks(include_deployment_checks=True, databases=["default"])}
         self.assertIn("nevarys.E061", ids)
-        ids = {m.id for m in run_checks(include_deployment_checks=True)}  # hors production : aucun contrôle
+        ids = {
+            m.id for m in run_checks(include_deployment_checks=True, databases=["default"])
+        }  # hors production : aucun contrôle
         self.assertNotIn("nevarys.E061", ids)

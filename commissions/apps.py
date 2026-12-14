@@ -24,8 +24,8 @@ class CommissionsConfig(AppConfig):
         def identite_sql_de_moindre_privilege(app_configs, databases=None, **kwargs):
             """LOT 07 : en production, l'application NE se connecte PAS avec l'identité propriétaire des tables : le
             démarrage refuse un compte capable de modifier ou de purger le journal (R-61, préparation LOT 08)."""
-            if getattr(settings, "NEVARYS_ENV", "") != "production":
-                return []
+            if getattr(settings, "NEVARYS_ENV", "") != "production" or "default" not in (databases or ()):
+                return []  # contrôle de base de données : `check --deploy --database default`
             from django.db import connection
 
             from .roles_sql import ecarts_identite_courante

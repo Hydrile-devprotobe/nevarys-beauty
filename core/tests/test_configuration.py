@@ -29,6 +29,7 @@ PROD_VALIDE = {
     "NEVARYS_MEDIA_STOCKAGE": "media.stockage.StockageGCS",
     "NEVARYS_GCS_BUCKET_PRIVE": "nevarys-fictif-medias-prives",
     "NEVARYS_GCS_BUCKET_PUBLIC": "nevarys-fictif-medias-publies",
+    "NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE": "1",  # LOT 07 (R-63) : imposé en production
 }
 
 
@@ -45,6 +46,12 @@ class ProductionTests(SimpleTestCase):
         self.assertNotEqual(resultat.returncode, 0)
         for nom in ("DJANGO_SECRET_KEY", "NEVARYS_BEAUTY_HOST", "NEVARYS_WORKSHOP_HOST", "DATABASE_URL"):
             self.assertIn(nom, resultat.stderr)
+
+    def test_production_exige_l_identite_de_personne(self):
+        sans = {k: v for k, v in PROD_VALIDE.items() if k != "NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE"}
+        resultat = lancer("nevarys.settings.production", sans)
+        self.assertNotEqual(resultat.returncode, 0)
+        self.assertIn("NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE", resultat.stderr)
 
     def test_valeurs_refusees(self):
         cas = {
