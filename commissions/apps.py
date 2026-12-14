@@ -17,3 +17,29 @@ class CommissionsConfig(AppConfig):
             from .protections import autoriser_vidage_de_test
 
             connection_created.connect(autoriser_vidage_de_test, dispatch_uid="commissions_vidage_test")
+
+        from django.core.checks import Error, Tags, register
+
+        @register(Tags.security, deploy=True)
+        def identite_sql_de_moindre_privilege(app_configs, databases=None, **kwargs):
+            """LOT 07 : en production, l'application NE se connecte PAS avec l'identité propriétaire des tables : le
+            démarrage refuse un compte capable de modifier ou de purger le journal (R-61, préparation LOT 08)."""
+            if getattr(settings, "NEVARYS_ENV", "") != "production":
+                return []
+            from django.db import connection
+
+            from .roles_sql import ecarts_identite_courante
+
+            with connection.cursor() as curseur:
+                ecarts = ecarts_identite_courante(curseur)
+            return (
+                [
+                    Error(
+                        "Identité SQL applicative trop puissante : " + " ; ".join(ecarts[:4]),
+                        hint="Poser le rôle de moindre privilège (manage.py roles_sql --appliquer) et s'y connecter.",
+                        id="nevarys.E061",
+                    )
+                ]
+                if ecarts
+                else []
+            )

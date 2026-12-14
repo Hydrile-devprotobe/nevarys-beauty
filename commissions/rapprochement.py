@@ -39,6 +39,8 @@ class Constat:
 class Resultat:
     constats: list = field(default_factory=list)
     controles: int = 0
+    suivant: int = 0  # dernier identifiant de commission contrôlé une à une (reprise par lots)
+    reste: bool = False  # vrai s'il reste des commissions à contrôler une à une
 
     @property
     def critiques(self):
@@ -53,10 +55,10 @@ class Resultat:
 
 
 def limite_rapprochement():
-    """Volume maximal contrôlé une à une (mémoire et durée bornées) ; au-delà : constat critique « incomplet »."""
+    """Taille maximale d'un lot de commissions contrôlées une à une (durée et mémoire bornées)."""
     from django.conf import settings
 
-    return max(100, int(getattr(settings, "NEVARYS_RAPPROCHEMENT_LIMITE", 50000)))
+    return max(100, int(getattr(settings, "NEVARYS_RAPPROCHEMENT_LIMITE", 1500)))
 
 
 def _signe(nature, sens):
@@ -65,69 +67,71 @@ def _signe(nature, sens):
     return 1 if SENS_NORMAL[nature] == sens else -1
 
 
-def rapprocher():
+def rapprocher(*, apres=0, taille=None, agregats=True):
     """Revue architecture n° 4 : hors transaction englobante, s'exécute sur un INSTANTANÉ cohérent (REPEATABLE READ,
-    lecture seule) — un traitement concurrent ne peut pas créer de faux constat critique."""
+    lecture seule) — un traitement concurrent ne peut pas créer de faux constat critique.
+
+    R-64 : le contrôle une à une des commissions est BORNÉ (`limite_rapprochement`). S'il en reste, le résultat porte un
+    constat CRITIQUE « rapprochement_incomplet » : jamais de faux vert. Les agrégats SQL (équilibre, identités
+    globales, retraits) sont toujours complets. Pour un volume plus grand : `rapprocher_par_lots`."""
     from django.db import connection
 
     if connection.in_atomic_block:
-        return _rapprocher()
-    with transaction.atomic(), connection.cursor() as curseur:
-        curseur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
-        return _rapprocher()
-
-
-def _rapprocher():
-    from . import services
-
-    r = Resultat()
-
-    # 1. Équilibre global par devise.
-    r.controles += 1
-    for ligne in LigneEcriture.objects.values("devise").annotate(
-        d=Sum("montant", filter=Q(sens="debit")), c=Sum("montant", filter=Q(sens="credit"))
-    ):
-        if (ligne["d"] or 0) != (ligne["c"] or 0):
-            r.ajouter(
-                "critique", "desequilibre_global", f"{ligne['devise']} : débits {ligne['d']} ≠ crédits {ligne['c']}"
-            )
-
-    # 2. Équilibre et complétude de chaque écriture.
-    r.controles += 1
-    for e in (
-        Ecriture.objects.annotate(
-            nb=Count("lignes"),
-            d=Sum("lignes__montant", filter=Q(lignes__sens="debit")),
-            c=Sum("lignes__montant", filter=Q(lignes__sens="credit")),
-        )
-        .filter(Q(nb__lt=2) | ~Q(d=F("c")))
-        .values("pk", "cle_evenement", "nb", "d", "c")
-    ):
-        r.ajouter(
-            "critique",
-            "ecriture_invalide",
-            f"{e['nb']} ligne(s), débits {e['d']} / crédits {e['c']}",
-            e["cle_evenement"],
-        )
-
-    # 3. Projections et états, une commission à la fois (requêtes bornées par commission).
-    r.controles += 1
-    limite = limite_rapprochement()
-    total_commissions = Commission.objects.count()
-    if total_commissions > limite:
-        # R-64 : jamais de faux vert. Les agrégats SQL (équilibre, identité globale) restent COMPLETS ; seuls les
-        # contrôles par commission sont bornés, et l'incomplétude est elle-même un constat critique.
+        r = _rapprocher(apres, taille, agregats)
+    else:
+        with transaction.atomic(), connection.cursor() as curseur:
+            curseur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            r = _rapprocher(apres, taille, agregats)
+    if r.reste:
         r.ajouter(
             "critique",
             "rapprochement_incomplet",
-            f"{total_commissions} commissions : seules les {limite} premières sont contrôlées une à une "
-            "(traiter par lots ou relever la limite après mesure)",
+            f"commissions contrôlées une à une jusqu'à l'identifiant {r.suivant} seulement "
+            "(exécuter le rapprochement par lots : commissions_rapprocher --par-lots)",
         )
+    return r
+
+
+def rapprocher_par_lots(taille=None):
+    """Rapprochement COMPLET d'un grand volume : agrégats dans le premier lot, puis les commissions par lots, chacun
+    dans son propre instantané (les contrôles par commission sont indépendants). Résultat fusionné."""
+    taille = taille or limite_rapprochement()
+    fusion = Resultat()
+    apres, premier = 0, True
+    while True:
+        lot = _rapprocher_lot(apres, taille, agregats=premier)
+        fusion.constats += lot.constats
+        fusion.controles += lot.controles
+        if not lot.reste:
+            break
+        apres, premier = lot.suivant, False
+    return fusion
+
+
+def _rapprocher_lot(apres, taille, agregats):
+    from django.db import connection
+
+    if connection.in_atomic_block:
+        return _rapprocher(apres, taille, agregats)
+    with transaction.atomic(), connection.cursor() as curseur:
+        curseur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        return _rapprocher(apres, taille, agregats)
+
+
+def _controler_commissions(r, apres, taille):
+    """Contrôle une à une les commissions (pk > apres), au plus `taille`. Retourne (dernier pk, reste à contrôler)."""
+    from . import services
+
+    suivant = apres
+    lot = list(Commission.objects.filter(pk__gt=apres).order_by("pk").values_list("pk", flat=True)[: taille + 1])
+    reste = len(lot) > taille
     for commission in (
         Commission.objects.select_related("commande", "regle", "affilie", "attribution")
-        .order_by("pk")[:limite]
+        .filter(pk__in=lot[:taille])
+        .order_by("pk")
         .iterator(chunk_size=200)
     ):
+        suivant = commission.pk
         parts = services.parts_commission(commission)
         net = parts[NatureCompte.CHARGE]
         identite = parts[NatureCompte.ATTENTE] + parts[NatureCompte.DISPONIBLE] - parts[NatureCompte.CREANCE]
@@ -167,88 +171,135 @@ def _rapprocher():
                 attendu = services.montant_attendu(commission)
                 if attendu != net:
                     r.ajouter("avertissement", "a_ajuster", f"attendu {attendu}, comptabilisé {net}", commission.cle)
+    return suivant, reste
 
-    # 3 bis. Comptes des lignes : uniquement la charge et les comptes de L'AFFILIÉ de la commission.
-    r.controles += 1
-    for ligne in (
-        LigneEcriture.objects.filter(ecriture__commission__isnull=False, compte__affilie__isnull=False)
-        .exclude(compte__affilie=F("ecriture__commission__affilie"))
-        .values("ecriture__cle_evenement")[:50]
-    ):
-        r.ajouter(
-            "critique", "compte_etranger", "ligne sur le compte d'un autre affilié", ligne["ecriture__cle_evenement"]
-        )
 
-    # 3 ter. Exhaustivité : vente éligible, programme actif, règle applicable, sans commission active.
-    r.controles += 1
-    if ParametresCommission.courants().programme_actif:
-        from affiliation.models import AttributionVente
+def _rapprocher(apres=0, taille=None, agregats=True):
+    from . import services
 
-        actives = set(Commission.objects.exclude(statut=StatutCommission.ANNULEE).values_list("commande_id", flat=True))
-        for attribution in AttributionVente.objects.filter(commande__isnull=False).select_related("commande")[:2000]:
-            if attribution.commande_id in actives:
-                continue
-            el = services.eligibilite(attribution.commande)
-            if el.eligible and services.regle_applicable(attribution.fige_le) is not None:
+    r = Resultat()
+    if agregats:
+        # 1. Équilibre global par devise.
+        r.controles += 1
+        for ligne in LigneEcriture.objects.values("devise").annotate(
+            d=Sum("montant", filter=Q(sens="debit")), c=Sum("montant", filter=Q(sens="credit"))
+        ):
+            if (ligne["d"] or 0) != (ligne["c"] or 0):
                 r.ajouter(
-                    "avertissement", "a_calculer", "vente éligible sans commission", attribution.commande.reference
+                    "critique", "desequilibre_global", f"{ligne['devise']} : débits {ligne['d']} ≠ crédits {ligne['c']}"
                 )
 
-    # 4. Au plus une commission active et un seul bénéficiaire net par vente.
-    r.controles += 1
-    doublons = (
-        Commission.objects.exclude(statut=StatutCommission.ANNULEE)
-        .values("commande_id")
-        .annotate(n=Count("id"))
-        .filter(n__gt=1)
-    )
-    for d in doublons:
-        r.ajouter("critique", "double_commission_active", f"{d['n']} commissions actives", d["commande_id"])
-    for d in (
-        Commission.objects.filter(montant_net__gt=0)
-        .values("commande_id")
-        .annotate(n=Count("affilie", distinct=True))
-        .filter(n__gt=1)
-    ):
-        r.ajouter("critique", "double_beneficiaire", f"{d['n']} affiliés avec un net positif", d["commande_id"])
+        # 2. Équilibre et complétude de chaque écriture.
+        r.controles += 1
+        for e in (
+            Ecriture.objects.annotate(
+                nb=Count("lignes"),
+                d=Sum("lignes__montant", filter=Q(lignes__sens="debit")),
+                c=Sum("lignes__montant", filter=Q(lignes__sens="credit")),
+            )
+            .filter(Q(nb__lt=2) | ~Q(d=F("c")))
+            .values("pk", "cle_evenement", "nb", "d", "c")
+        ):
+            r.ajouter(
+                "critique",
+                "ecriture_invalide",
+                f"{e['nb']} ligne(s), débits {e['d']} / crédits {e['c']}",
+                e["cle_evenement"],
+            )
 
-    # 5. Soldes de comptes : aucun dû négatif ; identité charge = Σ dû − Σ créances.
     r.controles += 1
-    totaux = {n: 0 for n in NatureCompte.values}
-    for ligne in LigneEcriture.objects.values("compte_id", "compte__nature", "compte__code", "sens").annotate(
-        t=Sum("montant")
-    ):
-        totaux[ligne["compte__nature"]] += _signe(ligne["compte__nature"], ligne["sens"]) * ligne["t"]
-    for compte in Compte.objects.exclude(nature=NatureCompte.CHARGE).iterator():
-        solde = services.solde_compte(compte)
-        if solde < 0:
-            r.ajouter("critique", "solde_negatif", f"{compte.code} : {solde}", compte.code)
-        if compte.nature == NatureCompte.CREANCE and solde > 0:
-            r.ajouter("avertissement", "creance_a_arbitrer", f"{compte.code} : {solde} XAF", compte.code)
-    du = (
-        totaux[NatureCompte.ATTENTE]
-        + totaux[NatureCompte.DISPONIBLE]
-        + totaux[NatureCompte.RESERVE]
-        + totaux[NatureCompte.VERSE]
-        + totaux[NatureCompte.FRAIS]
-        - totaux[NatureCompte.CREANCE]
-    )
-    if totaux[NatureCompte.CHARGE] != du:
-        r.ajouter("critique", "identite_globale", f"charge {totaux[NatureCompte.CHARGE]} ≠ dû − créances {du}")
+    r.suivant, r.reste = _controler_commissions(r, apres, taille or limite_rapprochement())
+    if agregats:
+        # 3 bis. Comptes des lignes : uniquement la charge et les comptes de L'AFFILIÉ de la commission.
+        r.controles += 1
+        for ligne in (
+            LigneEcriture.objects.filter(ecriture__commission__isnull=False, compte__affilie__isnull=False)
+            .exclude(compte__affilie=F("ecriture__commission__affilie"))
+            .values("ecriture__cle_evenement")[:50]
+        ):
+            r.ajouter(
+                "critique",
+                "compte_etranger",
+                "ligne sur le compte d'un autre affilié",
+                ligne["ecriture__cle_evenement"],
+            )
 
-    # 6. Écritures orphelines (sans commission) : interdites dans ce sous-ledger.
-    r.controles += 1
-    # (les écritures de retrait portent une référence de retrait et sont contrôlées par retraits.rapprochement).
-    # Une écriture de retrait = type de retrait ET référence de retrait ; toute autre combinaison sans commission
-    # est orpheline.
-    types_retrait = [t for t in TypeEcriture.values if t.startswith("ret_")]
-    orphelines = Ecriture.objects.filter(commission__isnull=True).exclude(type__in=types_retrait, retrait_ref__gt="")
-    for e in orphelines.values("cle_evenement")[:50]:
-        r.ajouter("critique", "ecriture_orpheline", "écriture sans commission", e["cle_evenement"])
-    # LOT 06 : conservation des fonds, états, doublons et relevé simulé des retraits.
-    from retraits.rapprochement import controler as controler_retraits
+        # 3 ter. Exhaustivité : vente éligible, programme actif, règle applicable, sans commission active.
+        r.controles += 1
+        if ParametresCommission.courants().programme_actif:
+            from affiliation.models import AttributionVente
 
-    controler_retraits(r)
+            actives = set(
+                Commission.objects.exclude(statut=StatutCommission.ANNULEE).values_list("commande_id", flat=True)
+            )
+            for attribution in AttributionVente.objects.filter(commande__isnull=False).select_related("commande")[
+                :2000
+            ]:
+                if attribution.commande_id in actives:
+                    continue
+                el = services.eligibilite(attribution.commande)
+                if el.eligible and services.regle_applicable(attribution.fige_le) is not None:
+                    r.ajouter(
+                        "avertissement", "a_calculer", "vente éligible sans commission", attribution.commande.reference
+                    )
+
+        # 4. Au plus une commission active et un seul bénéficiaire net par vente.
+        r.controles += 1
+        doublons = (
+            Commission.objects.exclude(statut=StatutCommission.ANNULEE)
+            .values("commande_id")
+            .annotate(n=Count("id"))
+            .filter(n__gt=1)
+        )
+        for d in doublons:
+            r.ajouter("critique", "double_commission_active", f"{d['n']} commissions actives", d["commande_id"])
+        for d in (
+            Commission.objects.filter(montant_net__gt=0)
+            .values("commande_id")
+            .annotate(n=Count("affilie", distinct=True))
+            .filter(n__gt=1)
+        ):
+            r.ajouter("critique", "double_beneficiaire", f"{d['n']} affiliés avec un net positif", d["commande_id"])
+
+        # 5. Soldes de comptes : aucun dû négatif ; identité charge = Σ dû − Σ créances.
+        r.controles += 1
+        totaux = {n: 0 for n in NatureCompte.values}
+        for ligne in LigneEcriture.objects.values("compte_id", "compte__nature", "compte__code", "sens").annotate(
+            t=Sum("montant")
+        ):
+            totaux[ligne["compte__nature"]] += _signe(ligne["compte__nature"], ligne["sens"]) * ligne["t"]
+        for compte in Compte.objects.exclude(nature=NatureCompte.CHARGE).iterator():
+            solde = services.solde_compte(compte)
+            if solde < 0:
+                r.ajouter("critique", "solde_negatif", f"{compte.code} : {solde}", compte.code)
+            if compte.nature == NatureCompte.CREANCE and solde > 0:
+                r.ajouter("avertissement", "creance_a_arbitrer", f"{compte.code} : {solde} XAF", compte.code)
+        du = (
+            totaux[NatureCompte.ATTENTE]
+            + totaux[NatureCompte.DISPONIBLE]
+            + totaux[NatureCompte.RESERVE]
+            + totaux[NatureCompte.VERSE]
+            + totaux[NatureCompte.FRAIS]
+            - totaux[NatureCompte.CREANCE]
+        )
+        if totaux[NatureCompte.CHARGE] != du:
+            r.ajouter("critique", "identite_globale", f"charge {totaux[NatureCompte.CHARGE]} ≠ dû − créances {du}")
+
+        # 6. Écritures orphelines (sans commission) : interdites dans ce sous-ledger.
+        r.controles += 1
+        # (les écritures de retrait portent une référence de retrait et sont contrôlées par retraits.rapprochement).
+        # Une écriture de retrait = type de retrait ET référence de retrait ; toute autre combinaison sans commission
+        # est orpheline.
+        types_retrait = [t for t in TypeEcriture.values if t.startswith("ret_")]
+        orphelines = Ecriture.objects.filter(commission__isnull=True).exclude(
+            type__in=types_retrait, retrait_ref__gt=""
+        )
+        for e in orphelines.values("cle_evenement")[:50]:
+            r.ajouter("critique", "ecriture_orpheline", "écriture sans commission", e["cle_evenement"])
+        # LOT 06 : conservation des fonds, états, doublons et relevé simulé des retraits.
+        from retraits.rapprochement import controler as controler_retraits
+
+        controler_retraits(r)
     return r
 
 

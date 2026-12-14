@@ -142,6 +142,14 @@ def ajouter_beneficiaire(affilie_id, operateur, numero, *, reauth_recente, maint
         affilie = Affilie.objects.select_for_update(no_key=True).get(pk=affilie_id)
         if affilie.statut != StatutAffilie.ACTIF:
             raise CommissionRefusee("statut", _("Compte non actif."))
+        # LOT 07 : plafond d'envois de codes par affilié et par 24 h (coût d'envoi, remise à zéro des essais).
+        envois = AuditEvent.objects.filter(
+            details__operation="beneficiaire_ajoute",
+            details__affilie=affilie.pk,
+            cree_le__gte=maintenant - timedelta(hours=24),
+        ).count()
+        if envois >= getattr(settings, "NEVARYS_ENVOIS_CODE_PAR_JOUR", 5):
+            raise CommissionRefusee("plafond", _("Trop de codes demandés aujourd'hui : réessayez demain."))
         BeneficiaireRetrait.objects.filter(affilie=affilie, statut=StatutBeneficiaire.A_VERIFIER).delete()
         b = BeneficiaireRetrait.objects.create(
             affilie=affilie,
@@ -151,7 +159,13 @@ def ajouter_beneficiaire(affilie_id, operateur, numero, *, reauth_recente, maint
             code_hmac=_empreinte(f"benef:{affilie.pk}:{code}"),
             code_expire_le=maintenant + timedelta(minutes=10),
         )
-        journaliser(AuditEvent.Action.COMMISSION, acteur_libelle="affilié", cible=b, operation="beneficiaire_ajoute")
+        journaliser(
+            AuditEvent.Action.COMMISSION,
+            acteur_libelle="affilié",
+            cible=b,
+            operation="beneficiaire_ajoute",
+            affilie=affilie.pk,
+        )
     canaux.envoyer("sms", normalise, "Code de vérification", f"Code de vérification du bénéficiaire (simulé) : {code}")
     return b
 

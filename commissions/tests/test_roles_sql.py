@@ -97,3 +97,27 @@ class DetectionsEtGarde(RoleApplicatif):
         for nom in ("nevarys", "nevarys_copie_prod", ""):
             with self.assertRaises(RuntimeError):
                 refuser_retour_arriere(None, Editeur(nom))
+
+    def test_le_mot_de_passe_est_stocke_en_scram_et_jamais_en_clair(self):
+        with psycopg.connect(_dsn(), autocommit=True) as c, c.cursor() as cur:
+            cur.execute("select rolpassword from pg_authid where rolname = %s", (ROLE,))
+            verificateur = cur.fetchone()[0]
+        self.assertTrue(verificateur.startswith("SCRAM-SHA-256$"))
+        self.assertNotIn(MDP, verificateur)
+
+    def test_controle_de_demarrage_de_l_identite_courante(self):
+        with psycopg.connect(self.dsn_app) as c, c.cursor() as cur:
+            self.assertEqual(roles_sql.ecarts_identite_courante(cur), [])  # identité applicative conforme
+        with psycopg.connect(_dsn()) as c, c.cursor() as cur:  # identité propriétaire (superutilisateur en test)
+            ecarts = roles_sql.ecarts_identite_courante(cur)
+        self.assertTrue(any("possédée" in e or "superutilisateur" in e for e in ecarts))
+
+    def test_la_verification_de_deploiement_refuse_l_identite_proprietaire_en_production(self):
+        from django.core.checks import run_checks
+        from django.test import override_settings
+
+        with override_settings(NEVARYS_ENV="production"):
+            ids = {m.id for m in run_checks(include_deployment_checks=True)}
+        self.assertIn("nevarys.E061", ids)
+        ids = {m.id for m in run_checks(include_deployment_checks=True)}  # hors production : aucun contrôle
+        self.assertNotIn("nevarys.E061", ids)

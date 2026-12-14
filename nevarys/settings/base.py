@@ -292,7 +292,12 @@ NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE = env_bool("NEVARYS_IDENTITE_PERSONNE_OBLI
 # d'attributions manuelles par personne et par 24 h.
 NEVARYS_EXPIRATION_DEMANDE_SENSIBLE_JOURS = env_int("NEVARYS_EXPIRATION_DEMANDE_SENSIBLE_JOURS", 7)
 NEVARYS_ATTRIBUTIONS_MANUELLES_PAR_JOUR = env_int("NEVARYS_ATTRIBUTIONS_MANUELLES_PAR_JOUR", 30)
-NEVARYS_RAPPROCHEMENT_LIMITE = env_int("NEVARYS_RAPPROCHEMENT_LIMITE", 50000)  # volume contrôlé une à une (R-64)
+NEVARYS_ENVOIS_CODE_PAR_JOUR = env_int(
+    "NEVARYS_ENVOIS_CODE_PAR_JOUR", 5
+)  # codes de vérification de bénéficiaire / 24 h
+NEVARYS_RAPPROCHEMENT_LIMITE = env_int(
+    "NEVARYS_RAPPROCHEMENT_LIMITE", 1500
+)  # lot de commissions contrôlées une à une (R-64)
 NEVARYS_PAYOUT_ADAPTATEUR = "simule"  # LOT 06 : seul le simulateur local existe (aucun prestataire réel)
 NEVARYS_RETRAITS_SIMULATION = env_bool("NEVARYS_RETRAITS_SIMULATION", False)  # LOT 06 : affichage simulé aux affiliés
 NEVARYS_PAYOUT_SECRET_SIMULE = env(

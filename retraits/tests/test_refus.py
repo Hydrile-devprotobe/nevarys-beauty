@@ -215,3 +215,13 @@ class Incidents(Base):
             motif="Hypothèse de test fictive",
             montant_minimum=250000,
         )
+
+
+class EnvoisDeCodes(Base):
+    def test_plafond_d_envois_de_codes_par_affilie_et_par_jour(self):
+        from django.test import override_settings
+
+        with override_settings(NEVARYS_ENVOIS_CODE_PAR_JOUR=2):
+            for numero in ("655000010", "655000011"):
+                services.ajouter_beneficiaire(self.a1.pk, "mtn", numero, reauth_recente=True)
+            self.refus("plafond", services.ajouter_beneficiaire, self.a1.pk, "mtn", "655000012", reauth_recente=True)

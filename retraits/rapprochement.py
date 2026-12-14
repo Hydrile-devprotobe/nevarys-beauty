@@ -41,7 +41,7 @@ def controler(r, *, maintenant=None):
     p = ParametresRetrait.objects.filter(pk=1).first() or ParametresRetrait()
     from commissions.rapprochement import limite_rapprochement
 
-    limite = limite_rapprochement()
+    limite = limite_rapprochement() * 20  # contrôles agrégés : bien moins coûteux que ceux par commission
     if DemandeRetrait.objects.count() > limite:
         r.ajouter(
             "critique",

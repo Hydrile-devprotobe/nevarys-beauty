@@ -28,6 +28,13 @@ def _tables(curseur):
     return {ligne[0] for ligne in curseur.fetchall()}
 
 
+def _verificateur_scram(connexion, role, mot_de_passe):
+    """LOT 07 : le mot de passe n'apparaît jamais en clair dans une instruction SQL (journaux du serveur,
+    pg_stat_statements) : le vérificateur SCRAM-SHA-256 est calculé côté client par libpq, seul lui est transmis."""
+    brut = connexion.pgconn.encrypt_password(mot_de_passe.encode(), role.encode(), b"scram-sha-256")
+    return brut.decode()
+
+
 def appliquer(connexion_proprietaire, role, mot_de_passe=None, *, base=None):
     """Crée (ou met à jour) le rôle applicatif et pose ses privilèges. `connexion_proprietaire` : connexion psycopg du
     propriétaire des tables (ou d'un superutilisateur) ; la transaction est validée par l'appelant."""
@@ -39,13 +46,20 @@ def appliquer(connexion_proprietaire, role, mot_de_passe=None, *, base=None):
             if not mot_de_passe:
                 raise ValueError("Mot de passe du rôle applicatif requis à la création (jamais stocké dans le dépôt).")
             c.execute(
-                sql.SQL("CREATE ROLE {} LOGIN PASSWORD {} ").format(sql.Identifier(role), sql.Literal(mot_de_passe))
+                sql.SQL("CREATE ROLE {} LOGIN PASSWORD {} ").format(
+                    sql.Identifier(role), sql.Literal(_verificateur_scram(connexion_proprietaire, role, mot_de_passe))
+                )
                 + attributs
             )
         else:
             c.execute(sql.SQL("ALTER ROLE {} LOGIN ").format(sql.Identifier(role)) + attributs)
             if mot_de_passe:
-                c.execute(sql.SQL("ALTER ROLE {} PASSWORD {}").format(sql.Identifier(role), sql.Literal(mot_de_passe)))
+                c.execute(
+                    sql.SQL("ALTER ROLE {} PASSWORD {}").format(
+                        sql.Identifier(role),
+                        sql.Literal(_verificateur_scram(connexion_proprietaire, role, mot_de_passe)),
+                    )
+                )
         c.execute(sql.SQL("ALTER ROLE {} SET search_path = pg_catalog, public").format(sql.Identifier(role)))
         r = sql.Identifier(role)
         c.execute("select current_database(), current_user")
@@ -150,4 +164,28 @@ def verifier(dsn_applicatif, role, proprietaire):
             ecarts.append(f"opération autorisée à tort : {libelle}")
         except psycopg.Error:
             pass  # refusée : attendu
+    return ecarts
+
+
+def ecarts_identite_courante(curseur):
+    """Écarts de l'identité SQL COURANTE (celle de la connexion de l'application) : propriétaire des tables du journal,
+    ou privilège UPDATE/DELETE/TRUNCATE/TRIGGER sur un journal append-only. Liste vide = moindre privilège respecté."""
+    ecarts = []
+    curseur.execute("select tablename from pg_tables where schemaname = 'public'")
+    presentes = {t[0] for t in curseur.fetchall()}
+    curseur.execute("select current_user, rolsuper from pg_roles where rolname = current_user")
+    utilisateur, super_ = curseur.fetchone()
+    if super_:
+        ecarts.append(f"{utilisateur} est superutilisateur")
+    for table in sorted(set(TABLES_APPEND_ONLY) & presentes):
+        curseur.execute("select tableowner = current_user from pg_tables where tablename = %s", (table,))
+        if curseur.fetchone()[0]:
+            ecarts.append(f"{table} : possédée par l'identité applicative")
+        for privilege in ("DELETE", "TRUNCATE", "TRIGGER"):
+            curseur.execute("select has_table_privilege(current_user, %s, %s)", (table, privilege))
+            if curseur.fetchone()[0]:
+                ecarts.append(f"{table} : privilège {privilege}")
+        curseur.execute("select has_table_privilege(current_user, %s, 'UPDATE')", (table,))
+        if curseur.fetchone()[0]:
+            ecarts.append(f"{table} : privilège UPDATE")
     return ecarts

@@ -38,6 +38,28 @@ class Bornes(TestCase):
             r = rapprochement.rapprocher()
         self.assertIn("rapprochement_incomplet", {c.code for c in r.critiques})
         self.assertGreater(r.controles, 0)  # les agrégats SQL restent exécutés
+        # le rapprochement par lots contrôle TOUT, sans constat d'incomplétude
+        with mock.patch("commissions.rapprochement.limite_rapprochement", return_value=2):
+            complet = rapprochement.rapprocher_par_lots()
+        self.assertEqual(complet.critiques, [])
+        self.assertEqual(complet.reste, False)
+
+    def test_un_lot_detecte_une_falsification_au_dela_de_la_premiere_page(self):
+        from unittest import mock
+
+        from commissions.models import Commission
+
+        self.creer(4)
+        dernier = Commission.objects.order_by("-pk").first()
+        Commission.objects.filter(pk=dernier.pk).update(montant_net=dernier.montant_net - 1)  # projection falsifiée
+        with mock.patch("commissions.rapprochement.limite_rapprochement", return_value=2):
+            tete = rapprochement.rapprocher()
+            lots = rapprochement.rapprocher_par_lots()
+        self.assertNotIn(
+            "projection", {c.code for c in tete.critiques}
+        )  # hors de la première page, mais signalée incomplète
+        self.assertIn("rapprochement_incomplet", {c.code for c in tete.critiques})
+        self.assertIn("projection", {c.code for c in lots.critiques})
 
 
 class BornesRetraits(TestCase):
@@ -53,7 +75,7 @@ class BornesRetraits(TestCase):
 
         services.demander_retrait(self.a1.pk, 5000, "v1")
         services.demander_retrait(self.a1.pk, 5000, "v2")
-        with mock.patch("commissions.rapprochement.limite_rapprochement", return_value=1):
+        with mock.patch("commissions.rapprochement.limite_rapprochement", return_value=0):
             r = rapprochement.rapprocher()
         incompletes = [c for c in r.critiques if c.code == "rapprochement_incomplet"]
         self.assertTrue(incompletes)
