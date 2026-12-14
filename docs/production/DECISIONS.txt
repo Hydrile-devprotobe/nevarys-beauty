@@ -444,3 +444,10 @@ DEC-358  Rapprochement borné (1 500 commissions par lot, réglable) : l'incompl
 DEC-359  Hypothèses de sûreté configurables (NON commerciales) : péremption des demandes sensibles 7 jours (1–30), 30 attributions manuelles par personne et par 24 h,
          5 codes de vérification par affilié et par 24 h. Changement des hypothèses de retrait : proposition + décision par une autre personne.
 DEC-360  Mot de passe du rôle SQL : vérificateur SCRAM-SHA-256 calculé côté client ; contrôle `nevarys.E061` exécuté par `check --deploy --database default` (LOT 08).
+
+--- LOT 08 (2026-12-14) ---
+DEC-361  Recette en ligne BLOQUÉE faute de compte Google Cloud authentifié dans la session ; aucune ressource créée ; V7 intacte. Préparation locale et démarches du propriétaire
+         consignées (docs/lot08/).
+DEC-362  Workflows de déploiement fail-closed : plus de VM ni d'utilisateur par défaut, refus explicite de la VM V7 ; liste d'accès (NEVARYS_ACCES_IPS) obligatoire, jamais 0.0.0.0/0.
+DEC-363  Caddy : accès restreint par défaut (403 avant toute route) ; seules les adresses autorisées ou le jeton de contrôle de la VM passent ; MFA exigé par défaut en recette.
+DEC-364  Le rôle applicatif a UPDATE sur la seule colonne `code` de commissions_compte (verrou de ligne) ; la modification reste refusée par le déclencheur ; E061 tolère exactement ce droit.

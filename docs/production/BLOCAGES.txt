@@ -119,3 +119,6 @@ B-23  NOUVEAU  Avis d'un avocat (statut PSP/distributeur, LBC/FT, KYC, charte, f
 --- LOT 07 (2026-12-14) ---
 B-24  NOUVEAU  Exploitation réelle : décisions Q1–Q22, avis avocat et expert-comptable, contrat et documentation du prestataire, canal de vérification réel (B-20),
       tests humains, audit humain de sécurité, rôles et secrets SQL, hébergement (B-17, LOT 08) : NON acquis. Fonctions financières fermées.
+
+--- LOT 08 (2026-12-14) ---
+B-17  OUVERT  Hébergement : aucune cible Google Cloud accessible ; démarches du propriétaire dans docs/lot08/A_PREPARATION_ET_DEMARCHES.md §1.

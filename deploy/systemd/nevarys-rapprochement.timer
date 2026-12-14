@@ -1,0 +1,10 @@
+[Unit]
+Description=NÉVARYS — rapprochement complet du sous-ledger toutes les heures
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=5min
+Persistent=false
+
+[Install]
+WantedBy=timers.target

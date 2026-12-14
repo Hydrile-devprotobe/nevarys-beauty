@@ -23,6 +23,13 @@ TABLES_APPEND_ONLY = (
 )
 
 
+# Verrous de ligne (FOR NO KEY UPDATE) : PostgreSQL les exige sous le privilège UPDATE d'AU MOINS UNE colonne.
+# Le rôle applicatif reçoit donc UPDATE sur UNE colonne inoffensive de ces tables ; la modification reste IMPOSSIBLE
+# (déclencheur append-only, vérifié avec l'identité réelle). LOT 08 : sans ce droit, retraits et traitements
+# échouaient sous le rôle de moindre privilège (défaut découvert en répétition de déploiement).
+COLONNES_VERROUILLABLES = {"commissions_compte": "code"}
+
+
 def _tables(curseur):
     curseur.execute("select tablename from pg_tables where schemaname = 'public'")
     return {ligne[0] for ligne in curseur.fetchall()}
@@ -75,6 +82,13 @@ def appliquer(connexion_proprietaire, role, mot_de_passe=None, *, base=None):
         for table in sorted(set(TABLES_APPEND_ONLY) & _tables(c)):
             c.execute(sql.SQL("REVOKE ALL ON TABLE {} FROM {}").format(sql.Identifier(table), r))
             c.execute(sql.SQL("GRANT SELECT, INSERT ON TABLE {} TO {}").format(sql.Identifier(table), r))
+        for table, colonne in COLONNES_VERROUILLABLES.items():
+            if table in _tables(c):
+                c.execute(
+                    sql.SQL("GRANT UPDATE ({}) ON TABLE {} TO {}").format(
+                        sql.Identifier(colonne), sql.Identifier(table), r
+                    )
+                )
         if "operations_auditevent" in _tables(c):  # détachement de l'acteur à la suppression d'un compte (SET NULL)
             c.execute(sql.SQL("GRANT UPDATE (acteur_id) ON TABLE operations_auditevent TO {}").format(r))
         c.execute(sql.SQL("REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM {}").format(r))
@@ -195,6 +209,8 @@ def ecarts_identite_courante(curseur):
         modifiables = {ligne[0] for ligne in curseur.fetchall()}
         if table == "operations_auditevent":
             modifiables -= {"acteur_id"}
+        if table in COLONNES_VERROUILLABLES:
+            modifiables -= {COLONNES_VERROUILLABLES[table]}
         if modifiables:
             ecarts.append(f"{table} : privilège UPDATE ({', '.join(sorted(modifiables))})")
     return ecarts

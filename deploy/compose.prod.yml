@@ -43,6 +43,8 @@ services:
       NEVARYS_TLS_MODE: ${NEVARYS_TLS_MODE:-acme}
       NEVARYS_ACME_EMAIL: ${NEVARYS_ACME_EMAIL:-}
       NEVARYS_JETON_CONTROLE: ${NEVARYS_JETON_CONTROLE:?openssl rand -hex 24}
+      NEVARYS_ACCES: ${NEVARYS_ACCES:-restreint}
+      NEVARYS_ACCES_IPS: ${NEVARYS_ACCES_IPS:-192.0.2.1/32}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./caddy:/srv/pages:ro

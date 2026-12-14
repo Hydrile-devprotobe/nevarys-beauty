@@ -7,7 +7,8 @@ source "$(dirname "$0")/lib.sh"
 
 [[ "$(valeur NEVARYS_ENV "$NEVARYS_CONFIG/web.env")" == "recette" ]] || echec "réservé à l'environnement de recette."
 BEAUTY="$(valeur NEVARYS_BEAUTY_HOST "$COMPOSE_ENV")"
-https() { curl --noproxy '*' -s ${NEVARYS_CURL_OPTS:-} --max-time 20 --resolve "$BEAUTY:443:127.0.0.1" "$@"; }
+JETON="$(valeur NEVARYS_JETON_CONTROLE "$COMPOSE_ENV")"  # jeton de contrôle : passe le contrôle d'accès de la recette privée
+https() { curl --noproxy '*' -s ${NEVARYS_CURL_OPTS:-} --max-time 20 -H "X-Nevarys-Controle: $JETON" --resolve "$BEAUTY:443:127.0.0.1" "$@"; }
 django() { compose exec -T web python manage.py shell -c "$1" | tail -1; }
 
 # 1. Commande par l'API publique (comme l'application mobile).

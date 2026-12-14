@@ -122,3 +122,9 @@ LOT 07 (2026-12-14)
   + Rapprochement par lots (commissions_rapprocher --par-lots) ; limite NEVARYS_RAPPROCHEMENT_LIMITE.
   + SCRAM, contrôle nevarys.E061 ; mobile : package-lock et overrides (0 vulnérabilité) ; roue shellcheck-py retirée.
   + Scripts : scripts/lot07/ (clavier_zoom.js, charge_locale.sh) ; docs/lot07/.
+
+LOT 08 (2026-12-14)
+  + Workflows : plus de valeur par défaut vers la VM V7 ; refus explicite ; NEVARYS_ACCES_IPS obligatoire ; contrôle externe = refus 403 ; MFA par défaut 1.
+  + Caddy : accès restreint par défaut ; compose.prod.yml : NEVARYS_ACCES, NEVARYS_ACCES_IPS ; initialiser-recette.sh.
+  + roles_sql : UPDATE(code) sur commissions_compte (verrou de ligne) ; tâches financières planifiées (deploy/scripts/tache-financiere.sh, unités systemd).
+  + compose.yaml : drapeaux de simulation locale ; scripts/lot08/ (recette_locale.sh, verifier_deploiement_local.sh) ; docs/lot08/ ; index.html.

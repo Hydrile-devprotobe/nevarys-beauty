@@ -36,6 +36,12 @@ services:
       EMAIL_HOST: mail
       EMAIL_PORT: "1025"
       NEVARYS_PROBE_HOSTS: localhost,127.0.0.1,web
+      # Simulation locale (LOT 08) : désactivée par défaut ; activée seulement par scripts/lot08/recette_locale.sh (données fictives).
+      NEVARYS_RETRAITS_SIMULATION: ${NEVARYS_RETRAITS_SIMULATION:-0}
+      NEVARYS_COMMISSIONS_AFFILIES_SIMULATION: ${NEVARYS_COMMISSIONS_AFFILIES_SIMULATION:-0}
+      NEVARYS_COD_SIMULATION: ${NEVARYS_COD_SIMULATION:-0}
+      NEVARYS_AFFILIE_CANAL: ${NEVARYS_AFFILIE_CANAL:-aucun}
+      NEVARYS_MFA_OBLIGATOIRE: ${NEVARYS_MFA_OBLIGATOIRE:-1}
     env_file:
       - path: .env
         required: false

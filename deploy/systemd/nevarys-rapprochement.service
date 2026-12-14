@@ -1,0 +1,10 @@
+[Unit]
+Description=NÉVARYS — tâche financière simulée (rapprochement)
+After=docker.service
+OnFailure=nevarys-alerte@%n.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/nevarys/compose.env
+ExecStart=/opt/nevarys/deploy/scripts/tache-financiere.sh rapprochement
+Nice=10

@@ -132,3 +132,17 @@ class DetectionsEtGarde(RoleApplicatif):
         with psycopg.connect(self.dsn_app) as c, c.cursor() as cur:
             ecarts = roles_sql.ecarts_identite_courante(cur)
         self.assertTrue(any("operations_auditevent" in e and "details" in e for e in ecarts), ecarts)
+
+    def test_verrou_de_ligne_des_comptes_possible_mais_aucune_modification(self):
+        """Défaut LOT 08 : sans UPDATE de colonne, le verrou de ligne échouait sous le rôle de moindre privilège."""
+        with psycopg.connect(_dsn(), autocommit=True) as c, c.cursor() as cur:
+            cur.execute(
+                "INSERT INTO commissions_compte (code, nature, affilie_id, cree_le) "
+                "SELECT 'CH-TEST', 'charge', NULL, now() "
+                "WHERE NOT EXISTS (SELECT 1 FROM commissions_compte WHERE nature = 'charge')"
+            )
+        with psycopg.connect(self.dsn_app) as c, c.cursor() as cur:
+            cur.execute("SELECT id FROM commissions_compte ORDER BY id FOR NO KEY UPDATE")
+            self.assertGreaterEqual(len(cur.fetchall()), 1)
+            with self.assertRaises(psycopg.Error):
+                cur.execute("UPDATE commissions_compte SET code = 'falsifié'")

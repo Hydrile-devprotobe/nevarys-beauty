@@ -76,8 +76,8 @@ jobs:
         if: inputs.publier_site
         env:
           CLE: ${{ secrets.VM_SSH_KEY }}
-          VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE || '34.163.44.179' }}
-          VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR || 'mbiakophydrile02' }}
+          VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE || '' }}
+          VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR || '' }}
         run: |
           [ -n "$CLE" ] || { echo "::warning::Secret VM_SSH_KEY absent : APK non publié sur le site."; exit 0; }
           apk="$(ls android/app/build/outputs/apk/release/*.apk | head -1)"

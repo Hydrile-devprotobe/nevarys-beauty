@@ -56,6 +56,6 @@ cp -r "$DEPOT/deploy" /opt/nevarys/
 # Timers : export quotidien et contrôle horaire de l'âge de la sauvegarde.
 cp /opt/nevarys/deploy/systemd/*.service /opt/nevarys/deploy/systemd/*.timer /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now nevarys-sauvegarde.timer nevarys-verif-sauvegarde.timer nevarys-etat.timer
+systemctl enable --now nevarys-sauvegarde.timer nevarys-verif-sauvegarde.timer nevarys-etat.timer nevarys-retraits.timer nevarys-rapprochement.timer
 
 echo "VM préparée. Configuration : /etc/nevarys/{compose,web,db}.env ; release : /opt/nevarys/deploy/scripts/deployer.sh <image@sha256:…>"

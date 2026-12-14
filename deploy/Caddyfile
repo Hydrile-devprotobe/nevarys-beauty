@@ -34,8 +34,26 @@
 	tls internal
 }
 
+# Contrôle d'accès (LOT 08) — recette PRIVÉE : NEVARYS_ACCES=restreint (défaut, FERMÉ) ne laisse passer que les adresses de
+# NEVARYS_ACCES_IPS (liste d'adresses ou de réseaux CIDR séparés par des espaces) ; toute autre source reçoit 403 AVANT tout
+# accès à l'application, aux statiques ou aux médias. Sans liste, la valeur par défaut (réseau de documentation) ne
+# correspond à aucun visiteur réel : tout est refusé. NEVARYS_ACCES=ouvert : réservé à une exposition publique décidée.
+(acces-restreint) {
+	@etranger {
+		not remote_ip {$NEVARYS_ACCES_IPS:192.0.2.1/32}
+		not header X-Nevarys-Controle {$NEVARYS_JETON_CONTROLE}
+	}
+	header @etranger Cache-Control no-store
+	respond @etranger "Accès réservé." 403
+}
+
+(acces-ouvert) {
+	header -X-Nevarys-Acces
+}
+
 (commun) {
 	import tls-{$NEVARYS_TLS_MODE:acme}
+	import acces-{$NEVARYS_ACCES:restreint}
 	encode zstd gzip
 	request_body {
 		max_size 12MB

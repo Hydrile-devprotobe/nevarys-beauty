@@ -1,0 +1,9 @@
+[Unit]
+Description=NÉVARYS — retraits simulés : reprise et interrogation toutes les 5 minutes
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=false
+
+[Install]
+WantedBy=timers.target

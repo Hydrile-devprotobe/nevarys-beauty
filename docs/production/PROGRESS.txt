@@ -190,3 +190,11 @@ C  Identité de personne (R-63) ; régularisation d'un succès tardif (R-70) ; r
 D-E  70 contrôles navigateur ; clavier, focus et zoom ; LCP p75 2,31 s à froid ; charge locale 20 utilisateurs ; mesures de volumes ; checklist LOT 08.
 F  Revue indépendante ciblée (0 bloquant, 4 importants et 6 mineurs traités) ; tests de refus des paiements clients ; CI : voir rapport. 0 test humain.
 G  Registres et docs/lot07/. Aucun déploiement, aucune fusion main, aucune PR, aucun argent réel, aucun appel à un prestataire.
+
+=======================================================================
+LOT 08 — RECETTE EN LIGNE ET PRÉPARATION DE LA PRODUCTION (2026-12-14) — préparation locale close ; déploiement en ligne BLOQUÉ
+=======================================================================
+A-B  Cible indisponible (aucun compte Google Cloud authentifié) ; workflows fail-closed ; accès Caddy restreint ; répétition rôle SQL/E061 ; défaut du verrou des comptes corrigé.
+C    Tâches financières planifiées (flock, délai, alerte) ; restauration sur copie fictive rejouée ; politique de rétention proposée.
+D-E  Non déployé : aucune URL en ligne vérifiée ; recette locale reproductible (scripts/lot08) ; scénario propriétaire.
+F-G  GO/NO-GO : NO-GO production. CI : voir rapport. 0 test humain.
