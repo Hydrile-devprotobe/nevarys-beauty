@@ -21,6 +21,7 @@ from retraits.models import (
     DemandeRetrait,
     IncidentRetrait,
     ParametresRetrait,
+    PropositionParametres,
     StatutRetrait,
 )
 
@@ -230,8 +231,19 @@ def parametres(request):
                 }
                 if any(v is None for v in valeurs.values()):
                     raise CommissionRefusee("valeur", _("Valeurs entières attendues."))
-                services.modifier_parametres(acteur=request.user, motif=motif, **valeurs)
-                messages.success(request, _("Nouvelle version des hypothèses enregistrée (non rétroactive)."))
+                services.proposer_parametres(acteur=request.user, motif=motif, **valeurs)
+                messages.success(
+                    request,
+                    _("Proposition enregistrée : une autre personne habilitée doit l'approuver (non rétroactive)."),
+                )
+            elif action == "decider_parametres":
+                services.decider_parametres(
+                    _entier(request.POST.get("proposition")),
+                    acteur=request.user,
+                    approuver=request.POST.get("decision") == "approuver",
+                    motif=motif,
+                )
+                messages.success(request, _("Décision enregistrée."))
             elif action == "activer":
                 ledger.demander_activation("retraits", acteur=request.user, motif=motif)
                 messages.success(request, _("Activation demandée : une autre personne habilitée doit l'approuver."))
@@ -253,7 +265,7 @@ def parametres(request):
                 raise PermissionDenied from refus
             messages.error(request, refus.message)
             erreurs[refus.code] = refus.message
-        except ActivationSensible.DoesNotExist:
+        except (ActivationSensible.DoesNotExist, PropositionParametres.DoesNotExist):
             messages.error(request, _("Demande introuvable."))
         if not erreurs:
             return redirect("workshop:retraits_parametres")
@@ -263,6 +275,7 @@ def parametres(request):
         {
             "actif": "retraits_parametres",
             "activation": ledger.activation_en_attente("retraits"),
+            "proposition": services.proposition_en_attente(),
             "erreurs": erreurs,
             "champs": services.CHAMPS_PARAMETRES,
             **_contexte_commun(request),

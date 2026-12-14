@@ -1,4 +1,4 @@
-"""LOT 07 : le journal d'audit (operations_auditevent) est append-only, y compris pour le propriétaire et le rôle applicatif."""
+"""LOT 07 : le journal d'audit (operations_auditevent) est append-only, aussi pour le propriétaire et le rôle."""
 
 import psycopg
 from django.db import IntegrityError, connection, transaction
@@ -8,7 +8,7 @@ from accounts.roles import FINANCE
 from accounts.tests.outils import creer_compte
 from operations.models import AuditEvent
 
-from .test_roles_sql import MDP, ROLE, RoleApplicatif, _dsn
+from .test_roles_sql import RoleApplicatif, _dsn
 
 
 class Journal(TestCase):

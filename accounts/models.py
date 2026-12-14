@@ -143,8 +143,8 @@ class StatutLien(models.TextChoices):
 
 
 class LienComptePersonne(models.Model):
-    """Rattachement d'un compte WORKSHOP à une personne : proposé par un compte, approuvé par un AUTRE compte d'une AUTRE
-    personne (jamais le compte concerné ni une personne déjà liée à la personne cible). Un compte n'a qu'un lien actif."""
+    """Rattachement d'un compte WORKSHOP à une personne : proposé par un compte, approuvé par un AUTRE compte d'une
+    AUTRE personne (jamais le compte concerné ni la personne cible). Un compte n'a qu'un lien actif."""
 
     compte = models.ForeignKey("accounts.User", on_delete=models.PROTECT, related_name="liens_personne")
     personne = models.ForeignKey(PersonneEquipe, on_delete=models.PROTECT, related_name="liens")
@@ -176,3 +176,6 @@ class LienComptePersonne(models.Model):
                 name="un_lien_actif_par_compte",
             ),
         ]
+
+    def __str__(self):
+        return f"{self.compte_id} → {self.personne_id} ({self.statut})"

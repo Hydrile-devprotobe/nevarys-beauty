@@ -11,6 +11,12 @@ class Command(BaseCommand):
     help = __doc__
 
     def handle(self, *args, **options):
+        # LOT 07 : les demandes sensibles sans décision se périment, même lorsque les retraits sont désactivés.
+        from commissions.services import expirer_activations
+
+        expirees = expirer_activations() + services.expirer_propositions()
+        if expirees:
+            self.stdout.write(f"{expirees} demande(s) sensible(s) expirée(s).")
         if not ParametresRetrait.courants().actif:
             self.stdout.write("Retraits désactivés : rien à faire.")
             return

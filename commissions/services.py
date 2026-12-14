@@ -85,7 +85,7 @@ def _identite(acteur):
 
 
 def _meme_agent(acteur, autre_id):
-    """LOT 07 (R-63) : vrai si `autre_id` (compte) relève de la MÊME PERSONNE que l'acteur (pas seulement du même compte)."""
+    """LOT 07 (R-63) : vrai si `autre_id` (compte) est la MÊME PERSONNE que l'acteur (pas seulement le même compte)."""
     from accounts import personnes
 
     return personnes.memes_personnes(acteur.pk, autre_id)
@@ -900,8 +900,40 @@ def _interrupteur(cible):
     raise CommissionRefusee("cible", _("Fonction inconnue."))
 
 
+def delai_expiration():
+    """Péremption d'une demande sensible sans décision (hypothèse de sûreté configurable, bornée à 1–30 jours)."""
+    from django.conf import settings
+
+    jours = getattr(settings, "NEVARYS_EXPIRATION_DEMANDE_SENSIBLE_JOURS", 7)
+    return timedelta(days=min(30, max(1, int(jours))))
+
+
+def expirer_activations(maintenant=None):
+    """Clôt (« expirée ») les demandes d'activation sans décision après le délai : jamais d'approbation tardive ni de
+    demande fantôme qui bloque la suivante. Idempotent ; audit par demande."""
+    limite = (maintenant or timezone.now()) - delai_expiration()
+    n = 0
+    for pk in list(
+        ActivationSensible.objects.filter(statut=StatutDecision.DEMANDEE, demandee_le__lt=limite).values_list(
+            "pk", flat=True
+        )
+    ):
+        with transaction.atomic():
+            a = ActivationSensible.objects.select_for_update().get(pk=pk)
+            if a.statut != StatutDecision.DEMANDEE:
+                continue
+            a.statut = "expiree"
+            a.save(update_fields=["statut"])
+            journaliser(AuditEvent.Action.COMMISSION, cible=a, operation="activation_expiree", cible_fn=a.cible)
+            n += 1
+    return n
+
+
 def activation_en_attente(cible):
-    return ActivationSensible.objects.filter(cible=cible, statut=StatutDecision.DEMANDEE).first()
+    limite = timezone.now() - delai_expiration()
+    return ActivationSensible.objects.filter(
+        cible=cible, statut=StatutDecision.DEMANDEE, demandee_le__gte=limite
+    ).first()
 
 
 def demander_activation(cible, *, acteur, motif):
@@ -914,6 +946,7 @@ def demander_activation(cible, *, acteur, motif):
     objet, champ = _interrupteur(cible)
     if getattr(objet, champ):
         raise CommissionRefusee("etat", _("Cette fonction est déjà activée."))
+    expirer_activations()
     try:
         with transaction.atomic():
             activation = ActivationSensible.objects.create(cible=cible, motif=motif, demandee_par=acteur)
@@ -927,11 +960,14 @@ def demander_activation(cible, *, acteur, motif):
 
 def decider_activation(activation_id, *, acteur, approuver, motif=""):
     _exiger(acteur, PERM_APPROUVER)
+    expirer_activations()  # une demande périmée n'est jamais approuvée tardivement
     motif = _texte(motif, 200)
     if not approuver and len(motif) < 10:
         raise CommissionRefusee("motif", _("Motif de refus obligatoire (10 caractères minimum)."))
     with transaction.atomic():
         activation = ActivationSensible.objects.select_for_update().get(pk=activation_id)
+        if activation.statut == "expiree":
+            raise CommissionRefusee("expiree", _("Demande expirée : en déposer une nouvelle."))
         if activation.statut != StatutDecision.DEMANDEE:
             raise CommissionRefusee("etat", _("Demande déjà décidée."))
         if _meme_agent(acteur, activation.demandee_par_id):

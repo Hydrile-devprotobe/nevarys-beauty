@@ -2,6 +2,8 @@
 
 from django.test import TestCase
 
+from accounts.roles import LECTURE
+from accounts.tests.outils import creer_compte
 from commissions import services as ledger
 from commissions.models import Ecriture, LigneEcriture, NatureCompte
 from commissions.services import CommissionRefusee
@@ -616,15 +618,26 @@ class Parametres(Base):
 
         ancien = self.demande(10000)
         self.assertEqual((ancien.frais, ancien.parametres_version), (100, 1))
+        lecture = creer_compte(email="lecture-param@example.test", role=LECTURE)
         with self.assertRaises(CommissionRefusee):
-            services.modifier_parametres(acteur=self.f, motif="Hypothèse de test fictive", frais_pour_dix_mille=200)
+            services.proposer_parametres(acteur=lecture, motif="Hypothèse de test fictive", frais_pour_dix_mille=200)
         with self.assertRaises(CommissionRefusee) as e:
-            services.modifier_parametres(acteur=self.d, motif="court", frais_pour_dix_mille=200)
+            services.proposer_parametres(acteur=self.d, motif="court", frais_pour_dix_mille=200)
         self.assertEqual(e.exception.code, "motif")
         with self.assertRaises(CommissionRefusee) as e:
-            services.modifier_parametres(acteur=self.d, motif="Hypothèse de test fictive", frais_pour_dix_mille=5000)
+            services.proposer_parametres(acteur=self.d, motif="Hypothèse de test fictive", frais_pour_dix_mille=5000)
         self.assertEqual(e.exception.code, "frais_pour_dix_mille")  # borne de sécurité
-        p = services.modifier_parametres(acteur=self.d, motif="Hypothèse de test fictive", frais_pour_dix_mille=200)
+        prop = services.proposer_parametres(acteur=self.f, motif="Hypothèse de test fictive", frais_pour_dix_mille=200)
+        self.assertEqual(ParametresRetrait.courants().version, 1)  # une proposition ne change rien
+        with self.assertRaises(CommissionRefusee) as e:  # une seconde proposition n'écrase pas la première
+            services.proposer_parametres(acteur=self.f, motif="Autre hypothèse de test", frais_fixe=10)
+        self.assertEqual(e.exception.code, "attente")
+        with self.assertRaises(CommissionRefusee) as e:  # le demandeur ne décide pas (Direction demandeuse)
+            services.decider_parametres(prop.pk, acteur=self.f, approuver=True)
+        self.assertEqual(e.exception.code, "permission")
+        p = services.decider_parametres(prop.pk, acteur=self.d, approuver=True).statut
+        self.assertEqual(p, "approuvee")
+        p = ParametresRetrait.courants()
         self.assertEqual(p.version, 2)
         ancien.refresh_from_db()
         self.assertEqual((ancien.frais, ancien.parametres_version), (100, 1))  # jamais rétroactif
@@ -632,6 +645,41 @@ class Parametres(Base):
         self.assertEqual((nouvelle.frais, nouvelle.montant_net, nouvelle.parametres_version), (200, 9800, 2))
         evt = AuditEvent.objects.filter(details__operation="retrait_parametres").get()
         self.assertEqual(evt.details["avant"], {"frais_pour_dix_mille": 100})
+
+    def test_quatre_yeux_expiration_et_version_des_parametres(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from retraits.models import PropositionParametres
+
+        # même personne qui propose et décide : refusé (Direction propose, un autre compte Direction décide)
+        prop = services.proposer_parametres(acteur=self.d, motif="Hypothèse de test fictive", frais_fixe=10)
+        with self.assertRaises(CommissionRefusee) as e:
+            services.decider_parametres(prop.pk, acteur=self.d, approuver=True)
+        self.assertEqual(e.exception.code, "separation")
+        with self.assertRaises(CommissionRefusee) as e:
+            services.decider_parametres(prop.pk, acteur=self.d2, approuver=False, motif="court")
+        self.assertEqual(e.exception.code, "motif")
+        services.decider_parametres(prop.pk, acteur=self.d2, approuver=False, motif="Refus de test motivé")
+        with self.assertRaises(CommissionRefusee) as e:
+            services.decider_parametres(prop.pk, acteur=self.d2, approuver=True)
+        self.assertEqual(e.exception.code, "etat")
+        # expiration : la proposition périmée n'est jamais approuvée tardivement et ne bloque pas la suivante
+        prop = services.proposer_parametres(acteur=self.d, motif="Hypothèse de test fictive", frais_fixe=10)
+        PropositionParametres.objects.filter(pk=prop.pk).update(demandee_le=timezone.now() - timedelta(days=8))
+        self.assertIsNone(services.proposition_en_attente())
+        with self.assertRaises(CommissionRefusee) as e:
+            services.decider_parametres(prop.pk, acteur=self.d2, approuver=True)
+        self.assertEqual(e.exception.code, "expiree")
+        self.assertEqual(ParametresRetrait.courants().version, 1)
+        # version : une proposition fondée sur d'anciens paramètres est refusée
+        a = services.proposer_parametres(acteur=self.d, motif="Hypothèse de test fictive", frais_fixe=10)
+        PropositionParametres.objects.filter(pk=a.pk).update(version_vue=0)
+        with self.assertRaises(CommissionRefusee) as e:
+            services.decider_parametres(a.pk, acteur=self.d2, approuver=True)
+        self.assertEqual(e.exception.code, "version")
+        self.assertEqual(services.expirer_propositions(timezone.now() + timedelta(days=9)), 1)
 
     def test_arrondi_des_frais_a_l_unite_superieure_entiers(self):
         p = ParametresRetrait.courants()

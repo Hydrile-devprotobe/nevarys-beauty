@@ -252,6 +252,22 @@ class AttributionManuelle(Base):
             ).exists()
         )
 
+    def test_plafond_d_attributions_manuelles_par_personne(self):
+        from django.test import override_settings
+
+        with override_settings(NEVARYS_ATTRIBUTIONS_MANUELLES_PAR_JOUR=1):
+            attribution.attribuer_manuellement(
+                self.demande().pk, self.affilie.pk, acteur=self.ventes, justification="Le client cite l'affiliée (1)"
+            )
+            with self.assertRaises(attribution.AttributionRefusee) as e:
+                attribution.attribuer_manuellement(
+                    self.demande("6 55 00 00 03").pk,
+                    self.affilie.pk,
+                    acteur=self.ventes,
+                    justification="Le client cite l'affiliée (2)",
+                )
+            self.assertEqual(e.exception.code, "plafond")
+
     def test_contrainte_base_manuelle_sans_justification_impossible(self):
         from django.db import IntegrityError, transaction
 

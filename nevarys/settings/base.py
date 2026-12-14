@@ -286,8 +286,13 @@ NEVARYS_AFFILIE_CANDIDATURES_PAR_RESEAU = env_int("NEVARYS_AFFILIE_CANDIDATURES_
 NEVARYS_AFFILIE_CANAL = env("NEVARYS_AFFILIE_CANAL", "aucun")
 # LOT 05 : affichage des commissions SIMULÉES dans l'espace affilié (désactivé ; local et démonstration seulement).
 NEVARYS_COMMISSIONS_AFFILIES_SIMULATION = env_bool("NEVARYS_COMMISSIONS_AFFILIES_SIMULATION", False)
-# LOT 07 (R-63) : un compte WORKSHOP non rattaché à une personne ne prend aucune décision financière (imposé en production).
+# LOT 07 (R-63) : un compte WORKSHOP non rattaché à une personne ne décide rien de financier (imposé en production).
 NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE = env_bool("NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE", False)
+# LOT 07 : hypothèses de sûreté (non commerciales, configurables) — péremption des demandes sensibles et plafond
+# d'attributions manuelles par personne et par 24 h.
+NEVARYS_EXPIRATION_DEMANDE_SENSIBLE_JOURS = env_int("NEVARYS_EXPIRATION_DEMANDE_SENSIBLE_JOURS", 7)
+NEVARYS_ATTRIBUTIONS_MANUELLES_PAR_JOUR = env_int("NEVARYS_ATTRIBUTIONS_MANUELLES_PAR_JOUR", 30)
+NEVARYS_RAPPROCHEMENT_LIMITE = env_int("NEVARYS_RAPPROCHEMENT_LIMITE", 50000)  # volume contrôlé une à une (R-64)
 NEVARYS_PAYOUT_ADAPTATEUR = "simule"  # LOT 06 : seul le simulateur local existe (aucun prestataire réel)
 NEVARYS_RETRAITS_SIMULATION = env_bool("NEVARYS_RETRAITS_SIMULATION", False)  # LOT 06 : affichage simulé aux affiliés
 NEVARYS_PAYOUT_SECRET_SIMULE = env(

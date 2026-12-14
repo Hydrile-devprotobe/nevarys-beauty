@@ -19,7 +19,7 @@ TABLES_APPEND_ONLY = (
     "commissions_historiquecommission",
     "retraits_journalretrait",
     "commissions_compte",  # LOT 06 (revue) : un compte ne change jamais de nature ni d'affilié
-    "operations_auditevent",  # LOT 07 : journal d'audit des actions de l'équipe, jamais modifié ni purgé par l'application
+    "operations_auditevent",  # LOT 07 : journal d'audit, jamais modifié ni purgé par l'application
 )
 
 

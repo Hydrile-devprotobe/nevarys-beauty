@@ -199,18 +199,18 @@ class Incidents(Base):
                 self.assertEqual(DemandeRetrait.objects.get(pk=d.pk).statut, attendu)
 
     def test_parametres_champ_inconnu_et_incoherences(self):
-        self.refus("champ", services.modifier_parametres, acteur=self.d, motif="Hypothèse de test fictive", inconnu=1)
-        self.refus("champ", services.modifier_parametres, acteur=self.d, motif="Hypothèse de test fictive")
+        self.refus("champ", services.proposer_parametres, acteur=self.d, motif="Hypothèse de test fictive", inconnu=1)
+        self.refus("champ", services.proposer_parametres, acteur=self.d, motif="Hypothèse de test fictive")
         self.refus(
             "incoherent",
-            services.modifier_parametres,
+            services.proposer_parametres,
             acteur=self.d,
             motif="Hypothèse de test fictive",
             frais_fixe=5000,
         )
         self.refus(
             "incoherent",
-            services.modifier_parametres,
+            services.proposer_parametres,
             acteur=self.d,
             motif="Hypothèse de test fictive",
             montant_minimum=250000,

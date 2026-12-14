@@ -2,7 +2,8 @@
 
     manage.py equipe_identites --compte prenom.nom@exemple.test --personne "Libellé interne" --motif "..."
 
-Le motif doit référencer la vérification humaine de l'identité (procédure du LOT 08). Aucune donnée réelle dans le dépôt."""
+Le motif doit référencer la vérification humaine de l'identité (procédure du LOT 08).
+Aucune donnée réelle dans le dépôt."""
 
 from django.core.management.base import BaseCommand, CommandError
 

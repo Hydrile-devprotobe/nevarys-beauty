@@ -6,7 +6,7 @@ from django.test import TestCase
 
 from commissions import rapprochement
 from commissions import services as ledger
-from commissions.models import Compte, Sens, TypeEcriture
+from commissions.models import Compte, Ecriture, Sens, TypeEcriture
 from commissions.services import CommissionRefusee
 from payments.fournisseurs.base import ErreurDefinitive  # noqa: F401
 from retraits import adaptateur, services
@@ -121,6 +121,102 @@ class IncidentsBloquants(Base):
         services.demander_retrait(self.a1.pk, 2000, "apres")  # débloqué
 
 
+class RegularisationSuccesTardif(Base):
+    """R-70 : succès tardif sur un échec définitif, régularisé à quatre yeux sur preuve relue, idempotent, rapproché."""
+
+    numero = "+237655000002"
+
+    def echec_puis_succes_tardif(self):
+        d = services.soumettre(self.approuvee().pk, acteur=self.f2)
+        cle = d.tentatives.get().cle
+        adaptateur.Simule.avancer(cle)  # failed
+        services.interroger_en_cours()
+        d.refresh_from_db()
+        self.assertEqual(d.statut, "echec")
+        adaptateur.Simule.avancer(cle, vers="success")
+        services.appliquer_statut(d.pk, adaptateur.adaptateur().consulter(cle=cle), tentative_cle=cle)
+        return d, IncidentRetrait.objects.get(type="contradictoire"), cle
+
+    def regulariser(self, incident):
+        services.proposer_resolution(
+            incident.pk, acteur=self.f, issue="regularise", preuve="Relevé prestataire du jour"
+        )
+        incident.refresh_from_db()
+        return services.valider_resolution(incident.pk, acteur=self.d, version=services.version_proposition(incident))
+
+    def test_fonds_encore_disponibles_versé_et_frais_constates_sans_double_debit(self):
+        d, incident, _cle = self.echec_puis_succes_tardif()
+        avant = services.soldes(self.a1)
+        self.assertEqual(avant["disponible"], 50000)
+        self.assertIn("succes_sur_retrait_libere", self.critiques())
+        self.regulariser(incident)
+        apres = services.soldes(self.a1)
+        self.assertEqual((apres["disponible"], apres["verse"]), (40000, 9900))  # brut 10000 = net 9900 + frais 100
+        d.refresh_from_db()
+        self.assertEqual(d.statut, "echec")  # l'état d'origine et la preuve restent intacts
+        self.assertEqual(self.critiques(), set())
+        # idempotence : une seconde régularisation n'est ni possible ni générée
+        with self.assertRaises(CommissionRefusee):
+            self.regulariser(incident)
+        self.assertEqual(Ecriture.objects.filter(type="ret_regularise").count(), 1)
+        services.demander_retrait(self.a1.pk, 2000, "apres")  # le blocage de l'incident est levé
+
+    def test_fonds_deja_depenses_creance_jamais_de_disponible_negatif(self):
+        d, incident, _cle = self.echec_puis_succes_tardif()
+        compte = ledger.compte  # dépense du disponible (réduction) : il ne reste que 4000 XAF
+        dispo = Compte.objects.get(nature="disponible", affilie=self.a1)
+        ledger.poster(
+            "test:depense",
+            TypeEcriture.REDUCTION,
+            [(dispo, Sens.DEBIT, 46000), (compte("charge"), Sens.CREDIT, 46000)],
+            motif="Dépense fictive du disponible",
+        )
+        self.assertEqual(services.soldes(self.a1)["disponible"], 4000)
+        self.regulariser(incident)
+        s = services.soldes(self.a1)
+        self.assertEqual((s["disponible"], s["verse"]), (0, 9900))
+        creance = Compte.objects.get(nature="creance", affilie=self.a1)
+        self.assertEqual(ledger.solde_compte(creance), 6000)  # 10000 − 4000 : seule la différence est constatée
+        self.assertNotIn("regularisation_discordante", self.critiques())
+        with self.assertRaises(CommissionRefusee) as e:  # une créance bloque tout nouveau retrait
+            services.demander_retrait(self.a1.pk, 2000, "apres")
+        self.assertEqual(e.exception.code, "creance")
+
+    def test_sans_preuve_concordante_ou_sans_succes_lu_aucune_regularisation(self):
+        d, incident, cle = self.echec_puis_succes_tardif()
+        PayoutSimule.objects.update(montant_rapporte=1)  # montant lu discordant
+        with self.assertRaises(CommissionRefusee) as e:
+            services.proposer_resolution(
+                incident.pk, acteur=self.f, issue="regularise", preuve="Relevé prestataire du jour"
+            )
+        self.assertEqual(e.exception.code, "preuve")
+        PayoutSimule.objects.update(montant_rapporte=d.montant_net, statut="failed")  # le prestataire se dédit
+        with self.assertRaises(CommissionRefusee) as e:
+            services.proposer_resolution(
+                incident.pk, acteur=self.f, issue="regularise", preuve="Relevé prestataire du jour"
+            )
+        self.assertEqual(e.exception.code, "preuve")
+        self.assertEqual(Ecriture.objects.filter(type="ret_regularise").count(), 0)
+
+    def test_regularisation_reservee_a_un_echec_et_quatre_yeux(self):
+        d, incident, _cle = self.echec_puis_succes_tardif()
+        services.proposer_resolution(
+            incident.pk, acteur=self.f, issue="regularise", preuve="Relevé prestataire du jour"
+        )
+        with self.assertRaises(CommissionRefusee) as e:  # le proposant ne valide pas
+            services.valider_resolution(incident.pk, acteur=self.f)
+        self.assertIn(e.exception.code, ("separation", "permission"))
+        self.assertEqual(Ecriture.objects.filter(type="ret_regularise").count(), 0)
+
+    def test_falsification_de_la_regularisation_detectee(self):
+        d, incident, _cle = self.echec_puis_succes_tardif()
+        self.regulariser(incident)
+        self.assertEqual(self.critiques(), set())
+        IncidentRetrait.objects.filter(pk=incident.pk).update(issue_proposee="classe")  # décision réécrite après coup
+        c = self.critiques()
+        self.assertTrue({"regularisation_discordante", "succes_sur_retrait_libere"} & c)
+
+
 class Parametres(Base):
     def test_bornes_de_securite_et_maxima(self):
         for champ, valeur in (
@@ -131,7 +227,7 @@ class Parametres(Base):
             ("frais_pour_dix_mille", 3001),
         ):
             with self.assertRaises(CommissionRefusee, msg=(champ, valeur)):
-                services.modifier_parametres(acteur=self.d, motif="Hypothèse de test fictive", **{champ: valeur})
+                services.proposer_parametres(acteur=self.d, motif="Hypothèse de test fictive", **{champ: valeur})
 
 
 class Concordance(Base):

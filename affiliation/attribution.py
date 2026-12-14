@@ -16,6 +16,7 @@ import logging
 import re
 from datetime import UTC, datetime, timedelta
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -286,6 +287,16 @@ def _attribuer_manuellement(demande_id, affilie_id, acteur, justification):
             raise AttributionRefusee("affilie", _("Seul un affilié actif peut recevoir une attribution."))
         if _courriel_canonique(acteur.email) == _courriel_canonique(affilie.email):
             raise AttributionRefusee("separation", _("Conflit d'intérêts : une autre personne doit attribuer."))
+        # LOT 07 : plafond de signal contre la concentration (une personne ne distribue pas des attributions en série)
+        plafond = getattr(settings, "NEVARYS_ATTRIBUTIONS_MANUELLES_PAR_JOUR", 30)
+        depuis = timezone.now() - timedelta(hours=24)
+        if (
+            AttributionVente.objects.filter(
+                mode=ModeAttribution.MANUELLE, attribue_par=acteur, cree_le__gte=depuis
+            ).count()
+            >= plafond
+        ):
+            raise AttributionRefusee("plafond", _("Plafond d'attributions manuelles atteint pour 24 heures."))
         if _meme_personne(affilie, demande.telephone, demande.email):
             raise AttributionRefusee("auto", _("Auto-attribution refusée : la demande émane de l'affilié lui-même."))
         if AttributionVente.objects.filter(demande=demande).exists():

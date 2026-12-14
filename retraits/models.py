@@ -312,3 +312,40 @@ class PayoutSimule(models.Model):
 
     def __str__(self):
         return self.reference_fournisseur
+
+
+class PropositionParametres(models.Model):
+    """LOT 07 : un changement d'hypothèses est PROPOSÉ par une personne, décidé par une AUTRE (quatre yeux), jamais
+    appliqué tardivement (expiration) ni sur des paramètres qui ont changé depuis (version vue)."""
+
+    valeurs = models.JSONField()
+    version_vue = models.PositiveIntegerField()
+    statut = models.CharField(max_length=10, default="demandee")  # demandee / approuvee / refusee / expiree
+    motif = models.CharField(max_length=200)
+    demandee_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    demandee_le = models.DateTimeField(default=timezone.now)
+    decidee_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    decidee_le = models.DateTimeField(null=True, blank=True)
+    motif_decision = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = _("proposition de paramètres de retrait")
+        ordering = ["-demandee_le"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(decidee_par__isnull=True) | ~Q(decidee_par=F("demandee_par")),
+                name="proposition_parametres_quatre_yeux",
+            ),
+            models.CheckConstraint(
+                condition=Q(statut__in=["demandee", "expiree"]) | Q(decidee_par__isnull=False),
+                name="proposition_parametres_decision_tracee",
+            ),
+            models.UniqueConstraint(
+                fields=["statut"], condition=Q(statut="demandee"), name="une_proposition_parametres_en_attente"
+            ),
+        ]
+
+    def __str__(self):
+        return f"proposition {self.pk} ({self.statut})"

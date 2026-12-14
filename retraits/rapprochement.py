@@ -39,6 +39,16 @@ def controler(r, *, maintenant=None):
     maintenant = maintenant or timezone.now()
     # Lecture seule : jamais de création de ligne (le rapprochement s'exécute dans une transaction READ ONLY).
     p = ParametresRetrait.objects.filter(pk=1).first() or ParametresRetrait()
+    from commissions.rapprochement import limite_rapprochement
+
+    limite = limite_rapprochement()
+    if DemandeRetrait.objects.count() > limite:
+        r.ajouter(
+            "critique",
+            "rapprochement_incomplet",
+            f"plus de {limite} retraits : les contrôles par retrait ne sont pas exécutés (traiter par lots)",
+        )
+        return
     demandes = list(
         DemandeRetrait.objects.all().values(
             "pk",
@@ -53,6 +63,14 @@ def controler(r, *, maintenant=None):
             "cree_le",
         )
     )
+
+    # Succès tardifs régularisés (R-70) : incident clos par une résolution « régularisé » (quatre yeux).
+    regularises = set(
+        IncidentRetrait.objects.filter(issue_proposee="regularise", clos_le__isnull=False).values_list(
+            "demande__reference", flat=True
+        )
+    )
+    par_reference = {d["reference"]: d for d in demandes}
 
     # 1. Conservation : réserve du ledger = Σ des demandes à fonds réservés, par affilié.
     r.controles += 1
@@ -74,7 +92,7 @@ def controler(r, *, maintenant=None):
     r.controles += 1
     verse_attendu, frais_attendus = {}, 0
     for d in demandes:
-        if d["statut"] == "reussi":
+        if d["statut"] == "reussi" or (d["statut"] == "echec" and d["reference"] in regularises):
             verse_attendu[d["affilie_id"]] = verse_attendu.get(d["affilie_id"], 0) + d["montant_net"]
             frais_attendus += d["frais"]
     verse_reel = _soldes_par_affilie(NatureCompte.VERSE)
@@ -110,6 +128,9 @@ def controler(r, *, maintenant=None):
             r.ajouter("critique", "liberation_discordante", f"état {d['statut']} ≠ libérations {libere}", ref)
         if (d["statut"] == "reussi") != (regle == 1) or regle > 1:
             r.ajouter("critique", "reglement_discordant", f"état {d['statut']} ≠ règlements {regle}", ref)
+        regul = types.get("ret_regularise", 0)
+        if (ref in regularises and d["statut"] == "echec") != (regul == 1) or regul > 1:
+            r.ajouter("critique", "regularisation_discordante", f"régularisations {regul} ≠ décision enregistrée", ref)
 
     # 3 bis. Contenu de chaque écriture de retrait : comptes de l'affilié de la demande et montants exacts.
     r.controles += 1
@@ -128,6 +149,17 @@ def controler(r, *, maintenant=None):
         )
         reel[cle] = ligne["t"]
     attendu_lignes = {}
+    for ref in regularises:  # écriture de régularisation : disponible + créance = brut ; versé et frais exacts
+        d = par_reference.get(ref)
+        if d is None:
+            continue
+        a = d["affilie_id"]
+        debits = sum(reel.pop((ref, "ret_regularise", nature, a, "debit"), 0) for nature in ("disponible", "creance"))
+        if debits != d["montant_brut"]:
+            r.ajouter("critique", "regularisation_incoherente", f"débits {debits} ≠ brut {d['montant_brut']} XAF", ref)
+        attendu_lignes[(ref, "ret_regularise", "verse", a, "credit")] = d["montant_net"]
+        if d["frais"]:
+            attendu_lignes[(ref, "ret_regularise", "frais", None, "credit")] = d["frais"]
     for ref, d in refs.items():
         a, brut = d["affilie_id"], d["montant_brut"]
         attendu_lignes[(ref, "ret_reserve", "disponible", a, "debit")] = brut
@@ -185,6 +217,8 @@ def controler(r, *, maintenant=None):
                     f"{op['montant_rapporte']} ≠ {d.montant_net} XAF",
                     d.reference,
                 )
+        elif op["statut"] == "success" and d.statut == "echec" and d.reference in regularises:
+            continue  # succès tardif déjà constaté et régularisé par une décision à quatre yeux
         elif op["statut"] == "success" and d.statut in ("echec", "rejete", "annule"):
             # fonds libérés alors que le prestataire a payé : double sortie possible, à instruire sans délai
             r.ajouter(

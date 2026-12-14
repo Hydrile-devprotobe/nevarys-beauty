@@ -34,6 +34,7 @@ from .models import (
     IncidentRetrait,
     JournalRetrait,
     ParametresRetrait,
+    PropositionParametres,
     StatutBeneficiaire,
     StatutRetrait,
     TentativeVirement,
@@ -381,6 +382,50 @@ def _regler(demande, comptes, *, acteur=None, motif=""):
     _passer(demande, R.REUSSI, acteur=acteur, motif=motif, ecriture=ecriture)
 
 
+def _succes_tardif_prouve(demande):
+    """R-70 : le succès tardif doit être LU chez le prestataire (jamais cru sur parole) et concorder (référence
+    marchande, montant net, devise XAF). Sinon : aucune régularisation, l'incident reste ouvert."""
+    t = _derniere_tentative(demande)
+    if t is None:
+        raise CommissionRefusee("preuve", _("Aucune émission connue pour ce retrait."))
+    try:
+        lu = adaptateurs.adaptateur().consulter(cle=t.cle)
+    except Exception:  # noqa: BLE001 — lecture impossible : aucune régularisation sur une preuve non relue
+        raise CommissionRefusee("preuve", _("Lecture impossible chez le prestataire : réessayez plus tard.")) from None
+    if (
+        lu.statut != adaptateurs.REUSSI
+        or lu.reference_marchande != t.cle
+        or lu.devise != demande.devise
+        or lu.montant != demande.montant_net
+    ):
+        raise CommissionRefusee("preuve", _("Le prestataire ne confirme pas un succès concordant."))
+
+
+def _regulariser(demande, comptes, *, acteur, motif):
+    """Succès TARDIF d'un retrait dont les fonds avaient été libérés : le disponible ne devient jamais négatif. La part
+    encore disponible est soldée ; l'éventuel reste (fonds déjà dépensés ou retirés) devient une CRÉANCE sur l'affilié
+    (hypothèse autorisée, aucun recouvrement automatique). Écriture équilibrée, idempotente (une par retrait) ; l'état
+    d'origine du retrait et la preuve restent intacts. Jamais de double débit : seule la différence est constatée."""
+    dispo = max(0, ledger.solde_compte(comptes[NatureCompte.DISPONIBLE]))
+    part = min(dispo, demande.montant_brut)
+    reste = demande.montant_brut - part
+    lignes = [(comptes[NatureCompte.VERSE], Sens.CREDIT, demande.montant_net)]
+    if part:
+        lignes.append((comptes[NatureCompte.DISPONIBLE], Sens.DEBIT, part))
+    if reste:
+        lignes.append((comptes[NatureCompte.CREANCE], Sens.DEBIT, reste))
+    if demande.frais:
+        lignes.append((ledger.compte(NatureCompte.FRAIS), Sens.CREDIT, demande.frais))
+    ledger.poster(
+        f"ret:regularise:{demande.reference}",
+        TypeEcriture.RETRAIT_REGULARISE,
+        lignes,
+        motif=_texte(motif, 200),
+        retrait_ref=demande.reference,
+        auteur=acteur,
+    )
+
+
 # --- Double validation -----------------------------------------------------------------------------
 
 
@@ -699,16 +744,21 @@ def interroger_en_cours(*, limite=200):
 def proposer_resolution(incident_id, *, acteur, issue, preuve):
     _exiger(acteur, PERM_INCIDENTS)
     preuve = _texte(preuve, 200)
-    if issue not in ("verse", "non_execute", "classe") or len(preuve) < 10:
+    if issue not in ("verse", "non_execute", "classe", "regularise") or len(preuve) < 10:
         raise CommissionRefusee("preuve", _("Issue et référence de preuve (10 caractères minimum) obligatoires."))
     with transaction.atomic():
         i = IncidentRetrait.objects.select_for_update().get(pk=incident_id)
         if i.clos_le or i.demande is None:
             raise CommissionRefusee("etat", _("Cet incident ne peut pas être résolu ainsi."))
         ouvert = i.demande.statut in (R.INCERTAIN, R.EN_ATTENTE, R.SOUMIS)
-        # « classé » = retrait déjà clos : aucun mouvement ici, la régularisation éventuelle suit la procédure manuelle.
-        if (issue == "classe") == ouvert:
+        # « classé » = retrait déjà clos : aucun mouvement. « régularisé » = succès TARDIF prouvé sur un échec : voir
+        # `_succes_tardif_prouve` ; les fonds ne bougent qu'à la validation par une autre personne.
+        if (issue in ("classe", "regularise")) == ouvert:
             raise CommissionRefusee("etat", _("Cette issue ne convient pas à l'état du retrait."))
+        if issue == "regularise":
+            if i.demande.statut != R.ECHEC:
+                raise CommissionRefusee("etat", _("Seul un échec définitif se régularise par un succès tardif."))
+            _succes_tardif_prouve(i.demande)
         if i.issue_proposee:
             raise CommissionRefusee(
                 "deja", _("Une résolution est déjà proposée : elle doit être validée ou l'incident repris.")
@@ -743,6 +793,11 @@ def valider_resolution(incident_id, *, acteur, version=None):
             raise CommissionRefusee("separation", _("Conflit d'intérêts : une autre personne doit décider."))
         if i.issue_proposee == "classe":
             pass  # retrait clos : l'incident est clos après décision à quatre yeux, sans mouvement de fonds
+        elif i.issue_proposee == "regularise":
+            if demande.statut != R.ECHEC:
+                raise CommissionRefusee("etat", _("Seul un échec définitif se régularise par un succès tardif."))
+            _succes_tardif_prouve(demande)  # preuve relue côté serveur AU MOMENT de la validation
+            _regulariser(demande, comptes, acteur=acteur, motif=f"Succès tardif régularisé : {i.preuve}")
         elif demande.statut not in (R.INCERTAIN, R.EN_ATTENTE, R.SOUMIS):
             raise CommissionRefusee("etat", _("La demande n'est plus en attente d'issue."))
         elif i.issue_proposee == "verse":
@@ -786,13 +841,7 @@ BORNES_PARAMETRES = {
 }
 
 
-def modifier_parametres(*, acteur, motif, **valeurs):
-    """Nouvelle VERSION des hypothèses. Les demandes existantes gardent les frais et la version avec lesquels elles ont
-    été créées. Audit avant/après ; la fonction elle-même n'active rien."""
-    _exiger(acteur, PERM_APPROUVER)
-    motif = _texte(motif, 200)
-    if len(motif) < 15:
-        raise CommissionRefusee("motif", _("Motif obligatoire (15 caractères minimum)."))
+def _valider_parametres(valeurs, courant):
     inconnus = set(valeurs) - set(CHAMPS_PARAMETRES)
     if inconnus or not valeurs:
         raise CommissionRefusee("champ", _("Paramètre inconnu ou absent."))
@@ -800,29 +849,106 @@ def modifier_parametres(*, acteur, motif, **valeurs):
         bas, haut = BORNES_PARAMETRES[nom]
         if isinstance(v, bool) or not isinstance(v, int) or not bas <= v <= haut:
             raise CommissionRefusee(nom, _("Valeur entière entre %(a)s et %(b)s attendue.") % {"a": bas, "b": haut})
+    merged = {k: valeurs.get(k, getattr(courant, k)) for k in CHAMPS_PARAMETRES}
+    if merged["frais_pour_dix_mille"] > 3000 or merged["montant_minimum"] <= merged["frais_fixe"]:
+        raise CommissionRefusee("incoherent", _("Frais supérieurs à 30 % ou minimum inférieur aux frais fixes."))
+    if (
+        merged["montant_minimum"] > merged["montant_maximum"]
+        or merged["montant_maximum"] > merged["plafond_journalier"]
+    ):
+        raise CommissionRefusee("incoherent", _("Minimum ≤ maximum par retrait ≤ plafond journalier."))
+
+
+def expirer_propositions(maintenant=None):
+    limite = (maintenant or timezone.now()) - ledger.delai_expiration()
+    n = 0
+    for pk in list(
+        PropositionParametres.objects.filter(statut="demandee", demandee_le__lt=limite).values_list("pk", flat=True)
+    ):
+        with transaction.atomic():
+            prop = PropositionParametres.objects.select_for_update().get(pk=pk)
+            if prop.statut != "demandee":
+                continue
+            prop.statut = "expiree"
+            prop.save(update_fields=["statut"])
+            journaliser(AuditEvent.Action.COMMISSION, cible=prop, operation="retrait_parametres_expire")
+            n += 1
+    return n
+
+
+def proposer_parametres(*, acteur, motif, **valeurs):
+    """Proposition d'une nouvelle VERSION des hypothèses (Finance ou Direction). Elle ne change rien tant qu'une AUTRE
+    personne (Direction) ne l'a pas approuvée."""
+    if acteur is None or not (acteur.has_perm(PERM_REVOIR) or acteur.has_perm(PERM_APPROUVER)):
+        raise CommissionRefusee("permission", _("Action non autorisée pour votre rôle."))
+    ledger._identite(acteur)
+    motif = _texte(motif, 200)
+    if len(motif) < 15:
+        raise CommissionRefusee("motif", _("Motif obligatoire (15 caractères minimum)."))
+    courant = ParametresRetrait.courants()
+    _valider_parametres(valeurs, courant)
+    expirer_propositions()
+    try:
+        with transaction.atomic():
+            prop = PropositionParametres.objects.create(
+                valeurs=valeurs, version_vue=courant.version, motif=motif, demandee_par=acteur
+            )
+    except IntegrityError:
+        raise CommissionRefusee("attente", _("Une proposition attend déjà une décision.")) from None
+    journaliser(
+        AuditEvent.Action.COMMISSION, acteur=acteur, cible=prop, operation="retrait_parametres_propose", valeurs=valeurs
+    )
+    return prop
+
+
+def decider_parametres(proposition_id, *, acteur, approuver, motif=""):
+    """Décision par une AUTRE personne : approuvée, la proposition devient la version suivante (jamais rétroactive : les
+    demandes existantes gardent leurs frais et leur version) ; périmée ou sur des paramètres changés : refusée."""
+    _exiger(acteur, PERM_APPROUVER)
+    motif = _texte(motif, 200)
+    if not approuver and len(motif) < 10:
+        raise CommissionRefusee("motif", _("Motif de refus obligatoire (10 caractères minimum)."))
+    expirer_propositions()
     with transaction.atomic():
-        p = ParametresRetrait.objects.select_for_update().get(pk=ParametresRetrait.courants().pk)
-        avant = {k: getattr(p, k) for k in valeurs}
-        merged = {k: valeurs.get(k, getattr(p, k)) for k in CHAMPS_PARAMETRES}
-        if merged["frais_pour_dix_mille"] > 3000 or merged["montant_minimum"] <= merged["frais_fixe"]:
-            raise CommissionRefusee("incoherent", _("Frais supérieurs à 30 % ou minimum inférieur aux frais fixes."))
-        if (
-            merged["montant_minimum"] > merged["montant_maximum"]
-            or merged["montant_maximum"] > merged["plafond_journalier"]
-        ):
-            raise CommissionRefusee("incoherent", _("Minimum ≤ maximum par retrait ≤ plafond journalier."))
-        for k, v in valeurs.items():
-            setattr(p, k, v)
-        p.version += 1
-        p.save()
+        prop = PropositionParametres.objects.select_for_update().get(pk=proposition_id)
+        if prop.statut == "expiree":
+            raise CommissionRefusee("expiree", _("Proposition expirée : en déposer une nouvelle."))
+        if prop.statut != "demandee":
+            raise CommissionRefusee("etat", _("Proposition déjà décidée."))
+        if _meme_agent(acteur, prop.demandee_par_id):
+            raise CommissionRefusee("separation", _("Quatre yeux : le demandeur ne décide pas."))
+        if approuver:
+            p = ParametresRetrait.objects.select_for_update().get(pk=ParametresRetrait.courants().pk)
+            if p.version != prop.version_vue:
+                raise CommissionRefusee("version", _("Les paramètres ont changé depuis la proposition : la refaire."))
+            _valider_parametres(prop.valeurs, p)
+            avant = {k: getattr(p, k) for k in prop.valeurs}
+            for k, v in prop.valeurs.items():
+                setattr(p, k, v)
+            p.version += 1
+            p.save()
+            journaliser(
+                AuditEvent.Action.COMMISSION,
+                acteur=acteur,
+                cible=p,
+                operation="retrait_parametres",
+                version=p.version,
+                avant=avant,
+                apres=prop.valeurs,
+                motif=prop.motif,
+            )
+        prop.statut = "approuvee" if approuver else "refusee"
+        prop.decidee_par, prop.decidee_le, prop.motif_decision = acteur, timezone.now(), motif
+        prop.save(update_fields=["statut", "decidee_par", "decidee_le", "motif_decision"])
         journaliser(
             AuditEvent.Action.COMMISSION,
             acteur=acteur,
-            cible=p,
-            operation="retrait_parametres",
-            version=p.version,
-            avant=avant,
-            apres=valeurs,
-            motif=motif,
+            cible=prop,
+            operation="retrait_parametres_approuve" if approuver else "retrait_parametres_refuse",
         )
-    return p
+    return prop
+
+
+def proposition_en_attente():
+    limite = timezone.now() - ledger.delai_expiration()
+    return PropositionParametres.objects.filter(statut="demandee", demandee_le__gte=limite).first()

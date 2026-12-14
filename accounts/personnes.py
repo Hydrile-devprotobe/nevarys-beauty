@@ -1,10 +1,11 @@
 """LOT 07 (R-63) : identité de PERSONNE de l'équipe, distincte du compte WORKSHOP.
 
-Les contrôles « quatre yeux » compteraient sinon des comptes : une personne pourrait valider avec deux comptes. Ici, chaque
-compte rattaché (lien APPROUVÉ par un autre compte d'une autre personne) a une clé de personne ; deux comptes rattachés à la
-même personne ne comptent que pour UNE personne. Un compte non rattaché reste sa propre personne (hypothèse de
-simulation) ; avec `NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE` (imposé en production), un compte non rattaché ne décide pas :
-arrêt sûr, aucune dérogation implicite. Ce module NE PROUVE PAS l'identité réelle : procédure humaine au LOT 08."""
+Les contrôles « quatre yeux » compteraient sinon des comptes : une personne pourrait valider avec deux comptes.
+Ici, chaque compte rattaché (lien APPROUVÉ par un autre compte d'une autre personne) a une clé de personne ; deux
+comptes rattachés à la même personne ne comptent que pour UNE personne. Un compte non rattaché reste sa propre
+personne (hypothèse de simulation) ; avec `NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE` (imposé en production), un compte
+non rattaché ne décide pas : arrêt sûr, aucune dérogation implicite. Ce module NE PROUVE PAS l'identité réelle :
+procédure humaine au LOT 08."""
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
@@ -123,9 +124,9 @@ def revoquer_lien(lien_id, *, acteur, motif):
 
 
 def amorcer_lien(compte, personne, *, motif):
-    """AMORÇAGE (premiers liens, avant tout décideur rattaché) : réservé à l'opérateur de l'infrastructure via la commande
-    `equipe_identites`, jamais exposé dans l'application. Le lien est approuvé d'emblée, audité, motivé ; la vérification
-    de l'identité réelle (pièce, entretien) est une procédure humaine préalable (LOT 08)."""
+    """AMORÇAGE (premiers liens, avant tout décideur rattaché) : réservé à l'opérateur via la commande
+    `equipe_identites`, jamais exposé dans l'application. Le lien est approuvé d'emblée, audité, motivé ; la
+    vérification de l'identité réelle (pièce, entretien) est une procédure humaine préalable (LOT 08)."""
     motif = " ".join((motif or "").split())[:200]
     if len(motif) < 10:
         raise IdentiteRefusee("motif", _("Motif obligatoire (10 caractères minimum)."))

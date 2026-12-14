@@ -13,9 +13,11 @@
 {% else %}<form method="post" class="liste-champs">{% csrf_token %}<input type="hidden" name="action" value="activer"><label for="mda">{% translate "Motif (15 caractères minimum)" %}</label><input id="mda" name="motif" class="saisie" maxlength="200" required minlength="15">{% include "workshop/commissions/_confirme.html" %}<button class="btn" type="submit">{% translate "Demander l’activation" %}</button></form>{% endif %}
 {% endif %}
 </div></section>
-{% if peut_approuver %}
+{% if peut_approuver or peut_revoir %}
 <section class="panneau marge-haut" aria-labelledby="t-hyp"><header><h2 id="t-hyp">{% translate "Hypothèses (version" %} {{ parametres.version }})</h2></header><div class="corps">
 {% for code, message in erreurs.items %}<p class="erreur-champ" role="alert">{{ message }}</p>{% endfor %}
+{% if proposition %}<p><strong>{% translate "Proposition de nouvelles hypothèses en attente" %}</strong> — {{ proposition.motif }}</p>
+{% if peut_approuver %}<form method="post" class="liste-champs">{% csrf_token %}<input type="hidden" name="action" value="decider_parametres"><input type="hidden" name="proposition" value="{{ proposition.pk }}"><label for="mpp">{% translate "Motif (obligatoire pour refuser)" %}</label><input id="mpp" name="motif" class="saisie" maxlength="200">{% include "workshop/commissions/_confirme.html" %}<div class="ligne envelopper"><button class="btn" name="decision" value="approuver" type="submit">{% translate "Approuver la proposition" %}</button><button class="btn btn--discret" name="decision" value="refuser" type="submit">{% translate "Refuser" %}</button></div></form>{% endif %}{% endif %}
 <form method="post" class="liste-champs" novalidate>{% csrf_token %}<input type="hidden" name="action" value="modifier">
 <label for="h1">{% translate "Frais fixes (FCFA)" %}</label><input id="h1" name="frais_fixe" class="saisie" inputmode="numeric" value="{{ parametres.frais_fixe }}">
 <label for="h2">{% translate "Frais proportionnels (pour dix mille ; 100 = 1 %, arrondi à l’unité supérieure)" %}</label><input id="h2" name="frais_pour_dix_mille" class="saisie" inputmode="numeric" value="{{ parametres.frais_pour_dix_mille }}">
@@ -26,6 +28,6 @@
 <label for="h7">{% translate "Délai sans réponse avant incertitude (minutes)" %}</label><input id="h7" name="delai_incertitude_minutes" class="saisie" inputmode="numeric" value="{{ parametres.delai_incertitude_minutes }}">
 <label for="h8">{% translate "Alerte : fonds réservés depuis plus de (jours)" %}</label><input id="h8" name="jours_reserve_ancienne" class="saisie" inputmode="numeric" value="{{ parametres.jours_reserve_ancienne }}">
 <label for="hm">{% translate "Justification (15 caractères minimum)" %}</label><input id="hm" name="motif" class="saisie" maxlength="200" required minlength="15">
-{% include "workshop/commissions/_confirme.html" %}<button class="btn btn--or" type="submit">{% translate "Enregistrer une nouvelle version" %}</button></form></div></section>
+{% include "workshop/commissions/_confirme.html" %}<button class="btn btn--or" type="submit">{% translate "Proposer une nouvelle version" %}</button></form></div></section>
 {% endif %}
 {% endblock %}

@@ -170,6 +170,7 @@ class TypeEcriture(models.TextChoices):
     RETRAIT_RESERVE = "ret_reserve", _("Retrait : fonds réservés")
     RETRAIT_LIBERE = "ret_libere", _("Retrait : fonds libérés (rejet, annulation ou échec définitif)")
     RETRAIT_REGLE = "ret_regle", _("Retrait : réglé (succès vérifié)")
+    RETRAIT_REGULARISE = "ret_regularise", _("Retrait : succès tardif régularisé (décision à quatre yeux)")
 
 
 class Ecriture(models.Model):
@@ -177,7 +178,7 @@ class Ecriture(models.Model):
     (clé d'événement unique). Une correction est toujours une nouvelle écriture qui référence la précédente."""
 
     cle_evenement = models.CharField(max_length=160, unique=True)
-    type = models.CharField(max_length=12, choices=TypeEcriture.choices)
+    type = models.CharField(max_length=16, choices=TypeEcriture.choices)
     commission = models.ForeignKey(
         "Commission", null=True, blank=True, on_delete=models.PROTECT, related_name="ecritures"
     )
@@ -451,12 +452,19 @@ class CibleActivation(models.TextChoices):
     RETRAITS = "retraits", _("Retraits simulés des affiliés")
 
 
+class StatutActivation(models.TextChoices):
+    DEMANDEE = "demandee", _("Demandée")
+    APPROUVEE = "approuvee", _("Approuvée")
+    REFUSEE = "refusee", _("Refusée")
+    EXPIREE = "expiree", _("Expirée sans décision")
+
+
 class ActivationSensible(models.Model):
     """Demande d'activation d'une fonction financière (simulée) : proposée par une personne, approuvée par une AUTRE.
     La désactivation, sûre, reste possible par une seule personne motivée (voir services)."""
 
     cible = models.CharField(max_length=12, choices=CibleActivation.choices)
-    statut = models.CharField(max_length=10, choices=StatutDecision.choices, default=StatutDecision.DEMANDEE)
+    statut = models.CharField(max_length=10, choices=StatutActivation.choices, default=StatutActivation.DEMANDEE)
     motif = models.CharField(max_length=200)
     demandee_par = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     demandee_le = models.DateTimeField(default=timezone.now)
@@ -474,7 +482,8 @@ class ActivationSensible(models.Model):
                 condition=Q(decidee_par__isnull=True) | ~Q(decidee_par=F("demandee_par")), name="activation_quatre_yeux"
             ),
             models.CheckConstraint(
-                condition=Q(statut="demandee") | Q(decidee_par__isnull=False), name="activation_decision_tracee"
+                condition=Q(statut__in=["demandee", "expiree"]) | Q(decidee_par__isnull=False),
+                name="activation_decision_tracee",
             ),
             models.UniqueConstraint(
                 fields=["cible"], condition=Q(statut="demandee"), name="une_activation_en_attente_par_cible"

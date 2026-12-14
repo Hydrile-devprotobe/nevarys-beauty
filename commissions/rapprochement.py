@@ -52,6 +52,13 @@ class Resultat:
         self.constats.append(Constat(gravite, code, detail, str(reference)))
 
 
+def limite_rapprochement():
+    """Volume maximal contrôlé une à une (mémoire et durée bornées) ; au-delà : constat critique « incomplet »."""
+    from django.conf import settings
+
+    return max(100, int(getattr(settings, "NEVARYS_RAPPROCHEMENT_LIMITE", 50000)))
+
+
 def _signe(nature, sens):
     from .models import SENS_NORMAL
 
@@ -105,8 +112,21 @@ def _rapprocher():
 
     # 3. Projections et états, une commission à la fois (requêtes bornées par commission).
     r.controles += 1
-    for commission in Commission.objects.select_related("commande", "regle", "affilie", "attribution").iterator(
-        chunk_size=200
+    limite = limite_rapprochement()
+    total_commissions = Commission.objects.count()
+    if total_commissions > limite:
+        # R-64 : jamais de faux vert. Les agrégats SQL (équilibre, identité globale) restent COMPLETS ; seuls les
+        # contrôles par commission sont bornés, et l'incomplétude est elle-même un constat critique.
+        r.ajouter(
+            "critique",
+            "rapprochement_incomplet",
+            f"{total_commissions} commissions : seules les {limite} premières sont contrôlées une à une "
+            "(traiter par lots ou relever la limite après mesure)",
+        )
+    for commission in (
+        Commission.objects.select_related("commande", "regle", "affilie", "attribution")
+        .order_by("pk")[:limite]
+        .iterator(chunk_size=200)
     ):
         parts = services.parts_commission(commission)
         net = parts[NatureCompte.CHARGE]
