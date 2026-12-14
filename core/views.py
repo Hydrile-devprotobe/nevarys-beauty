@@ -33,6 +33,8 @@ def version(request):
     return reponse
 
 
+@never_cache
+@require_GET
 def healthz(request):
     """Le processus répond. Aucune dépendance interrogée."""
     return _texte("ok\n")
