@@ -4,6 +4,8 @@ import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
 
+from commissions.garde_migration import GARDE
+
 # Corrections de revue figées dans la migration (copie de commissions/protections.py, LOT 05).
 SQL_REVUE_INSTALLER = r"""
 CREATE OR REPLACE FUNCTION commissions_refuser_vidage() RETURNS trigger AS $$
@@ -150,4 +152,5 @@ class Migration(migrations.Migration):
             field=models.CharField(blank=True, max_length=120),
         ),
         migrations.RunSQL(SQL_REVUE_INSTALLER, reverse_sql=SQL_REVUE_DESINSTALLER),
+        GARDE,  # LOT 07 : le retour arrière supprimerait gel, motif et référence de source (données financières)
     ]

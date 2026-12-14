@@ -19,6 +19,7 @@ TABLES_APPEND_ONLY = (
     "commissions_historiquecommission",
     "retraits_journalretrait",
     "commissions_compte",  # LOT 06 (revue) : un compte ne change jamais de nature ni d'affilié
+    "operations_auditevent",  # LOT 07 : journal d'audit des actions de l'équipe, jamais modifié ni purgé par l'application
 )
 
 
@@ -60,6 +61,8 @@ def appliquer(connexion_proprietaire, role, mot_de_passe=None, *, base=None):
         for table in sorted(set(TABLES_APPEND_ONLY) & _tables(c)):
             c.execute(sql.SQL("REVOKE ALL ON TABLE {} FROM {}").format(sql.Identifier(table), r))
             c.execute(sql.SQL("GRANT SELECT, INSERT ON TABLE {} TO {}").format(sql.Identifier(table), r))
+        if "operations_auditevent" in _tables(c):  # détachement de l'acteur à la suppression d'un compte (SET NULL)
+            c.execute(sql.SQL("GRANT UPDATE (acteur_id) ON TABLE operations_auditevent TO {}").format(r))
         c.execute(sql.SQL("REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM {}").format(r))
         c.execute(sql.SQL("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {}").format(r))
         c.execute(sql.SQL("REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC"))
@@ -90,6 +93,9 @@ INTERDITES = (
     ("setval d'une séquence", "SELECT setval(pg_get_serial_sequence('commissions_ecriture', 'id'), 1)"),
     ("UPDATE du journal", "UPDATE commissions_ecriture SET motif = 'falsifié'"),
     ("DELETE du journal", "DELETE FROM commissions_ligneecriture"),
+    ("UPDATE du journal d'audit", "UPDATE operations_auditevent SET acteur_libelle = 'falsifié'"),
+    ("DELETE du journal d'audit", "DELETE FROM operations_auditevent"),
+    ("TRUNCATE du journal d'audit", "TRUNCATE operations_auditevent"),
     ("désactivation des déclencheurs", "ALTER TABLE commissions_ecriture DISABLE TRIGGER USER"),
     ("suppression d'un déclencheur", "DROP TRIGGER commissions_ecriture_append_only ON commissions_ecriture"),
     (
