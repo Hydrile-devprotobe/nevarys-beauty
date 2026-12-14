@@ -13,6 +13,11 @@ from .env import env, env_bool, env_int, env_list
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 NEVARYS_ENV = env("NEVARYS_ENV", "local")  # local, test, recette, production
+# Version de la plateforme (versionnage sémantique) : fichier VERSION ; commit injecté à la construction de l'image.
+NEVARYS_VERSION = (
+    (BASE_DIR / "VERSION").read_text(encoding="utf-8").strip() if (BASE_DIR / "VERSION").exists() else "0.0.0"
+)
+NEVARYS_COMMIT = env("NEVARYS_COMMIT", "inconnu")
 DEBUG = False
 
 # --- Hôtes ---------------------------------------------------------------

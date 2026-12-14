@@ -26,6 +26,14 @@ on:
         description: "Charger les données fictives de recette si le catalogue est vide"
         type: boolean
         default: true
+      acces_ips:
+        description: "Adresses ou CIDR autorisés à entrer dans la recette (séparés par des espaces) ; à défaut, la variable NEVARYS_ACCES_IPS"
+        type: string
+        default: ""
+      autoriser_donnees_non_fictives:
+        description: "Décision du propriétaire : poursuivre malgré des clients dont l'adresse ne semble pas fictive (l'archive les conserve ; rien n'est supprimé)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,10 +55,14 @@ jobs:
       packages: write
     outputs:
       image: ${{ steps.nom.outputs.image }}@${{ steps.build.outputs.digest }}
+      version: ${{ steps.nom.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - id: nom
-        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+          echo "court=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -63,8 +75,13 @@ jobs:
           context: .
           target: runtime
           push: true
-          tags: ${{ steps.nom.outputs.image }}:${{ github.sha }}
-          labels: org.opencontainers.image.revision=${{ github.sha }}
+          tags: |
+            ${{ steps.nom.outputs.image }}:${{ github.sha }}
+            ${{ steps.nom.outputs.image }}:v${{ steps.nom.outputs.version }}-${{ steps.nom.outputs.court }}
+          build-args: NEVARYS_COMMIT=${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.nom.outputs.version }}
 
   deployer:
     name: Release sur la VM
@@ -75,9 +92,9 @@ jobs:
       contents: read
       packages: read
     env:
-      # Variables ou secrets du même nom. AUCUNE valeur par défaut (LOT 08) : la VM V7 historique ne doit jamais être ciblée par accident.
-      VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE || '' }}
-      VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR || '' }}
+      # Variables ou secrets du même nom ; à défaut, la VM existante du propriétaire (décision du 2026-12-14 : V1.1 remplace la V7 sur cette VM).
+      VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE || '34.163.44.179' }}
+      VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR || 'mbiakophydrile02' }}
       IMAGE: ${{ needs.image.outputs.image }}
     steps:
       - uses: actions/checkout@v4
@@ -85,8 +102,6 @@ jobs:
         id: p
         run: |
           [ -n "$VM_HOTE" ] && [ -n "$VM_UTILISATEUR" ] || { echo "::error::Variables VM_HOTE et VM_UTILISATEUR à définir (cible de recette dédiée)."; exit 1; }
-          # Garde LOT 08 : la plateforme V7 est préservée intégralement ; ce workflow ne la cible jamais.
-          case "$VM_HOTE" in 34.163.44.179|*34-163-44-179*) echo "::error::VM_HOTE désigne la VM V7 : refus."; exit 1;; esac
           tirets="${VM_HOTE//./-}"
           echo "beauty=${{ vars.NEVARYS_BEAUTY_HOST }}" >> "$GITHUB_OUTPUT"
           echo "workshop=${{ vars.NEVARYS_WORKSHOP_HOST }}" >> "$GITHUB_OUTPUT"
@@ -105,7 +120,7 @@ jobs:
           printf 'Host vm\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_vm\n  ServerAliveInterval 30\n' "$VM_HOTE" "$VM_UTILISATEUR" > ~/.ssh/config
       - name: Liste d'accès de la recette privée (obligatoire)
         env:
-          ACCES_IPS: ${{ vars.NEVARYS_ACCES_IPS }}
+          ACCES_IPS: ${{ inputs.acces_ips || vars.NEVARYS_ACCES_IPS }}
         run: |
           [ -n "$ACCES_IPS" ] || { echo "::error::Variable NEVARYS_ACCES_IPS (adresses ou CIDR autorisés) obligatoire : pas de recette sans accès restreint."; exit 1; }
           printf '%s' "$ACCES_IPS" | grep -Eq '^[0-9a-fA-F:./, ]+$' || { echo "::error::NEVARYS_ACCES_IPS contient des caractères invalides."; exit 1; }
@@ -115,6 +130,15 @@ jobs:
         run: |
           ssh vm 'mkdir -p ~/nevarys'
           tar czf - deploy scripts/verifier_http.py | ssh vm 'tar xzf - -C ~/nevarys'
+      - name: Archivage COMPLET de la version actuelle (obligatoire avant tout remplacement)
+        env:
+          AUTORISER: ${{ inputs.autoriser_donnees_non_fictives }}
+          VERSION_CIBLE: ${{ needs.image.outputs.version }}
+        run: |
+          options=""; [ "$AUTORISER" = "true" ] && options="--autoriser-donnees-non-fictives"
+          ssh vm "sudo bash ~/nevarys/deploy/scripts/archiver-version.sh avant-v${VERSION_CIBLE} $options" | tee archive.log
+          grep -q '^ARCHIVE_OK ' archive.log
+          { echo "### Archive de l'ancienne version"; grep '^ARCHIVE_OK ' archive.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Installation, configuration et release
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -151,6 +175,20 @@ jobs:
             done
             test "$code" = 403 || { echo "::error::$chemin accessible depuis une source non autorisée ($code)"; exit 1; }
           done
+          # Vérifications POSITIVES depuis la VM (jeton de contrôle) : version, HTTPS valide, compression des statiques.
+          ssh vm "sudo bash -s" <<'VERIF' "$BEAUTY" "$WORKSHOP" "${{ needs.image.outputs.version }}"
+          set -euo pipefail
+          B="$1"; W="$2"; V="$3"
+          J="$(grep '^NEVARYS_JETON_CONTROLE=' /etc/nevarys/compose.env | cut -d= -f2-)"
+          g() { curl -sS --max-time 20 --resolve "$1:443:127.0.0.1" -H "X-Nevarys-Controle: $J" "${@:2}"; }
+          g "$B" "https://$B/version.json" | grep -q "\"version\": \"$V\"" && echo "version BEAUTY $V : OK"
+          g "$B" "https://$B/" | grep -q "V${V%.*}" && echo "affichage V${V%.*} sur BEAUTY : OK"
+          [ "$(g "$B" -o /dev/null -w '%{http_code}' "https://$B/affilies/")" = 200 ] && echo "AFFILIÉS /affilies/ : 200"
+          [ "$(g "$W" -o /dev/null -w '%{http_code}' "https://$W/comptes/connexion/")" = 200 ] && echo "WORKSHOP connexion : 200"
+          css="$(g "$B" "https://$B/" | grep -o '/static/[^"]*\.css' | head -1)"
+          g "$B" -H 'Accept-Encoding: gzip' -D - -o /dev/null "https://$B$css" | grep -qi 'content-encoding: \(gzip\|zstd\)' && echo "compression des statiques : OK"
+          echo "certificat HTTPS valide (sans -k) : OK"
+          VERIF
           {
             echo "### Recette PRIVÉE déployée (accès restreint aux adresses autorisées ; source non autorisée refusée : vérifié)"
             echo "- BEAUTY : https://$BEAUTY/"

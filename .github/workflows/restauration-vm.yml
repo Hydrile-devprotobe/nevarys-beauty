@@ -1,0 +1,107 @@
+name: Retour à une version antérieure (VM de recette)
+
+# Workflow MANUEL. Il choisit une version déjà publiée (étiquette d'image GHCR : voir docs/versions/VERSIONS.md) et :
+#   1. archive d'abord la version ACTIVE et ses données (archiver-version.sh, copie hors VM obligatoire) ;
+#   2. mode « essai_isole » : restaure la dernière archive dans une base NEUVE et isolée (sans réseau, sans tâches, sans courriel)
+#      et vérifie qu'elle est cohérente avec l'image visée — la plateforme active n'est PAS touchée ;
+#   3. mode « retour_code » : bascule le CODE vers l'image visée SEULEMENT si elle connaît toutes les migrations déjà appliquées
+#      (retour-arriere.sh) ; sinon REFUS : aucune base n'est restaurée ni écrasée par ce workflow.
+# Restaurer d'anciennes DONNÉES (perte des écritures récentes) n'est jamais automatique : décision explicite du propriétaire,
+# procédure de docs/versions/RESTAURATION.md (restauration dans une base neuve après archivage de la version active).
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Étiquette d'image GHCR à viser (ex. v1.1.0-abc1234 ou le SHA du commit) — voir docs/versions/VERSIONS.md"
+        type: string
+        required: true
+      mode:
+        description: "essai_isole (sans effet sur la plateforme active) ou retour_code (bascule du code, migrations compatibles seulement)"
+        type: choice
+        options: [essai_isole, retour_code]
+        default: essai_isole
+      confirmation:
+        description: "Pour retour_code : saisir RESTAURER (décision du propriétaire)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: deploiement-vm
+  cancel-in-progress: false
+
+jobs:
+  restaurer:
+    name: Retour arrière contrôlé
+    runs-on: ubuntu-24.04
+    environment: recette
+    env:
+      VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE || '34.163.44.179' }}
+      VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR || 'mbiakophydrile02' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Garde de confirmation
+        env:
+          MODE: ${{ inputs.mode }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          if [ "$MODE" = "retour_code" ] && [ "$CONFIRMATION" != "RESTAURER" ]; then
+            echo "::error::retour_code exige la confirmation RESTAURER (décision du propriétaire)."; exit 1
+          fi
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Condensé immuable de la version visée
+        id: cible
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          printf '%s' "$VERSION" | grep -Eq '^[A-Za-z0-9._-]+$' || { echo "::error::étiquette invalide"; exit 1; }
+          depot="ghcr.io/${GITHUB_REPOSITORY,,}"
+          digest="$(docker buildx imagetools inspect "$depot:$VERSION" --format '{{.Manifest.Digest}}')"
+          [ -n "$digest" ] || { echo "::error::version $VERSION introuvable dans GHCR"; exit 1; }
+          echo "image=$depot@$digest" >> "$GITHUB_OUTPUT"
+          echo "- Version visée : \`$VERSION\` → \`$depot@$digest\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Clé SSH
+        env:
+          CLE: ${{ secrets.VM_SSH_KEY }}
+          CONNUS: ${{ secrets.VM_SSH_KNOWN_HOSTS }}
+        run: |
+          [ -n "$CLE" ] || { echo "::error::Secret VM_SSH_KEY manquant."; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$CLE" > ~/.ssh/id_vm && chmod 600 ~/.ssh/id_vm
+          if [ -n "$CONNUS" ]; then printf '%s\n' "$CONNUS" > ~/.ssh/known_hosts; else ssh-keyscan -T 15 "$VM_HOTE" > ~/.ssh/known_hosts; fi
+          printf 'Host vm\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_vm\n  ServerAliveInterval 30\n' "$VM_HOTE" "$VM_UTILISATEUR" > ~/.ssh/config
+      - name: Copie des scripts
+        run: |
+          ssh vm 'mkdir -p ~/nevarys'
+          tar czf - deploy | ssh vm 'tar xzf - -C ~/nevarys'
+      - name: Archivage de la version ACTIVE et de ses données (avant toute action)
+        run: |
+          ssh vm "sudo bash ~/nevarys/deploy/scripts/archiver-version.sh avant-restauration --autoriser-donnees-non-fictives" | tee archive.log
+          grep -q '^ARCHIVE_OK ' archive.log
+          { echo "### Archive de la version active"; grep '^ARCHIVE_OK ' archive.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Essai de restauration ISOLÉ (aucun effet sur la plateforme active)
+        if: ${{ inputs.mode == 'essai_isole' }}
+        env:
+          IMAGE: ${{ steps.cible.outputs.image }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_UTILISATEUR: ${{ github.actor }}
+        run: |
+          printf '%s\n' "$GHCR_TOKEN" | ssh vm "sudo docker login ghcr.io -u '$GHCR_UTILISATEUR' --password-stdin >/dev/null"
+          ssh vm "d=\$(sudo ls -1dt /var/lib/nevarys/archives/avant-restauration-* | head -1); sudo cp -r ~/nevarys/deploy/. /opt/nevarys/deploy/ && sudo /opt/nevarys/deploy/scripts/restaurer.sh \"\$d/base.dump\" --image '$IMAGE'"
+      - name: Retour du CODE (migrations compatibles seulement ; aucune base restaurée)
+        if: ${{ inputs.mode == 'retour_code' }}
+        env:
+          IMAGE: ${{ steps.cible.outputs.image }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_UTILISATEUR: ${{ github.actor }}
+        run: |
+          printf '%s\n' "$GHCR_TOKEN" | ssh vm "sudo docker login ghcr.io -u '$GHCR_UTILISATEUR' --password-stdin >/dev/null"
+          ssh vm "sudo cp -r ~/nevarys/deploy/. /opt/nevarys/deploy/ && sudo /opt/nevarys/deploy/scripts/retour-arriere.sh '$IMAGE'"

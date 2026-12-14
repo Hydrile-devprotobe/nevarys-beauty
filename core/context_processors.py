@@ -11,6 +11,7 @@ def nevarys(request):
     contexte = {
         "surface": getattr(request, "surface", None),
         "bandeau_environnement": BANDEAUX.get(settings.NEVARYS_ENV),
+        "version_plateforme": "V" + ".".join(settings.NEVARYS_VERSION.split(".")[:2]),
     }
     if contexte["surface"] == "beauty":
         from entreprise.services import logo_public, profil_public

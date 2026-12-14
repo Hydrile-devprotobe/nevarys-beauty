@@ -160,6 +160,7 @@ urlpatterns = [
     path("api/checkouts", api.creer, name="api_checkouts"),
     path("api/checkouts/<uuid:identifiant>", api.lire, name="api_checkout"),
     path("robots.txt", views.robots, name="robots"),
+    path("version.json", core_views.version, name="version"),
     path("healthz", core_views.healthz, name="healthz"),
     path("readyz", core_views.readyz, name="readyz"),
 ]

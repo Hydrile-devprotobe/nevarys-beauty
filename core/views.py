@@ -23,6 +23,16 @@ def _texte(contenu, status=200):
 
 @never_cache
 @require_GET
+def version(request):
+    """Numéro de version et commit de la plateforme (sans secret ni donnée d'environnement)."""
+    from django.conf import settings
+    from django.http import JsonResponse
+
+    reponse = JsonResponse({"version": settings.NEVARYS_VERSION, "commit": settings.NEVARYS_COMMIT})
+    reponse["Cache-Control"] = "no-store"
+    return reponse
+
+
 def healthz(request):
     """Le processus répond. Aucune dépendance interrogée."""
     return _texte("ok\n")

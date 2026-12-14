@@ -37,6 +37,8 @@ CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 
 # --- Production ----------------------------------------------------------
 FROM ${PYTHON_IMAGE} AS runtime
+ARG NEVARYS_COMMIT=inconnu
+ENV NEVARYS_COMMIT=${NEVARYS_COMMIT}
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH=/opt/venv/bin:$PATH \
     DJANGO_SETTINGS_MODULE=nevarys.settings.production
 RUN groupadd --system --gid 10001 nevarys && useradd --system --uid 10001 --gid nevarys --home-dir /app nevarys \
