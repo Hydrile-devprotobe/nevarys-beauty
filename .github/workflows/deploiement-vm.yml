@@ -168,7 +168,7 @@ jobs:
           NP_PUB: ${{ secrets.NOTCHPAY_PUBLIC_KEY }}
           NP_PRIV: ${{ secrets.NOTCHPAY_PRIVATE_KEY }}
           NP_HACH: ${{ secrets.NOTCHPAY_HASH_KEY }}
-          MFA: ${{ vars.NEVARYS_MFA_OBLIGATOIRE || '1' }}
+          MFA: ${{ vars.NEVARYS_MFA_OBLIGATOIRE || '0' }}  # décision du propriétaire (2026-12-14) : second facteur non exigé en recette ; 1 pour le rétablir
         run: |
           # Script copié comme fichier : aucune commande ne peut « avaler » la suite.
           ssh vm 'cat > ~/nevarys/release-ci.sh' < deploy/scripts/release-ci.sh
