@@ -115,3 +115,7 @@ B-22  LEVÉ POUR L'ESSENTIEL  Outils installés avec autorisation du propriétai
       semgrep (règles distantes, doublon avec bandit), gitleaks et trivy (binaires Go hors registre de paquets), lighthouse (remplacé par Playwright + CDP).
 B-23  NOUVEAU  Avis d'un avocat (statut PSP/distributeur, LBC/FT, KYC, charte, fiscalité) et d'un expert-comptable avant toute activation réelle ;
       choix et contrat d'un prestataire (devis, plafonds, IP fixes) ; tests humains : aucun n'a eu lieu (0 participant).
+
+--- LOT 07 (2026-12-14) ---
+B-24  NOUVEAU  Exploitation réelle : décisions Q1–Q22, avis avocat et expert-comptable, contrat et documentation du prestataire, canal de vérification réel (B-20),
+      tests humains, audit humain de sécurité, rôles et secrets SQL, hébergement (B-17, LOT 08) : NON acquis. Fonctions financières fermées.

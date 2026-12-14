@@ -114,3 +114,11 @@ LOT 03 INTÉGRAL — 2026-12-04 (branche, aucune fusion main, aucun déploiement
     masquage des données personnelles en texte libre ; pagination de l'après-vente ; corps de notification borné ; garde anti-réseau.
   + WORKSHOP : Finance › Retraits (liste, détail, incidents, paramètres) ; espace affilié : onglet Retraits ; rôles mis à jour.
   + Scripts : scripts/lot06/ (copie_roles_restauration.sh, parcours.sh, perf_affilie.sh, outils épinglés) ; docs/lot06/.
+
+LOT 07 (2026-12-14)
+  + Identité de personne (accounts : PersonneEquipe, LienComptePersonne ; commande equipe_identites) ; quatre yeux par personne ; mode strict.
+  + Régularisation d'un succès tardif (type d'écriture ret_regularise) ; refus d'une proposition de résolution.
+  + Journal d'audit append-only (commissions/0005) ; garde de commissions/0002 ; commissions/0006-0007 ; retraits/0003 (PropositionParametres) ; accounts/0013-0014.
+  + Rapprochement par lots (commissions_rapprocher --par-lots) ; limite NEVARYS_RAPPROCHEMENT_LIMITE.
+  + SCRAM, contrôle nevarys.E061 ; mobile : package-lock et overrides (0 vulnérabilité) ; roue shellcheck-py retirée.
+  + Scripts : scripts/lot07/ (clavier_zoom.js, charge_locale.sh) ; docs/lot07/.

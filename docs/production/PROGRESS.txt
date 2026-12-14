@@ -180,3 +180,13 @@ E  Écrans WORKSHOP (Finance) et espace affilié, désactivés par défaut ; rap
 F  Tests ciblés et concurrence réelle ; scanners (pip-audit, bandit, detect-secrets, shellcheck) ; revue indépendante ciblée (0 bloquant, 8 importants
    corrigés ou documentés) ; CI finale : voir rapport. 0 test humain.
 G  Registres et documents mis à jour. Aucun déploiement, aucune fusion main, aucune PR, aucun argent réel, aucun appel à un prestataire.
+
+=======================================================================
+LOT 07 — VALIDATION TRANSVERSALE FINALE (2026-12-14) — clôture TECHNIQUE en simulation, LOT 08 NON commencé
+=======================================================================
+B  npm 8 → 0 vulnérabilité ; roue shellcheck retirée ; journal d'audit append-only ; garde de la migration commissions/0002 ; SCRAM ; contrôle E061 ; scans rejoués.
+C  Identité de personne (R-63) ; régularisation d'un succès tardif (R-70) ; rapprochement borné par lots (R-64) ; péremption des demandes sensibles ; double
+   validation des hypothèses de retrait ; plafonds d'attributions et d'envois de codes.
+D-E  70 contrôles navigateur ; clavier, focus et zoom ; LCP p75 2,31 s à froid ; charge locale 20 utilisateurs ; mesures de volumes ; checklist LOT 08.
+F  Revue indépendante ciblée (0 bloquant, 4 importants et 6 mineurs traités) ; tests de refus des paiements clients ; CI : voir rapport. 0 test humain.
+G  Registres et docs/lot07/. Aucun déploiement, aucune fusion main, aucune PR, aucun argent réel, aucun appel à un prestataire.

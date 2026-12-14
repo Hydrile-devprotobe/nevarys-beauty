@@ -34,7 +34,7 @@ d'incertitude des paiements clients), compléments `test_activation`, `test_attr
 | Doublon de personne contournant les quatre yeux | libellé unique + création explicite (`--nouvelle-personne`) |
 
 ## 4. Couverture, CI
-Voir le rapport final (commit exact et CI). Couverture locale par module (branches, tests ciblés) mesurée sur le code final : tableau en §6.
+Commit exact, CI (5 jobs) et couverture (lignes en CI, branches par module en local, deux métriques distinctes) : voir le rapport final `RAPPORT_FINAL_LOT07_NEVARYS.txt`.
 
 ## 5. Parcours, accessibilité, performance, charge (VÉRIFIÉ en laboratoire ; terrain NON FAIT)
 - Parcours Chromium (`scripts/lot06/parcours.sh`) : 70 contrôles (10 largeurs de 320 à 1 920 px, axe-core 4.10.3 WCAG 2.2 A/AA automatique, cibles ≥ 44 px,

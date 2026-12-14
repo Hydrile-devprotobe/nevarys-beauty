@@ -289,3 +289,17 @@ R-69  NOUVEAU  Une roue Python binaire (shellcheck-py) est suivie par git dans `
 Aucune conformité légale, fiscale, WCAG ou de sécurité n'est revendiquée. Production NON prête.
 R-70  NOUVEAU  Succès tardif d'un prestataire sur un retrait dont les fonds ont été libérés : l'affilié est BLOQUÉ (incident) et le rapprochement est
       CRITIQUE, mais la régularisation comptable (disponible → versé, éventuelle créance) reste manuelle et hors outil.
+
+--- LOT 07 (2026-12-14) ---
+R-63  TRAITÉ techniquement  Identité de personne (liens approuvés, mode strict, quatre yeux par personne) ; l'identité RÉELLE n'est pas prouvée par le logiciel (procédure
+      humaine, LOT 08) ; effectif minimal de trois personnes distinctes sinon arrêt sûr.
+R-64  TRAITÉ  Rapprochement borné par lots, incomplétude critique, arrêt sûr levable ; mesure : ≈ 22 ms par commission (laboratoire) ; tâche planifiée : LOT 08.
+R-68  TRAITÉ  npm audit : 0 vulnérabilité (surcharges minimatch et css-what à retirer quand l'amont corrige).
+R-69  TRAITÉ (dépôt courant)  Roue shellcheck-py retirée ; historique non réécrit (3,8 Mo conservés dans l'historique, hachage identique à l'artefact PyPI épinglé).
+R-70  TRAITÉ en simulation  Régularisation d'un succès tardif outillée, à quatre yeux, idempotente et rapprochée ; recouvrement d'une créance : manuel.
+R-71  NOUVEAU  `nevarys.E061` (identité SQL de moindre privilège) ne tourne que par `check --deploy --database default` : à exécuter par le déploiement (LOT 08).
+R-72  NOUVEAU  Rétention du journal d'audit : durée non décidée ; procédure propriétaire seule ; aucune purge automatique.
+R-73  NOUVEAU  Les comptes ne sont rattachés à des personnes qu'après amorçage par l'opérateur (`equipe_identites`) ; tant que ce n'est pas fait, un compte non rattaché
+      compte pour une personne (hors production).
+R-37, R-45, R-46, R-47, R-49, R-51, R-52, R-53, R-54, R-56, R-59, R-60, R-62, R-65, R-66, R-67 : INCHANGÉS (décisions, ressources ou tests humains requis).
+Aucune conformité légale, fiscale, WCAG ou de sécurité n'est revendiquée. Production NON prête.

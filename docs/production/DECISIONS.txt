@@ -431,3 +431,16 @@ DEC-353  Hypothèses de retrait (frais 1 % arrondi supérieur, minimum 2 000, ma
          bénéficiaire 24 h) : versionnées, auditées, non rétroactives ; AUCUNE n'est une décision commerciale (dossier B, Q16 à Q22).
 DEC-354  Bénéficiaire fictif : masqué partout, vérifié par code simulé, authentification récente, délai avant usage d'un nouveau
          bénéficiaire, notification des anciens et nouveaux canaux ; jamais de PIN ni d'OTP opérateur ; jeton de récupération hors URL.
+
+--- LOT 07 (2026-12-14) ---
+DEC-355  Identité de PERSONNE distincte du compte WORKSHOP (R-63) : `PersonneEquipe` + lien compte ↔ personne proposé par un compte, approuvé par une AUTRE
+         personne ; tous les contrôles « quatre yeux » et de séparation comptent des personnes ; mode strict (`NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE`,
+         imposé en production) : un compte non rattaché ne décide pas. La preuve de l'identité réelle reste une procédure HUMAINE (LOT 08).
+DEC-356  Régularisation d'un succès tardif (R-70) : preuve relue chez le prestataire hors transaction, quatre yeux, écriture idempotente (disponible + créance = brut,
+         jamais de disponible négatif), état d'origine intact ; hypothèse de créance sur l'affilié, aucun recouvrement automatique.
+DEC-357  Journal d'audit append-only (déclencheurs + droits SQL) ; rétention uniquement par procédure du propriétaire, durée non décidée (avis juridique).
+DEC-358  Rapprochement borné (1 500 commissions par lot, réglable) : l'incomplétude est un constat CRITIQUE ; le rapprochement complet se fait par lots ; l'arrêt sûr se
+         lève par le rapprochement complet.
+DEC-359  Hypothèses de sûreté configurables (NON commerciales) : péremption des demandes sensibles 7 jours (1–30), 30 attributions manuelles par personne et par 24 h,
+         5 codes de vérification par affilié et par 24 h. Changement des hypothèses de retrait : proposition + décision par une autre personne.
+DEC-360  Mot de passe du rôle SQL : vérificateur SCRAM-SHA-256 calculé côté client ; contrôle `nevarys.E061` exécuté par `check --deploy --database default` (LOT 08).
