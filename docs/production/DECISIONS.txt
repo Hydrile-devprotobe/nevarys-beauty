@@ -451,3 +451,9 @@ DEC-361  Recette en ligne BLOQUÉE faute de compte Google Cloud authentifié dan
 DEC-362  Workflows de déploiement fail-closed : plus de VM ni d'utilisateur par défaut, refus explicite de la VM V7 ; liste d'accès (NEVARYS_ACCES_IPS) obligatoire, jamais 0.0.0.0/0.
 DEC-363  Caddy : accès restreint par défaut (403 avant toute route) ; seules les adresses autorisées ou le jeton de contrôle de la VM passent ; MFA exigé par défaut en recette.
 DEC-364  Le rôle applicatif a UPDATE sur la seule colonne `code` de commissions_compte (verrou de ligne) ; la modification reste refusée par le déclencheur ; E061 tolère exactement ce droit.
+
+--- V1.1 (2026-12-14) ---
+DEC-365  Décision du propriétaire : la VM existante (34.163.44.179) est utilisée ; V1.1 remplace la V7 après archivage complet vérifié (images/condensés, base, médias, configurations, dépendances,
+         procédures) avec copie hors VM obligatoire ; arrêt si des clients non fictifs sont détectés (décision explicite requise). Numéro officiel : NÉVARYS BEAUTY V1.1 (VERSION 1.1.0).
+DEC-366  Versionnage sémantique ; étiquettes vX.Y.Z créées par le workflow après déploiement vérifié ; images étiquetées par SHA et par v<version>-<commit court> ; retour arrière par workflow manuel
+         (essai isolé ou bascule du code si migrations compatibles) ; aucun retour de données automatique.

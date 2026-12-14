@@ -196,3 +196,30 @@ jobs:
             echo "- API mobile : https://$BEAUTY/api"
             echo "- Image : \`$IMAGE\`"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  versionner:
+    name: Étiquette Git et GitHub Release (après déploiement vérifié)
+    needs: [image, deployer]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # créer l'étiquette vX.Y.Z et la Release ; un événement créé par GITHUB_TOKEN ne déclenche AUCUN autre workflow (pas de publication involontaire)
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.image.outputs.version }}
+      IMAGE: ${{ needs.image.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Référence de l'ancienne version (si absente)
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/archive-v7-recette" >/dev/null 2>&1 || \
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/archive-v7-recette -f sha=0c60e4aa1751e6f0d42f49bb2e2619c822601bb5
+      - name: Étiquette v${{ env.VERSION }} et Release
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Release v$VERSION déjà publiée : inchangée (jamais réécrite)."; exit 0; fi
+          cat > notes.md <<NOTES
+          NÉVARYS BEAUTY V${VERSION} — recette sécurisée, données fictives, finances simulées.
+          Commit : \`${GITHUB_SHA}\` — image : \`${IMAGE}\` (condensé immuable).
+          Détail : CHANGELOG.md ; versions et retour arrière : docs/versions/. Aucune exploitation commerciale réelle.
+          NOTES
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "NÉVARYS BEAUTY V$VERSION" --notes-file notes.md --latest
+          echo "- Étiquette et Release : v$VERSION → \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
