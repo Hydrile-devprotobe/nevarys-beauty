@@ -68,7 +68,9 @@ done
 fixer "$CONFIG/web.env" NEVARYS_MFA_OBLIGATOIRE "$MFA"
 # Recette PRIVÉE (LOT 08) : accès restreint aux adresses de /etc/nevarys/acces-ips (écrit par le workflow depuis la variable
 # NEVARYS_ACCES_IPS) ; sans ce fichier, tout accès est refusé (défaut fermé de Caddy).
-fixer "$CONFIG/compose.env" NEVARYS_ACCES restreint
+MODE_ACCES="$(cat "$CONFIG/acces-mode" 2>/dev/null || echo restreint)"
+[[ "$MODE_ACCES" == ouvert ]] || MODE_ACCES=restreint
+fixer "$CONFIG/compose.env" NEVARYS_ACCES "$MODE_ACCES"
 if [[ -s "$CONFIG/acces-ips" ]]; then fixer "$CONFIG/compose.env" NEVARYS_ACCES_IPS "$(tr -s '\n\r\t ,' ' ' < "$CONFIG/acces-ips" | sed 's/ *$//')"; fi
 echo "hôtes : $BEAUTY, $WORKSHOP ; TLS : $MODE ; second facteur WORKSHOP : $([[ $MFA == 1 ]] && echo exigé || echo désactivé)"
 chmod 600 "$CONFIG"/*.env

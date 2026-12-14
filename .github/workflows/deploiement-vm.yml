@@ -30,6 +30,10 @@ on:
         description: "Adresses ou CIDR autorisés à entrer dans la recette (séparés par des espaces) ; à défaut, la variable NEVARYS_ACCES_IPS"
         type: string
         default: ""
+      acces_ouvert:
+        description: "Décision du propriétaire : recette ouverte à TOUS (aucune restriction d'adresse ; données fictives, finances simulées). Sinon accès restreint aux adresses de acces_ips"
+        type: boolean
+        default: false
       copie_manuelle_confirmee:
         description: "Décision du propriétaire : l'archive de l'ancienne version a été COPIÉE HORS DE LA VM à la main (ordinateur, disque) ; à défaut de bucket de sauvegarde, cette copie est exigée avant tout remplacement"
         type: boolean
@@ -122,10 +126,17 @@ jobs:
           printf '%s\n' "$CLE" > ~/.ssh/id_vm && chmod 600 ~/.ssh/id_vm
           if [ -n "$CONNUS" ]; then printf '%s\n' "$CONNUS" > ~/.ssh/known_hosts; else ssh-keyscan -T 15 "$VM_HOTE" > ~/.ssh/known_hosts; fi
           printf 'Host vm\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_vm\n  ServerAliveInterval 30\n' "$VM_HOTE" "$VM_UTILISATEUR" > ~/.ssh/config
-      - name: Liste d'accès de la recette privée (obligatoire)
+      - name: Mode d'accès de la recette (restreint par défaut ; ouvert sur décision du propriétaire)
         env:
           ACCES_IPS: ${{ inputs.acces_ips || vars.NEVARYS_ACCES_IPS }}
+          OUVERT: ${{ inputs.acces_ouvert }}
         run: |
+          if [ "$OUVERT" = "true" ]; then
+            ssh vm "sudo install -d -m 755 /etc/nevarys && echo ouvert | sudo tee /etc/nevarys/acces-mode >/dev/null"
+            echo "- Accès : OUVERT à tous (décision du propriétaire ; données fictives, finances simulées)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          ssh vm "sudo install -d -m 755 /etc/nevarys && echo restreint | sudo tee /etc/nevarys/acces-mode >/dev/null"
           [ -n "$ACCES_IPS" ] || { echo "::error::Variable NEVARYS_ACCES_IPS (adresses ou CIDR autorisés) obligatoire : pas de recette sans accès restreint."; exit 1; }
           printf '%s' "$ACCES_IPS" | grep -Eq '^[0-9a-fA-F:./, ]+$' || { echo "::error::NEVARYS_ACCES_IPS contient des caractères invalides."; exit 1; }
           case " $ACCES_IPS " in *" 0.0.0.0/0 "*|*" ::/0 "*) echo "::error::Accès ouvert à tous refusé."; exit 1;; esac
@@ -171,16 +182,30 @@ jobs:
         run: |
           options="-s -o /dev/null -w %{http_code} --max-time 20"
           [ "${{ steps.p.outputs.tls }}" = "internal" ] && options="$options -k"
-          # Source EXTÉRIEURE non autorisée (ce runner) : tout doit être REFUSÉ (403), y compris routes directes, API et statiques.
-          # Les contrôles positifs (200, MFA, compression) sont faits par la VM avec son jeton de contrôle (release-ci.sh).
-          for chemin in "$BEAUTY/" "$BEAUTY/api/catalog" "$BEAUTY/affilies/" "$BEAUTY/static/css/nevarys.css" "$WORKSHOP/" "$WORKSHOP/comptes/connexion/"; do
-            code=""
-            for essai in 1 2 3 4 5 6 7 8 9; do
-              code=$(curl $options "https://$chemin") && [ "$code" = 403 ] && break
-              echo "$chemin : $code (certificat en cours d'émission ?) ; nouvel essai dans 20 s"; sleep 20
+          if [ "${{ inputs.acces_ouvert }}" = "true" ]; then
+            # Recette OUVERTE : les trois espaces doivent répondre depuis Internet (ce runner), certificat valide.
+            for chemin in "$BEAUTY/" "$BEAUTY/api/catalog" "$BEAUTY/affilies/" "$WORKSHOP/comptes/connexion/"; do
+              code=""
+              for essai in 1 2 3 4 5 6 7 8 9; do
+                code=$(curl $options "https://$chemin") && [ "$code" = 200 ] && break
+                echo "$chemin : $code (certificat en cours d'émission ?) ; nouvel essai dans 20 s"; sleep 20
+              done
+              test "$code" = 200 || { echo "::error::$chemin inaccessible depuis Internet ($code)"; exit 1; }
             done
-            test "$code" = 403 || { echo "::error::$chemin accessible depuis une source non autorisée ($code)"; exit 1; }
-          done
+            test "$(curl $options "https://$BEAUTY/healthz")" = 404
+            test "$(curl $options "https://$WORKSHOP/")" != 200   # WORKSHOP exige une connexion
+          else
+            # Source EXTÉRIEURE non autorisée (ce runner) : tout doit être REFUSÉ (403), y compris routes directes, API et statiques.
+            # Les contrôles positifs (200, MFA, compression) sont faits par la VM avec son jeton de contrôle (release-ci.sh).
+            for chemin in "$BEAUTY/" "$BEAUTY/api/catalog" "$BEAUTY/affilies/" "$BEAUTY/static/css/nevarys.css" "$WORKSHOP/" "$WORKSHOP/comptes/connexion/"; do
+              code=""
+              for essai in 1 2 3 4 5 6 7 8 9; do
+                code=$(curl $options "https://$chemin") && [ "$code" = 403 ] && break
+                echo "$chemin : $code (certificat en cours d'émission ?) ; nouvel essai dans 20 s"; sleep 20
+              done
+              test "$code" = 403 || { echo "::error::$chemin accessible depuis une source non autorisée ($code)"; exit 1; }
+            done
+          fi
           # Vérifications POSITIVES depuis la VM (jeton de contrôle) : version, HTTPS valide, compression des statiques.
           ssh vm "sudo bash -s" <<'VERIF' "$BEAUTY" "$WORKSHOP" "${{ needs.image.outputs.version }}"
           set -euo pipefail
