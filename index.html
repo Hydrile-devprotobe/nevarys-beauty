@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NÉVARYS — Accès à la plateforme</title>
+<meta name="description" content="Point d'entrée vers BEAUTY, WORKSHOP et l'espace affilié de NÉVARYS (environnement local de simulation).">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root {
+    --nuit: #1a0b24;
+    --prune: #3a1650;
+    --violet: #5b2a86;
+    --magenta: #b0287a;
+    --or: #d9bf8c;
+    --ivoire: #f7f1e8;
+    --texte: #efe7f5;
+    --discret: #b9a8c8;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --nuit: #f7f1e8; --prune: #ffffff; --violet: #5b2a86; --magenta: #a0236f; --or: #8a6a2a; --ivoire: #1a0b24; --texte: #2a1438; --discret: #5e4a70; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--nuit); color: var(--texte);
+    font-family: Manrope, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; line-height: 1.55;
+    padding: 0 16px 48px;
+  }
+  header { max-width: 960px; margin: 0 auto; padding: 48px 0 24px; text-align: center; }
+  h1 { font-family: "Playfair Display", Georgia, "Times New Roman", serif; font-weight: 600; font-size: clamp(2rem, 6vw, 3.2rem);
+       letter-spacing: .12em; margin: 0; color: var(--or); }
+  header p { margin: 8px 0 0; color: var(--discret); }
+  .bandeau { max-width: 960px; margin: 0 auto 24px; padding: 12px 16px; border: 1px solid var(--or); border-radius: 12px;
+             background: var(--prune); font-size: .95rem; }
+  main { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  a.carte { display: block; padding: 20px; border-radius: 16px; background: var(--prune); border: 1px solid var(--violet);
+            color: inherit; text-decoration: none; min-height: 44px; }
+  a.carte:hover, a.carte:focus-visible { border-color: var(--magenta); outline: 3px solid var(--or); outline-offset: 2px; }
+  a.carte h2 { margin: 0 0 6px; font-family: "Playfair Display", Georgia, serif; font-size: 1.3rem; color: var(--or); }
+  a.carte p { margin: 0 0 10px; color: var(--discret); font-size: .95rem; }
+  a.carte code { font-size: .85rem; color: var(--texte); word-break: break-all; }
+  section { max-width: 960px; margin: 32px auto 0; }
+  section h2 { font-family: "Playfair Display", Georgia, serif; color: var(--or); font-size: 1.25rem; }
+  pre { background: var(--prune); border: 1px solid var(--violet); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font-size: .9rem; }
+  ul { padding-left: 20px; }
+  li { margin: 4px 0; }
+  a { color: var(--or); }
+  footer { max-width: 960px; margin: 40px auto 0; color: var(--discret); font-size: .85rem; text-align: center; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>NÉVARYS</h1>
+  <p>Accès à la plateforme — BEAUTY · WORKSHOP · espace affilié</p>
+</header>
+
+<div class="bandeau" role="note">
+  <strong>Environnement local de simulation.</strong> Données fictives uniquement ; aucun paiement, retrait ni notification réels.
+  L'hébergement en ligne n'est pas encore en place (LOT 08) : les liens ci-dessous fonctionnent une fois la plateforme démarrée sur cet ordinateur.
+</div>
+
+<main>
+  <a class="carte" data-hote="beauty" href="http://beauty.localhost:8000/">
+    <h2>BEAUTY</h2>
+    <p>Boutique : catalogue, fiches produit, réservation sans compte ni paiement obligatoire.</p>
+    <code data-lien>http://beauty.localhost:8000/</code>
+  </a>
+  <a class="carte" data-hote="workshop" href="http://workshop.localhost:8000/">
+    <h2>WORKSHOP</h2>
+    <p>Espace de l'équipe : catalogue, stock, centre d'appels, livraison, finance (connexion avec second facteur).</p>
+    <code data-lien>http://workshop.localhost:8000/</code>
+  </a>
+  <a class="carte" data-hote="beauty" data-chemin="/affilies/" href="http://beauty.localhost:8000/affilies/">
+    <h2>Espace affilié</h2>
+    <p>Candidature, lien personnel, commissions et retraits (simulation).</p>
+    <code data-lien>http://beauty.localhost:8000/affilies/</code>
+  </a>
+  <a class="carte" data-hote="localhost" data-port="8025" href="http://localhost:8025/">
+    <h2>Courriels locaux</h2>
+    <p>Boîte de capture (Mailpit) des messages simulés, avec Docker Compose.</p>
+    <code data-lien>http://localhost:8025/</code>
+  </a>
+</main>
+
+<section aria-labelledby="demarrer">
+  <h2 id="demarrer">Démarrer la plateforme</h2>
+  <p>Avec Docker (recommandé) :</p>
+  <pre><code>docker compose up --build</code></pre>
+  <p>Sans Docker pour Django (PostgreSQL local requis, voir le <a href="README.md">README</a>) :</p>
+  <pre><code>uv sync --frozen
+cp .env.example .env
+uv run python manage.py migrate
+uv run python manage.py runserver</code></pre>
+  <p>Les adresses <code>*.localhost</code> se résolvent vers votre machine. Pour un autre port : ouvrez cette page avec <code>index.html?port=8001</code>.</p>
+</section>
+
+<section aria-labelledby="docs">
+  <h2 id="docs">Documentation</h2>
+  <ul>
+    <li><a href="README.md">README — installation et exploitation</a></li>
+    <li><a href="RUNBOOK.md">RUNBOOK — procédures d'exploitation</a></li>
+    <li><a href="docs/lot07/CHECKLIST_LOT08.md">Checklist de mise en ligne (LOT 08)</a></li>
+    <li><a href="docs/lot07/A_TRIAGE_RISQUES.md">Risques et correctifs (LOT 07)</a></li>
+  </ul>
+</section>
+
+<footer>NÉVARYS — simulation locale. Ne publiez pas cette page telle quelle comme page d'accueil publique.</footer>
+
+<script>
+  // Adapte les liens au port demandé (?port=NNNN) ; sans paramètre, ports par défaut du README.
+  (function () {
+    try {
+      var port = new URLSearchParams(location.search).get("port");
+      if (!/^\d{2,5}$/.test(port || "")) return;
+      document.querySelectorAll("a.carte[data-hote]").forEach(function (a) {
+        if (a.dataset.port) return; // Mailpit garde son port
+        var url = "http://" + a.dataset.hote + ".localhost:" + port + (a.dataset.chemin || "/");
+        a.href = url;
+        var c = a.querySelector("[data-lien]");
+        if (c) c.textContent = url;
+      });
+    } catch (e) { /* page statique : sans script, les liens par défaut restent valides */ }
+  })();
+</script>
+</body>
+</html>
