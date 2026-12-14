@@ -18,7 +18,7 @@ async function connecter(p, url, champEmail, champMdp, email) {
 
 async function clavier(p, nom) {
   await p.evaluate(() => { window.scrollTo(0, 0); document.activeElement && document.activeElement.blur(); });
-  const vus = new Set(); let sansIndicateur = [];
+  const vus = new Set(); let sansIndicateur = []; let dernier = null;
   for (let i = 0; i < 120; i++) {
     await p.keyboard.press('Tab');
     const e = await p.evaluate(() => {
@@ -27,14 +27,16 @@ async function clavier(p, nom) {
       const s = getComputedStyle(el);
       const contour = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
       const ombre = s.boxShadow && s.boxShadow !== 'none';
-      return { cle: `${el.tagName}:${el.getAttribute('href') || el.name || el.id || el.textContent.trim().slice(0, 20)}`,
+      const r = el.getBoundingClientRect();
+      return { cle: `${el.tagName}:${el.getAttribute('href') || el.name || el.id || el.textContent.trim().slice(0, 20)}@${Math.round(r.x)},${Math.round(r.y + window.scrollY)}`,
         visible: contour || ombre };
     });
-    if (e === null) break;               // le focus a quitté le document : pas de piège
+    if (e === null) { dernier = await p.evaluate(() => document.activeElement && (document.activeElement.outerHTML || '').slice(0, 120)); break; }               // le focus a quitté le document : pas de piège
     if (vus.has(e.cle)) break;           // retour sur un élément déjà vu : cycle sans piège
     vus.add(e.cle);
     if (!e.visible) sansIndicateur.push(e.cle);
   }
+  if (vus.size < 3) console.error(`DEBUG ${nom} : ${JSON.stringify([...vus])} ; arrêt sur ${JSON.stringify(dernier)}`);
   verifier(vus.size >= 3, `${nom} : seulement ${vus.size} élément(s) atteignable(s) au clavier`);
   verifier(sansIndicateur.length === 0, `${nom} : focus sans indicateur visible ${JSON.stringify(sansIndicateur.slice(0, 3))}`);
   const interactifs = await p.evaluate(() => [...document.querySelectorAll('main a[href], main button, main input, main select, main textarea')]
