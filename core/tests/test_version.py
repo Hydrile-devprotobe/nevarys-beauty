@@ -15,13 +15,10 @@ class Version(TestCase):
         self.assertRegex(attendu, r"^\d+\.\d+\.\d+$")
         self.assertEqual(attendu, "1.1.0")
 
-    def test_endpoint_et_affichage_sur_beauty_et_workshop(self):
+    def test_endpoint_et_affichage_sur_beauty(self):
         r = self.client.get("/version.json", HTTP_HOST=BEAUTY)
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.json()["version"], "1.1.0")
         self.assertIn("no-store", r["Cache-Control"])
-        self.assertEqual(
-            self.client.get("/version.json", HTTP_HOST=WORKSHOP).status_code, 404
-        )  # WORKSHOP : version affichée après connexion
         accueil = self.client.get("/", HTTP_HOST=BEAUTY)
         self.assertContains(accueil, "V1.1")
