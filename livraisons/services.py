@@ -49,6 +49,19 @@ def simulation_active():
 def _exiger(acteur, perm):
     if not acteur.has_perm(perm):
         raise LivraisonRefusee("permission", _("Action non autorisée pour votre rôle."))
+    from accounts import personnes
+
+    try:
+        personnes.exiger_identite(acteur)  # LOT 07 (R-63) : mode strict, compte rattaché à une personne
+    except personnes.IdentiteRefusee as e:
+        raise LivraisonRefusee(e.code, e.message) from None
+
+
+def _dans(acteur, ids):
+    """LOT 07 (R-63) : l'acteur est-il la même PERSONNE (pas seulement le même compte) qu'un des comptes de `ids` ?"""
+    from accounts import personnes
+
+    return any(personnes.memes_personnes(acteur.pk, i) for i in ids if i is not None)
 
 
 def _texte(valeur, maximum):
@@ -434,7 +447,7 @@ def verifier(commande_id, *, acteur, montant_recu):
         commande, _l, encaissement = _verrouiller_encaissement(commande_id)
         if encaissement.statut != StatutEncaissement.DECLARE:
             raise LivraisonRefusee("etat", _("Vérification possible seulement pour un encaissement déclaré."))
-        if encaissement.declare_par_id == acteur.pk:
+        if _dans(acteur, [encaissement.declare_par_id]):
             raise LivraisonRefusee(
                 "separation",
                 _("Séparation des tâches : la personne qui a déclaré ne vérifie pas. Opération suspendue."),
@@ -478,7 +491,7 @@ def rapprocher(commande_id, *, acteur, reference):
         exclus = {encaissement.declare_par_id, encaissement.verifie_par_id}
         exclus |= set(corrections.values_list("demandee_par_id", flat=True))
         exclus |= set(corrections.values_list("decidee_par_id", flat=True))  # le correcteur ne se rapproche pas
-        if acteur.pk in exclus:
+        if _dans(acteur, exclus):
             raise LivraisonRefusee(
                 "separation",
                 _("Séparation des tâches : le rapprochement revient à une autre personne. Opération suspendue."),
@@ -510,7 +523,7 @@ def demander_correction(commande_id, *, acteur, apres, motif):
             raise LivraisonRefusee("attente", _("Une correction attend déjà une décision."))
         if encaissement.resolutions.filter(statut=StatutCorrection.DEMANDEE).exists():
             raise LivraisonRefusee("attente", _("Une résolution d'écart attend déjà une décision."))
-        if acteur.pk == encaissement.declare_par_id:
+        if _dans(acteur, [encaissement.declare_par_id]):
             raise LivraisonRefusee(
                 "separation",
                 _("Séparation des tâches : le déclarant ne corrige pas son encaissement. Opération suspendue."),
@@ -541,7 +554,7 @@ def decider_correction(correction_id, *, acteur, approuver):
         correction = CorrectionEncaissement.objects.select_for_update().get(pk=correction_id)
         if correction.statut != StatutCorrection.DEMANDEE:
             raise LivraisonRefusee("etat", _("Correction déjà décidée."))
-        if acteur.pk in (correction.demandee_par_id, encaissement.declare_par_id, encaissement.verifie_par_id):
+        if _dans(acteur, (correction.demandee_par_id, encaissement.declare_par_id, encaissement.verifie_par_id)):
             raise LivraisonRefusee(
                 "separation",
                 _("Séparation des tâches : demandeur, déclarant ou vérificateur ne décide pas. Opération suspendue."),
@@ -597,7 +610,7 @@ def demander_resolution_ecart(commande_id, *, acteur, nature, motif):
             raise LivraisonRefusee("nature", _("Un manquant ne peut pas être traité comme un excédent."))
         if nature != NatureEcart.EXCEDENT_A_RENDRE and ecart > 0:
             raise LivraisonRefusee("nature", _("Un excédent se résout par une restitution manuelle."))
-        if acteur.pk == encaissement.declare_par_id:
+        if _dans(acteur, [encaissement.declare_par_id]):
             raise LivraisonRefusee(
                 "separation",
                 _("Séparation des tâches : le déclarant ne résout pas son écart. Opération suspendue."),
@@ -627,7 +640,7 @@ def decider_resolution_ecart(resolution_id, *, acteur, approuver):
         if resolution.statut != StatutCorrection.DEMANDEE:
             raise LivraisonRefusee("etat", _("Résolution déjà décidée."))
         interdits = {resolution.demandee_par_id, encaissement.declare_par_id, encaissement.verifie_par_id}
-        if acteur.pk in interdits:
+        if _dans(acteur, interdits):
             raise LivraisonRefusee(
                 "separation",
                 _("Séparation des tâches : demandeur, déclarant ou vérificateur ne décide pas. Opération suspendue."),

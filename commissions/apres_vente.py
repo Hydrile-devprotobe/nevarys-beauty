@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _
 from operations.models import AuditEvent, journaliser
 
 from .models import DossierRemboursementSimule, StatutDecision, SuiviEcartClos
-from .services import PERM_APRES_VENTE, CommissionRefusee, _exiger, _libre
+from .services import PERM_APRES_VENTE, CommissionRefusee, _exiger, _libre, _meme_agent
 
 NATURES_A_SUIVRE = ("a_recouvrer", "excedent_a_rendre")
 
@@ -39,7 +39,7 @@ def solder_ecart(resolution_id, *, acteur, note):
         resolution = ResolutionEcart.objects.select_for_update().get(pk=resolution_id)
         if resolution.statut != "approuvee" or resolution.nature not in NATURES_A_SUIVRE:
             raise CommissionRefusee("etat", _("Cet écart n'appelle pas de suivi."))
-        if acteur.pk in (resolution.demandee_par_id, resolution.decidee_par_id):
+        if _meme_agent(acteur, resolution.demandee_par_id) or _meme_agent(acteur, resolution.decidee_par_id):
             raise CommissionRefusee("separation", _("Séparation des tâches : une autre personne constate le solde."))
         suivi, _c = SuiviEcartClos.objects.select_for_update().get_or_create(resolution=resolution)
         if suivi.statut == "solde":
@@ -101,7 +101,7 @@ def decider_dossier(dossier_id, *, acteur, approuver):
         dossier = DossierRemboursementSimule.objects.select_for_update().get(pk=dossier_id)
         if dossier.statut != StatutDecision.DEMANDEE:
             raise CommissionRefusee("etat", _("Dossier déjà décidé."))
-        if dossier.demande_par_id == acteur.pk:
+        if _meme_agent(acteur, dossier.demande_par_id):
             raise CommissionRefusee("separation", _("Quatre yeux : l'auteur du dossier ne le décide pas."))
         dossier.statut = StatutDecision.APPROUVEE if approuver else StatutDecision.REFUSEE
         dossier.decide_par, dossier.decide_le = acteur, timezone.now()

@@ -286,6 +286,8 @@ NEVARYS_AFFILIE_CANDIDATURES_PAR_RESEAU = env_int("NEVARYS_AFFILIE_CANDIDATURES_
 NEVARYS_AFFILIE_CANAL = env("NEVARYS_AFFILIE_CANAL", "aucun")
 # LOT 05 : affichage des commissions SIMULÉES dans l'espace affilié (désactivé ; local et démonstration seulement).
 NEVARYS_COMMISSIONS_AFFILIES_SIMULATION = env_bool("NEVARYS_COMMISSIONS_AFFILIES_SIMULATION", False)
+# LOT 07 (R-63) : un compte WORKSHOP non rattaché à une personne ne prend aucune décision financière (imposé en production).
+NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE = env_bool("NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE", False)
 NEVARYS_PAYOUT_ADAPTATEUR = "simule"  # LOT 06 : seul le simulateur local existe (aucun prestataire réel)
 NEVARYS_RETRAITS_SIMULATION = env_bool("NEVARYS_RETRAITS_SIMULATION", False)  # LOT 06 : affichage simulé aux affiliés
 NEVARYS_PAYOUT_SECRET_SIMULE = env(

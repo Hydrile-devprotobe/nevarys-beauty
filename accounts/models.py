@@ -1,3 +1,5 @@
+import uuid
+
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.utils import timezone
@@ -114,3 +116,63 @@ class Invitation(models.Model):
     @property
     def utilisable(self):
         return not self.acceptee_le and not self.revoquee_le and self.expire_le > timezone.now()
+
+
+class PersonneEquipe(models.Model):
+    """LOT 07 (R-63) : identité interne STABLE d'une personne de l'équipe, distincte de ses comptes WORKSHOP. Un libellé
+    interne (pas de donnée sensible) ; la preuve de l'identité réelle relève d'une procédure humaine (LOT 08)."""
+
+    reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    libelle = models.CharField(_("libellé interne"), max_length=120)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    cree_par = models.ForeignKey("accounts.User", on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        verbose_name = _("personne de l'équipe")
+        ordering = ["libelle"]
+
+    def __str__(self):
+        return self.libelle
+
+
+class StatutLien(models.TextChoices):
+    PROPOSE = "propose", _("Proposé")
+    APPROUVE = "approuve", _("Approuvé")
+    REFUSE = "refuse", _("Refusé")
+    REVOQUE = "revoque", _("Révoqué")
+
+
+class LienComptePersonne(models.Model):
+    """Rattachement d'un compte WORKSHOP à une personne : proposé par un compte, approuvé par un AUTRE compte d'une AUTRE
+    personne (jamais le compte concerné ni une personne déjà liée à la personne cible). Un compte n'a qu'un lien actif."""
+
+    compte = models.ForeignKey("accounts.User", on_delete=models.PROTECT, related_name="liens_personne")
+    personne = models.ForeignKey(PersonneEquipe, on_delete=models.PROTECT, related_name="liens")
+    statut = models.CharField(max_length=10, choices=StatutLien.choices, default=StatutLien.PROPOSE)
+    motif = models.CharField(max_length=200)
+    propose_par = models.ForeignKey("accounts.User", on_delete=models.PROTECT, related_name="+")
+    propose_le = models.DateTimeField(default=timezone.now)
+    decide_par = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    decide_le = models.DateTimeField(null=True, blank=True)
+    amorce = models.BooleanField(
+        default=False, help_text="Lien posé par l'opérateur (amorçage), sans décideur applicatif."
+    )
+
+    class Meta:
+        verbose_name = _("lien compte ↔ personne")
+        ordering = ["-propose_le"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(decide_par__isnull=True) | ~models.Q(decide_par=models.F("propose_par")),
+                name="lien_personne_quatre_yeux",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(statut="propose") | models.Q(decide_par__isnull=False) | models.Q(amorce=True),
+                name="lien_personne_decision_tracee",
+            ),
+            models.UniqueConstraint(
+                fields=["compte"],
+                condition=models.Q(statut__in=["propose", "approuve"]),
+                name="un_lien_actif_par_compte",
+            ),
+        ]

@@ -69,6 +69,11 @@ def _texte(valeur, maximum):
 def _exiger(acteur, permission):
     if acteur is None or not acteur.has_perm(permission):
         raise CommissionRefusee("permission", _("Action non autorisée pour votre rôle."))
+    ledger._identite(acteur)
+
+
+def _meme_agent(acteur, autre_id):
+    return ledger._meme_agent(acteur, autre_id)
 
 
 def _meme_personne(acteur, affilie):
@@ -407,7 +412,7 @@ def approuver(demande_id, *, acteur, accepter, motif=""):
         demande, affilie, comptes = _verrouiller(demande_id)
         if demande.statut != R.EN_REVUE:
             raise CommissionRefusee("etat", _("Cette demande n'attend pas d'approbation."))
-        if demande.revue_par_id == acteur.pk:
+        if _meme_agent(acteur, demande.revue_par_id):
             raise CommissionRefusee(
                 "separation", _("Double validation : la revue et l'approbation sont deux personnes.")
             )
@@ -466,7 +471,7 @@ def _preparer_emission(demande_id, acteur):
         demande, affilie, comptes = _verrouiller(demande_id)
         if demande.statut != R.APPROUVE:
             raise CommissionRefusee("etat", _("Cette demande n'est pas prête à être soumise."))
-        if demande.approuve_par_id == acteur.pk or demande.revue_par_id == acteur.pk:
+        if _meme_agent(acteur, demande.approuve_par_id) or _meme_agent(acteur, demande.revue_par_id):
             raise CommissionRefusee(
                 "separation", _("Revue, approbation et soumission sont trois personnes distinctes.")
             )
@@ -732,7 +737,7 @@ def valider_resolution(incident_id, *, acteur, version=None):
             raise CommissionRefusee("etat", _("Aucune résolution à valider."))
         if version is not None and version != version_proposition(i):
             raise CommissionRefusee("version", _("La proposition a changé depuis son affichage : relisez-la."))
-        if i.proposee_par_id == acteur.pk:
+        if _meme_agent(acteur, i.proposee_par_id):
             raise CommissionRefusee("separation", _("Quatre yeux : une autre personne valide la résolution."))
         if _meme_personne(acteur, affilie):
             raise CommissionRefusee("separation", _("Conflit d'intérêts : une autre personne doit décider."))

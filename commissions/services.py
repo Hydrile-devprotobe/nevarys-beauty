@@ -71,6 +71,24 @@ class IncoherenceEvenement(Exception):
 def _exiger(acteur, permission):
     if acteur is None or not acteur.has_perm(permission):
         raise CommissionRefusee("permission", _("Action non autorisée pour votre rôle."))
+    _identite(acteur)
+
+
+def _identite(acteur):
+    """LOT 07 (R-63) : en mode strict, un compte non rattaché à une personne ne décide pas (arrêt sûr)."""
+    from accounts import personnes
+
+    try:
+        personnes.exiger_identite(acteur)
+    except personnes.IdentiteRefusee as e:
+        raise CommissionRefusee(e.code, e.message) from None
+
+
+def _meme_agent(acteur, autre_id):
+    """LOT 07 (R-63) : vrai si `autre_id` (compte) relève de la MÊME PERSONNE que l'acteur (pas seulement du même compte)."""
+    from accounts import personnes
+
+    return personnes.memes_personnes(acteur.pk, autre_id)
 
 
 def _texte(valeur, maximum):
@@ -156,7 +174,7 @@ def approuver_regle(regle_id, *, acteur):
         regle = RegleCommission.objects.select_for_update().get(pk=regle_id)
         if regle.statut != StatutRegle.BROUILLON:
             raise CommissionRefusee("etat", _("Seule une règle proposée peut être approuvée."))
-        if regle.proposee_par_id == acteur.pk:
+        if _meme_agent(acteur, regle.proposee_par_id):
             raise CommissionRefusee("separation", _("Quatre yeux : l'auteur de la proposition ne l'approuve pas."))
         maintenant = timezone.now()
         if regle.effet_le < maintenant:
@@ -792,7 +810,7 @@ def decider_correction(correction_id, *, acteur, approuver, motif=""):
         )
         if correction.statut != StatutDecision.DEMANDEE:
             raise CommissionRefusee("etat", _("Correction déjà décidée."))
-        if correction.demandee_par_id == acteur.pk:
+        if _meme_agent(acteur, correction.demandee_par_id):
             raise CommissionRefusee("separation", _("Quatre yeux : le demandeur ne décide pas."))
         if _meme_personne(acteur, correction.ancien_affilie) or _meme_personne(acteur, correction.nouvel_affilie):
             raise CommissionRefusee("separation", _("Conflit d'intérêts : une autre personne doit décider."))
@@ -858,7 +876,7 @@ def degeler_commission(commission_id, *, acteur, motif):
         c = Commission.objects.select_for_update().get(pk=commission_id)
         if not c.gelee_le:
             raise CommissionRefusee("etat", _("Cette commission n'est pas gelée."))
-        if c.gelee_par_id == acteur.pk:
+        if _meme_agent(acteur, c.gelee_par_id):
             raise CommissionRefusee("separation", _("Quatre yeux : une autre personne lève le gel."))
         c.gelee_le, c.gelee_par, c.motif_gel = None, None, ""
         c.save(update_fields=["gelee_le", "gelee_par", "motif_gel", "maj_le"])
@@ -889,6 +907,7 @@ def activation_en_attente(cible):
 def demander_activation(cible, *, acteur, motif):
     if acteur is None or not (acteur.has_perm(PERM_PROPOSER) or acteur.has_perm(PERM_APPROUVER)):
         raise CommissionRefusee("permission", _("Action non autorisée pour votre rôle."))
+    _identite(acteur)
     motif = _texte(motif, 200)
     if len(motif) < 15:
         raise CommissionRefusee("motif", _("Motif d'activation obligatoire (15 caractères minimum)."))
@@ -915,7 +934,7 @@ def decider_activation(activation_id, *, acteur, approuver, motif=""):
         activation = ActivationSensible.objects.select_for_update().get(pk=activation_id)
         if activation.statut != StatutDecision.DEMANDEE:
             raise CommissionRefusee("etat", _("Demande déjà décidée."))
-        if activation.demandee_par_id == acteur.pk:
+        if _meme_agent(acteur, activation.demandee_par_id):
             raise CommissionRefusee("separation", _("Quatre yeux : le demandeur ne décide pas."))
         if approuver:
             objet, champ = _interrupteur(activation.cible)
