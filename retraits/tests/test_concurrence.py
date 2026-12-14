@@ -124,3 +124,33 @@ class Concurrence(TransactionTestCase):
         self.assertEqual(Ecriture.objects.filter(retrait_ref=d.reference, type="ret_regle").count(), 1)
         self.assertEqual(services.soldes(self.a1)["verse"], 9900)
         self.assertEqual(rapprochement.rapprocher().critiques, [])
+
+
+class ConcurrenceRegularisation(TransactionTestCase):
+    """R-70 : deux validations simultanées de la même régularisation ne créent qu'UNE écriture (pas de double débit)."""
+
+    reset_sequences = False
+
+    def test_validations_simultanees_une_seule_ecriture(self):
+        from commissions.models import Ecriture
+        from retraits.models import IncidentRetrait
+
+        preparer(self, solde=30000, numero="+237655000002")
+        f, f2, d = self.e["finance"], self.e["finance2"], self.e["direction"]
+        demande, _c = services.demander_retrait(self.a1.pk, 10000, "r")
+        services.revoir(demande.pk, acteur=f, accepter=True)
+        services.approuver(demande.pk, acteur=d, accepter=True)
+        demande = services.soumettre(demande.pk, acteur=f2)
+        cle = demande.tentatives.get().cle
+        adaptateur.Simule.avancer(cle)
+        services.interroger_en_cours()
+        adaptateur.Simule.avancer(cle, vers="success")
+        services.appliquer_statut(demande.pk, adaptateur.adaptateur().consulter(cle=cle), tentative_cle=cle)
+        incident = IncidentRetrait.objects.get(type="contradictoire")
+        services.proposer_resolution(incident.pk, acteur=f, issue="regularise", preuve="Relevé prestataire du jour")
+        sorties = simultanement(
+            *[lambda a=a: services.valider_resolution(incident.pk, acteur=a) for a in (d, self.e["direction2"])]
+        )
+        sans_erreur_inattendue(self, sorties, attendues=("etat", "separation", "permission"))
+        self.assertEqual(Ecriture.objects.filter(type="ret_regularise").count(), 1)
+        self.assertEqual(rapprochement.rapprocher().critiques, [])
