@@ -84,3 +84,25 @@ class Activation(TestCase):
         ActivationSensible.objects.filter(pk=b.pk).update(demandee_le=timezone.now() - timedelta(days=9))
         self.assertEqual(services.expirer_activations(), 1)
         self.assertEqual(services.expirer_activations(), 0)  # idempotent
+
+    def test_refus_d_activation_motifs_cible_et_droits(self):
+        f, d, v = self.e["finance"], self.e["direction"], self.e["ventes"]
+        a = services.demander_activation("programme", acteur=f, motif="Relance du pilote simulé")
+        with self.assertRaises(services.CommissionRefusee) as e:  # refus sans motif suffisant
+            services.decider_activation(a.pk, acteur=d, approuver=False, motif="court")
+        self.assertEqual(e.exception.code, "motif")
+        with self.assertRaises(services.CommissionRefusee) as e:  # cible inconnue
+            services.demander_activation("inconnue", acteur=f, motif="Relance du pilote simulé")
+        self.assertEqual(e.exception.code, "cible")
+        with self.assertRaises(services.CommissionRefusee) as e:  # désactivation : droits et motif
+            services.desactiver("programme", acteur=v, motif="Arrêt de sécurité motivé")
+        self.assertEqual(e.exception.code, "permission")
+        with self.assertRaises(services.CommissionRefusee) as e:
+            services.desactiver("programme", acteur=f, motif="court")
+        self.assertEqual(e.exception.code, "motif")
+
+    def test_activation_deja_active_refusee(self):
+        programme(True)
+        with self.assertRaises(services.CommissionRefusee) as e:
+            services.demander_activation("programme", acteur=self.e["finance"], motif="Relance du pilote simulé")
+        self.assertEqual(e.exception.code, "etat")

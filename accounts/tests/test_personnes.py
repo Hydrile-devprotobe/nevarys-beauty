@@ -138,3 +138,14 @@ class Liens(Base):
     def test_plafond_d_attributions_vaut_par_personne_et_comptes_de_la_personne(self):
         self.assertEqual(sorted(personnes.comptes_de_la_personne(self.a1.pk)), sorted([self.a1.pk, self.a2.pk]))
         self.assertEqual(personnes.comptes_de_la_personne(self.c.pk), [self.c.pk])
+
+    @override_settings(NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE=True)
+    def test_mode_strict_le_decideur_doit_etre_rattache_et_seul_un_lien_approuve_se_revoque(self):
+        lien = personnes.proposer_lien(self.c, self.pb, acteur=self.b, motif="rattachement de recette fictif")
+        non_rattache = creer_compte(email="libre@example.test", role=DIRECTION)
+        with self.assertRaises(personnes.IdentiteRefusee) as e:  # non rattaché : la décision lui est interdite
+            personnes.decider_lien(lien.pk, acteur=non_rattache, approuver=True)
+        self.assertIn(e.exception.code, ("identite", "permission"))
+        with self.assertRaises(personnes.IdentiteRefusee) as e:  # un lien seulement proposé ne se révoque pas
+            personnes.revoquer_lien(lien.pk, acteur=self.a1, motif="Révocation sans objet ici")
+        self.assertEqual(e.exception.code, "etat")
