@@ -30,6 +30,10 @@ on:
         description: "Adresses ou CIDR autorisés à entrer dans la recette (séparés par des espaces) ; à défaut, la variable NEVARYS_ACCES_IPS"
         type: string
         default: ""
+      copie_manuelle_confirmee:
+        description: "Décision du propriétaire : l'archive de l'ancienne version a été COPIÉE HORS DE LA VM à la main (ordinateur, disque) ; à défaut de bucket de sauvegarde, cette copie est exigée avant tout remplacement"
+        type: boolean
+        default: false
       autoriser_donnees_non_fictives:
         description: "Décision du propriétaire : poursuivre malgré des clients dont l'adresse ne semble pas fictive (l'archive les conserve ; rien n'est supprimé)"
         type: boolean
@@ -133,9 +137,11 @@ jobs:
       - name: Archivage COMPLET de la version actuelle (obligatoire avant tout remplacement)
         env:
           AUTORISER: ${{ inputs.autoriser_donnees_non_fictives }}
+          COPIE_MANUELLE: ${{ inputs.copie_manuelle_confirmee }}
           VERSION_CIBLE: ${{ needs.image.outputs.version }}
         run: |
           options=""; [ "$AUTORISER" = "true" ] && options="--autoriser-donnees-non-fictives"
+          [ "$COPIE_MANUELLE" = "true" ] && options="$options --sans-copie-externe"
           ssh vm "sudo bash ~/nevarys/deploy/scripts/archiver-version.sh avant-v${VERSION_CIBLE} $options" | tee archive.log
           grep -q '^ARCHIVE_OK ' archive.log
           { echo "### Archive de l'ancienne version"; grep '^ARCHIVE_OK ' archive.log | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
