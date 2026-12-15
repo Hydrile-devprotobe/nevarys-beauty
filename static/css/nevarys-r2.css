@@ -1,0 +1,104 @@
+/* NÉVARYS R2 — première intégration des thèmes V02 validés.
+   Pont opt-in vers les gabarits réels. Aucun changement de comportement,
+   de layout, de droits, de typographie locale ni de couleur d'état. */
+.nv-r1 {
+  --nv-canvas: #101014;
+  --nv-surface: #1C1B22;
+  --nv-text: #F5F1EA;
+  --nv-muted: #C2BBC5;
+  --nv-gold: #D8B978;
+  --nv-border: #746D79;
+  --nv-focus: #A5CCFF;
+  --nv-theme-atmosphere: var(--nv-canvas);
+  --nv-theme-surface: var(--nv-surface);
+  --nv-theme-accent: var(--nv-gold);
+  --nv-theme-glow: var(--nv-gold);
+  --nv-radius-16: 16px;
+  --nv-radius-24: 24px;
+}
+.nv-r1[data-nv-theme="beauty"] {
+  --nv-theme-atmosphere: #2A1724;
+  --nv-theme-surface: #351F2E;
+  --nv-theme-accent: #F3B1C6;
+  --nv-theme-glow: #DA7399;
+}
+.nv-r1[data-nv-theme="affiliation"] {
+  --nv-theme-atmosphere: #20142B;
+  --nv-theme-surface: #2C2037;
+  --nv-theme-accent: #D8B4FE;
+  --nv-theme-glow: #A855F7;
+}
+.nv-r1[data-nv-theme="workshop"] {
+  --nv-theme-atmosphere: #181425;
+  --nv-theme-surface: #252033;
+  --nv-theme-accent: #C9B4FF;
+  --nv-theme-glow: #895CF5;
+}
+/* Surfaces explicites : les états métier, le focus et les champs
+   restent sous le contrôle de nevarys.css. Aucun override de [hidden]. */
+body.nv-r1 {
+  background-color: var(--nv-canvas);
+}
+.nv-r1 .b-entete,
+.nv-r1 .w-haut {
+  background: var(--nv-theme-atmosphere);
+  border-bottom-color: var(--nv-border);
+}
+.nv-r1 .b-entete,
+.nv-r1 .w-haut,
+.nv-r1 .w-connexion .boite {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.nv-r1[data-nv-theme="beauty"] .b-annonce {
+  background: var(--nv-theme-surface);
+}
+.nv-r1[data-nv-theme="beauty"] .ouverture--sobre {
+  background: linear-gradient(145deg, var(--nv-canvas), var(--nv-theme-atmosphere));
+  border-color: var(--nv-border);
+}
+.nv-r1[data-nv-theme="beauty"] .carte-produit {
+  background: var(--nv-theme-surface);
+  border-color: var(--nv-border);
+  border-radius: var(--nv-radius-16);
+}
+.nv-r1[data-nv-theme="beauty"] .carte-produit .nom,
+.nv-r1[data-nv-theme="beauty"] .carte-produit .format {
+  color: var(--nv-text);
+}
+.nv-r1[data-nv-theme="beauty"] .carte-produit .categorie {
+  color: var(--nv-theme-accent);
+}
+.nv-r1[data-nv-theme="beauty"] .fiche .galerie > .visuel {
+  border-color: var(--nv-border);
+  border-radius: var(--nv-radius-24);
+}
+.nv-r1[data-nv-theme="affiliation"] .b-principal .carte,
+.nv-r1[data-nv-theme="workshop"] .w-contenu .carte {
+  background: var(--nv-theme-surface);
+  border-color: var(--nv-border);
+  border-radius: var(--nv-radius-16);
+}
+.nv-r1[data-nv-theme="affiliation"] .b-principal > .colonne-etroite > .titre-edito {
+  color: var(--nv-theme-accent);
+}
+.nv-r1[data-nv-theme="affiliation"] .b-principal .onglets a[aria-current="page"],
+.nv-r1[data-nv-theme="workshop"] .w-lateral .w-menu a[aria-current="page"] {
+  background: var(--nv-theme-surface);
+  color: var(--nv-theme-accent);
+  border-left-color: var(--nv-theme-accent);
+}
+.nv-r1[data-nv-theme="workshop"] .w-lateral {
+  background: var(--nv-theme-atmosphere);
+  border-color: var(--nv-border);
+}
+.nv-r1[data-nv-theme="workshop"] .w-connexion {
+  background: radial-gradient(ellipse at 70% 0%, var(--nv-theme-surface), var(--nv-canvas) 75%);
+}
+.nv-r1[data-nv-theme="workshop"] .w-connexion .boite {
+  background: var(--nv-theme-surface);
+  border-color: var(--nv-border);
+  border-radius: var(--nv-radius-24);
+}
+/* Le prototype R1 et ses données fictives ne sont pas importés.
+   Les animations et préférences de réduction existantes restent intactes. */

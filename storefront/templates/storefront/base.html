@@ -2,13 +2,14 @@
 <html lang="{{ LANGUAGE_CODE|default:'fr' }}">
 <head>
   {% include "includes/tete.html" %}
+  <link rel="stylesheet" href="{% static 'css/nevarys-r2.css' %}">
   <title>{% block titre %}{% translate "Soins, parfums et vestiaire" %}{% endblock %} · NÉVARYS BEAUTY</title>
   <meta name="description" content="{% block description %}{% translate 'Soins, parfums et vestiaire NÉVARYS au Cameroun. Prix en FCFA, livraison par zone, paiement MTN MoMo et Orange Money.' %}{% endblock %}">
   {% if bandeau_environnement or noindex %}<meta name="robots" content="noindex">{% endif %}
   {% block canonique %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">{% endblock %}
   <script src="{% static 'js/beauty.js' %}" defer></script>
 </head>
-<body class="beauty">
+<body class="beauty nv-r1" data-nv-theme="{% if request.resolver_match.url_name == 'affilies' or request.resolver_match.url_name|slice:':8' == 'affilie_' %}affiliation{% else %}beauty{% endif %}">
   {% include "includes/icones.html" %}
   <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>
   <div class="bandeau-reseau" role="status" data-reseau hidden>{% include "includes/icone.html" with nom="horsligne" %}<span><strong>{% translate "Connexion perdue." %}</strong> {% translate "Votre panier est conservé. Les achats et paiements reprendront au retour du réseau." %}</span><button class="btn btn--or" type="button" data-reseau-recharger>{% translate "Réessayer" %}</button></div>
