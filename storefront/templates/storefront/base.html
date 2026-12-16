@@ -1,14 +1,12 @@
 {% load static i18n %}<!doctype html>
 <html lang="{{ LANGUAGE_CODE|default:'fr' }}">
 <head>
-  {% include "includes/tete.html" %}
-  <link rel="stylesheet" href="{% static 'css/nevarys-r2.css' %}">
+  {% include "includes/tete.html" with couche_r2=True %}
   <title>{% block titre %}{% translate "Soins, parfums et vestiaire" %}{% endblock %} · NÉVARYS BEAUTY</title>
   <meta name="description" content="{% block description %}{% translate 'Soins, parfums et vestiaire NÉVARYS au Cameroun. Prix en FCFA, livraison par zone, paiement MTN MoMo et Orange Money.' %}{% endblock %}">
   {% if bandeau_environnement or noindex %}<meta name="robots" content="noindex">{% endif %}
   {% block canonique %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">{% endblock %}
   <script src="{% static 'js/beauty.js' %}" defer></script>
-  <script src="{% static 'js/r2.js' %}" defer></script>
 </head>
 <body class="beauty nv-r1" data-nv-theme="{% if request.resolver_match.url_name == 'affilies' or request.resolver_match.url_name|slice:':8' == 'affilie_' %}affiliation{% else %}beauty{% endif %}"{% if request.resolver_match.url_name == 'accueil' %} data-nv-scene="entree"{% endif %}>
   {% include "includes/icones.html" %}
@@ -78,5 +76,6 @@
     <a href="{% url 'assistant' %}"{% if request.resolver_match.url_name == 'assistant' %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="campagne" %}<span>{% translate "Concierge" %}</span></a>
     <a href="{% if request.client %}{% url 'compte' %}{% else %}{% url 'compte_connexion' %}{% endif %}"{% if actif == "compte" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="utilisateur" %}<span>{% translate "Mon espace" %}</span></a>
   </nav>
+  <script src="{% static 'js/r2.js' %}" defer></script>
 </body>
 </html>

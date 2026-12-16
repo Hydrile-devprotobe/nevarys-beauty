@@ -5,7 +5,8 @@
 <link rel="icon" href="{% static 'img/favicon.png' %}">
 {% comment %}Seule la police du texte courant est préchargée : précharger aussi Playfair Display retardait le
 premier rendu (mesuré : +150 à +250 ms sur 3G rapide) sans gain de stabilité (CLS inchangé).{% endcomment %}<link rel="stylesheet" href="{% static 'css/nevarys.css' %}">
-<link rel="preload" href="{% static 'fonts/manrope-latin-wght.woff2' %}" as="font" type="font/woff2" crossorigin>
+{% if couche_r2 %}<link rel="stylesheet" href="{% static 'css/nevarys-r2.css' %}">
+{% endif %}<link rel="preload" href="{% static 'fonts/manrope-latin-wght.woff2' %}" as="font" type="font/woff2" crossorigin>
 <noscript><link rel="stylesheet" href="{% static 'css/sans-js.css' %}"></noscript>
 <script src="{% static 'js/menu.js' %}" defer></script>
 <script src="{% static 'js/composants.js' %}" defer></script>

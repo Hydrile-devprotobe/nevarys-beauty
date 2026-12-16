@@ -1,8 +1,7 @@
 {% load static i18n %}<!doctype html>
 <html lang="{{ LANGUAGE_CODE|default:'fr' }}">
 <head>
-  {% include "includes/tete.html" %}
-  <link rel="stylesheet" href="{% static 'css/nevarys-r2.css' %}">
+  {% include "includes/tete.html" with couche_r2=True %}
   <meta name="robots" content="noindex, nofollow">
   <title>{% block titre %}{% translate "Connexion" %}{% endblock %} · NÉVARYS WORKSHOP</title>
 </head>

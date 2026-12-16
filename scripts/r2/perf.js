@@ -4,7 +4,8 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const F = JSON.parse(fs.readFileSync('var/responsive/fixtures.json', 'utf8'));
-const B = 'http://beauty.localhost:8000', W = 'http://workshop.localhost:8000', MDP = 'Prune-et-Or-2026!';
+const PORT = process.env.PORT || '8000'; // 8000 : R2 ; un serveur de référence (LOT 08) peut tourner sur un autre port
+const B = `http://beauty.localhost:${PORT}`, W = `http://workshop.localhost:${PORT}`, MDP = 'Prune-et-Or-2026!';
 const N = parseInt(process.env.N || '5', 10);
 const PAGES = [['B01', B + '/', 'anonyme'], ['B02', B + '/boutique/', 'anonyme'], ['B03', B + '/produit/lattafa-hayaati/', 'anonyme'], ['A01', B + '/affilies/', 'anonyme'], ['W01', W + '/comptes/connexion/', 'anonyme'], ['W02', W + '/', 'ws']];
 const INIT = () => {
@@ -43,7 +44,7 @@ const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
   }
   // Interactions : ouverture des superpositions (durée d'événement, CPU ×4, sans bridage réseau).
   const inter = [];
-  for (const [id, sel, profilPanier] of [['B07', '.b-entete form.b-recherche input', 0], ['B09', '.nv-apercu-bouton', 0], ['B10', '.b-entete a.btn-icone[href$="/panier/"]', 1]]) {
+  for (const [id, sel, profilPanier] of process.env.SANS_INTERACTIONS ? [] : [['B07', '.b-entete form.b-recherche input', 0], ['B09', '.nv-apercu-bouton', 0], ['B10', '.b-entete a.btn-icone[href$="/panier/"]', 1]]) {
     const mesures = [];
     for (let i = 0; i < N; i++) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });

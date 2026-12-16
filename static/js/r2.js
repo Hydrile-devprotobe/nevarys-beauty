@@ -4,8 +4,6 @@
 // serveur. <dialog> modal natif : focus initial, Échap, arrière-plan inerte ; le focus est rendu au déclencheur.
 (() => {
   if (typeof HTMLDialogElement === "undefined") return;
-  const racine = document.documentElement;
-  racine.classList.add("nv-js");
   const el = (balise, classe, texte) => { const n = document.createElement(balise); if (classe) n.className = classe; if (texte) n.textContent = texte; return n; };
 
   // Fabrique d'une superposition : en-tête avec titre et bouton Fermer, corps vide.

@@ -358,6 +358,10 @@ def main(dossier):
         w = csv.writer(f, delimiter=";")
         w.writerow(ENTETE)
         for ligne in LIGNES:
+            ligne = list(ligne)
+            ligne[8] = (
+                "PASS" if ligne[0] == "B10" else "ÉCART À ARBITRER"
+            )  # une page qui ne reçoit que le thème n'est pas PASS (T02)
             w.writerow([*ligne, "2 (bureau + 390 px)", "0 violation", "voir RAPPORT_PERFORMANCE_ACCESSIBILITE_R2.md"])
     with (d / "MATRICE_RECETTE_R2.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")

@@ -1,8 +1,7 @@
 {% load static i18n workshop_menu %}{% menu_workshop as menu %}<!doctype html>
 <html lang="{{ LANGUAGE_CODE|default:'fr' }}">
 <head>
-  {% include "includes/tete.html" %}
-  <link rel="stylesheet" href="{% static 'css/nevarys-r2.css' %}">
+  {% include "includes/tete.html" with couche_r2=True %}
   <meta name="robots" content="noindex, nofollow">
   <script src="{% static 'js/workshop.js' %}" defer></script>
   <title>{% block titre %}{% translate "Tableau de bord" %}{% endblock %} · NÉVARYS WORKSHOP</title>

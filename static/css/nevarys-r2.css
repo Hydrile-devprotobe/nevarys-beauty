@@ -102,7 +102,8 @@ body.nv-r1 {
 .nv-r1 .ouverture .titre-edito em { color: var(--nv-gold); }
 .nv-r1 .ouverture-visuel { border-radius: var(--nv-radius-24); border: 1px solid var(--nv-trait); }
 .nv-r1 .titre-trait::after { background: var(--nv-gold-dark); }
-.nv-r1 .carte-produit { background: var(--nv-theme-surface); border-color: var(--nv-trait); border-radius: 20px; overflow: hidden; transition: transform var(--nv-d-3) ease, box-shadow var(--nv-d-3) ease, border-color var(--nv-d-2) ease; }
+.nv-r1 .carte-produit { background: var(--nv-theme-surface); border-color: var(--nv-trait); border-radius: 20px; transition: transform var(--nv-d-3) ease, box-shadow var(--nv-d-3) ease, border-color var(--nv-d-2) ease; }
+.nv-r1 .carte-produit .carte-lien { border-radius: 20px 20px 0 0; }
 .nv-r1 .carte-produit:hover { box-shadow: 0 26px 50px -22px var(--nv-halo); border-color: var(--nv-theme-accent); }
 .nv-r1 .carte-produit .nom, .nv-r1 .carte-produit .format { color: var(--nv-text); }
 .nv-r1 .carte-produit:hover .nom { color: var(--nv-gold); }
