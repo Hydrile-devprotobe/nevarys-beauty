@@ -206,3 +206,5 @@ A    Reprise : branche refonte/r2-ecosystem-integration (pilote a3b9cf2), ZIP R1
 B-E  Couche CSS/JS, thèmes par route, barre mobile, overlays B07–B10, héros A01, tuiles Workshop (correctif .tuile), icône de recherche 900–1359 px.
 F    Contrôles : 1621 tests OK (PG16), axe 0 violation, contrastes mesurés, clavier, 6 largeurs, perf labo ; défaut CLS=1 trouvé et corrigé.
 G    Rapports dans docs/production/rapports/LOT_R2/ ; archive de preuves hors dépôt (manifeste + SHA-256). R3 non commencé. Aucun déploiement, aucune fusion, aucun tag.
+
+LOT R2 — raffinement visuel (2026-12-16) : effets décoratifs, tuiles B05/A02/W07, cibles 44 px WORKSHOP, B104 annoté ; 1621 tests OK (PG16 local) ; CI sur le SHA du code ; statut inchangé : sous réserves, NON clôturé.

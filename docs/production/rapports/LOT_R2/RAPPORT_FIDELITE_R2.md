@@ -1,6 +1,6 @@
 # Rapport de fidélité R2 — grille qualitative par interface
 
-SHA du code évalué : `1068b0e`. Captures : `captures_R2.zip` (manifeste + SHA-256) ; originaux : ZIP R1 V02 (non publiés dans les statiques).
+SHA du code évalué : `fb98e0d`. Captures : `captures_R2.zip` (manifeste + SHA-256) ; originaux : ZIP R1 V02 (non publiés dans les statiques).
 Méthode : captures Chromium (1440 px et 390 px, 6 largeurs pour le débordement), vraie URL, profil fictif autorisé, overlay ouvert pour B07–B10.
 Jugement de l'intégrateur seul : **ni revue indépendante ni validation du propriétaire**. Aucun pourcentage de fidélité n'est avancé.
 Critères communs : *Identité/couleurs/typo* PASS (tokens R1 V02, Manrope/Playfair locales) ; *Contenu et actions réels* PASS (aucune donnée ni fonction fictive, FCFA entiers) ;

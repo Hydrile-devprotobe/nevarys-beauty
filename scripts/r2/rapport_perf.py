@@ -63,7 +63,7 @@ L += [
     "",
     "Dispersion : écart max − médiane ≤ 0,2 s sur chaque page. **Objectifs terrain p75 (LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1) : NON DÉMONTRÉS en terrain.**",
     "Le profil est très sévère (le LOT 08 dépasse lui-même 2,5 s partout). CLS = 0 sur toutes les pages mesurées, R2 comme LOT 08. Le surcoût R2 mesuré",
-    "(≈ +0,5 à +0,8 s à ce débit, statiques non compressés) est un **écart à arbitrer** ; W02 est plus rapide qu'en LOT 08 (non expliqué).",
+    "(≈ +0,5 à +1,0 s à ce débit, statiques non compressés) est un **écart à arbitrer** ; W02 est plus rapide qu'en LOT 08 (non expliqué).",
     "",
     "**Défaut trouvé et corrigé pendant la mesure** : une première version portait `overflow: hidden` sur `.carte-produit` → CLS = 1,0 sur la boutique",
     "(systématique) contre 0 au LOT 08. Bissection (sections CSS puis règle par règle), règle retirée → CLS = 0 en 5/5 essais. Mécanisme exact dans Chromium NON élucidé.",

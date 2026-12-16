@@ -316,3 +316,5 @@ R-78  NOUVEAU  Accessibilité : lecteur d'écran, appareils réels, hover/focus 
 R-79  NOUVEAU  Performance : LCP de laboratoire 4,9–9,1 s au profil 50 Ko/s (LOT 08 : 4,2–8,3 s) ; surcoût R2 ≈ 9,4 Kio gzip ; aucune mesure de terrain.
 R-80  NOUVEAU  Mécanisme du CLS=1 (overflow:hidden sur .carte-produit) non élucidé : toute règle similaire doit être remesurée.
 R-81  NOUVEAU  bandit B104 (core/reseau.py:24, hors diff R2) à revoir. R-73, R-37 et antérieurs : INCHANGÉS. Production NON prête.
+R-82  NOUVEAU  Prompt correctif « Final Refinement » non reçu : périmètre du raffinement déduit ; exigences éventuellement non couvertes.
+R-79  MIS À JOUR  LCP de laboratoire R2 4,2–9,5 s (LOT 08 : 4,2–8,5 s, même session) ; INP proxy > 200 ms sur l'hôte actuel, identique avant raffinement ; terrain NON mesuré. R-81 : B104 annoté (nosec).

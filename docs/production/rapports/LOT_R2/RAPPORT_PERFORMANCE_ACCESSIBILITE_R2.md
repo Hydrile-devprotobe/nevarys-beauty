@@ -7,9 +7,9 @@ Environnement : Chromium (Playwright) sous Linux, Django local DEBUG=False + Whi
 
 | Fichier ajouté | Brut | gzip -9 |
 |---|---|---|
-| static/css/nevarys-r2.css | 26247 o | 6245 o |
-| static/js/r2.js | 9633 o | 3506 o |
-| **Total ajouté** | 35880 o | **9751 o (9.5 Kio)** |
+| static/css/nevarys-r2.css | 34043 o | 7937 o |
+| static/js/r2.js | 11488 o | 4187 o |
+| **Total ajouté** | 45531 o | **12124 o (11.8 Kio)** |
 
 Budget 35 Kio gzip : **respecté** (test automatique `core/tests/test_r2.py`, `test_budget_octets_ajoutes`). Aucune dépendance JS distante,
 aucune police ajoutée, aucun média 3D. +2 requêtes sur BEAUTY (CSS, JS), +1 sur WORKSHOP et comptes (CSS).
@@ -19,20 +19,20 @@ aucune police ajoutée, aucun média 3D. +2 requêtes sur BEAUTY (CSS, JS), +1 s
 390×844 mobile, ≈50 Ko/s, latence 400 ms, CPU ×4, cache désactivé, 5 répétitions par page ; LCP, CLS, FCP par PerformanceObserver.
 Référence « LOT 08 » = commit 42f1fa8 servi dans les mêmes conditions (mêmes données et médias).
 **Le serveur local sert les statiques sans compression** : les octets sont bruts ; en recette réelle Caddy compresse. Surcoût R2 attendu avec
-compression ≈ 9.5 Kio, soit ≈ 0.19 s à ce débit (ESTIMATION, non mesurée).
+compression ≈ 11.8 Kio, soit ≈ 0.24 s à ce débit (ESTIMATION, non mesurée).
 
 | Page | LOT 08 LCP méd (ms) | R2 LCP méd (ms) | R2 LCP max | R2 CLS max | LOT 08 Ko | R2 Ko | R2 FCP méd |
 |---|---|---|---|---|---|---|---|
-| B01 | 6108 | 6892 | 6920 | 0 | 604 | 640 | 6892 |
-| B02 | 8340 | 9088 | 9264 | 0 | 558 | 595 | 6328 |
-| B03 | 4760 | 5580 | 5616 | 0 | 367 | 403 | 5576 |
-| A01 | 4216 | 4944 | 4948 | 0 | 214 | 250 | 4944 |
-| W01 | 5152 | 5684 | 5684 | 0 | 199 | 225 | 4548 |
-| W02 | 5564 | 4872 | 4872 | 0 | 199 | 251 | 4872 |
+| B01 | 6220 | 7168 | 7208 | 0 | 604 | 651 | 7168 |
+| B02 | 8496 | 9456 | 9500 | 0 | 558 | 605 | 6640 |
+| B03 | 4848 | 5780 | 5812 | 0 | 367 | 414 | 5760 |
+| A01 | 4248 | 5224 | 5260 | 0 | 214 | 260 | 5224 |
+| W01 | 5180 | 5836 | 5896 | 0 | 199 | 233 | 4716 |
+| W02 | 5600 | 5164 | 5212 | 0 | 199 | 259 | 5164 |
 
 Dispersion : écart max − médiane ≤ 0,2 s sur chaque page. **Objectifs terrain p75 (LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1) : NON DÉMONTRÉS en terrain.**
 Le profil est très sévère (le LOT 08 dépasse lui-même 2,5 s partout). CLS = 0 sur toutes les pages mesurées, R2 comme LOT 08. Le surcoût R2 mesuré
-(≈ +0,5 à +0,8 s à ce débit, statiques non compressés) est un **écart à arbitrer** ; W02 est plus rapide qu'en LOT 08 (non expliqué).
+(≈ +0,5 à +1,0 s à ce débit, statiques non compressés) est un **écart à arbitrer** ; W02 est plus rapide qu'en LOT 08 (non expliqué).
 
 **Défaut trouvé et corrigé pendant la mesure** : une première version portait `overflow: hidden` sur `.carte-produit` → CLS = 1,0 sur la boutique
 (systématique) contre 0 au LOT 08. Bissection (sections CSS puis règle par règle), règle retirée → CLS = 0 en 5/5 essais. Mécanisme exact dans Chromium NON élucidé.
@@ -41,9 +41,9 @@ Le profil est très sévère (le LOT 08 dépasse lui-même 2,5 s partout). CLS =
 
 | Superposition | Durée d'événement max (ms) | Ouverture médiane (ms) |
 |---|---|---|
-| B07 | 168 | 268 |
-| B09 | 176 | 351 |
-| B10 | 168 | 394 |
+| B07 | 344 | 526 |
+| B09 | 312 | 441 |
+| B10 | 296 | 514 |
 
 B10 inclut le chargement local du panier. Proxy = PerformanceEventTiming du clic : ce n'est pas l'INP de terrain.
 
@@ -55,7 +55,7 @@ alternative injectée est bien détectée. axe ne certifie pas la conformité et
 ## 5. Contrastes sur couleurs rendues
 
 Méthode : texte rendu transparent, page capturée, couleur calculée du texte (alpha et opacité composés) comparée aux pixels de fond (5e centile).
-42 captures (21 pages × 2 largeurs, pleine page), **5182 zones de texte**, seuils 4,5:1 (3:1 grand texte), **6 zones signalées**, toutes examinées :
+42 captures (21 pages × 2 largeurs, pleine page), **5180 zones de texte**, seuils 4,5:1 (3:1 grand texte), **6 zones signalées**, toutes examinées :
 4 pastilles `.compteur` du menu latéral (calculé #230D30 sur #E6C477 ≈ 10:1 ; mesure faussée par l'élément collant en capture pleine page),
 1 libellé de case à 390 px (calculé #FAF4FA sur #252033 ≈ 14:1) et les initiales « AN » (≈ 10:1). **0 défaut de contraste confirmé.**
 Hover/focus/désactivé : mesurés en partie seulement (focus = anneau #A5CCFF 3 px ; désactivé = bordure pointillée, texte #C2BBC5). Contrastes non textuels
@@ -78,3 +78,13 @@ fiche et panier en pages. Le zoom natif n'est pas bloqué.
 - Lecteur d'écran réel (NVDA, VoiceOver, TalkBack) ; appareils iOS/Android réels ; Firefox et Safari ; test utilisateur et objectif « réservation en moins d'une minute » ;
   mesures de terrain (p75) ; hover/focus/désactivé exhaustifs ; contrastes non textuels exhaustifs.
 - Protocole de recette humaine : `GUIDE_RECETTE_ET_ROLLBACK_R2.md` §3 et §5. Report au R3 : arbitrage du propriétaire requis.
+
+## 8. Mise à jour du raffinement visuel
+
+Mesures refaites le 2026-12-16 sur le code du raffinement, **même hôte, même session** que la référence LOT 08 ci-dessus.
+- **Effets** : inclinaison au pointeur du visuel d'ouverture et du poster produit (variables CSS posées via CSSOM, aucun attribut `style`), apparition des sections sous le premier écran (jamais le premier écran/LCP), halos et cristal décoratifs. Désactivés si mouvement réduit (système ou préférence WORKSHOP), économie de données ou pointeur grossier : vérifié (0 élément d'effet en mouvement réduit, 0 section visible laissée masquée, 0 violation CSP).
+- **Effets retirés après mesure** : `mix-blend-mode`, `filter: blur/drop-shadow`, `will-change` permanent, apparition des cartes produit (couches de composition inutiles).
+- **Interactions (proxy INP, CPU ×4)** : l'hôte est plus lent qu'à la première mesure (168–176 ms). Même session : code 7b3d47d = B07 408 ms, B09 296 ms, B10 256 ms ; code raffiné = B07 296 ms, B09 312 ms, B10 288 ms. Valeurs > 200 ms sur cet hôte **avec ou sans le raffinement** : INP ≤ 200 ms **non démontré** ; mesure de terrain requise (R3).
+- **CLS** : 0 sur les 6 pages, 5 essais chacune.
+- **Cibles** : WORKSHOP au bureau : 0 cible < 44 px ; restent 6 liens d'en-tête/pied BEAUTY < 44 px (B02 1, B03 1, B04 3, A02 1), tous ≥ 24 px : exception documentée.
+- **Défauts trouvés et corrigés** : débordement de 3 px au zoom 200 % de la fiche (halo décoratif) ; surtitre B01 à 2,54:1 sur le visuel (fond opaque) ; galerie de fiche devenue non collante (`position: relative` retiré).

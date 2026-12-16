@@ -125,3 +125,4 @@ B-17  OUVERT  Hébergement : aucune cible Google Cloud accessible ; démarches d
 
 --- LOT R2 (2026-12-16) ---
 B-25  OUVERT  Validation humaine R2 (lecteur d'écran, appareils réels, propriétaire) et arbitrage des écarts de la grille : requis avant clôture. Médias 360 et données de maquette non fournis.
+B-26  OUVERT  Fichier PROMPT_MASTER_LOT_R2_FINAL_REFINEMENT_VISUAL_EXCELLENCE_NEVARYS.txt non reçu (copie du prompt initial jointe) : à fournir pour couvrir ses exigences propres. B-25 inchangé.

@@ -165,6 +165,20 @@ GRILLE = {
 }
 
 
+EFFETS = {
+    "B01": "Effets (raffinement) : halos or, filigrane, plans superposés, visuel d'ouverture incliné au pointeur (3D décorative), apparition des sections sous le premier écran.",
+    "B02": "Effets : cartes en verre avec reflet, relief au survol, apparition des sections sous le premier écran, tiroir de filtres animé 280 ms.",
+    "B03": "Effets : poster produit incliné au pointeur (3D décorative, aucune fausse rotation 360), halo thématique, accordéons en verre ; galerie collante conservée.",
+    "B05": "Composition : tuiles du salon (commandes, adresses, favoris) à partir des données réelles du compte.",
+    "A01": "Effets : cristal d'améthyste décoratif (CSS), héros en verre.",
+    "A02": "Composition : statistiques de l'affilié en tuiles (valeurs réelles, seuil de confidentialité conservé).",
+    "A03": "Composition : cartes en verre thème Affiliation.",
+    "W01": "Effets : anneaux lumineux or/violet derrière la carte d'authentification (décor, aucun indicateur d'état de sécurité).",
+    "W02": "Effets : obsidienne, halo violet, filet d'or, indicateurs lumineux ; cibles 44 px.",
+    "W07": "Composition : tuiles de montants exacts FCFA, sans coupure.",
+}
+
+
 def main(manifeste, sortie, sha):
     man = {m["id"]: m for m in json.loads(Path(manifeste).read_text(encoding="utf-8"))}
     lignes = [

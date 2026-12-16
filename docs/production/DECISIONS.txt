@@ -463,3 +463,9 @@ DEC-367  Couche R2 bornée à .nv-r1 (static/css/nevarys-r2.css), chargée juste
 DEC-368  Superpositions B07–B10 en <dialog> natif avec repli sans JavaScript (recherche, tiroir de filtres :target, fiche, page panier) ; aucune route nouvelle ; aucune suggestion ni donnée inventée.
 DEC-369  Aucun stockage navigateur (recherches récentes retirées : politique existante) ; B01 en scène noir/or ; A06 exclusivement sur l'hôte WORKSHOP.
 DEC-370  PAS ARBITRÉ (propriétaire) : 23 écarts de composition sur 24 (médias, données ou fonctions réels absents : 360, notes, KPI, courbes, panneau d'identité W01) ; cibles < 44 px au bureau ; surcoût de LCP en laboratoire ; B104 (bandit) hors périmètre.
+
+--- LOT R2 — raffinement visuel (2026-12-16) ---
+DEC-371  Le prompt correctif « Final Refinement & Visual Excellence » cité par le propriétaire N'A PAS été reçu (la pièce jointe est une copie identique du prompt R2 initial) : le raffinement a été exécuté d'après le message d'accompagnement, le rapport R2 et le prompt initial. À confirmer par le propriétaire.
+DEC-372  Effets 2D/3D/cinéma limités au décor : inclinaison au pointeur, apparition sous le premier écran, halos, cristal, anneaux ; coupés en mouvement réduit, économie de données, pointeur grossier ; aucun 360 simulé, aucun WebGL, aucun média ajouté.
+DEC-373  Mesure avant d'adopter : mix-blend, filtres, will-change permanent et apparition des cartes produit retirés après mesure ; overflow:hidden sur .carte-produit proscrit (CLS = 1).
+DEC-374  PAS ARBITRÉ : composition des 23 interfaces dépendant de médias, données ou fonctions réels absents ; INP de laboratoire > 200 ms sur l'hôte actuel (avec ou sans raffinement).
