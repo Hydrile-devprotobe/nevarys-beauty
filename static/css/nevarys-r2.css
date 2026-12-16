@@ -243,10 +243,10 @@ dialog.nv-sup .nv-ferme-tiroir { display: none; }
 
 /* ---------- 12. Correctifs de composition constatés en baseline R2 ---------- */
 /* .tuiles / .tuile (finance, fidélité, analytics…) n'avaient aucune règle : liste à puces non stylée. */
-.nv-r1 .tuiles { list-style: none; margin-inline: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.nv-r1 .tuiles { list-style: none; margin-inline: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .nv-r1 .tuile { margin: 0; padding: 16px 18px; border-radius: 20px; border: 1px solid var(--nv-trait); background: linear-gradient(160deg, var(--nv-theme-surface), color-mix(in srgb, var(--nv-theme-glow) 14%, var(--nv-theme-surface))); display: grid; gap: 6px; align-content: start; min-width: 0; }
 .nv-r1 .tuile .surtitre { margin: 0; }
-.nv-r1 .tuile .num { margin: 0; color: var(--nv-gold); overflow-wrap: anywhere; }
+.nv-r1 .tuile .num { margin: 0; color: var(--nv-gold); font-size: clamp(1.25rem, 1rem + 1.1vw, 1.75rem); white-space: nowrap; }
 /* États désactivés : jamais présentés comme une action disponible (A04 « Retirer (non disponible) »). */
 .nv-r1 .btn[disabled], .nv-r1 .btn[aria-disabled="true"] { background: transparent; border: 1px dashed var(--nv-border); color: var(--nv-muted); box-shadow: none; transform: none; cursor: not-allowed; }
 .nv-r1 .b-principal { padding-top: 20px; }
