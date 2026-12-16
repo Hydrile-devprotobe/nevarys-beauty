@@ -281,7 +281,7 @@ body.nv-r1[data-nv-scene="entree"] {
 .nv-r1 .ouverture .vedette { box-shadow: 0 24px 60px -24px #000; border: 1px solid var(--nv-trait); }
 /* Profondeur : poster produit et visuel d'ouverture inclinés au pointeur (décor seulement, jamais les formulaires). */
 .nv-r1 .nv-incline { transform: perspective(900px) rotateX(var(--nv-rx, 0deg)) rotateY(var(--nv-ry, 0deg)); transition: transform var(--nv-d-2) ease-out; }
-.nv-r1 .fiche .galerie { position: relative; }
+
 .nv-r1 .fiche .galerie::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 70%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--nv-theme-glow) 38%, transparent), transparent 70%); }
 .nv-r1 .carte-produit .visuel { position: relative; }
 .nv-r1 .carte-produit .visuel::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .1), transparent 30%, rgba(8, 4, 12, .35)); }
