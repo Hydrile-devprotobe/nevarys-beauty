@@ -21,7 +21,7 @@ const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
   const login = async () => { const c = await browser.newContext(); const p = await c.newPage(); await p.goto(W + '/comptes/connexion/'); await p.fill('input[name=username]', 'direction@nevarys.test'); await p.fill('input[name=password]', MDP); await Promise.all([p.waitForLoadState('load'), p.click('button[type=submit]')]); const s = await c.storageState(); await c.close(); return s; };
   const ws = await login();
   const res = [];
-  for (const [id, url, profil] of PAGES) {
+  for (const [id, url, profil] of process.env.SEULEMENT_INTERACTIONS ? [] : PAGES) {
     const essais = [];
     for (let i = 0; i < N; i++) {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, storageState: profil === 'ws' ? ws : undefined });

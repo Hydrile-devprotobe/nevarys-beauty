@@ -26,7 +26,7 @@
     }
     if ("IntersectionObserver" in window) {
       const vus = new IntersectionObserver((liste) => liste.forEach((i) => { if (i.isIntersecting) { i.target.classList.add("nv-vu"); vus.unobserve(i.target); } }), { rootMargin: "0px 0px -8% 0px" });
-      document.querySelectorAll(".b-principal .b-section, .b-principal .univers li, .b-principal .bandeau-paiement, .b-principal .grille-produits > li").forEach((n) => {
+      document.querySelectorAll(".b-principal .b-section, .b-principal .univers li, .b-principal .bandeau-paiement").forEach((n) => {
         if (n.getBoundingClientRect().top < innerHeight) return; // premier écran (LCP) : jamais masqué
         n.classList.add("nv-reveal");
         vus.observe(n);
