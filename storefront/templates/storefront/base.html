@@ -8,8 +8,9 @@
   {% if bandeau_environnement or noindex %}<meta name="robots" content="noindex">{% endif %}
   {% block canonique %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">{% endblock %}
   <script src="{% static 'js/beauty.js' %}" defer></script>
+  <script src="{% static 'js/r2.js' %}" defer></script>
 </head>
-<body class="beauty nv-r1" data-nv-theme="{% if request.resolver_match.url_name == 'affilies' or request.resolver_match.url_name|slice:':8' == 'affilie_' %}affiliation{% else %}beauty{% endif %}">
+<body class="beauty nv-r1" data-nv-theme="{% if request.resolver_match.url_name == 'affilies' or request.resolver_match.url_name|slice:':8' == 'affilie_' %}affiliation{% else %}beauty{% endif %}"{% if request.resolver_match.url_name == 'accueil' %} data-nv-scene="entree"{% endif %}>
   {% include "includes/icones.html" %}
   <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>
   <div class="bandeau-reseau" role="status" data-reseau hidden>{% include "includes/icone.html" with nom="horsligne" %}<span><strong>{% translate "Connexion perdue." %}</strong> {% translate "Votre panier est conservé. Les achats et paiements reprendront au retour du réseau." %}</span><button class="btn btn--or" type="button" data-reseau-recharger>{% translate "Réessayer" %}</button></div>
@@ -71,5 +72,11 @@
       <p class="paiements-agrees"><span>{% translate "Paiements :" %}</span><span class="mtn">MTN Mobile Money</span><span class="orange">Orange Money</span></p>
     </div>
   </footer>
+  <nav class="nv-barre" aria-label="{% translate 'Navigation rapide' %}">
+    <a href="{% url 'accueil' %}"{% if request.resolver_match.url_name == 'accueil' %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="accueil" %}<span>{% translate "Accueil" %}</span></a>
+    <a href="{% url 'boutique' %}"{% if actif == "boutique" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="boutique" %}<span>{% translate "Boutique" %}</span></a>
+    <a href="{% url 'assistant' %}"{% if request.resolver_match.url_name == 'assistant' %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="campagne" %}<span>{% translate "Concierge" %}</span></a>
+    <a href="{% if request.client %}{% url 'compte' %}{% else %}{% url 'compte_connexion' %}{% endif %}"{% if actif == "compte" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="utilisateur" %}<span>{% translate "Mon espace" %}</span></a>
+  </nav>
 </body>
 </html>

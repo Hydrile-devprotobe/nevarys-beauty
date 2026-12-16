@@ -1,104 +1,242 @@
-/* NÉVARYS R2 — première intégration des thèmes V02 validés.
-   Pont opt-in vers les gabarits réels. Aucun changement de comportement,
-   de layout, de droits, de typographie locale ni de couleur d'état. */
+/* NÉVARYS R2 — intégration des thèmes V02 validés (Imperial Nocturne), 24 interfaces.
+   Couche additionnelle, chargée APRÈS nevarys.css, entièrement bornée à .nv-r1 : retirer la classe .nv-r1 ou la
+   feuille suffit à revenir à l'apparence historique (aucun style global non borné, aucune police ni service externe).
+   Les couleurs d'état métier, les routes, les droits, les montants (FCFA/XAF) et le comportement restent ceux de
+   nevarys.css. Durées de mouvement : 120 / 200 / 280 / 500 ms ; tout effet est coupé par prefers-reduced-motion. */
+
+/* ---------- 1. Primitives et thèmes (valeurs R1 V02) ---------- */
 .nv-r1 {
-  --nv-canvas: #101014;
-  --nv-surface: #1C1B22;
-  --nv-text: #F5F1EA;
-  --nv-muted: #C2BBC5;
-  --nv-gold: #D8B978;
+  --nv-canvas: #101014; --nv-surface: #1C1B22; --nv-raised: #27252E;
+  --nv-text: #F5F1EA; --nv-muted: #C2BBC5;
+  --nv-gold: #D8B978; --nv-gold-dark: #8F723D; --nv-on-gold: #241F25; --nv-light: #F7F2EA;
   --nv-border: #746D79;
-  --nv-focus: #A5CCFF;
-  --nv-theme-atmosphere: var(--nv-canvas);
-  --nv-theme-surface: var(--nv-surface);
-  --nv-theme-accent: var(--nv-gold);
-  --nv-theme-glow: var(--nv-gold);
-  --nv-radius-16: 16px;
-  --nv-radius-24: 24px;
+  --nv-success: #75D5A5; --nv-warning: #FFD08A; --nv-danger: #FF9D9D; --nv-info: #A5CCFF; --nv-focus: #A5CCFF;
+  --nv-theme-atmosphere: var(--nv-canvas); --nv-theme-surface: var(--nv-surface);
+  --nv-theme-accent: var(--nv-gold); --nv-theme-glow: var(--nv-gold); --nv-theme-secondary: var(--nv-gold);
+  --nv-radius-16: 16px; --nv-radius-24: 24px; --nv-radius-pill: 999px;
+  --nv-d-1: 120ms; --nv-d-2: 200ms; --nv-d-3: 280ms; --nv-d-4: 500ms;
+  --nv-verre: color-mix(in srgb, var(--nv-theme-surface) 82%, transparent);
+  --nv-trait: color-mix(in srgb, var(--nv-theme-accent) 38%, var(--nv-border));
+  --nv-halo: color-mix(in srgb, var(--nv-theme-glow) 34%, transparent);
 }
 .nv-r1[data-nv-theme="beauty"] {
-  --nv-theme-atmosphere: #2A1724;
-  --nv-theme-surface: #351F2E;
-  --nv-theme-accent: #F3B1C6;
-  --nv-theme-glow: #DA7399;
+  --nv-theme-atmosphere: #2A1724; --nv-theme-surface: #351F2E; --nv-theme-accent: #F3B1C6;
+  --nv-theme-glow: #DA7399; --nv-theme-secondary: #E9B878;
 }
 .nv-r1[data-nv-theme="affiliation"] {
-  --nv-theme-atmosphere: #20142B;
-  --nv-theme-surface: #2C2037;
-  --nv-theme-accent: #D8B4FE;
-  --nv-theme-glow: #A855F7;
+  --nv-theme-atmosphere: #20142B; --nv-theme-surface: #2C2037; --nv-theme-accent: #D8B4FE;
+  --nv-theme-glow: #A855F7; --nv-theme-secondary: #D8B978;
 }
 .nv-r1[data-nv-theme="workshop"] {
-  --nv-theme-atmosphere: #181425;
-  --nv-theme-surface: #252033;
-  --nv-theme-accent: #C9B4FF;
-  --nv-theme-glow: #895CF5;
+  --nv-theme-atmosphere: #181425; --nv-theme-surface: #252033; --nv-theme-accent: #C9B4FF;
+  --nv-theme-glow: #895CF5; --nv-theme-secondary: #D8B978;
 }
-/* Surfaces explicites : les états métier, le focus et les champs
-   restent sous le contrôle de nevarys.css. Aucun override de [hidden]. */
+/* B01 — l'entrée cinématique est noir et or (distincte du rose des autres écrans Beauty). */
+.nv-r1[data-nv-scene="entree"] {
+  --nv-theme-atmosphere: #14110C; --nv-theme-surface: #1D1912; --nv-theme-accent: #D8B978; --nv-theme-glow: #B8924A;
+}
+
+/* ---------- 2. Fond, texte, focus ---------- */
 body.nv-r1 {
   background-color: var(--nv-canvas);
-}
-.nv-r1 .b-entete,
-.nv-r1 .w-haut {
-  background: var(--nv-theme-atmosphere);
-  border-bottom-color: var(--nv-border);
-}
-.nv-r1 .b-entete,
-.nv-r1 .w-haut,
-.nv-r1 .w-connexion .boite {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-.nv-r1[data-nv-theme="beauty"] .b-annonce {
-  background: var(--nv-theme-surface);
-}
-.nv-r1[data-nv-theme="beauty"] .ouverture--sobre {
-  background: linear-gradient(145deg, var(--nv-canvas), var(--nv-theme-atmosphere));
-  border-color: var(--nv-border);
-}
-.nv-r1[data-nv-theme="beauty"] .carte-produit {
-  background: var(--nv-theme-surface);
-  border-color: var(--nv-border);
-  border-radius: var(--nv-radius-16);
-}
-.nv-r1[data-nv-theme="beauty"] .carte-produit .nom,
-.nv-r1[data-nv-theme="beauty"] .carte-produit .format {
+  background-image:
+    radial-gradient(ellipse 70% 40% at 88% -6%, var(--nv-halo), transparent 70%),
+    radial-gradient(ellipse 60% 36% at 4% 10%, color-mix(in srgb, var(--nv-theme-atmosphere) 90%, transparent), transparent 75%);
+  background-repeat: no-repeat;
   color: var(--nv-text);
 }
-.nv-r1[data-nv-theme="beauty"] .carte-produit .categorie {
-  color: var(--nv-theme-accent);
+.nv-r1 :focus-visible { outline: 3px solid var(--nv-focus); outline-offset: 2px; box-shadow: none; }
+.nv-r1 .saisie:focus-visible { border-color: var(--nv-focus); }
+
+/* ---------- 3. Contrôles communs (boutons, champs, puces) ---------- */
+.nv-r1 .btn { border-radius: var(--nv-radius-pill); transition: transform var(--nv-d-2) ease, box-shadow var(--nv-d-2) ease, background var(--nv-d-2) ease; }
+.nv-r1 .btn:not(.btn--discret):not(.btn--lien):not(.btn--danger):not(.btn--magenta) {
+  background: linear-gradient(180deg, #E9D3A0, var(--nv-gold)); color: var(--nv-on-gold); border-color: var(--nv-gold-dark);
+  box-shadow: 0 6px 20px -8px var(--nv-halo);
 }
-.nv-r1[data-nv-theme="beauty"] .fiche .galerie > .visuel {
-  border-color: var(--nv-border);
-  border-radius: var(--nv-radius-24);
+.nv-r1 .btn:not(.btn--discret):not(.btn--lien):not(.btn--danger):not(.btn--magenta):hover { background: linear-gradient(180deg, #F2E0B4, #E2C688); color: var(--nv-on-gold); transform: translateY(-1px); }
+.nv-r1 .btn--discret { background: var(--nv-verre); color: var(--nv-text); border-color: var(--nv-trait); }
+.nv-r1 .btn--discret:hover { background: color-mix(in srgb, var(--nv-theme-glow) 22%, var(--nv-theme-surface)); color: var(--nv-text); border-color: var(--nv-theme-accent); }
+.nv-r1 .btn--lien { color: var(--nv-theme-accent); }
+.nv-r1 .saisie, .nv-r1 select.saisie, .nv-r1 textarea.saisie { background: color-mix(in srgb, var(--nv-canvas) 70%, var(--nv-theme-surface)); border-color: var(--nv-border); color: var(--nv-text); border-radius: 14px; }
+.nv-r1 .puce { border-radius: var(--nv-radius-pill); background: var(--nv-verre); border: 1px solid var(--nv-trait); color: var(--nv-text); }
+.nv-r1 .puce[aria-current="page"] { background: linear-gradient(180deg, #E9D3A0, var(--nv-gold)); color: var(--nv-on-gold); border-color: var(--nv-gold-dark); }
+.nv-r1 .option > span { border-radius: 14px; background: var(--nv-verre); border-color: var(--nv-border); color: var(--nv-text); }
+.nv-r1 .option input:checked + span { background: color-mix(in srgb, var(--nv-theme-glow) 24%, var(--nv-theme-surface)); border-color: var(--nv-gold); color: var(--nv-text); box-shadow: inset 0 0 0 1px var(--nv-gold), 0 0 24px -8px var(--nv-halo); }
+.nv-r1 .option input:focus-visible + span { outline: 3px solid var(--nv-focus); outline-offset: 2px; }
+.nv-r1 .surtitre, .nv-r1 .carte-produit .categorie { color: var(--nv-theme-accent); }
+
+/* ---------- 4. BEAUTY et AFFILIATION : en-tête, navigation ---------- */
+.nv-r1 .b-entete, .nv-r1 .w-haut { background: var(--nv-theme-atmosphere); border-bottom-color: var(--nv-trait); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nv-r1 .b-entete { background: color-mix(in srgb, var(--nv-theme-atmosphere) 84%, transparent); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
 }
-.nv-r1[data-nv-theme="affiliation"] .b-principal .carte,
-.nv-r1[data-nv-theme="workshop"] .w-contenu .carte {
-  background: var(--nv-theme-surface);
-  border-color: var(--nv-border);
-  border-radius: var(--nv-radius-16);
+.nv-r1 .b-entete > .interieur { flex-wrap: nowrap; gap: 10px; }
+.nv-r1 .b-entete .b-logo { flex: 0 0 auto; }
+.nv-r1 .b-nav { flex: 1 1 auto; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 4px; border-radius: var(--nv-radius-pill); background: var(--nv-verre); border: 1px solid var(--nv-trait); }
+.nv-r1 .b-nav::-webkit-scrollbar { display: none; }
+.nv-r1 .b-nav a { white-space: nowrap; border-radius: var(--nv-radius-pill); padding: 8px 11px; color: var(--nv-text); }
+.nv-r1 .b-nav a[aria-current="page"] { background: linear-gradient(180deg, #E9D3A0, var(--nv-gold)); color: var(--nv-on-gold); }
+.nv-r1 .b-recherche { flex: 0 1 220px; min-width: 150px; border-radius: var(--nv-radius-pill); background: var(--nv-verre); border: 1px solid var(--nv-trait); }
+.nv-r1 .b-entete .btn-icone { border-radius: 50%; background: var(--nv-verre); border: 1px solid var(--nv-trait); color: var(--nv-text); }
+.nv-r1 .b-entete .btn-icone[href*="panier"] { background: color-mix(in srgb, var(--nv-theme-glow) 28%, var(--nv-theme-surface)); color: var(--nv-gold); }
+.nv-r1 .b-entete .btn-icone[aria-current="page"] { border-color: var(--nv-gold); color: var(--nv-gold); }
+.nv-r1 .b-annonce, .nv-r1[data-nv-theme="beauty"] .b-annonce { background: var(--nv-theme-surface); }
+@media (max-width: 899.98px) { .nv-r1 .b-nav, .nv-r1 .b-entete .b-recherche { display: none; } }
+
+/* Barre flottante mobile (B01–B06 : Accueil · Boutique · Concierge · Mon espace). Elle n'existe que dans le HTML. */
+.nv-barre { display: none; }
+@media (max-width: 899.98px) {
+  .nv-barre { display: flex; position: fixed; z-index: 30; inset-inline: 12px; bottom: max(10px, env(safe-area-inset-bottom)); gap: 2px; padding: 6px;
+    border-radius: var(--nv-radius-pill); background: var(--nv-verre); border: 1px solid var(--nv-trait); box-shadow: 0 14px 36px -10px #000; }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .nv-barre { -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); } }
+  .nv-barre a { flex: 1 1 0; display: grid; justify-items: center; gap: 2px; min-height: 48px; padding: 6px 4px; border-radius: var(--nv-radius-pill); color: var(--nv-text); font-size: .75rem; font-weight: 700; text-decoration: none; }
+  .nv-barre a[aria-current="page"] { background: linear-gradient(180deg, #E9D3A0, var(--nv-gold)); color: var(--nv-on-gold); }
+  body.nv-r1[data-nv-theme="beauty"], body.nv-r1[data-nv-theme="affiliation"] { padding-bottom: 84px; }
+  body.nv-r1:has(.barre-achat) .nv-barre { display: none; }
 }
-.nv-r1[data-nv-theme="affiliation"] .b-principal > .colonne-etroite > .titre-edito {
-  color: var(--nv-theme-accent);
+
+/* ---------- 5. BEAUTY : accueil (B01), catalogue (B02, B07, B08), fiche (B03) ---------- */
+.nv-r1 .ouverture { border-radius: var(--nv-radius-24); border: 1px solid var(--nv-trait); background: linear-gradient(150deg, var(--nv-canvas), var(--nv-theme-atmosphere) 70%); box-shadow: 0 30px 80px -40px var(--nv-halo); }
+.nv-r1 .ouverture .titre-edito em { color: var(--nv-gold); }
+.nv-r1 .ouverture-visuel { border-radius: var(--nv-radius-24); border: 1px solid var(--nv-trait); }
+.nv-r1 .titre-trait::after { background: var(--nv-gold-dark); }
+.nv-r1 .carte-produit { background: var(--nv-theme-surface); border-color: var(--nv-trait); border-radius: 20px; overflow: hidden; transition: transform var(--nv-d-3) ease, box-shadow var(--nv-d-3) ease, border-color var(--nv-d-2) ease; }
+.nv-r1 .carte-produit:hover { box-shadow: 0 26px 50px -22px var(--nv-halo); border-color: var(--nv-theme-accent); }
+.nv-r1 .carte-produit .nom, .nv-r1 .carte-produit .format { color: var(--nv-text); }
+.nv-r1 .carte-produit:hover .nom { color: var(--nv-gold); }
+.nv-r1 .carte-produit .prix { color: var(--nv-gold); }
+.nv-r1 .carte-produit .favori-bouton { background: var(--nv-verre); border: 1px solid var(--nv-trait); border-radius: 50%; }
+.nv-r1 .univers a { background: var(--nv-theme-surface); border: 1px solid var(--nv-trait); border-radius: var(--nv-radius-24); }
+.nv-r1 .bandeau-paiement { background: var(--nv-theme-surface); border: 1px solid var(--nv-trait); border-radius: var(--nv-radius-24); }
+.nv-r1 .entete-boutique .titre-edito { color: var(--nv-gold); }
+.nv-r1 .catalogue-disposition .filtres { background: var(--nv-verre); border: 1px solid var(--nv-trait); border-radius: var(--nv-radius-24); padding: 18px; }
+.nv-r1 .fiche .galerie > .visuel, .nv-r1 .fiche .galerie .visuel-bouton { border: 1px solid var(--nv-trait); border-radius: var(--nv-radius-24); overflow: hidden; }
+.nv-r1 .fiche .prix, .nv-r1 .fiche .prix-fiche { color: var(--nv-gold); }
+.nv-r1 .barre-achat { background: var(--nv-theme-atmosphere); border-top: 1px solid var(--nv-trait); }
+
+/* ---------- 6. BEAUTY : panier (B10) et commande (B04), compte (B05), assistant (B06) ---------- */
+.nv-r1 .etapes { gap: 0; }
+.nv-r1 .etapes li { padding: 6px 14px; border: 1px solid var(--nv-trait); border-radius: var(--nv-radius-pill); background: var(--nv-verre); color: var(--nv-muted); }
+.nv-r1 .etapes li + li { margin-inline-start: 18px; position: relative; }
+.nv-r1 .etapes li + li::before { position: absolute; inset-inline-end: 100%; top: 50%; width: 18px; background: var(--nv-trait); }
+.nv-r1 .etapes [aria-current="step"] { background: linear-gradient(180deg, #E9D3A0, var(--nv-gold)); border-color: var(--nv-gold-dark); color: var(--nv-on-gold); }
+.nv-r1 .etapes .fait { color: var(--nv-success); }
+.nv-r1 .bloc-etape, .nv-r1 .recap, .nv-r1 .ligne-panier { background: var(--nv-theme-surface); border: 1px solid var(--nv-trait); border-radius: var(--nv-radius-24); }
+.nv-r1 .ligne-panier { border-radius: 20px; }
+.nv-r1 .bloc-etape .rang { background: linear-gradient(180deg, #E9D3A0, var(--nv-gold)); color: var(--nv-on-gold); }
+.nv-r1 .recap { box-shadow: 0 24px 60px -34px var(--nv-halo); }
+.nv-r1 .espace-compte .menu-compte { background: var(--nv-verre); border: 1px solid var(--nv-trait); border-radius: var(--nv-radius-24); padding: 12px; }
+.nv-r1 .espace-compte .menu-compte a { border-radius: 14px; color: var(--nv-text); }
+.nv-r1 .espace-compte .menu-compte a[aria-current="page"] { background: linear-gradient(180deg, #E9D3A0, var(--nv-gold)); color: var(--nv-on-gold); }
+.nv-r1 .espace-compte .contenu-compte .carte, .nv-r1 .espace-compte .contenu-compte .panneau, .nv-r1 .b-principal .carte, .nv-r1 .b-principal .panneau { background: var(--nv-theme-surface); border: 1px solid var(--nv-trait); border-radius: var(--nv-radius-24); }
+.nv-r1 .avis { border-radius: 16px; }
+.nv-r1 .b-pied { background: var(--nv-theme-atmosphere); border-top: 1px solid var(--nv-trait); }
+.nv-r1 .b-pied .reassurance li { border-radius: 16px; }
+
+/* ---------- 7. AFFILIATION (A01–A05, hôte BEAUTY /affilies/) ---------- */
+.nv-r1[data-nv-theme="affiliation"] .b-principal .colonne-etroite { max-width: none; }
+.nv-r1[data-nv-theme="affiliation"] .titre-edito { color: var(--nv-theme-accent); }
+.nv-r1[data-nv-theme="affiliation"] .b-principal .pile.colonne-etroite > .onglets { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border: 1px solid var(--nv-trait); border-radius: var(--nv-radius-pill); background: var(--nv-verre); border-bottom: 1px solid var(--nv-trait); }
+.nv-r1[data-nv-theme="affiliation"] .onglets a { border-radius: var(--nv-radius-pill); border: 0; color: var(--nv-text); }
+.nv-r1[data-nv-theme="affiliation"] .onglets a[aria-current="page"] { background: linear-gradient(180deg, #E9D3A0, var(--nv-gold)); color: var(--nv-on-gold); }
+@media (min-width: 1000px) {
+  .nv-r1[data-nv-theme="affiliation"] .b-principal .pile.colonne-etroite:has(> .onglets) { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px 32px; align-items: start; }
+  .nv-r1[data-nv-theme="affiliation"] .b-principal .pile.colonne-etroite:has(> .onglets) > .onglets { grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 96px; flex-direction: column; flex-wrap: nowrap; border-radius: var(--nv-radius-24); padding: 10px; }
+  .nv-r1[data-nv-theme="affiliation"] .pile.colonne-etroite > :not(.onglets) { grid-column: 2; }
+  .nv-r1[data-nv-theme="affiliation"] .onglets a { border-radius: 14px; }
 }
-.nv-r1[data-nv-theme="affiliation"] .b-principal .onglets a[aria-current="page"],
-.nv-r1[data-nv-theme="workshop"] .w-lateral .w-menu a[aria-current="page"] {
-  background: var(--nv-theme-surface);
-  color: var(--nv-theme-accent);
-  border-left-color: var(--nv-theme-accent);
+.nv-r1[data-nv-theme="affiliation"] .b-principal .carte, .nv-r1[data-nv-theme="affiliation"] .b-principal .panneau, .nv-r1[data-nv-theme="affiliation"] .b-principal fieldset { background: var(--nv-theme-surface); border: 1px solid var(--nv-trait); border-radius: var(--nv-radius-24); box-shadow: 0 24px 60px -36px var(--nv-halo); }
+.nv-r1[data-nv-theme="affiliation"] .b-principal table { border-collapse: separate; border-spacing: 0; }
+.nv-r1[data-nv-theme="affiliation"] .b-principal th { color: var(--nv-theme-accent); }
+/* A01 — page de présentation : la colonne devient un héros sans chiffre ni engagement non validé. */
+.nv-r1[data-nv-theme="affiliation"] .nv-heros { padding: clamp(20px, 4vw, 44px); border: 1px solid var(--nv-trait); border-radius: var(--nv-radius-24); background: linear-gradient(150deg, var(--nv-canvas), var(--nv-theme-atmosphere) 65%); box-shadow: 0 30px 80px -40px var(--nv-halo); }
+.nv-r1 .nv-grille-atouts { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: 18px 0; padding: 0; list-style: none; }
+.nv-r1 .nv-grille-atouts li { padding: 16px; border: 1px solid var(--nv-trait); border-radius: 20px; background: var(--nv-verre); }
+.nv-r1 .nv-grille-atouts strong { display: block; color: var(--nv-gold); margin-bottom: 4px; }
+
+/* ---------- 8. WORKSHOP (W01–W08, A06) ---------- */
+.nv-r1[data-nv-theme="workshop"] .w-lateral { background: var(--nv-theme-atmosphere); border-color: var(--nv-trait); }
+.nv-r1[data-nv-theme="workshop"] .w-lateral .w-menu a { border-radius: 14px; }
+.nv-r1[data-nv-theme="workshop"] .w-lateral .w-menu a[aria-current="page"] { background: color-mix(in srgb, var(--nv-theme-glow) 24%, var(--nv-theme-surface)); color: var(--nv-theme-accent); border-left-color: var(--nv-gold); box-shadow: 0 0 26px -10px var(--nv-halo); }
+.nv-r1[data-nv-theme="workshop"] .w-haut { border-bottom: 1px solid var(--nv-trait); }
+.nv-r1[data-nv-theme="workshop"] .w-contenu .carte, .nv-r1[data-nv-theme="workshop"] .w-contenu .panneau { background: var(--nv-theme-surface); border: 1px solid var(--nv-trait); border-radius: var(--nv-radius-24); }
+.nv-r1[data-nv-theme="workshop"] .w-contenu .indicateur { background: linear-gradient(160deg, var(--nv-theme-surface), color-mix(in srgb, var(--nv-theme-glow) 16%, var(--nv-theme-surface))); border: 1px solid var(--nv-trait); border-radius: 20px; transition: transform var(--nv-d-2) ease, box-shadow var(--nv-d-2) ease; }
+.nv-r1[data-nv-theme="workshop"] .w-contenu .indicateur:hover { box-shadow: 0 20px 44px -26px var(--nv-halo); }
+.nv-r1[data-nv-theme="workshop"] .w-contenu .indicateur .valeur { color: var(--nv-gold); }
+.nv-r1[data-nv-theme="workshop"] .w-contenu .indicateur .libelle { color: var(--nv-theme-accent); }
+.nv-r1[data-nv-theme="workshop"] .w-contenu .indicateur.alerte { border-color: var(--nv-danger); }
+.nv-r1[data-nv-theme="workshop"] .w-contenu .indicateur.attention { border-color: var(--nv-warning); }
+.nv-r1[data-nv-theme="workshop"] .w-contenu .tableau-cadre, .nv-r1[data-nv-theme="workshop"] .w-contenu .tableau { border-radius: 20px; }
+.nv-r1[data-nv-theme="workshop"] .w-contenu .tableau thead th { background: color-mix(in srgb, var(--nv-theme-glow) 14%, var(--nv-theme-surface)); color: var(--nv-theme-accent); }
+.nv-r1[data-nv-theme="workshop"] .w-titre h1 { color: var(--nv-light); }
+.nv-r1[data-nv-theme="workshop"] .w-connexion .boite { box-shadow: 0 40px 90px -40px var(--nv-halo), inset 0 0 0 1px color-mix(in srgb, var(--nv-gold) 25%, transparent); }
+.nv-r1 .nv-note-simulation { display: inline-flex; gap: 8px; padding: 4px 12px; border-radius: var(--nv-radius-pill); border: 1px solid var(--nv-warning); color: var(--nv-warning); font-size: .8125rem; font-weight: 700; }
+
+/* ---------- 9. Superpositions accessibles (B07 recherche, B08 filtres, B09 aperçu, B10 panier) ---------- */
+dialog.nv-sup { padding: 0; border: 1px solid var(--nv-trait, #746D79); border-radius: 24px; color: #F5F1EA; background: #1C1B22; box-shadow: 0 40px 100px -30px #000; max-width: min(46rem, 96vw); width: 100%; max-height: min(88vh, 46rem); overflow: auto; }
+dialog.nv-sup::backdrop { background: rgba(10, 8, 14, .72); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { dialog.nv-sup::backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); } }
+dialog.nv-sup[open] { animation: nv-sup-entree var(--nv-d-3, 280ms) ease-out both; }
+dialog.nv-sup.nv-sup--haut { margin-block-start: 6vh; }
+dialog.nv-sup.nv-sup--tiroir { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; max-width: min(30rem, 100vw); border-radius: 24px 0 0 24px; animation-name: nv-sup-lateral; }
+dialog.nv-sup.nv-sup--gauche { margin: 0 auto 0 0; border-radius: 0 24px 24px 0; animation-name: nv-sup-lateral-g; }
+.nv-sup__tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--nv-trait, #746D79); position: sticky; top: 0; background: inherit; z-index: 1; }
+.nv-sup__tete h2 { font-family: var(--titre); font-size: 1.25rem; margin: 0; }
+.nv-sup__corps { padding: 18px 20px 24px; display: grid; gap: 16px; }
+.nv-sup__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.nv-sup__liste a { display: flex; justify-content: space-between; gap: 10px; min-height: 44px; align-items: center; padding: 8px 14px; border: 1px solid var(--nv-trait, #746D79); border-radius: 14px; color: #F5F1EA; text-decoration: none; }
+.nv-sup__liste a:hover { border-color: #D8B978; }
+.nv-sup__champ { display: flex; gap: 8px; align-items: center; }
+.nv-sup__champ input { flex: 1; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid #746D79; background: #101014; color: #F5F1EA; font: inherit; }
+.nv-sup__vide { color: #C2BBC5; }
+.nv-apercu { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) { .nv-apercu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.nv-apercu img { width: 100%; height: auto; border-radius: 18px; border: 1px solid #746D79; background: #101014; }
+.nv-apercu .prix { color: #D8B978; font-weight: 800; font-size: 1.25rem; }
+body.nv-sup-ouverte { overflow: hidden; }
+@keyframes nv-sup-entree { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes nv-sup-lateral { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes nv-sup-lateral-g { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+/* Bouton « Filtres » du bureau (B08) : le tiroir remplace la colonne latérale quand JavaScript est actif. */
+.nv-r1 .nv-ouvre-filtres { display: none; }
+
+/* ---------- 10. Mouvement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .nv-r1 *, .nv-r1 *::before, .nv-r1 *::after, dialog.nv-sup, dialog.nv-sup[open] { animation: none !important; transition: none !important; }
+  .nv-r1 .carte-produit:hover, .nv-r1 .btn:hover { transform: none; }
 }
-.nv-r1[data-nv-theme="workshop"] .w-lateral {
-  background: var(--nv-theme-atmosphere);
-  border-color: var(--nv-border);
+body.nv-r1[data-animations="reduites"] *, body.nv-r1[data-animations="reduites"] dialog.nv-sup[open] { animation: none !important; transition: none !important; }
+@media (forced-colors: active) {
+  .nv-r1 .btn, .nv-r1 .puce, .nv-r1 .carte-produit, .nv-r1 .b-nav a[aria-current="page"] { border: 1px solid ButtonText; }
 }
-.nv-r1[data-nv-theme="workshop"] .w-connexion {
-  background: radial-gradient(ellipse at 70% 0%, var(--nv-theme-surface), var(--nv-canvas) 75%);
-}
-.nv-r1[data-nv-theme="workshop"] .w-connexion .boite {
-  background: var(--nv-theme-surface);
-  border-color: var(--nv-border);
-  border-radius: var(--nv-radius-24);
-}
-/* Le prototype R1 et ses données fictives ne sont pas importés.
-   Les animations et préférences de réduction existantes restent intactes. */
+
+/* ---------- 11. Détails de superposition (B08/B09) ---------- */
+.nv-r1 .catalogue-disposition.nv-filtres-tiroir { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { html.nv-js .nv-r1 .nv-ouvre-filtres { display: inline-flex; justify-self: start; } }
+.nv-r1 .carte-produit { position: relative; }
+.nv-r1 .nv-apercu-bouton { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; opacity: 0; transition: opacity var(--nv-d-2) ease; }
+.nv-r1 .carte-produit:hover .nv-apercu-bouton, .nv-r1 .nv-apercu-bouton:focus-visible { opacity: 1; }
+@media (hover: none) { .nv-r1 .nv-apercu-bouton { opacity: 1; } }
+dialog.nv-sup .filtres { background: transparent; padding: 0; display: grid; }
+dialog.nv-sup .filtres.panneau-mobile { position: static; }
+dialog.nv-sup .nv-sup__corps > .colonnes-achat, dialog.nv-sup .colonnes-achat { grid-template-columns: minmax(0, 1fr); }
+
+.nv-apercu__info { display: grid; gap: 10px; align-content: start; }
+
+/* B02 — sans colonne latérale (tiroir de filtres), la grille reprend la pleine largeur. */
+.nv-r1 .nv-puces-page { display: none; }
+.nv-r1 .nv-filtres-tiroir .nv-puces-page { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 4px 12px; }
+@media (min-width: 1200px) { .nv-r1 .catalogue-disposition.nv-filtres-tiroir .grille-produits { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1500px) { .nv-r1 .catalogue-disposition.nv-filtres-tiroir .grille-produits { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* ---------- 12. Correctifs de composition constatés en baseline R2 ---------- */
+/* .tuiles / .tuile (finance, fidélité, analytics…) n'avaient aucune règle : liste à puces non stylée. */
+.nv-r1 .tuiles { list-style: none; margin-inline: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.nv-r1 .tuile { margin: 0; padding: 16px 18px; border-radius: 20px; border: 1px solid var(--nv-trait); background: linear-gradient(160deg, var(--nv-theme-surface), color-mix(in srgb, var(--nv-theme-glow) 14%, var(--nv-theme-surface))); display: grid; gap: 6px; align-content: start; min-width: 0; }
+.nv-r1 .tuile .surtitre { margin: 0; }
+.nv-r1 .tuile .num { margin: 0; color: var(--nv-gold); overflow-wrap: anywhere; }
+/* États désactivés : jamais présentés comme une action disponible (A04 « Retirer (non disponible) »). */
+.nv-r1 .btn[disabled], .nv-r1 .btn[aria-disabled="true"] { background: transparent; border: 1px dashed var(--nv-border); color: var(--nv-muted); box-shadow: none; transform: none; cursor: not-allowed; }
+.nv-r1 .b-principal { padding-top: 20px; }
+.nv-r1[data-nv-scene="entree"] .b-principal { padding-top: 0; }

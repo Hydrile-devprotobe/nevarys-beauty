@@ -1,0 +1,127 @@
+"""LOT R2 : contrat d'intégration visuelle — thèmes par hôte et par route, couche CSS bornée, superpositions sans
+régression (repli sans JavaScript), budget d'octets, isolation d'A06 et second facteur sur les écrans protégés."""
+
+import gzip
+import re
+from pathlib import Path
+
+from django.test import SimpleTestCase, TestCase
+
+from accounts.roles import DIRECTION
+from accounts.tests.outils import client_beauty, client_workshop, connecter, creer_compte
+from affiliation.tests.outils import MDP, actif, ouvrir
+
+RACINE = Path(__file__).resolve().parents[2]
+CSS = RACINE / "static" / "css" / "nevarys-r2.css"
+JS = RACINE / "static" / "js" / "r2.js"
+PREFIXES = (".nv-r1", "body.nv-r1", "html.nv-js", "dialog.nv-sup", "body.nv-sup-ouverte", ".nv-", "from", "to")
+
+
+def selecteurs(texte):
+    """Sélecteurs de premier niveau (et de @media/@supports) de la feuille, commentaires retirés."""
+    texte = re.sub(r"/\*.*?\*/", "", texte, flags=re.S)
+    sortie, profondeur, tampon = [], 0, ""
+    for c in texte:
+        if c == "{":
+            prelude = tampon.strip()
+            tampon = ""
+            profondeur += 1
+            if not prelude.startswith("@"):
+                sortie.extend(s.strip() for s in prelude.split(",") if s.strip())
+        elif c == "}":
+            profondeur -= 1
+            tampon = ""
+        elif c == ";" and profondeur == 0:
+            tampon = ""
+        else:
+            tampon += c
+    return sortie
+
+
+class CoucheCssBornee(SimpleTestCase):
+    def test_aucun_selecteur_global(self):
+        hors = [s for s in selecteurs(CSS.read_text("utf-8")) if not s.startswith(PREFIXES)]
+        self.assertEqual(hors, [], "tout sélecteur R2 doit être borné à .nv-r1 / .nv-* (retour arrière par couche)")
+
+    def test_pas_de_ressource_externe_ni_import(self):
+        css = CSS.read_text("utf-8")
+        self.assertNotRegex(css, r"@import|https?://|url\(")
+        for m in re.finditer(r"[^{}]*\{[^{}]*!important[^{}]*\}", css):
+            self.assertIn("animation", m.group(0), "!important réservé à la coupure du mouvement")
+
+    def test_budget_octets_ajoutes(self):
+        taille = sum(len(gzip.compress(f.read_bytes(), 9)) for f in (CSS, JS))
+        self.assertLess(taille, 35 * 1024, f"budget R2 : CSS+JS ajoutés ≤ 35 Kio gzip, mesuré {taille} o")
+
+    def test_javascript_sans_api_dangereuse(self):
+        js = JS.read_text("utf-8")
+        for interdit in (
+            "innerHTML",
+            "outerHTML",
+            "insertAdjacentHTML",
+            "document.write",
+            "eval(",
+            "new Function",
+            "XMLHttpRequest",
+        ):
+            self.assertNotIn(interdit, js)
+        self.assertNotRegex(js, r"https?://")  # aucun appel hors de l'origine
+        self.assertNotIn(".style.", js)  # CSP : styles par classes uniquement
+
+    def test_durees_de_mouvement_autorisees(self):
+        css = CSS.read_text("utf-8")
+        for d in re.findall(r"--nv-d-\d:\s*(\d+)ms", css):
+            self.assertIn(int(d), (120, 200, 280, 500))
+
+
+class ThemesParRoute(TestCase):
+    def test_beauty_entree_noir_or_et_boutique_rose(self):
+        n = client_beauty()
+        accueil = n.get("/").content.decode()
+        self.assertIn('data-nv-theme="beauty"', accueil)
+        self.assertIn('data-nv-scene="entree"', accueil)
+        boutique = n.get("/boutique/").content.decode()
+        self.assertIn('data-nv-theme="beauty"', boutique)
+        self.assertNotIn("data-nv-scene", boutique)
+
+    def test_affiliation_sur_beauty_et_workshop_sur_son_hote(self):
+        ouvrir()
+        self.assertIn('data-nv-theme="affiliation"', client_beauty().get("/affilies/").content.decode())
+        self.assertIn('data-nv-theme="workshop"', client_workshop().get("/comptes/connexion/").content.decode())
+
+    def test_feuille_et_script_charges_sur_beauty_seulement_pour_les_superpositions(self):
+        self.assertContains(client_beauty().get("/boutique/"), "js/r2.js")
+        self.assertNotContains(client_workshop().get("/comptes/connexion/"), "js/r2.js")
+        self.assertContains(client_workshop().get("/comptes/connexion/"), "css/nevarys-r2.css")
+
+
+class SuperpositionsRepliSansJs(TestCase):
+    def test_le_html_serveur_porte_les_reperes_reels(self):
+        page = client_beauty().get("/boutique/").content.decode()
+        self.assertIn('id="filtres-catalogue"', page)  # filtres latéraux réels (repli sans JS)
+        self.assertIn('data-r2-ouvrir="filtres"', page)
+        self.assertIn('class="nv-barre"', page)
+        for chemin in ('href="/"', 'href="/boutique/"', 'href="/assistant/"'):
+            self.assertIn(chemin, page.split('class="nv-barre"', 1)[1])
+        self.assertIn('href="/panier/"', page)  # le panier reste une vraie page
+        self.assertNotRegex(page, r"€|\bEUR\b")  # montants en FCFA/XAF uniquement
+
+
+class IsolationEtSecondFacteur(TestCase):
+    def test_a06_absente_de_beauty_et_ecran_w_refuse_sans_second_facteur(self):
+        direction = creer_compte(email="r2.direction@nevarys.test", role=DIRECTION)
+        ouvrir()
+        affilie = actif(direction)
+        nav = client_beauty()
+        nav.post("/affilies/connexion/", {"email": affilie.email, "mot_de_passe": MDP})
+        for chemin in ("/affilies/liste/", "/affilies/anomalies/", "/finance/commissions/"):
+            self.assertEqual(nav.get(chemin).status_code, 404, chemin)  # aucune vue d'administration sur BEAUTY
+        # Mot de passe seul (second facteur non validé) : les écrans WORKSHOP restent fermés, A06 comprise.
+        w = client_workshop()
+        w.post("/comptes/connexion/", {"username": direction.email, "password": "Prune-et-Or-2026!"})
+        for chemin in ("/", "/affilies/", "/finance/", "/securite/", "/catalogue/"):
+            r = w.get(chemin)
+            self.assertEqual(r.status_code, 302, chemin)
+            self.assertIn("/comptes/", r["Location"])
+        connecter(w, direction)  # puis code TOTP : accès accordé
+        self.assertEqual(w.get("/affilies/").status_code, 200)

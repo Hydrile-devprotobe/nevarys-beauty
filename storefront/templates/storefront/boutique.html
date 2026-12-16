@@ -5,6 +5,7 @@
 {% block contenu %}
 <div class="b-section entete-boutique"><h1 class="titre-edito t-xl">{% if categorie %}{{ categorie.nom }}{% else %}{% translate "Boutique" %}{% endif %}</h1></div>
 <div class="catalogue-disposition">
+  <button type="button" class="btn btn--discret nv-ouvre-filtres" data-r2-ouvrir="filtres" aria-haspopup="dialog">{% include "includes/icone.html" with nom="reglages" %}{% translate "Filtres" %}</button>
   <button type="button" class="btn btn--discret bouton-panneau" data-panneau="filtres-catalogue">{% include "includes/icone.html" with nom="reglages" %}{% translate "Filtres et tri" %}</button>
   <form id="filtres-catalogue" class="filtres panneau-mobile" tabindex="-1" method="get" action="{% url 'boutique' %}" role="search" aria-label="{% translate 'Filtrer le catalogue' %}">
     {% if categorie %}<input type="hidden" name="cat" value="{{ categorie.slug }}">{% endif %}
@@ -24,6 +25,10 @@
     <button type="button" class="btn btn--discret bouton-panneau" data-panneau-fermer>{% translate "Fermer" %}</button>
   </form>
   <section aria-labelledby="titre-resultats">
+    <nav class="puces nv-puces-page" aria-label="{% translate 'Catégories' %}">
+      <a class="puce" href="{% url 'boutique' %}"{% if not categorie %} aria-current="page"{% endif %}>{% translate "Tout" %}</a>
+      {% for c in categories_nav %}<a class="puce" href="{% url 'boutique' %}?cat={{ c.slug }}"{% if categorie == c %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}
+    </nav>
     {% if tri == "meilleures-ventes" %}<p class="petit texte-sourdine">{% blocktranslate %}Classement selon les quantités vendues au cours des {{ jours_ventes }} derniers jours (commandes payées uniquement).{% endblocktranslate %}</p>{% endif %}
     <h2 id="titre-resultats" class="compte-resultats">{% blocktranslate count n=produits|length %}{{ n }} article{% plural %}{{ n }} articles{% endblocktranslate %}</h2>
     {% if produits %}<ul class="grille-produits marge-haut">{% for p in produits %}{% include "storefront/_carte.html" %}{% endfor %}</ul>
