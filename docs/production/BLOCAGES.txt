@@ -122,3 +122,6 @@ B-24  NOUVEAU  Exploitation réelle : décisions Q1–Q22, avis avocat et expert
 
 --- LOT 08 (2026-12-14) ---
 B-17  OUVERT  Hébergement : aucune cible Google Cloud accessible ; démarches du propriétaire dans docs/lot08/A_PREPARATION_ET_DEMARCHES.md §1.
+
+--- LOT R2 (2026-12-16) ---
+B-25  OUVERT  Validation humaine R2 (lecteur d'écran, appareils réels, propriétaire) et arbitrage des écarts de la grille : requis avant clôture. Médias 360 et données de maquette non fournis.

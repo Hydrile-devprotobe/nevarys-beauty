@@ -1,5 +1,5 @@
 # ruff: noqa: E501
-"""LOT R2 — registre des 24 interfaces (INVENTAIRE_24_INTERFACES.csv) et matrice de recette (MATRICE_RECETTE_R2.csv).
+"""LOT R2 — registre des 24 interfaces (INVENTAIRE_24_INTERFACES.csv) et applicabilité des tests (APPLICABILITE_TESTS_PAR_INTERFACE.csv).
 
     python3 -I scripts/r2/inventaire.py docs/production/rapports/LOT_R2
 
@@ -363,7 +363,7 @@ def main(dossier):
                 "PASS" if ligne[0] == "B10" else "ÉCART À ARBITRER"
             )  # une page qui ne reçoit que le thème n'est pas PASS (T02)
             w.writerow([*ligne, "2 (bureau + 390 px)", "0 violation", "voir RAPPORT_PERFORMANCE_ACCESSIBILITE_R2.md"])
-    with (d / "MATRICE_RECETTE_R2.csv").open("w", newline="", encoding="utf-8-sig") as f:
+    with (d / "APPLICABILITE_TESTS_PAR_INTERFACE.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["id", *TESTS])
         for ligne in LIGNES:

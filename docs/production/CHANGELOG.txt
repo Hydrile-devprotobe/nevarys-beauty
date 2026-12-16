@@ -128,3 +128,8 @@ LOT 08 (2026-12-14)
   + Caddy : accès restreint par défaut ; compose.prod.yml : NEVARYS_ACCES, NEVARYS_ACCES_IPS ; initialiser-recette.sh.
   + roles_sql : UPDATE(code) sur commissions_compte (verrou de ligne) ; tâches financières planifiées (deploy/scripts/tache-financiere.sh, unités systemd).
   + compose.yaml : drapeaux de simulation locale ; scripts/lot08/ (recette_locale.sh, verifier_deploiement_local.sh) ; docs/lot08/ ; index.html.
+
+LOT R2 (2026-12-16)
+  + static/css/nevarys-r2.css (couche .nv-r1, thèmes V02), static/js/r2.js (recherche, filtres, aperçu, panier en <dialog>), gabarits de base, héros A01, tuiles Workshop.
+  + scripts/r2/ (captures, axe, contrastes, clavier, perf, registre) ; core/tests/test_r2.py ; docs/production/rapports/LOT_R2/.
+  - Aucun changement de modèle, migration, route, permission, dépendance ni configuration de déploiement.

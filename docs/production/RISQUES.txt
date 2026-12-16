@@ -311,3 +311,8 @@ R-74  NOUVEAU  Recette en ligne non déployée : tâches planifiées, supervisio
 R-75  CORRIGÉ  Workflows pouvant viser la VM V7 par valeur par défaut : supprimé (fail-closed).
 R-76  CORRIGÉ  Verrou des comptes impossible sous le rôle de moindre privilège (retraits) : droit de colonne minimal, testé avec l'identité réelle.
 R-73, R-37, R-53, R-46/47/49/51/52/54/56/59/60/62/65/66/67 : INCHANGÉS. Aucune conformité légale, fiscale, WCAG ou de sécurité n'est revendiquée. Production NON prête.
+R-77  NOUVEAU  Fidélité visuelle partielle : 23/24 écarts de composition à arbitrer (médias et données réels absents). Aucune fonction fictive ajoutée.
+R-78  NOUVEAU  Accessibilité : lecteur d'écran, appareils réels, hover/focus exhaustifs NON RÉALISÉS ; cibles < 44 px au bureau (exception documentée).
+R-79  NOUVEAU  Performance : LCP de laboratoire 4,9–9,1 s au profil 50 Ko/s (LOT 08 : 4,2–8,3 s) ; surcoût R2 ≈ 9,4 Kio gzip ; aucune mesure de terrain.
+R-80  NOUVEAU  Mécanisme du CLS=1 (overflow:hidden sur .carte-produit) non élucidé : toute règle similaire doit être remesurée.
+R-81  NOUVEAU  bandit B104 (core/reseau.py:24, hors diff R2) à revoir. R-73, R-37 et antérieurs : INCHANGÉS. Production NON prête.

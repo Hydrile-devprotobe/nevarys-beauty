@@ -1,25 +1,27 @@
-﻿id;T01;T02;T03;T04;T05;T06;T07
-B01;oui;oui;oui;oui;non;oui;oui
-B02;oui;oui;oui;oui;non;oui;oui
-B03;oui;oui;oui;oui;non;oui;oui
-B04;oui;oui;oui;oui;non;oui;oui
-B05;oui;oui;oui;oui;non;oui;oui
-B06;oui;oui;oui;oui;non;oui;oui
-B07;oui;oui;oui;oui;non;oui;oui
-B08;oui;oui;oui;oui;non;oui;oui
-B09;oui;oui;oui;oui;non;oui;oui
-B10;oui;oui;oui;oui;non;oui;oui
-A01;oui;oui;oui;non;oui;oui;oui
-A02;oui;oui;oui;non;oui;oui;oui
-A03;oui;oui;oui;non;oui;oui;oui
-A04;oui;oui;oui;non;oui;oui;oui
-A05;oui;oui;oui;non;oui;oui;oui
-A06;oui;oui;oui;non;oui;oui;oui
-W01;oui;oui;oui;oui;oui;oui;oui
-W02;oui;oui;oui;oui;oui;oui;oui
-W03;oui;oui;oui;oui;oui;oui;oui
-W04;oui;oui;oui;oui;oui;oui;oui
-W05;oui;oui;oui;oui;oui;oui;oui
-W06;oui;oui;oui;oui;oui;oui;oui
-W07;oui;oui;oui;oui;oui;oui;oui
-W08;oui;oui;oui;oui;oui;oui;oui
+﻿id;sous_test;commande_ou_scenario;preconditions;environnement;sha;attendu;observe;resultat;preuve;suite
+T01.1;Lint et format;"uv run --frozen ruff check . ; ruff format --check .";uv sync --frozen;local Python 3.13;7b3d47d;aucune erreur;"All checks passed ; 736 fichiers formatés";PASS;"session ; CI job Tests";existante
+T01.2;Vérifications Django, migrations;"manage.py check --fail-level WARNING ; makemigrations --check --dry-run ; migrate";base jetable;CI PostgreSQL 17;7b3d47d;aucun écart;voir CI (job Tests);VOIR CI;run 49742546685;existante
+T01.3;Tests Django complets PostgreSQL;manage.py test --noinput (base test_r2final);PG16 local, rôle superuser local;local PG16;2ebbfe3;tout vert;1621 tests OK, 1 ignoré, 1465 s;PASS;"journal de session ; CI";existante + 10 nouveaux (core/tests/test_r2.py)
+T01.4;Couverture;coverage report --fail-under=85 (CI);job Tests;CI;7b3d47d;≥ 85 %;voir CI;VOIR CI;run 49742546685;existante
+T01.5;Mobile (typecheck, tests);job CI « Client mobile »;aucun fichier mobile modifié;CI;7b3d47d;vert;voir CI;VOIR CI;run 49742546685;existante
+T01.6;Compose, Caddy, ShellCheck;job CI « Déploiement »;aucun fichier de déploiement modifié;CI;7b3d47d;vert;voir CI;VOIR CI;run 49742546685;existante
+T01.7;Parcours navigateur existants;job CI « Parcours navigateur »;—;CI;7b3d47d;vert;voir CI;VOIR CI;run 49742546685;existante
+T01.8;Statiques, CSP, console, sans JS;scripts/r2/controles.js;serveurs d'audit;Chromium local;7b3d47d;0 erreur CSP, 0 ressource externe, 0 script inline;"0 / 0 / 0 ; repli sans JS conforme";PASS;controles.json;nouvelle
+T01.9;Scanners;"pip-audit ; bandit -ll ; detect-secrets (outils isolés)";venv hors dépôt;local;7b3d47d;pas de nouveau défaut;"0 vuln. ; bandit 5 moyens hors R2 (B104 à revoir) ; 0 secret (1 test corrigé)";PASS (réserve B104 hors périmètre);rapport sécurité §3;existante
+T02.1;Captures 24 IDs bureau + 390 px;scripts/r2/capture.js;données fictives;Chromium;7b3d47d;≥ 48 captures;144 captures (6 largeurs × 24);PASS;PREUVES_LOT_R2_captures_et_mesures.zip;nouvelle
+T02.2;Débordement, erreurs aux 6 largeurs;WIDTHS=320,390,768,1024,1440,1920;—;Chromium;7b3d47d;0 débordement;0 débordement, 0 erreur de console, 144/144 HTTP 200;PASS;resultats.json;nouvelle
+T02.3;Grille qualitative par ID;scripts/r2/rapport_fidelite.py;captures + originaux;jugement intégrateur;7b3d47d;PASS / ÉCART / FAIL par critère;1 interface sans écart de composition (B10), 23 écarts à arbitrer, 0 FAIL;ÉCART À ARBITRER;RAPPORT_FIDELITE_R2.md;nouvelle
+T03.1;Isolation A06 et refus sans second facteur;core/tests/test_r2.py::IsolationEtSecondFacteur;—;PG test;7b3d47d;404 sur BEAUTY, 302 avant TOTP;conforme;PASS;test;nouvelle
+T03.2;Permissions par rôle et objets d'autrui;suites existantes affiliation/accounts/workshop;profils fictifs;PG test;2ebbfe3;tout vert;vert dans les 1621;PASS;journal;existante
+T03.3;Host inconnu;curl -H 'Host: evil.example';serveur d'audit;local;7b3d47d;400;400;PASS;session;nouvelle
+T04.1;Réservation, commande, stock, paiement, SAV, concurrence;suites existantes (orders, payments, reservations);PG test;PG16;2ebbfe3;tout vert;vert dans les 1621;PASS;journal;existante
+T05.1;Affiliation, ledger, retraits, rapprochement;suites existantes (affiliation, commissions, retraits);PG test;PG16;2ebbfe3;tout vert, états fermés;"vert ; aucun module financier ouvert";PASS;journal;existante
+T06.1;axe-core WCAG 2.2 AA;scripts/r2/controles.js;—;Chromium;7b3d47d;0 critique/sérieux;0 violation sur 48 analyses;PASS (automatique);controles.json;nouvelle
+T06.2;Contrastes rendus;scripts/r2/contrastes.js + .py;—;Chromium;7b3d47d;≥ 4,5:1 / 3:1;"5182 zones ; 6 signalées, toutes analysées (artefacts) ; 0 défaut confirmé";PASS (réserves);contrastes_resume.json;nouvelle
+T06.3;Clavier, focus non masqué, cibles, reflow;scripts/r2/clavier.js;—;Chromium;7b3d47d;"0 masqué ; cibles ≥ 24 ; reflow";"0 masqué ; 0 < 24 px ; cibles < 44 px au bureau (documenté) ; 0 débordement";PASS (exception 44 px);clavier.json;nouvelle
+T06.4;Lecteur d'écran, tests humains, appareils réels;protocole GUIDE §5;personnes et moyens;—;—;résultats humains;NON RÉALISÉ;NON RÉALISÉ;—;—
+T07.1;Budget octets;test_budget_octets_ajoutes;—;local;7b3d47d;≤ 35 Kio gzip;9,4 Kio gzip;PASS;"test ; rapport perf §1";nouvelle
+T07.2;LCP/CLS/FCP laboratoire ×5;N=5 node scripts/r2/perf.js;390×844, 50 Ko/s, 400 ms, CPU×4;Chromium;7b3d47d;"CLS ≤ 0,1 ; LCP ≤ 2,5 s (objectif terrain)";"CLS 0 ; LCP 4,9–9,1 s (LOT 08 : 4,2–8,3 s)";"CLS PASS ; LCP NON DÉMONTRÉ (labo ≠ terrain)";perf.json, perf_base.json;nouvelle
+T07.3;Latence d'interaction (proxy INP);perf.js interactions;CPU×4;Chromium;7b3d47d;≤ 200 ms;≤ 176 ms;PASS (proxy labo);perf.json;nouvelle
+T07.4;Mesures de terrain, offline/reprise en ligne;—;hôte déployé;—;—;—;NON FAIT (R3);NON FAIT;—;—
+T01.CI;CI de branche sur SHA exact;gh api actions/runs;push autorisé;GitHub Actions;7b3d47d;tous jobs verts;à renseigner dans le rapport final;EN COURS;run 49742546685;existante
