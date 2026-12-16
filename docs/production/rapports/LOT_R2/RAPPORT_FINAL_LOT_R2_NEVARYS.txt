@@ -1,0 +1,69 @@
+NÉVARYS BEAUTY — RAPPORT FINAL LOT R2 « ECOSYSTEM INTEGRATION »
+Date : 2026-12-16
+Auteur : coordinateur unique (aucun relecteur indépendant, aucun test humain)
+
+1. STATUT EXACT
+INTÉGRATION TECHNIQUE ACHEVÉE SOUS RÉSERVES — NON CLÔTURÉ.
+Pourquoi : les 24 interfaces sont intégrées aux vraies vues Django et la CI est verte sur le SHA du code, mais 23 écarts de composition avec les maquettes
+(médias, données ou fonctions réels absents) attendent l'arbitrage du propriétaire, et les contrôles humains obligatoires (lecteur d'écran, appareils réels,
+validation de fidélité) n'ont pas été réalisés.
+
+2. PÉRIMÈTRE ET RÉFÉRENCES
+Dépôt : Hydrile-devprotobe/nevarys-beauty. Branche : refonte/r2-ecosystem-integration (pilote a3b9cf2, base LOT 08 42f1fa8).
+SHA du CODE testé : 7b3d47d. SHA DOCUMENTAIRE final : voir §10 (commit ne contenant que de la documentation, poussé avec [skip ci] : sa CI n'est PAS exécutée).
+Source : ZIP R1 V02 (SHA-256 45fa4298fac9591204e8464932cc77af53808b249c42560e0b55157f0fbfb42e) : 54 sommes valides ; 24 PNG ouverts et lus.
+Aucune fusion, aucun tag, aucune PR, aucun workflow de déploiement lancé, aucun accès VM, aucun secret, aucune activation financière.
+Le suivi du déploiement #24 (V1.1) n'a pas été repris : hors périmètre R2.
+
+3. BILAN DES INTERFACES (intégrées aux vraies vues et testées)
+Beauty 10/10 ; Affiliation 6/6 (A01–A05 sur BEAUTY /affilies/ ; A06 sur l'hôte WORKSHOP uniquement) ; Workshop 8/8 ; total 24/24 (A06 comptée une fois).
+Ne pas confondre avec la fidélité visuelle : 1 interface sans écart de composition (B10), 23 « ÉCART À ARBITRER », 0 FAIL (RAPPORT_FIDELITE_R2.md).
+
+4. RÉALISATIONS (VÉRIFIÉ)
+- static/css/nevarys-r2.css : couche bornée à .nv-r1 (tokens R1 V02, thèmes beauty/affiliation/workshop, scène noir/or de l'accueil), 25,9 Ko brut / 6,1 Ko gzip.
+- static/js/r2.js : B07 recherche, B08 filtres, B09 aperçu rapide, B10 panier en <dialog> natif (focus, Échap, restitution du focus, arrière-plan inerte) ; repli sans JS ;
+  9,5 Ko brut / 3,5 Ko gzip. Total ajouté 9,4 Kio gzip (budget 35).
+- Gabarits : barre flottante mobile, héros A01, bouton Filtres et pastilles, tiroir de filtres en CSS (:target) sans décalage de mise en page, icône de recherche entre 900 et 1359 px
+  (le champ historique y est masqué), correctif .tuiles/.tuile (liste non stylée constatée en baseline), boutons désactivés non présentés comme actifs.
+- Aucun code Python, modèle, migration, route, permission, dépendance ni configuration de déploiement modifiés (21 fichiers : gabarits, statiques, tests, scripts, docs).
+- Choix non guidés par le propriétaire : pas de rotation 360 (aucun média), pas de recherches récentes (politique « aucun stockage navigateur »), B07 sans suggestions (aucun moteur),
+  filtres limités aux filtres serveur, aucune donnée de maquette reprise (euros, KPI, taux), tiroir de filtres au bureau au lieu de la colonne.
+- Défauts trouvés et corrigés : CLS = 1,0 sur la boutique (overflow:hidden), recherche absente entre 900 et 1359 px (baseline), tuiles de montants coupées, localStorage refusé par un test existant.
+
+5. TABLEAU T01–T07 (détail : MATRICE_RECETTE_R2.csv)
+T01 Régression + CI : PASS. ruff/format OK ; check, makemigrations --check, migrate OK ; 1621 tests OK en local PG16 (2ebbfe3) et en CI PG17 (7b3d47d) ; couverture 93 % (seuil 85 %) ;
+    jobs mobile, déploiement (Compose/Caddy/scripts), parcours navigateur, image et recette HTTP : success. CI run 49742546685 (5/5 success) :
+    https://github.com/Hydrile-devprotobe/nevarys-beauty/actions/runs/49742546685 ; run du pilote/avant-dernier SHA 7344a49 : 49736512460 success. Scanners : 0 vulnérabilité Python, 0 secret ;
+    bandit 5 moyens hors R2 (B104 core/reseau.py à revoir). npm/mobile non rejoués localement (CI).
+T02 Fidélité : 144 captures (24 × 6 largeurs), 0 débordement, 0 erreur de console ; grille qualitative par ID = 1 sans écart, 23 ÉCART À ARBITRER ; comparatifs original/bureau/mobile dans l'archive.
+T03 Sécurité : PASS (tests nouveaux + suites existantes) : A06 404 sur BEAUTY, WORKSHOP fermé avant TOTP, Host inconnu 400, 0 violation CSP, 0 script inline, 0 ressource externe. Non fait : audit humain.
+T04 Réservation/commande/stock/paiement/SAV : PASS (suites existantes complètes dans les 1621 ; aucun code touché).
+T05 Affiliation et finance : PASS (idem) ; états fermés et simulés préservés.
+T06 Accessibilité : axe 0 violation (48 analyses) ; contrastes rendus 5182 zones, 0 défaut confirmé ; clavier 0 focus masqué ; cibles ≥ 24 px, < 44 px au bureau (exception) ; reflow OK.
+    NON RÉALISÉ : lecteur d'écran, appareils réels, tests humains. Pas de PASS pour ces points.
+T07 Performance : budget 9,4 Kio gzip (PASS) ; CLS 0 ; interactions ≤ 176 ms (proxy labo) ; LCP laboratoire 4,9–9,1 s au profil 50 Ko/s (LOT 08 : 4,2–8,3 s) : objectif 2,5 s NON DÉMONTRÉ.
+    Mesures de terrain NON FAITES (R3). Laboratoire ≠ terrain.
+
+6. PREUVES
+Dans le dépôt : docs/production/rapports/LOT_R2/ — RAPPORT_FINAL_LOT_R2_NEVARYS.txt, INVENTAIRE_24_INTERFACES.csv, MATRICE_RECETTE_R2.csv, APPLICABILITE_TESTS_PAR_INTERFACE.csv,
+RAPPORT_FIDELITE_R2.md, RAPPORT_PERFORMANCE_ACCESSIBILITE_R2.md, RAPPORT_SECURITE_NON_REGRESSION_R2.md, GUIDE_RECETTE_ET_ROLLBACK_R2.md, PREUVES_MANIFESTE.json ;
+docs/production/R2_INTEGRATION.md ; registres PROGRESS, DECISIONS (DEC-367 à 370), RISQUES (R-77 à R-81), BLOCAGES (B-25), CHANGELOG.
+Hors dépôt (poids) : PREUVES_LOT_R2_captures_et_mesures.zip (55 Mo, 174 fichiers : 144 captures, 24 comparatifs, mesures JSON, MANIFESTE_SHA256.json), SHA-256 de l'archive dans PREUVES_MANIFESTE.json.
+Les 24 PNG originaux ne sont pas dans les statiques publics.
+
+7. ÉCARTS, BLOCAGES, DÉCISIONS NÉCESSAIRES
+- 23 écarts de composition (tableau par ID dans RAPPORT_FIDELITE_R2.md) : décision du propriétaire (accepter, fournir médias/données, ou compléter).
+- Contrôles humains non réalisés : lecteur d'écran, appareils iOS/Android, navigateurs hors Chromium, test utilisateur, validation visuelle : protocole dans GUIDE_RECETTE_ET_ROLLBACK_R2.md ; report formel au R3 à décider.
+- Cibles < 44 px au bureau ; surcoût de LCP en laboratoire (+0,5 à +0,8 s non compressé, ≈ +0,2 s estimé compressé) ; B104 bandit hors périmètre.
+- Mécanisme du CLS=1 non élucidé (corrigé).
+Go/No-Go R2 : NO-GO à la clôture intégrale tant que ces points ne sont pas arbitrés ; GO technique pour une recette locale/privée (R3, sur autorisation distincte).
+
+8. CONFIRMATIONS
+Aucune fusion, publication, tag, PR, déploiement, accès VM ou cloud, activation financière, notification réelle. Mode sans second facteur de recette (42f1fa8) non étendu à la production ; mode obligatoire testé.
+Rien n'est « prêt pour la production ».
+
+9. PROPOSITION
+Pour clôturer R2 : (a) arbitrer les 23 écarts, (b) décider du report ou de l'exécution des contrôles humains, (c) valider ou refuser les exceptions de cibles et de LCP. R3 non commencé.
+
+10. TRAÇABILITÉ DES SHA
+Code testé (CI 5/5, 1621 tests, 93 %) : 7b3d47d. Documentation ajoutée ensuite : matrice de recette, manifeste, registres, ce rapport (aucun code) — SHA documentaire indiqué dans la réponse finale ; CI non exécutée pour ce commit ([skip ci]).
