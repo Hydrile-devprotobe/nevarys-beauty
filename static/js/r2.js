@@ -55,6 +55,8 @@
     const ouvrir = (decl) => { spot = spot || construire(); spot.rafraichir(); spot.d.nvOuvrir(decl); spot.q.value = ""; spot.q.focus(); };
     const champ = formEntete.querySelector("input[type=search]");
     champ.addEventListener("click", (e) => { if (e.detail > 0) { e.preventDefault(); ouvrir(champ); } });
+    const icone = document.querySelector(".b-entete [data-r2-ouvrir=recherche]");
+    if (icone) icone.addEventListener("click", (e) => { e.preventDefault(); ouvrir(icone); });
     document.addEventListener("keydown", (e) => {
       const tape = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || "")) || e.target.isContentEditable;
       if ((e.key === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !tape && !e.ctrlKey && !e.metaKey && !e.altKey)) { e.preventDefault(); ouvrir(champ); }

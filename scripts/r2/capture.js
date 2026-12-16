@@ -72,7 +72,8 @@ async function profils(browser) {
         await p.waitForTimeout(250);
         if (action) {
           const cible = { recherche: '.b-entete form.b-recherche input', filtres: w >= 900 ? '[data-r2-ouvrir=filtres]' : '[data-panneau=filtres-catalogue]', apercu: '.nv-apercu-bouton', sac: '.b-entete a.btn-icone[href$="/panier/"]' }[action];
-          if (action === 'recherche' && w < 900) { await p.click('[data-menu-bascule]'); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector('#q-menu').focus()); }
+          if (action === 'recherche' && w >= 900 && w < 1360) { await p.locator('.b-entete [data-r2-ouvrir=recherche]').click(); }
+          else if (action === 'recherche' && w < 900) { await p.click('[data-menu-bascule]'); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector('#q-menu').focus()); }
           else { const c = p.locator(cible).first(); if (action === 'apercu') await c.focus(); await c.click({ force: true }); }
           await p.waitForTimeout(700);
         }

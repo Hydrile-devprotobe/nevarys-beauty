@@ -8,7 +8,7 @@ from pathlib import Path
 from django.test import SimpleTestCase, TestCase
 
 from accounts.roles import DIRECTION
-from accounts.tests.outils import client_beauty, client_workshop, connecter, creer_compte
+from accounts.tests.outils import MOT_DE_PASSE, client_beauty, client_workshop, connecter, creer_compte
 from affiliation.tests.outils import MDP, actif, ouvrir
 
 RACINE = Path(__file__).resolve().parents[2]
@@ -128,7 +128,7 @@ class IsolationEtSecondFacteur(TestCase):
             self.assertEqual(nav.get(chemin).status_code, 404, chemin)  # aucune vue d'administration sur BEAUTY
         # Mot de passe seul (second facteur non validé) : les écrans WORKSHOP restent fermés, A06 comprise.
         w = client_workshop()
-        w.post("/comptes/connexion/", {"username": direction.email, "password": "Prune-et-Or-2026!"})
+        w.post("/comptes/connexion/", {"username": direction.email, "password": MOT_DE_PASSE})
         for chemin in ("/", "/affilies/", "/finance/", "/securite/", "/catalogue/"):
             r = w.get(chemin)
             self.assertEqual(r.status_code, 302, chemin)

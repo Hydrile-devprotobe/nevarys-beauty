@@ -262,3 +262,6 @@ dialog.nv-sup .nv-sup__corps h3 { margin-block: 10px 6px; }
 html:has(body.nv-r1) { scroll-padding-top: 190px; scroll-padding-bottom: 100px; }
 html:has(body.nv-r1[data-nv-theme="workshop"]) { scroll-padding-top: 90px; scroll-padding-bottom: 24px; }
 .nv-r1 .nv-apercu-bouton { min-height: 44px; min-width: 44px; }
+/* Entre 900 et 1359 px le champ de recherche de l'en-tête historique est masqué : une icône ouvre la recherche (repli : /boutique/). */
+.nv-r1 .nv-ouvre-recherche { display: none; }
+@media (min-width: 900px) and (max-width: 1359.98px) { .nv-r1 .nv-ouvre-recherche { display: inline-flex; } }

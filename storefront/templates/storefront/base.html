@@ -27,6 +27,7 @@
         {% for c in categories_nav %}<a href="{% url 'boutique' %}?cat={{ c.slug }}"{% if actif == c.slug %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}
       </nav>
       <form class="b-recherche" method="get" action="{% url 'boutique' %}" role="search">{% include "includes/icone.html" with nom="recherche" taille="s" %}<label class="sr-only" for="q-entete">{% translate "Rechercher un produit" %}</label><input id="q-entete" name="q" type="search" placeholder="{% translate 'Rechercher un produit' %}" enterkeyhint="search" maxlength="80"></form>
+      <a class="btn-icone nv-ouvre-recherche" href="{% url 'boutique' %}" data-r2-ouvrir="recherche">{% include "includes/icone.html" with nom="recherche" %}<span class="sr-only">{% translate "Rechercher un produit" %}</span></a>
       <span class="b-devise" title="{% translate 'Prix affichés en francs CFA (XAF)' %}">FCFA · XAF</span>
       <a class="btn-icone btn-icone--suivi" href="{% url 'retrouver' %}"{% if actif == "suivi" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="suivi" %}<span class="sr-only">{% translate "Suivi de commande" %}</span></a>
       <a class="btn-icone" href="{% if request.client %}{% url 'compte' %}{% else %}{% url 'compte_connexion' %}{% endif %}"{% if actif == "compte" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="utilisateur" %}<span class="sr-only">{% if request.client %}{% translate "Mon compte" %}{% else %}{% translate "Se connecter" %}{% endif %}</span></a>
