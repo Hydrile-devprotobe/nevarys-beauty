@@ -76,7 +76,10 @@ class CoucheCssBornee(SimpleTestCase):
         ):
             self.assertNotIn(interdit, js)
         self.assertNotRegex(js, r"https?://")  # aucun appel hors de l'origine
-        self.assertNotIn(".style.", js)  # CSP : styles par classes uniquement
+        self.assertNotIn(
+            'setAttribute("style"', js
+        )  # CSP : aucun attribut style ; seules les propriétés CSSOM (variables) sont posées
+        self.assertNotIn("cssText", js)
 
     def test_durees_de_mouvement_autorisees(self):
         css = CSS.read_text("utf-8")

@@ -265,3 +265,67 @@ html:has(body.nv-r1[data-nv-theme="workshop"]) { scroll-padding-top: 90px; scrol
 /* Entre 900 et 1359 px le champ de recherche de l'en-tête historique est masqué : une icône ouvre la recherche (repli : /boutique/). */
 .nv-r1 .nv-ouvre-recherche { display: none; }
 @media (min-width: 900px) and (max-width: 1359.98px) { .nv-r1 .nv-ouvre-recherche { display: inline-flex; } }
+
+/* ---------- 13. Excellence visuelle : cinéma, profondeur, matière (décoratif, non bloquant) ---------- */
+/* B01 : ouverture noir/or éditoriale — halos dorés, filigrane et plans superposés. */
+body.nv-r1[data-nv-scene="entree"] {
+  background-image:
+    radial-gradient(ellipse 55% 38% at 82% -4%, rgba(216, 185, 120, .26), transparent 72%),
+    radial-gradient(ellipse 45% 30% at 6% 26%, rgba(184, 146, 74, .16), transparent 76%),
+    radial-gradient(ellipse 70% 40% at 50% 112%, rgba(143, 114, 61, .18), transparent 70%);
+}
+.nv-r1[data-nv-scene="entree"] .ouverture { box-shadow: inset 0 0 0 1px rgba(216, 185, 120, .22), 0 50px 140px -60px rgba(216, 185, 120, .45), 0 0 0 1px rgba(0, 0, 0, .6); background: radial-gradient(ellipse 70% 90% at 78% 40%, rgba(216, 185, 120, .13), transparent 62%), linear-gradient(150deg, #0c0a07, #17130c 70%); }
+.nv-r1[data-nv-scene="entree"] .ouverture .surtitre { color: var(--nv-gold); letter-spacing: .24em; }
+.nv-r1 .ouverture-visuel { position: relative; transform-style: preserve-3d; box-shadow: 0 40px 90px -30px #000, 0 0 70px -20px var(--nv-halo); }
+.nv-r1 .ouverture-visuel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(125deg, rgba(255, 255, 255, .16), transparent 32%, transparent 70%, color-mix(in srgb, var(--nv-theme-glow) 28%, transparent)); mix-blend-mode: soft-light; }
+.nv-r1 .ouverture .vedette { box-shadow: 0 24px 60px -24px #000; border: 1px solid var(--nv-trait); }
+/* Profondeur : poster produit et visuel d'ouverture inclinés au pointeur (décor seulement, jamais les formulaires). */
+.nv-r1 .nv-incline { transform: perspective(900px) rotateX(var(--nv-rx, 0deg)) rotateY(var(--nv-ry, 0deg)); transition: transform var(--nv-d-2) ease-out; will-change: transform; }
+.nv-r1 .fiche .galerie { position: relative; }
+.nv-r1 .fiche .galerie::before { content: ""; position: absolute; inset: -6% -4% auto -4%; height: 70%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--nv-theme-glow) 38%, transparent), transparent 70%); filter: blur(10px); }
+.nv-r1 .carte-produit .visuel { position: relative; }
+.nv-r1 .carte-produit .visuel::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .1), transparent 30%, rgba(8, 4, 12, .35)); }
+.nv-r1 .accordeon { background: var(--nv-verre); border: 1px solid var(--nv-trait); border-radius: 18px; padding: 2px 16px; }
+.nv-r1 .accordeon > summary { color: var(--nv-gold); min-height: 44px; }
+/* Apparition légère des sections sous le premier écran (ajoutée par le script ; jamais sur le LCP). */
+.nv-r1 .nv-reveal { opacity: 0; transform: translateY(16px); }
+.nv-r1 .nv-reveal.nv-vu { opacity: 1; transform: none; transition: opacity var(--nv-d-4) ease-out, transform var(--nv-d-4) ease-out; }
+
+/* B05 : tuiles du salon privé, données réelles du compte. */
+.nv-r1 .nv-kpis { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); margin: 0; }
+.nv-r1 .nv-kpis > div { padding: 18px; border-radius: 20px; border: 1px solid var(--nv-trait); background: linear-gradient(160deg, var(--nv-theme-surface), color-mix(in srgb, var(--nv-theme-glow) 18%, var(--nv-theme-surface))); display: grid; gap: 4px; align-content: start; min-width: 0; }
+.nv-r1 .nv-kpis dt { color: var(--nv-theme-accent); font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.nv-r1 .nv-kpis dd { margin: 0; color: var(--nv-gold); font-family: var(--titre); font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem); font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
+.nv-r1 .nv-kpis dd a { color: inherit; }
+
+/* Affiliation : cristal d'améthyste (décor) et statistiques en tuiles. */
+@media (min-width: 900px) {
+  .nv-r1[data-nv-theme="affiliation"] .nv-heros { position: relative; overflow: hidden; }
+  .nv-r1[data-nv-theme="affiliation"] .nv-heros::before { content: ""; position: absolute; inset-block: 8% 8%; inset-inline-end: -2%; width: 34%; pointer-events: none; opacity: .75;
+    background: linear-gradient(160deg, rgba(216, 180, 254, .55), rgba(168, 85, 247, .35) 45%, rgba(32, 20, 43, .1) 80%);
+    clip-path: polygon(50% 0, 88% 22%, 100% 62%, 66% 100%, 30% 96%, 0 58%, 14% 20%); filter: drop-shadow(0 0 40px rgba(168, 85, 247, .6)); }
+  .nv-r1[data-nv-theme="affiliation"] .nv-heros > * { position: relative; max-width: 62%; }
+}
+.nv-r1[data-nv-theme="affiliation"] dl.carte.pile { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); background: transparent; border: 0; box-shadow: none; padding: 0; }
+.nv-r1[data-nv-theme="affiliation"] dl.carte.pile > div { padding: 18px; border-radius: 20px; border: 1px solid var(--nv-trait); background: linear-gradient(160deg, var(--nv-theme-surface), color-mix(in srgb, var(--nv-theme-glow) 20%, var(--nv-theme-surface))); display: grid; gap: 6px; align-content: start; }
+.nv-r1[data-nv-theme="affiliation"] dl.carte.pile dt { color: var(--nv-theme-accent); font-size: .8125rem; }
+.nv-r1[data-nv-theme="affiliation"] dl.carte.pile dd { margin: 0; color: var(--nv-gold); font-family: var(--titre); font-size: 1.9rem; }
+
+/* Workshop : obsidienne, halo violet, filet d'or ; postes de travail mats et lisibles. */
+body.nv-r1[data-nv-theme="workshop"] { background-image: radial-gradient(ellipse 60% 34% at 90% -8%, color-mix(in srgb, var(--nv-theme-glow) 40%, transparent), transparent 72%), radial-gradient(ellipse 40% 30% at 20% 0%, rgba(216, 185, 120, .08), transparent 70%); }
+.nv-r1[data-nv-theme="workshop"] .w-contenu .carte, .nv-r1[data-nv-theme="workshop"] .w-contenu .panneau, .nv-r1[data-nv-theme="workshop"] .w-contenu .indicateur, .nv-r1[data-nv-theme="workshop"] .tuile { box-shadow: inset 0 1px 0 rgba(216, 185, 120, .22), 0 18px 40px -28px #000; }
+.nv-r1[data-nv-theme="workshop"] .w-titre h1 { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); text-shadow: 0 0 40px color-mix(in srgb, var(--nv-theme-glow) 50%, transparent); }
+.nv-r1[data-nv-theme="workshop"] .w-lateral { background-image: linear-gradient(180deg, rgba(216, 185, 120, .06), transparent 18%), radial-gradient(ellipse 120% 40% at 0% 100%, color-mix(in srgb, var(--nv-theme-glow) 30%, transparent), transparent 70%); }
+/* W01 : portail sécurisé — anneaux lumineux décoratifs derrière la carte d'authentification. */
+@media (min-width: 1000px) {
+  .nv-r1[data-nv-theme="workshop"] .w-connexion { position: relative; overflow: hidden; }
+  .nv-r1[data-nv-theme="workshop"] .w-connexion::before { content: ""; position: absolute; width: 560px; height: 560px; inset-block-start: 50%; inset-inline-start: 14%; transform: translateY(-50%); pointer-events: none;
+    background: radial-gradient(circle, transparent 38%, rgba(216, 185, 120, .5) 39%, transparent 41%), radial-gradient(circle, transparent 54%, rgba(137, 92, 245, .55) 55%, transparent 57%), radial-gradient(circle, transparent 68%, rgba(216, 185, 120, .25) 69%, transparent 70%), radial-gradient(circle, rgba(137, 92, 245, .3), transparent 62%); filter: drop-shadow(0 0 30px rgba(137, 92, 245, .6)); }
+  .nv-r1[data-nv-theme="workshop"] .w-connexion .boite { position: relative; }
+}
+/* Cibles de 44 px au bureau (WORKSHOP : saisies, boutons compacts, intitulés de groupes). */
+.nv-r1[data-nv-theme="workshop"] .saisie, .nv-r1[data-nv-theme="workshop"] select.saisie { min-height: 44px; }
+.nv-r1[data-nv-theme="workshop"] .btn--compact, .nv-r1[data-nv-theme="workshop"] .w-lateral .w-groupe > summary { min-height: 44px; }
+.nv-r1 .carte-produit .btn--compact, .nv-r1 .b-pied a { min-height: 44px; }
+/* Mouvement réduit / économie de données : aucun effet décoratif en plus. */
+@media (prefers-reduced-motion: reduce) { .nv-r1 .nv-reveal { opacity: 1; transform: none; } .nv-r1 .nv-incline { transform: none; } }

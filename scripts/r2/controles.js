@@ -84,6 +84,24 @@ const ETAT = async (browser, fn) => { const c = await browser.newContext(); cons
     if (!(o.modal && o.focusDedans && o.nom && o.arriereInerte && o.echapFerme && o.focusRestitue)) res.echecs.push('superposition ' + id + ' ' + JSON.stringify(o));
     await ctx.close();
   }
+  // Effets décoratifs : inclinaison au pointeur sans violation CSP, apparition des sections sous le premier écran, mouvement réduit respecté.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const p = await ctx.newPage(); const csp = [];
+    p.on('console', (m) => { if (/Content Security Policy|Refused to/.test(m.text())) csp.push(m.text().slice(0, 120)); });
+    await p.goto(B + '/', { waitUntil: 'load' });
+    const cible = p.locator('.ouverture-visuel').first();
+    let incline = null;
+    if (await cible.count()) { const bb = await cible.boundingBox(); await p.mouse.move(bb.x + bb.width * 0.8, bb.y + bb.height * 0.2); await p.waitForTimeout(300); incline = await cible.evaluate((e) => getComputedStyle(e).transform !== 'none'); }
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(900);
+    const caches = await p.evaluate(() => [...document.querySelectorAll('.nv-reveal')].filter((e) => { const r = e.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && getComputedStyle(e).opacity < 0.99; }).length);
+    const ctx2 = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const p2 = await ctx2.newPage(); await p2.goto(B + '/', { waitUntil: 'load' });
+    const sansEffets = await p2.evaluate(() => document.querySelectorAll('.nv-reveal, .nv-incline').length);
+    res.effets = { incline, csp, sectionsVisiblesMasquees: caches, elementsEffetsEnMouvementReduit: sansEffets };
+    if (csp.length || caches || sansEffets) res.echecs.push('effets ' + JSON.stringify(res.effets));
+    await ctx.close(); await ctx2.close();
+  }
   // Repli sans JavaScript : fiche, panier et filtres (tiroir CSS par :target) atteignables.
   {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
