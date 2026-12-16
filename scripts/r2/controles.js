@@ -84,16 +84,18 @@ const ETAT = async (browser, fn) => { const c = await browser.newContext(); cons
     if (!(o.modal && o.focusDedans && o.nom && o.arriereInerte && o.echapFerme && o.focusRestitue)) res.echecs.push('superposition ' + id + ' ' + JSON.stringify(o));
     await ctx.close();
   }
-  // Repli sans JavaScript : filtres latéraux, fiche et panier atteignables.
+  // Repli sans JavaScript : fiche, panier et filtres (tiroir CSS par :target) atteignables.
   {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
     const p = await ctx.newPage();
     await p.goto(B + '/boutique/');
-    const filtres = await p.locator('#filtres-catalogue').isVisible();
     const lienFiche = await p.locator('a.carte-lien').first().isVisible();
     const lienPanier = await p.locator('.b-entete a[href$="/panier/"]').isVisible();
-    res.sansJs = { filtresVisibles: filtres, lienFiche, lienPanier };
-    if (!(filtres && lienFiche && lienPanier)) res.echecs.push('repli sans JS ' + JSON.stringify(res.sansJs));
+    const filtresFermes = !(await p.locator('#filtres-catalogue').isVisible());
+    await p.locator('a.nv-ouvre-filtres').click();
+    const filtresOuverts = await p.locator('#filtres-catalogue').isVisible();
+    res.sansJs = { lienFiche, lienPanier, filtresFermes, filtresOuverts };
+    if (!(lienFiche && lienPanier && filtresFermes && filtresOuverts)) res.echecs.push('repli sans JS ' + JSON.stringify(res.sansJs));
     await ctx.close();
   }
   fs.writeFileSync(process.argv[2], JSON.stringify(res, null, 1));

@@ -14,7 +14,17 @@ from affiliation.tests.outils import MDP, actif, ouvrir
 RACINE = Path(__file__).resolve().parents[2]
 CSS = RACINE / "static" / "css" / "nevarys-r2.css"
 JS = RACINE / "static" / "js" / "r2.js"
-PREFIXES = (".nv-r1", "body.nv-r1", "html.nv-js", "dialog.nv-sup", "body.nv-sup-ouverte", ".nv-", "from", "to")
+PREFIXES = (
+    ".nv-r1",
+    "body.nv-r1",
+    "html:has(body.nv-r1",
+    "html.nv-js",
+    "dialog.nv-sup",
+    "body.nv-sup-ouverte",
+    ".nv-",
+    "from",
+    "to",
+)
 
 
 def selecteurs(texte):

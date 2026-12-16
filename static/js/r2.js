@@ -7,7 +7,6 @@
   const racine = document.documentElement;
   racine.classList.add("nv-js");
   const el = (balise, classe, texte) => { const n = document.createElement(balise); if (classe) n.className = classe; if (texte) n.textContent = texte; return n; };
-  const fr = (cle, repli) => (document.body.dataset[cle] || repli);
 
   // Fabrique d'une superposition : en-tête avec titre et bouton Fermer, corps vide.
   const sup = (titre, variante) => {
@@ -31,13 +30,10 @@
     return { d, corps };
   };
 
-  const stocke = (cle, valeur) => { try { if (valeur === undefined) return JSON.parse(localStorage.getItem(cle) || "null"); localStorage.setItem(cle, JSON.stringify(valeur)); } catch (_e) { return null; } };
-
   // --- B07 Spotlight Search : le champ de l'en-tête ouvre un dialogue de recherche réel (GET vers la boutique). ---
   const formEntete = document.querySelector(".b-entete form.b-recherche");
   if (formEntete) {
     let spot;
-    const CLE = "nvR2Recherches";
     const construire = () => {
       const s = sup("Recherche NÉVARYS", "haut");
       const f = el("form", "nv-sup__champ");
@@ -46,21 +42,12 @@
       q.enterKeyHint = "search";
       const ok = el("button", "btn", "Rechercher"); ok.type = "submit";
       f.append(q, ok);
-      f.addEventListener("submit", () => { const v = q.value.trim(); if (v) stocke(CLE, [v, ...(stocke(CLE) || []).filter((x) => x !== v)].slice(0, 4)); });
       s.corps.append(f);
       const blocs = el("div"); s.corps.append(blocs);
       const lien = (a) => { const li = el("li"); const c = el("a"); c.href = a.getAttribute("href"); c.textContent = a.textContent.trim(); li.append(c); return li; };
       const liste = (titre, items) => { if (!items.length) return; const h = el("h3", "surtitre", titre); const u = el("ul", "nv-sup__liste"); items.forEach((i) => u.append(i)); blocs.append(h, u); };
       s.rafraichir = () => {
         blocs.replaceChildren();
-        const recents = stocke(CLE) || [];
-        if (recents.length) {
-          const li = recents.map((r) => { const x = el("li"); const c = el("a"); c.href = formEntete.action + "?q=" + encodeURIComponent(r); c.textContent = r; x.append(c); return x; });
-          liste("Recherches récentes (cet appareil)", li);
-          const eff = el("button", "btn btn--lien", "Effacer l’historique"); eff.type = "button";
-          eff.addEventListener("click", () => { stocke(CLE, []); s.rafraichir(); q.focus(); });
-          blocs.append(eff);
-        }
         liste("Catégories", [...document.querySelectorAll(".b-entete .b-nav a")].map(lien));
         liste("Accès rapide", [...document.querySelectorAll(".nv-barre a")].map(lien));
       };
@@ -86,14 +73,14 @@
     filtres.before(marque);
     const tiroir = sup("Filtres et tri", "tiroir nv-sup--gauche");
     const reinit = el("a", "btn btn--lien", "Réinitialiser"); reinit.href = location.pathname.split("?")[0];
-    tiroir.corps.dataset.nvFiltres = "1";
+    // Le tiroir CSS (:target) est déjà hors flux : déplacer le formulaire dans le <dialog> ne change aucune mise en page.
     const placer = () => {
-      if (large.matches) { tiroir.corps.append(filtres); filtres.append(reinit); dispo.classList.add("nv-filtres-tiroir"); filtres.querySelector("[data-panneau-fermer]")?.setAttribute("hidden", ""); }
-      else { reinit.remove(); marque.after(filtres); dispo.classList.remove("nv-filtres-tiroir"); filtres.querySelector("[data-panneau-fermer]")?.removeAttribute("hidden"); if (tiroir.d.open) tiroir.d.close(); }
+      if (large.matches) { tiroir.corps.append(filtres); filtres.append(reinit); }
+      else { reinit.remove(); marque.after(filtres); if (tiroir.d.open) tiroir.d.close(); }
     };
     large.addEventListener("change", placer);
     placer();
-    bouton.addEventListener("click", () => { tiroir.d.nvOuvrir(bouton); (filtres.querySelector("input, select") || tiroir.d).focus(); });
+    bouton.addEventListener("click", (e) => { e.preventDefault(); tiroir.d.nvOuvrir(bouton); (filtres.querySelector("input, select") || tiroir.d).focus(); });
   }
 
   // --- B09 Immersive Quick View : aperçu d'une carte produit (aucune route nouvelle ; la fiche réelle reste l'issue). ---

@@ -71,7 +71,8 @@ body.nv-r1 {
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .nv-r1 .b-entete { background: color-mix(in srgb, var(--nv-theme-atmosphere) 84%, transparent); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
 }
-.nv-r1 .b-entete > .interieur { flex-wrap: nowrap; gap: 10px; }
+.nv-r1 .b-entete > .interieur { gap: 10px; }
+@media (min-width: 900px) { .nv-r1 .b-entete > .interieur { flex-wrap: nowrap; } }
 .nv-r1 .b-entete .b-logo { flex: 0 0 auto; }
 .nv-r1 .b-nav { flex: 1 1 auto; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 4px; border-radius: var(--nv-radius-pill); background: var(--nv-verre); border: 1px solid var(--nv-trait); }
 .nv-r1 .b-nav::-webkit-scrollbar { display: none; }
@@ -199,7 +200,6 @@ body.nv-sup-ouverte { overflow: hidden; }
 @keyframes nv-sup-lateral { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
 @keyframes nv-sup-lateral-g { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
 /* Bouton « Filtres » du bureau (B08) : le tiroir remplace la colonne latérale quand JavaScript est actif. */
-.nv-r1 .nv-ouvre-filtres { display: none; }
 
 /* ---------- 10. Mouvement ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -212,8 +212,6 @@ body.nv-r1[data-animations="reduites"] *, body.nv-r1[data-animations="reduites"]
 }
 
 /* ---------- 11. Détails de superposition (B08/B09) ---------- */
-.nv-r1 .catalogue-disposition.nv-filtres-tiroir { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 900px) { html.nv-js .nv-r1 .nv-ouvre-filtres { display: inline-flex; justify-self: start; } }
 .nv-r1 .carte-produit { position: relative; }
 .nv-r1 .nv-apercu-bouton { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; opacity: 0; transition: opacity var(--nv-d-2) ease; }
 .nv-r1 .carte-produit:hover .nv-apercu-bouton, .nv-r1 .nv-apercu-bouton:focus-visible { opacity: 1; }
@@ -225,10 +223,22 @@ dialog.nv-sup .nv-sup__corps > .colonnes-achat, dialog.nv-sup .colonnes-achat { 
 .nv-apercu__info { display: grid; gap: 10px; align-content: start; }
 
 /* B02 — sans colonne latérale (tiroir de filtres), la grille reprend la pleine largeur. */
-.nv-r1 .nv-puces-page { display: none; }
-.nv-r1 .nv-filtres-tiroir .nv-puces-page { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 4px 12px; }
-@media (min-width: 1200px) { .nv-r1 .catalogue-disposition.nv-filtres-tiroir .grille-produits { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 1500px) { .nv-r1 .catalogue-disposition.nv-filtres-tiroir .grille-produits { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* Au bureau, les filtres vivent dans un tiroir : DÈS LE CSS (aucun décalage de mise en page quand le script s'exécute).
+   Sans JavaScript, le lien « Filtres » (#filtres-catalogue) ouvre le même tiroir par :target ; « Fermer » revient à #. */
+.nv-r1 .nv-puces-page, .nv-r1 .nv-ouvre-filtres, .nv-r1 .nv-ferme-tiroir { display: none; }
+@media (min-width: 900px) {
+  .nv-r1 .catalogue-disposition { grid-template-columns: minmax(0, 1fr); }
+  .nv-r1 .nv-ouvre-filtres { display: inline-flex; justify-self: start; }
+  .nv-r1 .nv-puces-page { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 4px 12px; flex-direction: row; overflow: visible; }
+  .nv-r1 .catalogue-disposition > #filtres-catalogue { position: fixed; z-index: 50; inset-block: 0; inset-inline-start: 0; width: min(30rem, 100vw); max-height: none; overflow: auto; padding: 18px 20px; margin: 0;
+    background: #1C1B22; border: 1px solid var(--nv-trait); border-radius: 0 24px 24px 0; box-shadow: 0 40px 100px -30px #000; visibility: hidden; transform: translateX(-104%); transition: transform var(--nv-d-3) ease, visibility 0s linear var(--nv-d-3); }
+  .nv-r1 .catalogue-disposition > #filtres-catalogue:target { visibility: visible; transform: none; transition: transform var(--nv-d-3) ease; }
+  .nv-r1 .catalogue-disposition > #filtres-catalogue .nv-ferme-tiroir { display: inline-flex; justify-content: center; }
+  .nv-r1 .catalogue-disposition > #filtres-catalogue .bouton-panneau { display: none; }
+}
+@media (min-width: 1200px) { .nv-r1 .catalogue-disposition .grille-produits { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1500px) { .nv-r1 .catalogue-disposition .grille-produits { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+dialog.nv-sup .nv-ferme-tiroir { display: none; }
 
 /* ---------- 12. Correctifs de composition constatés en baseline R2 ---------- */
 /* .tuiles / .tuile (finance, fidélité, analytics…) n'avaient aucune règle : liste à puces non stylée. */
@@ -240,3 +250,14 @@ dialog.nv-sup .nv-sup__corps > .colonnes-achat, dialog.nv-sup .colonnes-achat { 
 .nv-r1 .btn[disabled], .nv-r1 .btn[aria-disabled="true"] { background: transparent; border: 1px dashed var(--nv-border); color: var(--nv-muted); box-shadow: none; transform: none; cursor: not-allowed; }
 .nv-r1 .b-principal { padding-top: 20px; }
 .nv-r1[data-nv-scene="entree"] .b-principal { padding-top: 0; }
+/* Infobulles des tuiles : ancrées à la tuile (jamais hors de l'écran, y compris à 320 px). */
+.nv-r1 .tuile { position: relative; }
+.nv-r1 .tuile .infobulle { position: static; }
+.nv-r1 .tuile .infobulle > [role="tooltip"] { inset-inline: 10px; inset-block-end: calc(100% - 6px); transform: none; width: auto; max-width: none; }
+.nv-r1 .catalogue-disposition .nv-puces-page .puce { justify-content: center; border-radius: var(--nv-radius-pill); width: auto; }
+dialog.nv-sup .puces { flex-wrap: wrap; overflow: visible; }
+dialog.nv-sup .nv-sup__corps h3 { margin-block: 10px 6px; }
+/* WCAG 2.2 — 2.4.11 focus non masqué : l'en-tête collant et la barre flottante ne recouvrent pas l'élément focalisé. */
+html:has(body.nv-r1) { scroll-padding-top: 190px; scroll-padding-bottom: 100px; }
+html:has(body.nv-r1[data-nv-theme="workshop"]) { scroll-padding-top: 90px; scroll-padding-bottom: 24px; }
+.nv-r1 .nv-apercu-bouton { min-height: 44px; min-width: 44px; }
