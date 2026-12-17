@@ -122,7 +122,7 @@
     const { d, corps } = apercu;
     const nom = carte.querySelector(".nv3-carte__nom")?.textContent.trim() || "";
     d.querySelector("h2").textContent = "Aperçu rapide : " + nom;
-    const img = carte.querySelector(".visuel img");
+    const img = carte.querySelector(".nv3-carte__visuel img, .visuel img");
     const lienFiche = carte.querySelector("a.nv3-carte__lien");
     const grille = el("div", "nv-apercu");
     if (img) { const i = el("img"); i.src = plusGrande(img); i.alt = img.alt || nom; i.width = img.width || 600; i.height = img.height || 600; grille.append(i); }
@@ -140,7 +140,7 @@
   };
   document.querySelectorAll(".nv3-carte").forEach((carte) => {
     const nom = carte.querySelector(".nv3-carte__nom")?.textContent.trim();
-    if (!nom || !carte.querySelector(".visuel img")) return;
+    if (!nom || !carte.querySelector(".nv3-carte__visuel img, .visuel img")) return;
     const b = el("button", "nv3-apercu", "Aperçu"); b.type = "button"; b.dataset.nv3 = "apercu";
     b.setAttribute("aria-label", "Aperçu rapide de " + nom); b.setAttribute("aria-haspopup", "dialog");
     b.addEventListener("click", () => ouvrirApercu(carte, b));

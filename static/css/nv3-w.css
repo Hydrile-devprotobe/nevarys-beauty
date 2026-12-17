@@ -128,3 +128,13 @@ body.nw {
   .nw-gw__equipes { top: 710px; inset-inline-start: 102px; width: 740px; }
   .nw-gw .nw-gw__carte { margin-top: 73px; max-width: 634px; width: 100%; }
 }
+
+/* ---------- Espace affilié (A02–A05) : même coque que WORKSHOP, teinte propre ---------- */
+.nw-aff { background: radial-gradient(ellipse 60% 45% at 70% 0, rgba(140, 80, 200, .3), transparent 70%), radial-gradient(ellipse 50% 50% at 0 100%, rgba(214, 168, 91, .14), transparent 70%), #0B0716; }
+.nw-aff .nw-lateral { width: 248px; } .nw-aff .nw-cadre { grid-template-columns: 248px minmax(0, 1fr); }
+.nw-logo i { font-size: 13px; letter-spacing: .5em; } .nw-aff .nw-menu { margin-top: 44px; }
+.nw-trophee--aff { height: 260px; background-image: none; }
+.nw-bienvenue { margin: 0; font: 500 22px var(--nw-serif); color: #F4ECE0; }
+.nw-aff .nw-hero { min-height: 0; padding-top: 4px; }
+.nw-aff h1 { font: 500 48px/1.1 var(--nw-serif); color: #F1D9A6; }
+@media (max-width: 1000px) { .nw-aff .nw-cadre { grid-template-columns: minmax(0, 1fr); } .nw-aff .nw-lateral { width: auto; } }

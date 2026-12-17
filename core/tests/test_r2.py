@@ -1,5 +1,6 @@
-"""LOT R2 : contrat d'intégration visuelle — thèmes par hôte et par route, couche CSS bornée, superpositions sans
-régression (repli sans JavaScript), budget d'octets, isolation d'A06 et second facteur sur les écrans protégés."""
+"""LOT R2 (V03) : contrat de la couche visuelle reconstruite — coques par hôte et par route, CSS bornée à .nv3 / .nw,
+superpositions sans régression (repli sans JavaScript), budget d'octets, isolation d'A06 et second facteur sur les
+écrans protégés. Remplace la vérification de l'ancienne couche nevarys-r2.css / r2.js / .nv-r1 (supprimée en V03)."""
 
 import gzip
 import re
@@ -12,19 +13,9 @@ from accounts.tests.outils import MOT_DE_PASSE, client_beauty, client_workshop, 
 from affiliation.tests.outils import MDP, actif, ouvrir
 
 RACINE = Path(__file__).resolve().parents[2]
-CSS = RACINE / "static" / "css" / "nevarys-r2.css"
-JS = RACINE / "static" / "js" / "r2.js"
-PREFIXES = (
-    ".nv-r1",
-    "body.nv-r1",
-    "html:has(body.nv-r1",
-    "html.nv-js",
-    "dialog.nv-sup",
-    "body.nv-sup-ouverte",
-    ".nv-",
-    "from",
-    "to",
-)
+CSS_FEUILLES = [RACINE / "static" / "css" / "nv3.css", RACINE / "static" / "css" / "nv3-w.css"]
+JS = RACINE / "static" / "js" / "nv3.js"
+PREFIXES = (".nv3", "body.nv3", ".nw", "body.nw", "dialog.nv-sup", "body.nv-sup-ouverte", ".nv-", "from", "to")
 
 
 def selecteurs(texte):
@@ -50,17 +41,23 @@ def selecteurs(texte):
 
 class CoucheCssBornee(SimpleTestCase):
     def test_aucun_selecteur_global(self):
-        hors = [s for s in selecteurs(CSS.read_text("utf-8")) if not s.startswith(PREFIXES)]
-        self.assertEqual(hors, [], "tout sélecteur R2 doit être borné à .nv-r1 / .nv-* (retour arrière par couche)")
+        for feuille in CSS_FEUILLES:
+            hors = [s for s in selecteurs(feuille.read_text("utf-8")) if not s.startswith(PREFIXES)]
+            self.assertEqual(
+                hors, [], f"{feuille.name} : tout sélecteur doit être borné à .nv3 / .nw (retour arrière par couche)"
+            )
 
     def test_pas_de_ressource_externe_ni_import(self):
-        css = CSS.read_text("utf-8")
-        self.assertNotRegex(css, r"@import|https?://|url\(")
-        for m in re.finditer(r"[^{}]*\{[^{}]*!important[^{}]*\}", css):
-            self.assertIn("animation", m.group(0), "!important réservé à la coupure du mouvement")
+        for feuille in CSS_FEUILLES:
+            css = feuille.read_text("utf-8")
+            self.assertNotRegex(css, r"@import|https?://")
+            for url in re.findall(r"url\(([^)]+)\)", css):
+                self.assertRegex(url.strip("\"'"), r"^\.\./(fonts|v3)/", "ressources locales uniquement")
+            for m in re.finditer(r"[^{}]*\{[^{}]*!important[^{}]*\}", css):
+                self.assertIn("animation", m.group(0), "!important réservé à la coupure du mouvement")
 
     def test_budget_octets_ajoutes(self):
-        taille = sum(len(gzip.compress(f.read_bytes(), 9)) for f in (CSS, JS))
+        taille = sum(len(gzip.compress(f.read_bytes(), 9)) for f in (*CSS_FEUILLES, JS))
         self.assertLess(taille, 35 * 1024, f"budget R2 : CSS+JS ajoutés ≤ 35 Kio gzip, mesuré {taille} o")
 
     def test_javascript_sans_api_dangereuse(self):
@@ -81,10 +78,9 @@ class CoucheCssBornee(SimpleTestCase):
         )  # CSP : aucun attribut style ; seules les propriétés CSSOM (variables) sont posées
         self.assertNotIn("cssText", js)
 
-    def test_durees_de_mouvement_autorisees(self):
-        css = CSS.read_text("utf-8")
-        for d in re.findall(r"--nv-d-\d:\s*(\d+)ms", css):
-            self.assertIn(int(d), (120, 200, 280, 500))
+    def test_ancienne_couche_supprimee(self):
+        for ancien in ("static/css/nevarys-r2.css", "static/js/r2.js"):
+            self.assertFalse((RACINE / ancien).exists(), f"{ancien} doit être supprimé (V03)")
 
 
 class ThemesParRoute(TestCase):
@@ -102,7 +98,9 @@ class ThemesParRoute(TestCase):
         self.assertIn(
             "nv3-affil", client_beauty().get("/affilies/").content.decode().split("<body", 1)[1].split(">", 1)[0]
         )
-        self.assertIn("nw-gw", client_workshop().get("/comptes/connexion/").content.decode().split("<body", 1)[1].split(">", 1)[0])
+        self.assertIn(
+            "nw-gw", client_workshop().get("/comptes/connexion/").content.decode().split("<body", 1)[1].split(">", 1)[0]
+        )
 
     def test_feuille_et_script_charges_sur_beauty_seulement_pour_les_superpositions(self):
         self.assertContains(client_beauty().get("/boutique/"), "js/nv3.js")

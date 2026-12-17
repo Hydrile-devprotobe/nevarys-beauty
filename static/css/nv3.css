@@ -247,7 +247,7 @@ body.nv3:not(.nv3-accueil) .nv3-recherche { max-width: 506px; margin-inline-star
   .nv3-nav { display: none; }
   .nv3-pill { justify-content: space-between; }
   .nv3-int { flex-wrap: wrap; gap: 12px; padding-inline: 16px; }
-  .nv3-recherche { order: 3; flex: 1 1 100%; max-width: none; margin-inline-start: 0 !important; }
+  body.nv3 .nv3-recherche { order: 3; flex: 1 1 100%; max-width: none; margin-inline-start: 0; }
   .nv3-ronds { gap: 10px; }
   body.nv3:not(.nv3-accueil) .nv3-logo { width: auto; }
   .nv3-page { padding-inline: 16px; }
@@ -268,7 +268,7 @@ body.nv3:not(.nv3-accueil) .nv3-recherche { max-width: 506px; margin-inline-star
 }
 @media (max-width: 1100px) {
   .nv3-int { flex-wrap: wrap; gap: 12px; padding-inline: 16px; }
-  .nv3-recherche { order: 3; flex: 1 1 100%; max-width: none; margin-inline-start: 0 !important; min-width: 0; }
+  body.nv3 .nv3-recherche { order: 3; flex: 1 1 100%; max-width: none; margin-inline-start: 0; min-width: 0; }
   .nv3-ronds { gap: 10px; }
 }
 @media (max-width: 900px) {
@@ -293,3 +293,7 @@ body.nv3:not(.nv3-accueil) .nv3-recherche { max-width: 506px; margin-inline-star
 @media (max-width: 520px) { .nv3-hero__mot { font-size: 34px; letter-spacing: .04em; } }
 @media (max-width: 900px) { .nv3-duo { grid-template-columns: minmax(0, 1fr); } .nv3-hero__actions { flex-wrap: wrap; } .nv3-bandeau > * { min-width: 0; } .nv3-bandeau p { max-width: none; } }
 @media (max-width: 900px) { .nv3-filtres { flex-wrap: wrap; } .nv3-filtres__tete { flex: 1 1 100%; } }
+/* B10 : le panier chargé dans le tiroir reste en une colonne quelle que soit la largeur de la fenêtre */
+dialog.nv-sup .colonnes-achat { grid-template-columns: minmax(0, 1fr); }
+dialog.nv-sup .ligne-panier { grid-template-columns: 72px minmax(0, 1fr); }
+dialog.nv-sup .ligne-panier .visuel { width: 72px; }
