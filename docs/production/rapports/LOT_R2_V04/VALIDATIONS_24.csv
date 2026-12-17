@@ -1,6 +1,6 @@
 interface,PNG_SHA,code_SHA,statut,date,preuve,decision_proprietaire,ecarts_acceptes,reouverture
 B01,dcdb8e13f00ae01f42150c53288f894d6365614d55ae66240bfb9cf786080236,d0b2f7ce6e9536702aa6d59b0ca837be4b702d86,VALIDÉ PAR LE PROPRIÉTAIRE,2026-12-17,PREUVES_R2_V04_B01.zip ; docs/production/rapports/LOT_R2_V04/B01/,"« Je valide B01 » (message du propriétaire, 2026-12-17)","Validation sans réponse explicite aux arbitrages A1–A14 : ils restent OUVERTS (droits des visuels, scène du hero, pagination, polices, icônes, largeurs, états non visibles, performance). Aucun écart n'est réputé accepté.","Rouvrir si un composant partagé (en-tête, pied, cartes, nv4.css, nv3.js) change"
-B02,a94ab84977a8270f058b9e749269d0730a683d7d8495a13e76b23fad49822c7d,,NON COMMENCÉ,,,,,
+B02,a94ab84977a8270f058b9e749269d0730a683d7d8495a13e76b23fad49822c7d,HEAD de la branche à la livraison (voir réponse),"À VALIDER PAR LE PROPRIÉTAIRE (preuves complètes, écarts ouverts)",2026-12-17,PREUVES_R2_V04_B02.zip ; docs/production/rapports/LOT_R2_V04/B02/,EN ATTENTE,EN ATTENTE (B02/ARBITRAGES.md),
 B03,d91bea41e7fea0a57f9b7459c38f31081fa1ae46a4adc537a655849331a165d9,,NON COMMENCÉ,,,,,
 B04,d99d3f6fb271dfab69ab5cdd1d4ac7d5a290fab9c13c0dc1e357456b598fb4de,,NON COMMENCÉ,,,,,
 B05,4015480782000eed62540c0c4833e3f9db6e1d00d0b23d9ef04c3e4b8f3e56fc,,NON COMMENCÉ,,,,,

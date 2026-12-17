@@ -484,3 +484,4 @@ DEC-382  PAS ARBITRÉ : 16 interfaces restent « coque V03 + contenu historique 
 DEC-383  V04 remplace les instructions visuelles antérieures ; une interface à la fois, validation explicite du propriétaire requise avant la suivante ; B01 livré « À VALIDER », B02 non commencé.
 DEC-384  ΔE00 réel (CIEDE2000) remplace le ΔE76 de la V03 ; outils scripts/r2/v4 ; seuils de travail ±2 px et ΔE00 ≤ 3 mesurés et déclarés non atteints sur B01.
 DEC-385  B01 : concierge indisponible non cliquable ; pagination remplacée par un lien vers la boutique ; puces limitées aux catégories réelles ; produits et visuels de collections réels ; scène du hero reconstituée en CSS (arbitrages A1–A14 en attente).
+DEC-386  V04 B02 : pagination honnête (une page), notes/badges non rendus faute de donnée agrégée, menus Prix/Disponibilité/Marque ouvrent le tiroir B08, Note et Liste indisponibles non cliquables ; arbitrages B02/ARBITRAGES.md ouverts.

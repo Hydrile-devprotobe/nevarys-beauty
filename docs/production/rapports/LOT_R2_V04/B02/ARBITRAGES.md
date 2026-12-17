@@ -1,0 +1,16 @@
+# B02 — arbitrages demandés au propriétaire (non préapprouvés)
+
+Les arbitrages A1–A14 de B01 (droits des visuels, polices, icônes, largeurs, états non visibles, performance) restent ouverts et s'appliquent aussi à B02.
+
+| # | Sujet | État actuel (honnête) | Options | Impact |
+|---|---|---|---|---|
+| B2-1 | **Pagination « 10 produits sur 124 » et pages 1 2 3 4 5 … 13** | le catalogue réel est servi en une seule page ; le compteur dit « N articles » ; la pilule de pagination montre « 1 » actif, flèches inertes, texte lecteur d'écran « tous les résultats sont sur une seule page » ; aucun faux total | (a) autoriser une pagination serveur ; (b) garder ainsi ; (c) retirer la pilule | changement fonctionnel si (a) ; la maquette montre 10 cartes puis la pagination |
+| B2-2 | **Notes étoilées, nombre d'avis, badges « Nouveau / Best-seller / Édition limitée / Collection Signature »** | non affichés : aucune donnée agrégée disponible par produit dans la liste (la moyenne n'existe que sur la fiche, avec seuil d'avis) ; aucune valeur inventée | (a) autoriser une lecture agrégée des avis avec tests de confidentialité et de performance ; (b) définir des badges métier ; (c) garder ainsi | décision métier et technique |
+| B2-3 | **Tuiles Cosmétiques, Soins, Textile, Coffrets, Box** | seules les catégories réelles (ici Parfums, Brumes et colognes, Déodorants) sont rendues ; les emplacements restants n'existent pas | (a) créer ces catégories côté métier ; (b) garder ainsi | aucune donnée inventée |
+| B2-4 | **Menus Marque, Collection, Note, Disponibilité** | Marque (rendu seulement si des marques existent), Prix et Disponibilité ouvrent le tiroir B08 sur le champ ciblé ; Collection mène à `/collections/` ; **Note** est indisponible (aucun filtre côté serveur), non cliquable | (a) autoriser un filtre de note ; (b) garder ainsi | les menus déroulants de la maquette sont remplacés par le tiroir réel |
+| B2-5 | **Bascule grille / liste** | grille active ; mode liste indisponible, non cliquable | (a) autoriser un mode liste ; (b) garder ainsi | nouvelle vue si (a) |
+| B2-6 | **Bouton étincelle de la recherche (recherche assistée)** | présent mais inerte : aucun moteur assisté (BLOQUÉ SERVICE) | activer un service (hors périmètre) | aucun contrôle trompeur |
+| B2-7 | **Pastilles de l'en-tête (favoris 3, notifications 2, panier 4) et avatar** | non reproduites avec des chiffres : seule la valeur réelle serait affichée ; avatar = pictogramme de compte | confirmer | aucune pastille inventée |
+| B2-8 | **Prix en euros de la maquette** | prix serveur en FCFA, jamais en euros | confirmer | conforme au garde-fou XAF |
+| B2-9 | **Fond atmosphérique et portrait/lotus** | fond reconstitué en dégradés CSS (couleurs mesurées sur la maquette) ; portrait et lotus = 2 découpes sans texte, droits à confirmer ; la maquette a des lueurs et un bokeh que le CSS ne reproduit pas | fournir les médias sources ou accepter | aplats ΔE00 : 4 sur 7 hors seuil |
+| B2-10 | **Barre basse flottante** | reproduite en pilule fixe en bas de fenêtre ; elle recouvre temporairement des actions pendant le défilement (axe : cible partiellement masquée à certaines positions) ; marge de défilement de 120 px | (a) la rendre dans le flux ; (b) garder ainsi | compromis fidélité / accessibilité à trancher |

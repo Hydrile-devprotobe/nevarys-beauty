@@ -103,7 +103,7 @@ class ThemesParRoute(TestCase):
         # V03 : l'ancien jeu d'attributs data-nv-theme/data-nv-scene est remplacé par les classes du nouveau shell.
         self.assertRegex(accueil, r'<body class="nv3 beauty nv3-accueil[ "]')
         boutique = n.get("/boutique/").content.decode()
-        self.assertRegex(boutique, r'<body class="nv3 beauty"')
+        self.assertRegex(boutique, r'<body class="nv3 beauty nv4-b02[ "]')  # V04 : la boutique porte la classe de B02
         self.assertNotIn("nv3-accueil", boutique.split("<body", 1)[1].split(">", 1)[0])
 
     def test_affiliation_sur_beauty_et_workshop_sur_son_hote(self):

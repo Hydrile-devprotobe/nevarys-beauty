@@ -214,3 +214,5 @@ LOT R2 V03 (2026-12-17) : coques Beauty/Workshop/Affiliation/Connexion reconstru
 LOT R2 V04 (2026-12-17) : B01 reconstruit et recetté (166 tests d'interaction, axe 0 violation, ΔE00 réel) ; statut B01 — À VALIDER ; B02 non commencé ; 23 interfaces NON COMMENCÉES au sens V04.
 
 LOT R2 V04 : B01 VALIDÉ par le propriétaire (« Je valide B01 », 2026-12-17, SHA d0b2f7c). Arbitrages A1–A14 toujours ouverts. B02 commencé (seul ID en cours).
+
+LOT R2 V04 (2026-12-17) : B02 reconstruit et recetté (166 tests d'interaction dont 162 PASS, 0 FAIL ; B01 non rouverte) ; statut B02 — À VALIDER ; B03 non commencé.
