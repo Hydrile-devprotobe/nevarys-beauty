@@ -1,4 +1,4 @@
-{% extends "storefront/base.html" %}{% load i18n %}
+{% extends "storefront/base.html" %}{% load i18n b01 %}
 {% block titre %}{% if categorie %}{{ categorie.nom }}{% else %}{% translate "Boutique" %}{% endif %}{% endblock %}
 {% block description %}{% if categorie.meta_description %}{{ categorie.meta_description }}{% else %}{% translate "Tous les soins, parfums et accessoires NÉVARYS en vente au Cameroun, prix en FCFA." %}{% endif %}{% endblock %}
 {% block canonique %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% if categorie %}?cat={{ categorie.slug }}{% endif %}">{% if filtre %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
@@ -12,7 +12,7 @@
   </div>
   <nav class="nv3-cats" aria-label="{% translate 'Catégories' %}">
     <a class="nv3-cat" href="{% url 'boutique' %}"{% if not categorie %} aria-current="page"{% endif %}><svg class="nv3-ico" aria-hidden="true"><use href="#n-grille"/></svg><span>{% translate "Tous les produits" %}</span></a>
-    {% for c in categories_nav %}<a class="nv3-cat" href="{% url 'boutique' %}?cat={{ c.slug }}"{% if categorie == c %} aria-current="page"{% endif %}><svg class="nv3-ico" aria-hidden="true"><use href="#i-boutique"/></svg><span>{{ c.nom }}</span></a>{% endfor %}
+    {% for c in categories_nav %}<a class="nv3-cat" href="{% url 'boutique' %}?cat={{ c.slug }}"{% if categorie == c %} aria-current="page"{% endif %}><svg class="nv3-ico" aria-hidden="true"><use href="#{{ c|icone_categorie }}"/></svg><span>{{ c.nom }}</span></a>{% endfor %}
   </nav>
   <div class="nv3-barre-filtres">
     <a href="#filtres-catalogue" class="nv3-pilule nv3-pilule--actif" data-nv3="filtres" aria-haspopup="dialog"><svg class="nv3-ico nv3-ico--s" aria-hidden="true"><use href="#i-reglages"/></svg>{% translate "Filtres" %}{% if filtre %}<span class="nv3-pastille nv3-pastille--fixe" aria-hidden="true">✓</span>{% endif %}</a>
