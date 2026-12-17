@@ -1,167 +1,167 @@
 id_interface,id_objet,test,mode,profil,declencheur,attendu,observe,statut,detail,sha_code
-B02,B02-C004,Logo,souris,anonyme,clic,/^\/$/,/,PASS,"Soins, parfums et vestiaire · NÉVARYS BEAUTY",LIVRAISON
-B02,B02-C004,Logo — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C007,Rond favoris,souris,anonyme,clic,/^\/compte\/connexion\//,/compte/connexion/,PASS,Connexion · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C007,Rond favoris — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C009,Rond notifications,souris,anonyme,clic,/^\/compte\/connexion\//,/compte/connexion/,PASS,Connexion · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C009,Rond notifications — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C012,Rond compte,souris,anonyme,clic,/^\/compte\/connexion\//,/compte/connexion/,PASS,Connexion · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C012,Rond compte — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C014,Fil d'Ariane : Accueil,souris,anonyme,clic,/^\/$/,/,PASS,"Soins, parfums et vestiaire · NÉVARYS BEAUTY",LIVRAISON
-B02,B02-C014,Fil d'Ariane : Accueil — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C019,Tuile catégorie 1,souris,anonyme,clic,/^\/boutique\/$/,/boutique/,PASS,Boutique · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C022,Tuile catégorie 2,souris,anonyme,clic,/^\/boutique\/\?cat=/,/boutique/?cat=parfums,PASS,Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C022,Tuile catégorie 2 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C025,Tuile catégorie 3,souris,anonyme,clic,/^\/boutique\/\?cat=/,/boutique/?cat=brumes,PASS,Brumes et colognes · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C025,Tuile catégorie 3 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C028,Tuile catégorie 4,souris,anonyme,clic,/^\/boutique\/\?cat=/,/boutique/?cat=deodorants,PASS,Déodorants · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C028,Tuile catégorie 4 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C044,Menu Collection,souris,anonyme,clic,/^\/collections\//,/collections/,PASS,Collections · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C044,Menu Collection — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C050,Carte produit 1,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/parfums-24k/,PASS,24K — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C050,Carte produit 1 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C057,Carte produit 2,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/afnan-9pm/,PASS,Afnan 9 PM — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C057,Carte produit 2 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C064,Carte produit 3,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/afnan-9pm-elixir/,PASS,Afnan 9 PM Elixir — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C064,Carte produit 3 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C071,Carte produit 4,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/afnan-supremacy-noir/,PASS,Afnan Supremacy Noir — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C071,Carte produit 4 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C078,Carte produit 5,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/ama-fac-suger/,PASS,Ama-Fac Suger — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C078,Carte produit 5 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C085,Carte produit 6,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/ard-al-zaafaran-mousuf/,PASS,Ard Al Zaafaran Mousuf — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C085,Carte produit 6 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C092,Carte produit 7,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/asdaaf-ameerat-al-arab/,PASS,Asdaaf Ameerat Al Arab — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C092,Carte produit 7 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C099,Carte produit 8,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/carlotta-sage-coffret/,PASS,"Carlotta Sage, coffret — Parfums · NÉVARYS BEAUTY",LIVRAISON
-B02,B02-C099,Carte produit 8 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C106,Carte produit 9,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/dominican-tobacco/,PASS,Dominican Tobacco — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C106,Carte produit 9 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C113,Carte produit 10,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/extremely-unique/,PASS,Extremely Unique — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C113,Carte produit 10 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C005,Champ de recherche ouvre B07 (focus dedans),souris,anonyme,clic,dialog ouvert,"1 dialog, focus true",PASS,,LIVRAISON
-B02,B02-C005,Recherche B07 : GET ?q=,clavier,anonyme,Entrée,/boutique/?q=kaly,/boutique/?q=kaly,PASS,,LIVRAISON
-B02,B02-C005,Échap ferme et restitue le focus,clavier,anonyme,Échap,"fermé, focus sur le champ",0 nv3-recherche,PASS,,LIVRAISON
-B02,B02-C010,Sac ouvre le panier B10 sans quitter la boutique,souris,anonyme,clic,"dialog ouvert, URL /boutique/","1 dialog, /boutique/",PASS,,LIVRAISON
-B02,B02-C040,Bouton Filtres ouvre le tiroir B08,souris,anonyme,clic,"tiroir ouvert, focus sur le champ ciblé","{""ouvert"":true,""formulaire"":true,""champ"":true}",PASS,,LIVRAISON
-B02,B02-C040,Tiroir B08 : Échap restitue le focus,clavier,anonyme,Échap,fermé,0,PASS,,LIVRAISON
-B02,B02-C043,Menu prix_min ouvre le tiroir B08,souris,anonyme,clic,"tiroir ouvert, focus sur le champ ciblé","{""ouvert"":true,""formulaire"":true,""champ"":true}",PASS,,LIVRAISON
-B02,B02-C043,Tiroir B08 : Échap restitue le focus,clavier,anonyme,Échap,fermé,0,PASS,,LIVRAISON
-B02,B02-C046,Menu dispo ouvre le tiroir B08,souris,anonyme,clic,"tiroir ouvert, focus sur le champ ciblé","{""ouvert"":true,""formulaire"":true,""champ"":true}",PASS,,LIVRAISON
-B02,B02-C046,Tiroir B08 : Échap restitue le focus,clavier,anonyme,Échap,fermé,0,PASS,,LIVRAISON
-B02,B02-C043,Filtre prix minimum 20 000 : tous les prix affichés ≥ 20 000,souris,anonyme,submit GET,prix ≥ 20000,"18 cartes, min 20000",PASS,,LIVRAISON
-B02,B02-C047,Tri : change l’URL (?tri=),souris,anonyme,change,?tri=,/boutique/?tri=nouveautes,PASS,,LIVRAISON
-B02,B02-C045,"Menu Note : indisponible, aucune navigation",souris,anonyme,clic,URL inchangée,/boutique/,BLOQUÉ SERVICE,aucun filtre de note côté serveur,LIVRAISON
-B02,B02-C049,"Bascule Liste : indisponible, la grille reste",souris,anonyme,clic,grille inchangée,1,BLOQUÉ SERVICE,aucun mode liste,LIVRAISON
-B02,B02-C052,Cœur 1 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,LIVRAISON
-B02,B02-C059,Cœur 2 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,LIVRAISON
-B02,B02-C066,Cœur 3 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,LIVRAISON
-B02,B02-C073,Cœur 4 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,LIVRAISON
-B02,B02-C080,Cœur 5 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,LIVRAISON
-B02,B02-C087,Cœur 6 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,LIVRAISON
-B02,B02-C094,Cœur 7 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,LIVRAISON
-B02,B02-C101,Cœur 8 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,LIVRAISON
-B02,B02-C108,Cœur 9 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,LIVRAISON
-B02,B02-C115,Cœur 10 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,LIVRAISON
-B02,B02-C056,Bouton panier 1 : plusieurs formats → fiche,souris,anonyme,clic,/produit/,/produit/parfums-24k/,PASS,,LIVRAISON
-B02,B02-C063,Bouton panier 2 : plusieurs formats → fiche,souris,anonyme,clic,/produit/,/produit/afnan-9pm/,PASS,,LIVRAISON
-B02,B02-C070,Bouton panier 3 : POST réel puis /panier/,souris,anonyme,clic,/panier/,/panier/,PASS,,LIVRAISON
-B02,B02-C077,Bouton panier 4 : POST réel puis /panier/,souris,anonyme,clic,/panier/,/panier/,PASS,,LIVRAISON
-B02,B02-C084,Bouton panier 5 : plusieurs formats → fiche,souris,anonyme,clic,/produit/,/produit/ama-fac-suger/,PASS,,LIVRAISON
-B02,B02-C091,Bouton panier 6 : plusieurs formats → fiche,souris,anonyme,clic,/produit/,/produit/ard-al-zaafaran-mousuf/,PASS,,LIVRAISON
-B02,B02-C098,Bouton panier 7 : POST réel puis /panier/,souris,anonyme,clic,/panier/,/panier/,PASS,,LIVRAISON
-B02,B02-C105,Bouton panier 8 : POST réel puis /panier/,souris,anonyme,clic,/panier/,/panier/,PASS,,LIVRAISON
-B02,B02-C112,Bouton panier 9 : POST réel puis /panier/,souris,anonyme,clic,/panier/,/panier/,PASS,,LIVRAISON
-B02,B02-C119,Bouton panier 10 : POST réel puis /panier/,souris,anonyme,clic,/panier/,/panier/,PASS,,LIVRAISON
-B02,B02-C131,Barre basse : lien 1,souris,anonyme,clic,/^\/$/,/,PASS,,LIVRAISON
-B02,B02-C132,Barre basse : lien 2,souris,anonyme,clic,/^\/boutique\/$/,/boutique/,PASS,,LIVRAISON
-B02,B02-C133,Barre basse : lien 3,souris,anonyme,clic,/^\/assistant\//,/assistant/,PASS,,LIVRAISON
-B02,B02-C134,Barre basse : lien 4,souris,anonyme,clic,/^\/compte\/connexion\//,/compte/connexion/,PASS,,LIVRAISON
-B02,B02-C120,Pagination : aucun contrôle trompeur (une seule page),souris,anonyme,lecture,0 lien/bouton,0,PASS,,LIVRAISON
-B02,B02-C004,"Ordre de tabulation (en-tête, fil, tuiles, filtres)",clavier,anonyme,Tab ×14,logique,lien-evitement > A > nv3-logo > nv3-recherche > nv3-rond > nv3-rond > nv3-rond > nv3-rond > A > nv3-cat > nv3-cat > nv3-cat > nv3-cat > nv3-pilule nv3-pilule--a,PASS,,LIVRAISON
-B02,pied,Pied de page : liens internes OK,souris,anonyme,GET,aucun lien mort,13 OK,PASS,,LIVRAISON
-B02,B02-C004,Logo,souris,client,clic,/^\/$/,/,PASS,"Soins, parfums et vestiaire · NÉVARYS BEAUTY",LIVRAISON
-B02,B02-C004,Logo — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C007,Rond favoris,souris,client,clic,/^\/compte\/favoris\//,/compte/favoris/,PASS,Mes favoris · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C007,Rond favoris — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C009,Rond notifications,souris,client,clic,/^\/compte\/notifications\//,/compte/notifications/,PASS,Notifications · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C009,Rond notifications — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C012,Rond compte,souris,client,clic,/^\/compte\/$/,/compte/,PASS,Mon compte · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C012,Rond compte — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C014,Fil d'Ariane : Accueil,souris,client,clic,/^\/$/,/,PASS,"Soins, parfums et vestiaire · NÉVARYS BEAUTY",LIVRAISON
-B02,B02-C014,Fil d'Ariane : Accueil — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C019,Tuile catégorie 1,souris,client,clic,/^\/boutique\/$/,/boutique/,PASS,Boutique · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C022,Tuile catégorie 2,souris,client,clic,/^\/boutique\/\?cat=/,/boutique/?cat=parfums,PASS,Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C022,Tuile catégorie 2 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C025,Tuile catégorie 3,souris,client,clic,/^\/boutique\/\?cat=/,/boutique/?cat=brumes,PASS,Brumes et colognes · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C025,Tuile catégorie 3 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C028,Tuile catégorie 4,souris,client,clic,/^\/boutique\/\?cat=/,/boutique/?cat=deodorants,PASS,Déodorants · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C028,Tuile catégorie 4 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C044,Menu Collection,souris,client,clic,/^\/collections\//,/collections/,PASS,Collections · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C044,Menu Collection — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C050,Carte produit 1,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/parfums-24k/,PASS,24K — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C050,Carte produit 1 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C057,Carte produit 2,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/afnan-9pm/,PASS,Afnan 9 PM — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C057,Carte produit 2 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C064,Carte produit 3,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/afnan-9pm-elixir/,PASS,Afnan 9 PM Elixir — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C064,Carte produit 3 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C071,Carte produit 4,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/afnan-supremacy-noir/,PASS,Afnan Supremacy Noir — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C071,Carte produit 4 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C078,Carte produit 5,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/ama-fac-suger/,PASS,Ama-Fac Suger — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C078,Carte produit 5 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C085,Carte produit 6,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/ard-al-zaafaran-mousuf/,PASS,Ard Al Zaafaran Mousuf — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C085,Carte produit 6 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C092,Carte produit 7,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/asdaaf-ameerat-al-arab/,PASS,Asdaaf Ameerat Al Arab — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C092,Carte produit 7 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C099,Carte produit 8,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/carlotta-sage-coffret/,PASS,"Carlotta Sage, coffret — Parfums · NÉVARYS BEAUTY",LIVRAISON
-B02,B02-C099,Carte produit 8 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C106,Carte produit 9,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/dominican-tobacco/,PASS,Dominican Tobacco — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C106,Carte produit 9 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C113,Carte produit 10,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/extremely-unique/,PASS,Extremely Unique — Parfums · NÉVARYS BEAUTY,LIVRAISON
-B02,B02-C113,Carte produit 10 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,LIVRAISON
-B02,B02-C005,Champ de recherche ouvre B07 (focus dedans),souris,client,clic,dialog ouvert,"1 dialog, focus true",PASS,,LIVRAISON
-B02,B02-C005,Recherche B07 : GET ?q=,clavier,client,Entrée,/boutique/?q=kaly,/boutique/?q=kaly,PASS,,LIVRAISON
-B02,B02-C005,Échap ferme et restitue le focus,clavier,client,Échap,"fermé, focus sur le champ",0 nv3-recherche,PASS,,LIVRAISON
-B02,B02-C010,Sac ouvre le panier B10 sans quitter la boutique,souris,client,clic,"dialog ouvert, URL /boutique/","1 dialog, /boutique/",PASS,,LIVRAISON
-B02,B02-C040,Bouton Filtres ouvre le tiroir B08,souris,client,clic,"tiroir ouvert, focus sur le champ ciblé","{""ouvert"":true,""formulaire"":true,""champ"":true}",PASS,,LIVRAISON
-B02,B02-C040,Tiroir B08 : Échap restitue le focus,clavier,client,Échap,fermé,0,PASS,,LIVRAISON
-B02,B02-C043,Menu prix_min ouvre le tiroir B08,souris,client,clic,"tiroir ouvert, focus sur le champ ciblé","{""ouvert"":true,""formulaire"":true,""champ"":true}",PASS,,LIVRAISON
-B02,B02-C043,Tiroir B08 : Échap restitue le focus,clavier,client,Échap,fermé,0,PASS,,LIVRAISON
-B02,B02-C046,Menu dispo ouvre le tiroir B08,souris,client,clic,"tiroir ouvert, focus sur le champ ciblé","{""ouvert"":true,""formulaire"":true,""champ"":true}",PASS,,LIVRAISON
-B02,B02-C046,Tiroir B08 : Échap restitue le focus,clavier,client,Échap,fermé,0,PASS,,LIVRAISON
-B02,B02-C043,Filtre prix minimum 20 000 : tous les prix affichés ≥ 20 000,souris,client,submit GET,prix ≥ 20000,"18 cartes, min 20000",PASS,,LIVRAISON
-B02,B02-C047,Tri : change l’URL (?tri=),souris,client,change,?tri=,/boutique/?tri=nouveautes,PASS,,LIVRAISON
-B02,B02-C045,"Menu Note : indisponible, aucune navigation",souris,client,clic,URL inchangée,/boutique/,BLOQUÉ SERVICE,aucun filtre de note côté serveur,LIVRAISON
-B02,B02-C049,"Bascule Liste : indisponible, la grille reste",souris,client,clic,grille inchangée,1,BLOQUÉ SERVICE,aucun mode liste,LIVRAISON
-B02,B02-C052,Cœur 1 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,LIVRAISON
-B02,B02-C059,Cœur 2 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,LIVRAISON
-B02,B02-C066,Cœur 3 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,LIVRAISON
-B02,B02-C073,Cœur 4 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,LIVRAISON
-B02,B02-C080,Cœur 5 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,LIVRAISON
-B02,B02-C087,Cœur 6 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,LIVRAISON
-B02,B02-C094,Cœur 7 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,LIVRAISON
-B02,B02-C101,Cœur 8 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,LIVRAISON
-B02,B02-C108,Cœur 9 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,LIVRAISON
-B02,B02-C115,Cœur 10 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,LIVRAISON
-B02,B02-C056,Bouton panier 1 : plusieurs formats → fiche,souris,client,clic,/produit/,/produit/parfums-24k/,PASS,,LIVRAISON
-B02,B02-C063,Bouton panier 2 : plusieurs formats → fiche,souris,client,clic,/produit/,/produit/afnan-9pm/,PASS,,LIVRAISON
-B02,B02-C070,Bouton panier 3 : POST réel puis /panier/,souris,client,clic,/panier/,/panier/,PASS,,LIVRAISON
-B02,B02-C077,Bouton panier 4 : POST réel puis /panier/,souris,client,clic,/panier/,/panier/,PASS,,LIVRAISON
-B02,B02-C084,Bouton panier 5 : plusieurs formats → fiche,souris,client,clic,/produit/,/produit/ama-fac-suger/,PASS,,LIVRAISON
-B02,B02-C091,Bouton panier 6 : plusieurs formats → fiche,souris,client,clic,/produit/,/produit/ard-al-zaafaran-mousuf/,PASS,,LIVRAISON
-B02,B02-C098,Bouton panier 7 : POST réel puis /panier/,souris,client,clic,/panier/,/panier/,PASS,,LIVRAISON
-B02,B02-C105,Bouton panier 8 : POST réel puis /panier/,souris,client,clic,/panier/,/panier/,PASS,,LIVRAISON
-B02,B02-C112,Bouton panier 9 : POST réel puis /panier/,souris,client,clic,/panier/,/panier/,PASS,,LIVRAISON
-B02,B02-C119,Bouton panier 10 : POST réel puis /panier/,souris,client,clic,/panier/,/panier/,PASS,,LIVRAISON
-B02,B02-C131,Barre basse : lien 1,souris,client,clic,/^\/$/,/,PASS,,LIVRAISON
-B02,B02-C132,Barre basse : lien 2,souris,client,clic,/^\/boutique\/$/,/boutique/,PASS,,LIVRAISON
-B02,B02-C133,Barre basse : lien 3,souris,client,clic,/^\/assistant\//,/assistant/,PASS,,LIVRAISON
-B02,B02-C134,Barre basse : lien 4,souris,client,clic,/^\/compte\/$/,/compte/,PASS,,LIVRAISON
-B02,B02-C120,Pagination : aucun contrôle trompeur (une seule page),souris,client,lecture,0 lien/bouton,0,PASS,,LIVRAISON
-B02,B02-C004,"Ordre de tabulation (en-tête, fil, tuiles, filtres)",clavier,client,Tab ×14,logique,lien-evitement > A > nv3-logo > nv3-recherche > nv3-rond > nv3-rond > nv3-rond > nv3-rond > A > nv3-cat > nv3-cat > nv3-cat > nv3-cat > nv3-pilule nv3-pilule--a,PASS,,LIVRAISON
-B02,pied,Pied de page : liens internes OK,souris,client,GET,aucun lien mort,13 OK,PASS,,LIVRAISON
-B02,B02-C040,Sans JS : Filtres ouvre le tiroir (ancre :target),noJS,anonyme,clic,formulaire de filtres visible,true,PASS,,LIVRAISON
-B02,B02-C005,Sans JS : recherche par le formulaire de filtres,noJS,anonyme,Entrée,?q=kaly,/boutique/?q=kaly&prix_min=&prix_max=&tri=selection,PASS,,LIVRAISON
-B02,B02-C022,Tap sur une tuile (390 px),tactile,anonyme,tap,?cat=,/boutique/?cat=parfums,PASS,,LIVRAISON
-B02,B02-C052,POST favori sans CSRF refusé,serveur,anonyme,POST,403,403,PASS,,LIVRAISON
-B02,B02-C056,POST panier sans CSRF refusé,serveur,anonyme,POST,403,403,PASS,,LIVRAISON
-B02,B02-C005,Requête hostile échappée,serveur,anonyme,GET,pas de script,ok,PASS,,LIVRAISON
+B02,B02-C004,Logo,souris,anonyme,clic,/^\/$/,/,PASS,"Soins, parfums et vestiaire · NÉVARYS BEAUTY",26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C004,Logo — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C007,Rond favoris,souris,anonyme,clic,/^\/compte\/connexion\//,/compte/connexion/,PASS,Connexion · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C007,Rond favoris — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C009,Rond notifications,souris,anonyme,clic,/^\/compte\/connexion\//,/compte/connexion/,PASS,Connexion · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C009,Rond notifications — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C012,Rond compte,souris,anonyme,clic,/^\/compte\/connexion\//,/compte/connexion/,PASS,Connexion · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C012,Rond compte — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C014,Fil d'Ariane : Accueil,souris,anonyme,clic,/^\/$/,/,PASS,"Soins, parfums et vestiaire · NÉVARYS BEAUTY",26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C014,Fil d'Ariane : Accueil — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C019,Tuile catégorie 1,souris,anonyme,clic,/^\/boutique\/$/,/boutique/,PASS,Boutique · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C022,Tuile catégorie 2,souris,anonyme,clic,/^\/boutique\/\?cat=/,/boutique/?cat=parfums,PASS,Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C022,Tuile catégorie 2 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C025,Tuile catégorie 3,souris,anonyme,clic,/^\/boutique\/\?cat=/,/boutique/?cat=brumes,PASS,Brumes et colognes · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C025,Tuile catégorie 3 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C028,Tuile catégorie 4,souris,anonyme,clic,/^\/boutique\/\?cat=/,/boutique/?cat=deodorants,PASS,Déodorants · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C028,Tuile catégorie 4 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C044,Menu Collection,souris,anonyme,clic,/^\/collections\//,/collections/,PASS,Collections · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C044,Menu Collection — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C050,Carte produit 1,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/parfums-24k/,PASS,24K — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C050,Carte produit 1 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C057,Carte produit 2,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/afnan-9pm/,PASS,Afnan 9 PM — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C057,Carte produit 2 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C064,Carte produit 3,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/afnan-9pm-elixir/,PASS,Afnan 9 PM Elixir — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C064,Carte produit 3 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C071,Carte produit 4,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/afnan-supremacy-noir/,PASS,Afnan Supremacy Noir — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C071,Carte produit 4 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C078,Carte produit 5,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/ama-fac-suger/,PASS,Ama-Fac Suger — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C078,Carte produit 5 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C085,Carte produit 6,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/ard-al-zaafaran-mousuf/,PASS,Ard Al Zaafaran Mousuf — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C085,Carte produit 6 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C092,Carte produit 7,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/asdaaf-ameerat-al-arab/,PASS,Asdaaf Ameerat Al Arab — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C092,Carte produit 7 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C099,Carte produit 8,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/carlotta-sage-coffret/,PASS,"Carlotta Sage, coffret — Parfums · NÉVARYS BEAUTY",26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C099,Carte produit 8 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C106,Carte produit 9,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/dominican-tobacco/,PASS,Dominican Tobacco — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C106,Carte produit 9 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C113,Carte produit 10,souris,anonyme,clic,/^\/produit\/[\w-]+\/$/,/produit/extremely-unique/,PASS,Extremely Unique — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C113,Carte produit 10 — retour navigateur,souris,anonyme,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C005,Champ de recherche ouvre B07 (focus dedans),souris,anonyme,clic,dialog ouvert,"1 dialog, focus true",PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C005,Recherche B07 : GET ?q=,clavier,anonyme,Entrée,/boutique/?q=kaly,/boutique/?q=kaly,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C005,Échap ferme et restitue le focus,clavier,anonyme,Échap,"fermé, focus sur le champ",0 nv3-recherche,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C010,Sac ouvre le panier B10 sans quitter la boutique,souris,anonyme,clic,"dialog ouvert, URL /boutique/","1 dialog, /boutique/",PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C040,Bouton Filtres ouvre le tiroir B08,souris,anonyme,clic,"tiroir ouvert, focus sur le champ ciblé","{""ouvert"":true,""formulaire"":true,""champ"":true}",PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C040,Tiroir B08 : Échap restitue le focus,clavier,anonyme,Échap,fermé,0,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C043,Menu prix_min ouvre le tiroir B08,souris,anonyme,clic,"tiroir ouvert, focus sur le champ ciblé","{""ouvert"":true,""formulaire"":true,""champ"":true}",PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C043,Tiroir B08 : Échap restitue le focus,clavier,anonyme,Échap,fermé,0,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C046,Menu dispo ouvre le tiroir B08,souris,anonyme,clic,"tiroir ouvert, focus sur le champ ciblé","{""ouvert"":true,""formulaire"":true,""champ"":true}",PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C046,Tiroir B08 : Échap restitue le focus,clavier,anonyme,Échap,fermé,0,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C043,Filtre prix minimum 20 000 : tous les prix affichés ≥ 20 000,souris,anonyme,submit GET,prix ≥ 20000,"18 cartes, min 20000",PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C047,Tri : change l’URL (?tri=),souris,anonyme,change,?tri=,/boutique/?tri=nouveautes,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C045,"Menu Note : indisponible, aucune navigation",souris,anonyme,clic,URL inchangée,/boutique/,BLOQUÉ SERVICE,aucun filtre de note côté serveur,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C049,"Bascule Liste : indisponible, la grille reste",souris,anonyme,clic,grille inchangée,1,BLOQUÉ SERVICE,aucun mode liste,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C052,Cœur 1 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C059,Cœur 2 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C066,Cœur 3 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C073,Cœur 4 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C080,Cœur 5 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C087,Cœur 6 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C094,Cœur 7 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C101,Cœur 8 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C108,Cœur 9 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C115,Cœur 10 (visiteur),souris,anonyme,POST,/compte/connexion/,/compte/connexion/?suivant=/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C056,Bouton panier 1 : plusieurs formats → fiche,souris,anonyme,clic,/produit/,/produit/parfums-24k/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C063,Bouton panier 2 : plusieurs formats → fiche,souris,anonyme,clic,/produit/,/produit/afnan-9pm/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C070,Bouton panier 3 : POST réel puis /panier/,souris,anonyme,clic,/panier/,/panier/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C077,Bouton panier 4 : POST réel puis /panier/,souris,anonyme,clic,/panier/,/panier/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C084,Bouton panier 5 : plusieurs formats → fiche,souris,anonyme,clic,/produit/,/produit/ama-fac-suger/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C091,Bouton panier 6 : plusieurs formats → fiche,souris,anonyme,clic,/produit/,/produit/ard-al-zaafaran-mousuf/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C098,Bouton panier 7 : POST réel puis /panier/,souris,anonyme,clic,/panier/,/panier/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C105,Bouton panier 8 : POST réel puis /panier/,souris,anonyme,clic,/panier/,/panier/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C112,Bouton panier 9 : POST réel puis /panier/,souris,anonyme,clic,/panier/,/panier/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C119,Bouton panier 10 : POST réel puis /panier/,souris,anonyme,clic,/panier/,/panier/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C131,Barre basse : lien 1,souris,anonyme,clic,/^\/$/,/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C132,Barre basse : lien 2,souris,anonyme,clic,/^\/boutique\/$/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C133,Barre basse : lien 3,souris,anonyme,clic,/^\/assistant\//,/assistant/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C134,Barre basse : lien 4,souris,anonyme,clic,/^\/compte\/connexion\//,/compte/connexion/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C120,Pagination : aucun contrôle trompeur (une seule page),souris,anonyme,lecture,0 lien/bouton,0,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C004,"Ordre de tabulation (en-tête, fil, tuiles, filtres)",clavier,anonyme,Tab ×14,logique,lien-evitement > A > nv3-logo > nv3-recherche > nv3-rond > nv3-rond > nv3-rond > nv3-rond > A > nv3-cat > nv3-cat > nv3-cat > nv3-cat > nv3-pilule nv3-pilule--a,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,pied,Pied de page : liens internes OK,souris,anonyme,GET,aucun lien mort,13 OK,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C004,Logo,souris,client,clic,/^\/$/,/,PASS,"Soins, parfums et vestiaire · NÉVARYS BEAUTY",26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C004,Logo — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C007,Rond favoris,souris,client,clic,/^\/compte\/favoris\//,/compte/favoris/,PASS,Mes favoris · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C007,Rond favoris — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C009,Rond notifications,souris,client,clic,/^\/compte\/notifications\//,/compte/notifications/,PASS,Notifications · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C009,Rond notifications — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C012,Rond compte,souris,client,clic,/^\/compte\/$/,/compte/,PASS,Mon compte · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C012,Rond compte — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C014,Fil d'Ariane : Accueil,souris,client,clic,/^\/$/,/,PASS,"Soins, parfums et vestiaire · NÉVARYS BEAUTY",26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C014,Fil d'Ariane : Accueil — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C019,Tuile catégorie 1,souris,client,clic,/^\/boutique\/$/,/boutique/,PASS,Boutique · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C022,Tuile catégorie 2,souris,client,clic,/^\/boutique\/\?cat=/,/boutique/?cat=parfums,PASS,Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C022,Tuile catégorie 2 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C025,Tuile catégorie 3,souris,client,clic,/^\/boutique\/\?cat=/,/boutique/?cat=brumes,PASS,Brumes et colognes · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C025,Tuile catégorie 3 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C028,Tuile catégorie 4,souris,client,clic,/^\/boutique\/\?cat=/,/boutique/?cat=deodorants,PASS,Déodorants · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C028,Tuile catégorie 4 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C044,Menu Collection,souris,client,clic,/^\/collections\//,/collections/,PASS,Collections · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C044,Menu Collection — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C050,Carte produit 1,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/parfums-24k/,PASS,24K — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C050,Carte produit 1 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C057,Carte produit 2,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/afnan-9pm/,PASS,Afnan 9 PM — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C057,Carte produit 2 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C064,Carte produit 3,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/afnan-9pm-elixir/,PASS,Afnan 9 PM Elixir — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C064,Carte produit 3 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C071,Carte produit 4,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/afnan-supremacy-noir/,PASS,Afnan Supremacy Noir — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C071,Carte produit 4 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C078,Carte produit 5,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/ama-fac-suger/,PASS,Ama-Fac Suger — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C078,Carte produit 5 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C085,Carte produit 6,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/ard-al-zaafaran-mousuf/,PASS,Ard Al Zaafaran Mousuf — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C085,Carte produit 6 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C092,Carte produit 7,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/asdaaf-ameerat-al-arab/,PASS,Asdaaf Ameerat Al Arab — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C092,Carte produit 7 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C099,Carte produit 8,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/carlotta-sage-coffret/,PASS,"Carlotta Sage, coffret — Parfums · NÉVARYS BEAUTY",26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C099,Carte produit 8 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C106,Carte produit 9,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/dominican-tobacco/,PASS,Dominican Tobacco — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C106,Carte produit 9 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C113,Carte produit 10,souris,client,clic,/^\/produit\/[\w-]+\/$/,/produit/extremely-unique/,PASS,Extremely Unique — Parfums · NÉVARYS BEAUTY,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C113,Carte produit 10 — retour navigateur,souris,client,Précédent,/boutique/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C005,Champ de recherche ouvre B07 (focus dedans),souris,client,clic,dialog ouvert,"1 dialog, focus true",PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C005,Recherche B07 : GET ?q=,clavier,client,Entrée,/boutique/?q=kaly,/boutique/?q=kaly,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C005,Échap ferme et restitue le focus,clavier,client,Échap,"fermé, focus sur le champ",0 nv3-recherche,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C010,Sac ouvre le panier B10 sans quitter la boutique,souris,client,clic,"dialog ouvert, URL /boutique/","1 dialog, /boutique/",PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C040,Bouton Filtres ouvre le tiroir B08,souris,client,clic,"tiroir ouvert, focus sur le champ ciblé","{""ouvert"":true,""formulaire"":true,""champ"":true}",PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C040,Tiroir B08 : Échap restitue le focus,clavier,client,Échap,fermé,0,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C043,Menu prix_min ouvre le tiroir B08,souris,client,clic,"tiroir ouvert, focus sur le champ ciblé","{""ouvert"":true,""formulaire"":true,""champ"":true}",PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C043,Tiroir B08 : Échap restitue le focus,clavier,client,Échap,fermé,0,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C046,Menu dispo ouvre le tiroir B08,souris,client,clic,"tiroir ouvert, focus sur le champ ciblé","{""ouvert"":true,""formulaire"":true,""champ"":true}",PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C046,Tiroir B08 : Échap restitue le focus,clavier,client,Échap,fermé,0,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C043,Filtre prix minimum 20 000 : tous les prix affichés ≥ 20 000,souris,client,submit GET,prix ≥ 20000,"18 cartes, min 20000",PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C047,Tri : change l’URL (?tri=),souris,client,change,?tri=,/boutique/?tri=nouveautes,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C045,"Menu Note : indisponible, aucune navigation",souris,client,clic,URL inchangée,/boutique/,BLOQUÉ SERVICE,aucun filtre de note côté serveur,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C049,"Bascule Liste : indisponible, la grille reste",souris,client,clic,grille inchangée,1,BLOQUÉ SERVICE,aucun mode liste,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C052,Cœur 1 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C059,Cœur 2 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C066,Cœur 3 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C073,Cœur 4 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C080,Cœur 5 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C087,Cœur 6 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C094,Cœur 7 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C101,Cœur 8 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C108,Cœur 9 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C115,Cœur 10 (client) bascule puis restaure,souris,client,POST ×2,inversé puis initial,false→true→false,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C056,Bouton panier 1 : plusieurs formats → fiche,souris,client,clic,/produit/,/produit/parfums-24k/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C063,Bouton panier 2 : plusieurs formats → fiche,souris,client,clic,/produit/,/produit/afnan-9pm/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C070,Bouton panier 3 : POST réel puis /panier/,souris,client,clic,/panier/,/panier/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C077,Bouton panier 4 : POST réel puis /panier/,souris,client,clic,/panier/,/panier/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C084,Bouton panier 5 : plusieurs formats → fiche,souris,client,clic,/produit/,/produit/ama-fac-suger/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C091,Bouton panier 6 : plusieurs formats → fiche,souris,client,clic,/produit/,/produit/ard-al-zaafaran-mousuf/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C098,Bouton panier 7 : POST réel puis /panier/,souris,client,clic,/panier/,/panier/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C105,Bouton panier 8 : POST réel puis /panier/,souris,client,clic,/panier/,/panier/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C112,Bouton panier 9 : POST réel puis /panier/,souris,client,clic,/panier/,/panier/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C119,Bouton panier 10 : POST réel puis /panier/,souris,client,clic,/panier/,/panier/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C131,Barre basse : lien 1,souris,client,clic,/^\/$/,/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C132,Barre basse : lien 2,souris,client,clic,/^\/boutique\/$/,/boutique/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C133,Barre basse : lien 3,souris,client,clic,/^\/assistant\//,/assistant/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C134,Barre basse : lien 4,souris,client,clic,/^\/compte\/$/,/compte/,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C120,Pagination : aucun contrôle trompeur (une seule page),souris,client,lecture,0 lien/bouton,0,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C004,"Ordre de tabulation (en-tête, fil, tuiles, filtres)",clavier,client,Tab ×14,logique,lien-evitement > A > nv3-logo > nv3-recherche > nv3-rond > nv3-rond > nv3-rond > nv3-rond > A > nv3-cat > nv3-cat > nv3-cat > nv3-cat > nv3-pilule nv3-pilule--a,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,pied,Pied de page : liens internes OK,souris,client,GET,aucun lien mort,13 OK,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C040,Sans JS : Filtres ouvre le tiroir (ancre :target),noJS,anonyme,clic,formulaire de filtres visible,true,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C005,Sans JS : recherche par le formulaire de filtres,noJS,anonyme,Entrée,?q=kaly,/boutique/?q=kaly&prix_min=&prix_max=&tri=selection,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C022,Tap sur une tuile (390 px),tactile,anonyme,tap,?cat=,/boutique/?cat=parfums,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C052,POST favori sans CSRF refusé,serveur,anonyme,POST,403,403,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C056,POST panier sans CSRF refusé,serveur,anonyme,POST,403,403,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628
+B02,B02-C005,Requête hostile échappée,serveur,anonyme,GET,pas de script,ok,PASS,,26e72d9d3b22f9e3b755b871f1705baf9bc1a628

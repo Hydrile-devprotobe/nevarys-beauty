@@ -216,3 +216,4 @@ LOT R2 V04 (2026-12-17) : B01 reconstruit et recetté (166 tests d'interaction, 
 LOT R2 V04 : B01 VALIDÉ par le propriétaire (« Je valide B01 », 2026-12-17, SHA d0b2f7c). Arbitrages A1–A14 toujours ouverts. B02 commencé (seul ID en cours).
 
 LOT R2 V04 (2026-12-17) : B02 reconstruit et recetté (166 tests d'interaction dont 162 PASS, 0 FAIL ; B01 non rouverte) ; statut B02 — À VALIDER ; B03 non commencé.
+LOT R2 V04 (2026-12-17) : B02 corrigé sur retour du propriétaire (« Corriger B02 », points non détaillés : écarts visibles corrigés) ; statut B02 — À VALIDER (resoumis) ; B03 non commencé.

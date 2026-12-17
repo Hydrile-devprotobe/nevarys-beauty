@@ -149,3 +149,6 @@ LOT R2 V04 — B01 (2026-12-17)
 
 LOT R2 V04 — B02 (2026-12-17)
   + static/css/nv4-b02.css, tests B02, scripts V04 génériques ; ~ boutique.html, base.html (en-tête intérieur), nv3.js (menus de filtres) ; - static/v3/b02-bokeh.webp. Aucune migration, route, permission ni dépendance.
+
+LOT R2 V04 — B02 corrections après « Corriger B02 » (2026-12-17)
+  ~ nv4-b02.css (portrait du hero recadré, titre 74 px, logo, responsive), boutique.html (icônes de tuiles par catégorie via filtre icone_categorie) ; dossier B02 régénéré. Aucune migration, route, permission ni dépendance.
