@@ -469,3 +469,13 @@ DEC-371  Le prompt correctif « Final Refinement & Visual Excellence » cité pa
 DEC-372  Effets 2D/3D/cinéma limités au décor : inclinaison au pointeur, apparition sous le premier écran, halos, cristal, anneaux ; coupés en mouvement réduit, économie de données, pointeur grossier ; aucun 360 simulé, aucun WebGL, aucun média ajouté.
 DEC-373  Mesure avant d'adopter : mix-blend, filtres, will-change permanent et apparition des cartes produit retirés après mesure ; overflow:hidden sur .carte-produit proscrit (CLS = 1).
 DEC-374  PAS ARBITRÉ : composition des 23 interfaces dépendant de médias, données ou fonctions réels absents ; INP de laboratoire > 200 ms sur l'hôte actuel (avec ou sans raffinement).
+
+--- LOT R2 V03 (2026-12-17) ---
+DEC-375  Ordre propriétaire V03 : abandon de l'ancien UI Design ; les 24 maquettes de 01_MAQUETTES_CONTRACTUELLES sont la seule source visuelle. Point de restauration : tag LOCAL r2-avant-v03 sur b598f20 (tag distant refusé par le harnais).
+DEC-376  Couche visuelle reconstruite sous préfixes nv3- (Beauty) et nw- (Workshop, Affiliation, Connexion) ; ancienne couche R2 (nevarys-r2.css, r2.js, couche_r2, .nv-r1) supprimée ; nevarys.css conservé comme primitives de contenu des pages non recomposées.
+DEC-377  Contrats conservés : noms de champs, URL, CSRF, messages, sept rubriques WORKSHOP (classe w-groupe renommée nw-groupe dans le test), flux MFA, attributs data-campagne, pied de page d'identité d'entreprise. Tests mis à jour dans leurs sélecteurs seulement.
+DEC-378  Composants de maquette sans service réel : jamais de donnée fabriquée ; panneaux « Indisponible » explicites (W02) ; aucune note, avis, commission ni statistique inventée.
+DEC-379  Découpes décoratives extraites des PNG aplatis (aucun média source fourni), sans texte, registre d'assets ; droits à confirmer par le propriétaire.
+DEC-380  Polices Cormorant Garamond 5.3.1 (OFL-1.1) auto-hébergées, intégrité npm vérifiée ; aucune dépendance externe de rendu.
+DEC-381  Barre de navigation basse : flottante sur Boutique/Collection/Assistant, dans le flux ailleurs (contrôle navigateur : elle masquait les boutons d'envoi).
+DEC-382  PAS ARBITRÉ : 16 interfaces restent « coque V03 + contenu historique » ; sept rubriques WORKSHOP (noms de la maquette différents des rubriques réelles) ; pagination boutique ; budget LCP de B01.

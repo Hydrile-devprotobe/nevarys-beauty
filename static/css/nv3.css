@@ -319,3 +319,5 @@ html:has(body.nv3) { scroll-padding-block-end: 120px; }
 .nv3-hero__scene--visuel img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* Pages à formulaire ou à action principale : la barre de navigation basse reste dans le flux (jamais au-dessus d'un bouton) */
 body.nv3-bas-flux .nv3-bas { position: static; }
+/* Textes secondaires des primitives de contenu : relevés pour rester ≥ 4,5:1 sur le fond rosé des pages intérieures */
+body.nv3:not(.nv3-accueil) { --sourdine: #F0E3EA; --nx-mauve: #F0E3EA; --texte-2: #F4E9EE; --nx-sur-variante: #F4E9EE; }

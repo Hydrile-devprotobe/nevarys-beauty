@@ -318,3 +318,11 @@ R-80  NOUVEAU  Mécanisme du CLS=1 (overflow:hidden sur .carte-produit) non élu
 R-81  NOUVEAU  bandit B104 (core/reseau.py:24, hors diff R2) à revoir. R-73, R-37 et antérieurs : INCHANGÉS. Production NON prête.
 R-82  NOUVEAU  Prompt correctif « Final Refinement » non reçu : périmètre du raffinement déduit ; exigences éventuellement non couvertes.
 R-79  MIS À JOUR  LCP de laboratoire R2 4,2–9,5 s (LOT 08 : 4,2–8,5 s, même session) ; INP proxy > 200 ms sur l'hôte actuel, identique avant raffinement ; terrain NON mesuré. R-81 : B104 annoté (nosec).
+
+--- LOT R2 V03 (2026-12-17) ---
+R-83  NOUVEAU  Fidélité pixel perfect NON atteinte : SSIM 0,30–0,53, ΔE76 moyen 19–36 sur 24 interfaces ; 16 interfaces gardent le contenu historique dans la nouvelle coque. Statut PARTIEL, validation du propriétaire requise.
+R-84  NOUVEAU  LCP de laboratoire de B01 : 9,6 s (R2 7,2 s ; LOT 08 6,2 s) ; polices et découpes décoratives non optimisées. Terrain NON mesuré.
+R-85  NOUVEAU  Droits des 11 découpes décoratives issues des PNG aplatis : à confirmer ; remplacement possible par les médias sources.
+R-86  NOUVEAU  axe : 3 violations target-size (barre basse flottante ; un lien d'action B06) ; lecteur d'écran, iOS, Android, Firefox, Safari NON RÉALISÉS.
+R-87  NOUVEAU  Régressions fonctionnelles attrapées par la suite complète lors de la réécriture (pied de page d'identité, data-campagne, liens coffrets) : corrigées ; toute nouvelle réécriture de gabarit doit relancer la suite complète.
+R-79  MIS À JOUR  LCP labo V03 : B01 9,6 s, B02 7,1 s, B03 5,8 s, A01 5,2 s, W01 5,4 s, W02 4,5 s ; INP proxy 313–385 ms (attente réseau comprise).

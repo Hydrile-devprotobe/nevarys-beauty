@@ -44,7 +44,7 @@ body.nw {
 .nw-sous a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; color: #DCCFC0; text-decoration: none; font-size: 14px; }
 .nw-sous a:hover, .nw-sous a[aria-current="page"] { color: #fff; background: rgba(214, 168, 91, .16); }
 .nw .compteur { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: #6B3FD0; color: #fff; font: 600 13px var(--nw-sans); }
-.nw-trophee { flex: none; height: 300px; margin: 8px -24px 0; background: url("../v3/w02-trophee.webp") center bottom / 292px auto no-repeat; opacity: .95; }
+.nw-trophee { flex: 0 1 300px; min-height: 60px; margin: 8px -24px 0; background: url("../v3/w02-trophee.webp") center bottom / 292px auto no-repeat; opacity: .95; }
 .nw-env { margin: 0; padding: 6px 0; font-size: 11px; color: #E9D8BC; text-align: center; background: rgba(10, 7, 20, .8); position: relative; }
 .nw-version { margin: 0; padding: 4px 0 10px; font-size: 11px; color: #B9AAC9; text-align: center; background: rgba(10, 7, 20, .8); position: relative; }
 .nw-bascule { display: none; }
@@ -60,7 +60,7 @@ body.nw {
 .nw-rond svg { width: 22px; height: 22px; } .nw-rond--s { width: 34px; height: 34px; } .nw-rond--s svg { width: 18px; height: 18px; }
 .nw-point { position: absolute; top: 4px; inset-inline-end: 6px; width: 10px; height: 10px; border-radius: 50%; background: #F1B04C; box-shadow: 0 0 8px #F1B04C; }
 .nw-utilisateur { display: flex; align-items: center; gap: 10px; padding: 5px 8px 5px 6px; border-radius: 999px; border: 1px solid var(--nw-trait); background: rgba(24, 16, 40, .8); }
-.nw-initiales { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(180deg, #D6A85B, #7A4F1B); color: #1A0E04; font: 700 14px var(--nw-sans); }
+.nw-initiales { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(180deg, #E8CB8E, #C9964A); color: #1A0E04; font: 700 14px var(--nw-sans); }
 .nw-qui { display: grid; line-height: 1.2; } .nw-qui b { font: 600 14px var(--nw-sans); } .nw-qui small { font-size: 12px; color: #CFC3DD; }
 .nw-contenu { padding: 18px 28px 40px; outline: none; }
 .nw .w-sections { margin-bottom: 14px; }

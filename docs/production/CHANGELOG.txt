@@ -136,3 +136,9 @@ LOT R2 (2026-12-16)
 
 LOT R2 — raffinement visuel (2026-12-16)
   + nevarys-r2.css §13 (effets décoratifs, tuiles, cibles 44 px) ; r2.js (inclinaison au pointeur, apparition) ; customers/tableau.html (tuiles) ; core/reseau.py (commentaire nosec seul).
+
+LOT R2 V03 — remplacement de la couche visuelle (2026-12-17)
+  + static/css/nv3.css, nv3-w.css ; static/js/nv3.js ; static/v3/ (11 découpes) ; polices Cormorant Garamond ; scripts/r2/v3/ (comparaison, capture native, assets, rapports).
+  ~ storefront/base, accueil, vedette, carte, boutique ; workshop/base, tableau ; accounts/comptes/base ; affiliation/_base_espace ; includes/tete ; tests de sélecteurs (core/tests/test_r2, storefront, workshop).
+  - static/css/nevarys-r2.css, static/js/r2.js, paramètre couche_r2.
+  - Aucun changement de modèle, migration, route, permission, dépendance ni configuration de déploiement.
