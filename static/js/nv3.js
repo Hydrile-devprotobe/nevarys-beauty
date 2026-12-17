@@ -93,7 +93,8 @@
   // --- B08 Crystal Filters : au bureau, le formulaire de filtres réel vit dans un tiroir (retour en place sous 900 px). ---
   const dispo = document.querySelector(".catalogue-disposition");
   const filtres = document.getElementById("filtres-catalogue");
-  const bouton = document.querySelector("[data-nv3=filtres]");
+  const boutons = [...document.querySelectorAll("[data-nv3=filtres]")];
+  const bouton = boutons[0];
   if (dispo && filtres && bouton) {
     const large = matchMedia("(min-width: 900px)");
     const marque = document.createComment("filtres");
@@ -107,7 +108,7 @@
     };
     large.addEventListener("change", placer);
     placer();
-    bouton.addEventListener("click", (e) => { e.preventDefault(); tiroir.d.nvOuvrir(bouton); (filtres.querySelector("input, select") || tiroir.d).focus(); });
+    boutons.forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); tiroir.d.nvOuvrir(b); (filtres.querySelector(b.dataset.champ ? `[name="${b.dataset.champ}"], #${b.dataset.champ}` : "input, select") || filtres.querySelector("input, select") || tiroir.d).focus(); }));
   }
 
   // --- B09 Immersive Quick View : aperçu d'une carte produit (aucune route nouvelle ; la fiche réelle reste l'issue). ---

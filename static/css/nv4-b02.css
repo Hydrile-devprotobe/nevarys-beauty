@@ -1,0 +1,94 @@
+/* NÉVARYS R2 V04 — B02 « Luxury Gallery » (boutique Beauty), reconstruit depuis la maquette B02 (1224 × 1285).
+   Portée : body.nv3.nv4-b02 uniquement (aucun effet sur B01 validée ni sur les autres pages). Aucun texte rasterisé, aucun hotspot. */
+
+body.nv3.nv4-b02 {
+  --b2-ivoire: #f7ebe6;
+  --b2-or: #e3b27a;
+  --b2-trait: rgba(255, 222, 200, 0.5);
+  --b2-verre: linear-gradient(180deg, rgba(150, 110, 120, 0.38), rgba(60, 34, 52, 0.55));
+  --b2-didone: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --b2-sans: "Manrope", system-ui, sans-serif;
+}
+
+/* ---------- En-tête intérieur (B02-C004 à C012) ---------- */
+body.nv3.nv4-b02 .nv3-int { position: relative; display: block; max-width: 1224px; height: 100px; margin: 0 auto; padding: 0; }
+body.nv3.nv4-b02 .nv3-logo { position: absolute; inset: 8px auto auto 58px; width: 174px; }
+body.nv3.nv4-b02 .nv3-logo b { font-size: 33px; letter-spacing: 0.08em; }
+body.nv3.nv4-b02 .nv3-recherche { position: absolute; inset: 22px auto auto 318px; width: 507px; max-width: none; height: 50px; margin: 0; }
+body.nv3.nv4-b02 .nv3-ronds { position: absolute; inset: 0 auto auto 0; width: 0; height: 0; margin: 0; }
+body.nv3.nv4-b02 .nv3-rond { position: absolute; top: 24px; width: 44px; height: 44px; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(1) { left: 921px; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(2) { left: 991px; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(3) { left: 1063px; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(4) { left: 1140px; top: 19px; width: 52px; height: 52px; }
+
+/* ---------- Fil d'Ariane, titre, sous-titre (C013 à C018) ---------- */
+body.nv3.nv4-b02 .nv3-page { max-width: 1224px; padding: 0 30px; }
+body.nv3.nv4-b02 .nv3-tete { min-height: 0; height: 173px; padding: 0; }
+body.nv3.nv4-b02 .nv3-fil { position: absolute; inset: 0 auto auto 32px; margin: 0; padding-top: 0; transform: translateY(2px); }
+body.nv3.nv4-b02 .nv3-h1 { position: absolute; inset: 32px auto auto 28px; margin: 0; font: italic 400 62px/1.05 var(--b2-didone); color: #ecb897; }
+body.nv3.nv4-b02 .nv3-sous { position: absolute; inset: 100px auto auto 26px; font: 400 19px/1.3 var(--b2-sans); }
+body.nv3.nv4-b02 .nv3-modele { top: -125px; }
+
+/* ---------- Tuiles de catégories (C019 à C039) ---------- */
+body.nv3.nv4-b02 .nv3-cats { display: flex; gap: 16px; margin: 0 -2px 0 27px; height: 78px; }
+body.nv3.nv4-b02 .nv3-cat { flex: 0 0 150px; height: 78px; border-radius: 20px; }
+body.nv3.nv4-b02 .nv3-cat:first-child { flex: 0 0 174px; }
+
+/* ---------- Filtres (C033 à C040) ---------- */
+body.nv3.nv4-b02 .nv3-barre-filtres { display: flex; align-items: center; gap: 8px; margin: 25px 0 0; height: 40px; }
+body.nv3.nv4-b02 .nv3-pilule { height: 40px; min-height: 40px; padding: 0 18px; font: 500 15px/1 var(--b2-sans); }
+body.nv3.nv4-b02 .nv3-pilule:first-child { width: 145px; justify-content: center; margin-inline-end: 16px; }
+body.nv3.nv4-b02 .nv3-pilule--menu { gap: 12px; background: linear-gradient(180deg, rgba(110, 76, 96, 0.45), rgba(52, 30, 46, 0.55)); }
+body.nv3.nv4-b02 .nv3-pilule--ferme { opacity: 0.6; cursor: default; }
+body.nv3.nv4-b02 .nv3-tri { height: 40px; margin-inline-start: auto; padding: 0 16px; border-radius: 20px; gap: 10px; }
+body.nv3.nv4-b02 .nv3-ligne-compte { display: flex; align-items: center; justify-content: space-between; margin-top: 21px; height: 40px; }
+body.nv3.nv4-b02 .nv3-compte { margin: 0; font: 400 15px var(--b2-sans); }
+body.nv3.nv4-b02 .nv3-bascule { display: inline-flex; padding: 3px; border-radius: 10px; border: 1px solid var(--b2-trait); background: var(--b2-verre); }
+body.nv3.nv4-b02 .nv3-bascule__b { display: grid; place-items: center; width: 52px; height: 28px; border-radius: 8px; color: var(--b2-ivoire); }
+body.nv3.nv4-b02 .nv3-bascule__b--actif { background: linear-gradient(180deg, #e8bd86, #a8703c); color: #2a1608; }
+
+/* ---------- Grille et cartes (C042 à C098) ---------- */
+body.nv3.nv4-b02 .nv3-grille--b02 { grid-template-columns: 231px 223px 216px 225px 224px; column-gap: 12px; row-gap: 12px; grid-auto-rows: 281px; margin-top: 12px; }
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte { border-radius: 24px; }
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte__visuel { aspect-ratio: auto; height: 172px; }
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte__corps { padding: 11px 16px 0; }
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte__nom { font: 600 16px/1.2 var(--b2-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte__format { font: 400 12px/1.3 var(--b2-sans); }
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte__prix { position: absolute; inset: auto auto 14px 16px; margin: 0; font: 600 16px/1.2 var(--b2-sans); }
+
+/* ---------- Pagination honnête (C100) ---------- */
+body.nv3.nv4-b02 .nv3-pagi2 { display: flex; align-items: center; justify-content: center; gap: 28px; width: min(483px, 100%); height: 56px; margin: 28px auto 0; border-radius: 28px; border: 1px solid var(--b2-trait); background: var(--b2-verre); }
+body.nv3.nv4-b02 .nv3-pagi2__p { display: grid; place-items: center; width: 44px; height: 42px; border-radius: 21px; background: linear-gradient(180deg, #e8bd86, #a8703c); color: #2a1608; font: 600 17px var(--b2-sans); }
+body.nv3.nv4-b02 .nv3-pagi2__fl { opacity: 0.35; transform: scaleX(-1); color: var(--b2-ivoire); }
+body.nv3.nv4-b02 .nv3-pagi2__fl--d { transform: none; }
+
+/* ---------- Barre basse (maquette : pilule 195–1034, item actif or) ---------- */
+body.nv3.nv4-b02 .nv3-bas { width: 839px; height: 97px; margin: 20px auto 0; bottom: 12px; border-radius: 48px; }
+body.nv3.nv4-b02 .nv3-bas a { border-radius: 40px; }
+
+@media (max-width: 1100px) {
+  body.nv3.nv4-b02 .nv3-int { height: auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; }
+  body.nv3.nv4-b02 .nv3-logo, body.nv3.nv4-b02 .nv3-recherche, body.nv3.nv4-b02 .nv3-ronds, body.nv3.nv4-b02 .nv3-rond { position: static; }
+  body.nv3.nv4-b02 .nv3-recherche { order: 3; flex: 1 1 100%; width: auto; }
+  body.nv3.nv4-b02 .nv3-ronds { display: flex; gap: 8px; margin-inline-start: auto; width: auto; height: auto; }
+  body.nv3.nv4-b02 .nv3-rond { flex: none; width: 44px; height: 44px; }
+  body.nv3.nv4-b02 .nv3-tete { height: auto; padding-bottom: 16px; }
+  body.nv3.nv4-b02 .nv3-fil, body.nv3.nv4-b02 .nv3-h1, body.nv3.nv4-b02 .nv3-sous { position: static; transform: none; margin: 8px 0 0; }
+  body.nv3.nv4-b02 .nv3-cats { margin: 0; flex-wrap: wrap; height: auto; }
+  body.nv3.nv4-b02 .nv3-cat { flex: 1 1 140px; }
+  body.nv3.nv4-b02 .nv3-barre-filtres { flex-wrap: wrap; height: auto; gap: 12px 8px; }
+  body.nv3.nv4-b02 .nv3-grille--b02 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; }
+  body.nv3.nv4-b02 .nv3-bas { width: calc(100% - 16px); height: 72px; }
+}
+@media (max-width: 700px) { body.nv3.nv4-b02 .nv3-grille--b02 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { body.nv3.nv4-b02 .nv3-grille--b02 { grid-template-columns: minmax(0, 1fr); } }
+
+/* Zones tactiles de 44 px sans modifier l'apparence */
+body.nv3.nv4-b02 .nv3-pilule, body.nv3.nv4-b02 .nv3-coeur button { position: relative; }
+body.nv3.nv4-b02 .nv3-pilule::before, body.nv3.nv4-b02 .nv3-coeur button::before, body.nv3.nv4-b02 .nv3-sac::before { content: ""; position: absolute; inset: -4px; }
+body.nv3.nv4-b02 .nv3-apercu { min-height: 44px; }
+body.nv3.nv4-b02 .nv3-fil a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+
+/* Fond de page : prune très sombre mesuré sur la maquette (aplats ≈ rgb(35,18,25) à rgb(47,28,33)), lueurs roses en haut à droite et en bas */
+body.nv3.nv4-b02:not(.nv3-accueil) { background: radial-gradient(ellipse 55% 30% at 80% 8%, rgba(170, 84, 128, 0.42), transparent 70%), radial-gradient(ellipse 45% 22% at 8% 96%, rgba(170, 96, 110, 0.35), transparent 70%), linear-gradient(180deg, #2f1427 0%, #23121a 30%, #21101a 65%, #2d1a20 100%); }
