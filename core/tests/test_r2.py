@@ -150,3 +150,15 @@ class IsolationEtSecondFacteur(TestCase):
             self.assertIn("/comptes/", r["Location"])
         connecter(w, direction)  # puis code TOTP : accès accordé
         self.assertEqual(w.get("/affilies/").status_code, 200)
+
+
+class RessourcesCssPresentes(SimpleTestCase):
+    def test_toute_url_de_feuille_existe(self):
+        """Le stockage à manifeste de la production échoue si une url() désigne un fichier supprimé."""
+        manquantes = []
+        for feuille in CSS_FEUILLES:
+            for url in re.findall(r"url\(([^)]+)\)", feuille.read_text("utf-8")):
+                cible = (feuille.parent / url.strip("\"'")).resolve()
+                if not cible.exists():
+                    manquantes.append(f"{feuille.name} -> {url}")
+        self.assertEqual(manquantes, [])

@@ -52,8 +52,6 @@
 .nv3-bas a[aria-current="page"]{ background: linear-gradient(180deg, rgba(205, 162, 113, .55), rgba(140, 90, 50, .55)); border: 1px solid rgba(255, 220, 170, .55); box-shadow: 0 0 28px -6px rgba(227, 196, 158, .6); }
 /* ---------- B01 — accueil éditorial ---------- */body.nv3-accueil{ background: radial-gradient(ellipse 80% 40% at 70% 0, rgba(120, 90, 50, .22), transparent 70%), linear-gradient(180deg, #0e0c0a, #0f0c0a); }
 .nv3-hero{ position: relative; max-width: 1055px; margin: -60px auto 0; min-height: 485px; padding-top: 60px; overflow: hidden; }
-.nv3-hero__modele{ position: absolute; inset-inline-start: 0; top: 62px; width: 245px; height: 418px; background: url("../v3/b01-modele.webp") 0 0 / 245px 418px no-repeat; -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
-.nv3-hero__scene{ position: absolute; inset-inline-end: 0; top: 60px; width: 400px; height: 370px; background: url("../v3/b01-scene.webp") 0 0 / 400px 370px no-repeat; -webkit-mask-image: linear-gradient(270deg, #000 82%, transparent), linear-gradient(0deg, transparent, #000 14%); -webkit-mask-composite: source-in; mask-image: linear-gradient(270deg, #000 82%, transparent), linear-gradient(0deg, transparent, #000 14%); mask-composite: intersect; }
 .nv3-hero__vedette{ position: absolute; inset-inline-end: 50px; top: 345px; display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 18px; border: 1px solid var(--nv3-trait); background: rgba(20, 15, 12, .8); text-decoration: none; max-width: 300px; }
 .nv3-puces{ display: flex; gap: 9px; flex-wrap: wrap; }
 .nv3-puce{ display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--nv3-trait); background: linear-gradient(180deg, rgba(40, 31, 25, .9), rgba(16, 12, 10, .92)); color: var(--nv3-ivoire); text-decoration: none; font: 500 14px var(--nv3-sans); }
@@ -206,9 +204,6 @@ body.nv3:not(.nv3-accueil) .nv3-logo{ width: auto; }
 body.nv3 .nv3-recherche{ order: 3; flex: 1 1 100%; max-width: none; margin-inline-start: 0; min-width: 0; }
 .nv3-ronds{ gap: 10px; }}
 @media (max-width: 900px) {.nv3-hero{ min-height: 0; margin-top: 8px; padding-top: 16px; display: grid; gap: 14px; }
-.nv3-hero__modele,
-.nv3-hero__scene{ position: relative; inset: auto; width: 100%; height: 220px; background-size: cover; background-position: center top; }
-.nv3-hero__scene{ display: none; }
 .nv3-hero__vedette{ position: relative; inset: auto; margin-inline: 16px; }}
 @media (max-width: 900px) {.nv3-hero{ grid-template-columns: minmax(0, 1fr); }}
 /* B10 : le panier chargé dans le tiroir reste en une colonne quelle que soit la largeur de la fenêtre */dialog.nv-sup .colonnes-achat{ grid-template-columns: minmax(0, 1fr); }
