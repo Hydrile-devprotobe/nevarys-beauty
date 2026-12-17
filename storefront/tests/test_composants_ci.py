@@ -31,8 +31,8 @@ class BeautyComposantsTests(TestCase):
     def test_t001_t002_navigation_desktop_et_mobile_presentes(self):
         page = self.nav.get("/").content.decode()
         self.assertIn('aria-label="Navigation principale"', page)
-        self.assertIn("data-menu-bascule", page)  # bouton du menu mobile
-        self.assertIn("b-menu-mobile", page)
+        # V03 : le menu mobile à bascule est remplacé par la barre de navigation basse (maquettes B02-B10).
+        self.assertIn('class="nv3-bas"', page)
 
     def test_t015_t016_etat_vide_et_erreur_accessibles(self):
         erreur = self.nav.post("/contact/", {"nom": "V", "email": "x", "sujet": "a", "texte": ""})

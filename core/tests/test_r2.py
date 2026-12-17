@@ -91,20 +91,22 @@ class ThemesParRoute(TestCase):
     def test_beauty_entree_noir_or_et_boutique_rose(self):
         n = client_beauty()
         accueil = n.get("/").content.decode()
-        self.assertIn('data-nv-theme="beauty"', accueil)
-        self.assertIn('data-nv-scene="entree"', accueil)
+        # V03 : l'ancien jeu d'attributs data-nv-theme/data-nv-scene est remplacé par les classes du nouveau shell.
+        self.assertIn('class="nv3 beauty nv3-accueil"', accueil)
         boutique = n.get("/boutique/").content.decode()
-        self.assertIn('data-nv-theme="beauty"', boutique)
-        self.assertNotIn("data-nv-scene", boutique)
+        self.assertIn('class="nv3 beauty"', boutique)
+        self.assertNotIn("nv3-accueil", boutique.split("<body", 1)[1].split(">", 1)[0])
 
     def test_affiliation_sur_beauty_et_workshop_sur_son_hote(self):
         ouvrir()
-        self.assertIn('data-nv-theme="affiliation"', client_beauty().get("/affilies/").content.decode())
+        self.assertIn(
+            "nv3-affil", client_beauty().get("/affilies/").content.decode().split("<body", 1)[1].split(">", 1)[0]
+        )
         self.assertIn('data-nv-theme="workshop"', client_workshop().get("/comptes/connexion/").content.decode())
 
     def test_feuille_et_script_charges_sur_beauty_seulement_pour_les_superpositions(self):
-        self.assertContains(client_beauty().get("/boutique/"), "js/r2.js")
-        self.assertNotContains(client_workshop().get("/comptes/connexion/"), "js/r2.js")
+        self.assertContains(client_beauty().get("/boutique/"), "js/nv3.js")
+        self.assertNotContains(client_workshop().get("/comptes/connexion/"), "js/nv3.js")
         self.assertContains(client_workshop().get("/comptes/connexion/"), "css/nevarys-r2.css")
 
 
@@ -112,10 +114,10 @@ class SuperpositionsRepliSansJs(TestCase):
     def test_le_html_serveur_porte_les_reperes_reels(self):
         page = client_beauty().get("/boutique/").content.decode()
         self.assertIn('id="filtres-catalogue"', page)  # filtres latéraux réels (repli sans JS)
-        self.assertIn('data-r2-ouvrir="filtres"', page)
-        self.assertIn('class="nv-barre"', page)
+        self.assertIn('data-nv3="filtres"', page)
+        self.assertIn('class="nv3-bas"', page)
         for chemin in ('href="/"', 'href="/boutique/"', 'href="/assistant/"'):
-            self.assertIn(chemin, page.split('class="nv-barre"', 1)[1])
+            self.assertIn(chemin, page.split('class="nv3-bas"', 1)[1])
         self.assertIn('href="/panier/"', page)  # le panier reste une vraie page
         self.assertNotRegex(page, r"€|\bEUR\b")  # montants en FCFA/XAF uniquement
 

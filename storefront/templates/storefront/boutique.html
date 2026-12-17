@@ -3,37 +3,41 @@
 {% block description %}{% if categorie.meta_description %}{{ categorie.meta_description }}{% else %}{% translate "Tous les soins, parfums et accessoires NÉVARYS en vente au Cameroun, prix en FCFA." %}{% endif %}{% endblock %}
 {% block canonique %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% if categorie %}?cat={{ categorie.slug }}{% endif %}">{% if filtre %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
 {% block contenu %}
-<div class="b-section entete-boutique"><h1 class="titre-edito t-xl">{% if categorie %}{{ categorie.nom }}{% else %}{% translate "Boutique" %}{% endif %}</h1></div>
-<div class="catalogue-disposition">
-  <a class="btn btn--discret nv-ouvre-filtres" href="#filtres-catalogue" data-r2-ouvrir="filtres">{% include "includes/icone.html" with nom="reglages" %}{% translate "Filtres" %}</a>
-  <button type="button" class="btn btn--discret bouton-panneau" data-panneau="filtres-catalogue">{% include "includes/icone.html" with nom="reglages" %}{% translate "Filtres et tri" %}</button>
-  <form id="filtres-catalogue" class="filtres panneau-mobile" tabindex="-1" method="get" action="{% url 'boutique' %}" role="search" aria-label="{% translate 'Filtrer le catalogue' %}">
-    {% if categorie %}<input type="hidden" name="cat" value="{{ categorie.slug }}">{% endif %}
-    <div class="recherche">{% include "includes/icone.html" with nom="recherche" %}<label class="sr-only" for="q">{% translate "Rechercher un produit" %}</label><input id="q" name="q" class="saisie" type="search" value="{{ recherche }}" placeholder="{% translate 'Rechercher un produit' %}" enterkeyhint="search"></div>
-    <nav class="puces" aria-label="{% translate 'Catégories' %}">
-      <a class="puce" href="{% url 'boutique' %}"{% if not categorie %} aria-current="page"{% endif %}>{% translate "Tout" %}</a>
-      {% for c in categories_nav %}<a class="puce" href="{% url 'boutique' %}?cat={{ c.slug }}"{% if categorie == c %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}
-    </nav>
-    {% if marques %}<div class="champ"><label for="marque">{% translate "Marque" %}</label><select id="marque" name="marque" class="saisie" data-envoi-auto><option value="">{% translate "Toutes les marques" %}</option>{% for m in marques %}<option value="{{ m.slug }}"{% if marque == m %} selected{% endif %}>{{ m.nom }}</option>{% endfor %}</select></div>{% endif %}
-    {% if familles %}<div class="champ"><label for="famille">{% translate "Famille olfactive" %}</label><select id="famille" name="famille" class="saisie" data-envoi-auto><option value="">{% translate "Toutes les familles" %}</option>{% for f in familles %}<option value="{{ f.slug }}"{% if famille == f %} selected{% endif %}>{{ f.nom }}</option>{% endfor %}</select></div>{% endif %}
-    <fieldset class="grille-champs deux"><legend class="legende">{% translate "Prix (FCFA)" %}</legend>
-      <div class="champ"><label for="prix_min">{% translate "Minimum" %}</label><input id="prix_min" name="prix_min" class="saisie" type="number" inputmode="numeric" min="0" step="500" value="{{ prix_min|default_if_none:'' }}"></div>
-      <div class="champ"><label for="prix_max">{% translate "Maximum" %}</label><input id="prix_max" name="prix_max" class="saisie" type="number" inputmode="numeric" min="0" step="500" value="{{ prix_max|default_if_none:'' }}"></div>
-    </fieldset>
-    <label class="case"><input type="checkbox" name="dispo" value="1"{% if disponibles %} checked{% endif %} data-envoi-auto> <span>{% translate "Disponibles uniquement" %}</span></label>
-    <div class="champ"><label for="tri">{% translate "Trier par" %}</label><div class="ligne-tri"><select id="tri" name="tri" class="saisie" data-envoi-auto>{% for cle, libelle in tris.items %}<option value="{{ cle }}"{% if cle == tri %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select><button class="btn btn--discret" type="submit">{% translate "Appliquer" %}</button></div></div>
-    <button type="button" class="btn btn--discret bouton-panneau" data-panneau-fermer>{% translate "Fermer" %}</button>
-    <a class="btn btn--discret nv-ferme-tiroir" href="#">{% translate "Fermer" %}</a>
-  </form>
-  <section aria-labelledby="titre-resultats">
-    <nav class="puces nv-puces-page" aria-label="{% translate 'Catégories' %}">
-      <a class="puce" href="{% url 'boutique' %}"{% if not categorie %} aria-current="page"{% endif %}>{% translate "Tout" %}</a>
-      {% for c in categories_nav %}<a class="puce" href="{% url 'boutique' %}?cat={{ c.slug }}"{% if categorie == c %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}
-    </nav>
-    {% if tri == "meilleures-ventes" %}<p class="petit texte-sourdine">{% blocktranslate %}Classement selon les quantités vendues au cours des {{ jours_ventes }} derniers jours (commandes payées uniquement).{% endblocktranslate %}</p>{% endif %}
-    <h2 id="titre-resultats" class="compte-resultats">{% blocktranslate count n=produits|length %}{{ n }} article{% plural %}{{ n }} articles{% endblocktranslate %}</h2>
-    {% if produits %}<ul class="grille-produits marge-haut">{% for p in produits %}{% include "storefront/_carte.html" %}{% endfor %}</ul>
-    {% else %}<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="recherche" taille="l" %}</div><h3 class="titre-edito t-m">{% translate "Aucun article ne correspond" %}</h3><p class="texte-sourdine">{% translate "Essayez un autre mot ou retirez un filtre." %}</p><a class="btn btn--discret" href="{% url 'boutique' %}">{% translate "Effacer les filtres" %}</a></div>{% endif %}
-  </section>
+<div class="nv3-page nv3-boutique">
+  <div class="nv3-tete">
+    <nav class="nv3-fil" aria-label="{% translate 'Fil d’Ariane' %}"><svg class="nv3-ico nv3-ico--s" aria-hidden="true"><use href="#i-accueil"/></svg><a href="{% url 'accueil' %}">{% translate "Accueil" %}</a><span aria-hidden="true">›</span><span aria-current="page">{% if categorie %}{{ categorie.nom }}{% else %}{% translate "Boutique" %}{% endif %}</span></nav>
+    <h1 class="nv3-h1">{% if categorie %}{{ categorie.nom }}{% else %}{% translate "Boutique" %}{% endif %}</h1>
+    <p class="nv3-sous">{% for c in categories_nav %}{{ c.nom }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    <div class="nv3-modele" aria-hidden="true"></div>
+  </div>
+  <nav class="nv3-cats" aria-label="{% translate 'Catégories' %}">
+    <a class="nv3-cat" href="{% url 'boutique' %}"{% if not categorie %} aria-current="page"{% endif %}><svg class="nv3-ico" aria-hidden="true"><use href="#n-grille"/></svg><span>{% translate "Tous les produits" %}</span></a>
+    {% for c in categories_nav %}<a class="nv3-cat" href="{% url 'boutique' %}?cat={{ c.slug }}"{% if categorie == c %} aria-current="page"{% endif %}><svg class="nv3-ico" aria-hidden="true"><use href="#i-boutique"/></svg><span>{{ c.nom }}</span></a>{% endfor %}
+  </nav>
+  <div class="nv3-barre-filtres">
+    <button type="button" class="nv3-pilule nv3-pilule--actif" data-nv3="filtres" aria-haspopup="dialog"><svg class="nv3-ico nv3-ico--s" aria-hidden="true"><use href="#i-reglages"/></svg>{% translate "Filtres" %}{% if filtre %}<span class="nv3-pastille nv3-pastille--fixe" aria-hidden="true">✓</span>{% endif %}</button>
+    {% if marque %}<a class="nv3-pilule" href="{% url 'boutique' %}">{{ marque.nom }} ×</a>{% endif %}{% if famille %}<a class="nv3-pilule" href="{% url 'boutique' %}">{{ famille.nom }} ×</a>{% endif %}{% if prix_min or prix_max %}<a class="nv3-pilule" href="{% url 'boutique' %}">{{ prix_min|default_if_none:'0' }}–{{ prix_max|default_if_none:'∞' }} FCFA ×</a>{% endif %}{% if disponibles %}<a class="nv3-pilule" href="{% url 'boutique' %}">{% translate "Disponibles" %} ×</a>{% endif %}
+    <form class="nv3-tri" method="get" action="{% url 'boutique' %}">{% if categorie %}<input type="hidden" name="cat" value="{{ categorie.slug }}">{% endif %}{% if recherche %}<input type="hidden" name="q" value="{{ recherche }}">{% endif %}<label for="tri-bar">{% translate "Trier par" %} :</label><select id="tri-bar" name="tri" data-envoi-auto>{% for cle, libelle in tris.items %}<option value="{{ cle }}"{% if cle == tri %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select><noscript><button class="nv3-btn" type="submit">{% translate "Appliquer" %}</button></noscript></form>
+  </div>
+  <div class="catalogue-disposition nv3-disposition">
+    <form id="filtres-catalogue" class="nv3-tiroir" tabindex="-1" method="get" action="{% url 'boutique' %}" role="search" aria-label="{% translate 'Filtrer le catalogue' %}">
+      {% if categorie %}<input type="hidden" name="cat" value="{{ categorie.slug }}">{% endif %}
+      <div class="nv3-groupe"><label class="nv3-etiq" for="q">{% translate "Rechercher un produit" %}</label><input id="q" name="q" class="nv3-champ" type="search" value="{{ recherche }}" placeholder="{% translate 'Rechercher un produit' %}" enterkeyhint="search"></div>
+      <fieldset class="nv3-groupe"><legend class="nv3-etiq">{% translate "Catégorie" %}</legend><nav class="nv3-puces" aria-label="{% translate 'Catégories' %}"><a class="nv3-puce" href="{% url 'boutique' %}"{% if not categorie %} aria-current="page"{% endif %}>{% translate "Tout" %}</a>{% for c in categories_nav %}<a class="nv3-puce" href="{% url 'boutique' %}?cat={{ c.slug }}"{% if categorie == c %} aria-current="page"{% endif %}>{{ c.nom }}</a>{% endfor %}</nav></fieldset>
+      {% if marques %}<div class="nv3-groupe"><label class="nv3-etiq" for="marque">{% translate "Marque" %}</label><select id="marque" name="marque" class="nv3-champ" data-envoi-auto><option value="">{% translate "Toutes les marques" %}</option>{% for m in marques %}<option value="{{ m.slug }}"{% if marque == m %} selected{% endif %}>{{ m.nom }}</option>{% endfor %}</select></div>{% endif %}
+      {% if familles %}<div class="nv3-groupe"><label class="nv3-etiq" for="famille">{% translate "Famille olfactive" %}</label><select id="famille" name="famille" class="nv3-champ" data-envoi-auto><option value="">{% translate "Toutes les familles" %}</option>{% for f in familles %}<option value="{{ f.slug }}"{% if famille == f %} selected{% endif %}>{{ f.nom }}</option>{% endfor %}</select></div>{% endif %}
+      <fieldset class="nv3-groupe"><legend class="nv3-etiq">{% translate "Prix (FCFA)" %}</legend><div class="nv3-deux"><div><label class="sr-only" for="prix_min">{% translate "Minimum" %}</label><input id="prix_min" name="prix_min" class="nv3-champ" type="number" inputmode="numeric" min="0" step="500" placeholder="{% translate 'Minimum' %}" value="{{ prix_min|default_if_none:'' }}"></div><div><label class="sr-only" for="prix_max">{% translate "Maximum" %}</label><input id="prix_max" name="prix_max" class="nv3-champ" type="number" inputmode="numeric" min="0" step="500" placeholder="{% translate 'Maximum' %}" value="{{ prix_max|default_if_none:'' }}"></div></div></fieldset>
+      <label class="nv3-case"><input type="checkbox" name="dispo" value="1"{% if disponibles %} checked{% endif %} data-envoi-auto><span>{% translate "Disponibles uniquement" %}</span></label>
+      <div class="nv3-groupe"><label class="nv3-etiq" for="tri">{% translate "Trier par" %}</label><select id="tri" name="tri" class="nv3-champ" data-envoi-auto>{% for cle, libelle in tris.items %}<option value="{{ cle }}"{% if cle == tri %} selected{% endif %}>{{ libelle }}</option>{% endfor %}</select></div>
+      <div class="nv3-actions-tiroir"><a class="nv3-btn" href="{% url 'boutique' %}">{% translate "Réinitialiser" %}</a><button class="nv3-btn nv3-btn--or" type="submit">{% translate "Appliquer les filtres" %}</button></div>
+      <a class="nv3-btn nv3-ferme-tiroir" href="#">{% translate "Fermer" %}</a>
+    </form>
+    <section aria-labelledby="titre-resultats" class="nv3-resultats">
+      {% if tri == "meilleures-ventes" %}<p class="nv3-note">{% blocktranslate %}Classement selon les quantités vendues au cours des {{ jours_ventes }} derniers jours (commandes payées uniquement).{% endblocktranslate %}</p>{% endif %}
+      <h2 id="titre-resultats" class="nv3-compte">{% blocktranslate count n=produits|length %}{{ n }} article{% plural %}{{ n }} articles{% endblocktranslate %}</h2>
+      {% if produits %}<ul class="nv3-grille nv3-grille--b02">{% for p in produits %}{% include "storefront/_carte.html" %}{% endfor %}</ul>
+      {% else %}<div class="vide nv3-vide"><h3 class="nv3-h3">{% translate "Aucun article ne correspond" %}</h3><p class="nv3-note">{% translate "Essayez un autre mot ou retirez un filtre." %}</p><a class="nv3-btn" href="{% url 'boutique' %}">{% translate "Effacer les filtres" %}</a></div>{% endif %}
+    </section>
+  </div>
 </div>
 {% endblock %}

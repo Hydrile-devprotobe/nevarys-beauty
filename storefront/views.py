@@ -58,6 +58,7 @@ def _contexte(request, **extra):
         "nb_panier": _nb_panier(request),
         "categories_nav": vitrine.categories(marche) if marche else [],
         "collection_nav": vitrine.collections_publiees().filter(mise_en_avant=True).first(),
+        "assistant_actif": bool(getattr(settings, "NEVARYS_ASSISTANT_FOURNISSEUR", "")),
         **extra,
     }
 
@@ -78,9 +79,9 @@ def accueil(request):
         _obj, selection = vitrine.collection(marche, collection.slug)
     else:
         selection = tous[:4]
-    if len(selection) < 4:
+    if len(selection) < 10:
         deja = {p.pk for p in selection}
-        selection += [p for p in tous if p.pk not in deja][: 4 - len(selection)]
+        selection += [p for p in tous if p.pk not in deja][: 10 - len(selection)]
     return render(
         request,
         "storefront/accueil.html",
@@ -88,7 +89,7 @@ def accueil(request):
             **contexte,
             "campagne": campagne,
             "collection": collection,
-            "selection": selection[:6],
+            "selection": selection[:10],
             "univers": univers_de(tous),
         },
     )

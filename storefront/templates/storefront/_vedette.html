@@ -1,6 +1,6 @@
-{% load i18n medias catalogue %}{% if vedette %}{% with media=vedette.images.all.0.media %}<a class="vedette" href="{% url 'produit' vedette.slug %}">
-  <span class="visuel">{% image_media media tailles="56px" alt="" %}</span>
-  <span class="nom">{{ vedette.nom }}</span>
+{% load i18n medias catalogue %}{% if vedette %}{% with media=vedette.images.all.0.media %}<a class="vedette nv3-hero__vedette" href="{% url 'produit' vedette.slug %}">
+  <span class="visuel nv3-vedette__img">{% image_media media tailles="56px" alt="" %}</span>
+  <span class="nv3-vedette__txt"><span class="nom">{{ vedette.nom }}</span>
   <span class="prix num">{% if vedette.variantes_vendues|length > 1 %}{% translate "Dès" %} {% endif %}{{ vedette.prix_min|fcfa:marche.libelle_devise }}</span>
-  {% if vedette.disponible_total %}<span class="dispo">{% translate "En stock" %}</span>{% else %}<span class="dispo rupture">{% translate "Rupture de stock" %}</span>{% endif %}
+  {% if vedette.disponible_total %}<span class="dispo">{% translate "En stock" %}</span>{% else %}<span class="dispo rupture">{% translate "Rupture de stock" %}</span>{% endif %}</span>
 </a>{% endwith %}{% endif %}
