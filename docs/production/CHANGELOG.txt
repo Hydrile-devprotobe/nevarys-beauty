@@ -152,3 +152,6 @@ LOT R2 V04 — B02 (2026-12-17)
 
 LOT R2 V04 — B02 corrections après « Corriger B02 » (2026-12-17)
   ~ nv4-b02.css (portrait du hero recadré, titre 74 px, logo, responsive), boutique.html (icônes de tuiles par catégorie via filtre icone_categorie) ; dossier B02 régénéré. Aucune migration, route, permission ni dépendance.
+
+LOT R2 V04 — B02 corrections par 5 blocs (2026-12-17)
+  ~ nv4-b02.css (en-tête, titre/tuiles, filtres/tri, cartes, pagination, barre basse, fond ; grille fluide 1101-1223 px ; contrastes), boutique.html et base.html (balisage de présentation, sprites) ; dossier B02 régénéré. Aucune migration, route, permission ni dépendance.

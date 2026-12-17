@@ -217,3 +217,4 @@ LOT R2 V04 : B01 VALIDÉ par le propriétaire (« Je valide B01 », 2026-12-17, 
 
 LOT R2 V04 (2026-12-17) : B02 reconstruit et recetté (166 tests d'interaction dont 162 PASS, 0 FAIL ; B01 non rouverte) ; statut B02 — À VALIDER ; B03 non commencé.
 LOT R2 V04 (2026-12-17) : B02 corrigé sur retour du propriétaire (« Corriger B02 », points non détaillés : écarts visibles corrigés) ; statut B02 — À VALIDER (resoumis) ; B03 non commencé.
+LOT R2 V04 (2026-12-17) : B02 corrigé en cinq blocs sur demande du propriétaire (SSIM 0,446 ; ΔE00 moyen 19,96 ; aplats 7/7 ; ancres 9/70 ; 162 PASS / 0 FAIL / 4 BLOQUÉ SERVICE) ; statut B02 — À VALIDER (resoumis) ; B03 non commencé.
