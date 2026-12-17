@@ -63,7 +63,7 @@ body.nw {
 .nw-initiales { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(180deg, #D6A85B, #7A4F1B); color: #1A0E04; font: 700 14px var(--nw-sans); }
 .nw-qui { display: grid; line-height: 1.2; } .nw-qui b { font: 600 14px var(--nw-sans); } .nw-qui small { font-size: 12px; color: #CFC3DD; }
 .nw-contenu { padding: 18px 28px 40px; outline: none; }
-.nw-sections { margin-bottom: 14px; }
+.nw .w-sections { margin-bottom: 14px; }
 @media (max-width: 1000px) {
   .nw-cadre { grid-template-columns: minmax(0, 1fr); }
   .nw-lateral { position: relative; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px 16px; overflow: visible; }
@@ -106,7 +106,7 @@ body.nw {
 .nw-gw__equipes li { display: grid; align-content: end; min-height: 112px; padding: 16px 20px; border-radius: 14px; border: 1px solid var(--nw-trait); background: linear-gradient(180deg, rgba(60, 46, 90, .55), rgba(20, 14, 34, .8)); font: 500 24px/1.1 var(--nw-serif); color: #F4ECE0; }
 .nw-gw__carte { position: relative; padding: 30px 60px 24px; border-radius: 28px; border: 1px solid rgba(255, 245, 225, .5); background: linear-gradient(180deg, rgba(70, 64, 88, .55), rgba(24, 20, 36, .78)); box-shadow: inset 0 1px 0 rgba(255, 245, 225, .3), 0 0 60px -20px rgba(214, 168, 91, .4); display: grid; gap: 18px; width: 100%; max-width: none; }
 @supports (backdrop-filter: blur(1px)) { .nw-gw__carte { backdrop-filter: blur(14px); } }
-.nw-gw__tete { display: flex; align-items: center; gap: 18px; }
+.nw-gw__tete { min-width: 0; display: flex; align-items: center; gap: 18px; }
 .nw-gw__cadenas-ico { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 18px; border: 1px solid var(--nw-trait); background: rgba(255, 255, 255, .06); color: #F1D9A6; } .nw-gw__cadenas-ico svg { width: 34px; height: 34px; }
 .nw-gw__h { margin: 0; font: 500 36px/1.1 var(--nw-serif); } .nw-gw__hs { margin: 2px 0 0; font-size: 17px; color: #E6DDF0; }
 .nw-gw__garanties { list-style: none; margin: 8px 0 0; padding: 18px 0 0; border-top: 1px solid var(--nw-trait-f); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; font-size: 14px; color: #F4ECE0; }
@@ -138,3 +138,16 @@ body.nw {
 .nw-aff .nw-hero { min-height: 0; padding-top: 4px; }
 .nw-aff h1 { font: 500 48px/1.1 var(--nw-serif); color: #F1D9A6; }
 @media (max-width: 1000px) { .nw-aff .nw-cadre { grid-template-columns: minmax(0, 1fr); } .nw-aff .nw-lateral { width: auto; } }
+@media (max-width: 1000px) {
+  .nw-outils { flex-wrap: wrap; margin-inline-start: 0; gap: 10px; }
+  .nw-utilisateur { flex-wrap: wrap; border-radius: 22px; }
+  .nw .w-sections { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; }
+}
+.nw-contenu, .nw-principal { min-width: 0; }
+.nw-recherche { min-width: 0; } .nw-recherche span:first-of-type { min-width: 0; }
+@media (max-width: 600px) { .nw-recherche kbd { display: none; } }
+/* infobulles : retirées du flux tant qu'elles sont fermées (elles élargissaient la zone défilable à 320 px) */
+.nw .infobulle > [role="tooltip"] { display: none; }
+.nw .infobulle:hover > [role="tooltip"], .nw .infobulle:focus-visible > [role="tooltip"], .nw .infobulle:focus > [role="tooltip"] { display: block; }
+@media (max-width: 480px) { .nw-gw__carte { padding: 22px 14px; } .nw-gw__cadenas-ico { width: 56px; height: 56px; } .nw-gw__h { font-size: 28px; } .nw-gw__logo b { font-size: 38px; } .nw-gw__titre { font-size: 34px; } .nw-gw__cadre { padding-inline: 12px; } }
+@media (max-width: 1100px) { .nw-gw__logo { width: auto; max-width: 100%; justify-items: start; } .nw-gw__scene { min-width: 0; } }

@@ -1,7 +1,9 @@
 {% load static i18n medias %}
-<section class="nv3-hero{% if not campagne and not collection %} ouverture--sobre{% endif %}" aria-labelledby="titre-ouverture">
+<section class="nv3-hero{% if not campagne and not collection %} ouverture--sobre{% endif %}" aria-labelledby="titre-ouverture"{% if campagne %} data-campagne="{{ campagne.pk }}"{% endif %}>
   <div class="nv3-hero__modele" aria-hidden="true"></div>
-  <div class="nv3-hero__scene" aria-hidden="true"></div>
+  {% if campagne and campagne.visuel %}<div class="nv3-hero__scene nv3-hero__scene--visuel">{% image_media campagne.visuel tailles="(min-width: 1024px) 400px, 100vw" prioritaire=True alt="" %}{% if campagne.visuel.est_demo %}<span class="etiquette-demo">{% translate "Visuel de démonstration" %}</span>{% endif %}</div>
+  {% elif collection and collection.visuel %}<div class="nv3-hero__scene nv3-hero__scene--visuel">{% image_media collection.visuel tailles="(min-width: 1024px) 400px, 100vw" prioritaire=True alt="" %}{% if collection.visuel.est_demo %}<span class="etiquette-demo">{% translate "Visuel de démonstration" %}</span>{% endif %}</div>
+  {% else %}<div class="nv3-hero__scene" aria-hidden="true"></div>{% endif %}
   <div class="nv3-hero__copie">
     <h1 id="titre-ouverture"><span class="nv3-hero__mot">NÉVARYS</span><span class="nv3-hero__sig">{% translate "Votre beauté." %}<em>{% translate "Votre signature." %}</em></span></h1>
     <span class="nv3-orn" aria-hidden="true"></span>

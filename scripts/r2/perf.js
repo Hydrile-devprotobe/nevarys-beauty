@@ -44,7 +44,7 @@ const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
   }
   // Interactions : ouverture des superpositions (durée d'événement, CPU ×4, sans bridage réseau).
   const inter = [];
-  for (const [id, sel, profilPanier] of process.env.SANS_INTERACTIONS ? [] : [['B07', '.b-entete form.b-recherche input', 0], ['B09', '.nv-apercu-bouton', 0], ['B10', '.b-entete a.btn-icone[href$="/panier/"]', 1]]) {
+  for (const [id, sel, profilPanier] of process.env.SANS_INTERACTIONS ? [] : [['B07', '[data-nv3=recherche]', 0], ['B09', '[data-nv3=apercu]', 0], ['B10', 'a[data-nv3=sac]', 1]]) {
     const mesures = [];
     for (let i = 0; i < N; i++) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });

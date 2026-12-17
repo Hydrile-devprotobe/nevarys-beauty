@@ -15,7 +15,18 @@ from affiliation.tests.outils import MDP, actif, ouvrir
 RACINE = Path(__file__).resolve().parents[2]
 CSS_FEUILLES = [RACINE / "static" / "css" / "nv3.css", RACINE / "static" / "css" / "nv3-w.css"]
 JS = RACINE / "static" / "js" / "nv3.js"
-PREFIXES = (".nv3", "body.nv3", ".nw", "body.nw", "dialog.nv-sup", "body.nv-sup-ouverte", ".nv-", "from", "to")
+PREFIXES = (
+    ".nv3",
+    "body.nv3",
+    "html:has(body.nv3",
+    ".nw",
+    "body.nw",
+    "dialog.nv-sup",
+    "body.nv-sup-ouverte",
+    ".nv-",
+    "from",
+    "to",
+)
 
 
 def selecteurs(texte):
@@ -88,9 +99,9 @@ class ThemesParRoute(TestCase):
         n = client_beauty()
         accueil = n.get("/").content.decode()
         # V03 : l'ancien jeu d'attributs data-nv-theme/data-nv-scene est remplacé par les classes du nouveau shell.
-        self.assertIn('class="nv3 beauty nv3-accueil"', accueil)
+        self.assertRegex(accueil, r'<body class="nv3 beauty nv3-accueil[ "]')
         boutique = n.get("/boutique/").content.decode()
-        self.assertIn('class="nv3 beauty"', boutique)
+        self.assertRegex(boutique, r'<body class="nv3 beauty"')
         self.assertNotIn("nv3-accueil", boutique.split("<body", 1)[1].split(">", 1)[0])
 
     def test_affiliation_sur_beauty_et_workshop_sur_son_hote(self):

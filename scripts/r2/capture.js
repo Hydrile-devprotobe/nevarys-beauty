@@ -71,13 +71,12 @@ async function profils(browser) {
         const r = await p.goto(url, { waitUntil: 'load' }); statut = r ? r.status() : 0;
         await p.waitForTimeout(250);
         if (action) {
-          const cible = { recherche: '.b-entete form.b-recherche input', filtres: w >= 900 ? '[data-r2-ouvrir=filtres]' : '[data-panneau=filtres-catalogue]', apercu: '.nv-apercu-bouton', sac: '.b-entete a.btn-icone[href$="/panier/"]' }[action];
-          if (action === 'recherche' && w >= 900 && w < 1360) { await p.locator('.b-entete [data-r2-ouvrir=recherche]').click(); }
-          else if (action === 'recherche' && w < 900) { await p.click('[data-menu-bascule]'); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector('#q-menu').focus()); }
-          else { const c = p.locator(cible).first(); if (action === 'apercu') await c.focus(); await c.click({ force: true }); }
+          // V03 : mêmes déclencheurs à toutes les largeurs (superpositions <dialog> pilotées par data-nv3).
+          const cible = { recherche: '[data-nv3=recherche]', filtres: '[data-nv3=filtres]', apercu: '[data-nv3=apercu]', sac: 'a[data-nv3=sac]' }[action];
+          const c = p.locator(cible).first(); if (action === 'apercu') await c.focus(); await c.click({ force: true });
           await p.waitForTimeout(700);
         }
-        const m = await p.evaluate(() => ({ debordement: document.documentElement.scrollWidth - document.documentElement.clientWidth, titre: document.title, theme: document.body.dataset.nvTheme || '', h: document.documentElement.scrollHeight }));
+        const m = await p.evaluate(() => ({ debordement: document.documentElement.scrollWidth - document.documentElement.clientWidth, titre: document.title, theme: document.body.className, h: document.documentElement.scrollHeight }));
         await p.screenshot({ path: path.join(OUT, `${id}_${w}.png`), fullPage: false });
         res.push({ id, w, url, profil, statut, ...m, erreurs });
       } catch (e) { res.push({ id, w, url, profil, statut, erreur: String(e).slice(0, 200) }); }

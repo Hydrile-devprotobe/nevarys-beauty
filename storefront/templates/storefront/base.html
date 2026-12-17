@@ -11,7 +11,7 @@
   <script src="{% static 'js/nv3.js' %}" defer></script>
 </head>
 {% with nom_vue=request.resolver_match.url_name %}
-<body class="nv3 beauty{% if nom_vue == 'accueil' %} nv3-accueil{% endif %}{% if nom_vue == 'affilies' or nom_vue|slice:':8' == 'affilie_' %} nv3-affil{% endif %}" data-nv3-vue="{{ nom_vue }}">
+<body class="nv3 beauty{% if nom_vue == 'accueil' %} nv3-accueil{% endif %}{% if nom_vue != 'boutique' and nom_vue != 'collection' and nom_vue != 'assistant' %} nv3-bas-flux{% endif %}{% if nom_vue == 'affilies' or nom_vue|slice:':8' == 'affilie_' %} nv3-affil{% endif %}" data-nv3-vue="{{ nom_vue }}">
   {% include "includes/icones.html" %}
   <svg class="sr-only" aria-hidden="true" focusable="false"><defs>
     <symbol id="n-etincelle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
@@ -60,15 +60,31 @@
     <a href="{% url 'assistant' %}"{% if nom_vue == 'assistant' %} aria-current="page"{% endif %}><svg class="nv3-ico" aria-hidden="true"><use href="#n-etincelle"/></svg>{% translate "Concierge IA" %}</a>
     <a href="{% if request.client %}{% url 'compte' %}{% else %}{% url 'compte_connexion' %}{% endif %}"{% if nom_vue|slice:':6' == 'compte' %} aria-current="page"{% endif %}><svg class="nv3-ico" aria-hidden="true"><use href="#i-utilisateur"/></svg>{% translate "Mon espace" %}</a>
   </nav>
-  <footer class="nv3-pied">
-    <span>© NÉVARYS BEAUTY <span class="version-plateforme">{{ version_plateforme }}</span> · {% translate "Prix en FCFA, taxes incluses." %}</span>
-    <a href="{% url 'aide' %}">{% translate "Livraison, retours et conditions" %}</a>
-    <a href="{% url 'retrouver' %}">{% translate "Suivre une commande" %}</a>
-    <a href="{% url 'contact' %}">{% translate "Nous contacter" %}</a>
-    <a href="{% url 'legal' %}">{% translate "Informations légales" %}</a>
-    <a href="{% url 'legal_espace' 'cookies' %}">{% translate "Cookies et données" %}</a>
-    <a href="{% url 'affilies' %}">{% translate "Programme d’affiliation" %}</a>
-    <a href="/application/">{% translate "Application Android" %}</a>
+  <footer class="nv3-pied nv3-pied--complet">
+    <section class="reassurance" aria-labelledby="titre-reassurance">
+      <h2 id="titre-reassurance" class="sr-only">{% translate "Livraison, paiement et suivi" %}</h2>
+      <ul>
+        <li><span class="ico-cadre">{% include "includes/icone.html" with nom="camion" %}</span><div><strong>{% translate "Livraison par zone" %}</strong><span>{% translate "Frais et délai affichés avant paiement." %}</span></div></li>
+        <li><span class="ico-cadre">{% include "includes/icone.html" with nom="telephone" %}</span><div><strong>{% translate "MTN MoMo et Orange Money" %}</strong><span>{% translate "Validation sur votre téléphone, jamais de code demandé ici." %}</span></div></li>
+        <li><span class="ico-cadre">{% include "includes/icone.html" with nom="suivi" %}</span><div><strong>{% translate "Suivi sans compte" %}</strong><span>{% translate "Un lien privé pour retrouver votre commande." %}</span></div></li>
+        <li><span class="ico-cadre">{% include "includes/icone.html" with nom="demitour" %}</span><div><strong>{% translate "Retours encadrés" %}</strong><span>{% translate "Conditions affichées avant paiement." %}</span></div></li>
+      </ul>
+    </section>
+    <div class="interieur">
+      <div class="pile-s">
+        {% if logo_entreprise %}{% load medias %}<div class="logo-pied">{% image_media logo_entreprise tailles="160px" %}</div>{% else %}<img src="{% static 'img/nevarys-beauty-ivoire.svg' %}" alt="NÉVARYS BEAUTY" width="160" height="44">{% endif %}
+        <p class="petit">{% if entreprise.slogan %}{{ entreprise.slogan }}{% else %}{% translate "Soins, parfums et vestiaire au Cameroun. Prix en FCFA, taxes incluses." %}{% endif %}</p>
+        {% if entreprise.renseigne %}<address class="petit coordonnees-entreprise">{% if entreprise.nom_commercial %}<strong>{{ entreprise.nom_commercial }}</strong><br>{% endif %}{% if entreprise.adresse %}{{ entreprise.adresse }}{% if entreprise.ville %}, {{ entreprise.ville }}{% endif %}<br>{% endif %}{% if entreprise.email_contact %}<a href="mailto:{{ entreprise.email_contact }}">{{ entreprise.email_contact }}</a><br>{% endif %}{% if entreprise.telephone_contact %}<a href="tel:{{ entreprise.telephone_contact }}">{{ entreprise.telephone_contact }}</a><br>{% endif %}{% if entreprise.horaires %}{{ entreprise.horaires }}{% endif %}</address>
+        {% if entreprise.reseaux %}<ul class="liste-nue reseaux-pied">{% for nom, url in entreprise.reseaux %}<li><a href="{{ url }}" rel="noopener noreferrer" target="_blank">{{ nom }}</a></li>{% endfor %}</ul>{% endif %}{% endif %}
+      </div>
+      {% if categories_nav %}<div><h2 class="surtitre">{% translate "Boutique" %}</h2><ul>{% for c in categories_nav %}<li><a href="{% url 'boutique' %}?cat={{ c.slug }}">{{ c.nom }}</a></li>{% endfor %}{% if collection_nav %}<li><a href="{% url 'collection' collection_nav.slug %}">{{ collection_nav.nom }}</a></li>{% endif %}</ul></div>{% endif %}
+      <div><h2 class="surtitre">{% translate "Commande" %}</h2><ul><li><a href="{% url 'coffrets' %}">{% translate "Coffrets" %}</a></li><li><a href="{% url 'box_liste' %}">{% translate "Box et abonnements" %}</a></li><li><a href="{% url 'retrouver' %}">{% translate "Suivre une commande" %}</a></li><li><a href="{% url 'panier' %}">{% translate "Panier" %}</a></li><li><a href="{% if request.client %}{% url 'compte' %}{% else %}{% url 'compte_inscription' %}{% endif %}">{% if request.client %}{% translate "Mon compte" %}{% else %}{% translate "Créer un compte" %}{% endif %}</a></li><li><a href="/application/">{% translate "Application Android" %}</a></li></ul></div>
+      <div><h2 class="surtitre">{% translate "Renseignements" %}</h2><ul><li><a href="{% url 'aide' %}">{% translate "Livraison, retours et conditions" %}</a></li><li><a href="{% url 'contact' %}">{% translate "Nous contacter" %}</a></li><li><a href="{% url 'legal' %}">{% translate "Informations légales" %}</a></li><li><a href="{% url 'legal_espace' 'cookies' %}">{% translate "Cookies et données" %}</a></li></ul></div>
+    </div>
+    <div class="bas-pied">
+      <p>© NÉVARYS BEAUTY <span class="version-plateforme">{{ version_plateforme }}</span> · {% translate "Prix en FCFA, taxes incluses." %}</p>
+      <p class="paiements-agrees"><span>{% translate "Paiements :" %}</span><span class="mtn">MTN Mobile Money</span><span class="orange">Orange Money</span></p>
+    </div>
   </footer>
 </body>
 </html>

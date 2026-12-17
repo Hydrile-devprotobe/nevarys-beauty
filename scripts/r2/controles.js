@@ -54,10 +54,10 @@ const ETAT = async (browser, fn) => { const c = await browser.newContext(); cons
   }
   // Superpositions : focus, Échap, restitution, inertie, axe à l'état ouvert, repli sans JS.
   const sup = [
-    ['B07', B + '/boutique/', 'anonyme', '.b-entete form.b-recherche input', 1440],
-    ['B08', B + '/boutique/', 'anonyme', '[data-r2-ouvrir=filtres]', 1440],
-    ['B09', B + '/boutique/', 'anonyme', '.nv-apercu-bouton', 1440],
-    ['B10', B + '/boutique/', 'panier', '.b-entete a.btn-icone[href$="/panier/"]', 1440],
+    ['B07', B + '/boutique/', 'anonyme', '[data-nv3=recherche]', 1440],
+    ['B08', B + '/boutique/', 'anonyme', '[data-nv3=filtres]', 1440],
+    ['B09', B + '/boutique/', 'anonyme', '[data-nv3=apercu]', 1440],
+    ['B10', B + '/boutique/', 'panier', 'a[data-nv3=sac]', 1440],
   ];
   for (const [id, url, profil, sel, w] of sup) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, storageState: st[profil] });
@@ -73,7 +73,7 @@ const ETAT = async (browser, fn) => { const c = await browser.newContext(); cons
       const actif = document.activeElement;
       return { modal: d.matches(':modal'), focusDedans: d.contains(actif), nom: d.getAttribute('aria-labelledby') ? !!document.getElementById(d.getAttribute('aria-labelledby')) : false };
     });
-    const inerte = await p.evaluate(() => { const l = document.querySelector('.b-entete a[href$="/boutique/"], .b-logo'); const r = l.getBoundingClientRect(); const top = document.elementFromPoint(r.x + 2, r.y + 2); return !l.contains(top); });
+    const inerte = await p.evaluate(() => { const l = document.querySelector('.nv3-logo, .nv3-marque'); const r = l.getBoundingClientRect(); const top = document.elementFromPoint(r.x + 2, r.y + 2); return !l.contains(top); });
     await axe(p, id, w, 'ouvert');
     await p.keyboard.press('Escape');
     await p.waitForTimeout(250);
@@ -90,7 +90,7 @@ const ETAT = async (browser, fn) => { const c = await browser.newContext(); cons
     const p = await ctx.newPage(); const csp = [];
     p.on('console', (m) => { if (/Content Security Policy|Refused to/.test(m.text())) csp.push(m.text().slice(0, 120)); });
     await p.goto(B + '/', { waitUntil: 'load' });
-    const cible = p.locator('.ouverture-visuel').first();
+    const cible = p.locator('.nv3-hero__modele, .nv3-hero__scene').first();
     let incline = null;
     if (await cible.count()) { const bb = await cible.boundingBox(); await p.mouse.move(bb.x + bb.width * 0.8, bb.y + bb.height * 0.2); await p.waitForTimeout(300); incline = await cible.evaluate((e) => getComputedStyle(e).transform !== 'none'); }
     await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(900);
@@ -107,10 +107,10 @@ const ETAT = async (browser, fn) => { const c = await browser.newContext(); cons
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
     const p = await ctx.newPage();
     await p.goto(B + '/boutique/');
-    const lienFiche = await p.locator('a.carte-lien').first().isVisible();
-    const lienPanier = await p.locator('.b-entete a[href$="/panier/"]').isVisible();
+    const lienFiche = await p.locator('.nv3-carte a').first().isVisible();
+    const lienPanier = await p.locator('a[data-nv3=sac]').isVisible();
     const filtresFermes = !(await p.locator('#filtres-catalogue').isVisible());
-    await p.locator('a.nv-ouvre-filtres').click();
+    await p.locator('a[data-nv3=filtres]').click();
     const filtresOuverts = await p.locator('#filtres-catalogue').isVisible();
     res.sansJs = { lienFiche, lienPanier, filtresFermes, filtresOuverts };
     if (!(lienFiche && lienPanier && filtresFermes && filtresOuverts)) res.echecs.push('repli sans JS ' + JSON.stringify(res.sansJs));

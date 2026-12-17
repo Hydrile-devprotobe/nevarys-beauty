@@ -297,3 +297,25 @@ body.nv3:not(.nv3-accueil) .nv3-recherche { max-width: 506px; margin-inline-star
 dialog.nv-sup .colonnes-achat { grid-template-columns: minmax(0, 1fr); }
 dialog.nv-sup .ligne-panier { grid-template-columns: 72px minmax(0, 1fr); }
 dialog.nv-sup .ligne-panier .visuel { width: 72px; }
+/* WCAG 2.4.11 : la barre de navigation basse (sticky) ne masque pas l'élément qui reçoit le focus */
+html:has(body.nv3) { scroll-padding-block-end: 120px; }
+@media (max-width: 900px) { .nv3-titre-s { white-space: normal; flex-wrap: wrap; font-size: 28px; } .nv3-titre-s::after { display: none; } }
+
+/* Pied de page complet : réassurance, identité d'entreprise (logo, slogan, coordonnées), liens utiles, paiements acceptés */
+.nv3-pied--complet { display: block; max-width: 1224px; padding: 34px 30px 120px; font-size: 14px; }
+.nv3-pied--complet .reassurance ul { list-style: none; margin: 0 0 26px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.nv3-pied--complet .reassurance li { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; border: 1px solid var(--nv3-trait); background: rgba(28, 22, 18, .6); }
+.nv3-pied--complet .reassurance strong { display: block; color: var(--nv3-ivoire); font-weight: 600; } .nv3-pied--complet .reassurance span { color: var(--nv3-sourdine); }
+.nv3-pied--complet .interieur { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 24px; padding-top: 24px; border-top: 1px solid var(--nv3-trait); }
+.nv3-pied--complet .interieur ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.nv3-pied--complet .surtitre { margin: 0; font: 500 13px var(--nv3-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--nv3-or); }
+.nv3-pied--complet .petit { font-size: 13px; } .nv3-pied--complet address { font-style: normal; }
+.nv3-pied--complet .bas-pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--nv3-trait); }
+.nv3-pied--complet .bas-pied p { margin: 0; }
+.nv3-pied--complet .logo-pied img, .nv3-pied--complet .pile-s > img { max-width: 160px; height: auto; }
+@media (max-width: 900px) { .nv3-pied--complet .interieur { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .nv3-pied--complet .interieur { grid-template-columns: 1fr; } .nv3-pied--complet { padding-inline: 16px; } }
+.nv3-hero__scene--visuel { background: none; overflow: hidden; border-radius: 28px; }
+.nv3-hero__scene--visuel img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Pages à formulaire ou à action principale : la barre de navigation basse reste dans le flux (jamais au-dessus d'un bouton) */
+body.nv3-bas-flux .nv3-bas { position: static; }
