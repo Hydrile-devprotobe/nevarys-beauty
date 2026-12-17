@@ -102,12 +102,12 @@ class ThemesParRoute(TestCase):
         self.assertIn(
             "nv3-affil", client_beauty().get("/affilies/").content.decode().split("<body", 1)[1].split(">", 1)[0]
         )
-        self.assertIn('data-nv-theme="workshop"', client_workshop().get("/comptes/connexion/").content.decode())
+        self.assertIn("nw-gw", client_workshop().get("/comptes/connexion/").content.decode().split("<body", 1)[1].split(">", 1)[0])
 
     def test_feuille_et_script_charges_sur_beauty_seulement_pour_les_superpositions(self):
         self.assertContains(client_beauty().get("/boutique/"), "js/nv3.js")
         self.assertNotContains(client_workshop().get("/comptes/connexion/"), "js/nv3.js")
-        self.assertContains(client_workshop().get("/comptes/connexion/"), "css/nevarys-r2.css")
+        self.assertContains(client_workshop().get("/comptes/connexion/"), "css/nv3-w.css")
 
 
 class SuperpositionsRepliSansJs(TestCase):

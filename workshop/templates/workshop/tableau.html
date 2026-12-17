@@ -1,15 +1,17 @@
 {% extends "workshop/base.html" %}{% load i18n %}
 {% block contenu %}
-<div class="w-titre"><div>
-  <h1>{% blocktranslate with prenom=user.first_name %}Bonjour {{ prenom }}{% endblocktranslate %}</h1>
-  <p class="petit texte-sourdine">{% now "l j F Y" %} · {% translate "heure de Douala" %} · {% translate "Marché actif : Cameroun (CM)" %}</p>
-</div></div>
+<section class="nw-hero" aria-labelledby="titre-page">
+  <p class="nw-surtitre">NÉVARYS WORKSHOP</p>
+  <h1 id="titre-page" class="nw-titre">Command Center</h1>
+  <p class="nw-tagline">{% translate "Pilotez votre maison d’exception" %}</p>
+  <p class="nw-date">{% blocktranslate with prenom=user.first_name %}Bonjour {{ prenom }}{% endblocktranslate %} · {% now "l j F Y" %} · {% translate "heure de Douala" %} · {% translate "Marché actif : Cameroun (CM)" %}</p>
+  <div class="nw-globe" aria-hidden="true"></div>
+</section>
 {% if codes_restants < 3 %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% blocktranslate count n=codes_restants %}Il vous reste {{ n }} code de secours.{% plural %}Il vous reste {{ n }} codes de secours.{% endblocktranslate %}</strong><p><a href="{% url 'comptes:gestion_mfa' %}">{% translate "Régénérer mes codes" %}</a></p></div></div>{% endif %}
 <section aria-labelledby="t-a-traiter" class="panneau" data-a-traiter><header><h2 id="t-a-traiter">{% translate "À traiter" %}</h2></header>
   <div class="corps">{% if menu.a_traiter %}<ul class="pile-s">{% for cle, a in menu.a_traiter.items %}<li><a class="avis avis--{{ a.niveau }}" href="{{ a.url }}">{% include "includes/icone.html" with nom="alerte" %}<span>{{ a.texte }}</span></a></li>{% endfor %}</ul>
   {% else %}<p class="etat-vide">{% translate "Rien en attente pour vos droits. Tout est à jour." %}</p>{% endif %}</div>
 </section>
-{% if actions_rapides %}<nav class="actions-rapides marge-haut" aria-label="{% translate 'Actions rapides' %}">{% for a in actions_rapides %}<a class="btn btn--discret" href="{{ a.url }}">{% include "includes/icone.html" with nom=a.icone taille="s" %} {{ a.libelle }}</a>{% endfor %}</nav>{% endif %}
 {% if tuiles.rappels or tuiles.livraisons or tuiles.anomalies %}<section aria-labelledby="t-jour" class="marge-haut"><h2 id="t-jour" class="t-m">{% translate "Aujourd’hui" %}</h2><div class="indicateurs">
   {% if tuiles.rappels %}<a class="indicateur{% if tuiles.rappels.echeances %} alerte{% elif tuiles.rappels.a_appeler %} attention{% endif %}" href="{% url 'workshop:centre_appels' %}"><span class="valeur">{{ tuiles.rappels.a_appeler }}</span><span class="libelle">{% blocktranslate count n=tuiles.rappels.a_appeler %}Réservation à rappeler{% plural %}Réservations à rappeler{% endblocktranslate %}</span><span class="detail">{% blocktranslate count n=tuiles.rappels.echeances %}{{ n }} échéance dans l’heure{% plural %}{{ n }} échéances dans l’heure{% endblocktranslate %}</span></a>{% endif %}
   {% if tuiles.livraisons %}<a class="indicateur{% if tuiles.livraisons.echecs %} alerte{% endif %}" href="{% url 'workshop:livraisons' %}?filtre=en_cours"><span class="valeur">{{ tuiles.livraisons.en_cours }}</span><span class="libelle">{% blocktranslate count n=tuiles.livraisons.en_cours %}Livraison en cours{% plural %}Livraisons en cours{% endblocktranslate %}</span><span class="detail">{% blocktranslate count n=tuiles.livraisons.echecs %}{{ n }} échec ou retour{% plural %}{{ n }} échecs ou retours{% endblocktranslate %}</span></a>{% endif %}
@@ -39,6 +41,11 @@
     </a>{% endif %}
   </div>
 </section>{% endif %}
+<div class="nw-trio marge-haut">
+  <section class="panneau nw-vide" aria-labelledby="t-perf"><header><h2 id="t-perf">{% translate "Performance commerciale" %}</h2></header><div class="corps"><p class="etat-vide">{% translate "Indisponible : la série du chiffre d’affaires n’est pas encore branchée à ce tableau. Les chiffres réels sont dans Finance et Analytics." %}</p></div></section>
+  <section class="panneau nw-vide" aria-labelledby="t-rep"><header><h2 id="t-rep">{% translate "Répartition des ventes" %}</h2></header><div class="corps"><p class="etat-vide">{% translate "Indisponible : aucune répartition calculée pour cette période." %}</p></div></section>
+  {% if actions_rapides %}<section class="panneau" aria-labelledby="t-actions"><header><h2 id="t-actions">{% translate "Actions rapides" %}</h2></header><nav class="corps nw-actions" aria-label="{% translate 'Actions rapides' %}">{% for a in actions_rapides %}<a class="nw-action" href="{{ a.url }}">{% include "includes/icone.html" with nom=a.icone taille="s" %}<span>{{ a.libelle }}</span><svg class="nw-ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></a>{% endfor %}</nav></section>{% endif %}
+</div>
 <section aria-labelledby="t-modules" class="marge-haut">
   <h2 id="t-modules" class="t-m">{% translate "Vos espaces" %}</h2>
   {% for g in menu.groupes %}<h3 class="surtitre marge-haut">{{ g.titre }}</h3>

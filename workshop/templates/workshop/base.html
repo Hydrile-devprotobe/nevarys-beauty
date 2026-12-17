@@ -1,47 +1,53 @@
 {% load static i18n workshop_menu %}{% menu_workshop as menu %}<!doctype html>
 <html lang="{{ LANGUAGE_CODE|default:'fr' }}">
 <head>
-  {% include "includes/tete.html" with couche_r2=True %}
+  {% include "includes/tete.html" %}
+  <link rel="stylesheet" href="{% static 'css/nv3-w.css' %}">
   <meta name="robots" content="noindex, nofollow">
   <script src="{% static 'js/workshop.js' %}" defer></script>
   <title>{% block titre %}{% translate "Tableau de bord" %}{% endblock %} · NÉVARYS WORKSHOP</title>
 </head>
-<body class="workshop nv-r1" data-nv-theme="workshop"{% if affichage.densite == "compacte" %} data-densite="compacte"{% endif %}{% if affichage.animations_reduites %} data-animations="reduites"{% endif %}{% if affichage.texte_agrandi %} data-texte="grand"{% endif %}>
+<body class="workshop nw" data-nv3-vue="{{ request.resolver_match.url_name }}"{% if affichage.densite == "compacte" %} data-densite="compacte"{% endif %}{% if affichage.animations_reduites %} data-animations="reduites"{% endif %}{% if affichage.texte_agrandi %} data-texte="grand"{% endif %}>
   {% include "includes/icones.html" %}
   <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>
-  <div class="w-cadre">
-    <nav class="w-lateral sur-prune" aria-label="{% translate 'Navigation WORKSHOP' %}">
-      <a class="w-logo" href="{% url 'workshop:tableau' %}"><img src="{% static 'img/nevarys-workshop-ivoire.svg' %}" alt="{% translate 'NÉVARYS WORKSHOP — tableau de bord' %}" width="190" height="52"></a>
-      <button class="w-bouton-menu" type="button" aria-expanded="false" aria-controls="w-menu" data-menu-bascule data-libelle-ouvrir="{% translate 'Menu' %}" data-libelle-fermer="{% translate 'Fermer' %}">{% include "includes/icone.html" with nom="menu" %}<span data-libelle-menu>{% translate "Menu" %}</span></button>
-      <div class="w-menu" id="w-menu" data-replie="true">
-        <ul><li><a href="{% url 'workshop:tableau' %}"{% if actif == "tableau" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="tableau" %}{% translate "Accueil" %}{% if menu.a_traiter %}<span class="compteur"><span class="sr-only">{% translate "types d’actions à traiter" %} : </span>{{ menu.a_traiter|length }}</span>{% endif %}</a></li></ul>
-        {% for g in menu.groupes %}<details class="w-groupe" data-groupe="{{ g.cle }}"{% if g.ouvert %} open{% endif %}>
-          <summary>{{ g.titre }}</summary>
-          <ul>{% for e in g.entrees %}<li><a href="{{ e.url }}"{% if e.actif %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom=e.icone %}{{ e.titre }}{% if e.compteur %}<span class="compteur"><span class="sr-only">{% translate "à traiter" %} : </span>{{ e.compteur }}</span>{% endif %}</a></li>{% endfor %}
-          {% if g.cle == "parametres" and peut_gerer_equipe %}<li><a href="{% url 'admin:index' %}">{% include "includes/icone.html" with nom="cadenas" %}{% translate "Administration avancée" %}</a></li>{% endif %}</ul>
+  <div class="nw-cadre">
+    <nav class="nw-lateral" aria-label="{% translate 'Navigation WORKSHOP' %}">
+      <a class="nw-logo" href="{% url 'workshop:tableau' %}"><b>NÉVARYS<sup>®</sup></b><i>WORKSHOP</i><span class="sr-only">{% translate "tableau de bord" %}</span></a>
+      <p class="nw-espace">{% translate "Espace de pilotage" %}</p>
+      <button class="nw-bascule" type="button" aria-expanded="false" aria-controls="w-menu" data-menu-bascule data-libelle-ouvrir="{% translate 'Menu' %}" data-libelle-fermer="{% translate 'Fermer' %}">{% include "includes/icone.html" with nom="menu" %}<span data-libelle-menu>{% translate "Menu" %}</span></button>
+      <div class="nw-menu" id="w-menu" data-replie="true">
+        {% for g in menu.groupes %}<details class="nw-groupe" data-groupe="{{ g.cle }}"{% if g.ouvert %} open{% endif %}>
+          <summary class="nw-item">{% with premiere=g.entrees.0 %}{% include "includes/icone.html" with nom=premiere.icone %}{% endwith %}<span>{{ g.titre }}</span><svg class="nw-chev" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></summary>
+          <ul class="nw-sous">{% if g.cle == "accueil" %}<li><a href="{% url 'workshop:tableau' %}"{% if actif == "tableau" %} aria-current="page"{% endif %}>{% translate "Tableau de bord" %}{% if menu.a_traiter %}<span class="compteur"><span class="sr-only">{% translate "types d’actions à traiter" %} : </span>{{ menu.a_traiter|length }}</span>{% endif %}</a></li>{% endif %}{% for e in g.entrees %}<li><a href="{{ e.url }}"{% if e.actif %} aria-current="page"{% endif %}>{{ e.titre }}{% if e.compteur %}<span class="compteur"><span class="sr-only">{% translate "à traiter" %} : </span>{{ e.compteur }}</span>{% endif %}</a></li>{% endfor %}
+          {% if g.cle == "parametres" and peut_gerer_equipe %}<li><a href="{% url 'admin:index' %}">{% translate "Administration avancée" %}</a></li>{% endif %}</ul>
         </details>{% endfor %}
       </div>
-      {% if bandeau_environnement %}<p class="w-env"><strong>{{ bandeau_environnement }}</strong><span class="w-env-detail"><br>{% translate "Données fictives · aucun service réel" %}</span></p>{% endif %}
-      <p class="w-env-detail version-plateforme">NÉVARYS BEAUTY {{ version_plateforme }}</p>
+      <div class="nw-trophee" aria-hidden="true"></div>
+      {% if bandeau_environnement %}<p class="nw-env"><strong>{{ bandeau_environnement }}</strong> · {% translate "Données fictives · aucun service réel" %}</p>{% endif %}
+      <p class="nw-version version-plateforme">NÉVARYS BEAUTY {{ version_plateforme }}</p>
     </nav>
-    <div class="w-principal">
-      <header class="w-haut">
-        <nav class="fil" aria-label="{% translate 'Fil d’Ariane' %}">{% block fil %}{% translate "Tableau de bord" %}{% endblock %}</nav>
-        <button type="button" class="btn-icone" data-panneau="panneau-recherche">{% include "includes/icone.html" with nom="recherche" %}<span class="sr-only">{% translate "Recherche globale" %}</span></button>
+    <div class="nw-principal">
+      <header class="nw-haut">
+        <button type="button" class="nw-recherche" data-panneau="panneau-recherche" aria-haspopup="dialog"><svg class="nw-ico" aria-hidden="true"><use href="#i-recherche"/></svg><span>{% translate "Rechercher un produit, une commande, un client…" %}</span><kbd aria-hidden="true">⌘ K</kbd><span class="sr-only">{% translate "Recherche globale" %}</span></button>
         <div id="panneau-recherche" class="panneau-lateral panneau-mobile" tabindex="-1" role="dialog" aria-label="{% translate 'Recherche globale' %}">
           <form method="get" action="{% url 'workshop:recherche' %}" role="search" class="pile-s"><label for="q-global">{% translate "Rechercher dans WORKSHOP" %}</label><input id="q-global" name="q" type="search" class="saisie" minlength="2" maxlength="60" placeholder="{% translate 'Référence, SKU, e-mail…' %}"><button class="btn" type="submit">{% translate "Rechercher" %}</button></form>
           <p class="petit texte-sourdine marge-haut">{% translate "Commandes, demandes SAV, produits, clients et cartes cadeaux, selon vos droits." %}</p>
           <button type="button" class="btn btn--discret marge-haut" data-panneau-fermer>{% translate "Fermer" %}</button>
         </div>
-        <div class="w-utilisateur">
-          <span class="initiales" aria-hidden="true">{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}</span>
-          <span>{{ user.get_full_name }}<br>{% for r in roles %}<span class="badge-role">{{ r }}</span> {% endfor %}</span>
-          <a class="btn-icone" href="{% url 'workshop:profil' %}"{% if actif == "profil" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="utilisateur" %}<span class="sr-only">{% translate "Mon profil" %}</span></a>
-          <a class="btn-icone" href="{% url 'comptes:gestion_mfa' %}">{% include "includes/icone.html" with nom="bouclier" %}<span class="sr-only">{% translate "Mon second facteur" %}</span></a>
-          <form method="post" action="{% url 'comptes:deconnexion' %}">{% csrf_token %}<button class="btn-icone" type="submit">{% include "includes/icone.html" with nom="sortie" %}<span class="sr-only">{% translate "Se déconnecter" %}</span></button></form>
+        <div class="nw-outils">
+          <a class="nw-rond" href="{% url 'workshop:tableau' %}#t-a-traiter">{% include "includes/icone.html" with nom="alerte" %}{% if menu.a_traiter %}<span class="nw-point" aria-hidden="true"></span>{% endif %}<span class="sr-only">{% translate "Éléments à traiter" %}</span></a>
+          <a class="nw-rond" href="{% url 'workshop:recherche' %}"><svg class="nw-ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.7 2.7 0 1 1 3.6 2.5c-.7.3-1.1.8-1.1 1.6M12 16.8h.01"/></svg><span class="sr-only">{% translate "Aide et recherche" %}</span></a>
+          <div class="nw-utilisateur">
+            <span class="nw-initiales" aria-hidden="true">{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}</span>
+            <span class="nw-qui"><b>{{ user.get_full_name }}</b><small>{% for r in roles %}{{ r }}{% if not forloop.last %}, {% endif %}{% endfor %}</small></span>
+            <a class="nw-rond nw-rond--s" href="{% url 'workshop:profil' %}"{% if actif == "profil" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="utilisateur" %}<span class="sr-only">{% translate "Mon profil" %}</span></a>
+            <a class="nw-rond nw-rond--s" href="{% url 'comptes:gestion_mfa' %}">{% include "includes/icone.html" with nom="bouclier" %}<span class="sr-only">{% translate "Mon second facteur" %}</span></a>
+            <form method="post" action="{% url 'comptes:deconnexion' %}">{% csrf_token %}<button class="nw-rond nw-rond--s" type="submit">{% include "includes/icone.html" with nom="sortie" %}<span class="sr-only">{% translate "Se déconnecter" %}</span></button></form>
+          </div>
         </div>
       </header>
-      <main id="contenu" class="w-contenu" tabindex="-1">
+      <main id="contenu" class="nw-contenu" tabindex="-1">
+        <nav class="fil sr-only" aria-label="{% translate 'Fil d’Ariane' %}">{% block fil %}{% translate "Tableau de bord" %}{% endblock %}</nav>
         {% include "includes/messages.html" %}
         {% if menu.courante.barre %}<nav class="onglets w-sections" aria-label="{% blocktranslate with t=menu.courante.titre %}Sections : {{ t }}{% endblocktranslate %}">{% for o in menu.courante.onglets %}<a href="{{ o.url }}"{% if o.cle == actif %} aria-current="page"{% endif %}>{{ o.titre }}</a>{% endfor %}</nav>{% endif %}
         {% block contenu %}{% endblock %}

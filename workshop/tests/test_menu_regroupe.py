@@ -41,7 +41,7 @@ class Menu(TestCase):
 
     def test_direction_un_menu_court_et_regroupe(self):
         page = self._nav(DIRECTION, "md@nevarys.test").get("/").content.decode()
-        self.assertEqual(page.count('class="w-groupe"'), 7)
+        self.assertEqual(page.count('class="nw-groupe"'), 7)  # V03 : classe renommée, mêmes sept rubriques
         liens = liens_menu(page)
         self.assertLessEqual(len(liens), 31)  # accueil + 29 entrées (LOT 06) + administration avancée (78 avant LOT 02)
         self.assertIn("Vos espaces", page)
