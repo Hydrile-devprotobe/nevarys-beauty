@@ -76,14 +76,14 @@
       const liste = (titre, items) => { if (!items.length) return; const h = el("h3", "nv-sup__sous", titre); const u = el("ul", "nv-sup__liste"); items.forEach((i) => u.append(i)); blocs.append(h, u); };
       s.rafraichir = () => {
         blocs.replaceChildren();
-        liste("Catégories", [...document.querySelectorAll(".nv3-puces a")].map(lien));
+        liste("Catégories", [...document.querySelectorAll(".nv3-puces a, .nv4-puces a")].map(lien));
         liste("Accès rapide", [...document.querySelectorAll(".nv3-bas a")].map(lien));
       };
       s.q = q;
       return s;
     };
     const ouvrir = (decl) => { spot = spot || construire(); spot.rafraichir(); spot.d.nvOuvrir(decl); spot.q.value = ""; spot.q.focus(); };
-    declencheursRecherche.forEach((d) => d.addEventListener("click", () => ouvrir(d)));
+    declencheursRecherche.forEach((d) => d.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); ouvrir(d); }));
     document.addEventListener("keydown", (e) => {
       const tape = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || "")) || e.target.isContentEditable;
       if ((e.key === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !tape && !e.ctrlKey && !e.metaKey && !e.altKey)) { e.preventDefault(); ouvrir(declencheursRecherche[0]); }

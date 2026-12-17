@@ -13,10 +13,11 @@ from accounts.tests.outils import MOT_DE_PASSE, client_beauty, client_workshop, 
 from affiliation.tests.outils import MDP, actif, ouvrir
 
 RACINE = Path(__file__).resolve().parents[2]
-CSS_FEUILLES = [RACINE / "static" / "css" / "nv3.css", RACINE / "static" / "css" / "nv3-w.css"]
+CSS_FEUILLES = [RACINE / "static" / "css" / n for n in ("nv3.css", "nv3-w.css", "nv4.css")]
 JS = RACINE / "static" / "js" / "nv3.js"
 PREFIXES = (
     ".nv3",
+    ".nv4",
     "body.nv3",
     "html:has(body.nv3",
     ".nw",

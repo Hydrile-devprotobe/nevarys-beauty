@@ -1,42 +1,47 @@
-{% load static i18n medias %}
-<section class="nv3-hero{% if not campagne and not collection %} ouverture--sobre{% endif %}" aria-labelledby="titre-ouverture"{% if campagne %} data-campagne="{{ campagne.pk }}"{% endif %}>
-  <div class="nv3-hero__modele" aria-hidden="true"></div>
-  {% if campagne and campagne.visuel %}<div class="nv3-hero__scene nv3-hero__scene--visuel">{% image_media campagne.visuel tailles="(min-width: 1024px) 400px, 100vw" prioritaire=True alt="" %}{% if campagne.visuel.est_demo %}<span class="etiquette-demo">{% translate "Visuel de démonstration" %}</span>{% endif %}</div>
-  {% elif collection and collection.visuel %}<div class="nv3-hero__scene nv3-hero__scene--visuel">{% image_media collection.visuel tailles="(min-width: 1024px) 400px, 100vw" prioritaire=True alt="" %}{% if collection.visuel.est_demo %}<span class="etiquette-demo">{% translate "Visuel de démonstration" %}</span>{% endif %}</div>
-  {% else %}<div class="nv3-hero__scene" aria-hidden="true"></div>{% endif %}
-  <div class="nv3-hero__copie">
-    <h1 id="titre-ouverture"><span class="nv3-hero__mot">NÉVARYS</span><span class="nv3-hero__sig">{% translate "Votre beauté." %}<em>{% translate "Votre signature." %}</em></span></h1>
-    <span class="nv3-orn" aria-hidden="true"></span>
-    <p class="nv3-hero__tag">{% translate "Une expérience exclusivement vôtre." %}</p>
-    <div class="nv3-hero__actions">
-      <a class="nv3-btn nv3-btn--or" href="{% if campagne %}{{ campagne.chemin_destination }}{% elif collection %}{% url 'collection' collection.slug %}{% else %}{% url 'boutique' %}{% endif %}">{% translate "Découvrir la collection" %}<svg class="nv3-ico" aria-hidden="true"><use href="#n-fleche"/></svg></a>
-      <a class="nv3-btn" href="{% url 'boutique' %}">{% translate "Explorer la boutique" %}<svg class="nv3-ico" aria-hidden="true"><use href="#n-fleche"/></svg></a>
-    </div>
-  </div>
-  {% if campagne %}<p class="nv3-hero__camp"><strong>{{ campagne.titre }}</strong>{% if campagne.accroche %} — {{ campagne.accroche }}{% endif %}</p>
-    {% elif collection %}<p class="nv3-hero__camp">{{ collection.surtitre }} {{ collection.nom }}{% if collection.accroche %} — {{ collection.accroche }}{% endif %}</p>{% endif %}
-  <form class="nv3-hero__recherche" method="get" action="{% url 'boutique' %}" role="search"><svg class="nv3-ico" aria-hidden="true"><use href="#i-recherche"/></svg><label class="sr-only" for="q-accueil">{% translate "Rechercher un produit" %}</label><input id="q-accueil" name="q" type="search" placeholder="{% translate 'Que recherchez-vous ?' %}" maxlength="80" enterkeyhint="search"></form>
+{% load static i18n medias b01 %}
+<div class="nv4-page">
+<section class="nv4-hero{% if not campagne and not collection %} ouverture--sobre{% endif %}" aria-labelledby="titre-ouverture"{% if campagne %} data-campagne="{{ campagne.pk }}"{% endif %}>
+  <div class="nv4-hero__portrait" aria-hidden="true" data-obj="B01-C014"></div>
+  {% if campagne and campagne.visuel %}<div class="nv4-hero__scene nv4-hero__scene--visuel" data-obj="B01-C016">{% image_media campagne.visuel tailles="(min-width: 1055px) 465px, 1px" alt="" %}{% if campagne.visuel.est_demo %}<span class="etiquette-demo">{% translate "Visuel de démonstration" %}</span>{% endif %}</div>
+  {% elif collection and collection.visuel %}<div class="nv4-hero__scene nv4-hero__scene--visuel" data-obj="B01-C016">{% image_media collection.visuel tailles="(min-width: 1055px) 465px, 1px" alt="" %}{% if collection.visuel.est_demo %}<span class="etiquette-demo">{% translate "Visuel de démonstration" %}</span>{% endif %}</div>
+  {% else %}<div class="nv4-hero__scene" aria-hidden="true" data-obj="B01-C016"><span class="nv4-arche"></span><span class="nv4-socle nv4-socle--a"></span><span class="nv4-socle nv4-socle--b"></span><span class="nv4-cristal nv4-cristal--a"></span><span class="nv4-cristal nv4-cristal--b"></span></div>{% endif %}
+  <h1 id="titre-ouverture" class="nv4-hero__titre"><span class="nv4-hero__mot" data-obj="B01-C017">NÉVARYS</span><span class="nv4-hero__l1" data-obj="B01-C018">{% translate "Votre beauté." %}</span><em class="nv4-hero__l2" data-obj="B01-C019">{% translate "Votre signature." %}</em></h1>
+  <span class="nv4-orn" aria-hidden="true" data-obj="B01-C020"></span>
+  <p class="nv4-hero__tag" data-obj="B01-C021">{% translate "Une expérience exclusivement vôtre." %}</p>
+  <a class="nv4-btn nv4-btn--or nv4-hero__cta1" href="{% if campagne %}{{ campagne.chemin_destination }}{% elif collection %}{% url 'collection' collection.slug %}{% else %}{% url 'boutique' %}{% endif %}" data-obj="B01-C022">{% translate "Découvrir la collection" %}<svg class="nv4-ico" aria-hidden="true" data-obj="B01-C023"><use href="#n-fleche"/></svg></a>
+  <a class="nv4-btn nv4-hero__cta2" href="{% url 'boutique' %}" data-obj="B01-C024">{% translate "Explorer la boutique" %}<svg class="nv4-ico" aria-hidden="true" data-obj="B01-C025"><use href="#n-fleche"/></svg></a>
+  <form class="nv4-recherche" method="get" action="{% url 'boutique' %}" role="search" data-obj="B01-C026"><svg class="nv4-ico" aria-hidden="true" data-obj="B01-C027"><use href="#i-recherche"/></svg><label class="sr-only" for="q-accueil">{% translate "Rechercher un produit" %}</label><input id="q-accueil" name="q" type="search" placeholder="{% translate 'Que recherchez-vous ?' %}" maxlength="80" enterkeyhint="search" autocomplete="off"></form>
+  {% if campagne %}<p class="nv4-hero__camp"><strong>{{ campagne.titre }}</strong>{% if campagne.accroche %} — {{ campagne.accroche }}{% endif %}</p>
+  {% elif collection %}<p class="nv4-hero__camp">{{ collection.surtitre }} {{ collection.nom }}{% if collection.accroche %} — {{ collection.accroche }}{% endif %}</p>{% endif %}
   {% with vedette=selection.0 %}{% if campagne or collection %}{% include "storefront/_vedette.html" %}{% endif %}{% endwith %}
 </section>
-<div class="nv3-section">
-  {% if univers %}<section class="nv3-coll" aria-labelledby="titre-univers">
-    <div class="nv3-coll__txt"><h2 id="titre-univers" class="nv3-titre">{% translate "Collections signatures" %}</h2><span class="nv3-orn" aria-hidden="true"></span><p class="nv3-soustitre">{% translate "Nos univers iconiques, pensés pour sublimer chaque facette de votre beauté." %}</p></div>
-    {% for u in univers|slice:":2" %}<a class="nv3-ccarte{% if forloop.first %} nv3-ccarte--a{% else %} nv3-ccarte--b{% endif %}" href="{% url 'boutique' %}?cat={{ u.categorie.slug }}"><small>{% translate "Collection" %}</small><b>{{ u.categorie.nom }}</b><p>{% blocktranslate count n=u.nb %}{{ n }} article{% plural %}{{ n }} articles{% endblocktranslate %}</p><span class="nv3-rondor" aria-hidden="true"><svg class="nv3-ico nv3-ico--s"><use href="#n-fleche"/></svg></span><span class="sr-only">{% translate "Découvrir" %}</span></a>{% endfor %}
-  </section>
-  {% if univers|length > 2 %}<ul class="nv3-puces nv3-puces--univers" aria-label="{% translate 'Nos univers' %}">{% for u in univers|slice:"2:" %}<li><a class="nv3-puce" href="{% url 'boutique' %}?cat={{ u.categorie.slug }}">{{ u.categorie.nom }} · {% blocktranslate count n=u.nb %}{{ n }} article{% plural %}{{ n }} articles{% endblocktranslate %}</a></li>{% endfor %}</ul>{% endif %}{% endif %}
-  <section class="nv3-filtres" aria-labelledby="titre-filtres">
-    <div class="nv3-filtres__tete"><h2 id="titre-filtres" class="nv3-titre-s">Crystal Filters</h2><p class="nv3-soustitre">{% translate "Affinez votre expérience, en toute élégance." %}</p></div>
-    <nav class="nv3-puces" aria-label="{% translate 'Catégories' %}"><a class="nv3-puce" href="{% url 'boutique' %}" aria-current="page"><svg class="nv3-ico nv3-ico--s" aria-hidden="true"><use href="#n-etincelle"/></svg>{% translate "Tout" %}</a>{% for c in categories_nav %}<a class="nv3-puce" href="{% url 'boutique' %}?cat={{ c.slug }}">{{ c.nom }}</a>{% endfor %}</nav>
-  </section>
-  <section aria-labelledby="titre-selection" class="nv3-selection">
-    <h2 id="titre-selection" class="nv3-titre-s">{% translate "La Boutique NÉVARYS" %}</h2>
-    <p class="nv3-soustitre">{% blocktranslate count n=selection|length %}Découvrez notre sélection exclusive de {{ n }} incontournable.{% plural %}Découvrez notre sélection exclusive de {{ n }} incontournables.{% endblocktranslate %}</p>
-    {% if selection %}<ul class="nv3-grille">{% for p in selection %}{% include "storefront/_carte.html" %}{% endfor %}</ul>
-    <a class="nv3-pagi" href="{% url 'boutique' %}">{% translate "Toute la boutique" %}<svg class="nv3-ico nv3-ico--s" aria-hidden="true"><use href="#n-fleche"/></svg></a>
-    {% else %}<div class="vide"><h3 class="nv3-titre-s">{% translate "La boutique se prépare" %}</h3><p class="nv3-soustitre">{% translate "Aucun article n’est en vente pour le moment." %}</p></div>{% endif %}
-  </section>
-  <div class="nv3-duo">
-    <section class="nv3-bandeau" aria-labelledby="t-concierge" data-img="concierge"><h2 id="t-concierge">AI Glass Concierge</h2><p>{% if assistant_actif %}{% translate "Votre conseiller beauté intelligent, personnalisé et disponible 24 h/24." %}{% else %}{% translate "Service non activé pour le moment : aucune réponse automatique n’est simulée." %}{% endif %}</p>{% if assistant_actif %}<a class="nv3-btn" href="{% url 'assistant' %}">{% translate "Discuter avec le concierge" %}<svg class="nv3-ico nv3-ico--s" aria-hidden="true"><use href="#n-fleche"/></svg></a>{% else %}<span class="nv3-btn" aria-disabled="true">{% translate "Indisponible" %}</span>{% endif %}</section>
-    <section class="nv3-bandeau" aria-labelledby="t-privilege" data-img="privilege"><h2 id="t-privilege">Imperial Privilege</h2><p>{% translate "Votre espace privilège : points, avantages et suivi selon les règles en vigueur." %}</p><a class="nv3-btn" href="{% if request.client %}{% url 'fidelite' %}{% else %}{% url 'compte_connexion' %}{% endif %}">{% translate "Découvrir le privilège" %}<svg class="nv3-ico nv3-ico--s" aria-hidden="true"><use href="#n-fleche"/></svg></a></section>
-  </div>
+
+<section class="nv4-coll" aria-labelledby="titre-univers">
+  <div class="nv4-coll__txt"><h2 id="titre-univers" class="nv4-h2" data-obj="B01-C029">{% translate "Collections" %}<br>{% translate "signatures" %}</h2><span class="nv4-filet" aria-hidden="true" data-obj="B01-C031"></span><p class="nv4-coll__p" data-obj="B01-C030">{% translate "Nos univers iconiques, pensés pour sublimer chaque facette de votre beauté." %}</p></div>
+  {% for u in univers|slice:":2" %}<a class="nv4-ccarte" href="{% url 'boutique' %}?cat={{ u.categorie.slug }}" data-obj="B01-C{% if forloop.first %}032{% else %}038{% endif %}">
+    <span class="nv4-ccarte__txt"><small data-obj="B01-C{% if forloop.first %}033{% else %}039{% endif %}">{% translate "Collection" %}</small><b data-obj="B01-C{% if forloop.first %}034{% else %}040{% endif %}">{{ u.categorie.nom }}</b><span class="nv4-ccarte__d" data-obj="B01-C{% if forloop.first %}035{% else %}041{% endif %}">{% blocktranslate count n=u.nb %}{{ n }} article{% plural %}{{ n }} articles{% endblocktranslate %}</span><span class="nv4-ccarte__fl" aria-hidden="true" data-obj="B01-C{% if forloop.first %}036{% else %}042{% endif %}"><svg class="nv4-ico" aria-hidden="true"><use href="#n-fleche"/></svg></span></span>
+    <span class="nv4-ccarte__visuel" aria-hidden="true" data-obj="B01-C{% if forloop.first %}037{% else %}043{% endif %}">{% if u.media %}{% image_media u.media tailles="210px" alt="" %}{% endif %}</span>
+  </a>{% endfor %}
+</section>
+
+<section class="nv4-filtres" aria-labelledby="titre-filtres">
+  <div class="nv4-filtres__tete"><h2 id="titre-filtres" class="nv4-h2 nv4-h2--s" data-obj="B01-C044">Crystal Filters</h2><span class="nv4-filet nv4-filet--t" aria-hidden="true" data-obj="B01-C045"></span><p class="nv4-sous" data-obj="B01-C046">{% translate "Affinez votre expérience, en toute élégance." %}</p></div>
+  <nav class="nv4-puces" aria-label="{% translate 'Catégories' %}">
+    <a class="nv4-puce nv4-puce--actif" href="{% url 'boutique' %}" aria-current="page" data-obj="B01-C047"><svg class="nv4-ico" aria-hidden="true"><use href="#n-etincelle"/></svg>{% translate "Tout" %}</a>
+    {% for c in categories_nav|slice:":5" %}<a class="nv4-puce" href="{% url 'boutique' %}?cat={{ c.slug }}" data-obj="B01-C0{{ forloop.counter|add:47 }}"><svg class="nv4-ico" aria-hidden="true"><use href="#{{ c|icone_categorie }}"/></svg>{{ c.nom }}</a>{% endfor %}
+  </nav>
+</section>
+
+<section aria-labelledby="titre-selection" class="nv4-selection">
+  <div class="nv4-selection__tete"><h2 id="titre-selection" class="nv4-h2 nv4-h2--s" data-obj="B01-C053">{% translate "La Boutique NÉVARYS" %}</h2><span class="nv4-filet nv4-filet--t" aria-hidden="true" data-obj="B01-C054"></span></div>
+  <p class="nv4-sous" data-obj="B01-C055">{% blocktranslate count n=selection|length %}Découvrez notre sélection exclusive de {{ n }} incontournable.{% plural %}Découvrez notre sélection exclusive de {{ n }} incontournables.{% endblocktranslate %}</p>
+  {% if selection %}<ul class="nv4-grille">{% for p in selection %}{% widthratio forloop.counter0 1 6 as decal %}{% with base=decal|add:56 %}{% include "storefront/_carte_accueil.html" %}{% endwith %}{% endfor %}</ul>
+  <a class="nv4-pagi" href="{% url 'boutique' %}" data-obj="B01-C116"><span class="nv4-pagi__fl" aria-hidden="true" data-obj="B01-C117"><svg class="nv4-ico" aria-hidden="true"><use href="#n-fleche"/></svg></span><span class="nv4-pagi__l" data-obj="B01-C118">{% translate "Toute la boutique" %}</span><span class="nv4-pagi__fl nv4-pagi__fl--d" aria-hidden="true" data-obj="B01-C119"><svg class="nv4-ico" aria-hidden="true"><use href="#n-fleche"/></svg></span></a>
+  {% else %}<div class="vide"><h3 class="nv4-h2 nv4-h2--s">{% translate "La boutique se prépare" %}</h3><p class="nv4-sous">{% translate "Aucun article n’est en vente pour le moment." %}</p></div>{% endif %}
+</section>
+
+<div class="nv4-duo">
+  <section class="nv4-bandeau nv4-bandeau--c" aria-labelledby="t-concierge" data-obj="B01-C120"><span class="nv4-bandeau__img" aria-hidden="true" data-obj="B01-C121"></span><h2 id="t-concierge" class="nv4-h2 nv4-h2--b" data-obj="B01-C122">AI Glass Concierge</h2><span class="nv4-filet nv4-filet--c" aria-hidden="true"></span><p data-obj="B01-C123">{% if assistant_actif %}{% translate "Votre conseiller beauté intelligent, personnalisé et disponible 24 h/24." %}{% else %}{% translate "Le concierge n’est pas disponible pour le moment." %}{% endif %}</p>{% if assistant_actif %}<a class="nv4-btn nv4-btn--or nv4-btn--s" href="{% url 'assistant' %}" data-obj="B01-C124">{% translate "Discuter avec le concierge" %}<svg class="nv4-ico" aria-hidden="true"><use href="#n-fleche"/></svg></a>{% else %}<span class="nv4-btn nv4-btn--or nv4-btn--s nv4-btn--ferme" role="note" data-obj="B01-C124">{% translate "Discuter avec le concierge" %}<span class="sr-only"> — {% translate "indisponible" %}</span></span>{% endif %}</section>
+  <section class="nv4-bandeau nv4-bandeau--p" aria-labelledby="t-privilege" data-obj="B01-C125"><span class="nv4-bandeau__img" aria-hidden="true" data-obj="B01-C126"></span><h2 id="t-privilege" class="nv4-h2 nv4-h2--b" data-obj="B01-C127">Imperial Privilege</h2><p data-obj="B01-C128">{% translate "Votre espace privilège : points, avantages et suivi selon les règles en vigueur." %}</p><a class="nv4-btn nv4-btn--or nv4-btn--s" href="{% if request.client %}{% url 'fidelite' %}{% else %}{% url 'compte_connexion' %}{% endif %}" data-obj="B01-C129">{% translate "Découvrir le privilège" %}<svg class="nv4-ico" aria-hidden="true"><use href="#n-fleche"/></svg></a></section>
+</div>
 </div>

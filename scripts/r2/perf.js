@@ -21,7 +21,8 @@ const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
   const login = async () => { const c = await browser.newContext(); const p = await c.newPage(); await p.goto(W + '/comptes/connexion/'); await p.fill('input[name=username]', 'direction@nevarys.test'); await p.fill('input[name=password]', MDP); await Promise.all([p.waitForLoadState('load'), p.click('button[type=submit]')]); const s = await c.storageState(); await c.close(); return s; };
   const ws = await login();
   const res = [];
-  for (const [id, url, profil] of process.env.SEULEMENT_INTERACTIONS ? [] : PAGES) {
+  const SEUL = (process.env.PAGES_ID || '').split(',').filter(Boolean);
+  for (const [id, url, profil] of process.env.SEULEMENT_INTERACTIONS ? [] : PAGES.filter((p) => !SEUL.length || SEUL.includes(p[0]))) {
     const essais = [];
     for (let i = 0; i < N; i++) {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, storageState: profil === 'ws' ? ws : undefined });
@@ -44,7 +45,8 @@ const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
   }
   // Interactions : ouverture des superpositions (durée d'événement, CPU ×4, sans bridage réseau).
   const inter = [];
-  for (const [id, sel, profilPanier] of process.env.SANS_INTERACTIONS ? [] : [['B07', '[data-nv3=recherche]', 0], ['B09', '[data-nv3=apercu]', 0], ['B10', 'a[data-nv3=sac]', 1]]) {
+  const INTER = (process.env.INTERACTIONS_ID || '').split(',').filter(Boolean);
+  for (const [id, sel, profilPanier] of process.env.SANS_INTERACTIONS ? [] : [['B07', '[data-nv3=recherche]', 0], ['B09', '[data-nv3=apercu]', 0], ['B10', 'a[data-nv3=sac]', 1]].filter((x) => !INTER.length || INTER.includes(x[0]))) {
     const mesures = [];
     for (let i = 0; i < N; i++) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
