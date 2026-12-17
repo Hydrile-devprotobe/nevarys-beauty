@@ -113,7 +113,7 @@ body.nv3-accueil .nv3-entete { position: relative; z-index: 5; }
 .nv4-selection__tete .nv4-h2 { position: absolute; inset: 0 auto auto 43px; white-space: nowrap; }
 .nv4-selection__tete .nv4-filet--t { inset: 20px auto auto 346px; width: 74px; }
 .nv4-selection > .nv4-sous { position: absolute; inset: 38px auto auto 45px; }
-.nv4-grille { position: absolute; inset: 71px 0 auto 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 192px 10px 192px 7px 185px 11px 188px 11px 192px; grid-auto-rows: 201px; column-gap: 0; row-gap: 11px; padding-inline-start: 34px; }
+.nv4-grille { position: absolute; inset: 71px 0 auto 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 192px 10px 192px 7px 185px 11px 188px 11px 192px; grid-auto-rows: 204px; column-gap: 0; row-gap: 8px; padding-inline-start: 34px; }
 .nv4-grille > li:nth-child(5n + 1) { grid-column: 1; }
 .nv4-grille > li:nth-child(5n + 2) { grid-column: 3; }
 .nv4-grille > li:nth-child(5n + 3) { grid-column: 5; }
@@ -129,8 +129,8 @@ body.nv3-accueil .nv3-entete { position: relative; z-index: 5; }
 .nv4-carte__format { display: block; margin-top: 2px; font: 400 11.5px/1.3 var(--nv4-sans); color: #d9cdb9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nv4-carte__prix { display: block; margin-top: 5px; font: 700 13.5px/1.2 var(--nv4-sans); color: #e8bd6f; white-space: nowrap; }
 .nv4-carte__rupture { color: #f0b5a0; }
-.nv4-coeur { position: absolute; inset: 7px 8px auto auto; z-index: 2; }
-.nv4-coeur button, .nv4-coeur__b { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: #e8c78f; cursor: pointer; }
+.nv4-coeur { position: absolute; inset: 8px 6px auto auto; z-index: 2; }
+.nv4-coeur button, .nv4-coeur__b { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; background: none; color: #e8c78f; cursor: pointer; }
 .nv4-coeur .nv4-ico { width: 20px; height: 20px; }
 .nv4-coeur button[aria-pressed="true"] .nv4-ico { fill: #e8c78f; }
 .nv4-pagi { position: absolute; inset: 499px auto auto 392px; width: 271px; height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-radius: 18px; border: 1px solid var(--nv4-trait); background: linear-gradient(180deg, rgba(70, 56, 44, 0.85), rgba(20, 16, 12, 0.95)); box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.25); color: var(--nv4-ivoire); text-decoration: none; font: 500 13px/1 var(--nv4-sans); }
@@ -156,10 +156,18 @@ body.nv3-accueil .nv3-entete { position: relative; z-index: 5; }
 .nv4-bandeau--p .nv4-btn { inset: 117px auto auto 232px; }
 .nv4-btn--s { height: 33px; padding: 0 20px; font-size: 12.5px; border-radius: 17px; }
 
+/* États non visibles dans le PNG (spécification minimale à valider, B01 ARBITRAGES A12) */
+.nv4-btn, .nv4-puce, .nv4-pagi, .nv4-carte, .nv4-ccarte, .nv4-nav a, .nv4-outil { transition: filter 160ms ease, border-color 160ms ease; }
+.nv4-btn:hover, .nv4-puce:hover, .nv4-pagi:hover, .nv4-carte:hover, .nv4-ccarte:hover { filter: brightness(1.08); }
+.nv4-btn:active, .nv4-puce:active, .nv4-pagi:active { filter: none; }
+.nv4-nav a:hover, .nv4-outil:hover { filter: brightness(1.15); }
+.nv4-page :focus-visible, .nv4-pill :focus-visible { outline: 2px solid #a5ccff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .nv4-btn, .nv4-puce, .nv4-pagi, .nv4-carte, .nv4-ccarte, .nv4-nav a, .nv4-outil { transition: none; } }
+
 /* Zones tactiles de 44 px sans modifier l'apparence : extension invisible de la cible (objectif projet, WCAG 2.5.8) */
 .nv4-btn, .nv4-puce, .nv4-coeur button, .nv4-pagi { position: relative; }
 .nv4-btn::after, .nv4-puce::after, .nv4-pagi::after { content: ""; position: absolute; inset: -6px -2px; }
-.nv4-coeur button::after { content: ""; position: absolute; inset: -8px; }
+.nv4-coeur button::after { content: ""; position: absolute; inset: -9px; }
 .nv4-hero .nv4-btn, .nv4-hero .nv4-recherche { position: absolute; }
 .nv4-bandeau .nv4-btn { position: absolute; }
 .nv4-puces { position: absolute; }
@@ -209,5 +217,5 @@ body.nv3-accueil .nv3-entete { position: relative; z-index: 5; }
 @media (max-width: 1054px) {
   .nv4-pill { height: auto; flex-wrap: wrap; padding: 4px 8px 4px 16px; border-radius: 26px; }
   .nv4-pill .nv4-nav { display: flex; order: 3; width: 100%; justify-content: space-between; gap: 4px; margin: 0; padding: 0 4px; border-top: 1px solid rgba(226, 184, 114, 0.25); }
-  .nv4-pill .nv4-nav a { font-size: 15px; padding: 14px 6px; }
+  .nv4-pill .nv4-nav a { font-size: 15px; padding: 15px 6px; }
 }

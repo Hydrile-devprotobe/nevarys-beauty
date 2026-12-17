@@ -210,3 +210,5 @@ G    Rapports dans docs/production/rapports/LOT_R2/ ; archive de preuves hors d�
 LOT R2 — raffinement visuel (2026-12-16) : effets décoratifs, tuiles B05/A02/W07, cibles 44 px WORKSHOP, B104 annoté ; 1621 tests OK (PG16 local) ; CI sur le SHA du code ; statut inchangé : sous réserves, NON clôturé.
 
 LOT R2 V03 (2026-12-17) : coques Beauty/Workshop/Affiliation/Connexion reconstruites ; B01, B02, W01, W02 recomposées ; B07–B10 superpositions reconstruites ; 16 interfaces en coque V03 + contenu historique ; ancienne couche R2 supprimée ; fidélité pixel perfect NON atteinte ; statut : PARTIEL — NON CLÔTURÉ, validation du propriétaire requise.
+
+LOT R2 V04 (2026-12-17) : B01 reconstruit et recetté (166 tests d'interaction, axe 0 violation, ΔE00 réel) ; statut B01 — À VALIDER ; B02 non commencé ; 23 interfaces NON COMMENCÉES au sens V04.

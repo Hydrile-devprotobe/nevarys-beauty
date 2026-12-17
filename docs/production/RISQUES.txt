@@ -326,3 +326,4 @@ R-85  NOUVEAU  Droits des 11 découpes décoratives issues des PNG aplatis : à 
 R-86  NOUVEAU  axe : 3 violations target-size (barre basse flottante ; un lien d'action B06) ; lecteur d'écran, iOS, Android, Firefox, Safari NON RÉALISÉS.
 R-87  NOUVEAU  Régressions fonctionnelles attrapées par la suite complète lors de la réécriture (pied de page d'identité, data-campagne, liens coffrets) : corrigées ; toute nouvelle réécriture de gabarit doit relancer la suite complète.
 R-79  MIS À JOUR  LCP labo V03 : B01 9,6 s, B02 7,1 s, B03 5,8 s, A01 5,2 s, W01 5,4 s, W02 4,5 s ; INP proxy 313–385 ms (attente réseau comprise).
+R-88  NOUVEAU  B01 : ancres ±2 px 17/86, ΔE00 moyen 16,9 ; polices et pictogrammes estimés ; visuels décoratifs sans droits confirmés ; LCP labo +7,5 % vs R2 (7,7 s) malgré correction.

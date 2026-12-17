@@ -1,0 +1,13 @@
+section,mesure,valeur,seuil_de_travail,atteint,commentaire
+global,"SSIM moyen (7x7, luminance)",0.4425,—,—,SSIM n'est pas un pourcentage de fidélité
+global,ΔE00 moyen (CIEDE2000),16.92,—,—,inclut photos et visuels absents
+global,ΔE00 médian,8.3,—,—,
+global,part de pixels ΔE00 > 3,0.7061,—,—,
+ancres,objets mesurés dans ±2 px (86 mesurés),17/86,±2 px,NON,boîtes DOM ; texte : encre mesurée avec le même algorithme que la référence
+aplat,"fond de page, marge gauche (section collections) [2,700,24,40] sd=0.7 ref=19x15x12 rendu=13x11x9",1.56,ΔE00 ≤ 3,OUI,zone de la maquette en aplat
+aplat,"fond de page, marge droite (section collections) [1030,700,22,40] sd=0.7 ref=14x12x11 rendu=13x11x9",0.46,ΔE00 ≤ 3,OUI,zone de la maquette en aplat
+aplat,"fond de page sous le titre Boutique [400,760,60,18] sd=7.6 ref=18x15x13 rendu=13x11x9",1.1,ΔE00 ≤ 3,OUI,zone de la maquette en aplat
+aplat,"fond de page sous la pagination [4,1282,18,14] sd=0.8 ref=14x12x11 rendu=13x11x9",0.46,ΔE00 ≤ 3,OUI,zone de la maquette en aplat
+aplat,"fond de page entre grille et bandeaux [20,1236,360,4] sd=1.8 ref=17x15x13 rendu=10x8x7",1.4,ΔE00 ≤ 3,OUI,zone de la maquette en aplat
+aplat,"bouton or CTA 1 (bande centrale) [262,336,20,6] sd=55.8 ref=207x165x118 rendu=216x171x112",3.27,ΔE00 ≤ 3,NON,zone de la maquette en aplat
+aplat,"puce active Tout (bande centrale) [340,690,12,6] sd=6.8 ref=190x144x95 rendu=211x172x111",8.75,ΔE00 ≤ 3,NON,zone de la maquette en aplat

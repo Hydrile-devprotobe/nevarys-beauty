@@ -129,3 +129,4 @@ B-26  OUVERT  Fichier PROMPT_MASTER_LOT_R2_FINAL_REFINEMENT_VISUAL_EXCELLENCE_NE
 
 --- LOT R2 V03 (2026-12-17) ---
 B-27  OUVERT  Validation comparative des 24 interfaces par le propriétaire ; arbitrage des écarts (ECARTS_ET_ARBITRAGES_V03.md) ; médias sources et droits des découpes ; autorisation de recomposer les 16 interfaces restantes. B-25 inchangé.
+B-28  OUVERT  Validation explicite de B01 et réponses aux arbitrages A1–A14 avant B02 ; médias sources du hero, du portrait et des visuels décoratifs.

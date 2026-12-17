@@ -142,3 +142,7 @@ LOT R2 V03 — remplacement de la couche visuelle (2026-12-17)
   ~ storefront/base, accueil, vedette, carte, boutique ; workshop/base, tableau ; accounts/comptes/base ; affiliation/_base_espace ; includes/tete ; tests de sélecteurs (core/tests/test_r2, storefront, workshop).
   - static/css/nevarys-r2.css, static/js/r2.js, paramètre couche_r2.
   - Aucun changement de modèle, migration, route, permission, dépendance ni configuration de déploiement.
+
+LOT R2 V04 — B01 (2026-12-17)
+  + static/css/nv4.css, _carte_accueil.html, templatetags/b01.py, tests B01, scripts/r2/v4 ; ~ _accueil_contenu.html, base.html (en-tête d'accueil), nv3.css (règles orphelines retirées), nv3.js (recherche en lien).
+  - découpes V03 b01-modele/scene/elixirs/soin ; aucune migration, route, permission ni dépendance.

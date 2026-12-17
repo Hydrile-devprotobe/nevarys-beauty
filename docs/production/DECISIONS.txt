@@ -479,3 +479,8 @@ DEC-379  Découpes décoratives extraites des PNG aplatis (aucun média source f
 DEC-380  Polices Cormorant Garamond 5.3.1 (OFL-1.1) auto-hébergées, intégrité npm vérifiée ; aucune dépendance externe de rendu.
 DEC-381  Barre de navigation basse : flottante sur Boutique/Collection/Assistant, dans le flux ailleurs (contrôle navigateur : elle masquait les boutons d'envoi).
 DEC-382  PAS ARBITRÉ : 16 interfaces restent « coque V03 + contenu historique » ; sept rubriques WORKSHOP (noms de la maquette différents des rubriques réelles) ; pagination boutique ; budget LCP de B01.
+
+--- LOT R2 V04 (2026-12-17) : validation séquentielle, B01 seul ---
+DEC-383  V04 remplace les instructions visuelles antérieures ; une interface à la fois, validation explicite du propriétaire requise avant la suivante ; B01 livré « À VALIDER », B02 non commencé.
+DEC-384  ΔE00 réel (CIEDE2000) remplace le ΔE76 de la V03 ; outils scripts/r2/v4 ; seuils de travail ±2 px et ΔE00 ≤ 3 mesurés et déclarés non atteints sur B01.
+DEC-385  B01 : concierge indisponible non cliquable ; pagination remplacée par un lien vers la boutique ; puces limitées aux catégories réelles ; produits et visuels de collections réels ; scène du hero reconstituée en CSS (arbitrages A1–A14 en attente).

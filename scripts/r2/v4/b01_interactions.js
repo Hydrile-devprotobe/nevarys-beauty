@@ -52,8 +52,9 @@ const chemin = (u) => { const x = new URL(u); return x.pathname + x.search; };
     await suivre('B01-C038', 'Carte collection 2', /^\/boutique\/\?cat=/);
     await suivre('B01-C036', 'Bouton flèche collection 1', /^\/boutique\/\?cat=/);
     for (const [o, l, a] of [['B01-C047', 'Puce Tout', /^\/boutique\/$/], ['B01-C048', 'Puce catégorie 1', /^\/boutique\/\?cat=/], ['B01-C049', 'Puce catégorie 2', /^\/boutique\/\?cat=/], ['B01-C050', 'Puce catégorie 3', /^\/boutique\/\?cat=/]]) await suivre(o, l, a);
-    await suivre('B01-C056', 'Carte produit 1', /^\/produit\/[\w-]+\/$/);
-    await suivre('B01-C110', 'Carte produit 10', /^\/produit\/[\w-]+\/$/);
+    await suivre('B01-C042', 'Bouton flèche collection 2', /^\/boutique\/\?cat=/);
+    const idc = (k, d = 0) => 'B01-C' + String(56 + 6 * (k - 1) + d).padStart(3, '0');
+    for (let k = 1; k <= 10; k++) await suivre(idc(k), 'Carte produit ' + k, /^\/produit\/[\w-]+\/$/);
     await suivre('B01-C116', 'Pagination (lien boutique)', /^\/boutique\/$/);
     await suivre('B01-C129', 'CTA Découvrir le privilège', anon ? /^\/compte\/connexion\// : /^\/compte\/fidelite\//);
     // titre de la fiche = nom de la carte
@@ -119,6 +120,21 @@ const chemin = (u) => { const x = new URL(u); return x.pathname + x.search; };
       noter('B01-C058', 'Double clic rapide : aucune erreur serveur', 'souris', profil, 'double clic', 'page 200', (await p.title()).slice(0, 40), !/500|Erreur/i.test(await p.title()));
       await p.goto(B + '/', { waitUntil: 'load' });
       if ((await p.locator('[data-obj="B01-C058"] button').getAttribute('aria-pressed')) !== avant) { await p.locator('[data-obj="B01-C058"] button').click(); await p.waitForLoadState('load'); }
+    }
+
+    // les 10 cœurs : POST réel (visiteur : invitation à se connecter ; client : bascule puis restauration)
+    for (let k = 1; k <= 10; k++) {
+      await aller();
+      const b = p.locator(`[data-obj="${idc(k, 2)}"] button`);
+      const av = await b.getAttribute('aria-pressed');
+      await b.click(); await p.waitForLoadState('load');
+      if (anon) noter(idc(k, 2), `Cœur ${k} (visiteur)`, 'souris', profil, 'clic (POST)', '/compte/connexion/', chemin(p.url()), /\/compte\/connexion\//.test(p.url()));
+      else {
+        const ap = await p.locator(`[data-obj="${idc(k, 2)}"] button`).getAttribute('aria-pressed');
+        await p.locator(`[data-obj="${idc(k, 2)}"] button`).click(); await p.waitForLoadState('load');
+        const re = await p.locator(`[data-obj="${idc(k, 2)}"] button`).getAttribute('aria-pressed');
+        noter(idc(k, 2), `Cœur ${k} (client) : bascule puis restaure`, 'souris', profil, 'clic ×2 (POST)', 'inversé puis initial', `${av} -> ${ap} -> ${re}`, av !== ap && re === av);
+      }
     }
 
     // concierge : état selon le service réel
