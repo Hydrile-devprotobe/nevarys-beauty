@@ -98,3 +98,6 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+- Cormorant Garamond (titres éditoriaux, fidélité aux maquettes R2 V03) : voir LICENCE-cormorant-garamond.txt — paquet @fontsource/cormorant-garamond 5.3.1
+  (npm, intégrité sha512 vérifiée par npm), sous-ensemble latin, SIL Open Font License 1.1, auto-hébergée, aucun CDN.

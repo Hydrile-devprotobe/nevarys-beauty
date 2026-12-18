@@ -1,0 +1,13 @@
+section,mesure,valeur,seuil_de_travail,atteint,commentaire
+global,"SSIM moyen (7x7, luminance)",0.446,—,—,SSIM n'est pas un pourcentage de fidélité
+global,ΔE00 moyen (CIEDE2000),19.96,—,—,inclut photos et visuels absents
+global,ΔE00 médian,12.64,—,—,
+global,part de pixels ΔE00 > 3,0.8384,—,—,
+ancres,objets mesurés dans ±2 px (70 mesurés),9/70,±2 px,NON,boîtes DOM ; texte : encre mesurée avec le même algorithme que la référence
+aplat,"aplat auto 1 [264,432,22,16] sd=0.5 ref=35x18x25 rendu=35x18x25",0.0,ΔE00 ≤ 3,OUI,zone de la maquette en aplat
+aplat,"aplat auto 2 [924,384,22,16] sd=0.6 ref=40x21x28 rendu=41x23x30",1.0,ΔE00 ≤ 3,OUI,zone de la maquette en aplat
+aplat,"aplat auto 3 [22,256,22,16] sd=0.6 ref=15x8x9 rendu=15x7x11",1.31,ΔE00 ≤ 3,OUI,zone de la maquette en aplat
+aplat,"aplat auto 4 [638,1216,22,16] sd=0.6 ref=47x28x33 rendu=52x31x36",1.36,ΔE00 ≤ 3,OUI,zone de la maquette en aplat
+aplat,"aplat auto 5 [418,416,22,16] sd=0.6 ref=37x20x27 rendu=35x18x25",0.62,ΔE00 ≤ 3,OUI,zone de la maquette en aplat
+aplat,"aplat auto 6 [0,464,22,16] sd=0.6 ref=33x17x23 rendu=35x18x25",0.9,ΔE00 ≤ 3,OUI,zone de la maquette en aplat
+aplat,"aplat auto 7 [264,0,22,16] sd=0.6 ref=46x18x37 rendu=46x18x37",0.0,ΔE00 ≤ 3,OUI,zone de la maquette en aplat

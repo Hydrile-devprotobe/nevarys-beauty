@@ -1,0 +1,330 @@
+/* NÉVARYS R2 V04 — B02 « Luxury Gallery » (boutique Beauty), reconstruit depuis la maquette B02 (1224 × 1285).
+   Portée : body.nv3.nv4-b02 uniquement (aucun effet sur B01 validée ni sur les autres pages). Aucun texte rasterisé, aucun hotspot. */
+
+body.nv3.nv4-b02 {
+  --b2-ivoire: #f7ebe6;
+  --b2-or: #e3b27a;
+  --b2-trait: rgba(255, 222, 200, 0.5);
+  --b2-verre: linear-gradient(180deg, rgba(150, 110, 120, 0.38), rgba(60, 34, 52, 0.55));
+  --b2-didone: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --b2-sans: "Manrope", system-ui, sans-serif;
+}
+
+/* ---------- En-tête intérieur (B02-C004 à C012) ---------- */
+body.nv3.nv4-b02 .nv3-int { position: relative; display: block; max-width: 1224px; height: 100px; margin: 0 auto; padding: 0; }
+body.nv3.nv4-b02 .nv3-logo { position: absolute; inset: 8px auto auto 58px; width: 174px; }
+body.nv3.nv4-b02 .nv3-logo svg { width: 46px; height: 32px; }
+body.nv3.nv4-b02 .nv3-logo b { font-size: 36px; letter-spacing: 0.08em; }
+body.nv3.nv4-b02 .nv3-recherche { position: absolute; inset: 22px auto auto 318px; width: 507px; max-width: none; height: 50px; margin: 0; }
+body.nv3.nv4-b02 .nv3-ronds { position: absolute; inset: 0 auto auto 0; width: 0; height: 0; margin: 0; }
+body.nv3.nv4-b02 .nv3-rond { position: absolute; top: 24px; width: 44px; height: 44px; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(1) { left: 921px; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(2) { left: 991px; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(3) { left: 1063px; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(4) { left: 1140px; top: 19px; width: 52px; height: 52px; }
+
+/* ---------- Fil d'Ariane, titre, sous-titre (C013 à C018) ---------- */
+body.nv3.nv4-b02 .nv3-page { max-width: 1224px; padding: 0 30px; }
+body.nv3.nv4-b02 .nv3-tete { min-height: 0; height: 173px; padding: 0; }
+/* (fil d'Ariane, titre, sous-titre, portrait et tuiles : voir BLOC 2 plus bas) */
+
+/* ---------- Pagination honnête (C100) ---------- */
+
+/* ---------- Barre basse (maquette : pilule 195–1034, item actif or) ---------- */
+
+/* ===== BLOC 1 — EN-TÊTE (logo, recherche, ronds) : règles bureau (agent 1) ===== */
+/* Logo : lotus à contour or dégradé, NÉVARYS en or champagne, BEAUTY espacé (maquette 58–232 × 8–92) */
+body.nv3.nv4-b02 .nv3-logo svg { width: 48px; height: 33px; margin-top: -1px; filter: drop-shadow(0 0 5px rgba(240, 175, 95, 0.3)); }
+body.nv3.nv4-b02 .nv3-logo b { margin-top: 2.5px; font-weight: 500; color: #f0cc94; background: linear-gradient(180deg, #fff6dc 0%, #f4d7a0 48%, #d8a262 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5)); }
+body.nv3.nv4-b02 .nv3-logo i { margin-top: 0; font: 600 13px/1 var(--b2-sans); letter-spacing: 0.5em; color: #ebc489; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45); }
+/* Recherche : pilule de verre rosé, filet haut clair, liseré bas champagne lumineux */
+body.nv3.nv4-b02 .nv3-recherche { gap: 14px; padding: 0 1px 0 16px; border: 1px solid rgba(255, 228, 238, 0.05); color: rgba(246, 234, 241, 0.92); font: 400 14px var(--b2-sans); background: radial-gradient(ellipse 22% 26% at 58% 100%, rgba(255, 232, 196, 0.6), transparent), radial-gradient(ellipse 7% 22% at 94% 100%, rgba(255, 215, 170, 0.7), transparent), linear-gradient(180deg, rgba(214, 150, 190, 0.25) 0%, rgba(214, 150, 190, 0.16) 52%, rgba(255, 200, 172, 0.12) 76%, rgba(255, 206, 174, 0.5) 100%); box-shadow: inset 0 1px 0 rgba(255, 228, 244, 0.3), inset 0 -2px 0 rgba(255, 214, 178, 0.5), 0 5px 14px -6px rgba(255, 170, 110, 0.3); }
+body.nv3.nv4-b02 .nv3-recherche > .nv3-ico { width: 25px; height: 25px; stroke-width: 1.9; color: #fff; }
+body.nv3.nv4-b02 .nv3-recherche span { opacity: 1; color: #fff4fa; }
+body.nv3.nv4-b02 .nv3-recherche em { width: 54px; height: 48px; border-radius: 24px; border: 1px solid rgba(255, 226, 208, 0.62); color: #fff; background: linear-gradient(180deg, rgba(255, 218, 208, 0.36), rgba(255, 190, 182, 0.2)); box-shadow: inset 0 1px 0 rgba(255, 240, 230, 0.5), inset 0 -3px 6px -2px rgba(255, 200, 150, 0.55); }
+body.nv3.nv4-b02 .nv3-recherche em .nv3-ico { width: 24px; height: 24px; stroke-width: 1.5; }
+/* Ronds : verre rosé translucide, icônes blanches 2 px, pastille panier or (nombre réel uniquement) */
+body.nv3.nv4-b02 .nv3-rond { top: 16px; width: 52px; height: 52px; border: 1px solid rgba(255, 228, 238, 0.15); color: #fff; background: linear-gradient(180deg, rgba(205, 150, 180, 0.15), rgba(205, 150, 180, 0.27)); box-shadow: inset 0 1px 0 rgba(255, 235, 245, 0.2), inset 0 -10px 16px -10px rgba(255, 205, 175, 0.2); }
+body.nv3.nv4-b02 .nv3-rond:nth-child(1) { left: 917px; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(2) { left: 986px; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(3) { left: 1057px; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(1) .nv3-ico { width: 28px; height: 28px; stroke-width: 1.7; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(2) .nv3-ico { width: 31px; height: 31px; stroke-width: 1.55; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(3) .nv3-ico { width: 26px; height: 26px; stroke-width: 1.85; }
+body.nv3.nv4-b02 .nv3-rond .nv3-pastille { top: -5px; inset-inline-end: -5px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; font: 800 14px/22px var(--b2-sans); color: #2a1608; background: radial-gradient(circle at 35% 28%, #ffe0a6, #eaa84f 72%); box-shadow: 0 0 9px rgba(255, 190, 110, 0.6), inset 0 0 0 1px rgba(255, 238, 205, 0.55); }
+/* Avatar : anneau champagne lumineux, silhouette dessinée en CSS (aucune photo ni nom inventé), reflets */
+body.nv3.nv4-b02 .nv3-rond:nth-child(4) { left: 1138px; top: 15px; width: 54px; height: 54px; overflow: hidden; border: 1.5px solid rgba(255, 214, 168, 0.92); background: radial-gradient(circle at 50% 28%, rgba(255, 222, 196, 0.34), rgba(176, 116, 128, 0.34) 75%); box-shadow: 0 0 12px rgba(255, 190, 120, 0.55), inset 0 0 12px rgba(255, 220, 190, 0.38); }
+body.nv3.nv4-b02 .nv3-rond:nth-child(4) .nv3-ico { display: none; }
+body.nv3.nv4-b02 .nv3-rond:nth-child(4)::before { content: ""; position: absolute; left: 18px; top: 11px; width: 18px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 42% 30%, #fff3e2, #f3cbb0 58%, #e4aa96); box-shadow: 0 0 7px rgba(255, 222, 190, 0.5); }
+body.nv3.nv4-b02 .nv3-rond:nth-child(4)::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 24% 17%, rgba(255, 244, 222, 0.85) 0, transparent 20%), radial-gradient(circle at 80% 85%, rgba(255, 232, 190, 0.8) 0, transparent 16%), linear-gradient(90deg, #dba592, #f0c5ab 50%, #dba592) 21px 29px / 12px 10px no-repeat, radial-gradient(ellipse 22px 19px at 27px 56px, #efbfa6 0, #d99f90 96%, transparent 100%); }
+/* ===== FIN BLOC 1 ===== */
+
+/* ===== BLOC 2 — FIL D'ARIANE, TITRE, SOUS-TITRE, TUILES DE CATÉGORIES : règles bureau (agent 2) ===== */
+@font-face { font-family: "Playfair Display"; src: url("../fonts/playfair-display-latin-wght-italic.woff2") format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
+
+/* Fil d'Ariane (C013 à C016) : icône 18 px à x = 62, texte 16 px, séparateur chevron 12 px, axe vertical y ≈ 131 */
+body.nv3.nv4-b02 .nv3-fil { position: absolute; inset: 21px auto auto 32px; margin: 0; padding: 0; gap: 17px; height: 20px; font: 500 14px/20px var(--b2-sans); color: #f6e9e4; }
+body.nv3.nv4-b02 .nv3-fil .nv3-ico--s { width: 18px; height: 18px; stroke-width: 1.5; }
+body.nv3.nv4-b02 .nv3-fil a { color: #f6e9e4; }
+body.nv3.nv4-b02 .nv3-fil [aria-current] { color: #f7e6c8; }
+body.nv3.nv4-b02 .nv3-fil__sep { flex: none; width: 18px; height: 18px; margin-inline: -2.5px -7.5px; fill: none; stroke: #f6e9e4; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(-90deg); }
+
+/* Titre « Boutique » (C017) : Didone italique cuivre rosé, dégradé vertical comme la maquette */
+body.nv3.nv4-b02 .nv3-h1 { position: absolute; inset: 47px auto auto 28px; margin: 0; font: italic 400 59px/1.15 var(--b2-didone); letter-spacing: 1px; color: #f0bb9a; background: linear-gradient(180deg, #f7cdb0 0%, #e9a883 62%, #d99572 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; text-shadow: none; filter: drop-shadow(0 2px 10px rgba(40, 8, 28, 0.55)); }
+
+/* Sous-titre (C018) : catégories réelles séparées par un point médian espacé */
+body.nv3.nv4-b02 .nv3-sous { position: absolute; inset: 124px auto auto 29px; margin: 0; font: 400 18px/1.3 var(--b2-sans); color: #f3e4e4; }
+body.nv3.nv4-b02 .nv3-sous span:not(:last-child)::after { content: "\00b7"; margin-inline: 9px; font-weight: 700; }
+
+/* Portrait du hero (C002) : fondu vers le fond sur les bords gauche et bas */
+body.nv3.nv4-b02 .nv3-modele { top: -8px; inset-inline-end: -30px; -webkit-mask-image: linear-gradient(270deg, #000 84%, transparent), linear-gradient(0deg, transparent 14%, #000 26%), linear-gradient(180deg, transparent, #000 24%); mask-image: linear-gradient(270deg, #000 84%, transparent), linear-gradient(0deg, transparent 14%, #000 26%), linear-gradient(180deg, transparent, #000 24%); }
+
+/* Tuiles de catégories (C019 à C039) : verre fumé, bordure fine 1 px, reflet interne, ombre ; largeur selon le libellé (min. 140 px), écart 16 px */
+body.nv3.nv4-b02 .nv3-cats { display: flex; gap: 16px; margin: 0 -2px 0 27px; height: 78px; }
+body.nv3.nv4-b02 .nv3-cat { position: relative; box-sizing: border-box; flex: 0 0 auto; min-width: 140px; height: 78px; padding: 10px 30px 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; border-radius: 22px; border: 1px solid; border-color: rgba(255, 205, 190, 0.2) rgba(255, 205, 185, 0.42) rgba(245, 180, 150, 0.62) rgba(255, 205, 185, 0.42); background: linear-gradient(180deg, rgba(90, 50, 70, 0.34) 0%, rgba(52, 26, 38, 0.3) 52%, rgba(150, 100, 112, 0.4) 100%); box-shadow: inset 0 1px 0 rgba(255, 235, 225, 0.14), inset 1px 0 0 rgba(255, 200, 180, 0.12), inset 0 -7px 12px -7px rgba(245, 165, 135, 0.6), 0 10px 20px -12px rgba(0, 0, 0, 0.65); color: #fff; font: 600 14px/20px var(--b2-sans); letter-spacing: -0.12px; white-space: nowrap; }
+body.nv3.nv4-b02 .nv3-cat::before { content: ""; position: absolute; inset: 1px; border-radius: 21px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 45%); pointer-events: none; }
+body.nv3.nv4-b02 .nv3-cat .nv3-ico { width: 36px; height: 36px; margin: -2px 0 1px; stroke-width: 1.4; }
+body.nv3.nv4-b02 .nv3-cat[aria-current="page"] { border-color: rgba(255, 224, 172, 1) rgba(240, 186, 128, 0.9) rgba(255, 200, 135, 1) rgba(240, 186, 128, 0.9); background: linear-gradient(180deg, rgba(150, 98, 64, 0.97) 0%, rgba(92, 54, 34, 0.97) 48%, rgba(84, 50, 32, 0.97) 74%, rgba(128, 82, 52, 0.97) 100%); box-shadow: 0 0 12px 1px rgba(255, 150, 60, 0.5), 0 8px 22px -6px rgba(255, 140, 50, 0.4), inset 0 1px 0 rgba(255, 240, 215, 0.45), inset 0 0 14px rgba(255, 190, 120, 0.3), inset 0 -9px 12px -8px rgba(255, 190, 120, 0.85); }
+body.nv3.nv4-b02 .nv3-cat[aria-current="page"]::before { background: radial-gradient(ellipse 60% 60% at 18% 0%, rgba(255, 236, 205, 0.22), transparent 70%); }
+/* ===== FIN BLOC 2 ===== */
+
+/* ===== BLOC 3 — BARRE DE FILTRES, TRI, COMPTEUR, BASCULE : règles bureau (agent 3) ===== */
+/* Pilules en verre : fond quasi transparent, liseré haut clair, lueur basse (mesurés sur la maquette, C040 à C046) */
+body.nv3.nv4-b02 .nv3-barre-filtres { display: flex; align-items: center; gap: 8px; margin: 25px 0 0; height: 40px; flex-wrap: nowrap; }
+body.nv3.nv4-b02 .nv3-pilule { flex: none; box-sizing: border-box; justify-content: center; gap: 9px; height: 40px; min-height: 40px; min-width: 0; padding: 0; border-radius: 20px; border: 1px solid rgba(255, 222, 210, 0.14); background: linear-gradient(180deg, rgba(255, 215, 205, 0.1) 0%, rgba(255, 215, 205, 0.02) 38%, rgba(255, 215, 205, 0.02) 62%, rgba(255, 205, 195, 0.1) 100%); box-shadow: inset 0 1px 0 rgba(255, 228, 218, 0.3), inset 0 -1px 0 rgba(255, 210, 200, 0.16); color: var(--b2-ivoire); font: 500 14px/1 var(--b2-sans); }
+body.nv3.nv4-b02 .nv3-pilule .nv3-ico { width: 18px; height: 18px; stroke-width: 2; }
+body.nv3.nv4-b02 .nv3-pilule:first-child { width: 145px; gap: 12px; font-size: 15px; margin-inline-end: 16px; background: linear-gradient(180deg, rgba(255, 215, 225, 0.22) 0%, rgba(255, 200, 210, 0.05) 45%, rgba(255, 200, 210, 0.04) 60%, rgba(255, 190, 190, 0.2) 100%); border-color: rgba(255, 222, 215, 0.22); box-shadow: inset 0 1px 0 rgba(255, 228, 225, 0.4), inset 0 -1px 0 rgba(255, 205, 190, 0.3); }
+body.nv3.nv4-b02 .nv3-pilule:first-child .nv3-ico { width: 22px; height: 22px; stroke-width: 1.6; }
+body.nv3.nv4-b02 .nv3-pilule:not(.nv3-pilule--menu):not(:first-child) { padding: 0 16px; }
+body.nv3.nv4-b02 .nv3-pilule--menu[data-champ="marque"] { width: 119px; }
+body.nv3.nv4-b02 .nv3-pilule--menu[data-champ="prix_min"] { width: 95px; }
+body.nv3.nv4-b02 .nv3-pilule--menu:not([data-champ]):not(.nv3-pilule--ferme) { width: 135px; }
+body.nv3.nv4-b02 .nv3-pilule--ferme { width: 100px; opacity: 1; color: var(--b2-ivoire); cursor: default; }
+body.nv3.nv4-b02 .nv3-pilule--menu[data-champ="dispo"] { width: 151px; }
+/* Tri : le vrai <select> est intégré à la pilule (apparence retirée, chevron de la maquette superposé) */
+body.nv3.nv4-b02 .nv3-tri { position: relative; flex: none; box-sizing: border-box; height: 40px; min-height: 40px; margin-inline: auto -1px; padding: 0 24px 0 22px; gap: 10px; border-radius: 20px; border: 1px solid rgba(255, 222, 210, 0.16); background: linear-gradient(180deg, rgba(255, 215, 205, 0.1) 0%, rgba(255, 215, 205, 0.02) 38%, rgba(255, 215, 205, 0.02) 62%, rgba(255, 205, 195, 0.1) 100%); box-shadow: inset 0 1px 0 rgba(255, 228, 218, 0.34), inset 0 -1px 0 rgba(255, 210, 200, 0.2); color: var(--b2-ivoire); font: 500 15px/1 var(--b2-sans); }
+body.nv3.nv4-b02 .nv3-tri > .nv3-ico:first-child { width: 20px; height: 20px; stroke-width: 1.7; }
+body.nv3.nv4-b02 .nv3-tri label { white-space: nowrap; }
+body.nv3.nv4-b02 .nv3-tri select { appearance: none; -webkit-appearance: none; min-height: 38px; margin: 0; padding: 0 28px 0 0; border: 0; border-radius: 0; background: transparent; color: var(--b2-ivoire); font: inherit; cursor: pointer; }
+body.nv3.nv4-b02 .nv3-tri select option { color: #111; background: #fff; }
+body.nv3.nv4-b02 .nv3-tri__chev { position: absolute; inset-block-start: 11px; inset-inline-end: 18px; width: 18px; height: 18px; stroke-width: 2; pointer-events: none; }
+/* Compteur et bascule (C048, C049) */
+body.nv3.nv4-b02 .nv3-ligne-compte { display: flex; align-items: center; justify-content: space-between; margin-top: 21px; height: 35px; }
+body.nv3.nv4-b02 .nv3-compte { margin: 0; padding-inline-start: 1px; font: 500 16px/21px var(--b2-sans); color: var(--b2-ivoire); }
+body.nv3.nv4-b02 .nv3-bascule { box-sizing: border-box; display: flex; width: 110px; height: 35px; margin-inline-end: -1px; padding: 1px; border-radius: 14px; border: 1px solid rgba(255, 222, 210, 0.2); background: linear-gradient(180deg, rgba(255, 215, 205, 0.08), rgba(255, 205, 195, 0.04)); box-shadow: inset 0 1px 0 rgba(255, 228, 218, 0.25); }
+body.nv3.nv4-b02 .nv3-bascule__b { display: grid; place-items: center; flex: 1 1 0; height: 31px; border-radius: 12px; color: var(--b2-ivoire); }
+body.nv3.nv4-b02 .nv3-bascule__b .nv3-ico { width: 22px; height: 22px; stroke-width: 1.8; }
+body.nv3.nv4-b02 .nv3-bascule__b--actif { background: linear-gradient(180deg, #c99265 0%, #cd966a 30%, #9f6540 62%, #b98258 100%); box-shadow: 0 0 10px rgba(235, 170, 110, 0.45), inset 0 1px 0 rgba(255, 220, 180, 0.5); color: #fff1e0; }
+/* Finitions mesurées : texte blanc de la maquette, Filtres plus rosé, segment actif doré cerclé et lumineux */
+body.nv3.nv4-b02 .nv3-pilule, body.nv3.nv4-b02 .nv3-pilule--ferme, body.nv3.nv4-b02 .nv3-tri, body.nv3.nv4-b02 .nv3-tri select, body.nv3.nv4-b02 .nv3-compte, body.nv3.nv4-b02 .nv3-bascule__b { color: #fff; }
+body.nv3.nv4-b02 .nv3-pilule:first-child { background: linear-gradient(180deg, rgba(240, 190, 215, 0.36) 0%, rgba(230, 170, 200, 0.1) 42%, rgba(230, 170, 190, 0.06) 62%, rgba(255, 190, 180, 0.24) 100%); }
+body.nv3.nv4-b02 .nv3-bascule__b .nv3-ico { width: 20px; height: 20px; stroke-width: 1.7; }
+body.nv3.nv4-b02 .nv3-bascule__b--actif { color: #ffe9cc; border: 1px solid rgba(255, 205, 150, 0.6); box-shadow: 0 0 12px rgba(240, 175, 110, 0.5), inset 0 0 8px rgba(255, 215, 170, 0.35); }
+/* ===== FIN BLOC 3 ===== */
+
+/* ===== BLOC 4 — GRILLE DE CARTES PRODUIT : règles bureau (agent 4) ===== */
+/* Grille 5 colonnes de la maquette (231/223/216/225/224 px, gouttière 12 px, rangées de 281 px) */
+body.nv3.nv4-b02 .nv3-grille--b02 { grid-template-columns: 231px 223px 216px 225px 224px; column-gap: 12px; row-gap: 12px; grid-auto-rows: 281px; margin-top: 15px; }
+/* Carte en verre : bordure fine claire, halo or / ombre, panneau texte rosé sombre qui s'éclaire en bas */
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte { border-radius: 26px; border: 1px solid rgba(255, 220, 200, 0.6); background: radial-gradient(ellipse 70% 38% at 100% 100%, rgba(170, 118, 122, 0.4), transparent 72%), linear-gradient(180deg, #5d3445 60%, #45252f 68%, #3d222c 80%, #38212a 89%, #43292f 96%, #5a3a40 100%); box-shadow: 0 0 0 1px rgba(225, 160, 140, 0.3), inset 0 0 12px rgba(255, 196, 176, 0.1), 0 10px 22px -8px rgba(12, 3, 8, 0.55), 0 0 22px -6px rgba(232, 176, 116, 0.18); }
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte__visuel { aspect-ratio: auto; height: 172px; background: #3a2230; }
+/* Fondu entre le visuel et le panneau texte */
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte__visuel::after { content: ""; position: absolute; inset: auto 0 0; height: 26px; pointer-events: none; background: linear-gradient(180deg, rgba(93, 52, 69, 0), rgba(93, 52, 69, 0.8)); }
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte__visuel .etiquette-demo, body.nv3.nv4-b02 .nv3-boutique .nv3-carte__visuel .badge-carte { z-index: 1; }
+/* Hiérarchie typographique : nom blanc semi-gras, format rosé clair, prix blanc */
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte__corps { padding: 9px 16px 0; gap: 2px; }
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte__nom { font: 600 16px/1.25 var(--b2-sans); letter-spacing: -0.01em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte__format { font: 400 12px/1.3 var(--b2-sans); color: #e9d6dd; }
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte__prix { position: absolute; inset: auto auto 10px 16px; margin: 0; font: 600 18px/1.2 var(--b2-sans); letter-spacing: -0.01em; color: #fff; }
+body.nv3.nv4-b02 .nv3-boutique .nv3-carte__prix { bottom: 8px; }
+/* Cœur : contour blanc sans fond, halo sombre ; zone tactile 44 px */
+body.nv3.nv4-b02 .nv3-boutique .nv3-coeur { top: 1px; inset-inline-end: 4px; }
+body.nv3.nv4-b02 .nv3-boutique .nv3-coeur button { width: 44px; height: 44px; }
+body.nv3.nv4-b02 .nv3-boutique .nv3-coeur .nv3-ico { width: 30px; height: 30px; filter: drop-shadow(0 0 1.5px rgba(30, 10, 22, 0.8)); }
+/* Bouton panier doré : centre brun, bords cuivrés lumineux, halo sombre */
+body.nv3.nv4-b02 .nv3-boutique .nv3-sac { inset-inline-end: 8px; bottom: 9px; width: 44px; height: 41px; border-radius: 14px; border: 1px solid rgba(240, 182, 112, 0.92); color: #fff; background: radial-gradient(ellipse 70% 68% at 50% 52%, #774729 0%, #85502c 58%, #a8693a 86%, #d9964f 100%); box-shadow: inset 0 1px 2px rgba(255, 222, 170, 0.6), inset 0 -2px 4px rgba(255, 172, 92, 0.5), 0 0 0 3px rgba(34, 12, 22, 0.3), 0 6px 14px rgba(20, 6, 12, 0.45); }
+body.nv3.nv4-b02 .nv3-boutique .nv3-sac .nv3-ico { width: 25px; height: 25px; stroke-width: 1.7; }
+/* ===== FIN BLOC 4 ===== */
+
+/* ===== BLOC 5 — PAGINATION, BARRE BASSE, FOND ATMOSPHÉRIQUE : règles bureau (agent 5) ===== */
+/* Fond atmosphérique (B02-C001) : dégradés ancrés en pixels sur la première fenêtre de la maquette (1224 × 1285), sans image.
+   Aplats mesurés : ≈ rgb(46,18,37) en haut, ≈ rgb(35,18,25) autour des tuiles et des filtres, vignettage sombre à gauche des tuiles, lueurs prune-rose en haut à droite et en bas. */
+body.nv3.nv4-b02:not(.nv3-accueil) {
+  background-color: #231219;
+  background-image:
+    radial-gradient(ellipse 170px 190px at 0 250px, rgba(6, 3, 4, 0.78) 0, rgba(6, 3, 4, 0.72) 25%, rgba(6, 3, 4, 0) 100%),
+    radial-gradient(ellipse 640px 300px at 82% 0, rgba(150, 72, 108, 0.3), rgba(150, 72, 108, 0) 72%),
+    linear-gradient(180deg, #2e1225 0, #2e1225 12px, #231219 400px),
+    radial-gradient(ellipse 760px 300px at 6% 100%, rgba(196, 104, 136, 0.34), rgba(196, 104, 136, 0) 72%),
+    radial-gradient(ellipse 620px 260px at 96% 100%, rgba(170, 100, 110, 0.24), rgba(170, 100, 110, 0) 72%),
+    linear-gradient(180deg, rgba(35, 18, 25, 0) 0, rgba(44, 24, 32, 0.9) 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 520px, 100% 520px, 100% 400px, 100% 640px, 100% 640px, 100% 900px;
+  background-position: 0 0, 0 0, 0 0, 0 100%, 0 100%, 0 100%;
+}
+
+/* Pagination honnête (C120 à C129) : un seul bloc de résultats, « 1 » actif seul, flèches inertes (pas de pages inventées) */
+body.nv3.nv4-b02 .nv3-pagi2 {
+  position: relative; inset-inline-start: 2px; display: flex; align-items: center; justify-content: space-between;
+  box-sizing: border-box; width: min(481px, 100%); height: 57px; margin: 43px auto 0; padding: 0 24px; border-radius: 29px;
+  border: 1px solid rgba(255, 216, 192, 0.55);
+  background: linear-gradient(180deg, rgba(128, 90, 104, 0.5) 0, rgba(52, 30, 38, 0.86) 34%, rgba(46, 26, 34, 0.9) 70%, rgba(118, 82, 92, 0.6) 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 236, 220, 0.7), inset 0 -2px 3px rgba(255, 170, 110, 0.5), 0 0 26px -4px rgba(255, 170, 110, 0.55), 0 14px 30px -18px #000;
+}
+body.nv3.nv4-b02 .nv3-pagi2__fl { display: grid; place-items: center; width: 32px; height: 34px; opacity: 0.72; color: var(--b2-ivoire); }
+body.nv3.nv4-b02 .nv3-pagi2__fl .nv3-ico { width: 22px; height: 22px; stroke-width: 2; }
+body.nv3.nv4-b02 .nv3-pagi2__p {
+  display: grid; place-items: center; box-sizing: border-box; width: 44px; height: 34px; border-radius: 17px;
+  border: 1px solid rgba(255, 214, 160, 0.7); background: linear-gradient(180deg, #bd8149 0, #d89a5c 45%, #f2ab62 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 190, 0.55), 0 0 14px -2px rgba(255, 178, 100, 0.55); color: #2a1608; font: 600 17px/1 var(--b2-sans);
+}
+
+/* Barre de navigation basse (C130 à C134) : pilule flottante 838 × 89, item actif en capsule dorée (155 × 67) */
+body.nv3.nv4-b02 .nv3-bas {
+  box-sizing: border-box; width: 838px; max-width: 100%; height: 89px; margin: 41px 0 0 calc(50% - 416px); bottom: 20px; padding: 0 0 0 94px;
+  display: grid; grid-template-columns: minmax(86px, auto) minmax(155px, auto) minmax(115px, auto) minmax(115px, auto); column-gap: 59px; justify-content: start; align-items: center;
+  border-radius: 45px; border: 1px solid rgba(255, 214, 196, 0.6);
+  background: linear-gradient(90deg, rgba(255, 190, 190, 0.1) 0, rgba(255, 190, 190, 0) 24%, rgba(255, 190, 190, 0) 76%, rgba(255, 190, 190, 0.09) 100%),
+    linear-gradient(180deg, rgba(132, 92, 110, 0.62) 0, rgba(50, 30, 38, 0.93) 30%, rgba(46, 27, 33, 0.94) 72%, rgba(120, 76, 82, 0.6) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 224, 0.55), inset 0 -1px 0 rgba(255, 190, 150, 0.4), 0 0 26px -8px rgba(255, 180, 140, 0.5), 0 24px 50px -22px #000;
+}
+body.nv3.nv4-b02 .nv3-bas a:nth-child(3) { margin-inline-start: 1px; }
+body.nv3.nv4-b02 .nv3-bas a:nth-child(4) { margin-inline-start: 11px; }
+body.nv3.nv4-b02 .nv3-bas a { box-sizing: border-box; height: 67px; gap: 4px; padding: 0 8px 6px; border: 1px solid transparent; border-radius: 28px; font: 500 15px/1.2 var(--b2-sans); white-space: nowrap; }
+body.nv3.nv4-b02 .nv3-bas a .nv3-ico { width: 32px; height: 32px; stroke-width: 1.5; }
+body.nv3.nv4-b02 .nv3-bas a[aria-current="page"] {
+  border: 1px solid rgba(255, 210, 150, 0.85); background: linear-gradient(180deg, #b87c48 0, #8e5834 45%, #7c4c2e 62%, #a56b3c 100%);
+  box-shadow: inset 0 2px 5px rgba(255, 214, 160, 0.6), inset 0 -2px 5px rgba(255, 196, 120, 0.55), 0 0 22px -4px rgba(255, 186, 110, 0.65);
+}
+
+/* Accessibilité : la barre flottante ne doit jamais masquer un contrôle focalisé au clavier */
+body.nv3.nv4-b02 a, body.nv3.nv4-b02 button, body.nv3.nv4-b02 input, body.nv3.nv4-b02 select, body.nv3.nv4-b02 summary, body.nv3.nv4-b02 [tabindex] { scroll-margin-bottom: 140px; }
+/* ===== FIN BLOC 5 ===== */
+
+@media (max-width: 1100px) {
+  body.nv3.nv4-b02 .nv3-int { height: auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; }
+  body.nv3.nv4-b02 .nv3-logo, body.nv3.nv4-b02 .nv3-recherche, body.nv3.nv4-b02 .nv3-ronds, body.nv3.nv4-b02 .nv3-rond { position: static; }
+  body.nv3.nv4-b02 .nv3-recherche { order: 3; flex: 1 1 100%; width: auto; }
+  body.nv3.nv4-b02 .nv3-ronds { display: flex; gap: 8px; margin-inline-start: auto; width: auto; height: auto; }
+  body.nv3.nv4-b02 .nv3-rond { flex: none; width: 44px; height: 44px; }
+  body.nv3.nv4-b02 .nv3-tete { height: auto; padding-bottom: 16px; }
+  body.nv3.nv4-b02 .nv3-fil, body.nv3.nv4-b02 .nv3-h1, body.nv3.nv4-b02 .nv3-sous { position: static; transform: none; margin: 8px 0 0; }
+  body.nv3.nv4-b02 .nv3-cats { margin: 0; flex-wrap: wrap; height: auto; }
+  body.nv3.nv4-b02 .nv3-cat { flex: 1 1 140px; }
+  body.nv3.nv4-b02 .nv3-barre-filtres { flex-wrap: wrap; height: auto; gap: 12px 8px; }
+  body.nv3.nv4-b02 .nv3-grille--b02 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; }
+  body.nv3.nv4-b02 .nv3-bas { width: calc(100% - 16px); height: 72px; }
+}
+@media (max-width: 1100px) { body.nv3.nv4-b02 .nv3-h1 { font-size: clamp(44px, 9vw, 62px); } body.nv3.nv4-b02 .nv3-logo svg { width: 40px; height: 28px; } body.nv3.nv4-b02 .nv3-logo { width: auto; } body.nv3.nv4-b02 .nv3-logo b { font-size: 28px; } }
+@media (max-width: 700px) { body.nv3.nv4-b02 .nv3-grille--b02 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { body.nv3.nv4-b02 .nv3-grille--b02 { grid-template-columns: minmax(0, 1fr); } }
+
+/* Zones tactiles de 44 px sans modifier l'apparence */
+body.nv3.nv4-b02 .nv3-pilule, body.nv3.nv4-b02 .nv3-coeur button { position: relative; }
+body.nv3.nv4-b02 .nv3-pilule::before, body.nv3.nv4-b02 .nv3-coeur button::before, body.nv3.nv4-b02 .nv3-sac::before { content: ""; position: absolute; inset: -4px; }
+body.nv3.nv4-b02 .nv3-apercu { min-height: 44px; }
+body.nv3.nv4-b02 .nv3-fil a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+
+/* Fond de page : prune très sombre mesuré sur la maquette (aplats ≈ rgb(35,18,25) à rgb(47,28,33)), lueurs roses en haut à droite et en bas */
+@media (max-width: 700px) {
+  body.nv3.nv4-b02 .nv3-pilule { height: 44px; min-height: 44px; }
+  body.nv3.nv4-b02 .nv3-pilule::before { display: none; }
+}
+
+/* ===== BLOC 1 — responsive (agent 1) : ajouter ici, après tout le reste ===== */
+@media (min-width: 1101px) and (max-width: 1223px) {
+  body.nv3.nv4-b02 .nv3-recherche { width: min(507px, calc(100vw - 632px)); }
+  body.nv3.nv4-b02 .nv3-ronds { inset: 0 32px auto auto; width: 275px; }
+  body.nv3.nv4-b02 .nv3-rond:nth-child(1) { left: 0; }
+  body.nv3.nv4-b02 .nv3-rond:nth-child(2) { left: 69px; }
+  body.nv3.nv4-b02 .nv3-rond:nth-child(3) { left: 140px; }
+  body.nv3.nv4-b02 .nv3-rond:nth-child(4) { left: 221px; }
+}
+@media (max-width: 1100px) {
+  body.nv3.nv4-b02 .nv3-rond { position: relative; }
+  body.nv3.nv4-b02 .nv3-rond:nth-child(n) { left: auto; top: auto; width: 46px; height: 46px; }
+  body.nv3.nv4-b02 .nv3-rond:nth-child(1) .nv3-ico { width: 26px; height: 26px; }
+  body.nv3.nv4-b02 .nv3-rond:nth-child(2) .nv3-ico { width: 28px; height: 28px; }
+  body.nv3.nv4-b02 .nv3-rond:nth-child(3) .nv3-ico { width: 24px; height: 24px; }
+  body.nv3.nv4-b02 .nv3-rond:nth-child(4) { width: 48px; height: 48px; }
+  body.nv3.nv4-b02 .nv3-rond:nth-child(4)::before { left: 16px; top: 9.5px; width: 16px; height: 17.5px; }
+  body.nv3.nv4-b02 .nv3-rond:nth-child(4)::after { inset: 0 auto auto 0; width: 51px; height: 51px; transform: scale(0.88); transform-origin: 0 0; }
+  body.nv3.nv4-b02 .nv3-recherche { min-width: 0; }
+}
+@media (max-width: 420px) {
+  body.nv3.nv4-b02 .nv3-recherche { font-size: 13px; }
+  body.nv3.nv4-b02 .nv3-recherche em { width: 46px; }
+}
+/* ===== FIN BLOC 1 RESPONSIVE ===== */
+/* ===== BLOC 2 — responsive (agent 2) : ajouter ici, après tout le reste ===== */
+@media (max-width: 1100px) {
+  body.nv3.nv4-b02 .nv3-fil, body.nv3.nv4-b02 .nv3-h1, body.nv3.nv4-b02 .nv3-sous { position: static; inset: auto; transform: none; margin: 8px 0 0; }
+  body.nv3.nv4-b02 .nv3-fil { height: auto; min-height: 20px; margin-top: 12px; }
+  body.nv3.nv4-b02 .nv3-h1 { font-size: clamp(44px, 8vw, 60px); line-height: 1.15; }
+  body.nv3.nv4-b02 .nv3-sous { font-size: 16px; line-height: 1.6; }
+  body.nv3.nv4-b02 .nv3-cats { flex-wrap: wrap; height: auto; margin: 0; }
+  body.nv3.nv4-b02 .nv3-cat { flex: 1 1 140px; min-width: 0; }
+}
+@media (max-width: 700px) {
+  body.nv3.nv4-b02 .nv3-cats { gap: 12px; }
+  body.nv3.nv4-b02 .nv3-cat { flex: 1 1 calc(50% - 6px); height: auto; min-height: 78px; padding: 10px 10px 10px; white-space: normal; text-align: center; line-height: 1.25; }
+  body.nv3.nv4-b02 .nv3-sous span { white-space: nowrap; }
+  body.nv3.nv4-b02 .nv3-sous span:not(:last-child)::after { margin-inline: 7px; }
+}
+/* ===== FIN BLOC 2 RESPONSIVE ===== */
+/* ===== BLOC 3 — responsive (agent 3) : ajouter ici, après tout le reste ===== */
+@media (max-width: 1100px) {
+  body.nv3.nv4-b02 .nv3-barre-filtres { flex-wrap: wrap; height: auto; gap: 12px 8px; }
+  body.nv3.nv4-b02 .nv3-pilule:first-child { margin-inline-end: 8px; }
+  body.nv3.nv4-b02 .nv3-tri { margin-inline: auto 0; }
+  body.nv3.nv4-b02 .nv3-bascule { margin-inline-end: 0; }
+}
+@media (max-width: 700px) {
+  body.nv3.nv4-b02 .nv3-barre-filtres { gap: 10px 8px; }
+  body.nv3.nv4-b02 .nv3-tri { flex: 1 1 100%; width: 100%; min-height: 44px; height: 44px; margin-inline: 0; }
+  body.nv3.nv4-b02 .nv3-tri select { flex: 1 1 auto; min-width: 0; min-height: 44px; }
+  body.nv3.nv4-b02 .nv3-ligne-compte { height: auto; min-height: 44px; margin-top: 14px; }
+}
+@media (max-width: 420px) {
+  body.nv3.nv4-b02 .nv3-tri { padding-inline: 16px 20px; gap: 8px; }
+  body.nv3.nv4-b02 .nv3-tri__chev { inset-inline-end: 14px; }
+}
+/* ===== FIN BLOC 3 RESPONSIVE ===== */
+/* ===== BLOC 4 — responsive (agent 4) : ajouter ici, après tout le reste ===== */
+@media (max-width: 1100px) {
+  body.nv3.nv4-b02 .nv3-grille--b02 { grid-auto-rows: auto; column-gap: 12px; }
+  body.nv3.nv4-b02 .nv3-boutique .nv3-carte__visuel { height: auto; aspect-ratio: 231 / 172; }
+  body.nv3.nv4-b02 .nv3-boutique .nv3-carte__corps { padding-bottom: 58px; }
+}
+@media (max-width: 700px) {
+  body.nv3.nv4-b02 .nv3-grille--b02 { column-gap: 10px; row-gap: 10px; }
+  body.nv3.nv4-b02 .nv3-boutique .nv3-carte__corps { padding-inline: 12px; }
+  body.nv3.nv4-b02 .nv3-boutique .nv3-carte__prix { position: static; margin-top: 4px; font-size: 16px; }
+  body.nv3.nv4-b02 .nv3-boutique .nv3-carte__nom { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (max-width: 420px) {
+  body.nv3.nv4-b02 .nv3-boutique .nv3-carte__visuel { aspect-ratio: 16 / 11; }
+  body.nv3.nv4-b02 .nv3-boutique .nv3-carte__corps { padding-inline: 16px; }
+  body.nv3.nv4-b02 .nv3-boutique .nv3-carte__prix { position: absolute; margin-top: 0; font-size: 18px; }
+}
+@media (min-width: 1101px) and (max-width: 1223px) { body.nv3.nv4-b02 .nv3-grille--b02 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* ===== FIN BLOC 4 RESPONSIVE ===== */
+/* ===== BLOC 5 — responsive (agent 5) : ajouter ici, après tout le reste ===== */
+@media (max-width: 1100px) {
+  body.nv3.nv4-b02 .nv3-pagi2 { inset-inline-start: 0; margin-top: 28px; }
+  body.nv3.nv4-b02 .nv3-bas {
+    width: calc(100% - 16px); max-width: 839px; height: 72px; margin: 24px auto 0; padding: 0 8px; bottom: 8px; border-radius: 36px;
+    grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 4px; justify-content: stretch;
+  }
+  body.nv3.nv4-b02 .nv3-bas a:nth-child(n) { margin-inline-start: 0; height: 56px; padding: 0 2px; border-radius: 24px; font-size: 12px; }
+  body.nv3.nv4-b02 .nv3-bas a .nv3-ico { width: 26px; height: 26px; }
+  body.nv3.nv4-b02 a, body.nv3.nv4-b02 button, body.nv3.nv4-b02 input, body.nv3.nv4-b02 select, body.nv3.nv4-b02 summary, body.nv3.nv4-b02 [tabindex] { scroll-margin-bottom: 110px; }
+  /* fond sobre sur mobile : mêmes teintes, lueurs plus discrètes */
+  body.nv3.nv4-b02:not(.nv3-accueil) { background-size: 100% 380px, 100% 380px, 100% 400px, 100% 460px, 100% 460px, 100% 700px; }
+}
+@media (max-width: 420px) {
+  body.nv3.nv4-b02 .nv3-bas a:nth-child(n) { font-size: 11px; }
+  body.nv3.nv4-b02 .nv3-pagi2 { padding: 0 16px; }
+}
+@media (max-width: 700px) { body.nv3.nv4-b02 .nv3-bas a[aria-current="page"] { background: linear-gradient(180deg, #8e5834 0, #744527 100%); } }
+/* ===== FIN BLOC 5 RESPONSIVE ===== */

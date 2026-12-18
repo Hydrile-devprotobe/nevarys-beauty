@@ -1,0 +1,221 @@
+/* NÉVARYS R2 V04 — B01 « Cinematic Entrance » (accueil Beauty), reconstruit depuis la maquette B01 (1055 × 1491).
+   Préfixe nv4- ; polices locales (Playfair Display, Cormorant Garamond, Manrope). Jetons issus de mesures de la maquette
+   (voir docs/production/rapports/LOT_R2_V04/B01/FICHE_OBJETS.csv). Aucune image de page, aucun hotspot, aucun texte rasterisé. */
+
+body.nv3-accueil {
+  --nv4-fond: #0d0b09;
+  --nv4-ivoire: #f6eee0;
+  --nv4-or: #e2b872;
+  --nv4-or-clair: #f1d4a2;
+  --nv4-or-fonce: #b98a46;
+  --nv4-trait: rgba(226, 184, 114, 0.42);
+  --nv4-verre: linear-gradient(180deg, rgba(58, 46, 36, 0.82), rgba(20, 16, 13, 0.9));
+  --nv4-didone: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --nv4-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --nv4-sans: "Manrope", system-ui, sans-serif;
+  background: var(--nv4-fond);
+}
+body.nv3-accueil .nv3-entete { position: relative; z-index: 5; }
+.nv4-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- Barre pilule (B01-C002 à C013) ---------- */
+.nv4-pill { position: relative; width: 884px; max-width: calc(100% - 24px); height: 52px; margin: 10px auto 0; display: flex; align-items: center; padding: 0 28px 0 44px; border-radius: 26px; border: 1px solid rgba(226, 184, 114, 0.55); background: linear-gradient(180deg, rgba(86, 70, 56, 0.55), rgba(24, 19, 15, 0.78) 55%, rgba(60, 48, 38, 0.6)); box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.35), inset 0 -1px 0 rgba(226, 184, 114, 0.25), 0 10px 30px -12px #000; backdrop-filter: blur(12px); }
+.nv4-logo { padding-block: 10px; font: 400 32px/1 var(--nv4-didone); letter-spacing: 0.055em; margin-inline-start: 8px; color: var(--nv4-ivoire); text-decoration: none; margin-top: -2px; }
+.nv4-nav { display: flex; gap: 38px; margin-inline-start: 84px; }
+.nv4-nav a { position: relative; white-space: nowrap; font: 500 17px/1 var(--nv4-serif); color: var(--nv4-ivoire); text-decoration: none; padding: 14px 0; }
+.nv4-nav a[aria-current="page"]::after { content: ""; position: absolute; inset-inline: -8px; bottom: 3px; height: 3px; border-radius: 3px; background: radial-gradient(ellipse at center, var(--nv4-or) 0, rgba(226, 184, 114, 0) 72%); }
+.nv4-sep { width: 1px; height: 24px; margin-inline-start: 52px; background: rgba(226, 184, 114, 0.7); }
+.nv4-outils { display: flex; align-items: center; gap: 4px; margin-inline-start: 10px; }
+.nv4-outil { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--nv4-ivoire); cursor: pointer; }
+.nv4-outil .nv4-ico { width: 22px; height: 22px; }
+.nv4-pastille { position: absolute; inset-block-start: 6px; inset-inline-end: 3px; display: grid; place-items: center; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 8px; background: linear-gradient(180deg, var(--nv4-or-clair), var(--nv4-or-fonce)); color: #2a1a08; font: 700 9px/1 var(--nv4-sans); }
+
+/* ---------- Page et hero (B01-C014 à C028) ---------- */
+.nv4-page { position: relative; width: 1055px; max-width: 100%; margin: 0 auto; padding-bottom: 20px; }
+.nv4-hero { position: relative; height: 480px; margin-top: -62px; }
+.nv4-hero > * { position: absolute; margin: 0; }
+.nv4-hero__portrait { inset: 62px auto auto 0; width: 272px; height: 420px; background: url("../v3/b01-portrait.webp") 0 0 / 272px 420px no-repeat; -webkit-mask-image: linear-gradient(0deg, transparent, #000 14%); mask-image: linear-gradient(0deg, transparent, #000 14%); }
+.nv4-hero__scene { inset: 60px 0 auto auto; width: 465px; height: 370px; }
+.nv4-hero__scene--visuel { overflow: hidden; border-radius: 28px 0 0 28px; -webkit-mask-image: linear-gradient(270deg, #000 88%, transparent); mask-image: linear-gradient(270deg, #000 88%, transparent); }
+.nv4-hero__scene--visuel img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* scène reconstruite en CSS : arche de verre, socles, cristaux (aucun produit ni texte) */
+.nv4-arche { position: absolute; inset: 20px 40px auto auto; width: 330px; height: 330px; border-radius: 50%; border: 14px solid transparent; background: linear-gradient(135deg, rgba(255, 236, 200, 0.55), rgba(120, 96, 70, 0.1) 40%, rgba(255, 236, 200, 0.35)) border-box; -webkit-mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); opacity: 0.8; }
+.nv4-socle { position: absolute; border-radius: 50%/18%; background: linear-gradient(90deg, rgba(40, 32, 26, 0.95), rgba(160, 130, 96, 0.8) 45%, rgba(30, 24, 20, 0.95)); box-shadow: inset 0 3px 0 rgba(255, 232, 190, 0.55); }
+.nv4-socle--a { inset: auto 20px 30px auto; width: 400px; height: 62px; }
+.nv4-socle--b { inset: auto 130px 80px auto; width: 190px; height: 52px; }
+.nv4-cristal { position: absolute; background: linear-gradient(140deg, rgba(255, 240, 210, 0.75), rgba(180, 150, 110, 0.25) 55%, rgba(255, 236, 200, 0.5)); clip-path: polygon(50% 0, 100% 38%, 78% 100%, 22% 100%, 0 38%); }
+.nv4-cristal--a { inset: 6px 0 auto auto; width: 72px; height: 160px; }
+.nv4-cristal--b { inset: 150px 168px auto auto; width: 54px; height: 90px; opacity: 0.7; }
+.nv4-hero__titre { position: absolute; inset: 0; margin: 0; font-weight: 400; pointer-events: none; }
+.nv4-hero__titre > * { position: absolute; display: block; width: 480px; left: 230px; text-align: center; white-space: nowrap; }
+.nv4-hero__mot { top: 96px; font: 400 65px/1.1 var(--nv4-didone); letter-spacing: 0.02em; background: linear-gradient(180deg, #fff6df 15%, #d9b98a 70%, #b9925e); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.55)); }
+.nv4-hero__l1 { top: 164px; font: 400 44px/1.15 var(--nv4-didone); color: var(--nv4-ivoire); text-shadow: 0 3px 14px rgba(0, 0, 0, 0.6); }
+.nv4-hero__l2 { top: 200px; font: italic 400 44px/1.15 var(--nv4-didone); color: var(--nv4-or-clair); text-shadow: 0 3px 14px rgba(0, 0, 0, 0.6); }
+.nv4-orn { inset: 262px auto auto 352px; width: 198px; height: 12px; background: linear-gradient(90deg, transparent, rgba(226, 184, 114, 0.7) 40%, transparent 48%, transparent 52%, rgba(226, 184, 114, 0.7) 60%, transparent); background-size: 100% 1px; background-repeat: no-repeat; background-position: 0 6px; }
+.nv4-orn::after { content: ""; position: absolute; inset: 1px 0 auto 93px; width: 10px; height: 10px; background: var(--nv4-or); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.nv4-hero__tag { inset: 277px auto auto 230px; width: 480px; text-align: center; font: 300 17px/1.3 var(--nv4-sans); color: #efe6d6; }
+.nv4-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 40px; padding: 0 24px; border-radius: 20px; border: 1px solid var(--nv4-trait); background: linear-gradient(180deg, rgba(52, 42, 33, 0.9), rgba(14, 11, 9, 0.95)); box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.25); color: var(--nv4-ivoire); font: 500 14px/1 var(--nv4-sans); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.nv4-btn .nv4-ico { width: 18px; height: 18px; stroke-width: 1.5; }
+.nv4-btn--or { border-color: rgba(255, 232, 190, 0.7); background: linear-gradient(180deg, #f1d4a2, #d4a568 55%, #bc8a47); color: #2a1a08; box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.7), 0 6px 18px -8px rgba(226, 184, 114, 0.7); }
+.nv4-btn--ferme { cursor: default; filter: saturate(0.5) brightness(0.85); }
+.nv4-hero__cta1 { inset: 322px auto auto 249px; width: 195px; }
+.nv4-hero__cta2 { inset: 323px auto auto 455px; width: 196px; }
+.nv4-recherche { inset: 414px auto auto 292px; width: 471px; height: 47px; display: flex; align-items: center; gap: 16px; padding: 0 24px 0 30px; border-radius: 24px; border: 1px solid rgba(255, 236, 200, 0.4); background: linear-gradient(180deg, rgba(120, 108, 98, 0.5), rgba(44, 38, 34, 0.7)); box-shadow: inset 0 1px 0 rgba(255, 246, 224, 0.4), 0 10px 26px -10px #000; backdrop-filter: blur(8px); color: var(--nv4-ivoire); }
+.nv4-recherche .nv4-ico { width: 22px; height: 22px; }
+.nv4-recherche input { flex: 1; min-width: 0; align-self: stretch; background: none; border: 0; color: inherit; font: 400 14px/1 var(--nv4-sans); outline-offset: 6px; }
+.nv4-recherche input::placeholder { color: #e9dfcf; opacity: 1; }
+.nv4-hero__camp { inset: auto 0 8px 0; text-align: center; font: 400 12px var(--nv4-sans); color: #cdbfa9; pointer-events: none; }
+.nv4-hero .nv3-hero__vedette, .nv4-hero .vedette { position: absolute; inset: auto 40px 40px auto; display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-radius: 16px; border: 1px solid var(--nv4-trait); background: rgba(14, 11, 9, 0.8); color: var(--nv4-ivoire); text-decoration: none; }
+
+/* ---------- Titres communs ---------- */
+.nv4-h2 { margin: 0; font: 400 34px/1.05 var(--nv4-serif); color: var(--nv4-ivoire); }
+.nv4-h2--s { font-size: 30px; }
+.nv4-h2--b { font-size: 29px; color: #d8bd92; }
+.nv4-filet { display: block; }
+.nv4-sous { margin: 0; font: 400 13px/1.3 var(--nv4-sans); color: #e6dccb; }
+
+/* ---------- Collections signatures (B01-C029 à C043) ---------- */
+.nv4-coll { position: relative; height: 158px; margin-top: 9px; display: block; }
+.nv4-coll > * { position: absolute; }
+.nv4-coll__txt { inset: 0 auto auto 0; width: 240px; }
+.nv4-coll__txt .nv4-h2 { position: absolute; inset: 0 auto auto 43px; width: 200px; font-size: 36px; font-weight: 400; }
+.nv4-coll__txt .nv4-filet { position: absolute; inset: 66px auto auto 46px; width: 40px; height: 1px; background: linear-gradient(90deg, var(--nv4-or), transparent); }
+.nv4-coll__p { position: absolute; inset: 92px auto auto 47px; width: 190px; margin: 0; font: 400 13px/1.4 var(--nv4-sans); color: #efe6d6; }
+.nv4-ccarte { top: 0; height: 158px; border-radius: 16px; border: 1px solid var(--nv4-trait); background: linear-gradient(115deg, rgba(70, 56, 44, 0.9), rgba(22, 17, 13, 0.92) 55%, rgba(60, 48, 38, 0.88)); box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.22); overflow: hidden; color: var(--nv4-ivoire); text-decoration: none; }
+.nv4-ccarte:nth-of-type(1) { left: 271px; width: 360px; }
+.nv4-ccarte:nth-of-type(2) { left: 645px; width: 376px; }
+.nv4-ccarte__txt { position: absolute; inset: 0 auto 0 24px; width: 200px; display: flex; flex-direction: column; align-items: flex-start; padding: 20px 0 16px; }
+.nv4-ccarte small { font: italic 400 19px/1 var(--nv4-serif); }
+.nv4-ccarte b { display: block; margin-top: 4px; max-width: 190px; font: italic 500 24px/1.08 var(--nv4-didone); color: var(--nv4-or-clair); }
+.nv4-ccarte__d { display: block; margin-top: 6px; margin-bottom: 8px; font: 400 12px/1.35 var(--nv4-sans); color: #e8dcc6; }
+.nv4-ccarte__fl { margin-top: auto; display: grid; place-items: center; width: 43px; height: 24px; border-radius: 12px; background: linear-gradient(180deg, #f1d4a2, #b98a46); color: #2a1a08; }
+.nv4-ccarte__fl .nv4-ico { width: 16px; height: 16px; }
+.nv4-ccarte__visuel { position: absolute; inset: 0 0 0 auto; width: 210px; -webkit-mask-image: linear-gradient(270deg, #000 65%, transparent); mask-image: linear-gradient(270deg, #000 65%, transparent); }
+.nv4-ccarte__visuel img { width: 100%; height: 100%; object-fit: cover; opacity: 0.92; }
+.nv4-coll__autres { position: absolute; inset: 160px auto auto 271px; list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; width: 750px; }
+
+/* ---------- Crystal Filters (B01-C044 à C052) ---------- */
+.nv4-filtres { position: relative; height: 84px; margin-top: 12px; }
+.nv4-filtres > * { position: absolute; }
+.nv4-filtres__tete { inset: 0 auto auto 0; width: 310px; height: 60px; }
+.nv4-filtres__tete .nv4-h2 { position: absolute; inset: 0 auto auto 42px; }
+.nv4-filet--t { position: absolute; inset: 14px auto auto 224px; width: 86px; height: 1px; background: linear-gradient(90deg, var(--nv4-or), transparent); }
+.nv4-filtres__tete .nv4-sous { position: absolute; inset: 38px auto auto 45px; width: 290px; white-space: nowrap; }
+.nv4-puces { inset: 21px auto auto 329px; display: flex; gap: 9px; }
+.nv4-puce { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid var(--nv4-trait); background: linear-gradient(180deg, rgba(60, 48, 38, 0.8), rgba(16, 13, 10, 0.92)); box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.2); color: var(--nv4-ivoire); font: 500 14px/1 var(--nv4-serif); text-decoration: none; white-space: nowrap; }
+.nv4-puce .nv4-ico { width: 18px; height: 18px; color: var(--nv4-or); stroke-width: 1.4; }
+.nv4-puce--actif { border-color: rgba(255, 232, 190, 0.75); background: linear-gradient(180deg, #e8c78f, #b98a46 80%); color: #2a1a08; box-shadow: 0 0 22px -4px rgba(226, 184, 114, 0.7), inset 0 1px 0 rgba(255, 246, 224, 0.7); }
+.nv4-puce--actif .nv4-ico { color: #2a1a08; }
+
+/* ---------- La Boutique NÉVARYS (B01-C053 à C119) ---------- */
+.nv4-selection { position: relative; height: 555px; margin-top: 0; }
+.nv4-selection__tete { position: absolute; inset: 0 auto auto 0; }
+.nv4-selection__tete .nv4-h2 { position: absolute; inset: 0 auto auto 43px; white-space: nowrap; }
+.nv4-selection__tete .nv4-filet--t { inset: 20px auto auto 346px; width: 74px; }
+.nv4-selection > .nv4-sous { position: absolute; inset: 38px auto auto 45px; }
+.nv4-grille { position: absolute; inset: 71px 0 auto 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 192px 10px 192px 7px 185px 11px 188px 11px 192px; grid-auto-rows: 204px; column-gap: 0; row-gap: 8px; padding-inline-start: 34px; }
+.nv4-grille > li:nth-child(5n + 1) { grid-column: 1; }
+.nv4-grille > li:nth-child(5n + 2) { grid-column: 3; }
+.nv4-grille > li:nth-child(5n + 3) { grid-column: 5; }
+.nv4-grille > li:nth-child(5n + 4) { grid-column: 7; }
+.nv4-grille > li:nth-child(5n + 5) { grid-column: 9; }
+.nv4-grille > li:nth-child(1) { margin-inline-end: 0; }
+.nv4-carte { position: relative; border-radius: 14px; border: 1px solid rgba(226, 184, 114, 0.4); background: linear-gradient(180deg, rgba(62, 50, 40, 0.85), rgba(22, 18, 14, 0.95)); box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.2), 0 12px 28px -16px #000; overflow: hidden; }
+.nv4-carte__lien { display: block; color: inherit; text-decoration: none; height: 100%; }
+.nv4-carte__visuel { position: relative; display: block; height: 135px; overflow: hidden; border-radius: 13px 13px 0 0; background: #2b221a; }
+.nv4-carte__visuel img { width: 100%; height: 100%; object-fit: cover; }
+.nv4-carte__corps { position: absolute; inset: 135px 0 0 0; display: block; padding: 9px 16px 0; }
+.nv4-carte__nom { display: block; font: 500 15px/1.1 var(--nv4-didone); color: var(--nv4-ivoire); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nv4-carte__format { display: block; margin-top: 2px; font: 400 11.5px/1.3 var(--nv4-sans); color: #d9cdb9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nv4-carte__prix { display: block; margin-top: 5px; font: 700 13.5px/1.2 var(--nv4-sans); color: #e8bd6f; white-space: nowrap; }
+.nv4-carte__rupture { color: #f0b5a0; }
+.nv4-coeur { position: absolute; inset: 8px 6px auto auto; z-index: 2; }
+.nv4-coeur button, .nv4-coeur__b { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; background: none; color: #e8c78f; cursor: pointer; }
+.nv4-coeur .nv4-ico { width: 20px; height: 20px; }
+.nv4-coeur button[aria-pressed="true"] .nv4-ico { fill: #e8c78f; }
+.nv4-pagi { position: absolute; inset: 499px auto auto 392px; width: 271px; height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-radius: 18px; border: 1px solid var(--nv4-trait); background: linear-gradient(180deg, rgba(70, 56, 44, 0.85), rgba(20, 16, 12, 0.95)); box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.25); color: var(--nv4-ivoire); text-decoration: none; font: 500 13px/1 var(--nv4-sans); }
+.nv4-pagi__fl { display: grid; place-items: center; opacity: 0.35; transform: scaleX(-1); }
+.nv4-pagi__fl--d { opacity: 1; transform: none; }
+.nv4-pagi__fl .nv4-ico { width: 22px; height: 22px; }
+
+/* ---------- Bandeaux Concierge et Privilège (B01-C120 à C129) ---------- */
+.nv4-duo { position: relative; height: 175px; }
+.nv4-bandeau { position: absolute; top: 0; height: 174px; border-radius: 18px; border: 1px solid var(--nv4-trait); background: linear-gradient(110deg, rgba(70, 56, 44, 0.9), rgba(20, 16, 12, 0.94) 60%, rgba(56, 44, 34, 0.9)); box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.22); overflow: hidden; color: var(--nv4-ivoire); }
+.nv4-bandeau--c { left: 24px; width: 486px; }
+.nv4-bandeau--p { left: 526px; width: 506px; }
+.nv4-bandeau > * { position: absolute; margin: 0; }
+.nv4-bandeau__img { inset: 0 auto 0 0; width: 190px; -webkit-mask-image: linear-gradient(90deg, #000 68%, transparent); mask-image: linear-gradient(90deg, #000 68%, transparent); background-repeat: no-repeat; background-size: cover; background-position: center; }
+.nv4-bandeau--c .nv4-bandeau__img { background-image: url("../v3/b01-concierge.webp"); }
+.nv4-bandeau--p .nv4-bandeau__img { width: 215px; background-image: url("../v3/b01-privilege.webp"); }
+.nv4-bandeau--c .nv4-h2 { inset: 7px auto auto 184px; white-space: nowrap; }
+.nv4-filet--c { inset: 46px auto auto 184px; width: 44px; height: 1px; background: linear-gradient(90deg, var(--nv4-or), transparent); }
+.nv4-bandeau--c p { inset: 66px auto auto 221px; width: 190px; font: 400 13.5px/1.4 var(--nv4-sans); color: #efe6d6; }
+.nv4-bandeau--c .nv4-btn { inset: 117px auto auto 217px; }
+.nv4-bandeau--p .nv4-h2 { inset: 8px auto auto 210px; white-space: nowrap; }
+.nv4-bandeau--p p { inset: 58px auto auto 226px; width: 250px; font: 400 13.5px/1.4 var(--nv4-sans); color: #efe6d6; }
+.nv4-bandeau--p .nv4-btn { inset: 117px auto auto 232px; }
+.nv4-btn--s { height: 33px; padding: 0 20px; font-size: 12.5px; border-radius: 17px; }
+
+/* États non visibles dans le PNG (spécification minimale à valider, B01 ARBITRAGES A12) */
+.nv4-btn, .nv4-puce, .nv4-pagi, .nv4-carte, .nv4-ccarte, .nv4-nav a, .nv4-outil { transition: filter 160ms ease, border-color 160ms ease; }
+.nv4-btn:hover, .nv4-puce:hover, .nv4-pagi:hover, .nv4-carte:hover, .nv4-ccarte:hover { filter: brightness(1.08); }
+.nv4-btn:active, .nv4-puce:active, .nv4-pagi:active { filter: none; }
+.nv4-nav a:hover, .nv4-outil:hover { filter: brightness(1.15); }
+.nv4-page :focus-visible, .nv4-pill :focus-visible { outline: 2px solid #a5ccff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .nv4-btn, .nv4-puce, .nv4-pagi, .nv4-carte, .nv4-ccarte, .nv4-nav a, .nv4-outil { transition: none; } }
+
+/* Zones tactiles de 44 px sans modifier l'apparence : extension invisible de la cible (objectif projet, WCAG 2.5.8) */
+.nv4-btn, .nv4-puce, .nv4-coeur button, .nv4-pagi { position: relative; }
+.nv4-btn::after, .nv4-puce::after, .nv4-pagi::after { content: ""; position: absolute; inset: -6px -2px; }
+.nv4-coeur button::after { content: ""; position: absolute; inset: -9px; }
+.nv4-hero .nv4-btn, .nv4-hero .nv4-recherche { position: absolute; }
+.nv4-bandeau .nv4-btn { position: absolute; }
+.nv4-puces { position: absolute; }
+
+/* ---------- Adaptations (aucune maquette mobile fournie : adaptation à valider) ---------- */
+@media (max-width: 1054px) {
+  .nv4-page { width: 100%; }
+  .nv4-page .nv4-hero { height: auto; margin-top: 12px; display: grid; gap: 14px; padding: 0 16px; }
+  .nv4-page .nv4-hero > *, .nv4-page .nv4-hero__titre > * { position: static; width: auto; inset: auto; }
+  .nv4-page .nv4-hero__portrait { height: 240px; width: 100%; background-size: auto 100%; -webkit-mask-image: none; mask-image: none; }
+  .nv4-page .nv4-hero__scene { display: none; }
+  .nv4-hero__titre { text-align: center; }
+  .nv4-hero__mot { font-size: 46px; }
+  .nv4-hero__l1, .nv4-hero__l2 { font-size: 30px; }
+  .nv4-page .nv4-orn { margin: 0 auto; width: 198px; }
+  .nv4-page .nv4-hero__tag { text-align: center; }
+  .nv4-page .nv4-recherche { height: 47px; }
+  .nv4-page .nv4-coll, .nv4-page .nv4-filtres, .nv4-page .nv4-selection, .nv4-page .nv4-duo { height: auto; padding: 0 16px; margin-top: 24px; }
+  .nv4-page .nv4-coll > *, .nv4-page .nv4-filtres > *, .nv4-page .nv4-selection > *, .nv4-page .nv4-selection__tete, .nv4-page .nv4-duo > * { position: static; inset: auto; }
+  .nv4-page .nv4-coll__txt, .nv4-page .nv4-filtres__tete { width: auto; height: auto; }
+  .nv4-page .nv4-coll__txt > *, .nv4-page .nv4-filtres__tete > *, .nv4-page .nv4-selection__tete > * { position: static; inset: auto; width: auto; margin-top: 8px; }
+  .nv4-page .nv4-filet { display: none; }
+  .nv4-page .nv4-ccarte { display: block; position: relative; margin-top: 12px; left: auto; width: auto; height: 158px; }
+  .nv4-page .nv4-puces { flex-wrap: wrap; margin-top: 12px; }
+  .nv4-page .nv4-grille { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 201px; padding: 0; margin-top: 12px; gap: 10px; }
+  .nv4-page .nv4-grille > li { grid-column: auto; }
+  .nv4-page .nv4-pagi { position: relative; inset: auto; margin: 16px auto 0; }
+  .nv4-page .nv4-bandeau { position: relative; left: auto; width: auto; margin-top: 14px; min-height: 174px; }
+  .nv4-page .nv4-bandeau > * { position: relative; inset: auto; margin: 12px 16px 0 130px; width: auto; }
+  .nv4-page .nv4-bandeau > .nv4-bandeau__img { position: absolute; inset: 0 auto 0 0; width: 120px; margin: 0; }
+  .nv4-pill { padding: 0 8px 0 16px; }
+  .nv4-logo { font-size: 24px; margin-inline-start: 0; }
+  .nv4-page ~ * .nv4-nav, .nv4-sep { display: none; }
+  .nv4-outils { margin-inline-start: auto; }
+}
+@media (max-width: 520px) {
+  .nv4-page .nv4-grille { grid-template-columns: minmax(0, 1fr); }
+  .nv4-page .nv4-bandeau > * { margin-inline-start: 112px; }
+  .nv4-page .nv4-bandeau .nv4-btn { white-space: normal; height: auto; min-height: 33px; padding-block: 8px; text-align: center; }
+  .nv4-outils { gap: 0; margin-inline-start: 4px; }
+}
+@media (max-width: 1054px) {
+  .nv4-page .nv4-hero .nv4-btn, .nv4-page .nv4-hero .nv4-recherche, .nv4-page .nv4-bandeau .nv4-btn, .nv4-page .nv4-filtres .nv4-puces { position: relative; inset: auto; }
+  .nv4-page .nv4-hero .nv4-recherche { position: relative; }
+  .nv4-page .nv4-hero__portrait { background-position: center top; }
+}
+@media (max-width: 1054px) {
+  .nv4-pill { height: auto; flex-wrap: wrap; padding: 4px 8px 4px 16px; border-radius: 26px; }
+  .nv4-pill .nv4-nav { display: flex; order: 3; width: 100%; justify-content: space-between; gap: 4px; margin: 0; padding: 0 4px; border-top: 1px solid rgba(226, 184, 114, 0.25); }
+  .nv4-pill .nv4-nav a { font-size: 15px; padding: 15px 6px; }
+}

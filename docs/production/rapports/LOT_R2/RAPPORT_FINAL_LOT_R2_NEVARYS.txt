@@ -1,0 +1,61 @@
+NÉVARYS BEAUTY — RAPPORT FINAL LOT R2 « ECOSYSTEM INTEGRATION » — ACTUALISÉ APRÈS RAFFINEMENT VISUEL
+Date : 2026-12-16
+Auteur : coordinateur unique (aucun relecteur indépendant, aucun test humain)
+
+0. RÉSERVE PRÉALABLE SUR LA DEMANDE
+Le fichier PROMPT_MASTER_LOT_R2_FINAL_REFINEMENT_VISUAL_EXCELLENCE_NEVARYS.txt cité dans le message n'a PAS été reçu : la pièce « PROMPT_MASTER_LOT_R2_NEVARYS_1.txt » est
+octet pour octet identique au prompt R2 initial. Le raffinement a été exécuté d'après le message d'accompagnement, le rapport R2 précédent (23 écarts et réserves) et le prompt initial.
+Les exigences propres du prompt correctif, s'il en contient, ne sont PAS vérifiées (DEC-371, R-82, B-26). Les deux ZIP joints (R1 V02 et preuves V1) ont été reconnus ; R1 V02 : SHA-256 inchangé.
+
+1. STATUT EXACT
+INTÉGRATION TECHNIQUE ACHEVÉE SOUS RÉSERVES — NON CLÔTURÉ (inchangé).
+Pourquoi : le raffinement améliore nettement les effets et quelques compositions, la CI est verte sur le SHA du code, mais la composition de 23 interfaces sur 24 dépend encore de médias, données
+ou fonctions réels absents (arbitrage du propriétaire), l'INP de laboratoire dépasse 200 ms sur l'hôte actuel (non démontré), et les contrôles humains obligatoires ne sont pas réalisés.
+
+2. RÉFÉRENCES
+Branche : refonte/r2-ecosystem-integration. Base LOT 08 : 42f1fa8. Pilote : a3b9cf2.
+SHA du CODE livré : fb98e0d972ad28dd70a09ab35ac27a6dcb1f4c82 (CI 5/5 success, run 49837219881 :
+https://github.com/Hydrile-devprotobe/nevarys-beauty/actions/runs/49837219881 — jobs : Tests PostgreSQL 17 (1621 tests OK, couverture 93 %), Client mobile, Déploiement, Parcours navigateur, Image et recette HTTP).
+SHA DOCUMENTAIRE : indiqué dans la réponse finale (documentation et scripts de rapport seulement ; poussé avec [skip ci] : sa CI n'est PAS exécutée).
+Run précédent (R2 initial, 7b3d47d) : 49742546685, success. Runs 1f7b7a3 et 0f48ce4 : annulés par les pushs suivants (cancel-in-progress), aucune preuve à en tirer.
+Aucune fusion, aucun tag, aucune PR, aucun workflow de déploiement, aucun accès VM/cloud, aucun secret, aucune activation financière. R3 non commencé.
+
+3. BILAN DES INTERFACES
+Beauty 10/10, Affiliation 6/6 (A06 sur WORKSHOP seulement), Workshop 8/8 = 24/24 intégrées et testées. Fidélité de composition : 1 sans écart (B10), 23 « ÉCART À ARBITRER », 0 FAIL ; aucun statut n'a été relevé
+sans preuve (RAPPORT_FIDELITE_R2.md, comparatifs original/bureau/mobile dans l'archive). Pourcentage de fidélité : non avancé.
+
+4. CE QUE LE RAFFINEMENT A CHANGÉ (VÉRIFIÉ)
+- Effets 2D/3D/cinéma, décoratifs et non bloquants : ouverture B01 noir/or (halos, filigrane, plans), visuel d'ouverture et poster produit inclinés au pointeur (profondeur 3D décorative ; AUCUNE fausse rotation 360,
+  aucun WebGL, aucun média ajouté), apparition légère des sections sous le premier écran (jamais le LCP), cartes en verre avec reflet, cristal d'améthyste (A01), anneaux lumineux (W01), obsidienne/halo/filet d'or (Workshop).
+  Coupés en mouvement réduit (système ou préférence WORKSHOP), économie de données, pointeur grossier ; aucun attribut style (variables CSSOM), 0 violation CSP.
+- Compositions à données réelles : tuiles du salon (B05), statistiques de l'affilié (A02), tuiles de montants (W07), accordéons en verre (B03).
+- Réserves traitées : cibles 44 px WORKSHOP au bureau (0 restante ; 6 liens BEAUTY < 44 px mais ≥ 24 px, exception) ; bandit B104 annoté (commentaire seul) ; défauts corrigés : débordement 3 px à 200 % sur la fiche,
+  surtitre B01 2,54:1, galerie de fiche devenue non collante, effets coûteux retirés après mesure (mix-blend, filtres, will-change, apparition des cartes).
+- Aucun code Python fonctionnel, modèle, migration, route, permission, dépendance ni configuration de déploiement modifiés (seul commentaire : core/reseau.py).
+
+5. TABLEAU T01–T07 (détail : MATRICE_RECETTE_R2.csv)
+T01 : PASS — ruff/format OK ; 1621 tests OK en local PG16 (0f48ce4) et en CI PG17 (fb98e0d) ; couverture 93 % ; 5/5 jobs CI ; scanners : 0 vulnérabilité Python ; bandit B104 annoté, 4 moyens hors R2 ; detect-secrets :
+      seules détections = empreintes SHA-256 du manifeste (faux positifs). Tests mobiles non rejoués en local (CI).
+T02 : 144 captures (24 × 6 largeurs), 0 débordement, 0 erreur de console ; grille : 1 sans écart, 23 à arbitrer ; états fermés/vides couverts par les suites existantes, non recapturés un à un.
+T03 : PASS — A06 404 sur BEAUTY, WORKSHOP fermé avant TOTP, Host inconnu 400, CSP 0 violation (pages, overlays, effets) ; audit humain NON FAIT.
+T04/T05 : PASS (suites existantes complètes ; aucun code métier touché ; états financiers fermés préservés).
+T06 : axe 0 violation (48 analyses) ; contrastes rendus 5180 zones, 6 signalées toutes analysées (artefacts), 0 défaut confirmé ; clavier 0 focus masqué ; reflow 0 ; lecteur d'écran, appareils réels, tests humains : NON RÉALISÉ.
+T07 : budget d'octets PASS (≈ 11 Kio gzip, budget 35) ; CLS 0 ; LCP de laboratoire 4,2–9,5 s au profil 50 Ko/s (LOT 08 même session : 4,2–8,5 s ; surcoût R2 ≈ +0,5 à +1,0 s sur statiques non compressés) :
+      objectif 2,5 s NON DÉMONTRÉ ; proxy INP 296–344 ms sur l'hôte actuel, identique avant raffinement (256–408 ms sur 7b3d47d, même session) : ≤ 200 ms NON DÉMONTRÉ ; terrain NON MESURÉ (R3).
+
+6. PREUVES
+Dépôt : docs/production/rapports/LOT_R2/ (rapport final, INVENTAIRE_24_INTERFACES.csv, MATRICE_RECETTE_R2.csv, APPLICABILITE_TESTS_PAR_INTERFACE.csv, RAPPORT_FIDELITE_R2.md, RAPPORT_PERFORMANCE_ACCESSIBILITE_R2.md,
+RAPPORT_SECURITE_NON_REGRESSION_R2.md, GUIDE_RECETTE_ET_ROLLBACK_R2.md, PREUVES_MANIFESTE.json) ; registres PROGRESS, DECISIONS (DEC-371 à 374), RISQUES (R-82), BLOCAGES (B-26), CHANGELOG.
+Hors dépôt : PREUVES_LOT_R2_RAFFINEMENT_captures_et_mesures.zip (57 Mo, 176 fichiers : 144 captures, 24 comparatifs, mesures, MANIFESTE_SHA256.json ; SHA-256 de l'archive dans PREUVES_MANIFESTE.json).
+
+7. ÉCARTS RÉSIDUELS ET DÉCISIONS NÉCESSAIRES
+1) Fournir le prompt correctif manquant (ou confirmer que ce rapport en tient lieu).
+2) 23 écarts de composition : médias et données absents (visages éditoriaux, 360, notes, courbes, KPI financiers, panneau d'identité W01...). Arbitrer : accepter, fournir les médias/données autorisés, ou compléter.
+3) INP/LCP : accepter le report des mesures de terrain au R3, ou demander une optimisation supplémentaire du LCP (images, compression).
+4) Contrôles humains (lecteur d'écran, appareils iOS/Android, autres navigateurs, test utilisateur) : exécuter ou reporter formellement au R3.
+5) 6 liens BEAUTY < 44 px (≥ 24 px) : exception à valider.
+Go/No-Go R2 : NO-GO à la clôture intégrale ; GO technique pour une recette privée (R3, autorisation distincte).
+
+8. CONFIRMATIONS
+Aucune fusion, publication, tag, PR, déploiement, accès VM/cloud, activation financière ni notification réelle. Mode sans second facteur de recette (42f1fa8) non étendu à la production ; mode obligatoire testé.
+Rien n'est « prêt pour la production ».

@@ -1,0 +1,167 @@
+id_interface,id_objet,test,mode,profil,declencheur,attendu,observe,statut,detail,sha_code
+B01,B01-C003,Logo,souris,anonyme,clic souris,/^\/$/,/,PASS,"Soins, parfums et vestiaire · NÉVARYS BEAUTY",PENDING
+B01,B01-C004,Lien Accueil,souris,anonyme,clic souris,/^\/$/,/,PASS,"Soins, parfums et vestiaire · NÉVARYS BEAUTY",PENDING
+B01,B01-C006,Lien Boutique,souris,anonyme,clic souris,/^\/boutique\/$/,/boutique/,PASS,Boutique · NÉVARYS BEAUTY,PENDING
+B01,B01-C006,Lien Boutique — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C007,Lien Concierge,souris,anonyme,clic souris,/^\/assistant\//,/assistant/,PASS,Assistant parfum · NÉVARYS BEAUTY,PENDING
+B01,B01-C007,Lien Concierge — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C008,Lien Mon espace,souris,anonyme,clic souris,/^\/compte\/connexion\//,/compte/connexion/,PASS,Connexion · NÉVARYS BEAUTY,PENDING
+B01,B01-C008,Lien Mon espace — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C011,Favoris (en-tête),souris,anonyme,clic souris,/^\/compte\/connexion\//,/compte/connexion/,PASS,Connexion · NÉVARYS BEAUTY,PENDING
+B01,B01-C011,Favoris (en-tête) — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C022,CTA Découvrir la collection,souris,anonyme,clic souris,/^\/(collection\/|boutique\/|produit\/)/,/collection/parfums-d-orient/,PASS,Parfums d'Orient · NÉVARYS BEAUTY,PENDING
+B01,B01-C022,CTA Découvrir la collection — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C024,CTA Explorer la boutique,souris,anonyme,clic souris,/^\/boutique\/$/,/boutique/,PASS,Boutique · NÉVARYS BEAUTY,PENDING
+B01,B01-C024,CTA Explorer la boutique — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C032,Carte collection 1,souris,anonyme,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=parfums,PASS,Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C032,Carte collection 1 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C038,Carte collection 2,souris,anonyme,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=brumes,PASS,Brumes et colognes · NÉVARYS BEAUTY,PENDING
+B01,B01-C038,Carte collection 2 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C036,Bouton flèche collection 1,souris,anonyme,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=parfums,PASS,Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C036,Bouton flèche collection 1 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C047,Puce Tout,souris,anonyme,clic souris,/^\/boutique\/$/,/boutique/,PASS,Boutique · NÉVARYS BEAUTY,PENDING
+B01,B01-C047,Puce Tout — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C048,Puce catégorie 1,souris,anonyme,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=parfums,PASS,Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C048,Puce catégorie 1 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C049,Puce catégorie 2,souris,anonyme,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=brumes,PASS,Brumes et colognes · NÉVARYS BEAUTY,PENDING
+B01,B01-C049,Puce catégorie 2 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C050,Puce catégorie 3,souris,anonyme,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=deodorants,PASS,Déodorants · NÉVARYS BEAUTY,PENDING
+B01,B01-C050,Puce catégorie 3 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C042,Bouton flèche collection 2,souris,anonyme,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=brumes,PASS,Brumes et colognes · NÉVARYS BEAUTY,PENDING
+B01,B01-C042,Bouton flèche collection 2 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C056,Carte produit 1,souris,anonyme,clic souris,/^\/produit\/[\w-]+\/$/,/produit/lattafa-badee-al-oud/,PASS,Lattafa Bade'e Al Oud — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C056,Carte produit 1 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C062,Carte produit 2,souris,anonyme,clic souris,/^\/produit\/[\w-]+\/$/,/produit/lattafa-his-confession/,PASS,Lattafa His Confession — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C062,Carte produit 2 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C068,Carte produit 3,souris,anonyme,clic souris,/^\/produit\/[\w-]+\/$/,/produit/lattafa-hayaati/,PASS,Lattafa Hayaati — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C068,Carte produit 3 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C074,Carte produit 4,souris,anonyme,clic souris,/^\/produit\/[\w-]+\/$/,/produit/french-avenue-liquid-brun/,PASS,French Avenue Liquid Brun — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C074,Carte produit 4 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C080,Carte produit 5,souris,anonyme,clic souris,/^\/produit\/[\w-]+\/$/,/produit/afnan-9pm/,PASS,Afnan 9 PM — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C080,Carte produit 5 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C086,Carte produit 6,souris,anonyme,clic souris,/^\/produit\/[\w-]+\/$/,/produit/maison-alhambra-infini-oud-joyous/,PASS,Maison Alhambra Infini Oud Joyous — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C086,Carte produit 6 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C092,Carte produit 7,souris,anonyme,clic souris,/^\/produit\/[\w-]+\/$/,/produit/lattafa-asad/,PASS,Lattafa Asad — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C092,Carte produit 7 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C098,Carte produit 8,souris,anonyme,clic souris,/^\/produit\/[\w-]+\/$/,/produit/maison-asrar-vanilla-voyage/,PASS,Maison Asrar Vanilla Voyage — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C098,Carte produit 8 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C104,Carte produit 9,souris,anonyme,clic souris,/^\/produit\/[\w-]+\/$/,/produit/parfums-24k/,PASS,24K — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C104,Carte produit 9 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C110,Carte produit 10,souris,anonyme,clic souris,/^\/produit\/[\w-]+\/$/,/produit/afnan-9pm-elixir/,PASS,Afnan 9 PM Elixir — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C110,Carte produit 10 — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C116,Pagination (lien boutique),souris,anonyme,clic souris,/^\/boutique\/$/,/boutique/,PASS,Boutique · NÉVARYS BEAUTY,PENDING
+B01,B01-C116,Pagination (lien boutique) — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C129,CTA Découvrir le privilège,souris,anonyme,clic souris,/^\/compte\/connexion\//,/compte/connexion/,PASS,Connexion · NÉVARYS BEAUTY,PENDING
+B01,B01-C129,CTA Découvrir le privilège — retour navigateur,souris,anonyme,Précédent,/,/,PASS,,PENDING
+B01,B01-C059,Nom de la carte = titre de la fiche,souris,anonyme,clic,Lattafa Bade'e Al Oud,Lattafa Bade'e Al Oud,PASS,,PENDING
+B01,B01-C026,Champ de recherche du hero (Entrée),clavier,anonyme,Entrée,/boutique/?q=Lattafa avec résultats,/boutique/?q=Lattafa (10 liens produit),PASS,,PENDING
+B01,B01-C026,Recherche sans résultat : état vide explicite,clavier,anonyme,Entrée,état vide,1 bloc vide,PASS,,PENDING
+B01,B01-C026,Saisie hostile échappée,clavier,anonyme,Entrée,pas de script exécuté,ok,PASS,,PENDING
+B01,B01-C010,Loupe ouvre la recherche (B07),souris,anonyme,clic,dialog ouvert + focus dedans,"1 dialog, focus true",PASS,,PENDING
+B01,B01-C010,Recherche B07 : soumission GET,clavier,anonyme,Entrée,/boutique/?q=,/boutique/?q=Lattafa,PASS,,PENDING
+B01,B01-C010,Échap ferme et restitue le focus,clavier,anonyme,Échap,fermé + focus sur la loupe,"fermé true, focus B01-C010",PASS,,PENDING
+B01,B01-C012,Sac ouvre le panier (B10) sans quitter l'accueil,souris,anonyme,clic,"dialog panier ouvert, URL /","1 dialog, /",PASS,,PENDING
+B01,B01-C012,Panier : Échap ferme,clavier,anonyme,Échap,fermé,0,PASS,,PENDING
+B01,B01-C013,Pastille = quantité réelle du panier (page panier),souris,anonyme,lecture,nombre,0,PASS,,PENDING
+B01,B01-C058,"Cœur (visiteur) : invite à se connecter, aucun état conservé",souris,anonyme,clic (POST),/compte/connexion/,/compte/connexion/?suivant=/,PASS,,PENDING
+B01,B01-C058,Cœur 1 (visiteur),souris,anonyme,clic (POST),/compte/connexion/,/compte/connexion/?suivant=/,PASS,,PENDING
+B01,B01-C064,Cœur 2 (visiteur),souris,anonyme,clic (POST),/compte/connexion/,/compte/connexion/?suivant=/,PASS,,PENDING
+B01,B01-C070,Cœur 3 (visiteur),souris,anonyme,clic (POST),/compte/connexion/,/compte/connexion/?suivant=/,PASS,,PENDING
+B01,B01-C076,Cœur 4 (visiteur),souris,anonyme,clic (POST),/compte/connexion/,/compte/connexion/?suivant=/,PASS,,PENDING
+B01,B01-C082,Cœur 5 (visiteur),souris,anonyme,clic (POST),/compte/connexion/,/compte/connexion/?suivant=/,PASS,,PENDING
+B01,B01-C088,Cœur 6 (visiteur),souris,anonyme,clic (POST),/compte/connexion/,/compte/connexion/?suivant=/,PASS,,PENDING
+B01,B01-C094,Cœur 7 (visiteur),souris,anonyme,clic (POST),/compte/connexion/,/compte/connexion/?suivant=/,PASS,,PENDING
+B01,B01-C100,Cœur 8 (visiteur),souris,anonyme,clic (POST),/compte/connexion/,/compte/connexion/?suivant=/,PASS,,PENDING
+B01,B01-C106,Cœur 9 (visiteur),souris,anonyme,clic (POST),/compte/connexion/,/compte/connexion/?suivant=/,PASS,,PENDING
+B01,B01-C112,Cœur 10 (visiteur),souris,anonyme,clic (POST),/compte/connexion/,/compte/connexion/?suivant=/,PASS,,PENDING
+B01,B01-C124,"CTA Concierge : service indisponible, non cliquable, aucune navigation",souris,anonyme,clic,URL inchangée,/,BLOQUÉ SERVICE,"service assistant non configuré : état honnête, test de non-activation",PENDING
+B01,B01-C002,Ordre de tabulation (en-tête puis hero),clavier,anonyme,Tab ×14,ordre logique,lien-evitement > A > B01-C003 > B01-C004 > B01-C006 > B01-C007 > B01-C008 > B01-C010 > B01-C011 > B01-C012 > B01-C022 > B01-C024 > INPUT > vedette nv3-hero__ve,PASS,,PENDING
+B01,B01-C024,Entrée sur le CTA 2 (clavier),clavier,anonyme,Entrée,/boutique/,/boutique/,PASS,,PENDING
+B01,pied,Pied de page : tous les liens internes répondent,souris,anonyme,GET,aucun lien mort,14 liens OK,PASS,état secondaire non dessiné (fonctions existantes conservées),PENDING
+B01,B01-C003,Logo,souris,client,clic souris,/^\/$/,/,PASS,"Soins, parfums et vestiaire · NÉVARYS BEAUTY",PENDING
+B01,B01-C004,Lien Accueil,souris,client,clic souris,/^\/$/,/,PASS,"Soins, parfums et vestiaire · NÉVARYS BEAUTY",PENDING
+B01,B01-C006,Lien Boutique,souris,client,clic souris,/^\/boutique\/$/,/boutique/,PASS,Boutique · NÉVARYS BEAUTY,PENDING
+B01,B01-C006,Lien Boutique — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C007,Lien Concierge,souris,client,clic souris,/^\/assistant\//,/assistant/,PASS,Assistant parfum · NÉVARYS BEAUTY,PENDING
+B01,B01-C007,Lien Concierge — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C008,Lien Mon espace,souris,client,clic souris,/^\/compte\/$/,/compte/,PASS,Mon compte · NÉVARYS BEAUTY,PENDING
+B01,B01-C008,Lien Mon espace — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C011,Favoris (en-tête),souris,client,clic souris,/^\/compte\/favoris\//,/compte/favoris/,PASS,Mes favoris · NÉVARYS BEAUTY,PENDING
+B01,B01-C011,Favoris (en-tête) — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C022,CTA Découvrir la collection,souris,client,clic souris,/^\/(collection\/|boutique\/|produit\/)/,/collection/parfums-d-orient/,PASS,Parfums d'Orient · NÉVARYS BEAUTY,PENDING
+B01,B01-C022,CTA Découvrir la collection — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C024,CTA Explorer la boutique,souris,client,clic souris,/^\/boutique\/$/,/boutique/,PASS,Boutique · NÉVARYS BEAUTY,PENDING
+B01,B01-C024,CTA Explorer la boutique — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C032,Carte collection 1,souris,client,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=parfums,PASS,Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C032,Carte collection 1 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C038,Carte collection 2,souris,client,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=brumes,PASS,Brumes et colognes · NÉVARYS BEAUTY,PENDING
+B01,B01-C038,Carte collection 2 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C036,Bouton flèche collection 1,souris,client,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=parfums,PASS,Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C036,Bouton flèche collection 1 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C047,Puce Tout,souris,client,clic souris,/^\/boutique\/$/,/boutique/,PASS,Boutique · NÉVARYS BEAUTY,PENDING
+B01,B01-C047,Puce Tout — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C048,Puce catégorie 1,souris,client,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=parfums,PASS,Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C048,Puce catégorie 1 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C049,Puce catégorie 2,souris,client,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=brumes,PASS,Brumes et colognes · NÉVARYS BEAUTY,PENDING
+B01,B01-C049,Puce catégorie 2 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C050,Puce catégorie 3,souris,client,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=deodorants,PASS,Déodorants · NÉVARYS BEAUTY,PENDING
+B01,B01-C050,Puce catégorie 3 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C042,Bouton flèche collection 2,souris,client,clic souris,/^\/boutique\/\?cat=/,/boutique/?cat=brumes,PASS,Brumes et colognes · NÉVARYS BEAUTY,PENDING
+B01,B01-C042,Bouton flèche collection 2 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C056,Carte produit 1,souris,client,clic souris,/^\/produit\/[\w-]+\/$/,/produit/lattafa-badee-al-oud/,PASS,Lattafa Bade'e Al Oud — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C056,Carte produit 1 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C062,Carte produit 2,souris,client,clic souris,/^\/produit\/[\w-]+\/$/,/produit/lattafa-his-confession/,PASS,Lattafa His Confession — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C062,Carte produit 2 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C068,Carte produit 3,souris,client,clic souris,/^\/produit\/[\w-]+\/$/,/produit/lattafa-hayaati/,PASS,Lattafa Hayaati — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C068,Carte produit 3 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C074,Carte produit 4,souris,client,clic souris,/^\/produit\/[\w-]+\/$/,/produit/french-avenue-liquid-brun/,PASS,French Avenue Liquid Brun — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C074,Carte produit 4 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C080,Carte produit 5,souris,client,clic souris,/^\/produit\/[\w-]+\/$/,/produit/afnan-9pm/,PASS,Afnan 9 PM — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C080,Carte produit 5 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C086,Carte produit 6,souris,client,clic souris,/^\/produit\/[\w-]+\/$/,/produit/maison-alhambra-infini-oud-joyous/,PASS,Maison Alhambra Infini Oud Joyous — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C086,Carte produit 6 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C092,Carte produit 7,souris,client,clic souris,/^\/produit\/[\w-]+\/$/,/produit/lattafa-asad/,PASS,Lattafa Asad — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C092,Carte produit 7 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C098,Carte produit 8,souris,client,clic souris,/^\/produit\/[\w-]+\/$/,/produit/maison-asrar-vanilla-voyage/,PASS,Maison Asrar Vanilla Voyage — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C098,Carte produit 8 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C104,Carte produit 9,souris,client,clic souris,/^\/produit\/[\w-]+\/$/,/produit/parfums-24k/,PASS,24K — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C104,Carte produit 9 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C110,Carte produit 10,souris,client,clic souris,/^\/produit\/[\w-]+\/$/,/produit/afnan-9pm-elixir/,PASS,Afnan 9 PM Elixir — Parfums · NÉVARYS BEAUTY,PENDING
+B01,B01-C110,Carte produit 10 — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C116,Pagination (lien boutique),souris,client,clic souris,/^\/boutique\/$/,/boutique/,PASS,Boutique · NÉVARYS BEAUTY,PENDING
+B01,B01-C116,Pagination (lien boutique) — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C129,CTA Découvrir le privilège,souris,client,clic souris,/^\/compte\/fidelite\//,/compte/fidelite/,PASS,NÉVARYS PRIVILÈGE · NÉVARYS BEAUTY,PENDING
+B01,B01-C129,CTA Découvrir le privilège — retour navigateur,souris,client,Précédent,/,/,PASS,,PENDING
+B01,B01-C059,Nom de la carte = titre de la fiche,souris,client,clic,Lattafa Bade'e Al Oud,Lattafa Bade'e Al Oud,PASS,,PENDING
+B01,B01-C026,Champ de recherche du hero (Entrée),clavier,client,Entrée,/boutique/?q=Lattafa avec résultats,/boutique/?q=Lattafa (10 liens produit),PASS,,PENDING
+B01,B01-C026,Recherche sans résultat : état vide explicite,clavier,client,Entrée,état vide,1 bloc vide,PASS,,PENDING
+B01,B01-C026,Saisie hostile échappée,clavier,client,Entrée,pas de script exécuté,ok,PASS,,PENDING
+B01,B01-C010,Loupe ouvre la recherche (B07),souris,client,clic,dialog ouvert + focus dedans,"1 dialog, focus true",PASS,,PENDING
+B01,B01-C010,Recherche B07 : soumission GET,clavier,client,Entrée,/boutique/?q=,/boutique/?q=Lattafa,PASS,,PENDING
+B01,B01-C010,Échap ferme et restitue le focus,clavier,client,Échap,fermé + focus sur la loupe,"fermé true, focus B01-C010",PASS,,PENDING
+B01,B01-C012,Sac ouvre le panier (B10) sans quitter l'accueil,souris,client,clic,"dialog panier ouvert, URL /","1 dialog, /",PASS,,PENDING
+B01,B01-C012,Panier : Échap ferme,clavier,client,Échap,fermé,0,PASS,,PENDING
+B01,B01-C013,Pastille = quantité réelle du panier (page panier),souris,client,lecture,nombre,0,PASS,,PENDING
+B01,B01-C058,Cœur (client) bascule le favori en base,souris,client,clic (POST),aria-pressed inversé,false -> true,PASS,,PENDING
+B01,B01-C058,Cœur : second clic restaure (idempotence du basculement),souris,client,clic (POST),false,false,PASS,,PENDING
+B01,B01-C058,Double clic rapide : aucune erreur serveur,souris,client,double clic,page 200,Loading http://beauty.localhost:8000/com,PASS,,PENDING
+B01,B01-C058,Cœur 1 (client) : bascule puis restaure,souris,client,clic ×2 (POST),inversé puis initial,false -> true -> false,PASS,,PENDING
+B01,B01-C064,Cœur 2 (client) : bascule puis restaure,souris,client,clic ×2 (POST),inversé puis initial,false -> true -> false,PASS,,PENDING
+B01,B01-C070,Cœur 3 (client) : bascule puis restaure,souris,client,clic ×2 (POST),inversé puis initial,false -> true -> false,PASS,,PENDING
+B01,B01-C076,Cœur 4 (client) : bascule puis restaure,souris,client,clic ×2 (POST),inversé puis initial,false -> true -> false,PASS,,PENDING
+B01,B01-C082,Cœur 5 (client) : bascule puis restaure,souris,client,clic ×2 (POST),inversé puis initial,false -> true -> false,PASS,,PENDING
+B01,B01-C088,Cœur 6 (client) : bascule puis restaure,souris,client,clic ×2 (POST),inversé puis initial,false -> true -> false,PASS,,PENDING
+B01,B01-C094,Cœur 7 (client) : bascule puis restaure,souris,client,clic ×2 (POST),inversé puis initial,false -> true -> false,PASS,,PENDING
+B01,B01-C100,Cœur 8 (client) : bascule puis restaure,souris,client,clic ×2 (POST),inversé puis initial,false -> true -> false,PASS,,PENDING
+B01,B01-C106,Cœur 9 (client) : bascule puis restaure,souris,client,clic ×2 (POST),inversé puis initial,false -> true -> false,PASS,,PENDING
+B01,B01-C112,Cœur 10 (client) : bascule puis restaure,souris,client,clic ×2 (POST),inversé puis initial,false -> true -> false,PASS,,PENDING
+B01,B01-C124,"CTA Concierge : service indisponible, non cliquable, aucune navigation",souris,client,clic,URL inchangée,/,BLOQUÉ SERVICE,"service assistant non configuré : état honnête, test de non-activation",PENDING
+B01,B01-C002,Ordre de tabulation (en-tête puis hero),clavier,client,Tab ×14,ordre logique,lien-evitement > A > B01-C003 > B01-C004 > B01-C006 > B01-C007 > B01-C008 > B01-C010 > B01-C011 > B01-C012 > B01-C022 > B01-C024 > INPUT > vedette nv3-hero__ve,PASS,,PENDING
+B01,B01-C024,Entrée sur le CTA 2 (clavier),clavier,client,Entrée,/boutique/,/boutique/,PASS,,PENDING
+B01,pied,Pied de page : tous les liens internes répondent,souris,client,GET,aucun lien mort,14 liens OK,PASS,état secondaire non dessiné (fonctions existantes conservées),PENDING
+B01,B01-C024,Tap sur le CTA 2 (390 px),tactile,anonyme,tap,/boutique/,/boutique/,PASS,,PENDING
+B01,B01-C010,Tap sur la loupe (390 px) ouvre la recherche,tactile,anonyme,tap,dialog ouvert,1,PASS,,PENDING
+B01,B01-C010,Sans JS : la loupe mène à la recherche de la boutique,noJS,anonyme,lien,/boutique/#q,/boutique/#q,PASS,,PENDING
+B01,B01-C012,Sans JS : le sac mène à /panier/,noJS,anonyme,lien,/panier/,/panier/,PASS,,PENDING
+B01,B01-C026,Sans JS : recherche du hero fonctionne,noJS,anonyme,Entrée,/boutique/?q=,/boutique/?q=kaly,PASS,,PENDING
+B01,B01-C058,POST favori sans CSRF refusé,serveur,anonyme,POST,403,403,PASS,,PENDING

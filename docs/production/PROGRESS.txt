@@ -198,3 +198,23 @@ A-B  Cible indisponible (aucun compte Google Cloud authentifié) ; workflows fai
 C    Tâches financières planifiées (flock, délai, alerte) ; restauration sur copie fictive rejouée ; politique de rétention proposée.
 D-E  Non déployé : aucune URL en ligne vérifiée ; recette locale reproductible (scripts/lot08) ; scénario propriétaire.
 F-G  GO/NO-GO : NO-GO production. CI : voir rapport. 0 test humain.
+
+=======================================================================
+LOT R2 — ECOSYSTEM INTEGRATION (2026-12-16) — intégration technique achevée sous réserves ; NON clôturé
+=======================================================================
+A    Reprise : branche refonte/r2-ecosystem-integration (pilote a3b9cf2), ZIP R1 V02 vérifié (SHA-256, 54 sommes), 24 PNG lus, registre 24 lignes.
+B-E  Couche CSS/JS, thèmes par route, barre mobile, overlays B07–B10, héros A01, tuiles Workshop (correctif .tuile), icône de recherche 900–1359 px.
+F    Contrôles : 1621 tests OK (PG16), axe 0 violation, contrastes mesurés, clavier, 6 largeurs, perf labo ; défaut CLS=1 trouvé et corrigé.
+G    Rapports dans docs/production/rapports/LOT_R2/ ; archive de preuves hors dépôt (manifeste + SHA-256). R3 non commencé. Aucun déploiement, aucune fusion, aucun tag.
+
+LOT R2 — raffinement visuel (2026-12-16) : effets décoratifs, tuiles B05/A02/W07, cibles 44 px WORKSHOP, B104 annoté ; 1621 tests OK (PG16 local) ; CI sur le SHA du code ; statut inchangé : sous réserves, NON clôturé.
+
+LOT R2 V03 (2026-12-17) : coques Beauty/Workshop/Affiliation/Connexion reconstruites ; B01, B02, W01, W02 recomposées ; B07–B10 superpositions reconstruites ; 16 interfaces en coque V03 + contenu historique ; ancienne couche R2 supprimée ; fidélité pixel perfect NON atteinte ; statut : PARTIEL — NON CLÔTURÉ, validation du propriétaire requise.
+
+LOT R2 V04 (2026-12-17) : B01 reconstruit et recetté (166 tests d'interaction, axe 0 violation, ΔE00 réel) ; statut B01 — À VALIDER ; B02 non commencé ; 23 interfaces NON COMMENCÉES au sens V04.
+
+LOT R2 V04 : B01 VALIDÉ par le propriétaire (« Je valide B01 », 2026-12-17, SHA d0b2f7c). Arbitrages A1–A14 toujours ouverts. B02 commencé (seul ID en cours).
+
+LOT R2 V04 (2026-12-17) : B02 reconstruit et recetté (166 tests d'interaction dont 162 PASS, 0 FAIL ; B01 non rouverte) ; statut B02 — À VALIDER ; B03 non commencé.
+LOT R2 V04 (2026-12-17) : B02 corrigé sur retour du propriétaire (« Corriger B02 », points non détaillés : écarts visibles corrigés) ; statut B02 — À VALIDER (resoumis) ; B03 non commencé.
+LOT R2 V04 (2026-12-17) : B02 corrigé en cinq blocs sur demande du propriétaire (SSIM 0,446 ; ΔE00 moyen 19,96 ; aplats 7/7 ; ancres 9/70 ; 162 PASS / 0 FAIL / 4 BLOQUÉ SERVICE) ; statut B02 — À VALIDER (resoumis) ; B03 non commencé.

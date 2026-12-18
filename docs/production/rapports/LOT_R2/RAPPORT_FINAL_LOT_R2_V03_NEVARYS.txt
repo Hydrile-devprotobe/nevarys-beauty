@@ -1,0 +1,74 @@
+NÉVARYS BEAUTY — LOT R2 V03 « COMPLETE UI DESIGN REPLACEMENT — EXACT VISUAL REPRODUCTION — PIXEL PERFECT »
+Rapport final — 2026-12-17 — UTF-8
+
+STATUT : PARTIEL — NON CLÔTURÉ. Les 24 interfaces sont soumises à la validation comparative du propriétaire ; aucune
+n'est déclarée validée. La fidélité « pixel perfect » n'est PAS atteinte (voir §4).
+
+1. ÉTAT EXACT
+- Entrée vérifiée : prompt V03 40 882 octets, SHA-256 affcf089…46bf7 conforme ; archive de 43 fichiers conforme au
+  manifeste ; 24 PNG conformes à INDEX_SHA256.json (dimensions et empreintes), identiques à ceux de R1 V02.
+- SHA initial : b598f20ad8f65ecd49e22fa927c5f89d5a667818 (tag local de restauration r2-avant-v03, non poussé).
+- SHA final : HEAD de la branche refonte/r2-ecosystem-integration (indiqué dans la réponse finale ; un rapport ne peut
+  pas contenir l'empreinte de son propre commit). CI : voir la réponse finale (run sur le SHA exact, sans [skip ci]).
+- Aucun déploiement, aucune fusion, aucune pull request, aucun tag distant, aucun accès cloud, aucune activation
+  financière, aucune notification réelle. LOT R3 non commencé.
+
+2. CE QUI A ÉTÉ FAIT
+VÉRIFIÉ (mesuré ou exécuté) :
+- Couche visuelle reconstruite : nv3.css (Beauty), nv3-w.css (Workshop, Affiliation, Connexion), nv3.js (superpositions
+  <dialog>), 11 découpes décoratives sans texte (static/v3/), police Cormorant Garamond auto-hébergée (OFL-1.1).
+- Coques réécrites : storefront/base.html, workshop/base.html, comptes/base.html, affiliation/_base_espace.html.
+- Recomposées d'après la maquette : B01, B02, W01, W02. Superpositions réelles : B07 recherche, B08 filtres serveur
+  (repli sans JavaScript par ancre), B09 aperçu, B10 panier avec CSRF.
+- Supprimés : static/css/nevarys-r2.css, static/js/r2.js, paramètre couche_r2 de includes/tete.html. Inventaire complet :
+  docs/production/rapports/LOT_R2_V03/INVENTAIRE_AVANT_APRES_V03.csv.
+- Conservés (justifié) : static/css/nevarys.css (primitives de contenu des 16 interfaces non recomposées), tout le
+  back-end, PostgreSQL, API, modèles, migrations (aucune), permissions, flux MFA, client Expo (non touché).
+- Contrats préservés : noms de champs, URL, CSRF, messages, sept rubriques WORKSHOP, data-campagne, pied de page
+  d'identité d'entreprise, liens coffrets/Box.
+- Aucune donnée fabriquée : panneaux « Indisponible » là où il n'existe pas de service (W02) ; aucun chiffre, avis,
+  note, commission ni statistique inventés.
+
+3. TESTS (T01–T07) ET PREUVES
+- ruff check, ruff format --check, manage.py check, makemigrations --check --dry-run : OK.
+- Suite complète locale PostgreSQL 16 : la première exécution a trouvé 8 régressions fonctionnelles introduites par la
+  réécriture (pied de page d'identité, data-campagne, liens coffrets, sélecteur CSS) ; toutes corrigées SANS modifier
+  d'assertion fonctionnelle (seuls des sélecteurs liés à l'ancien DOM ont changé, listés dans les commits). Résultat
+  final : suite complète locale PostgreSQL 16 = 1621 tests OK (1 ignoré) sur le code final ; CI PostgreSQL 17 verte (5/5 jobs)
+  sur le commit 79676a3 (code avant les correctifs de contraste) ; CI sur le SHA final : voir la réponse finale.
+  Couverture : NON MESURÉE localement dans cette session (seuil ≥ 85 % vérifié par la CI, pas rapporté ici).
+- Parcours navigateur de la CI (réservation BEAUTY et WORKSHOP, 6 largeurs, axe) : 0 violation, 0 débordement.
+- axe sur 24 interfaces × 2 largeurs et 4 superpositions : 3 violations target-size (B02/B07 à 1440, B06 à 390).
+- Superpositions : focus initial, Échap, restitution du focus, arrière-plan inerte, repli sans JS : conformes.
+- 144 captures (24 × 320/390/768/1024/1440/1920) : 0 px de débordement horizontal, 0 erreur de console.
+- Contrastes mesurés : 4652 zones, 4 sous le seuil, artefacts de mesure (titre en dégradé ; liens de menus repliés).
+- Sécurité : A06 absente de BEAUTY (404), écrans WORKSHOP fermés sans second facteur, Host inconnu refusé, CSP sans
+  script ni style inline (test des gabarits) : tests existants VERTS. Bandit : 0 élevé, 12 moyens historiques hors diff ;
+  aucun secret dans le diff (detect-secrets).
+NON RÉALISÉ : lecteur d'écran, iOS, Android, Firefox, Safari (indisponibles) ; mesures de terrain ; validation humaine.
+
+4. FIDÉLITÉ VISUELLE (honnête)
+- Comparaison native (taille exacte de la maquette), bandeaux d'environnement masqués pour la seule comparaison :
+  SSIM 0,30–0,53 ; ΔE76 moyen 19–36. Seuils de travail (±2 px, ΔE00 ≤ 3) NON atteints ; ΔE implémenté en ΔE76.
+- 4 interfaces recomposées, 4 superpositions reconstruites, 16 interfaces en « coque V03 + contenu historique » :
+  la composition de ces 16 maquettes n'est PAS reproduite. Tableau 24 lignes : FIDELITE_V03.csv.
+- Comparatifs (côte à côte, superposition 50 %, diff absolu, carte d'écarts) pour les 24 : dans l'archive de preuves.
+
+5. AVANT / APRÈS (profil laboratoire sévère, 5 répétitions, LCP médian ms) — LOT 08 / R2 / V03
+B01 6220 / 7168 / 9580 (régression) ; B02 8496 / 9456 / 7124 ; B03 4848 / 5780 / 5776 ; A01 4248 / 5224 / 5232 ;
+W01 5180 / 5836 / 5400 ; W02 5600 / 5164 / 4452. CLS max 0,0005. Budget CSS+JS : 16 Kio gzip (≤ 35). Terrain non mesuré.
+
+6. LIMITES ET DÉCISIONS DEMANDÉES
+Voir docs/production/rapports/LOT_R2/ECARTS_ET_ARBITRAGES_V03.md : 10 écarts à arbitrer (sept rubriques WORKSHOP,
+pagination, composants sans service, médias et droits, mobile, etc.). Décision principale : autoriser ou non la
+recomposition des 16 interfaces restantes dans un lot suivant.
+
+7. LIVRABLES
+Rapports : docs/production/rapports/LOT_R2/ (ECARTS_ET_ARBITRAGES_V03.md, ROLLBACK_V03.md, ce rapport) et
+docs/production/rapports/LOT_R2_V03/ (REGISTRE_ASSETS.csv, FIDELITE_V03.csv, INVENTAIRE_AVANT_APRES_V03.csv).
+Registres : PROGRESS, DECISIONS (DEC-375→382), RISQUES (R-83→87), BLOCAGES (B-27), CHANGELOG.
+Archive de preuves hors dépôt : PREUVES_LOT_R2_V03_PIXEL_PERFECT.zip + MANIFESTE_SHA256.json.
+
+8. PROCÉDURE DE RETOUR ARRIÈRE
+ROLLBACK_V03.md : git revert b598f20..<SHA final> (aucune migration, aucune donnée touchée) ; récupération des anciens
+fichiers par git checkout b598f20 -- static/css/nevarys-r2.css static/js/r2.js.

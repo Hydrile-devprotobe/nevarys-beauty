@@ -66,7 +66,7 @@ class VitrineImperialNocturneTests(TestCase):
         )
         CollectionProduit.objects.create(collection=collection, produit=self.serum)
         page = client_beauty().get("/").content.decode()
-        self.assertIn('<a class="vedette" href="/produit/serum-eclat/">', page)
+        self.assertIn('<a class="vedette nv3-hero__vedette" href="/produit/serum-eclat/">', page)
         self.assertIn("En stock", page)
         self.assertIn("14\u202f500", page)
 

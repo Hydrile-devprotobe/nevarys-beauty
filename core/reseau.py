@@ -21,4 +21,4 @@ def ip_client(request):
     try:
         return str(ipaddress.ip_address(adresse))
     except ValueError:
-        return "0.0.0.0"  # noqa: S104 — valeur neutre, jamais utilisée pour écouter
+        return "0.0.0.0"  # noqa: S104  # nosec B104

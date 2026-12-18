@@ -457,3 +457,31 @@ DEC-365  Décision du propriétaire : la VM existante (34.163.44.179) est utilis
          procédures) avec copie hors VM obligatoire ; arrêt si des clients non fictifs sont détectés (décision explicite requise). Numéro officiel : NÉVARYS BEAUTY V1.1 (VERSION 1.1.0).
 DEC-366  Versionnage sémantique ; étiquettes vX.Y.Z créées par le workflow après déploiement vérifié ; images étiquetées par SHA et par v<version>-<commit court> ; retour arrière par workflow manuel
          (essai isolé ou bascule du code si migrations compatibles) ; aucun retour de données automatique.
+
+--- LOT R2 (2026-12-16) ---
+DEC-367  Couche R2 bornée à .nv-r1 (static/css/nevarys-r2.css), chargée juste après nevarys.css ; aucune migration, aucun code Python, aucune dépendance, aucune route. Retour arrière : retirer .nv-r1 ou git revert.
+DEC-368  Superpositions B07–B10 en <dialog> natif avec repli sans JavaScript (recherche, tiroir de filtres :target, fiche, page panier) ; aucune route nouvelle ; aucune suggestion ni donnée inventée.
+DEC-369  Aucun stockage navigateur (recherches récentes retirées : politique existante) ; B01 en scène noir/or ; A06 exclusivement sur l'hôte WORKSHOP.
+DEC-370  PAS ARBITRÉ (propriétaire) : 23 écarts de composition sur 24 (médias, données ou fonctions réels absents : 360, notes, KPI, courbes, panneau d'identité W01) ; cibles < 44 px au bureau ; surcoût de LCP en laboratoire ; B104 (bandit) hors périmètre.
+
+--- LOT R2 — raffinement visuel (2026-12-16) ---
+DEC-371  Le prompt correctif « Final Refinement & Visual Excellence » cité par le propriétaire N'A PAS été reçu (la pièce jointe est une copie identique du prompt R2 initial) : le raffinement a été exécuté d'après le message d'accompagnement, le rapport R2 et le prompt initial. À confirmer par le propriétaire.
+DEC-372  Effets 2D/3D/cinéma limités au décor : inclinaison au pointeur, apparition sous le premier écran, halos, cristal, anneaux ; coupés en mouvement réduit, économie de données, pointeur grossier ; aucun 360 simulé, aucun WebGL, aucun média ajouté.
+DEC-373  Mesure avant d'adopter : mix-blend, filtres, will-change permanent et apparition des cartes produit retirés après mesure ; overflow:hidden sur .carte-produit proscrit (CLS = 1).
+DEC-374  PAS ARBITRÉ : composition des 23 interfaces dépendant de médias, données ou fonctions réels absents ; INP de laboratoire > 200 ms sur l'hôte actuel (avec ou sans raffinement).
+
+--- LOT R2 V03 (2026-12-17) ---
+DEC-375  Ordre propriétaire V03 : abandon de l'ancien UI Design ; les 24 maquettes de 01_MAQUETTES_CONTRACTUELLES sont la seule source visuelle. Point de restauration : tag LOCAL r2-avant-v03 sur b598f20 (tag distant refusé par le harnais).
+DEC-376  Couche visuelle reconstruite sous préfixes nv3- (Beauty) et nw- (Workshop, Affiliation, Connexion) ; ancienne couche R2 (nevarys-r2.css, r2.js, couche_r2, .nv-r1) supprimée ; nevarys.css conservé comme primitives de contenu des pages non recomposées.
+DEC-377  Contrats conservés : noms de champs, URL, CSRF, messages, sept rubriques WORKSHOP (classe w-groupe renommée nw-groupe dans le test), flux MFA, attributs data-campagne, pied de page d'identité d'entreprise. Tests mis à jour dans leurs sélecteurs seulement.
+DEC-378  Composants de maquette sans service réel : jamais de donnée fabriquée ; panneaux « Indisponible » explicites (W02) ; aucune note, avis, commission ni statistique inventée.
+DEC-379  Découpes décoratives extraites des PNG aplatis (aucun média source fourni), sans texte, registre d'assets ; droits à confirmer par le propriétaire.
+DEC-380  Polices Cormorant Garamond 5.3.1 (OFL-1.1) auto-hébergées, intégrité npm vérifiée ; aucune dépendance externe de rendu.
+DEC-381  Barre de navigation basse : flottante sur Boutique/Collection/Assistant, dans le flux ailleurs (contrôle navigateur : elle masquait les boutons d'envoi).
+DEC-382  PAS ARBITRÉ : 16 interfaces restent « coque V03 + contenu historique » ; sept rubriques WORKSHOP (noms de la maquette différents des rubriques réelles) ; pagination boutique ; budget LCP de B01.
+
+--- LOT R2 V04 (2026-12-17) : validation séquentielle, B01 seul ---
+DEC-383  V04 remplace les instructions visuelles antérieures ; une interface à la fois, validation explicite du propriétaire requise avant la suivante ; B01 livré « À VALIDER », B02 non commencé.
+DEC-384  ΔE00 réel (CIEDE2000) remplace le ΔE76 de la V03 ; outils scripts/r2/v4 ; seuils de travail ±2 px et ΔE00 ≤ 3 mesurés et déclarés non atteints sur B01.
+DEC-385  B01 : concierge indisponible non cliquable ; pagination remplacée par un lien vers la boutique ; puces limitées aux catégories réelles ; produits et visuels de collections réels ; scène du hero reconstituée en CSS (arbitrages A1–A14 en attente).
+DEC-386  V04 B02 : pagination honnête (une page), notes/badges non rendus faute de donnée agrégée, menus Prix/Disponibilité/Marque ouvrent le tiroir B08, Note et Liste indisponibles non cliquables ; arbitrages B02/ARBITRAGES.md ouverts.
