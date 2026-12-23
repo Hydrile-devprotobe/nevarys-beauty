@@ -16,7 +16,7 @@ from django.utils.translation import gettext_lazy as _l
 from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts import equipe as gestion
-from accounts import mfa
+from accounts import mfa, passkeys
 from accounts.models import Invitation
 from accounts.roles import NOMS, PERMISSIONS, ROLES, ROLES_SANS_WORKSHOP, ROLES_SENSIBLES, roles_de
 from catalog.models import Categorie
@@ -53,6 +53,9 @@ def securite(request):
             "statut": gestion.statut_membre(u),
             "mfa": mfa.a_mfa_actif(u),
             "codes": mfa.codes_restants(u),
+            "passkeys": passkeys.de(u).count(),
+            "passkey_exigee": passkeys.exigee(u),
+            "recuperation": gestion.demande_recuperation(u) if passkeys.exigee(u) else None,
         }
         for u in User.objects.filter(is_staff=True).prefetch_related("groups").order_by("-is_active", "email")
     ]
@@ -80,6 +83,7 @@ def securite(request):
             "matrice": matrice,
             "evenements": evenements,
             "mfa_obligatoire": settings.NEVARYS_MFA_OBLIGATOIRE,
+            "passkey_obligatoire": passkeys.exigence_active(),
         },
     )
 
@@ -102,10 +106,17 @@ def reinitialiser_mfa(request, pk):
     elif len(motif) < 5:
         messages.error(request, _("Indiquez le motif de la réinitialisation."))
     else:
-        mfa.reinitialiser_mfa(cible, acteur=request.user, motif=motif)
-        messages.success(
-            request, _("Second facteur réinitialisé : sessions fermées, nouvel enrôlement possible pendant 24 h.")
-        )
+        try:
+            faite = gestion.recuperer_acces(acteur=request.user, cible_id=cible.pk, motif=motif)
+        except gestion.EquipeRefusee as refus:
+            messages.error(request, refus.message)
+        else:
+            if faite:
+                texte = _("Second facteur réinitialisé : sessions fermées, nouvel enrôlement possible pendant 24 h.")
+                messages.success(request, texte)
+            else:
+                texte = _("Demande enregistrée : une autre personne habilitée doit la confirmer sous 24 h.")
+                messages.warning(request, texte)
     return redirect("workshop:securite")
 
 
@@ -217,6 +228,7 @@ def profil(request):
             "roles": [g.name for g in user.groups.all()],
             "mfa_actif": mfa.a_mfa_actif(user),
             "codes": mfa.codes_restants(user),
+            "passkeys": passkeys.de(user).count(),
             "activite": AuditEvent.objects.filter(acteur=user).order_by("-cree_le")[:10],
         },
     )

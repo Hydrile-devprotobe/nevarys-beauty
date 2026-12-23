@@ -18,6 +18,7 @@ SANS_DECORATEUR = {
     "comptes/verification/": "second facteur",
     "comptes/enrolement/": "second facteur",
     "comptes/mfa/": "son propre second facteur",
+    "comptes/passkeys/": "son propre second facteur",
     "comptes/deconnexion/": "sa propre session",
     "comptes/invitation/<str:jeton>/": "jeton à usage unique",
     "medias/<uuid:cle>/<slug:empreinte>/<int:largeur>.webp": "dérivé public, réservé à l'équipe sur cet hôte",

@@ -25,11 +25,13 @@ from django.utils.translation import gettext as _
 from operations.models import AuditEvent, journaliser
 from operations.outbox import mettre_en_file
 
-from . import mfa
+from . import mfa, passkeys
 from .models import Invitation
+from .personnes import memes_personnes
 from .roles import AFFILIE, DIRECTION, NOMS, ROLES_SANS_WORKSHOP, ROLES_SENSIBLES, combinaison_refusee, roles_de
 
 DUREE_INVITATION = timedelta(hours=72)
+DUREE_RECUPERATION = timedelta(hours=24)
 ROLES_ATTRIBUABLES = (*NOMS, *ROLES_SANS_WORKSHOP)
 
 
@@ -298,6 +300,78 @@ def reactiver(*, acteur, cible_id, motif):
             apres={"actif": True},
         )
     return cible
+
+
+def _operations_recuperation(cible):
+    return AuditEvent.objects.filter(cible_type=cible._meta.label, cible_id=str(cible.pk)).order_by("-pk")
+
+
+def demande_recuperation(cible):
+    """Demande de récupération encore valable, lue dans le journal d'audit (ajout seul), ou None.
+
+    Caduque après 24 h, après toute réinitialisation, ou si le titulaire s'est reconnecté : la perte est démentie."""
+    demande = (
+        _operations_recuperation(cible)
+        .filter(
+            action=AuditEvent.Action.EQUIPE,
+            details__operation="recuperation_demandee",
+            cree_le__gt=timezone.now() - DUREE_RECUPERATION,
+        )
+        .select_related("acteur")
+        .first()
+    )
+    if demande is None or demande.acteur is None:
+        return None
+    if _operations_recuperation(cible).filter(action=AuditEvent.Action.MFA_REINITIALISE, pk__gt=demande.pk).exists():
+        return None
+    if AuditEvent.objects.filter(acteur=cible, action=AuditEvent.Action.CONNEXION, pk__gt=demande.pk).exists():
+        return None
+    return demande
+
+
+def recuperer_acces(*, acteur, cible_id, motif):
+    """Réinitialise le second facteur d'un membre. Vrai si c'est fait ; faux si une autre personne doit confirmer.
+
+    E02-B : pour un compte soumis à l'exigence de passkey (Direction, Finance), deux PERSONNES habilitées distinctes
+    du titulaire sont nécessaires ; la première demande ne change rien au compte."""
+    _exiger_acteur(acteur)
+    motif = _motif(motif)
+    with transaction.atomic():
+        cible = _verrouiller(cible_id)
+        _exiger_portee(acteur, cible=cible)
+        if not passkeys.exigee(cible):
+            mfa.reinitialiser_mfa(cible, acteur=acteur, motif=motif)
+            return True
+        if memes_personnes(acteur.pk, cible.pk):
+            raise EquipeRefusee("soi", _("Une autre personne doit rétablir votre accès."))
+        demande = demande_recuperation(cible)
+        if demande is not None:
+            try:
+                _exiger_acteur(demande.acteur)  # le premier demandeur doit être encore habilité
+                _exiger_portee(demande.acteur, cible=cible)
+            except EquipeRefusee:
+                demande = None
+        if demande is None:
+            journaliser(
+                AuditEvent.Action.EQUIPE,
+                acteur=acteur,
+                cible=cible,
+                operation="recuperation_demandee",
+                motif=motif,
+            )
+            return False
+        if memes_personnes(acteur.pk, demande.acteur_id):
+            raise EquipeRefusee("deux_personnes", _("Demande déjà enregistrée : une AUTRE personne doit confirmer."))
+        journaliser(
+            AuditEvent.Action.EQUIPE,
+            acteur=acteur,
+            cible=cible,
+            operation="recuperation_confirmee",
+            demande=demande.pk,
+            motif=motif,
+        )
+        mfa.reinitialiser_mfa(cible, acteur=acteur, motif=motif)
+    return True
 
 
 def revoquer(*, acteur, cible_id, motif):

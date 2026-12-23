@@ -79,6 +79,11 @@ class ProductionTests(SimpleTestCase):
             "clé de limitation égale à SECRET_KEY": {"NEVARYS_CLE_LIMITES": CLE},
             "clé de limitation trop courte": {"NEVARYS_CLE_LIMITES": "courte"},
             "proxy non approuvé absent": {"NEVARYS_PROXIES_APPROUVES": ""},
+            "passkeys levées sans dérogation (E02-B)": {"NEVARYS_PASSKEY_OBLIGATOIRE": "0"},
+            "passkeys levées, motif trop court (E02-B)": {
+                "NEVARYS_PASSKEY_OBLIGATOIRE": "0",
+                "NEVARYS_PASSKEY_DEROGATION": "panne",
+            },
             "époque de limitation invalide (V03)": {"NEVARYS_EPOQUE_LIMITES": "0"},
             "budget d'identités nul en production (V03)": {"NEVARYS_LIMITES_BUDGET_LIGNES": "0"},
         }

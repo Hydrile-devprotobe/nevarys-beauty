@@ -143,6 +143,10 @@ NEVARYS_MFA_CODES_SECOURS = 10
 # Second facteur exigé sur WORKSHOP. Désactivable en recette seulement
 # (NEVARYS_MFA_OBLIGATOIRE=0) ; la production refuse de démarrer sans lui.
 NEVARYS_MFA_OBLIGATOIRE = env_bool("NEVARYS_MFA_OBLIGATOIRE", True)
+# E02-B : passkey exigée de la Direction et de la Finance (accounts/passkeys.py). La levée en production n'est possible
+# qu'avec une dérogation écrite (NEVARYS_PASSKEY_DEROGATION), signalée au démarrage et dans Équipe et sécurité.
+NEVARYS_PASSKEY_OBLIGATOIRE = env_bool("NEVARYS_PASSKEY_OBLIGATOIRE", True)
+NEVARYS_PASSKEY_DEROGATION = env("NEVARYS_PASSKEY_DEROGATION", "").strip()
 OTP_TOTP_ISSUER = "NÉVARYS WORKSHOP"
 OTP_TOTP_THROTTLE_FACTOR = 1  # 1 s, 2 s, 4 s… après chaque échec
 
@@ -273,6 +277,8 @@ LOGGING = {
         "django.request": {"handlers": ["console"], "level": "WARNING", "propagate": False},
         "django.security.DisallowedHost": {"handlers": ["console"], "level": "WARNING", "propagate": False},
         "axes": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+        # fido2 écrit l'identifiant brut des passkeys en INFO : jamais dans nos journaux.
+        "fido2": {"handlers": ["console"], "level": "WARNING", "propagate": False},
     },
 }
 

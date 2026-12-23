@@ -21,6 +21,7 @@ from django_otp.plugins.otp_static.models import StaticDevice
 from operations.models import AuditEvent, journaliser
 
 from . import mfa
+from . import passkeys as pk
 from .forms import CodeForm, CodeTotpForm, ConnexionForm
 
 CLE_SUIVANT = "nevarys_suivant"
@@ -41,6 +42,7 @@ def _destination(request):
 def _etape_mfa(request):
     if not settings.NEVARYS_MFA_OBLIGATOIRE:  # recette : le mot de passe suffit
         journaliser(AuditEvent.Action.CONNEXION, acteur=request.user, motif="sans second facteur (recette)")
+        pk.marquer_preuve(request)
         return redirect(_destination(request))
     return redirect("comptes:verification" if mfa.a_mfa_actif(request.user) else "comptes:enrolement")
 
@@ -51,7 +53,7 @@ def _etape_mfa(request):
 @require_http_methods(["GET", "POST"])
 def connexion(request):
     if request.user.is_authenticated and request.user.is_verified():
-        return redirect(_destination(request))
+        return redirect(pk.etape_requise(request.user) or _destination(request))
     suivant = _suivant_sur(request, request.POST.get("next") or request.GET.get("next"))
     form = ConnexionForm(request, data=request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -68,8 +70,17 @@ def _exiger_premiere_etape(request):
     if not request.user.is_authenticated:
         return redirect("comptes:connexion")
     if request.user.is_verified():
-        return redirect(_destination(request))
+        etape = pk.etape_requise(request.user)
+        if etape == "comptes:verification" and request.resolver_match.view_name == etape:
+            return None  # vérifié par un code, mais le rôle exige la passkey déjà enregistrée
+        return redirect(etape or _destination(request))
     return None
+
+
+def _ouvrir_session_verifiee(request, appareil):
+    otp_login(request, appareil)
+    request.session.cycle_key()
+    pk.marquer_preuve(request)
 
 
 def _attente_message(secondes):
@@ -101,14 +112,29 @@ def verification(request):
         return reponse
     if not mfa.a_mfa_actif(request.user):
         return redirect("comptes:enrolement")
+    a_passkey = pk.de(request.user).exists()
+    if request.method == "POST" and "passkey" in request.POST:
+        try:
+            appareil = pk.verifier(request, request.POST["passkey"])
+        except pk.PasskeyRefusee as refus:
+            messages.error(request, refus.message)
+            return redirect("comptes:verification")
+        _ouvrir_session_verifiee(request, appareil)
+        journaliser(AuditEvent.Action.CONNEXION, acteur=request.user, moyen="passkey")
+        return redirect(_destination(request))
     form = CodeForm(request.POST or None)
     attente = 0
+    passkey_exigee = a_passkey and pk.exigee(request.user)
     if request.method == "POST" and form.is_valid():
         attente = _attente_restante(request.user)
         appareil = None if attente else match_token(request.user, form.cleaned_data["jeton"])
-        if appareil is not None:
-            otp_login(request, appareil)
-            request.session.cycle_key()
+        if appareil is not None and passkey_exigee and not isinstance(appareil, StaticDevice):
+            form.add_error(
+                "jeton",
+                _("Votre rôle exige votre passkey. Passkey perdue : saisissez un code de secours."),
+            )
+        elif appareil is not None:
+            _ouvrir_session_verifiee(request, appareil)
             journaliser(AuditEvent.Action.CONNEXION, acteur=request.user)
             if isinstance(appareil, StaticDevice):
                 journaliser(AuditEvent.Action.CODE_SECOURS_UTILISE, acteur=request.user, cible=request.user)
@@ -117,11 +143,18 @@ def verification(request):
                     _("Code de secours utilisé. Il vous en reste %(n)d.") % {"n": mfa.codes_restants(request.user)},
                 )
             return redirect(_destination(request))
-        form.add_error(
-            "jeton",
-            _("Code incorrect ou expiré.") if not attente else _attente_message(attente),
-        )
-    return render(request, "comptes/verification.html", {"form": form, "attente": attente})
+        else:
+            form.add_error("jeton", _("Code incorrect ou expiré.") if not attente else _attente_message(attente))
+    return render(
+        request,
+        "comptes/verification.html",
+        {
+            "form": form,
+            "attente": attente,
+            "passkey_exigee": passkey_exigee,
+            "options": pk.preparer_verification(request) if a_passkey else "",
+        },
+    )
 
 
 @sensitive_post_parameters("jeton")
@@ -146,8 +179,7 @@ def enrolement(request):
             form.add_error("jeton", _attente_message(secondes))
         elif appareil.verify_token(form.cleaned_data["jeton"]):
             codes = mfa.confirmer_enrolement(user, appareil)
-            otp_login(request, appareil)
-            request.session.cycle_key()
+            _ouvrir_session_verifiee(request, appareil)
             journaliser(AuditEvent.Action.CONNEXION, acteur=user)
             return render(request, "comptes/codes_secours.html", {"codes": codes, "premier": True})
         else:
@@ -184,6 +216,48 @@ def gestion_mfa(request):
         {
             "form": form,
             "restants": mfa.codes_restants(request.user),
+        },
+    )
+
+
+@csrf_protect
+@never_cache
+@require_http_methods(["GET", "POST"])
+def passkeys(request):
+    """Passkeys du compte (second facteur déjà présenté, middleware) : enregistrer, lister, révoquer."""
+    recente = pk.preuve_recente(request)
+    if request.method == "POST":
+        if not recente:
+            messages.error(request, _("Par sécurité, reconnectez-vous avant de modifier vos passkeys."))
+            return redirect("comptes:passkeys")
+        try:
+            if request.POST.get("action") == "revoquer":
+                identifiant = request.POST.get("id", "")
+                pk.revoquer(request.user, int(identifiant) if identifiant.isdecimal() else 0)
+                messages.success(request, _("Passkey révoquée."))
+                return redirect("comptes:passkeys")
+            appareil = pk.enroler(request, request.POST.get("passkey", ""), request.POST.get("nom", ""))
+        except pk.PasskeyRefusee as refus:
+            messages.error(request, refus.message)
+            return redirect("comptes:passkeys")
+        premiere = pk.de(request.user).count() == 1
+        secours = isinstance(request.user.otp_device, StaticDevice)
+        _ouvrir_session_verifiee(request, appareil)
+        messages.success(request, _("Passkey enregistrée."))
+        if premiere:
+            messages.info(request, _("Enregistrez-en une seconde sur un autre appareil : elle évite un blocage."))
+        elif secours:
+            messages.warning(request, _("Révoquez maintenant la passkey perdue dans la liste."))
+        return redirect("comptes:passkeys")
+    return render(
+        request,
+        "comptes/passkeys.html",
+        {
+            "passkeys": pk.de(request.user),
+            "exigee": pk.exigee(request.user),
+            "due": pk.etape_requise(request.user) is not None,
+            "recente": recente,
+            "options": pk.preparer_enrolement(request) if recente else "",
         },
     )
 

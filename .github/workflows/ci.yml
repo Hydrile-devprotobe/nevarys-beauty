@@ -154,6 +154,10 @@ jobs:
         env:
           SORTIE: ${{ runner.temp }}/captures
         run: bash scripts/lot02/parcours.sh
+      - name: Passkeys WORKSHOP (E02-B) — authentificateur virtuel, exigence active
+        env:
+          SORTIE: ${{ runner.temp }}/captures/passkeys
+        run: bash scripts/e02/passkeys_navigateur.sh
       - name: Journal du serveur local
         if: failure()
         run: tail -80 /tmp/nevarys-parcours-serveur.log || true

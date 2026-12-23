@@ -62,6 +62,8 @@ La commande refuse de s’exécuter si un compte Direction actif existe. Les com
 docker compose exec web python manage.py nevarys_reinitialiser_mfa --email prenom.nom@domaine --motif "téléphone perdu" --operateur "Nom de l’exploitant"
 ```
 
+**Passkeys (E02-B)** : la Direction et la Finance présentent une passkey ; un code TOTP seul ne leur ouvre plus WORKSHOP et leur accès se rétablit à deux personnes. Facultatives pour les autres rôles. Voir [la procédure](docs/production/PROCEDURE_PASSKEYS.txt).
+
 La réinitialisation supprime les appareils, ferme les sessions, ouvre une nouvelle fenêtre de 24 h et trace l’événement. Un compte sans second facteur actif et hors fenêtre ne peut rien faire.
 
 ### Rôles

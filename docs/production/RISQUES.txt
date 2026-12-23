@@ -370,7 +370,10 @@ R-102  RÉDUIT  Rotation mixte détectée et refusée (DEC-402).
 R-106  MESURÉ  8 processus, 25 000 identités, PostgreSQL 17.12 local : identités connues 326 → 1 793 op/s (p95 29 → 6 ms) ; créations 257 → 284 op/s (p95 53 → 51 ms), toujours sérialisées par le budget. Mesure de conteneur, pas de la VM cible.
 R-109  RÉDUIT  Actions épinglées par SHA (DEC-405). Le coût CI reste à la charge du propriétaire.
 R-111  NOUVEAU  Recette déployée AVANT DEC-400 en mode restreint : elle était en réalité accessible à tous. L'état de la VM n'a pas été vérifié (aucun accès). À corriger par le prochain déploiement autorisé.
-R-112  NOUVEAU  Alertes npm « élevées » (plist, domutils et dépendants, 16 paquets) : code non atteint par l'application (outillage de compilation ; module css de react-native-svg non importé). Correctif par overrides calculé hors dépôt, NON appliqué : validation du propriétaire requise.
+R-112  CLOS  Alertes npm « élevées » (plist, domutils et dépendants) : corrigées par overrides autorisés (DEC-409), npm audit à zéro.
 R-113  NOUVEAU  Pillow 13.0.0, CVE-2026-137940 (ImageMath) : fonction non utilisée ; aucune version corrigée publiée au 2026-12-23. À surveiller.
 R-114  NOUVEAU  Aucun plafond de commandes impayées simultanées par contact : du stock peut être retenu jusqu'à l'expiration. Valeur non inventée (B-21, A-F5).
 R-115  NOUVEAU  Cycles d'import entre applications (13 applications autour de storefront et core ; catalog-inventory-media ; affiliation-retraits) : dette d'architecture, sans défaut fonctionnel constaté.
+R-116  NOUVEAU  Passkeys non essayées sur appareils réels (Windows Hello, Touch ID, Android, clé USB) : essai humain requis avant exposition.
+R-117  NOUVEAU  Passkeys liées à NEVARYS_WORKSHOP_HOST : un changement de nom d'hôte les invalide toutes (PROCEDURE_PASSKEYS, point 6). Fixer le nom définitif avant l'enrôlement réel.
+R-118  NOUVEAU  Passerelle WORKSHOP vers 1280 px : textes superposés et carte débordante, défaut antérieur à E02 constaté sur la page TOTP existante. Visuel contractuel non modifié ; à traiter en partie 02.
