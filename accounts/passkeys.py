@@ -12,7 +12,7 @@ import time
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.sessions.backends.base import UpdateError
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django_otp.plugins.otp_static.models import StaticDevice
@@ -125,13 +125,29 @@ def _ouvrir(request, operation, options, etat):
     return json.dumps(dict(options)["publicKey"])
 
 
+def _consommer_ceremonie(request):
+    """Une seule requête obtient la cérémonie, même si deux arrivent ensemble avec la même session.
+
+    Chacune a déjà sa copie en mémoire : sous un verrou propre à la session, c'est la copie ENREGISTRÉE qui fait foi."""
+    ceremonie = request.session.pop(CLE_CEREMONIE, None)
+    cle = request.session.session_key
+    if ceremonie is None or cle is None:
+        return None
+    with transaction.atomic():
+        with connection.cursor() as curseur:
+            curseur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [f"nevarys:webauthn:{cle}"])
+        if CLE_CEREMONIE not in type(request.session)(cle).load():
+            return None  # déjà prise par une autre requête, ou session fermée
+        try:
+            request.session.save()
+        except UpdateError:  # fermée entre la relecture et l'écriture
+            return None
+    return ceremonie
+
+
 def _reprendre(request, operation):
     """Défi à usage unique : retiré de la session et enregistré AVANT tout contrôle de la réponse."""
-    ceremonie = request.session.pop(CLE_CEREMONIE, None)
-    try:
-        request.session.save()
-    except UpdateError:  # session fermée entre-temps (déconnexion dans un autre onglet)
-        ceremonie = None
+    ceremonie = _consommer_ceremonie(request)
     if (
         not ceremonie
         or ceremonie["operation"] != operation

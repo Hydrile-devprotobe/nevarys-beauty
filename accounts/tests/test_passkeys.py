@@ -265,6 +265,15 @@ class RevocationTests(Socle):
         self.assertRedirects(ouverte.get("/"), VERIF, fetch_redirect_response=False)  # session de la clé révoquée
         self.assertTrue(AuditEvent.objects.filter(details__operation="passkey_revoquee").exists())
 
+    def test_revocation_entre_le_defi_et_la_reponse(self):
+        user, cle, client = self.compte_avec_passkey()
+        self.enroler(client, Authentificateur(b"cle-de-test-0002"), nom="Secours")
+        attente = self.mot_de_passe(user)
+        reponse = cle.signer(self.options(attente, VERIF))  # signée avec la première clé
+        passkeys.revoquer(user, passkeys.de(user).order_by("pk").first().pk)
+        attente.post(VERIF, {"passkey": reponse})
+        self.assertRedirects(attente.get("/"), VERIF, fetch_redirect_response=False)
+
     def test_passkey_d_autrui_intouchable(self):
         autre, _cle, _c = self.compte_avec_passkey()
         _u, _cle, client = self.compte_avec_passkey(FINANCE, "finance@nevarys.test", b"cle-de-test-0002")
@@ -326,6 +335,25 @@ class RecuperationTests(Socle):
         self.assertTrue(cible.peut_enroler_mfa())
         self.assertFalse(StaticDevice.objects.filter(user=cible).exists())
         self.assertFalse(self.demander(c, cible))  # une nouvelle demande repart de zéro
+
+    def test_recuperation_ferme_les_sessions_ouvertes(self):
+        cible, cle, ouverte = self.compte_avec_passkey()
+        b, c = creer_compte("b@nevarys.test", DIRECTION), creer_compte("c@nevarys.test", DIRECTION)
+        self.assertEqual(ouverte.get("/").status_code, 200)
+        self.demander(b, cible)
+        self.assertEqual(ouverte.get("/").status_code, 200)  # une seule personne : rien ne change
+        self.assertTrue(self.demander(c, cible))
+        self.assertEqual(ouverte.get("/").status_code, 302)
+        self.assertIn("/comptes/connexion/", ouverte.get("/").headers["Location"])
+
+    def test_suspension_pendant_la_ceremonie(self):
+        cible, cle, ouverte = self.compte_avec_passkey()
+        attente = self.mot_de_passe(cible)
+        reponse = cle.signer(self.options(attente, VERIF))
+        equipe.suspendre(acteur=creer_compte("b@nevarys.test", DIRECTION), cible_id=cible.pk, motif="départ fictif")
+        attente.post(VERIF, {"passkey": reponse})
+        for poste in (attente, ouverte):
+            self.assertIn("/comptes/connexion/", poste.get("/").headers["Location"])
 
     def test_deux_comptes_d_une_meme_personne_refuses(self):
         cible, b, c = self.trio()
