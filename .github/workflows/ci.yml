@@ -184,6 +184,10 @@ jobs:
         run: |
           {
             echo "DJANGO_SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(64))')"
+            # E02-A A02 V03 : clé de limitation éphémère (générée à chaque exécution, jamais affichée) et proxy de bouclage
+            # (ce job n'utilise pas Caddy). Les gardes de production restent entières.
+            echo "NEVARYS_CLE_LIMITES=$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+            echo "NEVARYS_PROXIES_APPROUVES=127.0.0.1"
             echo "NEVARYS_ENV=recette"
             echo "NEVARYS_BEAUTY_HOST=boutique.ci.nevarys.cm"
             echo "NEVARYS_WORKSHOP_HOST=atelier.ci.nevarys.cm"
