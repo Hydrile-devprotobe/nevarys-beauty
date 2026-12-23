@@ -33,7 +33,7 @@ from inventory.services import ajuster, recevoir_lot
 from media.traitement import importer
 from operations.models import AuditEvent, journaliser
 
-DOSSIER = Path(__file__).resolve().parents[2] / "demo"
+DOSSIER = Path(__file__).resolve().parents[3] / "catalog" / "demo"
 SOURCE = "Visuel généré pour la démonstration NÉVARYS"
 DROITS = "Visuel généré — démonstration uniquement, à remplacer par les photos réelles"
 

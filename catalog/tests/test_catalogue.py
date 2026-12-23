@@ -179,8 +179,8 @@ class CatalogueInitialTests(TestCase):
             call_command("nevarys_catalogue_initial", "--publier", stdout=io.StringIO())
 
     def test_photos_retouchees_remplacent_les_brutes_sauf_visuels_modifies(self):
-        from catalog.management.commands.nevarys_catalogue_initial import SOURCE, SOURCES_ANCIENNES
         from media.models import Media
+        from storefront.management.commands.nevarys_catalogue_initial import SOURCE, SOURCES_ANCIENNES
 
         call_command("nevarys_seed_demo", stdout=io.StringIO())
         call_command("nevarys_catalogue_initial", "--publier", stdout=io.StringIO())

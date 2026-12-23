@@ -4,7 +4,6 @@ from django.urls import include, path
 
 from boxes import views as box_views
 from contents import views as contents_views
-from core import api_box, api_catalogue, api_commandes, api_compte, api_mobile, api_services
 from core import views as core_views
 from customers import api as api_client
 from giftcards import views as cartes_views
@@ -12,8 +11,21 @@ from loyalty import views as fidelite_views
 from messaging import views as messaging_views
 from promotions import views as promo_views
 from reservations import vues_client as resa
+from retraits.views_affilie import retraits_affilie
 from reviews import views as avis
-from storefront import achat, api, apres_vente, legal, views
+from storefront import (
+    achat,
+    api,
+    api_box,
+    api_catalogue,
+    api_commandes,
+    api_compte,
+    api_mobile,
+    api_services,
+    apres_vente,
+    legal,
+    views,
+)
 
 urlpatterns = [
     path("", views.accueil, name="accueil"),
@@ -24,6 +36,7 @@ urlpatterns = [
     path("medias/", include("media.urls")),
     path("compte/", include("customers.urls")),
     path("assistant/", include("assistant.urls")),
+    path("affilies/retraits/", retraits_affilie, name="affilie_retraits"),
     path("affilies/", include("affiliation.urls")),
     path("promotions/", promo_views.liste, name="promotions"),
     path("promotions/<slug:slug>/", promo_views.detail, name="promotion"),

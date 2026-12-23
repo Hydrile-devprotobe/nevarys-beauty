@@ -10,13 +10,13 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
+from core.pages import contexte_page
 from core.reseau import ip_client
 from customers import services as comptes
 from customers.views import _page, connexion_requise
 from orders import services as commandes
+from orders.session import memoriser_commande
 from payments import services as paiements
-from storefront.achat import _memoriser
-from storefront.views import _contexte
 
 from . import services
 from .models import CarteCadeau, StatutCarte
@@ -55,7 +55,7 @@ def catalogue(request):
     return render(
         request,
         "giftcards/catalogue.html",
-        {**_contexte(request), "montants": montants, "validite": _validite(), "titre_page": _("Cartes cadeaux")},
+        {**contexte_page(request), "montants": montants, "validite": _validite(), "titre_page": _("Cartes cadeaux")},
     )
 
 
@@ -91,7 +91,7 @@ def personnaliser(request, montant):
             else:
                 form.add_error(None, str(erreurs))
         else:
-            _memoriser(request, commande)  # le retour du paiement retrouve la commande de ce navigateur
+            memoriser_commande(request, commande)  # le retour du paiement retrouve la commande de ce navigateur
             tentative = paiements.initier(paiements.tentative_active(commande) or commande.tentatives.first())
             if tentative.url_paiement and tentative.statut == "en_attente":
                 return redirect(tentative.url_paiement)
@@ -100,7 +100,7 @@ def personnaliser(request, montant):
         request,
         "giftcards/personnaliser.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             "form": form,
             "montant": montant,
             "validite": _validite(),

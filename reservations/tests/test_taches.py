@@ -17,7 +17,7 @@ from supervision.models import PassageTache
 
 from .outils import activer, catalogue, creer
 
-COMMANDE = "payments.management.commands.nevarys_taches"
+COMMANDE = "storefront.management.commands.nevarys_taches"
 
 
 class ExpirationDansLesTaches(TestCase):

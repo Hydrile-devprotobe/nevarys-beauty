@@ -305,7 +305,7 @@ def faq_publique(request):
 def article_detail(request, slug):
     """Article ou tutoriel publié : texte et visuel. La vidéo se lit sur le site (droits vérifiés)."""
     from contents.models import Contenu
-    from core.api_catalogue import _image
+    from storefront.api_catalogue import _image
 
     contenu = Contenu.objects.select_related("visuel").filter(slug=slug).first()
     if contenu is None or not contenu.visible or contenu.type == TypeContenu.PAGE:

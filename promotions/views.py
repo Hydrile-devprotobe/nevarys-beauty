@@ -12,9 +12,9 @@ from django.views.decorators.http import require_GET, require_POST
 
 from catalog import vitrine
 from catalog.models import marche_actif
+from core.pages import contexte_page
 from core.reseau import ip_client
 from customers import services as comptes
-from storefront.views import _contexte
 
 from . import services
 from .models import Promotion, StatutPromotion, TypePromotion
@@ -52,7 +52,7 @@ def liste(request):
     return render(
         request,
         "promotions/liste.html",
-        {**_contexte(request), "en_cours": en_cours, "a_venir": a_venir, "titre_page": _("Promotions")},
+        {**contexte_page(request), "en_cours": en_cours, "a_venir": a_venir, "titre_page": _("Promotions")},
     )
 
 
@@ -76,7 +76,7 @@ def detail(request, slug):
         request,
         "promotions/detail.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             "promotion": promotion,
             "periode": promotion.periode(maintenant),
             "produits": concernes,

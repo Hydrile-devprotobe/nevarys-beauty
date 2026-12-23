@@ -10,7 +10,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from catalog.models import Prix, Statut, Variante, ZoneLivraison, marche_actif
-from core import limitation
+from customers import limitation
 from customers.api import _corps, _erreur, jeton_requis
 from entreprise.services import profil_public
 from giftcards import services as cartes

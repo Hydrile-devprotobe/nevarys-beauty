@@ -14,8 +14,8 @@ from unittest.mock import patch
 from django.conf import settings
 from django.test import override_settings
 
-from core import limitation
 from core.tests.test_api_commandes import Base
+from customers import limitation
 from customers import services as comptes_services
 from customers.models import LimiteClient
 from orders import services as commandes

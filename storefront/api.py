@@ -18,7 +18,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from catalog.models import marche_actif
-from core import limitation
+from customers import limitation
 from customers import services as services_clients
 from orders import services as commandes
 from orders.models import Commande, StatutPaiement

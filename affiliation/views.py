@@ -17,8 +17,8 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.mfa import qr_code_data_uri
 from catalog.models import Produit
+from core.pages import contexte_page
 from core.reseau import ip_client
-from storefront.views import _contexte
 
 from . import attribution, comptes, liens, recuperation, second_facteur
 from .forms import (
@@ -43,7 +43,7 @@ def _page(request, gabarit, contexte=None, statut=200):
     reponse = render(
         request,
         gabarit,
-        {**_contexte(request), "noindex": True, "actif": "affilies", **(contexte or {})},
+        {**contexte_page(request), "noindex": True, "actif": "affilies", **(contexte or {})},
         status=statut,
     )
     reponse["Referrer-Policy"] = (

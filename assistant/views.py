@@ -2,7 +2,7 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from storefront.views import _contexte
+from core.pages import contexte_page
 
 from .fournisseurs import AssistantIndisponible, actif, fournisseur_actif
 
@@ -20,6 +20,6 @@ def page(request):
     return render(
         request,
         "assistant/page.html",
-        {**_contexte(request), "indisponible": indisponible, "noindex": True},
+        {**contexte_page(request), "indisponible": indisponible, "noindex": True},
         status=200,
     )

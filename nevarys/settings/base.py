@@ -231,6 +231,8 @@ NEVARYS_WORKSHOP_URL = env("NEVARYS_WORKSHOP_URL", f"http://{NEVARYS_WORKSHOP_HO
 NEVARYS_RESERVATION_MINUTES = env_int("NEVARYS_RESERVATION_MINUTES", 15)
 # E02 V02 (R-114) : commandes impayées simultanées admises par contact. 0 = pas de plafond (valeur à arbitrer).
 NEVARYS_COMMANDES_IMPAYEES_MAX = env_int("NEVARYS_COMMANDES_IMPAYEES_MAX", 0)
+# Fonction qui construit l'en-tête commun des pages BEAUTY (voir core/pages.py).
+NEVARYS_CONTEXTE_PAGE = "storefront.views._contexte"
 NEVARYS_PAIEMENT_DELAI_VERIFICATION = env_int("NEVARYS_PAIEMENT_DELAI_VERIFICATION", 60)  # secondes
 # Demandes de réservation (LOT 02) : clé HMAC DÉDIÉE (jamais dérivée de SECRET_KEY) pour les jetons de suivi,
 # les empreintes de téléphone et les limiteurs. Vide : le parcours de réservation refuse toute création.

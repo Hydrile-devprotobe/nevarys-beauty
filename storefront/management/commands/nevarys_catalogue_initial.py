@@ -40,7 +40,7 @@ from inventory.services import ajuster
 from media.traitement import importer
 from operations.models import AuditEvent, journaliser
 
-PHOTOS = Path(__file__).resolve().parents[2] / "catalogue_initial"
+PHOTOS = Path(__file__).resolve().parents[3] / "catalog" / "catalogue_initial"
 SOURCE = "Photo transmise par la direction NÉVARYS (catalogue retouché fidèlement, 23/11/2026)"
 # Photos de la première version (brutes WhatsApp) : remplacées par les retouchées
 # tant que l'équipe n'a pas changé les visuels de la fiche dans WORKSHOP.

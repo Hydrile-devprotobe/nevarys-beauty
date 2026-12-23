@@ -1,7 +1,5 @@
 from django.urls import path
 
-from retraits.views_affilie import retraits_affilie
-
 from . import views
 
 urlpatterns = [
@@ -19,7 +17,6 @@ urlpatterns = [
     path("liens/<int:pk>/revoquer/", views.revoquer, name="affilie_lien_revoquer"),
     path("statistiques/", views.statistiques, name="affilie_statistiques"),
     path("commissions/", views.commissions_affilie, name="affilie_commissions"),
-    path("retraits/", retraits_affilie, name="affilie_retraits"),
     path("securite/", views.securite_compte, name="affilie_securite"),
     path(
         "securite/double-authentification/",

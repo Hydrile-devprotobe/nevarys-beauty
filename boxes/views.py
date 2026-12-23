@@ -14,11 +14,11 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog import vitrine
 from catalog.models import Nature, Produit, ZoneLivraison, marche_actif
+from core.pages import contexte_page
 from customers.views import connexion_requise
 from orders import services as commandes
+from orders.session import memoriser_commande
 from payments import services as paiements
-from storefront.achat import _memoriser
-from storefront.views import _contexte
 
 from . import services as bs
 from .models import Abonnement, FormuleAbonnement
@@ -55,7 +55,7 @@ def _fiche(produit, marche):
 def _liste(request, nature, gabarit, titre):
     marche = marche_actif()
     fiches = [_fiche(p, marche) for p in vitrine.produits(marche, natures=(nature,))]
-    return render(request, gabarit, {**_contexte(request), "fiches": fiches, "titre_page": titre})
+    return render(request, gabarit, {**contexte_page(request), "fiches": fiches, "titre_page": titre})
 
 
 # --- Coffrets (B033, B034, B039) ---
@@ -69,7 +69,7 @@ def coffrets(request):
 @require_http_methods(["GET"])
 def coffret(request, slug):
     produit, marche = _produit_compose(slug, Nature.COFFRET)
-    return render(request, "boxes/coffret.html", {**_contexte(request), **_fiche(produit, marche)})
+    return render(request, "boxes/coffret.html", {**contexte_page(request), **_fiche(produit, marche)})
 
 
 # --- Box (B035, B036, B037, B038) ---
@@ -83,7 +83,7 @@ def liste_box(request):
         fiche = _fiche(p, marche)
         fiche["formules"] = list(p.formules.filter(actif=True))
         fiches.append(fiche)
-    return render(request, "boxes/liste_box.html", {**_contexte(request), "fiches": fiches, "titre_page": _("Box")})
+    return render(request, "boxes/liste_box.html", {**contexte_page(request), "fiches": fiches, "titre_page": _("Box")})
 
 
 @require_http_methods(["GET"])
@@ -91,7 +91,7 @@ def box(request, slug):
     produit, marche = _produit_compose(slug, Nature.BOX)
     fiche = _fiche(produit, marche)
     fiche["formules"] = list(produit.formules.filter(actif=True))
-    return render(request, "boxes/box.html", {**_contexte(request), **fiche})
+    return render(request, "boxes/box.html", {**contexte_page(request), **fiche})
 
 
 @never_cache
@@ -135,7 +135,7 @@ def configurer(request, slug):
         request,
         "boxes/configurer.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             **fiche,
             "choisis": choisis,
             "erreur": erreur,
@@ -244,7 +244,7 @@ def abonner(request, slug):
         request,
         "boxes/abonner.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             **fiche,
             "form": form,
             "formules": list(produit.formules.filter(actif=True)),
@@ -286,7 +286,7 @@ def recapitulatif(request):
     return render(
         request,
         "boxes/recapitulatif.html",
-        {**_contexte(request), **fiche, "formule": formule, "brouillon": brouillon, "zone": zone, "noindex": True},
+        {**contexte_page(request), **fiche, "formule": formule, "brouillon": brouillon, "zone": zone, "noindex": True},
     )
 
 
@@ -304,7 +304,7 @@ def confirmation(request, pk):
         request,
         "boxes/confirmation.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             "abonnement": abonnement,
             "premiere": premiere,
             "titre_page": _("Abonnement"),
@@ -324,7 +324,7 @@ def _payer(request, abonnement):
     if commande.statut_paiement == "paye":
         messages.info(request, _("Cette échéance est déjà réglée."))
         return redirect("compte_abonnement", pk=abonnement.pk)
-    _memoriser(request, commande)
+    memoriser_commande(request, commande)
     tentative = paiements.initier(paiements.tentative_active(commande) or commande.tentatives.first())
     if tentative.url_paiement and tentative.statut == "en_attente":
         return redirect(tentative.url_paiement)
@@ -343,7 +343,7 @@ def liste_compte(request):
         request,
         "boxes/compte_liste.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             "abonnements": abonnements,
             "titre_page": _("Mes abonnements"),
             "section": "abonnements",
@@ -364,7 +364,7 @@ def detail_compte(request, pk):
         request,
         "boxes/compte_detail.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             "abonnement": abonnement,
             "echeances": [
                 (e, commandes.jeton_de(e.commande) if e.commande else None)
@@ -430,7 +430,7 @@ def resilier(request, pk):
         request,
         "boxes/resilier.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             "abonnement": abonnement,
             "titre_page": _("Résilier"),
             "section": "abonnements",
@@ -509,7 +509,7 @@ def modifier(request, pk):
         request,
         "boxes/modifier.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             **fiche,
             "abonnement": abonnement,
             "form": form,

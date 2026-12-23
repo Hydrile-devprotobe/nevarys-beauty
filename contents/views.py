@@ -10,7 +10,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
-from storefront.views import _contexte
+from core.pages import contexte_page
 
 from . import services
 from .models import CategorieFAQ, Contenu, QuestionFAQ, TypeContenu
@@ -29,7 +29,7 @@ def liste(request):
         request,
         "contents/liste.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             "page": page,
             "type": type_,
             "types": TypeContenu.choices[:3],
@@ -48,7 +48,7 @@ def detail(request, slug):
     return render(
         request,
         "contents/detail.html",
-        {**_contexte(request), "contenu": contenu, "voisins": voisins, "titre_page": contenu.titre},
+        {**contexte_page(request), "contenu": contenu, "voisins": voisins, "titre_page": contenu.titre},
     )
 
 
@@ -110,7 +110,7 @@ def faq(request):
     return render(
         request,
         "contents/faq.html",
-        {**_contexte(request), "groupes": groupes, "titre_page": _("Questions fréquentes")},
+        {**contexte_page(request), "groupes": groupes, "titre_page": _("Questions fréquentes")},
     )
 
 
@@ -118,5 +118,5 @@ def faq(request):
 def a_propos(request):
     page = services.visibles(TypeContenu.PAGE).filter(slug="a-propos").select_related("visuel").first()
     return render(
-        request, "contents/a_propos.html", {**_contexte(request), "contenu": page, "titre_page": _("À propos")}
+        request, "contents/a_propos.html", {**contexte_page(request), "contenu": page, "titre_page": _("À propos")}
     )

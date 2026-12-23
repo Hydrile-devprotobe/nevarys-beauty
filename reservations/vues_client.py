@@ -25,8 +25,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog.models import Variante
+from core.pages import contexte_page
 from core.reseau import ip_client
-from storefront.views import _contexte
 
 from . import securite
 from . import services as rs
@@ -221,7 +221,7 @@ def reserver(request, sku):
         request,
         "reservations/reserver.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             "form": form,
             "variante": variante,
             "produit": produit,
@@ -255,7 +255,7 @@ def confirmee(request):
         request,
         "reservations/confirmee.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             "demande": demande,
             "ligne": demande.lignes.first(),
             "lien_suivi": request.build_absolute_uri(reverse("resa_suivi", args=[jeton])),
@@ -271,7 +271,7 @@ def suivi_entree(request, jeton):
     """URL d'entrée portant le jeton : vérifie, mémorise en session, redirige vers une page sans secret."""
     demande = rs.demande_par_jeton(jeton)
     if demande is None:
-        reponse = render(request, "reservations/lien_invalide.html", _contexte(request), status=404)
+        reponse = render(request, "reservations/lien_invalide.html", contexte_page(request), status=404)
         return _entetes_secrets(reponse, referrer=True)
     trouve = rs.jeton_valide(jeton)
     request.session[SESSION_SUIVI] = trouve.pk if trouve else None
@@ -285,14 +285,14 @@ def suivi(request):
     demande = _demande_suivie(request)
     if demande is None:
         request.session.pop(SESSION_SUIVI, None)
-        reponse = render(request, "reservations/lien_invalide.html", _contexte(request), status=404)
+        reponse = render(request, "reservations/lien_invalide.html", contexte_page(request), status=404)
         return _entetes_secrets(reponse)
     parametres = ParametresReservation.courant()
     reponse = render(
         request,
         "reservations/suivi.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             "demande": demande,
             "ligne": demande.lignes.first(),
             "evenements": _chronologie(demande),

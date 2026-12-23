@@ -10,8 +10,7 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
 from accounts.tests.outils import client_beauty, client_workshop
-from core import limitation
-from customers import services
+from customers import limitation, services
 from customers.models import AdresseClient, Client, CodeVerification, ConsentementClient, LimiteClient, ObjetCode
 from operations.models import AuditEvent, OutboxMessage
 from operations.outbox import traiter_file

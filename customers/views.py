@@ -18,10 +18,10 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog import recommandations, vitrine
 from catalog.models import Produit, marche_actif
+from core.pages import contexte_page
 from core.reseau import ip_client
 from operations.models import AuditEvent, journaliser
 from orders.services import jeton_de
-from storefront.views import _contexte
 
 from . import services
 from .forms import (
@@ -44,7 +44,10 @@ FENETRE_REINIT = timedelta(minutes=15)
 
 def _page(request, gabarit, contexte=None, statut=200):
     return render(
-        request, gabarit, {**_contexte(request), "noindex": True, "actif": "compte", **(contexte or {})}, status=statut
+        request,
+        gabarit,
+        {**contexte_page(request), "noindex": True, "actif": "compte", **(contexte or {})},
+        status=statut,
     )
 
 

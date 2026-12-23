@@ -1,6 +1,6 @@
 """E02-A A02 V02 — correctifs COR-02, COR-04, COR-05, COR-06, COR-07, COR-10, COR-11, COR-12 sur les routes.
 
-Politique testée (core/limitation.py, core/reseau.py, core/api_compte.py) :
+Politique testée (customers/limitation.py, core/reseau.py, storefront/api_compte.py) :
 - quotas de tentatives (adresse ; jeton VALIDÉ) consommés à chaque requête admise par la frontière de confiance ;
 - quotas métier (contact, session) vérifiés avant, consommés seulement après création réussie ;
 - panne de stockage, de configuration ou de budget : 503 sans effet (V03-03, aucun compartiment local) ;
@@ -14,9 +14,9 @@ from unittest.mock import patch
 from django.conf import settings
 from django.test import RequestFactory, TestCase, override_settings
 
-from core import limitation
 from core.reseau import adresse_fiable
 from core.tests.test_api_commandes import LIGNES, Base
+from customers import limitation
 from customers import services as comptes_services
 from orders.models import Commande
 

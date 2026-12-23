@@ -18,13 +18,14 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from catalog.models import Variante, ZoneLivraison, marche_actif
-from core import limitation
 from core.reseau import ip_client
+from customers import limitation
 from giftcards import services as cartes
 from operations.outbox import mettre_en_file
 from orders import apres_vente
 from orders import services as commandes
 from orders.models import Commande, DemandeSAV, Politique, StatutPaiement, TypeSAV
+from orders.session import memoriser_commande
 from payments import services as paiements
 from payments.fournisseurs import simule
 from payments.models import PaiementSimule, StatutTentative, TentativePaiement
@@ -48,12 +49,6 @@ LIVRAISON_PUBLIQUE = {
     "livree": "delivered",
     "retournee": "returned",  # LOT 04 (R-49) : colis revenu au dépôt ; ni remboursement ni paiement
 }
-
-
-def _memoriser(request, commande):
-    """Mémorise la commande dans la session (reprise après départ vers le prestataire)."""
-    ids = [i for i in request.session.get("commandes", []) if i != str(commande.pk)]
-    request.session["commandes"] = [str(commande.pk), *ids][:5]
 
 
 def _evaluer_promotions(request, lignes, email=""):
@@ -342,7 +337,7 @@ def _commande(request):
             panier_obj.lignes.all().delete()
             request.session.pop("code_promo", None)
             request.session.pop("carte_cadeau", None)
-            _memoriser(request, nouvelle)
+            memoriser_commande(request, nouvelle)
             from affiliation import attribution
 
             attribution.attribuer_depuis_session(request, commande=nouvelle)  # LOT 04 : ne lève jamais
@@ -426,7 +421,7 @@ def _peut_verifier(commande_obj, secondes):
 @require_http_methods(["GET", "POST"])
 def suivi(request, jeton):
     commande_obj = _commande_ou_404(jeton)
-    _memoriser(request, commande_obj)
+    memoriser_commande(request, commande_obj)
     if request.method == "POST":
         action = request.POST.get("action")
         if action == "actualiser" and _peut_verifier(commande_obj, 5):

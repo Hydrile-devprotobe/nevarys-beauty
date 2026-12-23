@@ -15,13 +15,13 @@ from boxes import services as bs
 from boxes.models import Abonnement, FormuleAbonnement
 from catalog import vitrine
 from catalog.models import Nature, Produit, marche_actif
-from core import limitation
-from core.api_catalogue import _image
-from core.api_compte import _valider_adresse
+from customers import limitation
 from customers.api import _corps, _erreur, jeton_requis
 from orders import services as commandes
 from payments import services as paiements
 from storefront.api import representation
+from storefront.api_catalogue import _image
+from storefront.api_compte import _valider_adresse
 
 
 def _fiche(request, produit, marche):
