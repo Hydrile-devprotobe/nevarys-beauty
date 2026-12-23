@@ -345,6 +345,19 @@ class RecuperationTests(Socle):
             self.demander(c, cible)
         self.assertEqual(refus.exception.code, "deux_personnes")
 
+    def test_une_seule_personne_ne_contourne_pas_la_regle_en_changeant_les_roles(self):
+        cible, b, _c = self.trio()
+        equipe.modifier_roles(acteur=b, cible_id=cible.pk, roles=[CATALOGUE])
+        self.assertFalse(self.demander(b, cible))  # rôle retiré : la seconde personne reste exigée
+        equipe.revoquer(acteur=b, cible_id=cible.pk, motif="départ fictif")
+        cible.refresh_from_db()
+        self.assertFalse(cible.peut_enroler_mfa())  # la révocation n'ouvre aucune fenêtre d'enrôlement
+        equipe.modifier_roles(acteur=b, cible_id=cible.pk, roles=[CATALOGUE])
+        equipe.reactiver(acteur=b, cible_id=cible.pk, motif="retour fictif")
+        self.assertFalse(self.demander(b, cible))
+        cible.refresh_from_db()
+        self.assertFalse(cible.peut_enroler_mfa())
+
     def test_demande_caduque(self):
         cible, b, c = self.trio()
         self.demander(b, cible)

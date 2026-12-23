@@ -11,6 +11,7 @@ import time
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.sessions.backends.base import UpdateError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -64,6 +65,21 @@ def de(user):
     return CredentialPasskey.objects.filter(user=user, confirmed=True)
 
 
+def recuperation_a_deux(user):
+    """Deux personnes pour rétablir l'accès : rôle soumis à l'exigence, ou compte ayant DÉJÀ eu une passkey.
+
+    L'historique vient du journal (ajout seul) : retirer un rôle ou révoquer le compte ne permet pas d'agir seul."""
+    return exigee(user) or bool(
+        exigence_active()
+        and AuditEvent.objects.filter(
+            action=AuditEvent.Action.MFA_ACTIVE,
+            cible_type=user._meta.label,
+            cible_id=str(user.pk),
+            details__moyen="passkey",
+        ).exists()
+    )
+
+
 def etape_requise(user):
     """Étape encore due par un compte déjà vérifié : None, « comptes:passkeys » ou « comptes:verification ».
 
@@ -112,7 +128,10 @@ def _ouvrir(request, operation, options, etat):
 def _reprendre(request, operation):
     """Défi à usage unique : retiré de la session et enregistré AVANT tout contrôle de la réponse."""
     ceremonie = request.session.pop(CLE_CEREMONIE, None)
-    request.session.save()
+    try:
+        request.session.save()
+    except UpdateError:  # session fermée entre-temps (déconnexion dans un autre onglet)
+        ceremonie = None
     if (
         not ceremonie
         or ceremonie["operation"] != operation

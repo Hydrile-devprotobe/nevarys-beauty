@@ -377,3 +377,4 @@ R-115  NOUVEAU  Cycles d'import entre applications (13 applications autour de st
 R-116  NOUVEAU  Passkeys non essayées sur appareils réels (Windows Hello, Touch ID, Android, clé USB) : essai humain requis avant exposition.
 R-117  NOUVEAU  Passkeys liées à NEVARYS_WORKSHOP_HOST : un changement de nom d'hôte les invalide toutes (PROCEDURE_PASSKEYS, point 6). Fixer le nom définitif avant l'enrôlement réel.
 R-118  NOUVEAU  Passerelle WORKSHOP vers 1280 px : textes superposés et carte débordante, défaut antérieur à E02 constaté sur la page TOTP existante. Visuel contractuel non modifié ; à traiter en partie 02.
+R-119  NOUVEAU  parcours.json, à la racine : résultat de test généré, versionné depuis le LOT V7 et utilisé par aucun script en lecture. Non supprimé : toute suppression demande l'accord du propriétaire.

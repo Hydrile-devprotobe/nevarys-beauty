@@ -332,14 +332,14 @@ def demande_recuperation(cible):
 def recuperer_acces(*, acteur, cible_id, motif):
     """Réinitialise le second facteur d'un membre. Vrai si c'est fait ; faux si une autre personne doit confirmer.
 
-    E02-B : pour un compte soumis à l'exigence de passkey (Direction, Finance), deux PERSONNES habilitées distinctes
+    E02-B : pour un compte Direction, Finance ou ayant déjà eu une passkey, deux PERSONNES habilitées distinctes
     du titulaire sont nécessaires ; la première demande ne change rien au compte."""
     _exiger_acteur(acteur)
     motif = _motif(motif)
     with transaction.atomic():
         cible = _verrouiller(cible_id)
         _exiger_portee(acteur, cible=cible)
-        if not passkeys.exigee(cible):
+        if not passkeys.recuperation_a_deux(cible):
             mfa.reinitialiser_mfa(cible, acteur=acteur, motif=motif)
             return True
         if memes_personnes(acteur.pk, cible.pk):
@@ -388,7 +388,8 @@ def revoquer(*, acteur, cible_id, motif):
         cible.save(update_fields=["is_active"])
         cible.groups.remove(*Group.objects.filter(name__in=ROLES_ATTRIBUABLES))
         _revoquer_invitations_de(cible, acteur)
-        mfa.reinitialiser_mfa(cible, acteur=acteur, motif=motif)  # ferme aussi les sessions
+        # Ferme aussi les sessions ; aucune fenêtre d'enrôlement : un retour passe par la récupération d'accès.
+        mfa.reinitialiser_mfa(cible, acteur=acteur, motif=motif, ouvrir=False)
         journaliser(
             AuditEvent.Action.EQUIPE,
             acteur=acteur,

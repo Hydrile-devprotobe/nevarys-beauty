@@ -156,3 +156,4 @@ B-32  LEVÉ POUR LES TESTS  PostgreSQL 17 : suite sur 17.12 (PGDG) et topologie 
 B-33  PARTIEL  Valeurs produites par initialiser-recette.sh et compose.prod.yml en recette ; en production, NEVARYS_CLE_LIMITES reste à créer hors dépôt.
 B-34  LEVÉ  Passkeys (E02-B) : autorisées et réalisées (DEC-410 à DEC-412). Reste l'essai sur appareils réels (R-116).
 B-35  OUVERT  Protection de branche et revue CODEOWNERS obligatoire : indisponibles sur l'offre GitHub actuelle pour un dépôt privé.
+B-36  OUVERT  Second facteur des affiliés actifs : aucun n’existe aujourd’hui et aucune politique n’a été validée. Décision du propriétaire requise (facteur, seuil, récupération).

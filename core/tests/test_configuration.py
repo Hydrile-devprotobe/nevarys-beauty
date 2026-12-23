@@ -8,6 +8,7 @@ from pathlib import Path
 
 from django.test import RequestFactory, SimpleTestCase, override_settings
 
+from core.checks import passkeys_exigees
 from core.reseau import ip_client
 
 RACINE = Path(__file__).resolve().parents[2]
@@ -95,6 +96,15 @@ class ProductionTests(SimpleTestCase):
                 for valeur in surcharge.values():  # aucune valeur recopiée dans l'erreur
                     if "mot-de-passe" in valeur or "insecure" in valeur:
                         self.assertNotIn(valeur, resultat.stderr)
+
+    def test_derogation_passkey_motivee_admise_et_signalee(self):
+        motif = {"NEVARYS_PASSKEY_OBLIGATOIRE": "0", "NEVARYS_PASSKEY_DEROGATION": "changement de nom d'hôte, 24 h"}
+        resultat = lancer("nevarys.settings.production", {**PROD_VALIDE, **motif})
+        self.assertEqual(resultat.returncode, 0, resultat.stderr)
+        with override_settings(NEVARYS_ENV="production", NEVARYS_PASSKEY_OBLIGATOIRE=False):
+            self.assertEqual([a.id for a in passkeys_exigees(None)], ["nevarys.W010"])
+        with override_settings(NEVARYS_ENV="production", NEVARYS_PASSKEY_OBLIGATOIRE=True):
+            self.assertEqual(passkeys_exigees(None), [])
 
     def test_production_valide_https_et_cookies_par_hote(self):
         resultat = lancer("nevarys.settings.production", PROD_VALIDE)

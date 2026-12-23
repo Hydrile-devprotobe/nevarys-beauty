@@ -24,8 +24,12 @@ class Command(BaseCommand):
         except User.DoesNotExist as exc:
             raise CommandError("Compte introuvable.") from exc
         operateurs = [" ".join(options[c].split()) for c in ("operateur", "second_operateur")]
-        if passkeys.exigee(user) and (not all(operateurs) or operateurs[0].casefold() == operateurs[1].casefold()):
-            raise CommandError("Compte Direction ou Finance : deux personnes distinctes (--second-operateur).")
+        if passkeys.recuperation_a_deux(user) and (
+            not all(operateurs) or operateurs[0].casefold() == operateurs[1].casefold()
+        ):
+            raise CommandError(
+                "Compte Direction, Finance ou à passkey : deux personnes distinctes (--second-operateur)."
+            )
         libelle = f"ligne de commande ({' et '.join(o for o in operateurs if o)})"
         mfa.reinitialiser_mfa(user, acteur_libelle=libelle[:150], motif=options["motif"])
         self.stdout.write(

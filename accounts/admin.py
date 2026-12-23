@@ -147,7 +147,7 @@ class UserAdmin(BaseUserAdmin):
                     messages.ERROR,
                 )
                 continue
-            if passkeys.exigee(user):  # E02-B : deux personnes, motif saisi
+            if passkeys.recuperation_a_deux(user):  # E02-B : deux personnes, motif saisi
                 texte = _("%(u)s : la récupération exige deux personnes, depuis Équipe et sécurité.")
                 self.message_user(request, texte % {"u": user.email}, messages.ERROR)
                 continue

@@ -78,12 +78,16 @@ def supprimer_sessions(user):
 
 
 @transaction.atomic
-def reinitialiser_mfa(user, acteur=None, acteur_libelle="", motif=""):
+def reinitialiser_mfa(user, acteur=None, acteur_libelle="", motif="", ouvrir=True):
     """Récupération contrôlée : appareils supprimés, sessions fermées,
     nouvelle fenêtre d'enrôlement, événement tracé."""
     for appareil in devices_for_user(user, confirmed=None):
         appareil.delete()
-    ouvrir_fenetre_enrolement(user)
+    if ouvrir:
+        ouvrir_fenetre_enrolement(user)
+    else:
+        user.mfa_enrolement_jusqu_a = None
+        user.save(update_fields=["mfa_enrolement_jusqu_a"])
     supprimer_sessions(user)
     journaliser(
         AuditEvent.Action.MFA_REINITIALISE, acteur=acteur, acteur_libelle=acteur_libelle, cible=user, motif=motif[:200]

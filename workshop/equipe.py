@@ -55,7 +55,7 @@ def securite(request):
             "codes": mfa.codes_restants(u),
             "passkeys": passkeys.de(u).count(),
             "passkey_exigee": passkeys.exigee(u),
-            "recuperation": gestion.demande_recuperation(u) if passkeys.exigee(u) else None,
+            "recuperation": gestion.demande_recuperation(u) if passkeys.recuperation_a_deux(u) else None,
         }
         for u in User.objects.filter(is_staff=True).prefetch_related("groups").order_by("-is_active", "email")
     ]
