@@ -61,10 +61,11 @@ def compter(portee, valeur, fenetre):
     cle = _cle(portee, valeur)
     maintenant = timezone.now()
     with transaction.atomic():
-        try:
-            ligne, _c = LimiteAffilie.objects.select_for_update().get_or_create(cle=cle, defaults={"debut": maintenant})
-        except IntegrityError:
-            ligne = LimiteAffilie.objects.select_for_update().get(cle=cle)
+        while True:  # un essai réussi peut supprimer la ligne entre son insertion et son verrouillage
+            LimiteAffilie.objects.bulk_create([LimiteAffilie(cle=cle, debut=maintenant)], ignore_conflicts=True)
+            ligne = LimiteAffilie.objects.select_for_update().filter(cle=cle).first()
+            if ligne is not None:
+                break
         if maintenant - ligne.debut > fenetre:
             ligne.compteur, ligne.debut = 0, maintenant
         ligne.compteur += 1

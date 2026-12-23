@@ -160,3 +160,4 @@ LOT E02 PARTIE 01 V02 (2026-12-23)
   + second facteur des affiliés (TOTP, codes de secours), migration affiliation 0004 ; plafond optionnel de commandes impayées
   ~ modules déplacés de core vers storefront et customers sans changement de route ni de permission ; limitations atomiques ; usage unique des passkeys
   - parcours.json ; valeurs par défaut de la VM dans les workflows
+E02 V02  Défaut corrigé : le compteur de limite des affiliés (affiliation/comptes.py, depuis le LOT 04) pouvait renvoyer une erreur serveur quand un essai réussi supprimait la ligne pendant une requête simultanée. Trouvé par la suite complète ; test : affiliation/tests/test_compteur.py. Aucun contournement de la limite.
