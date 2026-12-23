@@ -131,3 +131,4 @@ B-26  OUVERT  Fichier PROMPT_MASTER_LOT_R2_FINAL_REFINEMENT_VISUAL_EXCELLENCE_NE
 B-27  OUVERT  Validation comparative des 24 interfaces par le propriétaire ; arbitrage des écarts (ECARTS_ET_ARBITRAGES_V03.md) ; médias sources et droits des découpes ; autorisation de recomposer les 16 interfaces restantes. B-25 inchangé.
 B-28  OUVERT  Validation explicite de B01 et réponses aux arbitrages A1–A14 avant B02 ; médias sources du hero, du portrait et des visuels décoratifs.
 B-29  OUVERT  Validation explicite de B02 et réponses aux arbitrages B2-1 à B2-10 avant B03 ; autorisation éventuelle d'une pagination serveur et d'une lecture agrégée des avis.
+B-30  OUVERT  E02-A : CI distante finale de la branche de travail non exécutée (aucun push autorisé) ; retrait des défauts VM (deploiement-vm.yml:104-105) bloqué tant que VM_HOTE et VM_UTILISATEUR ne sont pas confirmés comme variables de configuration.
