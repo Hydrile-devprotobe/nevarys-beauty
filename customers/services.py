@@ -6,15 +6,18 @@ HMAC) ; les essais sont bornés par code et par fenêtre ; chaque changement de 
 
 import hashlib
 import hmac
+import math
 import secrets
+from dataclasses import dataclass
 from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError, transaction
+from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
 
 from operations.models import AuditEvent, journaliser
@@ -46,37 +49,115 @@ _FAUX_HACHAGE = make_password("nevarys-hachage-factice")
 # --- Limitation (fenêtre fixe, en base) ---------------------------------------------
 
 
-def _cle_limite(portee, valeur):
-    return hashlib.sha256(f"{portee}:{valeur}".encode()).hexdigest()[:40]
+# E02-A A02 : empreintes HMAC-SHA-256 à clé dédiée (pseudonymisation des identifiants, jamais d'IP en clair),
+# lecture seule des compteurs précédents pendant une rotation ou une transition, opération atomique verrouillée.
+# Une empreinte n'est pas une anonymisation : elle reste une donnée personnelle à protéger.
+
+CONTEXTE_CLE_LIMITES = b"nevarys/limites/v1"
+DELAI_VERROU_LIMITES = "2s"  # au-delà, la décision est indisponible (503), jamais accordée par défaut
+
+
+class LimiteIndisponible(Exception):
+    """Compteurs inaccessibles (délai de verrou dépassé ou erreur de base) : aucune décision n'est prise."""
+
+
+@dataclass(frozen=True)
+class DecisionLimite:
+    autorise: bool
+    compteur: int
+    reessai_s: int
+
+
+def _cle_courante_limites():
+    saisie = settings.NEVARYS_CLE_LIMITES
+    if saisie:
+        return saisie.encode()
+    # Repli : clé dérivée de SECRET_KEY avec un contexte propre (séparation des usages).
+    return hmac.new(settings.SECRET_KEY.encode(), CONTEXTE_CLE_LIMITES, hashlib.sha256).digest()
+
+
+def _heritage_actif():
+    jusqu = parse_datetime(settings.NEVARYS_LIMITES_HERITAGE_JUSQU or "")
+    return jusqu is not None and timezone.now() < jusqu
+
+
+def _cles_de_lecture(portee, valeur):
+    """Clés de lignes à consulter. La première est la courante (seule écrite) ; les suivantes sont lues seulement :
+    clé précédente pendant une rotation, empreinte SHA-256 héritée pendant la transition (fenêtre bornée)."""
+    message = f"{portee}:{valeur}".encode()
+    cles = [hmac.new(_cle_courante_limites(), message, hashlib.sha256).hexdigest()[:64]]
+    if settings.NEVARYS_CLE_LIMITES_PRECEDENTE:
+        cles.append(
+            hmac.new(settings.NEVARYS_CLE_LIMITES_PRECEDENTE.encode(), message, hashlib.sha256).hexdigest()[:64]
+        )
+    if _heritage_actif():
+        cles.append(hashlib.sha256(message).hexdigest()[:40])
+    return cles
+
+
+def _echue(ligne, maintenant, fenetre):
+    return maintenant - ligne.debut > fenetre
+
+
+def _reessai(ligne, maintenant, fenetre):
+    restant = (ligne.debut + fenetre - maintenant).total_seconds()
+    return max(1, math.ceil(restant))
+
+
+def _operer(cle, maintenant, fenetre, maximum):
+    """Une transaction, un verrou de ligne : vérifie la fenêtre, refuse sans écrire si le plafond est atteint,
+    sinon incrémente. maximum=None : incrément seul (compatibilité de compter)."""
+    with transaction.atomic():
+        with connection.cursor() as curseur:
+            curseur.execute(f"SET LOCAL lock_timeout = '{DELAI_VERROU_LIMITES}'")
+        LimiteClient.objects.bulk_create([LimiteClient(cle=cle, debut=maintenant)], ignore_conflicts=True)
+        ligne = LimiteClient.objects.select_for_update().get(cle=cle)
+        reinitialisee = _echue(ligne, maintenant, fenetre)
+        if reinitialisee:
+            ligne.compteur, ligne.debut = 0, maintenant
+        if maximum is not None and ligne.compteur >= maximum:
+            if reinitialisee:
+                ligne.save(update_fields=["compteur", "debut"])
+            return DecisionLimite(False, ligne.compteur, _reessai(ligne, maintenant, fenetre))
+        ligne.compteur += 1
+        ligne.save(update_fields=["compteur", "debut"])
+        return DecisionLimite(True, ligne.compteur, 0)
+
+
+def consommer(portee, valeur, maximum, fenetre):
+    """Vérifie puis incrémente, de façon atomique. Un refus n'écrit rien. Lève LimiteIndisponible si le stockage
+    ne répond pas dans le délai de verrou."""
+    maintenant = timezone.now()
+    cles = _cles_de_lecture(portee, valeur)
+    try:
+        for cle in cles[1:]:  # précédentes et héritée : lecture seule
+            ligne = LimiteClient.objects.filter(cle=cle).first()
+            if ligne is not None and not _echue(ligne, maintenant, fenetre) and ligne.compteur >= maximum:
+                return DecisionLimite(False, ligne.compteur, _reessai(ligne, maintenant, fenetre))
+        return _operer(cles[0], maintenant, fenetre, maximum)
+    except DatabaseError as exc:
+        raise LimiteIndisponible(portee) from exc
 
 
 def limite_atteinte(portee, valeur, maximum, fenetre):
-    ligne = LimiteClient.objects.filter(cle=_cle_limite(portee, valeur)).first()
-    if ligne is None or timezone.now() - ligne.debut > fenetre:
-        return False
-    return ligne.compteur >= maximum
+    maintenant = timezone.now()
+    for cle in _cles_de_lecture(portee, valeur):
+        ligne = LimiteClient.objects.filter(cle=cle).first()
+        if ligne is not None and not _echue(ligne, maintenant, fenetre) and ligne.compteur >= maximum:
+            return True
+    return False
 
 
 def compter(portee, valeur, fenetre):
-    """Incrémente le compteur (atomique) en rouvrant la fenêtre si elle est échue. Retourne la nouvelle valeur."""
-    cle = _cle_limite(portee, valeur)
-    maintenant = timezone.now()
-    with transaction.atomic():
-        try:
-            ligne, _cree = LimiteClient.objects.select_for_update().get_or_create(
-                cle=cle, defaults={"debut": maintenant}
-            )
-        except IntegrityError:
-            ligne = LimiteClient.objects.select_for_update().get(cle=cle)
-        if maintenant - ligne.debut > fenetre:
-            ligne.compteur, ligne.debut = 0, maintenant
-        ligne.compteur += 1
-        ligne.save(update_fields=["compteur", "debut"])
-        return ligne.compteur
+    """Incrémente le compteur courant en rouvrant la fenêtre si elle est échue. Retourne la nouvelle valeur."""
+    try:
+        return _operer(_cles_de_lecture(portee, valeur)[0], timezone.now(), fenetre, None).compteur
+    except DatabaseError as exc:
+        raise LimiteIndisponible(portee) from exc
 
 
 def reinitialiser_limite(portee, valeur):
-    LimiteClient.objects.filter(cle=_cle_limite(portee, valeur)).delete()
+    LimiteClient.objects.filter(cle__in=_cles_de_lecture(portee, valeur)).delete()
 
 
 def _fenetre_connexion():

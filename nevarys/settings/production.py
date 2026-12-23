@@ -100,6 +100,20 @@ elif NEVARYS_ENV == "production":
 if NEVARYS_MEDIA_ROOT.resolve() == NEVARYS_MEDIA_PUBLIC_ROOT.resolve():  # noqa: F405
     _erreurs.append("NEVARYS_MEDIA_ROOT et NEVARYS_MEDIA_PUBLIC_ROOT doivent être distincts.")
 
+# E02-A A02 : la limitation de débit ne se désactive pas en production (aucun interrupteur effectif) ; la clé HMAC
+# dédiée, si elle est fournie, doit être assez longue ; une clé précédente exige une clé courante.
+if not NEVARYS_LIMITES_ACTIVES:  # noqa: F405
+    _erreurs.append("NEVARYS_LIMITES_ACTIVES=0 est refusé en production : la limitation de débit est obligatoire.")
+NEVARYS_LIMITES_ACTIVES = True
+if not NEVARYS_CLE_LIMITES:  # noqa: F405
+    _erreurs.append(
+        "NEVARYS_CLE_LIMITES est obligatoire en production (clé HMAC dédiée, variable d'environnement hors dépôt)."
+    )
+elif len(NEVARYS_CLE_LIMITES) < 32:  # noqa: F405
+    _erreurs.append("NEVARYS_CLE_LIMITES doit contenir au moins 32 caractères (clé HMAC dédiée).")
+if NEVARYS_CLE_LIMITES_PRECEDENTE and not NEVARYS_CLE_LIMITES:  # noqa: F405
+    _erreurs.append("NEVARYS_CLE_LIMITES_PRECEDENTE n'a de sens qu'avec NEVARYS_CLE_LIMITES.")
+
 if _erreurs:
     raise ImproperlyConfigured("Configuration de production invalide :\n- " + "\n- ".join(_erreurs))
 

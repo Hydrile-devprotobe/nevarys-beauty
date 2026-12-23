@@ -132,3 +132,7 @@ B-27  OUVERT  Validation comparative des 24 interfaces par le propriétaire ; ar
 B-28  OUVERT  Validation explicite de B01 et réponses aux arbitrages A1–A14 avant B02 ; médias sources du hero, du portrait et des visuels décoratifs.
 B-29  OUVERT  Validation explicite de B02 et réponses aux arbitrages B2-1 à B2-10 avant B03 ; autorisation éventuelle d'une pagination serveur et d'une lecture agrégée des avis.
 B-30  OUVERT  E02-A : CI distante finale de la branche de travail non exécutée (aucun push autorisé) ; retrait des défauts VM (deploiement-vm.yml:104-105) bloqué tant que VM_HOTE et VM_UTILISATEUR ne sont pas confirmés comme variables de configuration.
+
+--- E02-A A02 (2026-12-19) ---
+B-31  OUVERT  Validation du proxy réel (Caddy, X-Forwarded-For, accès direct au service web) sur une instance de recette : non réalisée en A02 (R-97). Requiert une instance autorisée.
+B-30  OUVERT  Inchangé en A02 : CI distante non exécutée (aucun push autorisé) ; défauts VM de deploiement-vm.yml.

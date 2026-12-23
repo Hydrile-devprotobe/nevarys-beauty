@@ -14,7 +14,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from catalog.models import ZoneLivraison, marche_actif
-from core.reseau import ip_client
+from core.reseau import cle_adresse
 from customers import services
 from customers.api import _corps, _erreur, client_json, jeton_requis
 from customers.models import AdresseClient, Client, ObjetCode, TypeConsentement
@@ -51,11 +51,15 @@ def _adresse_json(a):
 
 
 def _anonyme_limite(request, portee, maximum, fenetre=timedelta(hours=1)):
-    """Limitation par adresse IP ; retourne True si la requête doit être refusée."""
-    if services.limite_atteinte(portee, ip_client(request), maximum, fenetre):
+    """Limitation par adresse IP (E02-A A02 : vérification et incrément atomiques, IPv6 en /64, aucun repli sur l'IP
+    du proxy). Retourne True si la requête doit être refusée. Un stockage indisponible refuse par sécurité."""
+    adresse = cle_adresse(request)
+    if adresse is None:
         return True
-    services.compter(portee, ip_client(request), fenetre)
-    return False
+    try:
+        return not services.consommer(portee, adresse, maximum, fenetre).autorise
+    except services.LimiteIndisponible:
+        return True
 
 
 # --- Configuration publique ------------------------------------------------------------------------

@@ -18,6 +18,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from catalog.models import marche_actif
+from core import limitation
 from customers import services as services_clients
 from orders import services as commandes
 from orders.models import Commande, StatutPaiement
@@ -91,6 +92,11 @@ def _lire(corps):
 @never_cache
 @require_POST
 def creer(request):
+    # E02-A A02 : limitation avant tout travail (adresse client et jeton) puis, une fois le corps lu, par courriel de
+    # contact. Politique « ferme » : sans compteur fiable, la commande n'est pas créée (503).
+    refus = limitation.verifier(request, "creer", identites=limitation.identites_jeton(request, "creer"))
+    if refus is not None:
+        return refus
     cle = request.headers.get("Idempotency-Key", "").strip()
     if not 8 <= len(cle) <= 100:
         return _erreur(422, "idempotency_key_required")
@@ -99,6 +105,17 @@ def creer(request):
         demandes, coordonnees, total_attendu = _lire(corps)
     except (ValueError, KeyError, TypeError):
         return _erreur(422, "invalid_body")
+    client_declare = corps.get("customer") if isinstance(corps.get("customer"), dict) else {}
+    courriel = str(client_declare.get("email", "")).strip().lower()
+    if courriel:
+        refus = limitation.verifier(
+            request,
+            "creer",
+            identites=[("contact", limitation.pseudonyme(courriel), settings.NEVARYS_DEBIT["creer"]["contact"])],
+            ip=False,
+        )
+        if refus is not None:
+            return refus
     if corps.get("acceptedTerms") is not True:  # même exigence que la case CGV du web
         return _erreur(422, "terms_required", message="Acceptez les conditions de vente.", fields=["acceptedTerms"])
     client = services_clients.client_par_jeton(_jeton_porteur(request))

@@ -280,6 +280,26 @@ NEVARYS_CLIENT_OTP_ESSAIS = env_int("NEVARYS_CLIENT_OTP_ESSAIS", 5)
 NEVARYS_CLIENT_CONNEXION_ECHECS_MAX = env_int("NEVARYS_CLIENT_CONNEXION_ECHECS_MAX", 5)
 NEVARYS_CLIENT_CONNEXION_FENETRE_MIN = env_int("NEVARYS_CLIENT_CONNEXION_FENETRE_MIN", 15)
 NEVARYS_CLIENT_INACTIVITE_MINUTES = env_int("NEVARYS_CLIENT_INACTIVITE_MINUTES", 60)
+
+# --- Limitation de débit (E02-A A02) -------------------------------------------------------
+# Clé HMAC dédiée (≥ 32 octets en production, générée hors dépôt, jamais versionnée). Vide : repli dérivé de
+# SECRET_KEY avec un contexte propre (dev, test, recette). Rotation : NEVARYS_CLE_LIMITES devient la nouvelle clé,
+# l'ancienne passe dans NEVARYS_CLE_LIMITES_PRECEDENTE (lecture seule) pendant au moins la plus longue fenêtre.
+NEVARYS_CLE_LIMITES = env("NEVARYS_CLE_LIMITES", "")
+NEVARYS_CLE_LIMITES_PRECEDENTE = env("NEVARYS_CLE_LIMITES_PRECEDENTE", "")
+# Compteurs à empreinte SHA-256 héritée : lecture seule jusqu'à cette date (ISO 8601 avec fuseau), puis ignorés.
+NEVARYS_LIMITES_HERITAGE_JUSQU = env("NEVARYS_LIMITES_HERITAGE_JUSQU", "")
+# Ne peut être désactivée en production (forcée à True dans production.py). Usage de test uniquement ailleurs.
+NEVARYS_LIMITES_ACTIVES = env_bool("NEVARYS_LIMITES_ACTIVES", True)
+# Seuils EXPÉRIMENTAUX (E01-H, approuvés « pour expérimentation » le 2026-12-19, A-F5) : fenêtre fixe en minutes.
+# Non approuvés pour la production ; à calibrer par mesure dans un environnement isolé (voir rapport A02).
+NEVARYS_DEBIT = {
+    "devis": {"fenetre_min": 10, "ip": 120, "jeton": 60, "politique": "ouvert"},
+    "box_valider": {"fenetre_min": 10, "ip": 120, "jeton": 60, "politique": "ouvert"},
+    "creer": {"fenetre_min": 10, "ip": 30, "jeton": 10, "contact": 10, "politique": "ferme"},
+    "commande": {"fenetre_min": 10, "ip": 30, "session": 10, "politique": "ferme"},
+}
+
 # LOT 04 : espace affilié (identité distincte des clients et de WORKSHOP). Paramètres pilotes, non définitifs.
 NEVARYS_AFFILIE_ECHECS_MAX = env_int("NEVARYS_AFFILIE_ECHECS_MAX", 5)
 NEVARYS_AFFILIE_FENETRE_MIN = env_int("NEVARYS_AFFILIE_FENETRE_MIN", 15)

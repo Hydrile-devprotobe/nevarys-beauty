@@ -18,6 +18,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from catalog.models import Variante, ZoneLivraison, marche_actif
+from core import limitation
 from core.reseau import ip_client
 from giftcards import services as cartes
 from operations.outbox import mettre_en_file
@@ -242,6 +243,19 @@ def _valeurs_initiales(client, adresses_client, adresse_id):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def commande(request):
+    if request.method == "POST":  # E02-A A02 : seule la soumission de commande est comptée (affichage libre)
+        identites = []
+        if request.session.session_key:
+            identites.append(
+                (
+                    "session",
+                    limitation.pseudonyme(request.session.session_key),
+                    settings.NEVARYS_DEBIT["commande"]["session"],
+                )
+            )
+        refus = limitation.verifier(request, "commande", identites=identites, html=True)
+        if refus is not None:
+            return refus
     marche = marche_actif()
     panier_obj = commandes.panier_de_session(request.session)
     lignes = commandes.lignes_du_panier(panier_obj, marche)

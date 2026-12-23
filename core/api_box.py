@@ -15,6 +15,7 @@ from boxes import services as bs
 from boxes.models import Abonnement, FormuleAbonnement
 from catalog import vitrine
 from catalog.models import Nature, Produit, marche_actif
+from core import limitation
 from core.api_catalogue import _image
 from core.api_compte import _valider_adresse
 from customers.api import _corps, _erreur, jeton_requis
@@ -113,6 +114,9 @@ def box(request, slug):
 @require_http_methods(["POST"])
 def box_valider(request, slug):
     """Validation du configurateur : exactement `choose` articles parmi les options, stock compris."""
+    refus = limitation.verifier(request, "box_valider", identites=limitation.identites_jeton(request, "box_valider"))
+    if refus is not None:
+        return refus
     marche = marche_actif()
     produit = Produit.objects.vendus(marche).filter(slug=slug, nature=Nature.BOX).first()
     donnees = _corps(request)
