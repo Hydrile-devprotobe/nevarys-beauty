@@ -42,24 +42,26 @@ jobs:
       id-token: write   # jeton OIDC échangé contre un accès court à Google Cloud
     environment: publication
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
       - id: gcp
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed  # v2.1.13
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_SA_PUBLICATION }}
           token_format: access_token
           access_token_lifetime: 900s
       - name: Connexion au registre (jeton de 15 min)
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9  # v3.7.0
         with:
           registry: ${{ vars.GAR_REGISTRE }}
           username: oauth2accesstoken
           password: ${{ steps.gcp.outputs.access_token }}
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f  # v3.12.0
       - id: image
         name: Construction et publication (runtime)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8  # v6.19.2
         with:
           context: .
           target: runtime
@@ -73,12 +75,18 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
       - name: Fiche de release
+        env:
+          MOTIF: ${{ inputs.motif || github.ref_name }}  # saisie libre : jamais interpolée dans le script
+          REFERENCE: ${{ github.ref_name }}
+          IMAGE_PUBLIEE: ${{ vars.GAR_IMAGE }}@${{ steps.image.outputs.digest }}
         run: |
-          cat > release.json <<JSON
-          {"image": "${{ vars.GAR_IMAGE }}@${{ steps.image.outputs.digest }}",
-           "revision": "${{ github.sha }}", "ref": "${{ github.ref_name }}",
-           "motif": "${{ inputs.motif || github.ref_name }}", "publie_le": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"}
-          JSON
+          python3 - <<'PY' > release.json
+          import datetime, json, os
+          print(json.dumps({"image": os.environ["IMAGE_PUBLIEE"], "revision": os.environ["GITHUB_SHA"],
+                            "ref": os.environ["REFERENCE"], "motif": os.environ["MOTIF"],
+                            "publie_le": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")},
+                           ensure_ascii=False))
+          PY
           {
             echo "### Image publiée"
             echo
@@ -90,7 +98,7 @@ jobs:
             echo "sudo /opt/nevarys/deploy/scripts/deployer.sh ${{ vars.GAR_IMAGE }}@${{ steps.image.outputs.digest }} --sauvegarde"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: release-${{ github.sha }}
           path: release.json

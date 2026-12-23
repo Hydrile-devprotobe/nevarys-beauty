@@ -27,8 +27,10 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: "22"
           cache: npm
@@ -41,9 +43,11 @@ jobs:
     name: Déploiement (Compose, Caddy, scripts)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
       - name: Scripts d'exploitation (shellcheck)
-        run: shellcheck -x -S warning deploy/scripts/*.sh
+        run: shellcheck -x -S warning deploy/scripts/*.sh scripts/e02/*.sh
       - name: Compose de production
         run: |
           mkdir -p "$RUNNER_TEMP/etc"
@@ -58,6 +62,8 @@ jobs:
             -e NEVARYS_BEAUTY_HOST=boutique.ci.nevarys.cm -e NEVARYS_WORKSHOP_HOST=atelier.ci.nevarys.cm \
             -e NEVARYS_TLS_MODE=internal -e NEVARYS_JETON_CONTROLE=ci \
             caddy:2.10-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Accès restreint réellement appliqué par Caddy (défaut fermé)
+        run: scripts/e02/verifier_acces_caddy.sh
 
   tests:
     name: Tests (PostgreSQL 17)
@@ -77,11 +83,13 @@ jobs:
       DATABASE_URL: postgres://nevarys:nevarys-ci@localhost:5432/nevarys
       DJANGO_SETTINGS_MODULE: nevarys.settings.test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6.8.0
         with:
           version: ${{ env.UV_VERSION }}
       - name: Dépendances (lockfile figé)
@@ -121,16 +129,18 @@ jobs:
       DATABASE_URL: postgres://nevarys:nevarys-ci@localhost:5432/nevarys
       DJANGO_SETTINGS_MODULE: nevarys.settings.local
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6.8.0
         with:
           version: ${{ env.UV_VERSION }}
       - name: Dépendances Python (lockfile figé)
         run: uv sync --frozen
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: "22"
           cache: npm
@@ -149,7 +159,7 @@ jobs:
         run: tail -80 /tmp/nevarys-parcours-serveur.log || true
       - name: Captures
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: captures-parcours-lot02
           path: ${{ runner.temp }}/captures
@@ -172,7 +182,9 @@ jobs:
           --health-cmd "pg_isready -U nevarys -d nevarys"
           --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
       - name: Construction de l'image runtime
         run: docker build --target runtime --tag nevarys:ci .
       - name: Démarrage refusé sans configuration
@@ -207,7 +219,7 @@ jobs:
           docker inspect -f 'Santé : {{.State.Health.Status}}' web
       - name: Recette HTTP (hôtes, sondes, HTTPS, cookies, catalogue, achat, campagnes)
         run: python3 scripts/verifier_http.py --production --catalogue --achat --campagnes --beauty boutique.ci.nevarys.cm --workshop atelier.ci.nevarys.cm
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: "22"
           cache: npm
