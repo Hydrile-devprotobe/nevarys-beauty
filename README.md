@@ -250,7 +250,7 @@ docker run -d --name nevarys-prod --network host --env-file prod.env nevarys:loc
 python3 scripts/verifier_http.py --production --beauty <hôte BEAUTY de prod.env> --workshop <hôte WORKSHOP de prod.env>
 ```
 
-`prod.env` contient `DJANGO_SECRET_KEY`, `NEVARYS_BEAUTY_HOST`, `NEVARYS_WORKSHOP_HOST` et `DATABASE_URL` ; il ne doit pas être commité. Le script contrôle les deux hôtes, le refus d’un hôte inattendu, les sondes, l’absence de routes staff sur BEAUTY, la protection de WORKSHOP, les cookies `__Host-` en `Secure`, HSTS et la redirection HTTPS.
+`prod.env` contient `DJANGO_SECRET_KEY`, `NEVARYS_CLE_LIMITES` (32 caractères au moins, différente de la précédente), `NEVARYS_BEAUTY_HOST`, `NEVARYS_WORKSHOP_HOST`, `DATABASE_URL` et, sans proxy devant Gunicorn, `NEVARYS_PROXY_COUNT=0` ; il ne doit pas être commité. Le script contrôle les deux hôtes, le refus d’un hôte inattendu, les sondes, l’absence de routes staff sur BEAUTY, la protection de WORKSHOP, les cookies `__Host-` en `Secure`, HSTS et la redirection HTTPS.
 
 La [CI](.github/workflows/ci.yml) exécute sur PostgreSQL 17 :
 

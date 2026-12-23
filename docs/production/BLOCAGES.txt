@@ -151,7 +151,7 @@ B-33  OUVERT  REC-02 : valeurs de déploiement hors dépôt (NEVARYS_CLE_LIMITES
 
 --- LOT E02, PARTIE 01 (2026-12-23) ---
 B-30  PARTIEL  CI distante exécutée et verte sur 760fc9a (REC-02). Reste ouvert : défauts VM_HOTE et VM_UTILISATEUR des workflows ; la présence des variables GitHub n'est pas lisible depuis cet environnement (API refusée).
-B-31  PARTIEL  Topologie de production répétée en local avec le vrai Caddy, Docker et PostgreSQL 17 (33 contrôles sur 33) : falsification de X-Forwarded-For, contournement de Caddy, accès restreint, retour arrière. Reste ouvert : instance réelle, certificat public, IPv6.
+B-31  PARTIEL  Topologie de production répétée en local avec le vrai Caddy, Docker et PostgreSQL 17 (42 contrôles sur 42) : falsification de X-Forwarded-For, contournement de Caddy, accès restreint, retour arrière. Reste ouvert : instance réelle, certificat public, IPv6.
 B-32  LEVÉ POUR LES TESTS  PostgreSQL 17 : suite sur 17.12 (PGDG) et topologie sur l'image postgres:17-alpine de production.
 B-33  PARTIEL  Valeurs produites par initialiser-recette.sh et compose.prod.yml en recette ; en production, NEVARYS_CLE_LIMITES reste à créer hors dépôt.
 B-34  OUVERT  Passkeys (E02-B) : bibliothèque WebAuthn et migration additive CredentialPasskey soumises à l'arbitrage du propriétaire (A-F1, A-F9).

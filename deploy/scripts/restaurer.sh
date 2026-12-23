@@ -63,6 +63,8 @@ etape "pg_restore terminé"
 cat > "$TRAVAIL/verif.env" <<ENV
 NEVARYS_ENV=recette
 DJANGO_SECRET_KEY=$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 60)
+NEVARYS_CLE_LIMITES=$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 60)
+NEVARYS_PROXIES_APPROUVES=127.0.0.1
 NEVARYS_BEAUTY_HOST=boutique.restauration.nevarys.cm
 NEVARYS_WORKSHOP_HOST=atelier.restauration.nevarys.cm
 DATABASE_URL=postgres://nevarys:${MDP}@${PROJET}-db:5432/nevarys
