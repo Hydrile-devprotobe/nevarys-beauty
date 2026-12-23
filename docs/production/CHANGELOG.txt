@@ -155,3 +155,8 @@ LOT R2 V04 — B02 corrections après « Corriger B02 » (2026-12-17)
 
 LOT R2 V04 — B02 corrections par 5 blocs (2026-12-17)
   ~ nv4-b02.css (en-tête, titre/tuiles, filtres/tri, cartes, pagination, barre basse, fond ; grille fluide 1101-1223 px ; contrastes), boutique.html et base.html (balisage de présentation, sprites) ; dossier B02 régénéré. Aucune migration, route, permission ni dépendance.
+
+LOT E02 PARTIE 01 V02 (2026-12-23)
+  + second facteur des affiliés (TOTP, codes de secours), migration affiliation 0004 ; plafond optionnel de commandes impayées
+  ~ modules déplacés de core vers storefront et customers sans changement de route ni de permission ; limitations atomiques ; usage unique des passkeys
+  - parcours.json ; valeurs par défaut de la VM dans les workflows

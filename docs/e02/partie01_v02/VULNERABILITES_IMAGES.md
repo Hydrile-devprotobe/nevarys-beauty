@@ -57,8 +57,11 @@ atteignables qu'après une première prise d'exécution dans le conteneur. **Les
 
 ### Migration Debian 13 (essai local)
 
-Construction réussie avec `--build-arg PYTHON_IMAGE=python:3.13-slim-trixie`, sans changer le `Dockerfile`. Résultats
-des tests et de la topologie : voir le rapport. **Aucune image de production n'est modifiée** : arbitrage demandé.
+Construction réussie avec `--build-arg PYTHON_IMAGE=python:3.13-slim-trixie`, sans changer le `Dockerfile`. Suite
+complète exécutée DANS l'image sur PostgreSQL 17 (commit `9b38a98`) : 1 847 tests, 1 845 réussis du premier coup ;
+les 2 erreurs lisaient des fichiers exclus de l'image (`.github`, `mobile`) et passent une fois ces fichiers montés.
+Couverture non mesurée dans l'image. Topologie : voir le rapport. **Aucune image de production n'est modifiée** :
+arbitrage demandé.
 
 ### Non couvert
 
