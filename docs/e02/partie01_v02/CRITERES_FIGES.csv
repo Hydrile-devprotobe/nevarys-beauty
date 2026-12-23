@@ -1,0 +1,130 @@
+unite;critere;sous_critere;poids;coefficient_V01;condition_V02_figee
+A01;Cybersécurité et Zero Trust;Environnement isolé, données fictives, aucune production;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A01;Cybersécurité et Zero Trust;Routes, permissions et exemptions CSRF recomptées, écarts expliqués;12;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A01;Cybersécurité et Zero Trust;Vulnérabilités de la référence relevées;8;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A01;Fiabilité fonctionnelle;Écarts expliqués : routes 475 → 476, 36 permissions, 76 attribuées, 35 exemptions;11;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A01;Fiabilité fonctionnelle;Couples d'API mobile recomptés et résolus contre Django;4;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A01;Architecture et code;Versions et fichiers de verrouillage réels relevés;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A01;Tests et non-régression;Référence rejouée sur PostgreSQL 17 (1 743 tests);12;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A01;Tests et non-régression;Couverture de la référence mesurée localement;3;0;"1 seulement avec la preuve réelle demandée ; aucun 0,5 (inchangé depuis V01)."
+A01;Performances;Durées et débit de la référence mesurés;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A01;Résilience et sauvegardes;Référence restaurable depuis un bundle;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A01;Documentation;Écarts et statuts consignés;5;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A02;Cybersécurité et Zero Trust;429 à travers Caddy réel sur 3 routes, X-Forwarded-For falsifié;9;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A02;Cybersécurité et Zero Trust;4e route (commande web) à travers Caddy réel;3;0,5;1 : refus juste après le plafond, mesuré à travers Caddy. 0,5 : tests Django seuls.
+A02;Cybersécurité et Zero Trust;Panne : refus 503, jamais d'ouverture;9;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A02;Cybersécurité et Zero Trust;Clés HMAC, aucune adresse IP brute, rotation contrôlée;9;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A02;Fiabilité fonctionnelle;Usage légitime servi sous le seuil;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A02;Fiabilité fonctionnelle;Seuils confrontés à un trafic réel (CGNAT);5;0;"1 seulement avec la preuve réelle demandée ; aucun 0,5 (inchangé depuis V01)."
+A02;Architecture et code;Compteur atomique, budget borné, ordre des verrous;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A02;Tests et non-régression;89 tests de limitation, concurrence réelle comprise;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A02;Performances;Charge avant/après, 8 processus, 25 000 identités;6;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A02;Performances;Charge sur matériel représentatif;4;0;"1 seulement avec la preuve réelle demandée ; aucun 0,5 (inchangé depuis V01)."
+A02;Résilience et sauvegardes;Compteurs conservés après retour arrière d'image;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A02;Documentation;Procédure de rotation et de panne;5;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A03;Cybersécurité et Zero Trust;Idempotence, aucun appel opérateur;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A03;Cybersécurité et Zero Trust;Isolation client et commande;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A03;Cybersécurité et Zero Trust;Abus de réservation : plafond d'impayés par contact;10;0,5;1 : protection ACTIVE, valeur approuvée par le propriétaire, tests anonyme, connecté et concurrent. 0,5 : codée et testée mais inactive ou valeur non approuvée.
+A03;Fiabilité fonctionnelle;Aucune survente, aucun stock négatif, aucune double libération;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A03;Architecture et code;Ordre des verrous vérifié, aucun interblocage;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A03;Tests et non-régression;6 scénarios concurrents ajoutés, PostgreSQL réel;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A03;Performances;Commandes simultanées mesurées, même article;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A03;Résilience et sauvegardes;Annulation atomique et libération unique;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A03;Documentation;Cycle de vie et règles consignés;5;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A04;Cybersécurité et Zero Trust;34 références d'actions épinglées par SHA relevé chez l'éditeur;12;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A04;Cybersécurité et Zero Trust;Permissions minimales, injection fermée, identifiants non persistants;12;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A04;Cybersécurité et Zero Trust;Protection de branche et revue obligatoire;6;0;"1 : imposée par GitHub. 0 sinon ; un contrôle compensatoire ne rapporte rien."
+A04;Fiabilité fonctionnelle;CI verte sur le commit final exact;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A04;Architecture et code;Publication et déploiement isolés et manuels;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A04;Tests et non-régression;Workflow CI exécuté avec les références épinglées;11;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A04;Tests et non-régression;Workflows de publication et déploiement exécutés;4;0;"1 seulement avec la preuve réelle demandée ; aucun 0,5 (inchangé depuis V01)."
+A04;Performances;Durée de CI mesurée sans dérive notable;10;0,5;1 : médiane d'au moins 3 exécutions vertes au plus 20 % au-dessus de la référence. 0,5 : moins de 3.
+A04;Résilience et sauvegardes;Retour arrière exercé;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A04;Documentation;Procédure de mise à jour des SHA;5;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A05;Cybersécurité et Zero Trust;Dépendances npm : 0 vulnérabilité;8;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A05;Cybersécurité et Zero Trust;Dépendances Python : aucune faille atteignable;8;0,5;1 : aucune alerte, ou version corrigée installée. 0,5 : alerte sans correctif, non atteignable et gardée par un test automatique. 0 : atteignable.
+A05;Cybersécurité et Zero Trust;Code et secrets : 0 alerte haute, 0 secret réel;8;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A05;Cybersécurité et Zero Trust;Paquets système de l'image analysés;6;0,5;1 : les 3 images analysées, chaque faille avec gravité et applicabilité, aucune critique/élevée applicable non traitée. 0,5 : analyse partielle ou gravités inconnues.
+A05;Fiabilité fonctionnelle;Application mobile inchangée après mise à jour;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A05;Architecture et code;Versions exactes, fichiers de verrouillage, aucun --force;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A05;Tests et non-régression;Types, 31 tests, exports web et Android;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A05;Performances;Poids des exports web et Android comparé avant et après;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A05;Résilience et sauvegardes;Retour arrière exercé;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A05;Documentation;Tri documenté;5;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A06;Cybersécurité et Zero Trust;SBOM Python et mobile : versions, relations, provenance;12;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A06;Cybersécurité et Zero Trust;Inventaire des paquets de l'image et des actions;9;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A06;Cybersécurité et Zero Trust;Licences relevées;9;0,5;1 : avis juridique obtenu. 0,5 : relevé seul.
+A06;Fiabilité fonctionnelle;SBOM issus des fichiers de verrouillage du commit;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A06;Architecture et code;Génération reproductible;15;0,5;1 : script versionné qui génère et valide, mêmes composants sur deux exécutions. 0,5 : commandes décrites.
+A06;Tests et non-régression;Validation contre le schéma CycloneDX 1.5;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A06;Performances;Durée de génération mesurée : moins d'une seconde;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A06;Résilience et sauvegardes;Artefacts hors dépôt, régénérables;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A06;Documentation;Limites déclarées;5;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A07;Cybersécurité et Zero Trust;Accès restreint réellement appliqué par Caddy;8;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A07;Cybersécurité et Zero Trust;HSTS, CSP, cookies __Host-, base non exposée, conteneurs sans privilège;12;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A07;Cybersécurité et Zero Trust;Valeurs par défaut de la VM retirées des workflows;5;0;1 : aucune valeur par défaut, refus explicite si absente, refus testé.
+A07;Cybersécurité et Zero Trust;État de la VM de recette vérifié;5;0;1 : comportement réel observé par un moyen autorisé et non intrusif. 0,5 : version déployée établie par les journaux, comportement non observé. 0 : rien.
+A07;Fiabilité fonctionnelle;Services sains, démarrage refusé si une garde manque;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A07;Architecture et code;Adresse fixe du proxy, une seule source de confiance;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A07;Tests et non-régression;42 contrôles sur la pile de production locale;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A07;Performances;Latence à travers Caddy mesurée;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A07;Résilience et sauvegardes;Sauvegarde, restauration, retour arrière d'image;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A07;Documentation;Configuration documentée;5;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A08;Cybersécurité et Zero Trust;Aucune désactivation silencieuse d'une protection;16;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A08;Cybersécurité et Zero Trust;Portes P0 franchies avant exposition;14;0,5;1 : débit, stock, RBAC, restauration, paiements réels, test d'intrusion et données validés. 0,5 : partie locale seule.
+A08;Fiabilité fonctionnelle;Suite complète verte sur le commit final;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A08;Architecture et code;Configuration versionnée, migrations additives;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A08;Tests et non-régression;"Suite, navigateur, mobile, lint, migrations ; couverture ≥ 85 %";15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A08;Performances;Aucune régression mesurée;10;0,5;1 : mêmes pages mesurées sur V01 et V02, même machine, p95 au plus +20 %. 0,5 : mesure partielle.
+A08;Résilience et sauvegardes;Retour arrière et restauration exercés;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+A08;Documentation;Écarts et résultats consignés;5;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-A;Cybersécurité et Zero Trust;429 sur les routes visées, proxy approuvé;8;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-A;Cybersécurité et Zero Trust;Accès restreint, en-têtes et conteneurs;6;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-A;Cybersécurité et Zero Trust;Actions à SHA, permissions minimales;6;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-A;Cybersécurité et Zero Trust;Chaîne logicielle sans alerte haute atteignable;5;0,5;1 : 3 images analysées et aucune alerte critique/élevée atteignable non traitée. 0,5 : analyse partielle ou gravité inconnue.
+E02-A;Cybersécurité et Zero Trust;Zéro valeur par défaut de VM dans le dépôt;5;0;1 : aucune valeur par défaut dans les workflows et scripts, contrôle automatique.
+E02-A;Fiabilité fonctionnelle;Stock exact, parcours invité préservé;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-A;Architecture et code;Changements ciblés, aucune migration en E02-A;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-A;Tests et non-régression;CI verte et suite complète;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-A;Performances;Limiteur, stock et Caddy mesurés;7;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-A;Performances;Charge sur matériel représentatif;3;0;"1 seulement avec la preuve réelle demandée ; aucun 0,5 (inchangé depuis V01)."
+E02-A;Résilience et sauvegardes;Restauration et retours arrière exercés;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-A;Documentation;Registres et procédures à jour;5;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-B;Cybersécurité et Zero Trust;Passkey obligatoire Direction et Finance, TOTP seul refusé;9;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-B;Cybersécurité et Zero Trust;403 pour chaque rôle sur chaque route hors de ses permissions;8;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-B;Cybersécurité et Zero Trust;Révocation, récupération à deux personnes, sessions séparées;7;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-B;Cybersécurité et Zero Trust;Second facteur des affiliés actifs;6;0;"1 : obligatoire et actif par défaut ; opérations financières et bénéficiaire sous vérification récente ; enrôlement, récupération, révocation, sessions et concurrence testés. 0,5 : partiel."
+E02-B;Fiabilité fonctionnelle;Parcours réel dans Chromium, 14 contrôles;11;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-B;Fiabilité fonctionnelle;Essai sur appareils réels;4;0;1 : essais réels consignés. Un protocole écrit ne rapporte rien.
+E02-B;Architecture et code;Bibliothèque éprouvée, table additive, politique centralisée;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-B;Tests et non-régression;24 tests de passkeys, 1 015 couples rôle × route;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-B;Performances;Coût par requête et par vérification mesuré;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-B;Résilience et sauvegardes;Exigence réversible, image précédente saine sur la base migrée;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-B;Documentation;Procédure passkeys;5;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-C;Cybersécurité et Zero Trust;CODEOWNERS au seul compte réel;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-C;Cybersécurité et Zero Trust;Aucun secret versionné;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-C;Cybersécurité et Zero Trust;Revue du propriétaire imposée par GitHub;5;0;1 : imposée par GitHub. 0 sinon.
+E02-C;Fiabilité fonctionnelle;Aucun déplacement de code, imports stables;15;1;(Adapté : V02 autorise des modifications.) 1 : routes, permissions, modèles, migrations et API inchangés par comparaison automatique, suite verte.
+E02-C;Architecture et code;Cartographie complète des modules;15;1;1 : cycles prioritaires réduits par des changements testés, test interdisant tout nouveau cycle, cycles restants justifiés. 0,5 : cartographie seule.
+E02-C;Tests et non-régression;Suite verte;8;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-C;Tests et non-régression;Zéro artefact généré versionné;7;0;1 : aucun artefact généré versionné ET contrôle automatique contre le retour.
+E02-C;Performances;Aucun coût à l'exécution (métadonnées seulement);10;0,5;1 : démarrage et pages mesurés avant/après, au plus +20 %. 0,5 : déduit, non mesuré.
+E02-C;Résilience et sauvegardes;Retour arrière exercé;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+E02-C;Documentation;Constats consignés;5;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+PARTIE_01;Cybersécurité et Zero Trust;Limitation, proxy, accès Caddy, en-têtes, conteneurs;8;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+PARTIE_01;Cybersécurité et Zero Trust;RBAC 403 et passkeys privilégiées;8;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+PARTIE_01;Cybersécurité et Zero Trust;Chaîne logicielle : SHA, npm, secrets, SBOM;5;1;1 : SHA, npm, SBOM rejoués et secrets contrôlés par DEUX méthodes, fichiers et historique.
+PARTIE_01;Cybersécurité et Zero Trust;Pillow et image système;3;0,5;1 : aucune faille connue non corrigée applicable. 0,5 : failles sans correctif, évaluées et compensées. 0 : critique/élevée applicable.
+PARTIE_01;Cybersécurité et Zero Trust;Second facteur des affiliés;2;0;Même condition que « Second facteur des affiliés actifs » (E02-B).
+PARTIE_01;Cybersécurité et Zero Trust;Défauts de VM et état réel de la recette;3;0;1 : les deux. 0,5 : défauts retirés seulement. 0 sinon.
+PARTIE_01;Cybersécurité et Zero Trust;Revue obligatoire sur GitHub;1;0;1 : imposée par GitHub. 0 sinon.
+PARTIE_01;Fiabilité fonctionnelle;Stock, parcours, portails et passkeys vérifiés ensemble;11;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+PARTIE_01;Fiabilité fonctionnelle;Appareils et serveur réels;4;0;1 : appareils ET serveur réels vérifiés. 0,5 : l'un des deux. 0 sinon.
+PARTIE_01;Architecture et code;Changements ciblés, additifs, réversibles;11;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+PARTIE_01;Architecture et code;Dépôt sans artefact généré;4;0;1 : aucun artefact généré versionné ET contrôle automatique.
+PARTIE_01;Tests et non-régression;Suite intégrée et CI verte sur le commit final;15;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+PARTIE_01;Performances;Mesures locales des chemins critiques;7;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+PARTIE_01;Performances;Charge représentative;3;0;"1 seulement avec la preuve réelle demandée ; aucun 0,5 (inchangé depuis V01)."
+PARTIE_01;Résilience et sauvegardes;Sauvegarde, restauration, retour arrière, bundle restauré;10;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+PARTIE_01;Documentation;Registres, procédures, rapport;3;1;1 : preuve reproduite sur le commit final V02. 0,5 : preuve V01 non rejouée. 0 : échec.
+PARTIE_01;Documentation;Sous-critères fixés avant l'implémentation;2;0;"RESTE À 0 : le travail V01 a été noté sans critères figés ; ces points ne sont pas récupérés."

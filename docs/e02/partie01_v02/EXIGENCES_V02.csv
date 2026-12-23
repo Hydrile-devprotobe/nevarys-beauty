@@ -1,0 +1,30 @@
+ref;section;exigence;preuve_attendue;obligatoire
+X01;1;Cycles d'import, duplications, dépendances et responsabilités analysés;rapport d'analyse outillé;oui
+X02;1;Problèmes prioritaires corrigés, ciblés, réversibles, testés;diff, tests, comparaison des cycles;oui
+X03;1;29 applications, fonctionnalités et contrats préservés;comparaison routes, permissions, modèles, API;oui
+X04;2;parcours.json retiré après preuve que génération, distribution et parcours fonctionnent;exécutions;oui
+X05;2;Historique Git préservé, aucune réécriture;ascendance de a332e0d;oui
+X06;3;Valeurs par défaut de VM supprimées, refus si absentes;test du refus;oui
+X07;3;Présence des variables vérifiée sans afficher de valeur ; aucun déploiement;sortie de commande;oui
+X08;3;État de la VM vérifié par moyen autorisé ou blocage documenté;constat;oui
+X09;4;MFA obligatoire pour les affiliés actifs;tests;oui
+X10;4;Opérations financières, bénéficiaire et retraits renforcés;tests;oui
+X11;4;Passkeys maintenues pour les comptes privilégiés;tests;oui
+X12;4;Enrôlement, récupération, révocation, sessions sécurisés;tests;oui
+X13;5;120 failles Debian : gravité, applicabilité, exploitabilité, compensation;tableau par faille;oui
+X14;5;Images Caddy et PostgreSQL analysées;tableau par image;oui
+X15;5;Essai local Debian 13, images de production inchangées;construction et tests;non
+X16;6;Protection contre les impayés étudiée et testée (anonyme, connecté, concurrent);tests;oui
+X17;6;Règle commerciale soumise à arbitrage;dossier d'arbitrage;oui
+X18;7;Dix appelants R-95 alignés sur la politique de proxy;tests de falsification et d'accès direct;oui
+X19;8;Seconde méthode de détection, fichiers et historique, sans envoi externe;rapport;oui
+X20;9;Tests de concurrence, récupération, révocation, fermeture des sessions;tests;oui
+X21;9;Test manquant du contre-audit ajouté;test;oui
+X22;9;Protocole d'essais sur appareils physiques;document;oui
+X23;10;Suite complète et tests ciblés sur PostgreSQL 17;journaux;oui
+X24;10;Web, mobile, permissions, stocks, migrations, performances, sauvegardes;journaux;oui
+X25;10;Écart 71/73 appels d'API expliqué;comptage reproductible;oui
+X26;11;Protections GitHub de l'offre actuelle étudiées sans abonnement;constat;oui
+X27;11;R-120 inscrit, risques et blocages à jour;registres;oui
+X28;11;AR-2 maintenue, sauvegardes restaurables aux points de contrôle;bundles vérifiés;oui
+X29;12;Comparaison V01/V02 et contre-audit;document;oui
