@@ -1,0 +1,82 @@
+{
+ "$description": "NÉVARYS — source unique des jetons (design E01-D + motion E01-E). Proposition hors dépôt, non appliquée.",
+ "tokens": {
+  "color": {
+   "noir-imperial": "#121113",
+   "anthracite": "#242326",
+   "prune-fumee": "#38303B",
+   "taupe": "#81766D",
+   "champagne": "#C4AE89",
+   "ivoire": "#F1ECE3",
+   "rose-poudre": "#B49A9D",
+   "amethyste": "#807485",
+   "bronze": "#92795D",
+   "sauge": "#859087",
+   "argent": "#B6B5B2",
+   "cachemire": "#D6C9B8",
+   "succes-sombre": "#8FB59B",
+   "erreur-sombre": "#D98C8C",
+   "avertissement-sombre": "#D1AE6A",
+   "information-sombre": "#9DB1C7",
+   "inactif": "#6E6A70",
+   "succes-clair": "#2F5E43",
+   "erreur-clair": "#8E3B3B",
+   "avertissement-clair": "#6B4E0F",
+   "information-clair": "#2F5578"
+  },
+  "space": {
+   "1": "4px",
+   "2": "8px",
+   "3": "12px",
+   "4": "16px",
+   "5": "20px",
+   "6": "24px",
+   "8": "32px",
+   "10": "40px",
+   "12": "48px"
+  },
+  "radius": {
+   "s": "8px",
+   "m": "12px",
+   "l": "16px",
+   "xl": "24px"
+  },
+  "target": {
+   "min": "24px",
+   "comfortable": "44px"
+  },
+  "dur": {
+   "instant": "100ms",
+   "hover": "120ms",
+   "micro": "160ms",
+   "menu": "220ms",
+   "modal": "260ms",
+   "drawer": "300ms",
+   "nav": "300ms",
+   "chart": "550ms",
+   "editorial": "600ms",
+   "cinematic": "900ms"
+  },
+  "easing": {
+   "enter": "cubic-bezier(0.16, 1, 0.3, 1)",
+   "exit": "cubic-bezier(0.7, 0, 0.84, 0)",
+   "layout": "cubic-bezier(0.65, 0, 0.35, 1)",
+   "standard": "cubic-bezier(0.4, 0, 0.2, 1)"
+  },
+  "motion": {
+   "parallax-max": "8px",
+   "tilt-max-deg": 8,
+   "stagger": "40ms",
+   "stagger-max": "240ms",
+   "scale-press": 0.97,
+   "lift": "4px",
+   "loop-min-period": "4000ms",
+   "budget-frame": "16.7ms"
+  },
+  "tier": {
+   "essentiel": 0,
+   "standard": 1,
+   "immersif": 2
+  }
+ }
+}

@@ -1,0 +1,120 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+  {% include "includes/tete.html" %}
+  <link rel="stylesheet" href="{% static 'css/nv-composants.css' %}">
+  <link rel="stylesheet" href="{% static 'css/nv-catalogue.css' %}">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Catalogue des composants · NÉVARYS</title>
+  <script src="{% static 'js/nv-composants.js' %}" defer></script>
+</head>
+<body class="nv-catalogue" data-nv-plateforme="{{ plateforme }}"{% if theme == "quiet" %} data-nv-theme="quiet"{% endif %}>
+  {% include "includes/icones.html" %}
+  <main id="contenu" class="nv-catalogue__page" tabindex="-1">
+    <h1 class="nv-titre--orne">Catalogue des composants</h1>
+    <p>Page interne, données fictives. {{ registre|length }} composants, états compris.</p>
+    <nav class="nv-rang" aria-label="Plateforme et thème">{% for p in plateformes %}<a class="nv-btn" href="?plateforme={{ p }}&amp;theme={{ theme }}"{% if p == plateforme %} aria-current="true"{% endif %}>{{ p }}</a>{% endfor %}{% for t in themes %}<a class="nv-btn" href="?plateforme={{ plateforme }}&amp;theme={{ t }}"{% if t == theme %} aria-current="true"{% endif %}>{{ t }}</a>{% endfor %}</nav>
+    <div class="nv-catalogue__grille">
+      <section class="nv-panneau nv-pile" id="panneau">{% include "nv/_tete.html" with c=composants.panneau %}
+        <div class="nv-panneau" data-etat-demo="repos"><h3 class="nv-titre">Livraison à Douala</h3><p class="nv-petit">Frais et délai affichés avant le paiement.</p></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="bouton">{% include "nv/_tete.html" with c=composants.bouton %}
+        <div class="nv-rang"><button type="button" class="nv-btn nv-btn--or" data-etat-demo="repos">Ajouter au sac</button><button type="button" class="nv-btn">Voir la fiche</button><button type="button" class="nv-btn" disabled data-etat-demo="désactivé">Indisponible</button><button type="button" class="nv-btn nv-btn--or" aria-busy="true" data-etat-demo="chargement">Envoi en cours</button><button type="button" class="nv-btn nv-btn--danger" data-etat-demo="danger">Révoquer le lien</button></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="lien">{% include "nv/_tete.html" with c=composants.lien %}
+        <p><a class="nv-lien" href="#lien" data-etat-demo="repos">Suivre une commande</a></p>
+      </section>
+      <section class="nv-panneau nv-pile" id="carte-produit">{% include "nv/_tete.html" with c=composants.carte_produit %}
+        <div class="nv-grille"><article class="nv-panneau nv-pile" data-etat-demo="repos"><div class="nv-visuel" aria-hidden="true">{% include "includes/icone.html" with nom="image" taille="nv" %}</div><h3 class="nv-titre">Article fictif A</h3><p class="nv-petit">100 ml</p><p class="nv-montant">20 000 FCFA</p><span class="nv-statut" data-etat="ok">{% include "includes/icone.html" with nom="ok" taille="nv" %}En stock</span></article><article class="nv-panneau nv-pile" data-etat-demo="rupture"><div class="nv-visuel" aria-hidden="true">{% include "includes/icone.html" with nom="image" taille="nv" %}</div><h3 class="nv-titre">Article fictif B</h3><p class="nv-petit">50 ml</p><p class="nv-montant">20 000 FCFA</p><span class="nv-statut" data-etat="erreur">{% include "includes/icone.html" with nom="refus" taille="nv" %}Rupture</span></article></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="fiche-produit">{% include "nv/_tete.html" with c=composants.fiche_produit %}
+        <div class="nv-pile"><fieldset class="nv-champ"><legend>Contenance</legend><div class="nv-segments" data-etat-demo="repos"><button type="button" aria-pressed="true">50 ml</button><button type="button" aria-pressed="false">100 ml</button></div></fieldset><button type="button" class="nv-btn nv-btn--or">Ajouter au sac</button><button type="button" class="nv-btn" disabled data-etat-demo="indisponible">Format épuisé</button></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="menu">{% include "nv/_tete.html" with c=composants.menu %}
+        <nav aria-label="Exemple de menu"><ul class="nv-menu"><li data-etat-demo="actif"><a href="#menu" aria-current="page">{% include "includes/icone.html" with nom="tableau" taille="nv" %}Tableau de bord</a></li><li data-etat-demo="repos"><a href="#menu">{% include "includes/icone.html" with nom="boite" taille="nv" %}Commandes <span class="nv-compteur">3</span></a></li></ul></nav>
+      </section>
+      <section class="nv-panneau nv-pile" id="barre-basse">{% include "nv/_tete.html" with c=composants.barre_basse %}
+        <nav class="nv-segments" aria-label="Exemple de barre basse"><a href="#barre-basse" aria-current="page" data-etat-demo="actif">Accueil</a><a href="#barre-basse" data-etat-demo="repos">Boutique</a><a href="#barre-basse">Mon espace</a></nav>
+      </section>
+      <section class="nv-panneau nv-pile" id="tiroir">{% include "nv/_tete.html" with c=composants.tiroir %}
+        <button type="button" class="nv-btn" data-nv-ouvre="demo-tiroir" data-etat-demo="repos">Ouvrir le tiroir</button><dialog id="demo-tiroir" class="nv-dialogue nv-dialogue--tiroir" aria-labelledby="demo-tiroir-t"><div class="nv-pile"><h3 class="nv-titre" id="demo-tiroir-t">Filtres</h3><p>Contenu du tiroir.</p><button type="button" class="nv-btn" data-nv-ferme>Fermer</button></div></dialog>
+      </section>
+      <section class="nv-panneau nv-pile" id="filtres">{% include "nv/_tete.html" with c=composants.filtres %}
+        <div class="nv-pile"><div class="nv-segments" data-etat-demo="repos"><button type="button" aria-pressed="true">Parfums</button><button type="button" aria-pressed="false">Brumes</button></div><p class="nv-petit" data-etat-demo="vide">Aucun article pour ces filtres. Retirez un filtre pour élargir.</p></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="champ">{% include "nv/_tete.html" with c=composants.champ %}
+        <div class="nv-pile"><div class="nv-champ" data-etat-demo="repos"><label for="d-nom">Nom complet</label><input id="d-nom" class="nv-saisie" autocomplete="off" aria-describedby="d-nom-a"><span class="nv-champ__aide" id="d-nom-a">Tel qu’il figure sur la livraison.</span></div><div class="nv-champ" data-etat-demo="erreur"><label for="d-tel">Téléphone</label><input id="d-tel" class="nv-saisie" value="699" aria-invalid="true" aria-describedby="d-tel-e" autocomplete="off"><span class="nv-champ__erreur" id="d-tel-e">Il manque des chiffres : 9 sont attendus.</span></div><div class="nv-champ" data-etat-demo="désactivé"><label for="d-pays">Pays</label><input id="d-pays" class="nv-saisie" value="Cameroun" disabled></div></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="selecteur">{% include "nv/_tete.html" with c=composants.selecteur %}
+        <div class="nv-segments" role="group" aria-label="Densité"><button type="button" aria-pressed="false" data-etat-demo="repos">Quotidien</button><button type="button" aria-pressed="true" data-etat-demo="actif">Pro</button><button type="button" aria-pressed="false">Expert</button></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="tableau">{% include "nv/_tete.html" with c=composants.tableau %}
+        <table class="nv-table nv-table--cartes" data-etat-demo="repos"><caption class="sr-only">Exemple de commandes fictives</caption><thead><tr><th scope="col">Référence</th><th scope="col">Statut</th><th scope="col" class="nv-num">Total</th></tr></thead><tbody><tr><td data-nom="Référence"><a href="#tableau">NV-DEMO1</a></td><td data-nom="Statut"><span class="nv-statut" data-etat="ok">{% include "includes/icone.html" with nom="ok" taille="nv" %}Livrée</span></td><td data-nom="Total" class="nv-num">20 000 FCFA</td></tr><tr><td data-nom="Référence"><a href="#tableau">NV-DEMO2</a></td><td data-nom="Statut"><span class="nv-statut" data-etat="attente">{% include "includes/icone.html" with nom="horloge" taille="nv" %}À préparer</span></td><td data-nom="Total" class="nv-num">8 000 FCFA</td></tr></tbody></table><p class="nv-petit" data-etat-demo="vide">Sans ligne : « Aucune commande pour ce filtre. »</p>
+      </section>
+      <section class="nv-panneau nv-pile" id="graphique">{% include "nv/_tete.html" with c=composants.graphique %}
+        <figure class="nv-pile" data-etat-demo="repos"><svg class="nv-graphe" viewBox="0 0 320 120" role="img" aria-labelledby="g-t"><title id="g-t">Ventes fictives sur cinq jours, de 10 à 40</title><path class="trame" d="M0 30H320M0 60H320M0 90H320"/><path class="aire" d="M0 100 80 70 160 80 240 40 320 20V120H0z"/><path class="ligne" d="M0 100 80 70 160 80 240 40 320 20"/><circle class="point" cx="320" cy="20" r="5"/></svg><figcaption><details><summary>Voir le tableau</summary><p class="nv-petit">Lundi 10, mardi 20, mercredi 18, jeudi 32, vendredi 40.</p></details></figcaption></figure><p class="nv-petit" data-etat-demo="vide">Sans donnée : « Pas encore de vente sur cette période. »</p>
+      </section>
+      <section class="nv-panneau nv-pile" id="indicateur">{% include "nv/_tete.html" with c=composants.indicateur %}
+        <div class="nv-grille"><div class="nv-tuile" data-ton="or" data-etat-demo="repos">{% include "includes/icone.html" with nom="panier" taille="nv" %}<span class="nv-tuile__nom">Commandes</span><span class="nv-tuile__valeur">12</span><span class="nv-tuile__note">7 derniers jours</span></div><div class="nv-tuile" data-ton="rouge" data-etat-demo="alerte">{% include "includes/icone.html" with nom="alerte" taille="nv" %}<span class="nv-tuile__nom">Ruptures</span><span class="nv-tuile__valeur">2</span><span class="nv-tuile__note">à traiter</span></div></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="statut">{% include "nv/_tete.html" with c=composants.statut %}
+        <div class="nv-rang"><span class="nv-statut" data-etat-demo="ok" data-etat="ok">{% include "includes/icone.html" with nom="ok" taille="nv" %}Livrée</span><span class="nv-statut" data-etat="attente" data-etat-demo="attente">{% include "includes/icone.html" with nom="horloge" taille="nv" %}En attente</span><span class="nv-statut" data-etat-demo="erreur" data-etat="erreur">{% include "includes/icone.html" with nom="refus" taille="nv" %}Refusée</span><span class="nv-statut" data-etat="info" data-etat-demo="info">{% include "includes/icone.html" with nom="info" taille="nv" %}Simulation</span><span class="nv-statut" data-etat-demo="désactivé">{% include "includes/icone.html" with nom="moins" taille="nv" %}Inactif</span></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="notification">{% include "nv/_tete.html" with c=composants.notification %}
+        <div class="nv-pile"><p class="nv-avis" data-etat="ok" role="status" data-etat-demo="ok">{% include "includes/icone.html" with nom="ok" taille="nv" %}<span>Article ajouté au sac.</span></p><p class="nv-avis" data-etat="erreur" data-etat-demo="erreur">{% include "includes/icone.html" with nom="alerte" taille="nv" %}<span>Le sac n’a pas changé : la connexion a été coupée. Réessayez.</span></p></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="dialogue">{% include "nv/_tete.html" with c=composants.dialogue %}
+        <button type="button" class="nv-btn" data-nv-ouvre="demo-dialogue" data-etat-demo="repos">Demander confirmation</button><dialog id="demo-dialogue" class="nv-dialogue" aria-labelledby="demo-dialogue-t"><div class="nv-pile"><h3 class="nv-titre" id="demo-dialogue-t">Révoquer ce lien ?</h3><p>Les visites suivantes ne seront plus attribuées.</p><div class="nv-rang"><button type="button" class="nv-btn nv-btn--danger" data-nv-ferme>Révoquer</button><button type="button" class="nv-btn" data-nv-ferme>Garder le lien</button></div></div></dialog>
+      </section>
+      <section class="nv-panneau nv-pile" id="vide">{% include "nv/_tete.html" with c=composants.vide %}
+        <div class="nv-etat" data-etat="vide" data-etat-demo="vide">{% include "includes/icone.html" with nom="coeur" taille="nv" %}<strong>Aucun favori</strong><p>Touchez le cœur d’un article pour le retrouver ici.</p><a class="nv-btn" href="#vide">Parcourir la boutique</a></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="chargement">{% include "nv/_tete.html" with c=composants.chargement %}
+        <div class="nv-pile" aria-busy="true" data-etat-demo="chargement"><span class="sr-only">Chargement</span><span class="nv-squelette"></span><span class="nv-squelette"></span></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="erreur">{% include "nv/_tete.html" with c=composants.erreur %}
+        <div class="nv-etat" data-etat="erreur" data-etat-demo="erreur">{% include "includes/icone.html" with nom="horsligne" taille="nv" %}<strong>La liste n’a pas pu être chargée</strong><p>La connexion a été coupée. Rien n’a été modifié.</p><a class="nv-btn" href="#erreur">Réessayer</a></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="pagination">{% include "nv/_tete.html" with c=composants.pagination %}
+        <nav class="nv-pagination" aria-label="Exemple de pagination"><a href="#pagination" data-etat-demo="repos">1</a><span aria-current="page" data-etat-demo="actif">2</span><a href="#pagination">3</a></nav>
+      </section>
+      <section class="nv-panneau nv-pile" id="recherche">{% include "nv/_tete.html" with c=composants.recherche %}
+        <form role="search" aria-label="Exemple de recherche" class="nv-champ" data-etat-demo="repos"><label for="d-q">Rechercher un article</label><input id="d-q" type="search" class="nv-saisie" placeholder="Nom ou collection"></form>
+      </section>
+      <section class="nv-panneau nv-pile" id="sac">{% include "nv/_tete.html" with c=composants.sac %}
+        <div class="nv-pile"><div class="nv-rang" data-etat-demo="repos"><span>Article fictif A × 1</span><span class="nv-montant">20 000 FCFA</span></div><p class="nv-petit" data-etat-demo="vide">Sac vide : « Votre sac est vide. » et un lien vers la boutique.</p></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="galerie">{% include "nv/_tete.html" with c=composants.galerie %}
+        <div class="nv-visuel" data-etat-demo="repos" role="img" aria-label="Emplacement d’une photographie de produit">{% include "includes/icone.html" with nom="image" taille="nv" %}</div>
+      </section>
+      <section class="nv-panneau nv-pile" id="financier">{% include "nv/_tete.html" with c=composants.financier %}
+        <div class="nv-pile"><div class="nv-rang" data-etat-demo="attente"><span>Commission en attente</span><span class="nv-montant">4 500 FCFA</span></div><div class="nv-rang" data-etat-demo="ok"><span>Disponible (simulation)</span><span class="nv-montant">12 000 FCFA</span></div></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="connexion">{% include "nv/_tete.html" with c=composants.connexion %}
+        <div class="nv-pile"><div class="nv-champ" data-etat-demo="repos"><label for="d-mail">E-mail</label><input id="d-mail" type="email" class="nv-saisie" autocomplete="off"></div><p class="nv-avis" data-etat="erreur" data-etat-demo="erreur">{% include "includes/icone.html" with nom="alerte" taille="nv" %}<span>E-mail ou mot de passe incorrect.</span></p></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="mfa">{% include "nv/_tete.html" with c=composants.mfa %}
+        <div class="nv-pile"><div class="nv-champ" data-etat-demo="repos"><label for="d-code">Code à 6 chiffres</label><input id="d-code" class="nv-saisie" inputmode="numeric" autocomplete="off" maxlength="6"></div><button type="button" class="nv-btn">{% include "includes/icone.html" with nom="bouclier" taille="nv" %}Utiliser une passkey</button></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="sessions">{% include "nv/_tete.html" with c=composants.sessions %}
+        <div class="nv-rang" data-etat-demo="repos"><span>Navigateur de cet appareil</span><span class="nv-statut" data-etat="ok">{% include "includes/icone.html" with nom="ok" taille="nv" %}Session actuelle</span><button type="button" class="nv-btn">Fermer les autres</button></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="reauthentification">{% include "nv/_tete.html" with c=composants.reauthentification %}
+        <div class="nv-champ" data-etat-demo="repos"><label for="d-mdp">Votre mot de passe</label><input id="d-mdp" type="password" class="nv-saisie" autocomplete="off"><span class="nv-champ__aide">Demandé avant de changer un bénéficiaire.</span></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="double-validation">{% include "nv/_tete.html" with c=composants.double_validation %}
+        <div class="nv-rang" data-etat-demo="attente"><span class="nv-statut" data-etat="attente">{% include "includes/icone.html" with nom="horloge" taille="nv" %}Seconde validation attendue</span><span class="nv-petit">Demandé par une personne, approuvé par une autre.</span></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="alerte-securite">{% include "nv/_tete.html" with c=composants.alerte_securite %}
+        <p class="nv-avis" data-etat="attente" data-etat-demo="attente">{% include "includes/icone.html" with nom="bouclier" taille="nv" %}<span>Il vous reste 2 codes de secours. <a class="nv-lien" href="#alerte-securite">Créer de nouveaux codes</a></span></p>
+      </section>
+      <section class="nv-panneau nv-pile" id="permission">{% include "nv/_tete.html" with c=composants.permission %}
+        <div class="nv-etat" data-etat="info" data-etat-demo="info">{% include "includes/icone.html" with nom="cadenas" taille="nv" %}<strong>Accès réservé</strong><p>Votre rôle ne donne pas accès à cette page. Demandez à la Direction.</p><a class="nv-btn" href="#permission">Retour à l’accueil</a></div>
+      </section>
+      <section class="nv-panneau nv-pile" id="transaction">{% include "nv/_tete.html" with c=composants.transaction %}
+        <ol class="nv-etapes" data-etat-demo="attente"><li data-fait><b>{% include "includes/icone.html" with nom="ok" taille="nv" %}</b>Initiée</li><li aria-current="step"><b>{% include "includes/icone.html" with nom="horloge" taille="nv" %}</b>En attente</li><li><b>3</b>Confirmée</li></ol><div class="nv-rang"><span class="nv-statut" data-etat="ok" data-etat-demo="ok">{% include "includes/icone.html" with nom="ok" taille="nv" %}Confirmée par le serveur</span><span class="nv-statut" data-etat="erreur" data-etat-demo="erreur">{% include "includes/icone.html" with nom="refus" taille="nv" %}Échouée</span></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

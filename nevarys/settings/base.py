@@ -251,6 +251,9 @@ NEVARYS_RESA_EXPEDITION_SANS_PAIEMENT = env_bool("NEVARYS_RESA_EXPEDITION_SANS_P
 # LOT 03 (B-16) : paiement à la livraison SIMULÉ (déclaré, vérifié, rapproché). Démonstration uniquement :
 # jamais de paiement marqué réussi, aucun prestataire, aucune dette client. Refusé en production.
 NEVARYS_COD_SIMULATION = env_bool("NEVARYS_COD_SIMULATION", False)
+# E02-D : catalogue interne des composants (/composants/), sans donnée réelle. Activé seulement en local ; la production
+# ne lit aucune variable d'environnement pour ce réglage.
+NEVARYS_CATALOGUE_COMPOSANTS = False
 # LOT 03 (B-15) : alertes internes par e-mail professionnel (file locale ; vide = aucun envoi). Aucune adresse inventée.
 NEVARYS_ALERTES_EMAIL = env("NEVARYS_ALERTES_EMAIL", "")
 NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES = env_int("NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES", 60)

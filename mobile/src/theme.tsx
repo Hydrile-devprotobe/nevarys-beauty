@@ -2,13 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-// Charte Imperial Nocturne (Stitch, V5) : mêmes valeurs que les jetons --nx-* du web (static/css/nevarys.css).
-export const colors = {
-  nocturne: '#120A18', surface: '#18101E', surfaceLow: '#130B19', card: '#1E1027', surface2: '#251C2B', surface3: '#302636',
-  imperial: '#230D30', plum: '#430B38', gold: '#E6C477', goldLight: '#FFE1A0', onGold: '#230D30',
-  text: '#FAF4FA', muted: '#D0C5B4', mauve: '#B89EB8', border: 'rgba(230,196,119,0.18)', borderStrong: 'rgba(230,196,119,0.38)',
-  magenta: '#E500A4', mtn: '#FFCC00', orange: '#FF7900', ok: '#6FDC9C', error: '#FF8A8A',
-};
+import { couleursImperial, jetonsMouvement as m } from './jetons';
+
+// Charte Imperial Nocturne : valeurs générées depuis jetons/*.json, la source partagée avec le web (E02-D).
+export const colors: Record<keyof typeof couleursImperial, string> = couleursImperial;
 
 // Polices OFL embarquées (@expo-google-fonts, fichiers TTF) : une famille par graisse, sans fontWeight,
 // pour un rendu identique sur Android. Si le chargement échoue, le système retombe sur sa police par défaut.
@@ -28,8 +25,11 @@ export const fonts = {
 /** @deprecated conservé pour compatibilité : titres en Playfair Display. */
 export const serif = fonts.title;
 
-// Durées de la charte (ms) : retour 100, micro 160, menus 220, modales 260, navigation 300, éditorial 600.
-export const motion = { feedback: 100, micro: 160, menu: 220, modal: 260, nav: 300, editorial: 600 };
+// Durées de la charte (ms), générées depuis jetons/motion.json : les dix durées de E01-E.
+export const motion = {
+  feedback: m['dur-instant'], hover: m['dur-hover'], micro: m['dur-micro'], menu: m['dur-menu'], modal: m['dur-modal'],
+  drawer: m['dur-drawer'], nav: m['dur-nav'], chart: m['dur-chart'], editorial: m['dur-editorial'], cinematic: m['dur-cinematic'],
+};
 
 /** Réglage système « Réduire les animations » (iOS / Android), suivi en direct. */
 export function useReduceMotion() {

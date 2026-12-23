@@ -1,0 +1,7 @@
+/* Page interne du catalogue (E02-D), chargée nulle part ailleurs. */
+.nv-catalogue{margin:0;background:var(--nv-surface-page);color:var(--nv-text-primary);font:400 1rem/1.5 var(--nv-font-body)}
+.nv-catalogue__page{display:grid;gap:var(--nv-space-6);max-width:80rem;margin:0 auto;padding:var(--nv-space-6) var(--nv-space-4);outline:none}
+.nv-catalogue__grille{display:grid;gap:var(--nv-space-5);grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));align-items:start}
+.nv-catalogue p{margin:0}
+.nv-catalogue .nv-btn[aria-current]{background:var(--nv-action-primary-bg);color:var(--nv-action-primary-fg)}
+.nv-visuel{display:grid;place-items:center;min-height:7rem;border-radius:var(--nv-radius-m);background:var(--nv-surface-overlay);color:var(--nv-text-muted)}

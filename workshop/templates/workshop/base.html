@@ -7,7 +7,7 @@
   <script src="{% static 'js/workshop.js' %}" defer></script>
   <title>{% block titre %}{% translate "Tableau de bord" %}{% endblock %} · NÉVARYS WORKSHOP</title>
 </head>
-<body class="workshop nw" data-nv3-vue="{{ request.resolver_match.url_name }}"{% if affichage.densite == "compacte" %} data-densite="compacte"{% endif %}{% if affichage.animations_reduites %} data-animations="reduites"{% endif %}{% if affichage.texte_agrandi %} data-texte="grand"{% endif %}>
+<body class="workshop nw" data-nv-plateforme="workshop" data-nv3-vue="{{ request.resolver_match.url_name }}"{% if affichage.densite == "compacte" %} data-densite="compacte"{% endif %}{% if affichage.animations_reduites %} data-animations="reduites"{% endif %}{% if affichage.texte_agrandi %} data-texte="grand"{% endif %}>
   {% include "includes/icones.html" %}
   <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>
   <div class="nw-cadre">

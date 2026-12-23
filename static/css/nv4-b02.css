@@ -60,7 +60,6 @@ body.nv3.nv4-b02 .nv3-rond:nth-child(4)::after { content: ""; position: absolute
 /* ===== FIN BLOC 1 ===== */
 
 /* ===== BLOC 2 — FIL D'ARIANE, TITRE, SOUS-TITRE, TUILES DE CATÉGORIES : règles bureau (agent 2) ===== */
-@font-face { font-family: "Playfair Display"; src: url("../fonts/playfair-display-latin-wght-italic.woff2") format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
 
 /* Fil d'Ariane (C013 à C016) : icône 18 px à x = 62, texte 16 px, séparateur chevron 12 px, axe vertical y ≈ 131 */
 body.nv3.nv4-b02 .nv3-fil { position: absolute; inset: 21px auto auto 32px; margin: 0; padding: 0; gap: 17px; height: 20px; font: 500 14px/20px var(--b2-sans); color: #f6e9e4; }

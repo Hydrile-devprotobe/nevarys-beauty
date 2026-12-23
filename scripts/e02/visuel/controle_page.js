@@ -1,0 +1,75 @@
+// E02 partie 02 — contrôle d'une ou plusieurs pages : axe-core (WCAG 2.0 à 2.2 A/AA), débordement, cibles, focus,
+// espacement de texte 1.4.12. Usage : node scripts/e02/visuel/controle_page.js <sortie.json> [ID|url …]
+// Un ID vient de ecrans.json (session et ouverture comprises) ; une URL est visitée sans session sur BEAUTY.
+// Variables : WIDTHS=320,1280 ; AXE=<chemin d'axe.min.js> ; ESPACEMENT=0 pour ne pas rejouer 1.4.12.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const { BEAUTY, WORKSHOP, etat } = require('./session.js');
+
+const AXE = fs.readFileSync(process.env.AXE || require.resolve('axe-core/axe.min.js'), 'utf8');
+const ECRANS = JSON.parse(fs.readFileSync(path.join(__dirname, 'ecrans.json'), 'utf8'));
+const LARGEURS = (process.env.WIDTHS || '320,390,768,1024,1280,1440').split(',').map(Number);
+const CIBLE = { recherche: '[data-nv3=recherche]', filtres: '[data-nv3=filtres]', apercu: '[data-nv3=apercu]', sac: 'a[data-nv3=sac]' };
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const ESPACES = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+
+const deborde = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
+const cibles = () => {
+  const vus = [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button]')].filter((e) => {
+    const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
+    return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.display !== 'none' && !e.closest('[inert]');
+  });
+  const taille = (e) => {
+    let n = e; const l = e.closest('label') || (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`));
+    if (/^(checkbox|radio)$/.test(e.type) && l) n = l;
+    const r = n.getBoundingClientRect(); return [r.width, r.height];
+  };
+  // Un lien au fil d'un texte est dispensé de taille minimale (WCAG 2.5.8, exception « en ligne »).
+  const enligne = (e) => e.tagName === 'A' && getComputedStyle(e).display === 'inline' && e.parentElement.textContent.trim() !== e.textContent.trim();
+  const nom = (e) => `${e.tagName.toLowerCase()}.${String(e.className.baseVal ?? e.className).split(' ')[0]} « ${(e.innerText || e.ariaLabel || e.name || '').trim().slice(0, 24)} » ${taille(e).map(Math.round).join('×')}`;
+  const libres = vus.filter((e) => !enligne(e));
+  return { total: vus.length, sous24: libres.filter((e) => Math.min(...taille(e)) < 23.5).map(nom), sous44: libres.filter((e) => Math.min(...taille(e)) < 43.5).map(nom) };
+};
+
+(async () => {
+  const nav = await chromium.launch(); const sessions = {}; const res = [];
+  const liste = process.argv.slice(3).length ? process.argv.slice(3) : Object.keys(ECRANS);
+  const taches = liste.flatMap((c) => LARGEURS.map((w) => [c, w]));
+  for (const c of liste) { const pr = ECRANS[c]?.profil; if (pr && !(pr in sessions)) sessions[pr] = await etat(nav, pr); }
+  const un = async ([cle, w]) => {
+    const e = ECRANS[cle] || { url: cle, hote: 'beauty' };
+    const ctx = await nav.newContext({ viewport: { width: w, height: 900 }, storageState: sessions[e.profil], reducedMotion: 'reduce', bypassCSP: true });
+    const p = await ctx.newPage(); const r = { page: cle, largeur: w };
+    try {
+      const rep = await p.goto((e.hote === 'workshop' ? WORKSHOP : BEAUTY) + e.url, { waitUntil: 'load' }); r.statut = rep.status();
+      if (e.action) {
+        const b = p.locator(CIBLE[e.action]).first();
+        if (await b.isVisible()) { await b.click(); await p.waitForSelector('dialog[open]', { timeout: 5000 }); } else r.action = 'commande masquée à cette largeur';
+      }
+      await p.waitForTimeout(350);
+      r.debordement = await p.evaluate(deborde); Object.assign(r, await p.evaluate(cibles));
+      await p.evaluate(AXE);
+      const a = await p.evaluate(async (tags) => { const x = await axe.run(document, { runOnly: { type: 'tag', values: tags } }); const f = (l) => l.map((v) => ({ regle: v.id, impact: v.impact, noeuds: v.nodes.length, cible: v.nodes.slice(0, 4).map((n) => n.target.join(' ')), detail: (v.nodes[0].any[0] || {}).message })); return { v: f(x.violations), i: f(x.incomplete) }; }, TAGS);
+      r.axe = a.v; r.a_verifier = a.i;
+      r.sans_focus = []; const vus = new Set();
+      for (let i = 0; i < 60; i++) {
+        await p.keyboard.press('Tab');
+        const f = await p.evaluate(() => { const x = document.activeElement; if (!x || x === document.body) return null; const s = getComputedStyle(x); const l = x.labels?.[0] && getComputedStyle(x.labels[0]); const net = (c) => c && ((c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) >= 2) || c.boxShadow !== 'none'); return { n: `${x.tagName} ${x.className} ${(x.innerText || x.name || '').trim().slice(0, 20)}`, ok: net(s) || net(l) }; });
+        if (!f) break; if (!f.ok && !vus.has(f.n)) { vus.add(f.n); r.sans_focus.push(f.n); }
+      }
+      if (process.env.ESPACEMENT !== '0') { await p.addStyleTag({ content: ESPACES }); await p.waitForTimeout(80); r.debordement_1412 = await p.evaluate(deborde); }
+    } catch (x) { r.erreur = String(x).slice(0, 240); }
+    await ctx.close(); res.push(r);
+  };
+  await Promise.all([0, 1, 2, 3].map(async () => { while (taches.length) await un(taches.shift()); }));
+  await nav.close();
+  res.sort((a, b) => a.page.localeCompare(b.page) || a.largeur - b.largeur);
+  fs.writeFileSync(process.argv[2], JSON.stringify(res, null, 1));
+  for (const r of res) {
+    const ko = r.erreur || r.statut >= 400 || r.axe?.length || r.debordement > 0 || r.debordement_1412 > 0 || r.sous24?.length || r.sans_focus?.length;
+    console.log(`${ko ? 'KO' : 'ok'} ${r.page} ${r.largeur} http=${r.statut} axe=${r.axe?.length} déb=${r.debordement} déb1412=${r.debordement_1412} <24=${r.sous24?.length} <44=${r.sous44?.length}/${r.total} focus=${r.sans_focus?.length} ${r.erreur || ''}`);
+    (r.axe || []).forEach((v) => console.log('    axe', v.regle, v.noeuds, v.cible.join(' | '), v.detail || ''));
+    (r.sous24 || []).slice(0, 5).forEach((x) => console.log('    <24', x)); (r.sans_focus || []).slice(0, 5).forEach((x) => console.log('    focus', x));
+  }
+})();

@@ -163,7 +163,7 @@ NEVARYS_PROXY_COUNT = env_int("NEVARYS_PROXY_COUNT", 1)
 # --- Statiques -----------------------------------------------------------
 STORAGES = {
     **STORAGES,  # noqa: F405
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    "staticfiles": {"BACKEND": "core.stockage.StatiquesAllegees"},
 }
 WHITENOISE_MAX_AGE = 31536000
 

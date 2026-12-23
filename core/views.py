@@ -35,6 +35,31 @@ def version(request):
 
 @never_cache
 @require_GET
+def catalogue_composants(request):
+    """Catalogue interne des composants (E02-D). Introuvable (404) tant que le réglage n'est pas activé : production."""
+    from django.conf import settings
+    from django.http import Http404
+    from django.shortcuts import render
+
+    from core.composants import REGISTRE
+
+    if not settings.NEVARYS_CATALOGUE_COMPOSANTS:
+        raise Http404
+    plateformes, themes = ("beauty", "affilier", "workshop"), ("imperial", "quiet")
+    plateforme, theme = request.GET.get("plateforme"), request.GET.get("theme")
+    contexte = {
+        "registre": REGISTRE,
+        "composants": {c.cle.replace("-", "_"): c for c in REGISTRE},
+        "plateformes": plateformes,
+        "themes": themes,
+        "plateforme": plateforme if plateforme in plateformes else "beauty",
+        "theme": theme if theme in themes else "imperial",
+    }
+    return render(request, "nv/catalogue.html", contexte)
+
+
+@never_cache
+@require_GET
 def healthz(request):
     """Le processus répond. Aucune dépendance interrogée."""
     return _texte("ok\n")

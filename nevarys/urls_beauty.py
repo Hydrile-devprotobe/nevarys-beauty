@@ -33,6 +33,7 @@ urlpatterns = [
     path("collections/", views.collections, name="collections"),
     path("collection/<slug:slug>/", views.collection, name="collection"),
     path("produit/<slug:slug>/", views.produit, name="produit"),
+    path("composants/", core_views.catalogue_composants, name="catalogue_composants"),
     path("medias/", include("media.urls")),
     path("compte/", include("customers.urls")),
     path("assistant/", include("assistant.urls")),

@@ -12,7 +12,7 @@
   <script src="{% static 'js/nv3.js' %}" defer></script>
 </head>
 {% with nom_vue=request.resolver_match.url_name %}
-<body class="nv3 beauty{% if nom_vue == 'accueil' %} nv3-accueil{% endif %}{% if nom_vue == 'boutique' %} nv4-b02{% endif %}{% if nom_vue != 'boutique' and nom_vue != 'collection' and nom_vue != 'assistant' %} nv3-bas-flux{% endif %}{% if nom_vue == 'affilies' or nom_vue|slice:':8' == 'affilie_' %} nv3-affil{% endif %}" data-nv3-vue="{{ nom_vue }}">
+<body class="nv3 beauty{% if nom_vue == 'accueil' %} nv3-accueil{% endif %}{% if nom_vue == 'boutique' %} nv4-b02{% endif %}{% if nom_vue != 'boutique' and nom_vue != 'collection' and nom_vue != 'assistant' %} nv3-bas-flux{% endif %}{% if nom_vue == 'affilies' or nom_vue|slice:':8' == 'affilie_' %} nv3-affil{% endif %}" data-nv3-vue="{{ nom_vue }}" data-nv-plateforme="beauty">
   {% include "includes/icones.html" %}
   <svg class="sr-only" aria-hidden="true" focusable="false"><defs>
     <symbol id="n-etincelle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
