@@ -128,3 +128,20 @@ class MatriceRoutesTests(TestCase):
                 & {"commissions.voir_commissions", "commissions.demander_correction_attribution"}
             )
             self.assertEqual(client.get("/affilies/corrections/").status_code, 200 if autorise else 403, role)
+
+    def test_administration_django_refusee_sans_gestion_de_l_equipe(self):
+        """Toutes les adresses /admin/ (index, listes, ajouts, fiches, historiques) pour chaque rôle non habilité."""
+        controles = 0
+        for i, role in enumerate(NOMS):
+            if "accounts.gerer_equipe" in permissions_du_role(role):
+                continue
+            client = client_workshop()
+            connecter(client, creer_compte(email=f"a{i}@nevarys.test", role=role))
+            for chemin, motif in routes():
+                if not chemin.startswith("admin/") or "(?P" in chemin:
+                    continue
+                reponse = client.get(adresse(chemin, motif))
+                controles += 1
+                # Jamais 200 : refus (403), absence (404) ou renvoi vers la connexion ou l'accueil.
+                self.assertIn(reponse.status_code, (302, 403, 404), f"{role} {chemin}")
+        self.assertGreater(controles, 300)
