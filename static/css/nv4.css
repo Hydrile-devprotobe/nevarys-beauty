@@ -157,12 +157,11 @@ body.nv3-accueil .nv3-entete { position: relative; z-index: 5; }
 .nv4-btn--s { height: 33px; padding: 0 20px; font-size: 12.5px; border-radius: 17px; }
 
 /* États non visibles dans le PNG (spécification minimale à valider, B01 ARBITRAGES A12) */
-.nv4-btn, .nv4-puce, .nv4-pagi, .nv4-carte, .nv4-ccarte, .nv4-nav a, .nv4-outil { transition: filter 160ms ease, border-color 160ms ease; }
+.nv4-btn, .nv4-puce, .nv4-pagi, .nv4-carte, .nv4-ccarte, .nv4-nav a, .nv4-outil { transition: filter var(--nvm-dur-micro) var(--nvm-easing-standard), border-color var(--nvm-dur-micro) var(--nvm-easing-standard); }
 .nv4-btn:hover, .nv4-puce:hover, .nv4-pagi:hover, .nv4-carte:hover, .nv4-ccarte:hover { filter: brightness(1.08); }
 .nv4-btn:active, .nv4-puce:active, .nv4-pagi:active { filter: none; }
 .nv4-nav a:hover, .nv4-outil:hover { filter: brightness(1.15); }
 .nv4-page :focus-visible, .nv4-pill :focus-visible { outline: 2px solid #a5ccff; outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .nv4-btn, .nv4-puce, .nv4-pagi, .nv4-carte, .nv4-ccarte, .nv4-nav a, .nv4-outil { transition: none; } }
 
 /* Zones tactiles de 44 px sans modifier l'apparence : extension invisible de la cible (objectif projet, WCAG 2.5.8) */
 .nv4-btn, .nv4-puce, .nv4-coeur button, .nv4-pagi { position: relative; }

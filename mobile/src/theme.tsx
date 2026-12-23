@@ -31,13 +31,22 @@ export const motion = {
   drawer: m['dur-drawer'], nav: m['dur-nav'], chart: m['dur-chart'], editorial: m['dur-editorial'], cinematic: m['dur-cinematic'],
 };
 
+/** Courbes de la charte (jetons/motion.json), les mêmes que sur le web. */
+export const courbes = {
+  enter: Easing.bezier(...m['easing-enter']), exit: Easing.bezier(...m['easing-exit']), standard: Easing.bezier(...m['easing-standard']),
+};
+
+// Dernière valeur connue du réglage : un écran ouvert ensuite ne joue pas une première animation avant de l'apprendre.
+let reglageConnu = false;
+
 /** Réglage système « Réduire les animations » (iOS / Android), suivi en direct. */
 export function useReduceMotion() {
-  const [reduce, setReduce] = useState(false);
+  const [reduce, setReduce] = useState(reglageConnu);
   useEffect(() => {
     let actif = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(v => { if (actif) setReduce(v); }).catch(() => undefined);
-    const abonnement = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
+    const noter = (v: boolean) => { reglageConnu = v; if (actif) setReduce(v); };
+    void AccessibilityInfo.isReduceMotionEnabled().then(noter).catch(() => undefined);
+    const abonnement = AccessibilityInfo.addEventListener('reduceMotionChanged', noter);
     return () => { actif = false; abonnement.remove(); };
   }, []);
   return reduce;
@@ -49,7 +58,7 @@ export function Appear({ children, delay = 0, duration = motion.nav, style }: { 
   const progress = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (reduce) { progress.setValue(1); return; }
-    const animation = Animated.timing(progress, { toValue: 1, duration, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    const animation = Animated.timing(progress, { toValue: 1, duration, delay, easing: courbes.enter, useNativeDriver: true });
     animation.start();
     return () => animation.stop();
   }, [reduce, progress, duration, delay]);

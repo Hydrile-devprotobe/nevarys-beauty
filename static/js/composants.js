@@ -4,8 +4,6 @@
 //   T008/T009 panneau : [data-panneau="id"] ouvre l'élément #id en panneau latéral (large) ou feuille du bas (étroit) ;
 //   T019 infobulles : purement CSS (.infobulle), accessibles au clavier (focus) et aux lecteurs d'écran (role=tooltip).
 (() => {
-  const reduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.body.dataset.animations === "reduites";
-
   // --- Toasts ---------------------------------------------------------------------------------------------
   const toasts = () => {
     const liste = document.querySelector("ul.messages");
@@ -20,7 +18,17 @@
       fermer.addEventListener("click", () => li.remove());
       li.append(fermer);
       if (!li.classList.contains("avis--erreur")) {
-        setTimeout(() => { li.classList.add("toast-sortie"); setTimeout(() => li.remove(), reduit() ? 0 : 220); }, 6000 + i * 800);
+        // Le délai ne court que si la notification est réellement lisible : onglet visible, ni survol ni focus.
+        let reste = 6000 + i * 800;
+        const horloge = setInterval(() => {
+          if (!li.isConnected) { clearInterval(horloge); return; }
+          if (document.hidden || li.matches(":hover, :focus-within")) return;
+          reste -= 200;
+          if (reste > 0) return;
+          clearInterval(horloge);
+          li.classList.add("toast-sortie");
+          if (li.getAnimations().length) li.addEventListener("animationend", () => li.remove(), { once: true }); else li.remove();
+        }, 200);
       }
     });
   };

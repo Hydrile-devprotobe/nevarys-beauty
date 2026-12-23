@@ -1,11 +1,11 @@
 // Retours à l'utilisateur : toasts, confirmations, états vide / erreur / chargement, bandeau hors connexion.
 // Tout est annoncé aux lecteurs d'écran (live regions) ; les animations respectent « Réduire les animations ».
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { QueryState } from '../state/query';
 import { useOnline } from '../state/network';
-import { Action, colors, fonts, Icon, motion, useReduceMotion, type SymbolName } from '../theme';
+import { Action, colors, courbes, fonts, Icon, motion, useReduceMotion, type SymbolName } from '../theme';
 import { haptic } from '../haptics';
 import { Spinner, T } from './kit';
 
@@ -27,9 +27,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     clearTimeout(minuteur.current);
     setToast({ id: ++compteur.current, text, kind });
     progress.setValue(0);
-    Animated.timing(progress, { toValue: 1, duration: reduce ? 0 : motion.menu, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(progress, { toValue: 1, duration: reduce ? 0 : motion.menu, easing: courbes.enter, useNativeDriver: true }).start();
     minuteur.current = setTimeout(() => {
-      Animated.timing(progress, { toValue: 0, duration: reduce ? 0 : motion.micro, useNativeDriver: true }).start(() => setToast(null));
+      Animated.timing(progress, { toValue: 0, duration: reduce ? 0 : motion.micro, easing: courbes.exit, useNativeDriver: true }).start(() => setToast(null));
     }, kind === 'error' ? 5000 : 3200);
   }, [progress, reduce]);
   useEffect(() => () => clearTimeout(minuteur.current), []);
@@ -50,13 +50,14 @@ const ConfirmContext = createContext<(ask: Ask) => Promise<boolean>>(async () =>
 export const useConfirm = () => useContext(ConfirmContext);
 
 export function ConfirmProvider({ children }: { children: ReactNode }) {
+  const reduce = useReduceMotion();
   const [ask, setAsk] = useState<(Ask & { resolve: (ok: boolean) => void }) | null>(null);
   const confirm = useCallback((a: Ask) => new Promise<boolean>(resolve => setAsk({ ...a, resolve })), []);
   const fermer = (ok: boolean) => { ask?.resolve(ok); setAsk(null); };
   const valeur = useMemo(() => confirm, [confirm]);
   return <ConfirmContext.Provider value={valeur}>
     {children}
-    <Modal visible={!!ask} transparent animationType="fade" onRequestClose={() => fermer(false)} statusBarTranslucent>
+    <Modal visible={!!ask} transparent animationType={reduce ? 'none' : 'fade'} onRequestClose={() => fermer(false)} statusBarTranslucent>
       <View style={styles.backdrop}>
         <View style={styles.dialog} accessibilityViewIsModal>
           <T v="h2" header>{ask?.title ?? ''}</T>
@@ -122,9 +123,9 @@ export function Skeleton({ height = 80, width = '100%', radius = 14 }: { height?
   useEffect(() => {
     if (reduce) { pulse.setValue(0.6); return; }
     const loop = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 0.9, duration: 700, useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 0.45, duration: 700, useNativeDriver: true }),
-    ]));
+      Animated.timing(pulse, { toValue: 0.9, duration: motion.editorial, easing: courbes.standard, useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0.45, duration: motion.editorial, easing: courbes.standard, useNativeDriver: true }),
+    ]), { iterations: 4 }); // au plus 5 secondes : au-delà, l'attente reste indiquée sans mouvement
     loop.start();
     return () => loop.stop();
   }, [pulse, reduce]);

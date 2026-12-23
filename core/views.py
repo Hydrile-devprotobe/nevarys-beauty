@@ -10,7 +10,7 @@ from django.db import connection
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseNotFound, HttpResponseServerError
 from django.template import loader
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_http_methods
 
 journal = logging.getLogger("nevarys.sondes")
 
@@ -31,6 +31,45 @@ def version(request):
     reponse = JsonResponse({"version": settings.NEVARYS_VERSION, "commit": settings.NEVARYS_COMMIT})
     reponse["Cache-Control"] = "no-store"
     return reponse
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def affichage(request):
+    """Niveau de mouvement choisi par la personne, gardé dans son navigateur. Aucune donnée personnelle, aucun droit."""
+    from django.conf import settings
+    from django.contrib import messages
+    from django.shortcuts import redirect, render
+    from django.utils.translation import gettext as _
+
+    from core.context_processors import NIVEAUX_MOUVEMENT, mouvement_choisi
+
+    if request.method == "POST":
+        choix = request.POST.get("mouvement")
+        if choix not in (*NIVEAUX_MOUVEMENT, "auto"):
+            return HttpResponseBadRequest(_("Choix inconnu."), content_type="text/plain; charset=utf-8")
+        messages.success(request, _("Affichage enregistré."))
+        reponse = redirect("affichage")
+        if choix == "auto":
+            reponse.delete_cookie("nv_mouvement", samesite="Lax")
+        else:
+            reponse.set_cookie(
+                "nv_mouvement",
+                choix,
+                max_age=31_536_000,
+                samesite="Lax",
+                httponly=True,
+                secure=settings.SESSION_COOKIE_SECURE,
+            )
+        return reponse
+    niveaux = (
+        ("auto", _("Automatique"), _("Selon votre appareil et votre connexion.")),
+        ("essentiel", _("Essentiel"), _("Aucune animation.")),
+        ("standard", _("Standard"), _("Ouvertures de fenêtres et retours aux actions.")),
+        ("immersif", _("Immersif"), _("Profondeur et entrées en scène, dans la boutique seulement.")),
+    )
+    contexte = {"niveaux": niveaux, "choix": mouvement_choisi(request) or "auto"}
+    return render(request, "storefront/affichage.html", contexte)
 
 
 @never_cache

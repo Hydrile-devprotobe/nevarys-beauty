@@ -20,7 +20,7 @@ import { CartScreen, CheckoutScreen, PaymentScreen } from '../screens/purchase';
 import { ArticleScreen, ArticlesScreen, HelpScreen, MessagesScreen, NewMessageScreen, NotificationsScreen, ThreadScreen } from '../screens/support';
 import { useCart } from '../state/cart';
 import { useSession } from '../state/session';
-import { colors, fonts, Icon, type SymbolName } from '../theme';
+import { colors, fonts, Icon, useReduceMotion, type SymbolName } from '../theme';
 import { Spinner } from '../ui/kit';
 import { stateForUrl } from './linking';
 import type { RootParams, TabParams } from './types';
@@ -83,7 +83,8 @@ function MainTabs() {
 }
 
 export function RootNavigator() {
-  return <Stack.Navigator initialRouteName="Tabs" screenOptions={{ ...stackHeader, contentStyle: { backgroundColor: colors.nocturne }, animation: Platform.OS === 'ios' ? 'default' : 'slide_from_right' }}>
+  const reduce = useReduceMotion();
+  return <Stack.Navigator initialRouteName="Tabs" screenOptions={{ ...stackHeader, contentStyle: { backgroundColor: colors.nocturne }, animation: reduce ? 'none' : Platform.OS === 'ios' ? 'default' : 'slide_from_right' }}>
     <Stack.Screen name="Tabs" component={MainTabs} options={{ headerShown: false }} />
     {/* Authentification : présentée comme feuille modale native */}
     <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Connexion', presentation: MODAL }} />

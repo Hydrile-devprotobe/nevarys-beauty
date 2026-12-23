@@ -12,7 +12,7 @@
   <script src="{% static 'js/nv3.js' %}" defer></script>
 </head>
 {% with nom_vue=request.resolver_match.url_name %}
-<body class="nv3 beauty{% if nom_vue == 'accueil' %} nv3-accueil{% endif %}{% if nom_vue == 'boutique' %} nv4-b02{% endif %}{% if nom_vue != 'boutique' and nom_vue != 'collection' and nom_vue != 'assistant' %} nv3-bas-flux{% endif %}{% if nom_vue == 'affilies' or nom_vue|slice:':8' == 'affilie_' %} nv3-affil{% endif %}" data-nv3-vue="{{ nom_vue }}" data-nv-plateforme="beauty"{% if theme_nv == "quiet" %} data-nv-theme="quiet"{% endif %}>
+<body class="nv3 beauty{% if nom_vue == 'accueil' %} nv3-accueil{% endif %}{% if nom_vue == 'boutique' %} nv4-b02{% endif %}{% if nom_vue != 'boutique' and nom_vue != 'collection' and nom_vue != 'assistant' %} nv3-bas-flux{% endif %}{% if nom_vue == 'affilies' or nom_vue|slice:':8' == 'affilie_' %} nv3-affil{% endif %}" data-nv3-vue="{{ nom_vue }}" data-nv-plateforme="beauty"{% if theme_nv == "quiet" %} data-nv-theme="quiet"{% endif %}{% if mouvement_nv %} data-nv-mouvement="{{ mouvement_nv }}"{% endif %}>
   {% include "includes/icones.html" %}
   <svg class="sr-only" aria-hidden="true" focusable="false"><defs>
     <symbol id="n-etincelle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
@@ -91,7 +91,7 @@
       </div>
       {% if categories_nav %}<div><h2 class="surtitre">{% translate "Boutique" %}</h2><ul>{% for c in categories_nav %}<li><a href="{% url 'boutique' %}?cat={{ c.slug }}">{{ c.nom }}</a></li>{% endfor %}{% if collection_nav %}<li><a href="{% url 'collection' collection_nav.slug %}">{{ collection_nav.nom }}</a></li>{% endif %}</ul></div>{% endif %}
       <div><h2 class="surtitre">{% translate "Commande" %}</h2><ul><li><a href="{% url 'coffrets' %}">{% translate "Coffrets" %}</a></li><li><a href="{% url 'box_liste' %}">{% translate "Box et abonnements" %}</a></li><li><a href="{% url 'retrouver' %}">{% translate "Suivre une commande" %}</a></li><li><a href="{% url 'panier' %}">{% translate "Panier" %}</a></li><li><a href="{% if request.client %}{% url 'compte' %}{% else %}{% url 'compte_inscription' %}{% endif %}">{% if request.client %}{% translate "Mon compte" %}{% else %}{% translate "Créer un compte" %}{% endif %}</a></li><li><a href="/application/">{% translate "Application Android" %}</a></li></ul></div>
-      <div><h2 class="surtitre">{% translate "Renseignements" %}</h2><ul><li><a href="{% url 'aide' %}">{% translate "Livraison, retours et conditions" %}</a></li><li><a href="{% url 'contact' %}">{% translate "Nous contacter" %}</a></li><li><a href="{% url 'legal' %}">{% translate "Informations légales" %}</a></li><li><a href="{% url 'legal_espace' 'cookies' %}">{% translate "Cookies et données" %}</a></li></ul></div>
+      <div><h2 class="surtitre">{% translate "Renseignements" %}</h2><ul><li><a href="{% url 'aide' %}">{% translate "Livraison, retours et conditions" %}</a></li><li><a href="{% url 'contact' %}">{% translate "Nous contacter" %}</a></li><li><a href="{% url 'legal' %}">{% translate "Informations légales" %}</a></li><li><a href="{% url 'legal_espace' 'cookies' %}">{% translate "Cookies et données" %}</a></li><li><a href="{% url 'affichage' %}">{% translate "Affichage" %}</a></li></ul></div>
     </div>
     <div class="bas-pied">
       <p>© NÉVARYS BEAUTY <span class="version-plateforme">{{ version_plateforme }}</span> · {% translate "Prix en FCFA, taxes incluses." %}</p>

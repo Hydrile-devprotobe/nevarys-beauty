@@ -1,0 +1,14 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Affichage" %}{% endblock %}
+{% block contenu %}
+<article class="pile colonne-etroite"><h1 class="titre-edito t-xl">{% translate "Affichage" %}</h1>
+<p>{% translate "Choisissez la place des animations sur ce navigateur. Toutes les fonctions restent disponibles, quel que soit le niveau." %}</p>
+<form method="post" class="carte pile">{% csrf_token %}
+  <fieldset class="pile-s"><legend class="titre-edito t-m">{% translate "Animations" %}</legend>
+  {% for valeur, nom, aide in niveaux %}<label class="case"><input type="radio" name="mouvement" value="{{ valeur }}"{% if valeur == choix %} checked{% endif %}> <span><strong>{{ nom }}</strong><br><span class="petit">{{ aide }}</span></span></label>
+  {% endfor %}</fieldset>
+  <button class="btn" type="submit">{% translate "Enregistrer" %}</button>
+</form>
+<p class="petit">{% translate "Si votre appareil demande de réduire les animations, ce réglage est toujours respecté." %} <a href="{% url 'legal_espace' 'cookies' %}">{% translate "Voir les cookies utilisés" %}</a></p>
+</article>
+{% endblock %}

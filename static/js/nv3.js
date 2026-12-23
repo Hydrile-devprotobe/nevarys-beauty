@@ -4,35 +4,6 @@
 // serveur. <dialog> modal natif : focus initial, Échap, arrière-plan inerte ; le focus est rendu au déclencheur.
 (() => {
   if (typeof HTMLDialogElement === "undefined") return;
-  // --- Effets décoratifs : profondeur au pointeur et apparition des sections sous le premier écran. ---
-  // Jamais pour mouvement réduit (système ou préférence WORKSHOP), économie de données ou pointeur grossier ; aucun effet sur les formulaires.
-  const calme = matchMedia("(prefers-reduced-motion: reduce)").matches || document.body.dataset.animations === "reduites" || (navigator.connection && navigator.connection.saveData);
-  if (!calme) {
-    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      document.querySelectorAll(".ouverture-visuel, .fiche .galerie > .visuel").forEach((cible) => {
-        cible.classList.add("nv-incline");
-        let cadre = 0;
-        cible.addEventListener("pointermove", (e) => {
-          if (cadre) return;
-          cadre = requestAnimationFrame(() => {
-            const r = cible.getBoundingClientRect();
-            cible.style.setProperty("--nv-ry", ((e.clientX - r.left) / r.width - 0.5) * 8 + "deg");
-            cible.style.setProperty("--nv-rx", (0.5 - (e.clientY - r.top) / r.height) * 6 + "deg");
-            cadre = 0;
-          });
-        });
-        cible.addEventListener("pointerleave", () => { cible.style.setProperty("--nv-rx", "0deg"); cible.style.setProperty("--nv-ry", "0deg"); });
-      });
-    }
-    if ("IntersectionObserver" in window) {
-      const vus = new IntersectionObserver((liste) => liste.forEach((i) => { if (i.isIntersecting) { i.target.classList.add("nv-vu"); vus.unobserve(i.target); } }), { rootMargin: "0px 0px -8% 0px" });
-      document.querySelectorAll(".b-principal .b-section, .b-principal .univers li, .b-principal .bandeau-paiement").forEach((n) => {
-        if (n.getBoundingClientRect().top < innerHeight) return; // premier écran (LCP) : jamais masqué
-        n.classList.add("nv-reveal");
-        vus.observe(n);
-      });
-    }
-  }
   const el = (balise, classe, texte) => { const n = document.createElement(balise); if (classe) n.className = classe; if (texte) n.textContent = texte; return n; };
 
   // Fabrique d'une superposition : en-tête avec titre et bouton Fermer, corps vide.

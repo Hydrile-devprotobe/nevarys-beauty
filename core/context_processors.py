@@ -6,10 +6,19 @@ BANDEAUX = {"local": "LOCAL", "recette": "RECETTE", "test": "TEST"}
 THEMES = ("imperial", "quiet")  # liste fermée ; le premier est le défaut
 
 
+NIVEAUX_MOUVEMENT = ("essentiel", "standard", "immersif")  # absent : mode automatique (nv-mouvement.js)
+
+
 def theme_choisi(request):
     """Préférence d'affichage lue dans un témoin, validée contre la liste fermée. N'ouvre aucun droit."""
     choix = request.COOKIES.get("nv_theme")
     return choix if choix in THEMES else THEMES[0]
+
+
+def mouvement_choisi(request):
+    """Niveau choisi, ou None en mode automatique. Le réglage système « réduire les animations » prime toujours."""
+    choix = request.COOKIES.get("nv_mouvement")
+    return choix if choix in NIVEAUX_MOUVEMENT else None
 
 
 def nevarys(request):
@@ -19,6 +28,7 @@ def nevarys(request):
     """
     contexte = {
         "surface": getattr(request, "surface", None),
+        "mouvement_nv": mouvement_choisi(request),
         "bandeau_environnement": BANDEAUX.get(settings.NEVARYS_ENV),
         "version_plateforme": "V" + ".".join(settings.NEVARYS_VERSION.split(".")[:2]),
     }

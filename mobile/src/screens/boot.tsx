@@ -1,9 +1,9 @@
 // Écrans hors navigation : lancement, présentation (première ouverture), boutique non reliée, mise à jour requise.
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Linking, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Image, Linking, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic } from '../haptics';
-import { Action, colors, Icon, motion, useReduceMotion, type SymbolName } from '../theme';
+import { Action, colors, courbes, Icon, motion, useReduceMotion, type SymbolName } from '../theme';
 import { T, useLayout } from '../ui/kit';
 
 /** Écran de lancement : marque, devise, fondu doux (statique si l'animation est réduite). */
@@ -12,7 +12,7 @@ export function Launch({ message }: { message?: string }) {
   const o = useRef(new Animated.Value(reduce ? 1 : 0)).current;
   useEffect(() => {
     if (reduce) { o.setValue(1); return; }
-    Animated.timing(o, { toValue: 1, duration: motion.editorial, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(o, { toValue: 1, duration: motion.editorial, easing: courbes.enter, useNativeDriver: true }).start();
   }, [o, reduce]);
   return <View style={styles.center} accessibilityLabel="NÉVARYS BEAUTY, chargement" accessibilityLiveRegion="polite">
     <Animated.View style={{ alignItems: 'center', gap: 16, opacity: o, transform: [{ scale: o.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }] }}>

@@ -7,7 +7,7 @@ import { useNav } from '../navigation/auth';
 import type { Props } from '../navigation/types';
 import { useSession } from '../state/session';
 import { useQuery } from '../state/query';
-import { Action, Appear, colors, fonts, Icon } from '../theme';
+import { Action, Appear, colors, fonts, Icon, useReduceMotion } from '../theme';
 import type { Filters, ProductCard, ProductQuery, SortKey } from '../types';
 import { EmptyState, ErrorState, Query, SkeletonList } from '../ui/feedback';
 import { Badge, Card, Chip, Group, Photo, Row, Screen, Section, T, useLayout } from '../ui/kit';
@@ -112,6 +112,7 @@ function CatalogView({ p, navigation, titled }: { p: CatalogParams; navigation: 
   const q = useDebounced(text.trim());
   const [query, setQuery] = useState<ProductQuery>({ category: p?.category, brand: p?.brand, family: p?.family, sort: p?.sort });
   const [sheet, setSheet] = useState(false);
+  const reduce = useReduceMotion();
   const [items, setItems] = useState<ProductCard[]>([]);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
@@ -171,7 +172,7 @@ function CatalogView({ p, navigation, titled }: { p: CatalogParams; navigation: 
           {page < pages ? <Action quiet busy={more} onPress={() => void charger(page + 1)}>Voir plus de produits</Action> : null}
         </>}
     </Screen>
-    <Modal visible={sheet} animationType="slide" transparent onRequestClose={() => setSheet(false)}>
+    <Modal visible={sheet} animationType={reduce ? 'none' : 'slide'} transparent onRequestClose={() => setSheet(false)}>
       <View style={styles.sheetBackdrop}>
         <Pressable accessibilityLabel="Fermer les filtres" style={{ flex: 1 }} onPress={() => setSheet(false)} />
         <View style={[styles.sheet, { paddingBottom: 16 + insets.bottom }]} accessibilityViewIsModal>
