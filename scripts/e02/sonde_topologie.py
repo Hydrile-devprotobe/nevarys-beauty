@@ -7,6 +7,7 @@ sonde_topologie.py tcp <ip> <port>            le port est-il joignable depuis ce
 
 import http.client
 import json
+import re
 import socket
 import ssl
 import sys
@@ -15,6 +16,7 @@ ROUTES = {  # route : (méthode, chemin, corps, type, plafond par adresse)
     "devis": ("/api/cart/quote", "{}", "application/json", 120),
     "box": ("/api/boxes/inexistante/validate", "{}", "application/json", 120),
     "creer": ("/api/checkouts", "{}", "application/json", 30),
+    "commande": ("/commande/", "", "application/x-www-form-urlencoded", 30),  # page web, protégée par CSRF
 }
 
 
@@ -31,7 +33,16 @@ def requete(mode, hote, ip, chemin, corps=None, entetes=None, methode="POST"):
     r = cx.getresponse()
     texte = r.read().decode("utf-8", "replace")
     cx.close()
-    return r.status, dict(r.getheaders()), texte
+    tetes = dict(r.getheaders())
+    tetes["Set-Cookie"] = "\n".join(v for k, v in r.getheaders() if k.lower() == "set-cookie")
+    return r.status, tetes, texte
+
+
+def jeton_csrf(mode, hote, ip):
+    """Jeton CSRF obtenu comme un navigateur : la page de connexion le pose en cookie."""
+    _statut, tetes, _texte = requete(mode, hote, ip, "/compte/connexion/", methode="GET")
+    jeton = re.search(r"(__Host-nevarys-csrf)=([^;]+)", tetes["Set-Cookie"])
+    return {"Cookie": f"{jeton[1]}={jeton[2]}", "X-CSRFToken": jeton[2], "Origin": f"https://{hote}"}
 
 
 def main():
@@ -47,8 +58,9 @@ def main():
     prefixe = sys.argv[5] if len(sys.argv) > 5 else "tournant"
     chemin, corps, type_, plafond = ROUTES[nom]
     statuts, dernier = [], None
+    protection = jeton_csrf(mode, a, b) if nom == "commande" else {}
     for i in range(plafond + 2):
-        entetes = {"Content-Type": type_}
+        entetes = {"Content-Type": type_, **protection}
         if prefixe == "tournant":  # le client change d'adresse prétendue à chaque requête, et empile les sauts
             entetes["X-Forwarded-For"] = f"9.9.{i // 250}.{i % 250}, 8.8.8.{i % 250}"
         elif prefixe == "malforme":

@@ -46,7 +46,7 @@ verif "adresse fixe de Caddy" "$C" "${NEVARYS_ADRESSE_CADDY:-10.89.17.10}"
 verif "services sains (web, taches, caddy, db)" "$(docker ps --filter name=$PROJET --filter health=healthy -q | wc -l)" 4
 
 echo "— À travers Caddy : X-Forwarded-For falsifié et tournant"
-for r in creer devis box; do
+for r in creer devis box commande; do
   j=$(sonde 10.89.17.50 caddy $B "$C" $r tournant); p=$(champ "$j" plafond)
   verif "$r : premier refus juste après le plafond" "$(champ "$j" premier_refus)" $((p+1))
   verif "$r : Retry-After fourni" "$([ "$(champ "$j" retry_after)" -gt 0 ] 2>/dev/null && echo oui || echo non)" oui
