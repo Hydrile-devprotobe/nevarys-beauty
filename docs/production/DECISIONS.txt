@@ -520,3 +520,7 @@ DEC-410  E02-B (autorisé par le propriétaire le 2026-12-23) : fido2 2.3.0 et t
 DEC-411  E02-B : passkey perdue = code de secours limité à un nouvel enrôlement ; à défaut, récupération par deux PERSONNES distinctes (R-63). La demande est un événement du journal d'audit en ajout seul : aucune seconde table, non couverte par l'autorisation.
 DEC-412  E02-B : lever l'exigence en production impose une dérogation écrite (NEVARYS_PASSKEY_DEROGATION), signalée au démarrage : retour arrière possible, jamais silencieux.
 DEC-413  E02-B : la règle des deux personnes suit le compte, pas son rôle du moment. Contournement trouvé en contre-audit et reproduit par un test (retirer le rôle, réinitialiser seul, remettre le rôle), puis fermé : l'historique du journal fait foi et une révocation n'ouvre plus de fenêtre d'enrôlement.
+DEC-414  E02 V02 (propriétaire) : second facteur obligatoire pour les affiliés actifs (application TOTP et codes de secours) ; code récent exigé pour bénéficiaire et retraits. Passkeys maintenues pour les comptes privilégiés.
+DEC-415  E02 V02 (propriétaire) : parcours.json retiré du versionnement et valeurs par défaut de la VM supprimées ; historique Git conservé.
+DEC-416  E02 V02 : protection contre les commandes impayées codée mais inactive (valeur 0) tant que le propriétaire n'a pas arbitré.
+DEC-417  E02 V02 : aucune image de production changée (Debian 13 et Caddy 2.11 essayés en local seulement) ; en attente d'autorisation.

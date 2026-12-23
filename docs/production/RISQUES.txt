@@ -378,3 +378,15 @@ R-116  NOUVEAU  Passkeys non essayées sur appareils réels (Windows Hello, Touc
 R-117  NOUVEAU  Passkeys liées à NEVARYS_WORKSHOP_HOST : un changement de nom d'hôte les invalide toutes (PROCEDURE_PASSKEYS, point 6). Fixer le nom définitif avant l'enrôlement réel.
 R-118  NOUVEAU  Passerelle WORKSHOP vers 1280 px : textes superposés et carte débordante, défaut antérieur à E02 constaté sur la page TOTP existante. Visuel contractuel non modifié ; à traiter en partie 02.
 R-119  NOUVEAU  parcours.json, à la racine : résultat de test généré, versionné depuis le LOT V7 et utilisé par aucun script en lecture. Non supprimé : toute suppression demande l'accord du propriétaire.
+R-95  TRAITÉ V02  Les dix anciens appelants suivent la politique de confiance d'A02 (core.reseau.ip_client et ip_axes) ; en accès direct, les en-têtes X-Forwarded-For sont ignorés (core/tests/test_adresses.py). Reste l'instance réelle (B-31).
+R-110 MIS À JOUR V02  Seconde méthode ajoutée (gitleaks 8.28.0, image épinglée, sans réseau) sur fichiers et 275 commits : aucun secret réel (docs/e02/partie01_v02/DETECTION_SECRETS.md). Faux négatif toujours possible.
+R-111 CORRIGÉ V02  L'énoncé précédent était erroné : l'historique des déploiements montre que la version 0cff9b1 a été déployée volontairement ouverte (acces_ouvert, décision du propriétaire, 2026-12-14). L'état actuel de la VM n'a pas été vérifié.
+R-114 MIS À JOUR V02  Protection codée et testée, INACTIVE par défaut (NEVARYS_COMMANDES_IMPAYEES_MAX=0). La valeur du plafond est un arbitrage commercial.
+R-115 MIS À JOUR V02  Plus aucun cycle d'import au chargement ; 20 paires d'imports différés réciproques restent, figées par un test (core/tests/test_architecture.py).
+R-119 CLOS V02  parcours.json retiré du versionnement (autorisé) après preuve de sa génération et des parcours ; historique intact.
+R-120 NOUVEAU V02  Images : 120 failles Debian 12 retenues sans correctif (5 critiques, 27 élevées) ; atteignabilité non exclue pour CVE-2026-95619 et CVE-2026-102010. Debian 13 : 83 (2 critiques, 22 élevées). Aucune n'est résolue ; changement d'image à arbitrer (docs/e02/partie01_v02/VULNERABILITES_IMAGES.md).
+R-121 NOUVEAU V02  caddy:2.10-alpine, seul service exposé : correctifs publiés non appliqués (8 paquets Alpine, 150 avis Go, applicabilité des avis TLS/HTTP non déterminée). 2.11-alpine essayée en local ; bascule à autoriser.
+R-122 NOUVEAU V02  Page d'accueil : débordement de 63 px à 320 px avec l'espacement de texte WCAG 1.4.12. Non corrigé (visuel contractuel) ; à traiter en partie 02.
+R-123 NOUVEAU V02  Second facteur affilié : premier enrôlement protégé par le seul mot de passe ; clé TOTP lisible par le serveur en base ; réinitialisation par une seule personne de l'équipe (double validation à arbitrer).
+R-124 NOUVEAU V02  Compteurs d'échecs de connexion et de mot de passe : contrôle puis comptage non atomiques ; dépassement possible, borné par le nombre de requêtes simultanées.
+R-125 NOUVEAU V02  Interpréteur CPython de l'image et bibliothèques embarquées des roues (psycopg_binary, pillow) : suivis par aucun des contrôles actuels.

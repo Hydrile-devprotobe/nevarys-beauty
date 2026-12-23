@@ -157,3 +157,9 @@ B-33  PARTIEL  Valeurs produites par initialiser-recette.sh et compose.prod.yml 
 B-34  LEVÉ  Passkeys (E02-B) : autorisées et réalisées (DEC-410 à DEC-412). Reste l'essai sur appareils réels (R-116).
 B-35  OUVERT  Protection de branche et revue CODEOWNERS obligatoire : indisponibles sur l'offre GitHub actuelle pour un dépôt privé.
 B-36  OUVERT  Second facteur des affiliés actifs : aucun n’existe aujourd’hui et aucune politique n’a été validée. Décision du propriétaire requise (facteur, seuil, récupération).
+B-21  MIS À JOUR V02  S'y ajoute la valeur du plafond de commandes impayées (R-114).
+B-30  MIS À JOUR V02  Valeurs par défaut de la VM retirées des trois workflows : un déploiement, une restauration ou une publication Android refuse de démarrer sans VM_HOTE et VM_UTILISATEUR. Leur présence sur GitHub n'est pas vérifiable d'ici (API 403) : à contrôler par le propriétaire avant tout usage.
+B-35  INCHANGÉ V02  Protection de branche : dépôt privé sur l'offre actuelle ; aucun abonnement souscrit.
+B-36  LEVÉ V02  Second facteur obligatoire pour les affiliés actifs (DEC-414).
+B-37  NOUVEAU V02  Essais sur appareils physiques impossibles ici (R-116) : protocole prêt, docs/e02/partie01_v02/PROTOCOLE_PASSKEYS_APPAREILS.md.
+B-38  NOUVEAU V02  Migration affiliation/0004 (additive) appliquée aux seules bases de test : autorisation requise avant toute autre application.
