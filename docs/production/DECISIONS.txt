@@ -504,3 +504,13 @@ DEC-396  REC-02 (V03-03) : compartiment local supprimé ; politique de panne uni
 DEC-397  REC-02 (V03-04) : quotas métier réservés dans le même lot que la vérification, validés après création, libérés sur échec, rejeu ou transaction annulée.
 DEC-398  REC-02 : la valeur fictive de test de NEVARYS_CLE_LIMITES (core/tests/test_configuration.py) était un marqueur d'expurgation dans l'archive V02 ; remplacée par une valeur fictive de même nature. Écart documenté ; aucune clé réelle.
 DEC-399  REC-02 : AR-2 proposée et conditionnée (dépôt privé vérifié, déclencheurs contrôlés, détection de secrets, push non forcé, aucun merge, tag, PR ni déploiement). Push effectué seulement après contrôles (voir le rapport REC-02).
+
+--- LOT E02, PARTIE 01 (2026-12-23) : FORTRESS & TECHNICAL FOUNDATION ---
+DEC-400  E02-A A07 : le contrôle d'accès de la recette privée est placé EN TÊTE du bloc route du Caddyfile. Avant, Caddy exécutait « respond » après route : le mode restreint (défaut) ne bloquait personne. Preuve avant/après : scripts/e02/verifier_acces_caddy.sh, exécuté aussi en CI.
+DEC-401  E02-A A02 : le verrou global cfg-budget n'est pris que pour CRÉER une identité ; une identité connue ne verrouille que sa ligne. Budget toujours exact. Une identité purgée entre l'aperçu et le verrou est recréée par une reprise unique.
+DEC-402  E02-A A02 : à l'activation d'une époque, l'empreinte de la clé précédente est enregistrée (cfg-prec:) et exigée de chaque processus pendant une heure ; un processus sans elle répond 503 au lieu d'ignorer les compteurs antérieurs.
+DEC-403  E02-A A07 : adresse fixe de Caddy sur un sous-réseau dédié (10.89.17.10, modifiable par NEVARYS_ADRESSE_CADDY et NEVARYS_RESEAU_BORDURE), transmise à Django comme seul proxy approuvé.
+DEC-404  E02-A A08 : initialiser-recette.sh génère NEVARYS_CLE_LIMITES sur la VM si elle manque, installation antérieure comprise ; valeur jamais affichée ni remplacée.
+DEC-405  E02-A A04 : les 34 références d'actions externes sont épinglées par SHA relevé dans le dépôt de l'éditeur (git ls-remote), version en commentaire ; checkout sans identifiants persistants ; motif de publication passé par l'environnement. Mise à jour : relever le SHA de l'étiquette voulue chez l'éditeur, remplacer SHA et commentaire ensemble, CI verte avant fusion.
+DEC-406  E02-B : la matrice rôles × routes est construite depuis l'URLconf ; une route WORKSHOP sans permission déclarée fait échouer la suite, sauf liste fermée et justifiée.
+DEC-407  E02-C : CODEOWNERS au seul compte réel (propriétaire). Cycles d'import entre applications constatés et cartographiés ; aucun déplacement de code dans cette partie.
