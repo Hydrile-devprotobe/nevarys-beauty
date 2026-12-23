@@ -145,3 +145,13 @@ class CodeForm(FormulaireAccessible):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _saisie(self.fields["code"], "one-time-code", inputmode="numeric")
+
+
+class CodeSecondFacteurForm(FormulaireAccessible):
+    code = forms.CharField(
+        label=_l("Code de votre application"), max_length=20, help_text=_l("6 chiffres, ou un code de secours.")
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _saisie(self.fields["code"], "one-time-code")

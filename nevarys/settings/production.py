@@ -88,6 +88,11 @@ if NEVARYS_COD_SIMULATION and NEVARYS_ENV != "demo":  # noqa: F405
 if NEVARYS_ENV == "production" and not NEVARYS_MFA_OBLIGATOIRE:  # noqa: F405
     _erreurs.append("Le second facteur WORKSHOP est obligatoire en production (NEVARYS_MFA_OBLIGATOIRE=1).")
 
+if NEVARYS_ENV == "production" and not NEVARYS_AFFILIE_MFA_OBLIGATOIRE:  # noqa: F405
+    _erreurs.append(
+        "Le second facteur des affiliés actifs est obligatoire en production (NEVARYS_AFFILIE_MFA_OBLIGATOIRE=1)."
+    )
+
 if NEVARYS_ENV == "production" and not NEVARYS_PASSKEY_OBLIGATOIRE and len(NEVARYS_PASSKEY_DEROGATION) < 20:  # noqa: F405
     _erreurs.append(
         "Les passkeys sont obligatoires en production pour la Direction et la Finance ; les lever exige un motif écrit "

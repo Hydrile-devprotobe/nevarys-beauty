@@ -15,15 +15,17 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
 
+from accounts.mfa import qr_code_data_uri
 from catalog.models import Produit
 from core.reseau import ip_client
 from reservations import securite
 from storefront.views import _contexte
 
-from . import attribution, comptes, liens, recuperation
+from . import attribution, comptes, liens, recuperation, second_facteur
 from .forms import (
     CandidatureForm,
     CodeForm,
+    CodeSecondFacteurForm,
     ConnexionForm,
     EmailRecuperationForm,
     LienForm,
@@ -51,13 +53,31 @@ def _page(request, gabarit, contexte=None, statut=200):
     return reponse
 
 
-def affilie_requis(vue):
+def connecte_requis(vue):
+    """Session d'affilié ouverte (mot de passe), que le second facteur soit présenté ou non."""
+
     @wraps(vue)
     @never_cache
     def enveloppe(request, *args, **kwargs):
         if request.affilie is None:
             if request.affilie_session_expiree:
                 messages.info(request, _("Votre session a expiré par sécurité. Reconnectez-vous."))
+            return redirect("affilie_connexion")
+        return vue(request, *args, **kwargs)
+
+    return enveloppe
+
+
+def affilie_requis(vue):
+    """Session ouverte ET, pour un affilié actif, second facteur présenté (ou enrôlement à faire)."""
+
+    @wraps(vue)
+    @connecte_requis
+    def enveloppe(request, *args, **kwargs):
+        if second_facteur.requis(request.affilie) and not comptes.session_verifiee(request):
+            if second_facteur.facteur(request.affilie.pk) is None:
+                return redirect("affilie_double_authentification")
+            comptes.fermer_session(request)  # appareil associé depuis l'ouverture : reconnexion complète
             return redirect("affilie_connexion")
         return vue(request, *args, **kwargs)
 
@@ -146,6 +166,9 @@ def connexion(request):
                 ),
             )
             return _page(request, "affiliation/connexion.html", {"form": form}, 400)
+        if second_facteur.facteur(affilie.pk) is not None:
+            comptes.mettre_en_attente(request, affilie)
+            return redirect("affilie_connexion_code")
         comptes.ouvrir_session(request, affilie)
         return redirect("affilie_espace")
     return _page(
@@ -153,6 +176,82 @@ def connexion(request):
         "affiliation/connexion.html",
         {"form": form},
         200 if request.method == "GET" or form.is_valid() else 400,
+    )
+
+
+@never_cache
+@sensitive_post_parameters("code")
+@require_http_methods(["GET", "POST"])
+def connexion_code(request):
+    affilie = comptes.en_attente(request)
+    if affilie is None:
+        comptes.fermer_session(request)
+        return redirect("affilie_connexion")
+    form = CodeSecondFacteurForm(request.POST or None)
+    statut = 200
+    if request.method == "POST":
+        statut = 400
+        if form.is_valid():
+            try:
+                genre = second_facteur.verifier(affilie.pk, form.cleaned_data["code"])
+            except second_facteur.SecondFacteurRefuse as refus:
+                form.add_error(None, refus.message)
+                statut = 429
+            else:
+                if genre:
+                    comptes.ouvrir_session(request, affilie, facteur=genre)
+                    return redirect("affilie_espace")
+                form.add_error("code", _("Code invalide ou déjà utilisé."))
+    return _page(request, "affiliation/connexion_code.html", {"form": form}, statut)
+
+
+@connecte_requis
+@sensitive_post_parameters("code")
+@require_http_methods(["GET", "POST"])
+def double_authentification(request):
+    """Enrôlement (premier appareil) ou remplacement. Remplacer exige un code récent ou un code de secours."""
+    a = request.affilie
+    existant = second_facteur.facteur(a.pk)
+    if existant and not (comptes.facteur_recent(request) or request.session.get(comptes.CLE_2F_SECOURS)):
+        messages.info(request, _("Confirmez d'abord avec votre application d'authentification actuelle."))
+        return redirect("affilie_securite")
+    if not comptes.reauth_recente(request):
+        if existant:
+            messages.info(request, _("Confirmez d'abord votre mot de passe."))
+            return redirect("affilie_securite")
+        comptes.fermer_session(request)
+        messages.info(request, _("Reconnectez-vous pour associer votre application."))
+        return redirect("affilie_connexion")
+    form = CodeSecondFacteurForm(request.POST or None)
+    form.fields["code"].help_text = _("Les 6 chiffres affichés par l'application que vous associez.")
+    statut = 200
+    if request.method == "POST":
+        statut = 400
+        if form.is_valid():
+            try:
+                codes = second_facteur.confirmer(a.pk, form.cleaned_data["code"])
+            except second_facteur.SecondFacteurRefuse as refus:
+                form.add_error(None, refus.message)
+                statut = 429 if refus.code == "bride" else 400
+            else:
+                a.refresh_from_db()
+                comptes.ouvrir_session(request, a, facteur="totp")
+                return _page(
+                    request, "affiliation/codes_secours.html", {"codes": codes, "affilie": a, "rubrique": "securite"}
+                )
+    appareil = second_facteur.preparer(a.pk)
+    return _page(
+        request,
+        "affiliation/double_authentification.html",
+        {
+            "form": form,
+            "affilie": a,
+            "rubrique": "securite",
+            "remplacement": existant is not None,
+            "secret": second_facteur.secret_lisible(appareil.cle_en_attente),
+            "qr": qr_code_data_uri(second_facteur.adresse_otpauth(a, appareil.cle_en_attente)),
+        },
+        statut,
     )
 
 
@@ -270,9 +369,24 @@ def statistiques(request):
 def securite_compte(request):
     a = request.affilie
     mdp_form, reauth_form, code_form = MotDePasseForm(), ReauthForm(), CodeForm()
+    facteur_form = CodeSecondFacteurForm(prefix=None)
+    facteur = second_facteur.facteur(a.pk)
     if request.method == "POST":
         action = request.POST.get("action")
-        if action == "reauth":
+        if action == "second_facteur":
+            facteur_form = CodeSecondFacteurForm(request.POST)
+            if facteur_form.is_valid():
+                try:
+                    genre = second_facteur.verifier(a.pk, facteur_form.cleaned_data["code"])
+                except second_facteur.SecondFacteurRefuse as refus:
+                    facteur_form.add_error(None, refus.message)
+                else:
+                    if genre:
+                        comptes.noter_facteur(request, genre)
+                        messages.success(request, _("Double authentification confirmée."))
+                        return redirect("affilie_securite")
+                    facteur_form.add_error("code", _("Code invalide ou déjà utilisé."))
+        elif action == "reauth":
             reauth_form = ReauthForm(request.POST)
             if reauth_form.is_valid():
                 if comptes.reauthentifier(request, a, reauth_form.cleaned_data["mot_de_passe"], _reseau(request)):
@@ -282,7 +396,9 @@ def securite_compte(request):
         elif action == "mot_de_passe":
             mdp_form = MotDePasseForm(request.POST)
             if mdp_form.is_valid():
-                if not comptes.reauth_recente(request):
+                if facteur and not (comptes.facteur_recent(request) or request.session.get(comptes.CLE_2F_SECOURS)):
+                    mdp_form.add_error(None, _("Confirmez d'abord avec votre application d'authentification."))
+                elif not comptes.reauth_recente(request):
                     mdp_form.add_error(None, _("Confirmez d'abord votre identité (formulaire ci-dessus)."))
                 elif not comptes.reauthentifier(request, a, mdp_form.cleaned_data["actuel"], _reseau(request)):
                     mdp_form.add_error("actuel", _("Mot de passe actuel incorrect ou trop de tentatives."))
@@ -337,6 +453,9 @@ def securite_compte(request):
             "reauth_form": reauth_form,
             "reauth_ok": comptes.reauth_recente(request),
             "code_form": code_form,
+            "facteur_form": facteur_form,
+            "facteur": facteur,
+            "facteur_recent": comptes.facteur_recent(request),
             "rubrique": "securite",
         },
     )

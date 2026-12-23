@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from affiliation import attribution, cycle, liens
+from affiliation import attribution, cycle, liens, second_facteur
 from affiliation.models import (
     Affilie,
     AnomalieAffiliation,
@@ -45,7 +45,10 @@ def _exiger_confirmation(request):
     """Refuser, suspendre et révoquer sont lourds de conséquences : case de confirmation obligatoire (côté serveur)."""
     if not request.user.has_perm(cycle.PERM_GERER):
         raise cycle.DecisionRefusee("permission", _("Action non autorisée pour votre rôle."))
-    if request.POST.get("action") in ("refuser", "suspendre", "revoquer") and request.POST.get("confirme") != "oui":
+    if (
+        request.POST.get("action") in ("refuser", "suspendre", "revoquer", "reinitialiser_2f")
+        and request.POST.get("confirme") != "oui"
+    ):
         raise cycle.DecisionRefusee("confirmation", _("Cochez la case « Je confirme cette décision »."))
 
 
@@ -119,13 +122,18 @@ def detail(request, code):
     if request.method == "POST":
         try:
             _exiger_confirmation(request)
-            cycle.decider(
-                affilie.pk,
-                acteur=request.user,
-                action=request.POST.get("action", ""),
-                motif=request.POST.get("motif", ""),
-            )
-        except cycle.DecisionRefusee as refus:
+            if request.POST.get("action") == "reinitialiser_2f":
+                second_facteur.reinitialiser_par_equipe(
+                    affilie.pk, acteur=request.user, motif=request.POST.get("motif", "")
+                )
+            else:
+                cycle.decider(
+                    affilie.pk,
+                    acteur=request.user,
+                    action=request.POST.get("action", ""),
+                    motif=request.POST.get("motif", ""),
+                )
+        except (cycle.DecisionRefusee, second_facteur.SecondFacteurRefuse) as refus:
             if refus.code == "permission":
                 from django.core.exceptions import PermissionDenied
 
@@ -145,6 +153,7 @@ def detail(request, code):
             "historique": affilie.historique.select_related("par")[:50],
             "liens": affilie.liens.select_related("produit")[:50],
             "gerer": request.user.has_perm(cycle.PERM_GERER),
+            "second_facteur": second_facteur.facteur(affilie.pk),
             "peut_coordonnees": request.user.has_perm(cycle.PERM_GERER),
         },
     )

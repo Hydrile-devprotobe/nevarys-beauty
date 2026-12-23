@@ -2,6 +2,16 @@
 {% block titre %}{% translate "Sécurité du compte" %}{% endblock %}
 {% block espace %}
 <h1 class="titre-edito t-xl marge-haut">{% translate "Sécurité" %}</h1>
+<section class="carte pile" aria-labelledby="t-2f"><h2 id="t-2f">{% translate "Double authentification" %}</h2>
+  {% if facteur %}
+  <p class="petit">{% if facteur_recent %}{% translate "Application confirmée récemment." %}{% else %}{% translate "Saisissez un code avant toute opération de retrait ou tout changement de bénéficiaire." %}{% endif %}</p>
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="second_facteur">{% include "customers/_erreurs.html" with form=facteur_form %}{% include "storefront/achat/_champ.html" with champ=facteur_form.code %}<button class="btn" type="submit">{% translate "Confirmer avec l’application" %}</button></form>
+  <p class="petit"><a href="{% url 'affilie_double_authentification' %}">{% translate "Changer d’application ou de téléphone" %}</a></p>
+  {% else %}
+  <p class="petit">{% translate "Aucune application associée. Elle est obligatoire pour un compte actif." %}</p>
+  <p><a class="btn btn--or" href="{% url 'affilie_double_authentification' %}">{% translate "Associer une application" %}</a></p>
+  {% endif %}
+</section>
 <section class="carte pile" aria-labelledby="t-reauth"><h2 id="t-reauth">{% translate "Confirmer mon identité" %}</h2>
   <p class="petit">{% if reauth_ok %}{% translate "Identité confirmée récemment." %}{% else %}{% translate "Confirmez votre mot de passe avant une action sensible." %}{% endif %}</p>
   <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="reauth">{% include "customers/_erreurs.html" with form=reauth_form %}{% include "storefront/achat/_champ.html" with champ=reauth_form.mot_de_passe %}<button class="btn" type="submit">{% translate "Confirmer" %}</button></form>
