@@ -1,0 +1,16 @@
+# NÉVARYS BEAUTY — propriétaire du code (E02-C). Un seul compte réel existe : celui du propriétaire du dépôt.
+# Portée : GitHub demande sa revue sur une pull request ; l'obligation de revue exige une protection de branche, non
+# disponible sur l'offre actuelle pour un dépôt privé (voir docs/production/BLOCAGES.txt).
+* @Hydrile-devprotobe
+
+# Zones sensibles, listées pour rester explicites si d'autres responsables sont nommés plus tard.
+/.github/       @Hydrile-devprotobe
+/deploy/        @Hydrile-devprotobe
+/accounts/      @Hydrile-devprotobe
+/nevarys/       @Hydrile-devprotobe
+/payments/      @Hydrile-devprotobe
+/commissions/   @Hydrile-devprotobe
+/retraits/      @Hydrile-devprotobe
+**/migrations/  @Hydrile-devprotobe
+/uv.lock        @Hydrile-devprotobe
+/mobile/package-lock.json @Hydrile-devprotobe
