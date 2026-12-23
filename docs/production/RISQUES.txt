@@ -355,3 +355,11 @@ R-101 NOUVEAU V02  Mauvaise configuration des proxys (Caddy absent de NEVARYS_PR
 R-102 NOUVEAU V02  Rotation mixte (processus avec et sans NEVARYS_CLE_LIMITES_PRECEDENTE pendant la même fenêtre) : dépassement possible (test documentaire). Procédure : arrêt complet, puis démarrage homogène.
 R-103 NOUVEAU V02  PostgreSQL 17 (version cible de la production) non testé : seul PostgreSQL 16 local (B-32).
 R-104 NOUVEAU V02  Non fait : revue indépendante du code sensible (exigée avant exposition publique), captures navigateur des pages 429/503, CI distante (B-30).
+
+--- REC-02 (2026-12-23) ---
+R-105  NOUVEAU  REC-02 : les commits A01/A02/V02/V03 originaux ne sont pas récupérés ; les SHA sont nouveaux (correspondance dans le rapport REC-02). Risque : confusion entre reconstruction et historique, et preuves historiques non recréées à l'identique.
+R-106  NOUVEAU  REC-02 : le budget global sérialise la création d'identités (verrou de la ligne cfg-budget). Débit réel sous charge NON MESURÉ dans ce conteneur.
+R-107  NOUVEAU  REC-02 : sans compartiment local, toute panne de stockage, de configuration ou de budget répond 503. Disponibilité réduite pendant la panne ; choix V03-03 assumé.
+R-108  NOUVEAU  REC-02 : la rotation de NEVARYS_CLE_LIMITES impose un arrêt contrôlé. Durée d'indisponibilité dépendant de l'exploitation (docs/production/PROCEDURE_LIMITES_V03.txt).
+R-109  NOUVEAU  REC-02 : ci.yml se déclenche à chaque push ; le coût CI doit être approuvé (AR-2). Les actions GitHub utilisées sont référencées par étiquette de version, non par empreinte de commit.
+R-110  NOUVEAU  REC-02 : détection de secrets réalisée avec detect-secrets 1.5.0 (gitleaks indisponible : releases GitHub refusées). Un faux négatif reste possible.

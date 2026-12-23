@@ -142,3 +142,9 @@ B-31  OUVERT (périmètre réduit)  Caddy : preuve locale isolée faite avec Cad
 B-32  OUVERT  PostgreSQL 17 indisponible dans l'environnement (aucun paquet apt, démon Docker arrêté, pas de source autorisée). COR-08 non rejoué sur la version cible : arbitrage requis (installation isolée autorisée ou autre source).
 B-33  OUVERT  Déploiement : créer hors dépôt NEVARYS_CLE_LIMITES (≥ 32 caractères, ≠ SECRET_KEY) et NEVARYS_PROXIES_APPROUVES (adresse fixe du Caddy sur le réseau bordure). La production refuse le démarrage sans elles.
 B-30  OUVERT  Inchangé : CI distante non exécutée ; défauts VM de deploiement-vm.yml.
+
+--- REC-02 (2026-12-23) ---
+B-30  OUVERT  REC-02 : CI distante de la branche de sauvegarde : déclenchée par le push autorisé ; résultat à consigner dans le rapport REC-02 (voir état réel). Les défauts VM de deploiement-vm.yml restent ouverts.
+B-31  OUVERT (périmètre réduit)  REC-02 : Caddy réel en topologie Docker NON REFAIT (Caddy non disponible dans ce conteneur). La preuve A02 V02 n'est pas reproduite ici.
+B-32  OUVERT (condition partiellement levée)  REC-02 : PostgreSQL 17.12 officiel PGDG (dépôt signé, empreinte de clé vérifiée) installé isolément ; cluster local sur le port 5517. Image de production NON confirmée.
+B-33  OUVERT  REC-02 : valeurs de déploiement hors dépôt (NEVARYS_CLE_LIMITES, NEVARYS_PROXIES_APPROUVES, adresse fixe Caddy) NON fournies. Modèle : deploy/limites.env.example.
