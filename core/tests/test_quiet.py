@@ -136,7 +136,7 @@ class ChoixTests(TestCase):
     @override_settings(NEVARYS_THEMES_ETUDE=True)
     def test_meme_page_a_l_attribut_pres(self):
         """Ni l'ordre, ni les libellés, ni les actions, ni le lotus, ni le logo ne changent."""
-        sans_csrf = lambda h: re.sub(r'name="csrfmiddlewaretoken" value="[^"]+"', "", h)  # noqa: E731
+        sans_csrf = lambda h: re.sub(r'(csrfmiddlewaretoken" value|data-jeton)="[^"]+"', "", h)  # noqa: E731
         for chemin in ("/", "/boutique/", "/panier/", "/affilies/", "/compte/connexion/"):
             ref, quiet = (sans_csrf(self.page(t, chemin)) for t in ("imperial", "quiet"))
             self.assertIn(' data-nv-theme="quiet"', quiet, chemin)
@@ -150,3 +150,15 @@ class ChoixTests(TestCase):
             self.client.cookies["nv_theme"] = theme
             self.assertEqual(self.client.get("/commandes/", HTTP_HOST="workshop.localhost").status_code, 302)
             self.assertEqual(self.client.get("/affilies/espace/", **BOUTIQUE).status_code, 302)
+
+    @override_settings(NEVARYS_THEMES_ETUDE=True)
+    def test_temoin_pose_par_le_serveur_seulement(self):
+        """Aucun script n'écrit de cookie : le serveur valide la valeur et la rend illisible au JavaScript."""
+        reponse = self.client.post("/affichage/theme/", {"theme": "quiet"}, **BOUTIQUE)
+        self.assertEqual(reponse.status_code, 204)
+        self.assertTrue(reponse.cookies["nv_theme"]["httponly"])
+        self.assertEqual(self.client.post("/affichage/theme/", {"theme": "x"}, **BOUTIQUE).status_code, 400)
+        self.assertEqual(self.client.get("/affichage/theme/", **BOUTIQUE).status_code, 405)
+
+    def test_route_d_etude_introuvable_en_production(self):
+        self.assertEqual(self.client.post("/affichage/theme/", {"theme": "quiet"}, **BOUTIQUE).status_code, 404)

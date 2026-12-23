@@ -11,7 +11,7 @@ const { BEAUTY } = require('./session.js');
   r.depart = await fond(); const b = p.locator('[data-nv-etude]'); await b.focus(); await p.keyboard.press('Enter');
   r.quiet = await fond(); r.annonce = await b.getAttribute('aria-pressed'); await p.keyboard.press('Enter'); r.retour = await fond();
   r.saisie = await champ.inputValue(); r.rechargements = chargements - avant;
-  await b.click(); await p.reload(); r.apres_rechargement = await fond(); r.identique = r.depart === r.retour;
+  await Promise.all([p.waitForResponse((x) => x.url().endsWith('/affichage/theme/')), b.click()]); await p.reload(); r.apres_rechargement = await fond(); r.identique = r.depart === r.retour;
   await p.goto(`${BEAUTY}/composants/`); const cdp = await ctx.newCDPSession(p);
   const verre = () => p.evaluate(() => { const s = getComputedStyle(document.querySelector('.nv-matiere--verre')); return `${s.backgroundColor} flou=${s.backdropFilter}`; });
   r.verre = await verre();

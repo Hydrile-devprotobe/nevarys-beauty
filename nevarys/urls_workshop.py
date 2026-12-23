@@ -7,6 +7,7 @@ from core import views as core_views
 
 # Ordre significatif : les sections WORKSHOP (« <slug>/ ») viennent en dernier.
 urlpatterns = [
+    path("affichage/theme/", core_views.theme_etude, name="theme_etude"),
     path("healthz", core_views.healthz, name="healthz"),
     path("readyz", core_views.readyz, name="readyz"),
     path("comptes/", include("accounts.urls")),

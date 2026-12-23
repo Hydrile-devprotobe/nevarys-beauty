@@ -1,14 +1,22 @@
 // E02-E — bascule Imperial Nocturne / Quiet Luxury sur la page ouverte, sans rechargement : une saisie en cours reste en
-// place. Le choix tient dans un témoin de préférence, relu par le serveur contre une liste fermée.
+// place. Le serveur valide le choix contre une liste fermée et pose lui-même le témoin ; ce script n'écrit aucun cookie.
 (() => {
   const b = document.querySelector("[data-nv-etude]");
   if (!b) return;
   const etat = () => document.body.dataset.nvTheme === "quiet";
-  const dire = () => { b.setAttribute("aria-pressed", String(etat())); };
-  b.hidden = false; dire();
-  b.addEventListener("click", () => {
-    if (etat()) delete document.body.dataset.nvTheme; else document.body.dataset.nvTheme = "quiet";
-    document.cookie = `nv_theme=${etat() ? "quiet" : "imperial"};path=/;max-age=2592000;samesite=lax`;
-    dire();
+  const poser = (quiet) => {
+    if (quiet) document.body.dataset.nvTheme = "quiet"; else delete document.body.dataset.nvTheme;
+    b.setAttribute("aria-pressed", String(quiet));
+  };
+  b.hidden = false; poser(etat());
+  b.addEventListener("click", async () => {
+    const voulu = !etat(), corps = new FormData();
+    corps.set("csrfmiddlewaretoken", b.dataset.jeton);
+    corps.set("theme", voulu ? "quiet" : "imperial");
+    poser(voulu);
+    try {
+      const r = await fetch(b.dataset.nvEtude, { method: "POST", body: corps, credentials: "same-origin" });
+      if (!r.ok) throw new Error(String(r.status));
+    } catch { poser(!voulu); } // choix non enregistré : l'affichage revient à l'état réel
   });
 })();

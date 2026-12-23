@@ -10,7 +10,7 @@ from django.db import connection
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseNotFound, HttpResponseServerError
 from django.template import loader
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 journal = logging.getLogger("nevarys.sondes")
 
@@ -70,6 +70,32 @@ def affichage(request):
     )
     contexte = {"niveaux": niveaux, "choix": mouvement_choisi(request) or "auto"}
     return render(request, "storefront/affichage.html", contexte)
+
+
+@never_cache
+@require_POST
+def theme_etude(request):
+    """Thème d'étude (E02-E) : témoin posé par le serveur, valeur en liste fermée. Introuvable en production."""
+    from django.conf import settings
+    from django.http import Http404
+
+    from core.context_processors import THEMES
+
+    if not settings.NEVARYS_THEMES_ETUDE:
+        raise Http404
+    theme = request.POST.get("theme")
+    if theme not in THEMES:
+        return HttpResponseBadRequest("Choix inconnu.", content_type="text/plain; charset=utf-8")
+    reponse = HttpResponse(status=204)
+    reponse.set_cookie(
+        "nv_theme",
+        theme,
+        max_age=2_592_000,
+        samesite="Lax",
+        httponly=True,
+        secure=settings.SESSION_COOKIE_SECURE,
+    )
+    return reponse
 
 
 @never_cache

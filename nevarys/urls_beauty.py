@@ -107,6 +107,7 @@ urlpatterns = [
     path("reservation/suivi/annuler/", resa.annuler, name="resa_annuler"),
     path("reservation/suivi/<str:jeton>/", resa.suivi_entree, name="resa_suivi"),
     path("affichage/", core_views.affichage, name="affichage"),
+    path("affichage/theme/", core_views.theme_etude, name="theme_etude"),
     path("legal/", legal.hub, name="legal"),
     path("legal/<slug:cle>/", legal.espace, name="legal_espace"),
     path("paiement-simule/<str:reference>/", achat.paiement_simule, name="paiement_simule"),
