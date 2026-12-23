@@ -158,6 +158,7 @@
     const regler = () => { menu.open = large.matches; };
     large.addEventListener("change", regler);
     regler();
+    menu.dataset.pret = ""; // l'attente posée par la feuille (menu masqué avant le script) est levée
     $("summary", menu).addEventListener("click", (e) => { if (large.matches) e.preventDefault(); });
   });
 

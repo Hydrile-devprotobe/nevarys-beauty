@@ -137,6 +137,7 @@ html:has(body.nb){scroll-padding-block:16px 130px}
 .nb-oeil{position:absolute;top:120px;left:50%;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--bord);border-radius:999px;background:color-mix(in srgb,var(--nv-nuit) 88%,transparent);color:var(--ivoire);font:600 .8125rem/1 var(--nv-font-body);text-decoration:none;opacity:0;transform:translateX(-50%);transition:opacity var(--nvm-dur-fast) var(--nvm-easing-standard)}
 .nb-oeil .ico-nv{width:18px;height:18px}
 :is(.nb-carte:hover,.nb-carte:focus-within) .nb-oeil{opacity:1}
+.nb-principal :is(p,li)>a:only-child:not([class]){padding-block:6px}
 @media (hover:none){
 .nb-oeil:not(:focus-visible){visibility:hidden}
 }

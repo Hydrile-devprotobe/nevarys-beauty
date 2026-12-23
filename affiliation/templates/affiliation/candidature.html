@@ -14,7 +14,7 @@
   <form method="post" class="carte pile" novalidate>
     {% csrf_token %}{% include "customers/_erreurs.html" %}
     {% for champ in form %}{% if champ.name != "charte" %}{% include "storefront/achat/_champ.html" with champ=champ %}{% endif %}{% endfor %}
-    <div class="champ champ--case"><label class="ligne"><span>{{ form.charte }}</span> <span>{{ form.charte.label }}</span></label> <a href="{% url 'affilie_charte' %}">{% translate "Lire la charte" %}</a>{% for e in form.charte.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</div>
+    <div class="champ champ--case"><label class="case">{{ form.charte }}<span>{{ form.charte.label }}</span></label> <a href="{% url 'affilie_charte' %}">{% translate "Lire la charte" %}</a>{% for e in form.charte.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</div>
     <button class="btn btn--or btn--bloc" type="submit">{% translate "Créer mon compte (étape 1 sur 2)" %}</button>
   </form>
   {% endif %}

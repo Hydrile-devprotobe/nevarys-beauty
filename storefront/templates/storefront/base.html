@@ -4,7 +4,7 @@
   {% include "includes/tete.html" %}
   <link rel="stylesheet" href="{% static 'css/nv-composants.css' %}">
   <link rel="stylesheet" href="{% static 'css/nb.css' %}">
-  {% if request.resolver_match.url_name == 'accueil' %}<link rel="stylesheet" href="{% static 'css/nv4.css' %}">{% endif %}{% block feuilles %}{% endblock %}
+  {% if request.resolver_match.url_name == 'accueil' %}<link rel="stylesheet" href="{% static 'css/nv4.css' %}"><link rel="preload" as="image" href="{% static 'v3/b01-portrait.webp' %}" type="image/webp" fetchpriority="high">{% endif %}{% block feuilles %}{% endblock %}
   <title>{% block titre %}{% translate "Soins, parfums et vestiaire" %}{% endblock %} · NÉVARYS BEAUTY</title>
   <meta name="description" content="{% block description %}{% translate 'Soins, parfums et vestiaire NÉVARYS au Cameroun. Prix en FCFA, livraison par zone, paiement MTN MoMo et Orange Money.' %}{% endblock %}">
   {% if bandeau_environnement or noindex %}<meta name="robots" content="noindex">{% endif %}
@@ -65,7 +65,7 @@
     </section>
     <div class="interieur">
       <div class="pile-s">
-        {% if logo_entreprise %}{% load medias %}<div class="logo-pied">{% image_media logo_entreprise tailles="160px" %}</div>{% else %}<img src="{% static 'img/nevarys-beauty-ivoire.svg' %}" alt="NÉVARYS BEAUTY" width="160" height="44">{% endif %}
+        {% if logo_entreprise %}{% load medias %}<div class="logo-pied">{% image_media logo_entreprise tailles="160px" %}</div>{% else %}<img src="{% static 'img/nevarys-beauty-ivoire.svg' %}" alt="NÉVARYS BEAUTY" width="160" height="44" loading="lazy">{% endif %}
         <p class="petit">{% if entreprise.slogan %}{{ entreprise.slogan }}{% else %}{% translate "Soins, parfums et vestiaire au Cameroun. Prix en FCFA, taxes incluses." %}{% endif %}</p>
         {% if entreprise.renseigne %}<address class="petit coordonnees-entreprise">{% if entreprise.nom_commercial %}<strong>{{ entreprise.nom_commercial }}</strong><br>{% endif %}{% if entreprise.adresse %}{{ entreprise.adresse }}{% if entreprise.ville %}, {{ entreprise.ville }}{% endif %}<br>{% endif %}{% if entreprise.email_contact %}<a href="mailto:{{ entreprise.email_contact }}">{{ entreprise.email_contact }}</a><br>{% endif %}{% if entreprise.telephone_contact %}<a href="tel:{{ entreprise.telephone_contact }}">{{ entreprise.telephone_contact }}</a><br>{% endif %}{% if entreprise.horaires %}{{ entreprise.horaires }}{% endif %}</address>
         {% if entreprise.reseaux %}<ul class="liste-nue reseaux-pied">{% for nom, url in entreprise.reseaux %}<li><a href="{{ url }}" rel="noopener noreferrer" target="_blank">{{ nom }}</a></li>{% endfor %}</ul>{% endif %}{% endif %}

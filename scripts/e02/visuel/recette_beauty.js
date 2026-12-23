@@ -1,6 +1,6 @@
 // E02-G — recette navigateur de BEAUTY : cinq entrées et Sac, fenêtres au clavier et avec l'historique, achat invité avec
 // et sans JavaScript jusqu'au paiement SIMULÉ, états vides et d'erreur. Aucun paiement réel, base locale jetable.
-// Usage : node scripts/e02/visuel/recette_beauty.js <sortie.json>   (serveur d'audit sur PORT_AUDIT, 8000 par défaut)
+// Avant une nouvelle série : scripts/e02/visuel/reassort.py (chaque achat simulé consomme une unité). Usage : node scripts/e02/visuel/recette_beauty.js <sortie.json>   (serveur d'audit sur PORT_AUDIT, 8000 par défaut)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

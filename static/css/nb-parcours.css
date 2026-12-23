@@ -212,3 +212,5 @@
 .nb-univers__collections a{min-height:220px}
 .nb-recap,.nb-compte__accueil,.nb-concierge__echange{padding:16px 14px}.nb-ouverture--compte,.nb-ouverture--concierge{padding-bottom:16px}
 }
+/* Avant le script, le menu est déjà replié sur petit écran : le contenu ne saute pas. Sans JavaScript, il reste ouvert. */
+@media (scripting:enabled) and (max-width:1100px){.nb-compte__menu:not([data-pret])>nav{display:none}}

@@ -1,6 +1,7 @@
 // E02 partie 02 — contrôle d'une ou plusieurs pages : axe-core (WCAG 2.0 à 2.2 A/AA), débordement, cibles, focus,
 // espacement de texte 1.4.12. Usage : node scripts/e02/visuel/controle_page.js <sortie.json> [ID|url …]
-// Un ID vient de ecrans.json (session et ouverture comprises) ; une URL est visitée sans session sur BEAUTY.
+// Un ID vient de ecrans.json (session et ouverture comprises) ; une URL est visitée sans session sur BEAUTY, ou
+// avec la session d'un profil : client@/compte/commandes/.
 // Variables : WIDTHS=320,1280 ; AXE=<chemin d'axe.min.js> ; ESPACEMENT=0 pour ne pas rejouer 1.4.12.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -13,6 +14,9 @@ const LARGEURS = (process.env.WIDTHS || '320,390,768,1024,1280,1440').split(',')
 const CIBLE = { recherche: '[data-nb=recherche]', filtres: '[data-nb=filtres]', apercu: '[data-nb=apercu]', sac: 'a[data-nb=sac]' };
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const ESPACES = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+
+// « profil@/chemin/ » : page visitée avec cette session ; « ws » vise WORKSHOP.
+const ecran = (c) => { if (ECRANS[c]) return ECRANS[c]; const [, profil, url] = /^(?:(\w+)@)?(.*)$/.exec(c); return { url, profil, hote: profil === 'ws' ? 'workshop' : 'beauty' }; };
 
 const deborde = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
 const cibles = () => {
@@ -46,9 +50,9 @@ const visible = () => {
   const nav = await chromium.launch(); const sessions = {}; const res = [];
   const liste = process.argv.slice(3).length ? process.argv.slice(3) : Object.keys(ECRANS);
   const taches = liste.flatMap((c) => LARGEURS.map((w) => [c, w]));
-  for (const c of liste) { const pr = ECRANS[c]?.profil; if (pr && !(pr in sessions)) sessions[pr] = await etat(nav, pr); }
+  for (const c of liste) { const pr = ecran(c).profil; if (pr && !(pr in sessions)) sessions[pr] = await etat(nav, pr); }
   const un = async ([cle, w]) => {
-    const e = ECRANS[cle] || { url: cle, hote: 'beauty' };
+    const e = ecran(cle);
     const ctx = await nav.newContext({ viewport: { width: w, height: 900 }, storageState: sessions[e.profil], reducedMotion: 'reduce', bypassCSP: true });
     const p = await ctx.newPage(); const r = { page: cle, largeur: w };
     try {

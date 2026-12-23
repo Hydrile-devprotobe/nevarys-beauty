@@ -62,7 +62,7 @@ async function etat(browser, profil) {
   if (fs.existsSync(f)) {
     const c = await browser.newContext({ storageState: f }); const p = await c.newPage();
     const r = await p.goto(preuve);
-    const ok = r.ok() && new URL(p.url()).pathname === new URL(preuve).pathname && (profil !== 'panier' || !(await p.locator('main .vide').count()));
+    const ok = r.ok() && new URL(p.url()).pathname === new URL(preuve).pathname && (profil !== 'panier' || (await p.locator('main .nb-ligne').count()) > 1);
     await c.close(); if (ok) return f;
   }
   const c = await browser.newContext(); const p = await c.newPage();
