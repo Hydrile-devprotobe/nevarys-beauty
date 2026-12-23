@@ -102,9 +102,9 @@ jobs:
       contents: read
       packages: read
     env:
-      # Variables ou secrets du même nom ; à défaut, la VM existante du propriétaire (décision du 2026-12-14 : V1.1 remplace la V7 sur cette VM).
-      VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE || '34.163.44.179' }}
-      VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR || 'mbiakophydrile02' }}
+      # Cible explicite et obligatoire (variables ou secrets du dépôt) : aucune valeur par défaut.
+      VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE }}
+      VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR }}
       IMAGE: ${{ needs.image.outputs.image }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
@@ -113,7 +113,7 @@ jobs:
       - name: Paramètres
         id: p
         run: |
-          [ -n "$VM_HOTE" ] && [ -n "$VM_UTILISATEUR" ] || { echo "::error::Variables VM_HOTE et VM_UTILISATEUR à définir (cible de recette dédiée)."; exit 1; }
+          bash scripts/ci/exiger-variables.sh VM_HOTE VM_UTILISATEUR
           tirets="${VM_HOTE//./-}"
           echo "beauty=${{ vars.NEVARYS_BEAUTY_HOST }}" >> "$GITHUB_OUTPUT"
           echo "workshop=${{ vars.NEVARYS_WORKSHOP_HOST }}" >> "$GITHUB_OUTPUT"

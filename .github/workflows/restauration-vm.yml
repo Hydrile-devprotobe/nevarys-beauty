@@ -40,12 +40,14 @@ jobs:
     runs-on: ubuntu-24.04
     environment: recette
     env:
-      VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE || '34.163.44.179' }}
-      VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR || 'mbiakophydrile02' }}
+      VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE }}
+      VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           persist-credentials: false
+      - name: Cible obligatoire (aucune valeur par défaut)
+        run: bash scripts/ci/exiger-variables.sh VM_HOTE VM_UTILISATEUR
       - name: Garde de confirmation
         env:
           MODE: ${{ inputs.mode }}

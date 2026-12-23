@@ -6,8 +6,14 @@ const resultats = [];
 const ok = (nom, cond, detail = '') => { resultats.push({ nom, ok: !!cond, detail }); console.log(`${cond ? 'OK  ' : 'ÉCHEC'} ${nom}${detail ? ' — ' + detail : ''}`); };
 const debordement = (p) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
+// E02 V02 : le fichier de résultats est toujours écrit, même si un contrôle interrompt le parcours, et par défaut
+// dans var/ (non versionné). ATTENTION : ces contrôles visent l'interface V7 ; la refonte ultérieure les périme en partie.
+// Les parcours entretenus sont ceux de la CI (job « Parcours navigateur »).
+const SORTIE = process.argv[2] || require('path').resolve(__dirname, '../../var/responsive/parcours.json');
+
 (async () => {
   const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP *.localhost 127.0.0.1'] });
+  try {
 
   // 1. Menu mobile BEAUTY : bouton, liens, Échap, focus
   for (const w of [320, 768]) {
@@ -139,9 +145,14 @@ const debordement = (p) => p.evaluate(() => document.documentElement.scrollWidth
     ok('Clavier : premier arrêt = « Aller au contenu »', await p.evaluate(() => document.activeElement.classList.contains('lien-evitement')));
     await ctx.close();
   }
+  } catch (erreur) {
+    ok('Parcours interrompu', false, String(erreur).split('\n')[0]);
+  }
 
   await browser.close();
   const n = resultats.filter(r => !r.ok).length;
-  require('fs').writeFileSync(process.argv[2] || 'parcours.json', JSON.stringify(resultats, null, 1));
+  require('fs').mkdirSync(require('path').dirname(SORTIE), { recursive: true });
+  require('fs').writeFileSync(SORTIE, JSON.stringify(resultats, null, 1));
+  console.log(`Résultats écrits : ${SORTIE}`);
   console.log(`\n${resultats.length - n}/${resultats.length} réussis`);
 })();

@@ -17,7 +17,6 @@ on:
     inputs:
       api:
         description: "API de recette (https://<hôte BEAUTY>/api)"
-        default: "https://boutique.34-163-44-179.sslip.io/api"
         required: true
       publier_site:
         description: "Publier l'APK sur le site (https://<hôte BEAUTY>/application/)"
@@ -78,10 +77,11 @@ jobs:
         if: inputs.publier_site
         env:
           CLE: ${{ secrets.VM_SSH_KEY }}
-          VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE || '' }}
-          VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR || '' }}
+          VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE }}
+          VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR }}
         run: |
           [ -n "$CLE" ] || { echo "::warning::Secret VM_SSH_KEY absent : APK non publié sur le site."; exit 0; }
+          bash ../scripts/ci/exiger-variables.sh VM_HOTE VM_UTILISATEUR
           apk="$(ls android/app/build/outputs/apk/release/*.apk | head -1)"
           dossier="$RUNNER_TEMP/application" && mkdir -p "$dossier"
           cp "$apk" "$dossier/nevarys-beauty.apk"

@@ -25,3 +25,6 @@ mobile/dist/
 mobile/tls.key
 mobile/tls.crt
 mobile/.expo/
+
+# Résultats générés (E02 V02) : jamais versionnés.
+/parcours.json
