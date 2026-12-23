@@ -390,3 +390,5 @@ R-122 NOUVEAU V02  Page d'accueil : débordement de 63 px à 320 px avec l'espac
 R-123 NOUVEAU V02  Second facteur affilié : premier enrôlement protégé par le seul mot de passe ; clé TOTP lisible par le serveur en base ; réinitialisation par une seule personne de l'équipe (double validation à arbitrer).
 R-124 NOUVEAU V02  Compteurs d'échecs de connexion et de mot de passe : contrôle puis comptage non atomiques ; dépassement possible, borné par le nombre de requêtes simultanées.
 R-125 NOUVEAU V02  Interpréteur CPython de l'image et bibliothèques embarquées des roues (psycopg_binary, pillow) : suivis par aucun des contrôles actuels.
+R-113 MIS À JOUR V02  Garde automatique ajoutée : core/tests/test_dependances.py échoue si ImageMath est utilisé.
+R-120 MIS À JOUR V02  120 failles avec verdict (docs/e02/partie01_v02/FAILLES_DEBIAN12.csv) : 3 non exclues (CVE-2026-95619 et -102010 élevées, -114691 moyenne), ouvertes aussi en Debian 13. Aucune mise à jour disponible ne les retire.
