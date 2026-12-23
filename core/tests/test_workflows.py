@@ -3,6 +3,7 @@
 import ipaddress
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -55,7 +56,7 @@ class AucuneCibleParDefautTests(SimpleTestCase):
     def lancer(self, **variables):
         env = {"PATH": os.environ["PATH"], **variables}
         return subprocess.run(
-            ["bash", str(GARDE), "VM_HOTE", "VM_UTILISATEUR"], env=env, capture_output=True, text=True
+            [shutil.which("bash"), str(GARDE), "VM_HOTE", "VM_UTILISATEUR"], env=env, capture_output=True, text=True
         )
 
     def test_refus_si_absente_ou_vide(self):

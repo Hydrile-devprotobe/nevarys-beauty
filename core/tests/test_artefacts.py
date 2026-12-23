@@ -1,6 +1,7 @@
 """E02 V02 §2 : aucun artefact généré n'est versionné."""
 
 import re
+import shutil
 import subprocess
 from pathlib import Path
 from unittest import skipUnless
@@ -17,10 +18,12 @@ INTERDITS = re.compile(
 DONNEES_RACINE = re.compile(r"\.(json|csv|xml)$")
 
 
-@skipUnless((RACINE / ".git").exists(), "dépôt Git absent (image de conteneur)")
+@skipUnless((RACINE / ".git").exists() and shutil.which("git"), "dépôt Git absent (image)")
 class AucunArtefactVersionneTests(SimpleTestCase):
     def suivis(self):
-        sortie = subprocess.run(["git", "ls-files", "-z"], cwd=RACINE, capture_output=True, text=True, check=True)
+        sortie = subprocess.run(
+            [shutil.which("git"), "ls-files", "-z"], cwd=RACINE, capture_output=True, text=True, check=True
+        )
         return [c for c in sortie.stdout.split("\0") if c]
 
     def test_aucun_artefact_genere(self):
