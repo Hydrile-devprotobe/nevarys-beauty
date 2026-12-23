@@ -28,10 +28,7 @@ def _fichiers(request):
 
 def _limite(request):
     ip, fenetre = ip_client(request), timedelta(hours=1)
-    if comptes.limite_atteinte("msg-ouvrir", ip, settings.NEVARYS_MESSAGES_PAR_HEURE, fenetre):
-        return True
-    comptes.compter("msg-ouvrir", ip, fenetre)
-    return False
+    return not comptes.consommer("msg-ouvrir", ip, settings.NEVARYS_MESSAGES_PAR_HEURE, fenetre).autorise
 
 
 def _fil(conversation):

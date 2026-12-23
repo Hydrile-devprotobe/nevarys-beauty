@@ -32,13 +32,12 @@ def code(request):
     ip, fenetre = ip_client(request), timedelta(minutes=10)
     from django.conf import settings
 
-    if comptes.limite_atteinte("promo-code", ip, settings.NEVARYS_PROMO_ESSAIS_CODE, fenetre):
-        messages.error(request, _("Trop d'essais. Réessayez dans quelques minutes."))
-        return redirect("panier")
     if not saisi:
         messages.error(request, _("Saisissez un code."))
         return redirect("panier")
-    comptes.compter("promo-code", ip, fenetre)
+    if not comptes.consommer("promo-code", ip, settings.NEVARYS_PROMO_ESSAIS_CODE, fenetre).autorise:
+        messages.error(request, _("Trop d'essais. Réessayez dans quelques minutes."))
+        return redirect("panier")
     request.session["code_promo"] = saisi  # l'évaluation du panier dit s'il est valable
     return redirect("panier")
 

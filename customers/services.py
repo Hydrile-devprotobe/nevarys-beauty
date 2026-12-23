@@ -519,9 +519,8 @@ def _empreinte(client, objet, code):
 def envoyer_code(client, objet):
     """Génère un code à 6 chiffres, invalide les précédents et le met en file (e-mail). Retourne False si bridé."""
     fenetre = timedelta(minutes=10)
-    if limite_atteinte("envoi", f"{client.pk}:{objet}", 5, fenetre):
+    if not consommer("envoi", f"{client.pk}:{objet}", 5, fenetre).autorise:
         return False
-    compter("envoi", f"{client.pk}:{objet}", fenetre)
     code = f"{secrets.randbelow(10**6):06d}"
     with transaction.atomic():
         CodeVerification.objects.filter(client=client, objet=objet, utilise_le__isnull=True).update(

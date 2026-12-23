@@ -155,9 +155,8 @@ def cartes_ajouter(request):
     if donnees is None or not isinstance(donnees.get("code"), str):
         return _erreur(422, "invalid_body")
     ip, fenetre = ip_client(request), timedelta(hours=1)
-    if comptes.limite_atteinte("carte-code", ip, settings.NEVARYS_CARTE_ESSAIS_CODE, fenetre):
+    if not comptes.consommer("carte-code", ip, settings.NEVARYS_CARTE_ESSAIS_CODE, fenetre).autorise:
         return _erreur(429, "too_many_attempts")
-    comptes.compter("carte-code", ip, fenetre)
     try:
         carte = cartes.rattacher(request.client_api, donnees["code"][:30])
     except cartes.CarteRefusee as refus:
@@ -221,9 +220,8 @@ def messages_liste(request):
     if donnees is None or not isinstance(donnees.get("subject"), str) or not isinstance(donnees.get("text"), str):
         return _erreur(422, "invalid_body")
     ip, fenetre = ip_client(request), timedelta(hours=1)
-    if comptes.limite_atteinte("msg-ouvrir", ip, settings.NEVARYS_MESSAGES_PAR_HEURE, fenetre):
+    if not comptes.consommer("msg-ouvrir", ip, settings.NEVARYS_MESSAGES_PAR_HEURE, fenetre).autorise:
         return _erreur(429, "too_many_attempts")
-    comptes.compter("msg-ouvrir", ip, fenetre)
     try:
         conv, _j = messagerie.ouvrir(
             client=client,

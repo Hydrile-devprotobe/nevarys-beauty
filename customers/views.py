@@ -92,10 +92,9 @@ def inscription(request):
     form = InscriptionForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
-        if services.limite_atteinte("inscription-ip", ip_client(request), 10, timedelta(hours=1)):
+        if not services.consommer("inscription-ip", ip_client(request), 10, timedelta(hours=1)).autorise:
             form.add_error(None, _("Trop de tentatives. Réessayez dans une heure."))
         else:
-            services.compter("inscription-ip", ip_client(request), timedelta(hours=1))
             try:
                 services.inscrire(d["email"], d["mot_de_passe"], d["prenom"], d["nom"], d["telephone"], d["actualites"])
             except services.InscriptionRefusee as refus:
@@ -239,8 +238,7 @@ def mot_de_passe_oublie(request):
     form = EmailSeulForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         email = form.cleaned_data["email"].strip().lower()
-        if not services.limite_atteinte("reinit-ip", ip_client(request), 10, timedelta(hours=1)):
-            services.compter("reinit-ip", ip_client(request), timedelta(hours=1))
+        if services.consommer("reinit-ip", ip_client(request), 10, timedelta(hours=1)).autorise:
             client = Client.objects.filter(email=email, supprime_le__isnull=True).first()
             if client is not None:
                 services.envoyer_code(client, ObjetCode.REINITIALISATION)

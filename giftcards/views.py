@@ -117,13 +117,12 @@ def panier_carte(request):
         return redirect("panier")
     saisi = (request.POST.get("code") or "").strip().upper()[:24]
     ip, fenetre = ip_client(request), timedelta(hours=1)
-    if comptes.limite_atteinte("carte-code", ip, settings.NEVARYS_CARTE_ESSAIS_CODE, fenetre):
-        messages.error(request, _("Trop d'essais. Réessayez dans une heure."))
-        return redirect("panier")
     if not saisi:
         request.session.pop("carte_cadeau", None)
         return redirect("panier")
-    comptes.compter("carte-code", ip, fenetre)
+    if not comptes.consommer("carte-code", ip, settings.NEVARYS_CARTE_ESSAIS_CODE, fenetre).autorise:
+        messages.error(request, _("Trop d'essais. Réessayez dans une heure."))
+        return redirect("panier")
     request.session["carte_cadeau"] = saisi  # l'évaluation du panier dit si elle est utilisable
     return redirect("panier")
 
@@ -138,10 +137,9 @@ def mes_cartes(request):
     erreur = ""
     if request.method == "POST":
         ip, fenetre = ip_client(request), timedelta(hours=1)
-        if comptes.limite_atteinte("carte-code", ip, settings.NEVARYS_CARTE_ESSAIS_CODE, fenetre):
+        if not comptes.consommer("carte-code", ip, settings.NEVARYS_CARTE_ESSAIS_CODE, fenetre).autorise:
             erreur = _("Trop d'essais. Réessayez dans une heure.")
         else:
-            comptes.compter("carte-code", ip, fenetre)
             try:
                 carte = services.rattacher(request.client, request.POST.get("code", ""))
                 messages.success(request, _("La carte %(r)s est ajoutée à votre compte.") % {"r": carte.reference})
