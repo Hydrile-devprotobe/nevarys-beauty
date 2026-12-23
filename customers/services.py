@@ -86,6 +86,7 @@ CLE_EPOQUE = "cfg-epoque"  # compteur = époque active ; debut = dernière activ
 CLE_BUDGET = "cfg-budget"  # compteur = nombre d'identités comptées (exact, maintenu dans chaque transaction)
 PREFIXE_CONFIG = "cfg-"
 PREFIXE_EMPREINTE_CONFIG = "cfg-fp:"  # une ligne par empreinte de configuration admise pour l'époque
+PREFIXE_PRECEDENTE = "cfg-prec:"  # empreinte de la clé précédente exigée pendant la fenêtre qui suit une rotation
 
 
 @dataclass(frozen=True)
@@ -214,26 +215,36 @@ def _empreinte_configuration(epoque, cle=None):
 
 
 def _verifier_configuration(maintenant):
-    """Lève ConfigurationIncompatible si ce processus n'est pas dans la configuration admise (lecture sans verrou)."""
+    """Lève ConfigurationIncompatible si ce processus n'est pas dans la configuration admise (lecture sans verrou).
+
+    Trois contrôles : même époque, même clé courante, et — pendant la fenêtre maximale qui suit une rotation — même clé
+    PRÉCÉDENTE : sans elle, un processus ignorerait les compteurs antérieurs à la rotation (perte silencieuse).
+    """
     epoque = settings.NEVARYS_EPOQUE_LIMITES
-    ligne = LimiteClient.objects.filter(cle=CLE_EPOQUE).first()
-    if ligne is None:  # premier démarrage : l'époque configurée devient l'époque active
+    lignes = _lignes_configuration()
+    if CLE_EPOQUE not in lignes:  # premier démarrage : l'époque configurée devient l'époque active
         LimiteClient.objects.bulk_create(
             [LimiteClient(cle=CLE_EPOQUE, debut=maintenant, compteur=epoque)], ignore_conflicts=True
         )
-        ligne = LimiteClient.objects.filter(cle=CLE_EPOQUE).first()
-    if ligne is None or ligne.compteur != epoque:
+        lignes = _lignes_configuration()
+    active = lignes.get(CLE_EPOQUE)
+    if active is None or active.compteur != epoque:
         raise ConfigurationIncompatible("époque")
     attendue = PREFIXE_EMPREINTE_CONFIG + _empreinte_configuration(epoque)
-    enregistrees = set(
-        LimiteClient.objects.filter(cle__startswith=PREFIXE_EMPREINTE_CONFIG).values_list("cle", flat=True)
-    )
-    if enregistrees == {attendue}:
-        return
+    enregistrees = {cle for cle in lignes if cle.startswith(PREFIXE_EMPREINTE_CONFIG)}
     if not enregistrees:  # aucune configuration enregistrée pour l'époque : celle-ci est admise
         LimiteClient.objects.bulk_create([LimiteClient(cle=attendue, debut=maintenant)], ignore_conflicts=True)
-        return
-    raise ConfigurationIncompatible("empreinte")  # autre configuration enregistrée, ou divergence entre processus
+    elif enregistrees != {attendue}:
+        raise ConfigurationIncompatible("empreinte")  # autre configuration, ou divergence entre processus
+    exigees = {cle for cle in lignes if cle.startswith(PREFIXE_PRECEDENTE)}
+    if exigees and maintenant - active.debut <= FENETRE_MAXIMALE_LIMITES:
+        precedente = settings.NEVARYS_CLE_LIMITES_PRECEDENTE
+        if not precedente or exigees != {PREFIXE_PRECEDENTE + _empreinte_configuration(epoque - 1, precedente)}:
+            raise ConfigurationIncompatible("clé précédente absente ou différente pendant la fenêtre de rotation")
+
+
+def _lignes_configuration():
+    return {ligne.cle: ligne for ligne in LimiteClient.objects.filter(cle__startswith=PREFIXE_CONFIG)}
 
 
 def _garantir_budget(maintenant):
@@ -259,6 +270,10 @@ def _ajuster_budget(ligne_budget, delta):
     ligne_budget.save(update_fields=["compteur"])
 
 
+class _IdentitePurgee(Exception):
+    """Interne : une identité lue dans l'aperçu a disparu (purge) avant d'être verrouillée."""
+
+
 def consommer_lot(demandes):
     """Décide un lot de demandes de façon atomique (I1 à I7). Retourne une décision par demande, dans l'ordre.
 
@@ -281,39 +296,50 @@ def consommer_lot(demandes):
         apercu = _bilan(demandes, cles_par, lues, maintenant)
         if not all(decision.autorise for decision in apercu):
             return apercu
+        # Le verrou global du budget n'est pris que pour CRÉER une identité : une identité connue n'attend que sa ligne.
+        manquantes = [cle for cle in courantes if cle not in lues]
         try:
-            with transaction.atomic():
-                ancien = _lire_delai_verrou()
-                try:
-                    _fixer_delai_verrou(DELAI_VERROU_LIMITES)
-                    ligne_budget = None
-                    if courantes:
-                        # Verrous dans l'ordre : budget, puis lignes d'identité par clé croissante (pas d'interblocage).
-                        _garantir_budget(maintenant)
-                        ligne_budget = _verrouiller_budget()
-                        LimiteClient.objects.bulk_create(
-                            [LimiteClient(cle=cle, debut=maintenant) for cle in courantes], ignore_conflicts=True
-                        )
-                    lignes = {
-                        ligne.cle: ligne
-                        for ligne in LimiteClient.objects.select_for_update().filter(cle__in=tous).order_by("cle")
-                    }
-                    if ligne_budget is not None:
-                        # Seules les lignes créées par cette transaction portent l'horodatage de l'appel : pas de double
-                        # comptage avec une identité déjà existante ou créée par une autre transaction.
-                        nouvelles = sum(1 for cle in courantes if lignes[cle].debut == maintenant)
-                        if nouvelles:
-                            _ajuster_budget(ligne_budget, nouvelles)  # BudgetAtteint : annule aussi les insertions
-                    decisions = _bilan(demandes, cles_par, lignes, maintenant)
-                    if not all(decision.autorise for decision in decisions):
-                        raise _LotRefuse(decisions)  # annule aussi les lignes créées et le budget ci-dessus
-                    return _ecrire(demandes, cles_par, lignes, decisions, maintenant)
-                finally:
-                    _fixer_delai_verrou(ancien)  # I7 : restauré avant la sortie du bloc
-        except _LotRefuse as refus:
-            return refus.decisions
+            return _decider_sous_verrous(demandes, cles_par, courantes, manquantes, tous, maintenant)
+        except _IdentitePurgee:  # purgée entre l'aperçu et le verrou : reprise unique, budget verrouillé d'abord
+            return _decider_sous_verrous(demandes, cles_par, courantes, courantes, tous, maintenant)
     except DatabaseError as exc:
         raise LimiteIndisponible("lot") from exc
+
+
+def _decider_sous_verrous(demandes, cles_par, courantes, a_creer, tous, maintenant):
+    """Partie verrouillée de consommer_lot. Ordre des verrous : budget (si création), puis identités par clé."""
+    try:
+        with transaction.atomic():
+            ancien = _lire_delai_verrou()
+            try:
+                _fixer_delai_verrou(DELAI_VERROU_LIMITES)
+                ligne_budget = None
+                if a_creer:
+                    _garantir_budget(maintenant)
+                    ligne_budget = _verrouiller_budget()
+                    LimiteClient.objects.bulk_create(
+                        [LimiteClient(cle=cle, debut=maintenant) for cle in a_creer], ignore_conflicts=True
+                    )
+                lignes = {
+                    ligne.cle: ligne
+                    for ligne in LimiteClient.objects.select_for_update().filter(cle__in=tous).order_by("cle")
+                }
+                if any(cle not in lignes for cle in courantes):
+                    raise _IdentitePurgee
+                if ligne_budget is not None:
+                    # Seules les lignes créées par cette transaction portent l'horodatage de l'appel : pas de double
+                    # comptage avec une identité déjà existante ou créée par une autre transaction.
+                    nouvelles = sum(1 for cle in a_creer if lignes[cle].debut == maintenant)
+                    if nouvelles:
+                        _ajuster_budget(ligne_budget, nouvelles)  # BudgetAtteint : annule aussi les insertions
+                decisions = _bilan(demandes, cles_par, lignes, maintenant)
+                if not all(decision.autorise for decision in decisions):
+                    raise _LotRefuse(decisions)  # annule aussi les lignes créées et le budget ci-dessus
+                return _ecrire(demandes, cles_par, lignes, decisions, maintenant)
+            finally:
+                _fixer_delai_verrou(ancien)  # I7 : restauré avant la sortie du bloc
+    except _LotRefuse as refus:
+        return refus.decisions
 
 
 def consommer(portee, valeur, maximum, fenetre):
@@ -464,7 +490,14 @@ def activer_epoque():
             raise ConfigurationIncompatible("activation hors séquence")
         if not LimiteClient.objects.filter(cle=nouvelle).exists():
             raise ConfigurationIncompatible("préparation absente")
+        # La clé précédente est celle de l'époque quittée : elle sera exigée de chaque processus pendant la fenêtre.
+        precedente = settings.NEVARYS_CLE_LIMITES_PRECEDENTE
+        quittee = _empreinte_configuration(epoque - 1, precedente) if precedente else None
+        if quittee is None or not anciennes.filter(cle=PREFIXE_EMPREINTE_CONFIG + quittee).exists():
+            raise ConfigurationIncompatible("clé précédente absente ou non concordante")
         anciennes.delete()
+        LimiteClient.objects.filter(cle__startswith=PREFIXE_PRECEDENTE).delete()
+        LimiteClient.objects.create(cle=PREFIXE_PRECEDENTE + quittee, debut=maintenant)
         ligne.compteur = epoque
         ligne.debut = maintenant
         ligne.save(update_fields=["compteur", "debut"])

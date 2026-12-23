@@ -7,10 +7,11 @@ TransactionTestCase pour que les écritures soient réellement validées entre l
 import threading
 from datetime import timedelta
 from io import StringIO
+from unittest.mock import patch
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.db import connection
+from django.db import connection, transaction
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
@@ -89,6 +90,37 @@ class BarriereConfigurationTests(TestCase):
         with override_settings(NEVARYS_EPOQUE_LIMITES=1, NEVARYS_CLE_LIMITES=CLE_A):
             with self.assertRaises(s.ConfigurationIncompatible):
                 s.consommer("t", "v", 5, FENETRE)  # l'ancienne configuration est refusée après activation
+
+    def _tourner(self):
+        """Rotation complète A → B ; l'époque 2 vient d'être activée."""
+        s.consommer("rot", "v", None, FENETRE)
+        LimiteClient.objects.filter(cle=s.CLE_EPOQUE).update(debut=timezone.now() - timedelta(hours=2))
+        with override_settings(
+            NEVARYS_EPOQUE_LIMITES=2, NEVARYS_CLE_LIMITES=CLE_B, NEVARYS_CLE_LIMITES_PRECEDENTE=CLE_A
+        ):
+            s.preparer_epoque()
+            s.activer_epoque()
+
+    def test_processus_sans_la_cle_precedente_refuse_pendant_la_fenetre(self):
+        # Sans ce contrôle, ce processus ignorerait les compteurs antérieurs à la rotation (perte silencieuse).
+        self._tourner()
+        for precedente in ("", CLE_C):
+            with self.subTest(precedente=bool(precedente)):
+                with override_settings(
+                    NEVARYS_EPOQUE_LIMITES=2, NEVARYS_CLE_LIMITES=CLE_B, NEVARYS_CLE_LIMITES_PRECEDENTE=precedente
+                ):
+                    with self.assertRaises(s.ConfigurationIncompatible):
+                        s.consommer("rot", "v", None, FENETRE)
+        with override_settings(
+            NEVARYS_EPOQUE_LIMITES=2, NEVARYS_CLE_LIMITES=CLE_B, NEVARYS_CLE_LIMITES_PRECEDENTE=CLE_A
+        ):
+            self.assertEqual(s.consommer("rot", "v", None, FENETRE).compteur, 2, "continuité du compteur")
+
+    def test_cle_precedente_retirable_apres_la_fenetre(self):
+        self._tourner()
+        LimiteClient.objects.filter(cle=s.CLE_EPOQUE).update(debut=timezone.now() - timedelta(minutes=61))
+        with override_settings(NEVARYS_EPOQUE_LIMITES=2, NEVARYS_CLE_LIMITES=CLE_B, NEVARYS_CLE_LIMITES_PRECEDENTE=""):
+            self.assertTrue(s.consommer("rot", "v", None, FENETRE).autorise)
 
     def test_preparation_refusee_sans_cle_precedente(self):
         s.consommer("t", "v", 5, FENETRE)
@@ -277,6 +309,49 @@ class ConcurrenceTests(TransactionTestCase):
         self.assertEqual(resultats.count("refuse"), 15)
         self.assertEqual(_identites(), 25)
         self.assertEqual(_compteur(s.CLE_BUDGET), 25)
+
+    def test_identites_connues_n_attendent_pas_le_verrou_du_budget(self):
+        """Contre-audit E02-A : le verrou global ne sert qu'à créer. Une création bloquée ne bloque pas les autres."""
+        s.consommer("connue", "a", None, FENETRE)
+        tenu, relacher, resultat = threading.Event(), threading.Event(), {}
+
+        def tenir():
+            try:
+                with transaction.atomic():
+                    s._verrouiller_budget()
+                    tenu.set()
+                    relacher.wait(10)
+            finally:
+                connection.close()
+
+        fil = threading.Thread(target=tenir)
+        fil.start()
+        try:
+            self.assertTrue(tenu.wait(10))
+            resultat["connue"] = s.consommer("connue", "a", None, FENETRE).compteur
+            with self.assertRaises(s.LimiteIndisponible):  # création : attend le budget, puis 503 après 2 s
+                s.consommer("nouvelle", "b", None, FENETRE)
+        finally:
+            relacher.set()
+            fil.join(10)
+        self.assertEqual(resultat["connue"], 2)
+
+    def test_identite_purgee_entre_l_apercu_et_le_verrou_est_recreee(self):
+        s.consommer("p", "v", None, FENETRE)
+        cle = s._cles_de_lecture("p", "v")[0]
+        original, appels = s._decider_sous_verrous, []
+
+        def purge_puis_decide(*args):
+            if not appels:
+                s.reinitialiser_limite("p", "v")
+            appels.append(1)
+            return original(*args)
+
+        with patch.object(s, "_decider_sous_verrous", purge_puis_decide):
+            self.assertEqual(s.consommer("p", "v", None, FENETRE).compteur, 1)
+        self.assertEqual(len(appels), 2)
+        self.assertEqual(_compteur(cle), 1)
+        self.assertEqual(_compteur(s.CLE_BUDGET), _identites())
 
     def test_quota_metier_jamais_depasse_sous_concurrence(self):
         def action(n):

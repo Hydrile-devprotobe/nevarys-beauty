@@ -21,7 +21,8 @@ Modèle de configuration : deploy/limites.env.example (aucune valeur réelle dan
       a eu lieu il y a moins d'une heure (fenêtre maximale de lecture).
    d. Lancer : python manage.py nevarys_limites_configuration --activer
    e. Redémarrer les processus avec la configuration nouvelle. Les anciens processus sont refusés (503).
-   f. Conserver NEVARYS_CLE_LIMITES_PRECEDENTE pendant au moins une heure, puis la retirer.
+   f. Conserver NEVARYS_CLE_LIMITES_PRECEDENTE pendant au moins une heure, puis la retirer. Pendant cette heure, un
+      processus qui ne l'a pas (ou qui en a une autre) est refusé en 503 : il ignorerait les compteurs antérieurs.
    Pendant la préparation, les deux empreintes coexistent : tous les processus répondent 503 jusqu'à l'activation.
 
 4. PANNE ET REFUS
