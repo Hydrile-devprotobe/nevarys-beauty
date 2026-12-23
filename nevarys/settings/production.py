@@ -109,10 +109,18 @@ if not NEVARYS_CLE_LIMITES:  # noqa: F405
     _erreurs.append(
         "NEVARYS_CLE_LIMITES est obligatoire en production (clé HMAC dédiée, variable d'environnement hors dépôt)."
     )
-elif len(NEVARYS_CLE_LIMITES) < 32:  # noqa: F405
-    _erreurs.append("NEVARYS_CLE_LIMITES doit contenir au moins 32 caractères (clé HMAC dédiée).")
+elif len(NEVARYS_CLE_LIMITES) < 32 or len(set(NEVARYS_CLE_LIMITES)) < 12:  # noqa: F405
+    # 32 caractères au moins, dont 12 distincts au minimum : contrôle de forme, pas une preuve d'entropie.
+    _erreurs.append("NEVARYS_CLE_LIMITES doit contenir au moins 32 caractères variés (clé HMAC dédiée).")
+elif NEVARYS_CLE_LIMITES == SECRET_KEY:  # noqa: F405
+    _erreurs.append("NEVARYS_CLE_LIMITES doit différer de SECRET_KEY (séparation des usages).")
 if NEVARYS_CLE_LIMITES_PRECEDENTE and not NEVARYS_CLE_LIMITES:  # noqa: F405
     _erreurs.append("NEVARYS_CLE_LIMITES_PRECEDENTE n'a de sens qu'avec NEVARYS_CLE_LIMITES.")
+
+if env_int("NEVARYS_PROXY_COUNT", 1) >= 1 and not NEVARYS_PROXIES_APPROUVES:  # noqa: F405
+    _erreurs.append(
+        "NEVARYS_PROXIES_APPROUVES est obligatoire lorsque NEVARYS_PROXY_COUNT ≥ 1 (adresse fixe du proxy Caddy)."
+    )
 
 if _erreurs:
     raise ImproperlyConfigured("Configuration de production invalide :\n- " + "\n- ".join(_erreurs))

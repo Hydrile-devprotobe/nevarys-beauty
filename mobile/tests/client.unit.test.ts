@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createApi } from '../src/client.ts';
 import { ApiError, createHttp, withQuery } from '../src/http.ts';
+import { errorMessage } from '../src/errors.ts';
 
 type Appel = { url: string; init: RequestInit };
 function faux(reponses: Record<string, { status: number; body?: unknown }>, appels: Appel[] = []) {
@@ -106,4 +107,23 @@ test('les actions de compte sérialisent exactement ce que le serveur attend', a
   assert.equal(JSON.parse(String(appels[1].init.body)).new, 'nouveau');
   assert.deepEqual(JSON.parse(String(appels[2].init.body)), { rewardId: 7 });
   assert.equal(en(appels[0]).Authorization, undefined, 'inscription anonyme');
+});
+
+test('429 et 503 de la limitation : code et message du serveur, jamais « hors ligne » (E02-A V02, COR-11)', async () => {
+  const { impl } = faux({
+    'POST /api/cart/quote': { status: 429, body: { error: 'rate_limited', retryAfter: 120, message: 'Trop de demandes. Réessayez dans 2 minute(s).' } },
+    'POST /api/checkouts': { status: 503, body: { error: 'limit_unavailable', retryAfter: 30, message: 'Service momentanément indisponible. Réessayez dans quelques instants.' } },
+  });
+  const h = http(impl);
+  const quota = await h.post('/cart/quote', {}).then(() => null, (e: unknown) => e as ApiError);
+  assert.ok(quota instanceof ApiError);
+  assert.equal(quota.status, 429);
+  assert.equal(quota.code, 'rate_limited');
+  assert.equal(quota.unreachable, false);
+  assert.equal(errorMessage(quota), 'Trop de demandes. Réessayez dans 2 minute(s).');
+  const panne = await h.post('/checkouts', {}).then(() => null, (e: unknown) => e as ApiError);
+  assert.ok(panne instanceof ApiError);
+  assert.equal(panne.status, 503);
+  assert.equal(panne.unreachable, false, 'un 503 de protection n’est pas une coupure réseau');
+  assert.equal(errorMessage(panne), 'Service momentanément indisponible. Réessayez dans quelques instants.');
 });

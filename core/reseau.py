@@ -5,17 +5,35 @@ import ipaddress
 from django.conf import settings
 
 
-def adresse_fiable(request):
-    """Adresse IP du client retenue pour la limitation de débit (E02-A A02), ou None si elle est indéterminable.
+def _reseaux_approuves():
+    reseaux = []
+    for valeur in getattr(settings, "NEVARYS_PROXIES_APPROUVES", ()):
+        reseaux.append(ipaddress.ip_network(valeur, strict=False))
+    return reseaux
 
-    Topologie : client -> Caddy (seul point publié, réseau « bordure ») -> web. Avec NEVARYS_PROXY_COUNT=N>0,
-    seule la N-ième entrée depuis la fin de X-Forwarded-For est retenue (écrite par le proxy de confiance) ; les
-    entrées antérieures, fournies par le client, sont ignorées. Aucun repli silencieux sur REMOTE_ADDR quand un
-    proxy est attendu : REMOTE_ADDR serait l'IP de Caddy, partagée par tous les clients.
+
+def proxy_approuve(adresse):
+    """Vrai si l'adresse source appartient à un proxy de confiance (NEVARYS_PROXIES_APPROUVES, réseaux CIDR)."""
+    try:
+        ip = ipaddress.ip_address(adresse)
+    except ValueError:
+        return False
+    return any(ip in reseau for reseau in _reseaux_approuves())
+
+
+def adresse_fiable(request):
+    """Adresse IP du client retenue pour la limitation de débit (E02-A A02 V02, COR-02), ou None si indéterminable.
+
+    Frontière de confiance : X-Forwarded-For n'est lu QUE si le pair immédiat (REMOTE_ADDR) est un proxy approuvé
+    (NEVARYS_PROXIES_APPROUVES, p. ex. l'adresse fixe de Caddy). Un pair non approuvé est lui-même le client :
+    son en-tête est ignoré, qu'il soit falsifié ou non. NEVARYS_PROXY_COUNT=N n'est une preuve de confiance qu'avec
+    cette liste. Avec un proxy approuvé, la N-ième entrée depuis la fin est retenue ; un en-tête absent ou
+    insuffisant donne None (aucun repli sur l'adresse du proxy, partagée par tous les clients).
     """
+    distante = request.META.get("REMOTE_ADDR", "")
     compte = getattr(settings, "NEVARYS_PROXY_COUNT", 0)
-    if compte <= 0:
-        brute = request.META.get("REMOTE_ADDR", "")
+    if compte <= 0 or not proxy_approuve(distante):
+        brute = distante
     else:
         chaine = [x.strip() for x in request.META.get("HTTP_X_FORWARDED_FOR", "").split(",") if x.strip()]
         if len(chaine) < compte:

@@ -114,7 +114,7 @@ def box(request, slug):
 @require_http_methods(["POST"])
 def box_valider(request, slug):
     """Validation du configurateur : exactement `choose` articles parmi les options, stock compris."""
-    refus = limitation.verifier(request, "box_valider", identites=limitation.identites_jeton(request, "box_valider"))
+    refus = limitation.verifier(request, "box_valider", jeton=True)
     if refus is not None:
         return refus
     marche = marche_actif()

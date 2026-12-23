@@ -121,16 +121,21 @@ class RouteLimiteTests(Base):
         self.assertEqual(self.api.post("/commande/", **_xff("203.0.113.60")).status_code, 302)
         r = self.api.post("/commande/", **_xff("203.0.113.60"))
         self.assertEqual(r.status_code, 429)
-        self.assertEqual(r["Content-Type"], "text/plain; charset=utf-8")
+        # COR-11 : page NÉVARYS (gabarit du storefront), en français, panier conservé, sans seuil ni adresse.
+        self.assertEqual(r["Content-Type"], "text/html; charset=utf-8")
         self.assertIn("Retry-After", r)
+        contenu = r.content.decode()
+        self.assertIn("Trop de demandes", contenu)
+        self.assertIn("Votre panier est conservé", contenu)
+        self.assertNotIn("203.0.113.60", contenu)
 
     def test_stockage_indisponible_devis_passe_avec_journal(self):
-        with patch.object(comptes_services, "consommer", side_effect=comptes_services.LimiteIndisponible("devis")):
+        with patch.object(comptes_services, "consommer_lot", side_effect=comptes_services.LimiteIndisponible("devis")):
             self.assertEqual(self._devis("198.51.100.50").status_code, 200)
 
     def test_stockage_indisponible_creer_refuse_en_503(self):
         avant = Commande.objects.count()
-        with patch.object(comptes_services, "consommer", side_effect=comptes_services.LimiteIndisponible("creer")):
+        with patch.object(comptes_services, "consommer_lot", side_effect=comptes_services.LimiteIndisponible("creer")):
             r = self.api.post(
                 "/api/checkouts",
                 json.dumps(self.corps_commande()),
@@ -142,7 +147,9 @@ class RouteLimiteTests(Base):
         self.assertEqual(Commande.objects.count(), avant)
 
     def test_stockage_indisponible_commande_web_refuse_en_503(self):
-        with patch.object(comptes_services, "consommer", side_effect=comptes_services.LimiteIndisponible("commande")):
+        with patch.object(
+            comptes_services, "consommer_lot", side_effect=comptes_services.LimiteIndisponible("commande")
+        ):
             r = self.api.post("/commande/", **_xff("203.0.113.71"))
         self.assertEqual(r.status_code, 503)
 
@@ -161,7 +168,8 @@ class RouteLimiteTests(Base):
 class AdresseProxyTests(TestCase):
     fabrique = RequestFactory()
 
-    def _req(self, xff=None, remote="10.9.9.9"):
+    # Pair par défaut : proxy approuvé (test settings). Un pair non approuvé est testé explicitement ci-dessous.
+    def _req(self, xff=None, remote="127.0.0.1"):
         extra = {"REMOTE_ADDR": remote}
         if xff is not None:
             extra["HTTP_X_FORWARDED_FOR"] = xff
@@ -182,6 +190,10 @@ class AdresseProxyTests(TestCase):
 
     def test_en_tetes_multiples_concatenes(self):
         self.assertEqual(adresse_fiable(self._req("1.1.1.1 , 3.3.3.3")), "3.3.3.3")
+
+    def test_pair_non_approuve_ignore_le_xff_falsifie(self):
+        # COR-02 : un pair qui n'est pas un proxy approuvé est le client lui-même ; son en-tête est ignoré.
+        self.assertEqual(adresse_fiable(self._req("1.1.1.1, 2.2.2.2", remote="10.9.9.9")), "10.9.9.9")
 
     def test_ipv6_en_prefixe_64(self):
         self.assertEqual(cle_adresse(self._req("2001:db8:aa:bb:cc:dd:ee:ff")), "2001:db8:aa:bb::/64")

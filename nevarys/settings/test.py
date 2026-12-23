@@ -30,3 +30,6 @@ import tempfile  # noqa: E402
 
 NEVARYS_MEDIA_ROOT = Path(tempfile.mkdtemp(prefix="nevarys-medias-test-"))  # noqa: F405
 NEVARYS_MEDIA_PUBLIC_ROOT = Path(tempfile.mkdtemp(prefix="nevarys-medias-public-test-"))  # noqa: F405
+
+# E02-A A02 V02 : le client de test (127.0.0.1) est traité comme un proxy approuvé.
+NEVARYS_PROXIES_APPROUVES = ["127.0.0.1/32", "::1/128"]

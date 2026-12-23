@@ -158,6 +158,9 @@ AXES_HTTP_RESPONSE_CODE = 429
 AXES_CLIENT_IP_CALLABLE = "core.reseau.ip_client"
 AXES_SENSITIVE_PARAMETERS = ["password", "jeton"]
 NEVARYS_PROXY_COUNT = env_int("NEVARYS_PROXY_COUNT", 0)  # 1 derrière Caddy
+# E02-A A02 V02 (COR-02) : seules les sources listées (réseaux CIDR) peuvent porter un X-Forwarded-For de confiance.
+# Production : adresse fixe de Caddy ; obligatoire dès que NEVARYS_PROXY_COUNT ≥ 1 (contrôlé par production.py).
+NEVARYS_PROXIES_APPROUVES = env_list("NEVARYS_PROXIES_APPROUVES", [])
 
 # --- Sessions et cookies -------------------------------------------------
 # Cookies propres à l'hôte (pas d'attribut Domain) : une session WORKSHOP

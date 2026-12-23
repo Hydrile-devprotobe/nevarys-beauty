@@ -136,3 +136,9 @@ B-30  OUVERT  E02-A : CI distante finale de la branche de travail non exécutée
 --- E02-A A02 (2026-12-19) ---
 B-31  OUVERT  Validation du proxy réel (Caddy, X-Forwarded-For, accès direct au service web) sur une instance de recette : non réalisée en A02 (R-97). Requiert une instance autorisée.
 B-30  OUVERT  Inchangé en A02 : CI distante non exécutée (aucun push autorisé) ; défauts VM de deploiement-vm.yml.
+
+--- E02-A A02 V02 (2026-12-19) ---
+B-31  OUVERT (périmètre réduit)  Caddy : preuve locale isolée faite avec Caddy 2.10.2 (SHA-512 vérifié) ; validation sur l'instance de recette réelle (TLS, réseau bordure, adresse fixe) non faite.
+B-32  OUVERT  PostgreSQL 17 indisponible dans l'environnement (aucun paquet apt, démon Docker arrêté, pas de source autorisée). COR-08 non rejoué sur la version cible : arbitrage requis (installation isolée autorisée ou autre source).
+B-33  OUVERT  Déploiement : créer hors dépôt NEVARYS_CLE_LIMITES (≥ 32 caractères, ≠ SECRET_KEY) et NEVARYS_PROXIES_APPROUVES (adresse fixe du Caddy sur le réseau bordure). La production refuse le démarrage sans elles.
+B-30  OUVERT  Inchangé : CI distante non exécutée ; défauts VM de deploiement-vm.yml.

@@ -17,8 +17,9 @@ export class ApiError extends Error {
   }
   /** Jeton absent, expiré ou révoqué : l'application renvoie vers la connexion. */
   get unauthorized() { return this.status === 401; }
-  /** Aucune réponse : coupure réseau, délai dépassé ou serveur injoignable. */
-  get unreachable() { return this.offline || this.status === 0 || this.status >= 502; }
+  /** Aucune réponse : coupure réseau, délai dépassé ou serveur injoignable. Un 503 « limit_unavailable » est une
+   *  réponse du serveur (protection indisponible, E02-A V02) : il n'est pas un défaut de connexion. */
+  get unreachable() { return this.offline || this.status === 0 || (this.status >= 502 && this.code !== 'limit_unavailable'); }
 }
 
 export type HttpOptions = {

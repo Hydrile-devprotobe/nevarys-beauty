@@ -7,6 +7,7 @@ HMAC) ; les essais sont bornés par code et par fenêtre ; chaque changement de 
 import hashlib
 import hmac
 import math
+import re
 import secrets
 from dataclasses import dataclass
 from datetime import timedelta
@@ -47,14 +48,24 @@ _FAUX_HACHAGE = make_password("nevarys-hachage-factice")
 
 
 # --- Limitation (fenêtre fixe, en base) ---------------------------------------------
-
-
-# E02-A A02 : empreintes HMAC-SHA-256 à clé dédiée (pseudonymisation des identifiants, jamais d'IP en clair),
-# lecture seule des compteurs précédents pendant une rotation ou une transition, opération atomique verrouillée.
-# Une empreinte n'est pas une anonymisation : elle reste une donnée personnelle à protéger.
+#
+# Invariants (E02-A A02 V02, COR-01) :
+# I1. Une identité a au plus trois lignes : courante (seule écrite), précédente (rotation), héritée (transition).
+# I2. La décision porte sur la SOMME des compteurs non échus de ces lignes, jamais sur la seule courante.
+# I3. Un lot est atomique : si une demande est refusée, rien n'est écrit ; sinon toutes les demandes marquées
+#     « consommer » sont incrémentées ensemble.
+# I4. Les lignes verrouillées le sont dans un ordre total (clé croissante) : pas d'interblocage entre lots.
+# I5. Une ligne échue (début + fenêtre dépassés) vaut 0 ; une ligne plus ancienne que CONSERVATION_LIMITES est inerte.
+# I6. Toutes les fenêtres utilisées sont ≤ FENETRE_MAXIMALE_LIMITES (contrôlé par test).
+# I7. Le délai de verrou est local à la transaction : la valeur précédente est restaurée avant la fin du bloc, pour
+#     ne pas modifier le délai des transactions métier qui englobent ce lot.
+# E02-A A02 : empreintes HMAC-SHA-256 à clé dédiée (pseudonymisation, jamais d'IP en clair). Une empreinte reste une
+# donnée personnelle à protéger.
 
 CONTEXTE_CLE_LIMITES = b"nevarys/limites/v1"
 DELAI_VERROU_LIMITES = "2s"  # au-delà, la décision est indisponible (503), jamais accordée par défaut
+FENETRE_MAXIMALE_LIMITES = timedelta(hours=1)  # plus grande fenêtre d'un appelant de LimiteClient
+CONSERVATION_LIMITES = 2 * FENETRE_MAXIMALE_LIMITES  # au-delà, une ligne est inerte pour toute fenêtre
 
 
 class LimiteIndisponible(Exception):
@@ -68,11 +79,22 @@ class DecisionLimite:
     reessai_s: int
 
 
+@dataclass(frozen=True)
+class Demande:
+    """Une demande de limitation. consommer=False : vérification seule (quota métier, consommé après succès)."""
+
+    portee: str
+    valeur: str
+    maximum: int | None  # None : incrément seul (compatibilité de compter)
+    fenetre: timedelta
+    consommer: bool = True
+
+
 def _cle_courante_limites():
     saisie = settings.NEVARYS_CLE_LIMITES
     if saisie:
         return saisie.encode()
-    # Repli : clé dérivée de SECRET_KEY avec un contexte propre (séparation des usages).
+    # Repli hors production : clé dérivée de SECRET_KEY avec un contexte propre (séparation des usages).
     return hmac.new(settings.SECRET_KEY.encode(), CONTEXTE_CLE_LIMITES, hashlib.sha256).digest()
 
 
@@ -82,7 +104,7 @@ def _heritage_actif():
 
 
 def _cles_de_lecture(portee, valeur):
-    """Clés de lignes à consulter. La première est la courante (seule écrite) ; les suivantes sont lues seulement :
+    """Clés de lignes d'une identité. La première est la courante (seule écrite) ; les suivantes sont lues seulement :
     clé précédente pendant une rotation, empreinte SHA-256 héritée pendant la transition (fenêtre bornée)."""
     message = f"{portee}:{valeur}".encode()
     cles = [hmac.new(_cle_courante_limites(), message, hashlib.sha256).hexdigest()[:64]]
@@ -104,60 +126,140 @@ def _reessai(ligne, maintenant, fenetre):
     return max(1, math.ceil(restant))
 
 
-def _operer(cle, maintenant, fenetre, maximum):
-    """Une transaction, un verrou de ligne : vérifie la fenêtre, refuse sans écrire si le plafond est atteint,
-    sinon incrémente. maximum=None : incrément seul (compatibilité de compter)."""
-    with transaction.atomic():
-        with connection.cursor() as curseur:
-            curseur.execute(f"SET LOCAL lock_timeout = '{DELAI_VERROU_LIMITES}'")
-        LimiteClient.objects.bulk_create([LimiteClient(cle=cle, debut=maintenant)], ignore_conflicts=True)
-        ligne = LimiteClient.objects.select_for_update().get(cle=cle)
-        reinitialisee = _echue(ligne, maintenant, fenetre)
-        if reinitialisee:
+def _bilan(demandes, cles_par, lignes, maintenant):
+    """Décisions à partir d'un état de lignes (verrouillé ou non). Ne modifie rien."""
+    decisions = []
+    for demande, cles in zip(demandes, cles_par, strict=True):
+        total, reessai = 0, 0
+        for cle in cles:
+            ligne = lignes.get(cle)
+            if ligne is None or _echue(ligne, maintenant, demande.fenetre):
+                continue
+            total += ligne.compteur
+            if ligne.compteur:
+                reessai = max(reessai, _reessai(ligne, maintenant, demande.fenetre))
+        refus = demande.maximum is not None and total >= demande.maximum
+        decisions.append(DecisionLimite(not refus, total, max(1, reessai) if refus else 0))
+    return decisions
+
+
+_DELAI_VALIDE = re.compile(r"[0-9A-Za-z .]{1,20}")
+
+
+def _lire_delai_verrou():
+    with connection.cursor() as curseur:
+        curseur.execute("SHOW lock_timeout")
+        return curseur.fetchone()[0]
+
+
+def _fixer_delai_verrou(valeur):
+    if not _DELAI_VALIDE.fullmatch(valeur):  # valeur issue de SHOW ou de la constante : jamais de saisie
+        raise ValueError("délai de verrou invalide")
+    with connection.cursor() as curseur:
+        curseur.execute(f"SET LOCAL lock_timeout = '{valeur}'")
+
+
+def _ecrire(demandes, cles_par, lignes, decisions, maintenant):
+    """Lot entièrement accepté : incrémente la courante de chaque demande « consommer » (I3)."""
+    resultat = []
+    for demande, cles, decision in zip(demandes, cles_par, decisions, strict=True):
+        if not demande.consommer:
+            resultat.append(decision)
+            continue
+        ligne = lignes[cles[0]]
+        if _echue(ligne, maintenant, demande.fenetre):
             ligne.compteur, ligne.debut = 0, maintenant
-        if maximum is not None and ligne.compteur >= maximum:
-            if reinitialisee:
-                ligne.save(update_fields=["compteur", "debut"])
-            return DecisionLimite(False, ligne.compteur, _reessai(ligne, maintenant, fenetre))
         ligne.compteur += 1
         ligne.save(update_fields=["compteur", "debut"])
-        return DecisionLimite(True, ligne.compteur, 0)
+        resultat.append(DecisionLimite(True, decision.compteur + 1, 0))
+    return resultat
+
+
+class _LotRefuse(Exception):
+    """Interne : un lot refusé après verrouillage annule ses écritures (rollback du bloc atomique)."""
+
+    def __init__(self, decisions):
+        super().__init__()
+        self.decisions = decisions
+
+
+def consommer_lot(demandes):
+    """Décide un lot de demandes de façon atomique (I1 à I7). Retourne une décision par demande, dans l'ordre.
+
+    Un refus d'une demande quelconque n'écrit rien. Lève LimiteIndisponible si le stockage ne répond pas.
+    Lecture préalable sans verrou : un refus fondé sur des compteurs déjà atteints n'écrit ni ne crée aucune ligne,
+    ce qui borne le coût des abus (les compteurs ne décroissent pas dans une fenêtre).
+    """
+    demandes = list(demandes)
+    maintenant = timezone.now()
+    cles_par = [_cles_de_lecture(d.portee, d.valeur) for d in demandes]
+    courantes = [cles[0] for demande, cles in zip(demandes, cles_par, strict=True) if demande.consommer]
+    if len(set(courantes)) != len(courantes):
+        raise ValueError("une même clé courante figure deux fois dans un lot")
+    tous = sorted({cle for cles in cles_par for cle in cles})
+    try:
+        lues = {ligne.cle: ligne for ligne in LimiteClient.objects.filter(cle__in=tous)}
+        apercu = _bilan(demandes, cles_par, lues, maintenant)
+        if not all(decision.autorise for decision in apercu):
+            return apercu
+        try:
+            with transaction.atomic():
+                ancien = _lire_delai_verrou()
+                try:
+                    _fixer_delai_verrou(DELAI_VERROU_LIMITES)
+                    if courantes:
+                        LimiteClient.objects.bulk_create(
+                            [LimiteClient(cle=cle, debut=maintenant) for cle in courantes], ignore_conflicts=True
+                        )
+                    lignes = {
+                        ligne.cle: ligne
+                        for ligne in LimiteClient.objects.select_for_update().filter(cle__in=tous).order_by("cle")
+                    }
+                    decisions = _bilan(demandes, cles_par, lignes, maintenant)
+                    if not all(decision.autorise for decision in decisions):
+                        raise _LotRefuse(decisions)  # annule aussi les lignes créées ci-dessus
+                    return _ecrire(demandes, cles_par, lignes, decisions, maintenant)
+                finally:
+                    _fixer_delai_verrou(ancien)  # I7 : restauré avant la sortie du bloc
+        except _LotRefuse as refus:
+            return refus.decisions
+    except DatabaseError as exc:
+        raise LimiteIndisponible("lot") from exc
 
 
 def consommer(portee, valeur, maximum, fenetre):
-    """Vérifie puis incrémente, de façon atomique. Un refus n'écrit rien. Lève LimiteIndisponible si le stockage
-    ne répond pas dans le délai de verrou."""
-    maintenant = timezone.now()
-    cles = _cles_de_lecture(portee, valeur)
-    try:
-        for cle in cles[1:]:  # précédentes et héritée : lecture seule
-            ligne = LimiteClient.objects.filter(cle=cle).first()
-            if ligne is not None and not _echue(ligne, maintenant, fenetre) and ligne.compteur >= maximum:
-                return DecisionLimite(False, ligne.compteur, _reessai(ligne, maintenant, fenetre))
-        return _operer(cles[0], maintenant, fenetre, maximum)
-    except DatabaseError as exc:
-        raise LimiteIndisponible(portee) from exc
+    """Vérifie puis incrémente une seule demande (voir consommer_lot)."""
+    return consommer_lot([Demande(portee, valeur, maximum, fenetre)])[0]
 
 
 def limite_atteinte(portee, valeur, maximum, fenetre):
     maintenant = timezone.now()
-    for cle in _cles_de_lecture(portee, valeur):
-        ligne = LimiteClient.objects.filter(cle=cle).first()
-        if ligne is not None and not _echue(ligne, maintenant, fenetre) and ligne.compteur >= maximum:
-            return True
-    return False
+    lignes = LimiteClient.objects.filter(cle__in=_cles_de_lecture(portee, valeur))
+    total = sum(ligne.compteur for ligne in lignes if not _echue(ligne, maintenant, fenetre))
+    return total >= maximum
 
 
 def compter(portee, valeur, fenetre):
-    """Incrémente le compteur courant en rouvrant la fenêtre si elle est échue. Retourne la nouvelle valeur."""
+    """Incrémente la demande (sans plafond) et retourne le compteur effectif. Lève LimiteIndisponible."""
     try:
-        return _operer(_cles_de_lecture(portee, valeur)[0], timezone.now(), fenetre, None).compteur
+        return consommer_lot([Demande(portee, valeur, None, fenetre)])[0].compteur
     except DatabaseError as exc:
         raise LimiteIndisponible(portee) from exc
 
 
 def reinitialiser_limite(portee, valeur):
     LimiteClient.objects.filter(cle__in=_cles_de_lecture(portee, valeur)).delete()
+
+
+def purger_limites(maintenant, taille_lot=5000):
+    """Supprime les lignes inertes (plus anciennes que CONSERVATION_LIMITES), par lots bornés. Retourne le nombre."""
+    limite = maintenant - CONSERVATION_LIMITES
+    supprimees = 0
+    while True:
+        identifiants = list(LimiteClient.objects.filter(debut__lt=limite).values_list("pk", flat=True)[:taille_lot])
+        if not identifiants:
+            return supprimees
+        supprimees += LimiteClient.objects.filter(pk__in=identifiants).delete()[0]
 
 
 def _fenetre_connexion():

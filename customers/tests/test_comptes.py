@@ -10,6 +10,7 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
 from accounts.tests.outils import client_beauty, client_workshop
+from core import limitation
 from customers import services
 from customers.models import AdresseClient, Client, CodeVerification, ConsentementClient, LimiteClient, ObjetCode
 from operations.models import AuditEvent, OutboxMessage
@@ -452,20 +453,13 @@ class CommandeEtRattachementTests(TestCase):
         nav.post("/panier/ajouter/", {"sku": "SERUM-30"})
         self.assertContains(nav.get("/commande/"), "Achat sans compte")
 
-    # E02-A A02 : ce test enchaîne douze soumissions de commande dans la même session. Le plafond provisoire par
-    # session (10 par 10 minutes) les refuse au-delà de dix ; ce test porte sur la pagination, pas sur la limite
-    # (couverte par core/tests/test_limitation_a02.py). Le plafond est relevé ici, pour ce seul test.
-    @override_settings(
-        NEVARYS_DEBIT={
-            "devis": {"fenetre_min": 10, "ip": 120, "jeton": 60, "politique": "ouvert"},
-            "box_valider": {"fenetre_min": 10, "ip": 120, "jeton": 60, "politique": "ouvert"},
-            "creer": {"fenetre_min": 10, "ip": 30, "jeton": 10, "contact": 10, "politique": "ferme"},
-            "commande": {"fenetre_min": 10, "ip": 100, "session": 100, "politique": "ferme"},
-        }
-    )
     def test_historique_filtre_et_pagination(self):
         nav, client = inscrit()
         for _ in range(12):
+            # COR-13 : ce test porte sur la pagination de l'historique, pas sur le quota métier de session
+            # (10 commandes / 10 min, testé dans core/tests/test_limitation_a02.py). Seul ce compteur est remis à zéro
+            # entre deux créations ; le seuil reste celui de NEVARYS_DEBIT, inchangé.
+            services.reinitialiser_limite("commande:session", limitation.pseudonyme(nav.session.session_key))
             self._commander(nav)
         page = nav.get("/compte/commandes/").content.decode()
         self.assertEqual(page.count("lien-carte"), 10)

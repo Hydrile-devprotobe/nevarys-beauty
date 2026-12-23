@@ -50,16 +50,32 @@ def _adresse_json(a):
     }
 
 
-def _anonyme_limite(request, portee, maximum, fenetre=timedelta(hours=1)):
-    """Limitation par adresse IP (E02-A A02 : vérification et incrément atomiques, IPv6 en /64, aucun repli sur l'IP
-    du proxy). Retourne True si la requête doit être refusée. Un stockage indisponible refuse par sécurité."""
+def _controle_anonyme(request, portee, maximum, fenetre=timedelta(hours=1)):
+    """Limitation d'une route d'authentification par adresse (E02-A A02 V02, COR-07).
+
+    Retourne None si la requête est admise. Sinon une réponse distincte :
+    - 429 too_many_attempts : quota réellement dépassé (Retry-After) ;
+    - 503 limit_unavailable : protection indisponible, adresse indéterminable ou stockage en panne (Retry-After).
+    Aucun seuil ni adresse n'est renvoyé.
+    """
     adresse = cle_adresse(request)
     if adresse is None:
-        return True
+        return _erreur_limite_indisponible()
     try:
-        return not services.consommer(portee, adresse, maximum, fenetre).autorise
+        decision = services.consommer(portee, adresse, maximum, fenetre)
     except services.LimiteIndisponible:
-        return True
+        return _erreur_limite_indisponible()
+    if not decision.autorise:
+        reponse = _erreur(429, "too_many_attempts", retryAfter=decision.reessai_s)
+        reponse["Retry-After"] = str(decision.reessai_s)
+        return reponse
+    return None
+
+
+def _erreur_limite_indisponible():
+    reponse = _erreur(503, "limit_unavailable", retryAfter=30)
+    reponse["Retry-After"] = "30"
+    return reponse
 
 
 # --- Configuration publique ------------------------------------------------------------------------
@@ -115,8 +131,9 @@ def inscription(request):
     mot_de_passe = donnees.get("password") if isinstance(donnees.get("password"), str) else ""
     if "@" not in email or not mot_de_passe:
         return _erreur(422, "invalid_body", fields=["email" if "@" not in email else "password"])
-    if _anonyme_limite(request, "inscription-api", 20):
-        return _erreur(429, "too_many_attempts")
+    refus = _controle_anonyme(request, "inscription-api", 20)
+    if refus is not None:
+        return refus
     telephone = ""
     if donnees.get("phone"):
         telephone = telephone_e164(str(donnees["phone"]), marche_actif().code) or ""
@@ -158,8 +175,9 @@ def verification(request):
     donnees = _corps(request)
     if donnees is None:
         return _erreur(422, "invalid_body")
-    if _anonyme_limite(request, "verification-api", 30):
-        return _erreur(429, "too_many_attempts")
+    refus = _controle_anonyme(request, "verification-api", 30)
+    if refus is not None:
+        return refus
     client = _client_par_email(donnees.get("email"))
     if client is None:
         return _erreur(422, "code_invalid")
@@ -181,8 +199,9 @@ def renvoyer_code(request):
     donnees = _corps(request)
     if donnees is None:
         return _erreur(422, "invalid_body")
-    if _anonyme_limite(request, "renvoi-api", 10):
-        return _erreur(429, "too_many_attempts")
+    refus = _controle_anonyme(request, "renvoi-api", 10)
+    if refus is not None:
+        return refus
     client = _client_par_email(donnees.get("email"))
     if client is not None and not client.verifie:
         services.envoyer_code(client, ObjetCode.INSCRIPTION)
@@ -199,8 +218,9 @@ def mot_de_passe_oublie(request):
     donnees = _corps(request)
     if donnees is None:
         return _erreur(422, "invalid_body")
-    if _anonyme_limite(request, "reinit-ip", 10):
-        return _erreur(429, "too_many_attempts")
+    refus = _controle_anonyme(request, "reinit-ip", 10)
+    if refus is not None:
+        return refus
     client = _client_par_email(donnees.get("email"))
     if client is not None:
         services.envoyer_code(client, ObjetCode.REINITIALISATION)
@@ -215,8 +235,9 @@ def mot_de_passe_reinitialiser(request):
     donnees = _corps(request)
     if donnees is None:
         return _erreur(422, "invalid_body")
-    if _anonyme_limite(request, "reinit-confirm-api", 30):
-        return _erreur(429, "too_many_attempts")
+    refus = _controle_anonyme(request, "reinit-confirm-api", 30)
+    if refus is not None:
+        return refus
     client = _client_par_email(donnees.get("email"))
     nouveau = donnees.get("password") if isinstance(donnees.get("password"), str) else ""
     if client is None:

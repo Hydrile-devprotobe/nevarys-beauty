@@ -244,16 +244,17 @@ def _valeurs_initiales(client, adresses_client, adresse_id):
 @require_http_methods(["GET", "POST"])
 def commande(request):
     if request.method == "POST":  # E02-A A02 : seule la soumission de commande est comptée (affichage libre)
-        identites = []
+        # Tentative : adresse (toute soumission). Métier : session, vérifiée ici et consommée après création seulement.
+        metier = []
         if request.session.session_key:
-            identites.append(
+            metier = [
                 (
                     "session",
                     limitation.pseudonyme(request.session.session_key),
                     settings.NEVARYS_DEBIT["commande"]["session"],
                 )
-            )
-        refus = limitation.verifier(request, "commande", identites=identites, html=True)
+            ]
+        refus = limitation.verifier(request, "commande", metier=metier, html=True)
         if refus is not None:
             return refus
     marche = marche_actif()
@@ -304,6 +305,7 @@ def commande(request):
                 code_carte=request.session.get("carte_cadeau", ""),
                 cgv=d["cgv"],
             )
+            limitation.enregistrer_succes("commande", metier)  # quota métier : après création seulement
         except commandes.CommandeRefusee as refus:
             if refus.code == "stock":
                 messages.error(request, refus.message)

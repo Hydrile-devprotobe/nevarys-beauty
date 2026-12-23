@@ -71,7 +71,7 @@ def _lire_lignes(donnees):
 @require_http_methods(["POST"])
 def devis(request):
     """Calcul serveur du panier : lignes, remises, carte cadeau, livraison, total. N'écrit rien."""
-    refus = limitation.verifier(request, "devis", identites=limitation.identites_jeton(request, "devis"))
+    refus = limitation.verifier(request, "devis", jeton=True)
     if refus is not None:
         return refus
     donnees = _corps(request)

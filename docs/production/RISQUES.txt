@@ -341,3 +341,17 @@ R-95  NOUVEAU A02  core/reseau.ip_client conservé inchangé pour une dizaine d'
 R-96  NOUVEAU A02  Rotation de NEVARYS_CLE_LIMITES sans NEVARYS_CLE_LIMITES_PRECEDENTE : compteurs réinitialisés (fenêtres ≤ 10 min). Procédure : renseigner la variable précédente avant de changer la courante ; durée de lecture ≥ 60 min.
 R-97  NOUVEAU A02  Comportement réel de Caddy sur X-Forwarded-For NON TESTÉ sur instance réelle (Caddy non installé ; non autorisé en A02). La confiance repose sur NEVARYS_PROXY_COUNT=1 en production et sur le fait que Caddy ajoute l'adresse du client. Voir B-31.
 R-98  NOUVEAU A02  Seuils NEVARYS_DEBIT expérimentaux, non calibrés sur trafic réel. Risques : faux positifs (NAT, réseaux mobiles partagés), blocage d'un client légitime qui retente une commande (10/10 min).
+
+R-91  MIS À JOUR V02  Empreintes HMAC-SHA-256 à clé dédiée : en place. Reste : NEVARYS_CLE_LIMITES à créer dans l'environnement de déploiement (hors dépôt, B-33).
+R-92  MIS À JOUR V02  Limitation des quatre routes : en place. Quotas métier désormais consommés après succès (R-99) ; seuils expérimentaux (R-98).
+R-94  MIS À JOUR V02  Routes d'authentification : 503 distinct en cas de panne ou d'adresse indéterminable, 429 pour quota dépassé (corrigé, testé).
+R-95  MIS À JOUR V02  ip_client : inventaire fait (dix appelants hors périmètre A02 : clients, messagerie, promotions, cartes cadeaux, achats, affiliés). Aucun changement hors périmètre, conformément au mandat. Migration à planifier.
+R-96  MIS À JOUR V02  Rotation : maintien des deux clés et procédure d'arrêt complet ; une rotation mixte est un dépassement documenté (R-102). Préalable d'une précédente rendu obligatoire dans la procédure.
+R-97  MIS À JOUR V02  Caddy 2.10.2 : comportement vérifié localement (en-tête X-Forwarded-For remplacé par l'adresse du client, pas ajouté ; accès direct ignoré). Reste à vérifier sur l'instance de recette et à chaque mise à jour de Caddy (B-31).
+R-98  MIS À JOUR V02  Seuils expérimentaux : non calibrés sur trafic réel ; réseaux partagés (NAT, opérateurs mobiles) : risque de faux positifs.
+R-99  NOUVEAU V02  Quotas métier (contact, session) consommés après création : sous forte concurrence, quelques commandes au-delà du plafond peuvent être acceptées (borné par les requêtes en vol).
+R-100 NOUVEAU V02  Compartiment de secours (panne du stockage, opérations « ouvert ») : borne = plafond × processus ; une entrée évincée peut être rouverte. Coût borné, lié à la durée de la panne.
+R-101 NOUVEAU V02  Mauvaise configuration des proxys (Caddy absent de NEVARYS_PROXIES_APPROUVES) : tous les clients sont ramenés à l'adresse de Caddy, un seul compartiment partagé (preuve M1). Détection : hausse brutale des 429 ; à surveiller en recette. Atténuation : B-33.
+R-102 NOUVEAU V02  Rotation mixte (processus avec et sans NEVARYS_CLE_LIMITES_PRECEDENTE pendant la même fenêtre) : dépassement possible (test documentaire). Procédure : arrêt complet, puis démarrage homogène.
+R-103 NOUVEAU V02  PostgreSQL 17 (version cible de la production) non testé : seul PostgreSQL 16 local (B-32).
+R-104 NOUVEAU V02  Non fait : revue indépendante du code sensible (exigée avant exposition publique), captures navigateur des pages 429/503, CI distante (B-30).
