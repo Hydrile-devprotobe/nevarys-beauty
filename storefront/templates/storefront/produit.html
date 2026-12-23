@@ -1,4 +1,5 @@
-{% extends "storefront/base.html" %}{% load i18n medias catalogue %}
+{% extends "storefront/base.html" %}{% load static i18n medias catalogue %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nb-catalogue.css' %}">{% endblock %}
 {% block titre %}{{ produit.nom }} — {{ produit.categorie.nom }}{% endblock %}
 {% block description %}{{ produit.accroche|truncatechars:158 }}{% endblock %}
 {% block contenu %}

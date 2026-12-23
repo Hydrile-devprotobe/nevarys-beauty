@@ -140,6 +140,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
   const fermerBouton = (d) => d.querySelector(".visionneuse-barre button:last-child");
+  // Bouton d'agrandissement de la maquette B03 : ouvre la visionneuse sur l'image affichée.
+  const plein = galerie.querySelector("[data-nb-plein]");
+  if (plein) {
+    plein.hidden = false;
+    plein.addEventListener("click", () => {
+      const vues = [...galerie.querySelectorAll(".nb-galerie__rail li a")];
+      const i = Math.max(0, vues.findIndex((a) => a.getAttribute("aria-current") === "true"));
+      galerie.querySelectorAll(".visuel-bouton")[i]?.click();
+    });
+  }
 })();
 
 // Configurateur de Box (D05) : compteur et blocage au-delà du nombre d'articles à choisir.

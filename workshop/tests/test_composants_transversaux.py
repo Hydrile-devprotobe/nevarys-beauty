@@ -63,6 +63,6 @@ class FeuilleDuBasBeautyTests(TestCase):
     def test_filtres_du_catalogue_en_feuille_du_bas_et_composants_charges(self):
         catalogue(stock=2)
         page = client_beauty().get("/boutique/")
-        self.assertContains(page, 'data-nv3="filtres"')  # V03 : déclencheur de la superposition de filtres
-        self.assertContains(page, 'id="filtres-catalogue"')
+        self.assertContains(page, 'data-nb="filtres"')  # E02-G : déclencheur de Crystal Filters
+        self.assertContains(page, 'id="nb-filtres"')
         self.assertContains(page, "js/composants.js")

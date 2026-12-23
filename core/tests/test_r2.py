@@ -1,4 +1,4 @@
-"""LOT R2 (V03) : contrat de la couche visuelle reconstruite — coques par hôte et par route, CSS bornée à .nv3 / .nw,
+"""LOT R2 (V03) : contrat de la couche visuelle reconstruite — coques par hôte et par route, CSS bornée à .nb / .nw,
 superpositions sans régression (repli sans JavaScript), budget d'octets, isolation d'A06 et second facteur sur les
 écrans protégés. Remplace la vérification de l'ancienne couche nevarys-r2.css / r2.js / .nv-r1 (supprimée en V03)."""
 
@@ -13,14 +13,15 @@ from accounts.tests.outils import MOT_DE_PASSE, client_beauty, client_workshop, 
 from affiliation.tests.outils import MDP, actif, ouvrir
 
 RACINE = Path(__file__).resolve().parents[2]
-CSS_FEUILLES = [RACINE / "static" / "css" / n for n in ("nv3.css", "nv3-w.css", "nv4.css", "nv4-b02.css")]
-JS = RACINE / "static" / "js" / "nv3.js"
+CSS_FEUILLES = [
+    RACINE / "static" / "css" / n for n in ("nb.css", "nb-catalogue.css", "nb-parcours.css", "nv3-w.css", "nv4.css")
+]
+JS = RACINE / "static" / "js" / "nb.js"
 PREFIXES = (
-    ".nv3",
+    ".nb",
+    "body.nb",
+    "html:has(body.nb",
     ".nv4",
-    "body.nv3.nv4",
-    "body.nv3",
-    "html:has(body.nv3",
     ".nw",
     "body.nw",
     "dialog.nv-sup",
@@ -29,6 +30,25 @@ PREFIXES = (
     "from",
     "to",
 )
+
+
+def alternatives(prelude):
+    """Coupe une liste de sélecteurs aux virgules de premier niveau (celles de :is(…) et :not(…) n'en sont pas)."""
+    sortie, profondeur, tampon = [], 0, ""
+    for c in prelude + ",":
+        profondeur += (c == "(") - (c == ")")
+        if c == "," and not profondeur:
+            sortie.append(tampon.strip())
+            tampon = ""
+        else:
+            tampon += c
+    return [s for s in sortie if s]
+
+
+def borne(selecteur):
+    """Vrai si le sélecteur part d'une classe de la couche ; dans « :is(a, b) », chaque branche doit l'être."""
+    tete = re.match(r":is\(([^()]*)\)", selecteur)
+    return all(s.startswith(PREFIXES) for s in (alternatives(tete[1]) if tete else [selecteur]))
 
 
 def selecteurs(texte):
@@ -41,7 +61,7 @@ def selecteurs(texte):
             tampon = ""
             profondeur += 1
             if not prelude.startswith("@"):
-                sortie.extend(s.strip() for s in prelude.split(",") if s.strip())
+                sortie.extend(alternatives(prelude))
         elif c == "}":
             profondeur -= 1
             tampon = ""
@@ -55,17 +75,17 @@ def selecteurs(texte):
 class CoucheCssBornee(SimpleTestCase):
     def test_aucun_selecteur_global(self):
         for feuille in CSS_FEUILLES:
-            hors = [s for s in selecteurs(feuille.read_text("utf-8")) if not s.startswith(PREFIXES)]
+            hors = [s for s in selecteurs(feuille.read_text("utf-8")) if not borne(s)]
             self.assertEqual(
-                hors, [], f"{feuille.name} : tout sélecteur doit être borné à .nv3 / .nw (retour arrière par couche)"
+                hors, [], f"{feuille.name} : tout sélecteur doit être borné à .nb / .nw (retour arrière par couche)"
             )
 
     def test_pas_de_ressource_externe_ni_import(self):
         for feuille in CSS_FEUILLES:
             css = feuille.read_text("utf-8")
             self.assertNotRegex(css, r"@import|https?://")
-            for url in re.findall(r"url\(([^)]+)\)", css):
-                self.assertRegex(url.strip("\"'"), r"^\.\./(fonts|v3)/", "ressources locales uniquement")
+            for url in re.findall(r"url\(([^)#]+)\)", css):  # « #… » : dégradé SVG de la page elle-même
+                self.assertRegex(url.strip("\"'"), r"^\.\./(fonts|img|v3)/", "ressources locales uniquement")
             for m in re.finditer(r"[^{}]*\{[^{}]*!important[^{}]*\}", css):
                 self.assertIn("animation", m.group(0), "!important réservé à la coupure du mouvement")
 
@@ -100,35 +120,37 @@ class ThemesParRoute(TestCase):
     def test_beauty_entree_noir_or_et_boutique_rose(self):
         n = client_beauty()
         accueil = n.get("/").content.decode()
-        # V03 : l'ancien jeu d'attributs data-nv-theme/data-nv-scene est remplacé par les classes du nouveau shell.
-        self.assertRegex(accueil, r'<body class="nv3 beauty nv3-accueil[ "]')
+        # E02-G : une seule coque « nb » ; seul l'accueil ajoute sa variante noire et or (B01).
+        self.assertRegex(accueil, r'<body class="nb beauty nb-accueil[ "]')
         boutique = n.get("/boutique/").content.decode()
-        self.assertRegex(boutique, r'<body class="nv3 beauty nv4-b02[ "]')  # V04 : la boutique porte la classe de B02
-        self.assertNotIn("nv3-accueil", boutique.split("<body", 1)[1].split(">", 1)[0])
+        self.assertRegex(boutique, r'<body class="nb beauty[ "]')
+        self.assertNotIn("nb-accueil", boutique.split("<body", 1)[1].split(">", 1)[0])
 
     def test_affiliation_sur_beauty_et_workshop_sur_son_hote(self):
         ouvrir()
         self.assertIn(
-            "nv3-affil", client_beauty().get("/affilies/").content.decode().split("<body", 1)[1].split(">", 1)[0]
+            'data-vue="affilies"',
+            client_beauty().get("/affilies/").content.decode().split("<body", 1)[1].split(">", 1)[0],
         )
         self.assertIn(
             "nw-gw", client_workshop().get("/comptes/connexion/").content.decode().split("<body", 1)[1].split(">", 1)[0]
         )
 
     def test_feuille_et_script_charges_sur_beauty_seulement_pour_les_superpositions(self):
-        self.assertContains(client_beauty().get("/boutique/"), "js/nv3.js")
-        self.assertNotContains(client_workshop().get("/comptes/connexion/"), "js/nv3.js")
+        self.assertContains(client_beauty().get("/boutique/"), "js/nb.js")
+        self.assertNotContains(client_workshop().get("/comptes/connexion/"), "js/nb.js")
         self.assertContains(client_workshop().get("/comptes/connexion/"), "css/nv3-w.css")
 
 
 class SuperpositionsRepliSansJs(TestCase):
     def test_le_html_serveur_porte_les_reperes_reels(self):
         page = client_beauty().get("/boutique/").content.decode()
-        self.assertIn('id="filtres-catalogue"', page)  # filtres latéraux réels (repli sans JS)
-        self.assertIn('data-nv3="filtres"', page)
-        self.assertIn('class="nv3-bas"', page)
-        for chemin in ('href="/"', 'href="/boutique/"', 'href="/assistant/"'):
-            self.assertIn(chemin, page.split('class="nv3-bas"', 1)[1])
+        self.assertIn('id="nb-filtres"', page)  # filtres réels, ouverts par l'ancre sans JS
+        self.assertIn('href="#nb-filtres"', page)
+        self.assertIn('data-nb="filtres"', page)
+        barre = page.split('class="nb-nav"', 1)[1].split("</nav>", 1)[0]
+        for chemin in ('href="/"', 'href="/boutique/"', 'href="/univers/"', 'href="/assistant/"', 'href="/compte/'):
+            self.assertIn(chemin, barre)
         self.assertIn('href="/panier/"', page)  # le panier reste une vraie page
         self.assertNotRegex(page, r"€|\bEUR\b")  # montants en FCFA/XAF uniquement
 
@@ -158,7 +180,7 @@ class RessourcesCssPresentes(SimpleTestCase):
         """Le stockage à manifeste de la production échoue si une url() désigne un fichier supprimé."""
         manquantes = []
         for feuille in CSS_FEUILLES:
-            for url in re.findall(r"url\(([^)]+)\)", feuille.read_text("utf-8")):
+            for url in re.findall(r"url\(([^)#]+)\)", feuille.read_text("utf-8")):
                 cible = (feuille.parent / url.strip("\"'")).resolve()
                 if not cible.exists():
                     manquantes.append(f"{feuille.name} -> {url}")

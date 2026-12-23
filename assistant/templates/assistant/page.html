@@ -1,4 +1,5 @@
-{% extends "storefront/base.html" %}{% load i18n catalogue nevarys_nb %}
+{% extends "storefront/base.html" %}{% load static i18n catalogue nevarys_nb %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nb-parcours.css' %}">{% endblock %}
 {% block titre %}{% translate "Concierge" %}{% endblock %}
 {% block description %}{% translate "Trouver un produit, suivre une commande, joindre le service client NÉVARYS." %}{% endblock %}
 {% block contenu %}

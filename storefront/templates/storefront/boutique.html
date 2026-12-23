@@ -1,4 +1,5 @@
-{% extends "storefront/base.html" %}{% load i18n catalogue medias nevarys_nb %}
+{% extends "storefront/base.html" %}{% load static i18n catalogue medias nevarys_nb %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nb-catalogue.css' %}">{% endblock %}
 {% block titre %}{% if categorie %}{{ categorie.nom }}{% else %}{% translate "Boutique" %}{% endif %}{% if page.number > 1 %} — {% translate "page" %} {{ page.number }}{% endif %}{% endblock %}
 {% block description %}{% if categorie.meta_description %}{{ categorie.meta_description }}{% else %}{% translate "Tous les soins, parfums et accessoires NÉVARYS en vente au Cameroun, prix en FCFA." %}{% endif %}{% endblock %}
 {% block canonique %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% if categorie %}?cat={{ categorie.slug }}{% endif %}">{% if filtre %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}

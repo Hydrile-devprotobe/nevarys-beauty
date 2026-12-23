@@ -218,7 +218,7 @@
     const bas = Math.floor(Number(bloc.dataset.bas) / pas) * pas;
     const haut = Math.ceil(Number(bloc.dataset.haut) / pas) * pas;
     if (haut > bas) {
-      const svg = (n) => document.createElementNS("http://www.w3.org/2000/svg", n);
+      const svg = (n) => document.createElementNS($("svg").namespaceURI, n);
       const trace = svg("svg");
       const portion = svg("rect");
       trace.setAttribute("aria-hidden", "true");
@@ -258,6 +258,14 @@
 
   // --- B09 : aperçu rapide --------------------------------------------------------------------------------------------
   let apercu;
+  // La feuille de la fiche n'est chargée qu'au premier aperçu, sauf sur les pages qui l'ont déjà.
+  const feuilleFiche = () => new Promise((suite) => {
+    const adresse = corps.dataset.nbCatalogue;
+    if (!adresse || $(`link[href="${adresse}"]`)) { suite(); return; }
+    const l = document.createElement("link");
+    l.rel = "stylesheet"; l.href = adresse; l.onload = suite; l.onerror = suite;
+    document.head.append(l);
+  });
   const chargerApercu = async (adresse) => { poser(apercu, await demander(adresse)); animer(apercu); };
   const ouvrirApercu = async (lien) => {
     if (!apercu) {
@@ -268,7 +276,7 @@
       corps.append(preparer(apercu));
     }
     lien.setAttribute("aria-busy", "true");
-    try { await chargerApercu(lien.dataset.adresse); ouvrir(apercu); $("[data-nb-ferme]", apercu).focus(); }
+    try { await Promise.all([feuilleFiche(), chargerApercu(lien.dataset.adresse)]); ouvrir(apercu); $("[data-nb-ferme]", apercu).focus(); }
     catch { location.href = lien.href; }
     finally { lien.removeAttribute("aria-busy"); }
   };

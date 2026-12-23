@@ -2,7 +2,7 @@
    Préfixe nv4- ; polices locales (Playfair Display, Cormorant Garamond, Manrope). Jetons issus de mesures de la maquette
    (voir docs/production/rapports/LOT_R2_V04/B01/FICHE_OBJETS.csv). Aucune image de page, aucun hotspot, aucun texte rasterisé. */
 
-body.nb-accueil {
+.nb-accueil {
   --nv4-fond: #0d0b09;
   --nv4-ivoire: #f6eee0;
   --nv4-or: #e2b872;
@@ -13,8 +13,8 @@ body.nb-accueil {
   --nv4-didone: "Playfair Display", "Cormorant Garamond", Georgia, serif;
   --nv4-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
   --nv4-sans: "Manrope", system-ui, sans-serif;
-  background: var(--nv4-fond);
 }
+.nb-accueil:is(body, .apercu-beauty) { background: var(--nv4-fond); }
 body.nb-accueil::before { content: none; }
 @media (min-width: 701px) { .nb-accueil .nb-nav { display: none; } }
 @media (max-width: 700px) { .nb-accueil .nv4-pill .nv4-nav { display: none; } }

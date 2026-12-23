@@ -1,4 +1,5 @@
-{% extends "storefront/base.html" %}{% load i18n %}
+{% extends "storefront/base.html" %}{% load static i18n %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nb-parcours.css' %}">{% endblock %}
 {% block titre %}{{ titre_page }}{% endblock %}
 {% block contenu %}
 {% translate "Mon espace" as t_espace %}{% url 'compte' as u_compte %}{% if section == "tableau" %}{% include "nb/fil.html" with ici=t_espace %}{% else %}{% include "nb/fil.html" with lien=u_compte lien_nom=t_espace ici=titre_page|default:t_espace %}{% endif %}

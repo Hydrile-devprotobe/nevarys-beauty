@@ -56,7 +56,7 @@ class VitrineImperialNocturneTests(TestCase):
 
     def test_fiche_completez_votre_rituel_meme_categorie(self):
         page = client_beauty().get("/produit/serum-eclat/")
-        self.assertContains(page, "Complétez votre rituel")
+        self.assertContains(page, "Vous aimerez aussi")  # titre de la maquette B03
         self.assertContains(page, "/produit/creme-nuit/")
         self.assertNotContains(page, "/produit/ambre/")
 
@@ -66,7 +66,7 @@ class VitrineImperialNocturneTests(TestCase):
         )
         CollectionProduit.objects.create(collection=collection, produit=self.serum)
         page = client_beauty().get("/").content.decode()
-        self.assertIn('<a class="vedette nv3-hero__vedette" href="/produit/serum-eclat/">', page)
+        self.assertIn('<a class="vedette nv4-vedette" href="/produit/serum-eclat/">', page)
         self.assertIn("En stock", page)
         self.assertIn("14\u202f500", page)
 

@@ -310,7 +310,7 @@ class RecommandationsTests(TestCase):
 
     def test_fiche_produit_affiche_les_raisons(self):
         page = client_beauty().get("/produit/ancre/").content.decode()
-        self.assertIn("Complétez votre rituel", page)
+        self.assertIn("Vous aimerez aussi", page)
         self.assertIn("Même famille olfactive", page)
 
 
@@ -331,7 +331,10 @@ class AssistantInactifTests(TestCase):
         page = client_beauty().get("/assistant/").content.decode()
         self.assertIn("Fonction non activée", page)
         self.assertIn("Aucune réponse n’est simulée", page)
-        self.assertIn("disabled", page)
+        principal = page.split("<main", 1)[1].split("</main>", 1)[0]
+        self.assertNotIn("<textarea", principal)  # aucune question à écrire tant que la fonction n'est pas activée
+        self.assertNotIn('method="post"', principal)
+        self.assertIn('action="/recherche/"', principal)  # la seule saisie mène à la recherche réelle
         reponse = client_beauty().post("/assistant/", {"question": "Quel parfum ?"})
         self.assertEqual(reponse.status_code, 200)
         self.assertContains(reponse, "Fonction non activée")

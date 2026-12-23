@@ -1,4 +1,5 @@
-{% extends "storefront/base.html" %}{% load i18n catalogue medias %}
+{% extends "storefront/base.html" %}{% load static i18n catalogue medias %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nb-parcours.css' %}">{% endblock %}
 {% block titre %}{% translate "Livraison et paiement" %}{% endblock %}
 {% block contenu %}
 {% translate "Panier" as t_panier %}{% translate "Commande" as t_commande %}{% url 'panier' as u_panier %}{% include "nb/fil.html" with lien=u_panier lien_nom=t_panier ici=t_commande %}

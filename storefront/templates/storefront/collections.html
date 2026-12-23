@@ -1,7 +1,8 @@
-{% extends "storefront/base.html" %}{% load i18n medias %}
+{% extends "storefront/base.html" %}{% load static i18n %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nb-parcours.css' %}">{% endblock %}
 {% block titre %}{% translate "Collections" %}{% endblock %}
 {% block contenu %}
 <header class="pile-s"><p class="surtitre">{% translate "Sélections" %}</p><h1 class="titre-edito t-xl">{% translate "Collections" %}</h1></header>
-{% if collections %}<ul class="grille-recompenses marge-haut">{% for c in collections %}<li class="carte-recompense"><h2 class="titre-edito t-m"><a href="{% url 'collection' c.slug %}">{{ c.nom }}</a></h2>{% if c.description %}<p>{{ c.description }}</p>{% endif %}</li>{% endfor %}</ul>
+{% if collections %}<div class="marge-haut">{% include "nb/collections.html" %}</div>
 {% else %}<div class="vide"><h2 class="titre-edito t-m">{% translate "Aucune collection publiée pour le moment" %}</h2><a class="btn" href="{% url 'boutique' %}">{% translate "Parcourir la boutique" %}</a></div>{% endif %}
 {% endblock %}

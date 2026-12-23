@@ -4,7 +4,7 @@
   {% include "includes/tete.html" %}
   <link rel="stylesheet" href="{% static 'css/nv-composants.css' %}">
   <link rel="stylesheet" href="{% static 'css/nb.css' %}">
-  {% if request.resolver_match.url_name == 'accueil' %}<link rel="stylesheet" href="{% static 'css/nv4.css' %}">{% endif %}
+  {% if request.resolver_match.url_name == 'accueil' %}<link rel="stylesheet" href="{% static 'css/nv4.css' %}">{% endif %}{% block feuilles %}{% endblock %}
   <title>{% block titre %}{% translate "Soins, parfums et vestiaire" %}{% endblock %} · NÉVARYS BEAUTY</title>
   <meta name="description" content="{% block description %}{% translate 'Soins, parfums et vestiaire NÉVARYS au Cameroun. Prix en FCFA, livraison par zone, paiement MTN MoMo et Orange Money.' %}{% endblock %}">
   {% if bandeau_environnement or noindex %}<meta name="robots" content="noindex">{% endif %}
@@ -13,7 +13,7 @@
   <script src="{% static 'js/nb.js' %}" defer></script>
 </head>
 {% with nom_vue=request.resolver_match.url_name rubrique=request.resolver_match.url_name|rubrique %}
-<body class="nb beauty{% if nom_vue == 'accueil' %} nb-accueil{% endif %}{% block classe_corps %}{% endblock %}" data-vue="{{ nom_vue }}" data-nv-plateforme="beauty"{% if theme_nv == "quiet" %} data-nv-theme="quiet"{% endif %}{% if mouvement_nv %} data-nv-mouvement="{{ mouvement_nv }}"{% endif %}>
+<body class="nb beauty{% if nom_vue == 'accueil' %} nb-accueil{% endif %}{% block classe_corps %}{% endblock %}" data-vue="{{ nom_vue }}" data-nv-plateforme="beauty" data-nb-catalogue="{% static 'css/nb-catalogue.css' %}"{% if theme_nv == "quiet" %} data-nv-theme="quiet"{% endif %}{% if mouvement_nv %} data-nv-mouvement="{{ mouvement_nv }}"{% endif %}>
   {% include "includes/icones.html" %}
   {% include "nb/symboles.html" %}
   <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>

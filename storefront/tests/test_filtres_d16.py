@@ -77,13 +77,13 @@ class FiltresBoutiqueTests(TestCase):
         self.assertIn("Maison A", html)
         self.assertNotIn("Maison B", html)  # masquée
         self.assertNotIn("Sans produit", html)  # aucun produit vendu
-        self.assertIn('id="famille"', html)
+        self.assertIn('id="f-famille"', html)
 
     def test_aucun_selecteur_sans_referentiel(self):
         Produit.objects.update(marque=None, famille_olfactive=None)
         html = self.liste()
-        self.assertNotIn('id="marque"', html)
-        self.assertNotIn('id="famille"', html)
+        self.assertNotIn('id="f-marque"', html)
+        self.assertNotIn('id="f-famille"', html)
 
     def test_page_filtree_non_indexee(self):
         self.assertIn('content="noindex, follow"', self.liste("?marque=maison-a"))
