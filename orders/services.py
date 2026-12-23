@@ -16,8 +16,8 @@ from datetime import timedelta
 
 import phonenumbers
 from django.conf import settings
-from django.db import transaction
-from django.db.models import F
+from django.db import connection, transaction
+from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -277,6 +277,31 @@ def politique_version(marche):
     return politique.version if politique else ""
 
 
+def _plafonner_impayees(telephone, email):
+    """R-114 : nombre maximal de commandes retenant du stock sans être payées, par téléphone ou adresse e-mail.
+
+    Inactif tant que NEVARYS_COMMANDES_IMPAYEES_MAX vaut 0 (valeur commerciale non arbitrée). Un verrou consultatif
+    par contact sérialise les créations simultanées, même quand elles ne portent sur aucune référence commune.
+    Ne protège pas contre un abus qui change de coordonnées à chaque commande (limites d'adresse et de session)."""
+    maximum = settings.NEVARYS_COMMANDES_IMPAYEES_MAX
+    if maximum <= 0:
+        return
+    cles = [f"tel:{telephone}"] + ([f"mail:{email.lower()}"] if email else [])
+    with connection.cursor() as curseur:
+        for cle in sorted(cles):
+            curseur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [f"nevarys:impayees:{cle}"])
+    contact = Q(telephone=telephone)
+    if email:
+        contact |= Q(email__iexact=email)
+    retenues = Commande.objects.filter(contact, reservations__statut=StatutReservation.ACTIVE)
+    if retenues.values("pk").distinct().count() >= maximum:
+        message = _(
+            "Des commandes attendent déjà leur paiement avec ces coordonnées. Réglez-les, ou patientez jusqu'à leur "
+            "expiration, avant d'en créer une autre."
+        )
+        raise CommandeRefusee("plafond", message, {"commande": message})
+
+
 @transaction.atomic
 def creer_commande(
     marche,
@@ -301,6 +326,7 @@ def creer_commande(
     if operateur not in marche.operateurs:
         raise CommandeRefusee("coordonnees", _("Choisissez MTN MoMo ou Orange Money."), {"operateur": "invalide"})
     zone, quartier, telephone, nom, email = valider_coordonnees(marche, coordonnees)
+    _plafonner_impayees(telephone, email)  # avant les verrous de stock : ordre constant, sans interblocage
     demandes = {}
     for ligne in lignes:
         sku = (ligne.sku or "").strip().upper()
