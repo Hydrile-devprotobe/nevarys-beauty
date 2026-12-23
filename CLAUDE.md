@@ -9,7 +9,10 @@ En cas de conflit, le mandat du lot en cours et les validations explicites du pr
 - Un lot à la fois. Ne jamais commencer le lot suivant sans autorisation explicite du propriétaire.
 - Branche de travail unique : `claude/nevarys-cameroun-b2c-fnskkl`. Aucune fusion vers `main`, aucun tag de
   publication, aucune pull request, aucun push ailleurs, sauf autorisation explicite.
-- Exception ciblée AR-1 (DEC-387, autorisée le 2026-12-19) : création locale de `refonte/nevarys-global-transformation-v01` depuis `0fefd84`, sans suivi distant. Aucune autre exception.
+- Exception ciblée AR-1 (DEC-387, autorisée le 2026-12-19) : création locale de `refonte/nevarys-global-transformation-v01` depuis `0fefd84`, sans suivi distant.
+- Exception AR-2 (Master Prompt E02 V02 §7, en vigueur pour le LOT E02) : sauvegarde privée NON forcée de cette même branche
+  vers `origin`, après contrôle de la destination, de la divergence, des workflows et des secrets. Ni PR, ni fusion, ni tag, ni
+  déploiement. Aucune autre exception.
 - Aucun déploiement, accès cloud, DNS, SSH, achat, paiement, retrait, transaction ou notification réels.
   Hébergement et démonstration en ligne : reportés au LOT 08 (B-17).
 - Données fictives uniquement ; aucun secret dans le dépôt ni dans les journaux.
