@@ -78,7 +78,7 @@ def main():
         catalogue = json.loads(demander(8102, HOTE, "/api/catalog")[2])
         pages = [
             (HOTE, "/"),
-            (HOTE, f"/produit/{catalogue['products'][0]['slug']}/"),
+            (HOTE, f"/produit/{catalogue['products'][0]['id']}/"),
             (HOTE, "/api/catalog"),
             (HOTE, "/compte/connexion/"),
             (HOTE, "/commande/"),
