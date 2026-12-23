@@ -18,7 +18,6 @@ from django.views.decorators.http import require_http_methods, require_POST
 from accounts.mfa import qr_code_data_uri
 from catalog.models import Produit
 from core.reseau import ip_client
-from reservations import securite
 from storefront.views import _contexte
 
 from . import attribution, comptes, liens, recuperation, second_facteur
@@ -37,7 +36,7 @@ from .models import LienAffilie, ParametresAffiliation, StatutAffilie, UsageDefi
 
 
 def _reseau(request):
-    return securite.reseau_de(ip_client(request)) or ip_client(request)
+    return ip_client(request)
 
 
 def _page(request, gabarit, contexte=None, statut=200):

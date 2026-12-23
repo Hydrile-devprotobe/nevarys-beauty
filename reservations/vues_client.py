@@ -162,7 +162,7 @@ def reserver(request, sku):
                         else origine,
                     ),
                     cle_idempotence=d["cle"],
-                    reseau=securite.reseau_de(ip_client(request)),  # adresse vue par Caddy, pas REMOTE_ADDR
+                    reseau=ip_client(request),  # adresse vue par le proxy approuvé ; IPv6 regroupée par /64
                     secret_appareil=secret,
                 )
             except rs.DemandeRefusee as refus:

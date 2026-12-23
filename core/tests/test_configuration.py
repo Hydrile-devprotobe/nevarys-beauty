@@ -172,12 +172,12 @@ class IpClientTests(SimpleTestCase):
         requete = RequestFactory().get("/", REMOTE_ADDR="203.0.113.9", HTTP_X_FORWARDED_FOR="1.2.3.4")
         self.assertEqual(ip_client(requete), "203.0.113.9")
 
-    @override_settings(NEVARYS_PROXY_COUNT=1)
+    @override_settings(NEVARYS_PROXY_COUNT=1, NEVARYS_PROXIES_APPROUVES=["172.18.0.3"])
     def test_derriere_caddy_derniere_entree(self):
         requete = RequestFactory().get("/", REMOTE_ADDR="172.18.0.3", HTTP_X_FORWARDED_FOR="6.6.6.6, 198.51.100.7")
         self.assertEqual(ip_client(requete), "198.51.100.7")
 
-    @override_settings(NEVARYS_PROXY_COUNT=1)
+    @override_settings(NEVARYS_PROXY_COUNT=1, NEVARYS_PROXIES_APPROUVES=["172.18.0.3"])
     def test_valeur_invalide_neutralisee(self):
         requete = RequestFactory().get("/", REMOTE_ADDR="172.18.0.3", HTTP_X_FORWARDED_FOR="pas-une-ip")
         self.assertEqual(ip_client(requete), "0.0.0.0")

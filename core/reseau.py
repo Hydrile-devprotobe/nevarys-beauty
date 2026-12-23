@@ -59,20 +59,18 @@ def cle_adresse(request):
     return adresse
 
 
-def ip_client(request):
-    """REMOTE_ADDR, ou l'adresse ajoutée par le proxy de confiance (Caddy).
+INDETERMINEE = "0.0.0.0"  # noqa: S104  # nosec B104 — valeur de compteur partagée, jamais une écoute réseau
 
-    Avec NEVARYS_PROXY_COUNT=1, on retient la dernière entrée de
-    X-Forwarded-For, celle écrite par Caddy ; les entrées précédentes,
-    fournies par le client, sont ignorées.
-    """
-    compte = getattr(settings, "NEVARYS_PROXY_COUNT", 0)
-    adresse = request.META.get("REMOTE_ADDR", "")
-    if compte > 0:
-        chaine = [x.strip() for x in request.META.get("HTTP_X_FORWARDED_FOR", "").split(",") if x.strip()]
-        if len(chaine) >= compte:
-            adresse = chaine[-compte]
-    try:
-        return str(ipaddress.ip_address(adresse))
-    except ValueError:
-        return "0.0.0.0"  # noqa: S104  # nosec B104
+
+def ip_client(request):
+    """Identifiant d'adresse des limitations par fonction (E02 V02, R-95) : même frontière de confiance qu'A02.
+
+    Un pair non approuvé est lui-même le client (son X-Forwarded-For est ignoré) ; IPv6 est réduite à son /64.
+    Derrière le proxy approuvé sans en-tête exploitable, tous ces cas partagent un même compteur (restrictif) :
+    jamais l'adresse du proxy, commune à tous les clients."""
+    return cle_adresse(request) or INDETERMINEE
+
+
+def ip_axes(request):
+    """Même règle pour django-axes, dont la colonne attend une adresse simple : le /64 devient son adresse réseau."""
+    return ip_client(request).split("/")[0]

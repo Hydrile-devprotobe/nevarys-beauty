@@ -159,7 +159,7 @@ AXES_USERNAME_FORM_FIELD = "username"
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_TEMPLATE = "comptes/verrouille.html"
 AXES_HTTP_RESPONSE_CODE = 429
-AXES_CLIENT_IP_CALLABLE = "core.reseau.ip_client"
+AXES_CLIENT_IP_CALLABLE = "core.reseau.ip_axes"
 AXES_SENSITIVE_PARAMETERS = ["password", "jeton"]
 NEVARYS_PROXY_COUNT = env_int("NEVARYS_PROXY_COUNT", 0)  # 1 derrière Caddy
 # E02-A A02 V02 (COR-02) : seules les sources listées (réseaux CIDR) peuvent porter un X-Forwarded-For de confiance.
@@ -229,6 +229,8 @@ NEVARYS_PAIEMENT_ADAPTATEUR = env("NEVARYS_PAIEMENT_ADAPTATEUR", "simule")
 NEVARYS_BEAUTY_URL = env("NEVARYS_BEAUTY_URL", f"http://{NEVARYS_BEAUTY_HOST}:8000").rstrip("/")
 NEVARYS_WORKSHOP_URL = env("NEVARYS_WORKSHOP_URL", f"http://{NEVARYS_WORKSHOP_HOST}:8000").rstrip("/")
 NEVARYS_RESERVATION_MINUTES = env_int("NEVARYS_RESERVATION_MINUTES", 15)
+# E02 V02 (R-114) : commandes impayées simultanées admises par contact. 0 = pas de plafond (valeur à arbitrer).
+NEVARYS_COMMANDES_IMPAYEES_MAX = env_int("NEVARYS_COMMANDES_IMPAYEES_MAX", 0)
 NEVARYS_PAIEMENT_DELAI_VERIFICATION = env_int("NEVARYS_PAIEMENT_DELAI_VERIFICATION", 60)  # secondes
 # Demandes de réservation (LOT 02) : clé HMAC DÉDIÉE (jamais dérivée de SECRET_KEY) pour les jetons de suivi,
 # les empreintes de téléphone et les limiteurs. Vide : le parcours de réservation refuse toute création.
