@@ -44,6 +44,8 @@ def permission(*perms):
                 raise PermissionDenied
             return vue(request, *args, **kwargs)
 
+        # Lisible par la matrice rôles × routes (accounts/tests/test_matrice_routes.py) ; cumul si décorateurs empilés.
+        enveloppe.permissions_requises = tuple(perms) + getattr(vue, "permissions_requises", ())
         return enveloppe
 
     return decorateur

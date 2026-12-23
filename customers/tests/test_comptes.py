@@ -199,14 +199,12 @@ class ConnexionTests(TestCase):
 
     def test_connexion_et_cycle_de_cle_de_session(self):
         navigateur = client_beauty()
-        navigateur.get("/panier/")
-        avant = navigateur.cookies["nevarys_session"].value if "nevarys_session" in navigateur.cookies else None
+        navigateur.post("/panier/ajouter/", {"sku": "SERUM-30"})  # ouvre une session anonyme
+        avant = navigateur.cookies["sessionid"].value
         reponse = navigateur.post("/compte/connexion/", {"email": "AICHA@example.com", "mot_de_passe": MDP})
         self.assertRedirects(reponse, "/compte/", fetch_redirect_response=False)
-        apres = next(iter(navigateur.cookies.values())).value
+        self.assertNotEqual(avant, navigateur.cookies["sessionid"].value, "anti-fixation : nouvelle clé de session")
         self.assertContains(navigateur.get("/compte/"), "Mon compte")
-        if avant:
-            self.assertNotEqual(avant, apres)
 
     def test_panier_conserve_a_la_connexion(self):
         navigateur = client_beauty()
