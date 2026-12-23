@@ -102,7 +102,7 @@ body.nb-accueil .nb-entete { position: relative; z-index: 5; }
 .nv4-ccarte__fl .nv4-ico { width: 16px; height: 16px; }
 .nv4-ccarte__visuel { position: absolute; inset: 0 0 0 auto; width: 210px; -webkit-mask-image: linear-gradient(270deg, #000 65%, transparent); mask-image: linear-gradient(270deg, #000 65%, transparent); }
 .nv4-ccarte__visuel img { width: 100%; height: 100%; object-fit: cover; opacity: 0.92; }
-.nv4-coll__autres { position: absolute; inset: 160px auto auto 271px; list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; width: 750px; }
+
 
 /* ---------- Crystal Filters (B01-C044 à C052) ---------- */
 .nv4-filtres { position: relative; height: 84px; margin-top: 12px; }
@@ -197,7 +197,7 @@ body.nb-accueil .nb-entete { position: relative; z-index: 5; }
   .nv4-page .nv4-coll, .nv4-page .nv4-filtres, .nv4-page .nv4-selection, .nv4-page .nv4-duo { height: auto; padding: 0 16px; margin-top: 24px; }
   .nv4-page .nv4-coll > *, .nv4-page .nv4-filtres > *, .nv4-page .nv4-selection > *, .nv4-page .nv4-selection__tete, .nv4-page .nv4-duo > * { position: static; inset: auto; }
   .nv4-page .nv4-coll__txt, .nv4-page .nv4-filtres__tete { width: auto; height: auto; }
-  .nv4-page .nv4-coll__txt > *, .nv4-page .nv4-filtres__tete > *, .nv4-page .nv4-selection__tete > * { position: static; inset: auto; width: auto; margin-top: 8px; }
+  .nv4-page .nv4-coll__txt > *, .nv4-page .nv4-filtres__tete > *, .nv4-page .nv4-selection__tete > * { white-space: normal; position: static; inset: auto; width: auto; margin-top: 8px; }
   .nv4-page .nv4-filet { display: none; }
   .nv4-page .nv4-ccarte { display: block; position: relative; margin-top: 12px; left: auto; width: auto; height: 158px; }
   .nv4-page .nv4-puces { flex-wrap: wrap; margin-top: 12px; }

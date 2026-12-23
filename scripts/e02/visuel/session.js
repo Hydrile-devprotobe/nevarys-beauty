@@ -47,7 +47,7 @@ const OUVERTURES = {
   panier: async (p) => {
     for (const slug of ['lattafa-hayaati', 'kaly']) {
       await p.goto(`${BEAUTY}/produit/${slug}/`);
-      await Promise.all([p.waitForNavigation(), p.click('form.form-achat button[type=submit]')]);
+      await p.click('.nb-achat .nb-fiche__ajouter'); await p.locator('#nb-sac[open] .nb-ligne').first().waitFor();
     }
     return true;
   },

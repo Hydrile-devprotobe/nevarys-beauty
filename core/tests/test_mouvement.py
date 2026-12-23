@@ -51,6 +51,12 @@ class ReglesMouvementTests(SimpleTestCase):
             CSS["nevarys.css"], r'\[data-nv-mouvement="essentiel"\], \[data-animations="reduites"\]\) :is\(\*, #nv\)'
         )
 
+    def test_transition_entre_pages_reservee_aux_navigateurs_avec_scripts(self):
+        """Sans JavaScript, Chromium n'achève pas la transition : la page ne reçoit plus aucun clic."""
+        css = "".join(CSS.values())
+        self.assertEqual(css.count("@view-transition"), 1)
+        self.assertRegex(css, r"@media \(scripting: enabled\) \{ @view-transition \{")
+
     def test_valeurs_et_erreurs_jamais_retardees(self):
         css = CSS["nevarys.css"]
         self.assertNotIn(".indicateurs > * { animation", css)

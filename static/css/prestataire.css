@@ -1,0 +1,13 @@
+/* Page du prestataire de paiement SIMULÉ (recette seulement) : volontairement distincte de la marque. */
+.prestataire { min-height: 100vh; min-height: 100svh; background: #EEF0F3; display: grid; place-items: center; padding: 24px 16px; font-family: system-ui, sans-serif; color: #1D2330; color-scheme: light; }
+.prestataire .boite { background: #fff; border-radius: 12px; padding: 24px; max-width: 420px; width: 100%; display: grid; gap: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.12); }
+.prestataire .avertissement-simu { background: #1D2330; color: #fff; font-size: 0.75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: 6px; text-align: center; }
+.prestataire button { min-height: 48px; border-radius: 8px; border: 1px solid #A9B0BC; background: #fff; color: #1D2330; font-weight: 700; cursor: pointer; }
+.prestataire button.principal { background: #1D2330; color: #fff; border-color: #1D2330; }
+.prestataire .lien-simu { display: block; text-align: center; padding: 12px; color: #1D2330; }
+.prestataire a { color: #1D2330; }
+.prestataire a.principal { display: block; text-align: center; padding: 14px; border-radius: 8px; background: #1D2330; color: #fff; text-decoration: none; }
+.prestataire details { display: grid; gap: 8px; }
+.prestataire summary { min-height: var(--cible); display: flex; align-items: center; cursor: pointer; }
+.prestataire details button { width: 100%; margin-top: 8px; }
+.prestataire .tres-petit { font-size: 0.8125rem; color: #4A5160; }

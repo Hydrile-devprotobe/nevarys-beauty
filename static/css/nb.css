@@ -60,7 +60,7 @@ html:has(body.nb){scroll-padding-block:16px 130px}
 .nb .btn--lien{min-height:44px;padding:0;border:0;background:none;box-shadow:none;color:var(--accent)}
 .nb .btn--compact{min-height:44px;font-size:.9375rem}
 .nb :is(.saisie,select.saisie,textarea.saisie){border-radius:14px;border-color:var(--nv-border-default);background:var(--champ);color:var(--ivoire)}
-.nb .prefixe .saisie{border-radius:0 14px 14px 0}
+.nb .prefixe .saisie{min-width:0;flex:1;border-radius:0 14px 14px 0}
 .nb .prefixe span{border-radius:14px 0 0 14px;background:var(--champ)}
 .nb .option>span{border-radius:18px;border-color:var(--bord);background:var(--voile);box-shadow:var(--lueur)}
 .nb .option input:checked+span{border-color:var(--nv-capsule-line);background:var(--capsule);box-shadow:var(--halo);color:var(--ivoire)}
@@ -99,7 +99,7 @@ html:has(body.nb){scroll-padding-block:16px 130px}
 .nb-fil ol{display:flex;flex-wrap:wrap;align-items:center;gap:0 11px;margin:0;padding:0;list-style:none;font-size:.9375rem;line-height:23px}
 .nb-fil li{display:flex;align-items:center;gap:11px}
 .nb-fil li:first-child .ico-nv{margin-inline-end:4px}
-.nb-fil a{color:var(--ivoire);text-decoration:none}
+.nb-fil a{display:inline-block;margin-block:-11px;padding-block:11px;color:var(--ivoire);text-decoration:none}
 .nb-fil a:hover{text-decoration:underline}
 .nb-fil .ico-nv{width:20px;height:20px}
 .nb-fil .nb-chevron,.nb-fil li:not(:first-child) .ico-nv{width:14px;height:14px;transform:rotate(-90deg);stroke-width:2}
@@ -359,6 +359,18 @@ body.nb{background:radial-gradient(300px 220px at 100% 150px,var(--nv-halo-rose)
 .nb-pied :is(.interieur,.bas-pied){padding-inline:14px}
 .nb-pied a{min-height:44px}
 }
+@media (hover:none),(max-width:700px){
+.nb .nb-oeil{inset:6px auto auto 6px;width:44px;min-height:44px;justify-content:center;padding:0;opacity:1;transform:none}
+.nb-oeil>span:not(.sr-only){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.nb-pas button{width:44px}
+.nb-pas :is(button,input){height:44px}
+.nb :is(.nv-lien,.nb-ligne__nom){min-height:44px;margin-block:-9px}
+.nb .nb-ligne__nom{display:inline-flex;align-items:center}
+.nb a.nb-etiquette{position:relative}
+.nb a.nb-etiquette::after{content:"";position:absolute;inset:-9px 0}
+.nb summary{min-height:44px;align-content:center}
+.nb .saisie{min-height:44px}
+}
 @media (max-width:400px){
 .nb-sac__code{flex-wrap:wrap}
 .nb-pied .interieur{grid-template-columns:minmax(0,1fr)}
@@ -380,6 +392,6 @@ body.nb{background:radial-gradient(300px 220px at 100% 150px,var(--nv-halo-rose)
 @media (max-width:345px){
 .nb-carte__corps{padding-inline:10px}
 .nb-carte__prix{padding-inline-end:42px;font-size:.78125rem;letter-spacing:-.02em}
-.nb-carte .nb-sacoche{width:40px;height:40px;inset-inline-end:8px}
+.nb-carte .nb-sacoche{width:44px;inset-inline-end:5px}
 .nb-nav a{font-size:.625rem}
 }

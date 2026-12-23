@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     if (!zone) return;
     const frais = Number(zone.dataset.frais);
-    formulaire.querySelector("[data-frais]").textContent = format(frais);
+    formulaire.querySelector("dd[data-frais]").textContent = format(frais);
     formulaire.querySelectorAll("[data-total]").forEach((el) => { el.textContent = format(Math.max(0, sousTotal + frais - carte)); });
     formulaire.querySelector("[data-total-attendu]").value = String(Math.max(0, sousTotal + frais - carte));
   };

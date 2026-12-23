@@ -126,7 +126,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--nx-or-clair); text-underline-offset: 3px; transition: color var(--d-micro) var(--e-entree); }
 a:hover { color: var(--nx-blanc-soyeux); }
 :focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--r-s); }
-.sur-prune :focus-visible { box-shadow: 0 0 0 3px var(--nx-surface-basse), 0 0 0 5px var(--nx-or-clair); }
+
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .lien-evitement { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--nx-or); color: var(--prune-nuit); padding: 10px 14px; border-radius: var(--r); font-weight: 700; }
 .lien-evitement:focus { top: 8px; color: var(--prune-nuit); }
@@ -173,9 +173,9 @@ a:hover { color: var(--nx-blanc-soyeux); }
 .btn--compact { min-height: 40px; padding: 8px 14px; font-size: 0.875rem; }
 .btn[disabled], .btn[aria-disabled="true"] { background: var(--nx-surface-3); color: var(--nx-mauve); border-color: transparent; cursor: not-allowed; box-shadow: none; transform: none; }
 .btn--discret[disabled] { background: transparent; border-color: var(--bordure); color: var(--nx-mauve); }
-.btn .spinner { width: 18px; height: 18px; }
-.btn-icone { flex: none; width: var(--cible); height: var(--cible); display: inline-grid; place-items: center; border: 0; background: none; border-radius: var(--r); cursor: pointer; color: var(--nx-blanc-soyeux); position: relative; text-decoration: none; transition: background-color var(--d-micro) var(--e-entree), color var(--d-micro) var(--e-entree); }
-.btn-icone:hover { background: var(--nx-surface-3); color: var(--nx-or); }
+
+
+
 /* ---------- Champs ---------- */
 .champ { display: grid; gap: 6px; }
 .champ > label, .legende { font-weight: 700; font-size: 0.875rem; color: var(--nx-blanc-soyeux); }
@@ -236,8 +236,7 @@ legend { padding: 0; }
 .statut--neutre { background: var(--neutre-fond); color: var(--neutre); }
 .bandeau-reseau { position: sticky; top: 0; z-index: 30; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; background: var(--nx-prune); color: var(--nx-blanc-soyeux); padding: 10px 16px; font-size: 0.875rem; border-bottom: 1px solid var(--nx-bord-or); }
 .bandeau-reseau .btn { min-height: 36px; padding: 6px 12px; font-size: 0.8125rem; }
-.spinner { width: 22px; height: 22px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: tourne var(--nvm-dur-cinematic) linear infinite; display: inline-block; flex: none; }
-@keyframes tourne { to { transform: rotate(360deg); } }
+
 /* Mouvement réduit : système d'abord, puis choix de la personne (niveau essentiel). Une seule règle pour toutes les feuilles. */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 :is([data-nv-mouvement="essentiel"], [data-animations="reduites"]) :is(*, #nv), :is([data-nv-mouvement="essentiel"], [data-animations="reduites"]) *::before, :is([data-nv-mouvement="essentiel"], [data-animations="reduites"]) *::after, :is([data-nv-mouvement="essentiel"], [data-animations="reduites"]) *::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -255,11 +254,11 @@ form.ligne > .champ { flex: 1 1 200px; min-width: 0; }
 .ligne-entre { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .envelopper { flex-wrap: wrap; }
 .carte { background: var(--blanc); border: 1px solid var(--bordure); border-radius: var(--r-l); padding: 20px; }
-.qte { display: inline-flex; align-items: center; border: 1px solid var(--nx-bord-or); border-radius: 999px; background: var(--nx-surface-basse); }
-.qte button { width: var(--cible); height: var(--cible); border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: var(--nx-blanc-soyeux); border-radius: 999px; transition: background-color var(--d-micro) var(--e-entree); }
-.qte button:hover:not(:disabled) { background: var(--nx-surface-3); }
-.qte button:disabled { color: var(--nx-surface-4); cursor: not-allowed; }
-.qte output { min-width: 32px; text-align: center; font-weight: 700; }
+
+
+
+
+
 .etapes { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0; font-size: 0.8125rem; font-weight: 600; color: var(--sourdine); flex-wrap: wrap; }
 .etapes li { display: flex; align-items: center; gap: 6px; }
 .etapes li + li::before { content: ""; width: 18px; height: 1px; background: var(--bordure-forte); }
@@ -271,7 +270,7 @@ form.ligne > .champ { flex: 1 1 200px; min-width: 0; }
 .chrono li:last-child::before { display: none; }
 .chrono .point { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--sable); color: var(--sourdine); border: 1px solid var(--bordure); }
 .chrono .fait .point { background: var(--ok-fond); color: var(--ok); border-color: rgba(39, 174, 96, .45); }
-.chrono .encours .point { background: var(--attente-fond); color: var(--attente); border-color: rgba(242, 201, 76, .45); }
+
 .chrono .bloque .point { background: var(--verif-fond); color: var(--verif); border-color: rgba(229, 0, 164, .4); }
 .chrono .echec .point { background: var(--erreur-fond); color: var(--erreur); border-color: rgba(235, 87, 87, .45); }
 .chrono strong { display: block; font-size: 0.9375rem; }
@@ -301,38 +300,36 @@ dialog::backdrop { background: rgba(18, 10, 24, .72); }
   .beauty::before { display: none; }
 }
 /* En-tête vitré (Stitch : surface nocturne 90 %, flou, ombre ambiante) */
-.b-entete { position: sticky; top: 0; z-index: 20; background: rgba(18, 10, 24, .94); border-bottom: 1px solid var(--nx-bord-or-faible); box-shadow: var(--ombre); }
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .b-entete { background: rgba(18, 10, 24, .82); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); }
-}
-.b-entete > .interieur { max-width: var(--largeur-max); margin: 0 auto; min-height: 68px; padding: 0 var(--marge-d) 0 var(--marge-g); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.b-logo { display: flex; align-items: center; min-height: var(--cible); margin-right: auto; flex: 0 1 168px; min-width: 112px; }
-.b-logo img { width: 100%; max-width: 168px; height: auto; }
-.b-nav { display: none; gap: 2px; margin-right: auto; }
-.b-nav a { display: inline-flex; align-items: center; white-space: nowrap; min-height: var(--cible); padding: 0 10px; color: var(--nx-sur-variante); font-weight: 600; font-size: 0.9375rem; text-decoration: none; border-radius: var(--r); transition: color var(--d-micro) var(--e-entree); }
-.b-nav a:hover { color: var(--nx-or-clair); }
-.b-nav a[aria-current="page"] { color: var(--nx-or-clair); text-decoration: underline; text-decoration-color: var(--nx-or); text-decoration-thickness: 2px; text-underline-offset: 8px; }
-.b-entete .btn-icone[href*="panier"] { background: rgba(67, 11, 56, .4); border-radius: 999px; color: var(--nx-or); }
-.b-entete .btn-icone[href*="panier"]:hover { background: rgba(67, 11, 56, .7); }
-.b-entete .btn-icone[aria-current="page"] { color: var(--nx-or-clair); }
-.b-menu-mobile { display: grid; gap: 2px; padding: 8px var(--marge-d) 16px var(--marge-g); border-top: 1px solid var(--bordure); background: var(--nx-surface-basse); max-height: calc(100vh - 68px); max-height: calc(100dvh - 68px); overflow-y: auto; overscroll-behavior: contain; }
-.b-menu-mobile[data-replie="true"] { display: none; }
-.b-menu-mobile[data-replie="false"] { animation: nx-deplie var(--d-menu) var(--e-entree); }
-.b-menu-mobile a[aria-current="page"] { color: var(--nx-or-clair); text-decoration: underline; text-decoration-color: var(--nx-or); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.b-menu-mobile a { min-height: 48px; display: flex; align-items: center; font-weight: 600; color: var(--nx-blanc-soyeux); text-decoration: none; border-bottom: 1px solid var(--bordure); }
-.b-menu-mobile form { padding: 8px 0 4px; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .b-principal { max-width: var(--largeur-max); margin: 0 auto; padding: 0 var(--marge-d) 48px var(--marge-g); }
 .b-section { padding-top: 40px; }
-.b-pied { background: var(--nx-nocturne); color: var(--nx-sur-variante); padding: 0 0 calc(32px + env(safe-area-inset-bottom, 0px)); margin-top: 48px; box-shadow: 0 -12px 32px -4px rgba(18, 10, 24, .5); }
-.b-pied > .interieur { max-width: var(--largeur-max); margin: 0 auto; display: grid; gap: 28px; padding: 40px var(--marge-d) 0 var(--marge-g); }
-.b-pied a { color: var(--nx-sur-variante); text-decoration: none; transition: color var(--d-micro) var(--e-entree); }
-.b-pied a:hover { color: var(--nx-or-clair); text-decoration: underline; }
-.b-pied img { height: 44px; width: auto; }
-.b-pied .pile-s { align-content: start; }
-.b-pied ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; font-size: 0.9375rem; }
-.b-pied li a { display: inline-flex; min-height: 44px; align-items: center; }
-.b-pied h2.surtitre { font-size: 1.0625rem; font-family: var(--texte); letter-spacing: 0; text-transform: none; color: var(--nx-or); margin-bottom: 6px; }
-.b-pied .bas-pied { max-width: var(--largeur-max); margin: 28px auto 0; padding: 20px var(--marge-d) 0 var(--marge-g); border-top: 1px solid var(--nx-bord-or-faible); display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; font-size: 0.75rem; }
+
+
+
+
+
+
+
+
+
+
 .paiements-agrees { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .paiements-agrees .mtn { color: var(--nx-mtn); font-weight: 800; }
 .paiements-agrees .orange { color: var(--nx-orange); font-weight: 800; }
@@ -432,7 +429,7 @@ a.carte-produit, .carte-produit .carte-lien { text-decoration: none; color: inhe
 .titre-trait::before { content: ""; width: 4px; align-self: stretch; min-height: 1.1em; border-radius: 2px; background: var(--nx-or); flex: none; }
 /* Catalogue */
 .filtres { display: grid; gap: 14px; padding: 16px 0; }
-.catalogue-disposition .filtres { background: transparent; }
+
 .recherche { position: relative; }
 .recherche .ico { position: absolute; left: 14px; top: 14px; color: var(--nx-sur-variante); }
 .recherche .saisie { padding-left: 44px; border-radius: 999px; }
@@ -447,11 +444,11 @@ a.carte-produit, .carte-produit .carte-lien { text-decoration: none; color: inhe
 .dispo-fiche { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 0.9375rem; }
 .dispo-fiche.ok { color: var(--ok); }
 .dispo-fiche.bas { color: var(--attente); }
-.resa-fiche { display: grid; gap: 6px; margin: 0; }
+
 .dispo-fiche.rupture { color: var(--erreur); }
-.encart-livraison { background: rgba(35, 13, 48, .72); border: 1px solid var(--nx-bord-or-faible); border-radius: var(--r-l); padding: 16px; display: grid; gap: 8px; font-size: 0.9375rem; }
-.encart-livraison .ligne { align-items: flex-start; }
-.encart-livraison .ico { color: var(--nx-or); }
+
+
+
 .barre-achat { position: sticky; bottom: 0; z-index: 15; background: rgba(18, 10, 24, .96); border-top: 1px solid var(--nx-bord-or); padding: 10px var(--marge-d) calc(10px + env(safe-area-inset-bottom, 0px)) var(--marge-g); display: flex; align-items: center; gap: 12px; margin: 0 calc(-1 * var(--gouttiere)); box-shadow: 0 -12px 32px -4px rgba(18, 10, 24, .7); }
 .barre-achat .resume { display: grid; line-height: 1.25; min-width: 0; flex: 0 1 auto; }
 .barre-achat .resume strong { font-size: 1.125rem; color: var(--nx-or-clair); white-space: nowrap; }
@@ -462,7 +459,7 @@ a.carte-produit, .carte-produit .carte-lien { text-decoration: none; color: inhe
 .ligne-panier { display: grid; grid-template-columns: 84px 1fr; gap: 14px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--nx-bord-or-faible); border-radius: var(--r-l); background: rgba(35, 13, 48, .55); }
 .ligne-panier .visuel { width: 84px; border-radius: var(--r-m); }
 .ligne-panier .nom { font-family: var(--texte); font-size: 1.0625rem; font-weight: 700; color: var(--nx-blanc-soyeux); line-height: 1.3; }
-.ligne-panier .actions-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
 .recap { background: linear-gradient(160deg, var(--nx-imperial), var(--nx-surface-basse)); border: 1px solid var(--nx-bord-or); border-radius: var(--r-xl); padding: 24px; display: grid; gap: 14px; align-self: start; box-shadow: var(--ombre); }
 .recap dl { display: grid; gap: 8px; margin: 0; }
 .recap dl div { display: flex; justify-content: space-between; gap: 12px; }
@@ -475,18 +472,12 @@ a.carte-produit, .carte-produit .carte-lien { text-decoration: none; color: inhe
 .bloc-etape h2 { display: flex; align-items: center; gap: 10px; }
 .bloc-etape h2 .rang { width: 30px; height: 30px; border-radius: 50%; background: var(--nx-or); color: var(--prune-nuit); font-family: var(--texte); font-size: 0.875rem; font-weight: 800; display: grid; place-items: center; flex: none; }
 .grille-champs { display: grid; gap: 16px; }
-.mention-securite { display: flex; gap: 10px; align-items: flex-start; font-size: 0.875rem; color: var(--nx-sur-variante); background: rgba(39, 174, 96, .08); border: 1px solid rgba(39, 174, 96, .3); border-radius: var(--r-m); padding: 12px 14px; }
-.mention-securite .ico { color: var(--ok); }
+
+
 /* Opérateurs Mobile Money : accent de marque sur la sélection (le libellé reste le repère principal). */
 .marque-op { grid-row: span 2; display: inline-grid; place-items: center; min-width: 2.75rem; height: 2rem; padding: 0 6px; border-radius: var(--r-s); font-size: 0.6875rem; font-weight: 800; letter-spacing: .04em; }
 .marque-op--mtn { background: var(--nx-mtn); color: #1B1300; }
 .marque-op--orange { background: var(--nx-orange); color: #1A0A00; }
-/* Page prestataire simulée : volontairement neutre (hors charte) pour ne pas être confondue avec BEAUTY. */
-.prestataire { min-height: 100vh; min-height: 100svh; background: #EEF0F3; display: grid; place-items: center; padding: 24px 16px; font-family: system-ui, sans-serif; color: #1D2330; color-scheme: light; }
-.prestataire .boite { background: #fff; border-radius: 12px; padding: 24px; max-width: 420px; width: 100%; display: grid; gap: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.12); }
-.prestataire .avertissement-simu { background: #1D2330; color: #fff; font-size: 0.75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: 6px; text-align: center; }
-.prestataire button { min-height: 48px; border-radius: 8px; border: 1px solid #A9B0BC; background: #fff; color: #1D2330; font-weight: 700; cursor: pointer; }
-.prestataire button.principal { background: #1D2330; color: #fff; border-color: #1D2330; }
 /* Suivi */
 .carte-statut { border-radius: var(--r-xl); border: 1px solid var(--nx-bord-or); background: linear-gradient(160deg, var(--nx-imperial), var(--nx-surface-basse)); padding: 24px; display: grid; gap: 12px; box-shadow: var(--ombre); }
 .carte-statut .entete-statut { display: flex; gap: 14px; align-items: flex-start; }
@@ -503,18 +494,18 @@ a.carte-produit, .carte-produit .carte-lien { text-decoration: none; color: inhe
   :root { --gouttiere: 24px; }
   .grille-produits { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 20px; }
   .grille-champs.deux { grid-template-columns: 1fr 1fr; }
-  .b-pied .interieur { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  
 }
 @media (min-width: 1024px) {
-  .b-nav { display: flex; }
-  .b-logo { margin-right: 24px; }
-  .bouton-menu { display: none; }
-  .b-menu-mobile { display: none !important; }
+  
+  
+  
+  
   .grille-produits { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .catalogue-disposition { display: grid; grid-template-columns: 240px 1fr; gap: 40px; align-items: start; }
-  .catalogue-disposition .filtres { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; padding-inline: 4px; scrollbar-width: thin; }
-  .catalogue-disposition .puces { flex-direction: column; overflow: visible; }
-  .catalogue-disposition .grille-produits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  
+  
+  
+  
   .fiche { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; padding-top: 32px; }
   .fiche .galerie { position: sticky; top: 92px; align-self: start; }
   .barre-achat { position: static; box-shadow: none; border: 0; background: none; padding: 0; margin: 0; }
@@ -592,12 +583,10 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus, section[tabindex="-1"]:focus
 .panneau > header a { display: inline-flex; align-items: center; min-height: 44px; }
 .avis p strong { display: inline; }
 .pile > *, .panneau .corps > * { min-width: 0; }
-.detail-media { display: grid; gap: 20px; }
-.detail-media > * { min-width: 0; }
-.detail-media > .visuel { max-width: 260px; }
-@media (min-width: 900px) {
-  .detail-media { grid-template-columns: 260px 1fr; }
-}
+
+
+
+
 .tableau-cadre { position: relative; }
 /* ---------- Socle Django (lot 1) ---------- */
 .icones { display: none; }
@@ -627,7 +616,7 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus, section[tabindex="-1"]:focus
 .media .visuel img { width: 100%; height: 100%; object-fit: cover; }
 .grille-champs.deux > .champ:has(textarea) { grid-column: 1 / -1; }
 .pile-s > .statut, .pile-s > .badge-role, .corps > .statut { justify-self: start; }
-.b-pied .surtitre { color: var(--nx-or); }
+
 /* ---------- Achat (lot 3) ---------- */
 .liste-recap, .liste-erreurs { list-style: none; margin: 0; padding: 0; }
 .liste-recap { display: grid; gap: 8px; }
@@ -635,13 +624,6 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus, section[tabindex="-1"]:focus
 .colonne-etroite { max-width: 640px; }
 .form-achat { flex: 1; display: flex; }
 .form-achat .btn { flex: 1; }
-.prestataire .lien-simu { display: block; text-align: center; padding: 12px; color: #1D2330; }
-.prestataire a { color: #1D2330; }
-.prestataire a.principal { display: block; text-align: center; padding: 14px; border-radius: 8px; background: #1D2330; color: #fff; text-decoration: none; }
-.prestataire details { display: grid; gap: 8px; }
-.prestataire summary { min-height: var(--cible); display: flex; align-items: center; cursor: pointer; }
-.prestataire details button { width: 100%; margin-top: 8px; }
-.prestataire .tres-petit { font-size: 0.8125rem; color: #4A5160; }
 .carte-statut form { margin: 0; }
 /* --- Lot 4 : médiathèque, campagnes, tableau de bord ----------------------- */
 .pagination { align-items: center; }
@@ -700,11 +682,11 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus, section[tabindex="-1"]:focus
 /* Hauteur courte (smartphone en paysage, fenêtre réduite) : rien de collant en haut,
    seule l'action d'achat reste fixée. */
 @media (max-height: 500px) and (orientation: landscape) {
-  .b-entete, .bandeau-reseau { position: static; }
+  .bandeau-reseau { position: static; }
   .ouverture { min-height: 300px; }
   .barre-achat { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
   .b-principal:has(.barre-achat) { padding-bottom: 88px; }
-  .fiche .galerie, .colonnes-achat .recap, .catalogue-disposition .filtres { position: static; }
+  .fiche .galerie, .colonnes-achat .recap { position: static; }
 }
 /* Paysage bas mais assez large (smartphone couché, 640 px et plus) : fiche produit sur deux
    colonnes pour garder visuel, prix et variantes dans le même écran. */
@@ -716,13 +698,13 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus, section[tabindex="-1"]:focus
 @media (min-width: 1600px) {
   :root { --largeur-max: 1440px; --largeur-max-w: 1600px; }
   .grille-produits { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .catalogue-disposition .grille-produits { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  
 }
 @media (min-width: 2400px) {
   /* Vitrine plafonnée à 1440 px (charte Stitch) ; WORKSHOP reste fluide. */
   :root { --largeur-max-w: 1840px; }
   .grille-produits { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .catalogue-disposition .grille-produits { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  
 }
 /* =========================================================
    Imperial Nocturne — motion et compléments Stitch (V5, nov. 2026)
@@ -732,7 +714,6 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus, section[tabindex="-1"]:focus
    aucune animation ne retarde une action ni ne simule un succès.
    ========================================================= */
 @keyframes nx-entree { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes nx-deplie { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes nx-fondu { from { opacity: 0; } to { opacity: 1; } }
 @keyframes nx-revele { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 /* Ouverture : glissement sans transparence — le titre et le visuel (candidats LCP) sont peints dès
@@ -808,11 +789,11 @@ html { scrollbar-color: var(--nx-surface-4) var(--nx-surface-basse); }
 }
 /* Mode couleurs forcées (Windows) : contours visibles pour les éléments sans bordure. */
 @media (forced-colors: active) {
-  .btn, .option > span, .btn-icone { border: 1px solid ButtonText; }
+  .btn, .option > span { border: 1px solid ButtonText; }
   :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
 }
 @media print {
-  .b-entete, .b-pied, .barre-achat { display: none; }
+  .barre-achat { display: none; }
 }
 /* --- Espace client (D01) --- */
 .contenu-compte { min-width: 0; }
@@ -915,7 +896,8 @@ dialog[open], dialog[open]::backdrop { opacity: 1; transform: none; transition-d
 @media print {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-@view-transition { navigation: auto; }
+/* Sans JavaScript, Chromium n'achève pas la transition entre deux pages et la page reste sourde aux clics. */
+@media (scripting: enabled) { @view-transition { navigation: auto; } }
 ::view-transition { pointer-events: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--nvm-dur-menu); }
 /* Menu WORKSHOP regroupé (8 groupes métier) */

@@ -10,15 +10,9 @@ nevarys-atelier.css;.panneau-mobile.panneau--ouvert;animation;transform;--nvm-du
 nevarys-atelier.css;.panneau-lateral.panneau--ouvert;animation;transform;--nvm-dur-drawer;--nvm-easing-enter;compositeur;Montrer d'où vient un panneau;aucun mouvement
 nevarys.css;a;transition;color;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
 nevarys.css;.btn;transition;background-color border-color box-shadow color transform;--d-micro --d-retour;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
-nevarys.css;.btn-icone;transition;background-color color;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
 nevarys.css;.saisie, select.saisie, textarea.saisie;transition;border-color box-shadow;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
 nevarys.css;.option > span;transition;background-color border-color box-shadow;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
-nevarys.css;.spinner;animation;transform;--nvm-dur-cinematic;linear;compositeur;Indiquer une attente en cours;aucun mouvement
-nevarys.css;.qte button;transition;background-color;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
 nevarys.css;details.accordeon summary::after;transition;transform;--d-menu;--e-layout;compositeur;Indiquer l'état plié ou déplié;aucun mouvement
-nevarys.css;.b-nav a;transition;color;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
-nevarys.css;".b-menu-mobile[data-replie=""false""]";animation;opacity transform;--d-menu;--e-entree;compositeur;Montrer l'ouverture d'un menu;aucun mouvement
-nevarys.css;.b-pied a;transition;color;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
 nevarys.css;.vedette;transition;border-color transform;--d-micro;--e-entree;changement d'état;Entrée en scène unique de l'accueil;aucun mouvement
 nevarys.css;.univers a;transition;border-color box-shadow;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
 nevarys.css;.univers .visuel img;transition;transform;--d-edito;--e-entree;compositeur;Répondre au survol d'un visuel;aucun mouvement

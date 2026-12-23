@@ -32,6 +32,16 @@ const cibles = () => {
   return { total: vus.length, sous24: libres.filter((e) => Math.min(...taille(e)) < 23.5).map(nom), sous44: libres.filter((e) => Math.min(...taille(e)) < 43.5).map(nom) };
 };
 
+// Focus visible : l'aspect (contour, ombre, bord, fond) de l'élément, de son libellé ou de son cadre doit changer.
+const visible = () => {
+  const x = document.activeElement; if (!x || x === document.body) return null;
+  const zone = [x, x.labels?.[0], x.parentElement, x.parentElement?.parentElement].filter(Boolean);
+  const aspect = () => zone.map((z) => { const s = getComputedStyle(z); return [s.outlineStyle, s.outlineWidth, s.boxShadow, s.borderColor, s.backgroundColor, s.backgroundImage].join(); }).join('|');
+  const s = getComputedStyle(x); const net = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2;
+  let ok = net; if (!ok) { const avec = aspect(); x.blur(); ok = aspect() !== avec; x.focus({ preventScroll: true }); }
+  return { n: `${x.tagName} ${x.className} ${(x.innerText || x.name || '').trim().slice(0, 20)}`, ok };
+};
+
 (async () => {
   const nav = await chromium.launch(); const sessions = {}; const res = [];
   const liste = process.argv.slice(3).length ? process.argv.slice(3) : Object.keys(ECRANS);
@@ -50,12 +60,27 @@ const cibles = () => {
       await p.waitForTimeout(350);
       r.debordement = await p.evaluate(deborde); Object.assign(r, await p.evaluate(cibles));
       await p.evaluate(AXE);
-      const a = await p.evaluate(async (tags) => { const x = await axe.run(document, { runOnly: { type: 'tag', values: tags } }); const f = (l) => l.map((v) => ({ regle: v.id, impact: v.impact, noeuds: v.nodes.length, cible: v.nodes.slice(0, 4).map((n) => n.target.join(' ')), detail: (v.nodes[0].any[0] || {}).message })); return { v: f(x.violations), i: f(x.incomplete) }; }, TAGS);
+      const a = await p.evaluate(async (tags) => { const x = await axe.run(document, { runOnly: { type: 'tag', values: tags } }); const f = (l) => l.map((v) => ({ regle: v.id, impact: v.impact, noeuds: v.nodes.length, cible: v.nodes.slice(0, 4).map((n) => n.target.join(' ')), detail: (v.nodes[0].any[0] || {}).message })); return { v: f(x.violations), i: f(x.incomplete), cibles: x.violations.filter((v) => v.id === 'target-size').flatMap((v) => v.nodes.map((n) => n.target.join(' '))) }; }, TAGS);
+      // « target-size » : une barre fixe ou une fenêtre modale recouvre ce qui défile dessous. Chaque cible signalée est
+      // revue seule, amenée au centre de l'écran ; derrière une fenêtre modale elle est inerte, donc hors de portée.
+      const t = a.v.find((v) => v.regle === 'target-size');
+      if (t) {
+        t.cible = await p.evaluate(async (sel) => {
+          const modale = document.querySelector('dialog:modal'); const reste = [];
+          for (const s of sel) {
+            const e = document.querySelector(s); if (modale && !modale.contains(e)) continue;
+            e.scrollIntoView({ block: 'center' });
+            const x = await axe.run(e, { runOnly: ['target-size'] }); if (x.violations.length) reste.push(s);
+          }
+          scrollTo(0, 0); return reste;
+        }, a.cibles);
+        t.noeuds = t.cible.length; if (!t.noeuds) a.v.splice(a.v.indexOf(t), 1);
+      }
       r.axe = a.v; r.a_verifier = a.i;
       r.sans_focus = []; const vus = new Set();
       for (let i = 0; i < 60; i++) {
         await p.keyboard.press('Tab');
-        const f = await p.evaluate(() => { const x = document.activeElement; if (!x || x === document.body) return null; const s = getComputedStyle(x); const l = x.labels?.[0] && getComputedStyle(x.labels[0]); const net = (c) => c && ((c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) >= 2) || c.boxShadow !== 'none'); return { n: `${x.tagName} ${x.className} ${(x.innerText || x.name || '').trim().slice(0, 20)}`, ok: net(s) || net(l) }; });
+        const f = await p.evaluate(visible);
         if (!f) break; if (!f.ok && !vus.has(f.n)) { vus.add(f.n); r.sans_focus.push(f.n); }
       }
       if (process.env.ESPACEMENT !== '0') { await p.addStyleTag({ content: ESPACES }); await p.waitForTimeout(80); r.debordement_1412 = await p.evaluate(deborde); }

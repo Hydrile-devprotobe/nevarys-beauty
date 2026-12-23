@@ -203,7 +203,12 @@
 .nb-filtres-ouvre{width:auto;margin-inline-end:0;padding-inline:14px}
 .nb-tri label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .nb-tri{min-height:44px}
-.nb-tri select{min-height:42px}
+.nb-tri select{min-height:44px}
+.nb-vues{height:48px}
+.nb-onglets__barre a,.nb-crystal__bornes input{min-height:44px}
+.nb-case{min-height:44px}
+.nb-pages{padding:0 4px}
+.nb-pages ol{gap:0}
 .nb-galerie,.nb-fiche--rapide .nb-galerie{grid-template-columns:minmax(0,1fr);height:auto}
 .nb-galerie__rail{order:2;flex-direction:row}
 .nb-galerie__rail ul{display:flex}
@@ -225,4 +230,9 @@
 .nb-apercu__tete h2{font-size:1.375rem}
 .nb .nb-fiche--rapide{margin:0 12px}
 .nb-banniere__txt{max-width:78%;padding:16px}
+}
+@media (max-width:345px){
+.nb-pages :is(a,ol span:not(.sr-only),.nb-pages__bord){min-width:36px}
+.nb-pages ol{min-width:0;flex:1;justify-content:center}.nb-galerie__rail ul{gap:6px}
+.nb-galerie__rail a{width:52px}
 }
