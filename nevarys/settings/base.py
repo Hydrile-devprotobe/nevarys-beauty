@@ -297,11 +297,18 @@ NEVARYS_LIMITES_ACTIVES = env_bool("NEVARYS_LIMITES_ACTIVES", True)
 # Seuils EXPÉRIMENTAUX (E01-H, approuvés « pour expérimentation » le 2026-12-19, A-F5) : fenêtre fixe en minutes.
 # Non approuvés pour la production ; à calibrer par mesure dans un environnement isolé (voir rapport A02).
 NEVARYS_DEBIT = {
-    "devis": {"fenetre_min": 10, "ip": 120, "jeton": 60, "politique": "ouvert"},
-    "box_valider": {"fenetre_min": 10, "ip": 120, "jeton": 60, "politique": "ouvert"},
-    "creer": {"fenetre_min": 10, "ip": 30, "jeton": 10, "contact": 10, "politique": "ferme"},
-    "commande": {"fenetre_min": 10, "ip": 30, "session": 10, "politique": "ferme"},
+    "devis": {"fenetre_min": 10, "ip": 120, "jeton": 60},
+    "box_valider": {"fenetre_min": 10, "ip": 120, "jeton": 60},
+    "creer": {"fenetre_min": 10, "ip": 30, "jeton": 10, "contact": 10},
+    "commande": {"fenetre_min": 10, "ip": 30, "session": 10},
 }
+# V03 : politique de panne unique et fermée (503 sans effet), toutes opérations confondues. Aucun compartiment local.
+# Époque de configuration (V03-01) : incrémentée à chaque rotation de NEVARYS_CLE_LIMITES (voir la procédure).
+NEVARYS_EPOQUE_LIMITES = env_int("NEVARYS_EPOQUE_LIMITES", 1)
+# Barrière de configuration : vérifiée à chaque lot. Imposée en production (nevarys/settings/production.py).
+NEVARYS_VERIFIER_CONFIGURATION_LIMITES = env_bool("NEVARYS_VERIFIER_CONFIGURATION_LIMITES", False)
+# Budget global de lignes d'identités admises (V03-02). Au-delà : 503, sans nouvelle identité. 0 = sans plafond.
+NEVARYS_LIMITES_BUDGET_LIGNES = env_int("NEVARYS_LIMITES_BUDGET_LIGNES", 500000)
 
 # LOT 04 : espace affilié (identité distincte des clients et de WORKSHOP). Paramètres pilotes, non définitifs.
 NEVARYS_AFFILIE_ECHECS_MAX = env_int("NEVARYS_AFFILIE_ECHECS_MAX", 5)

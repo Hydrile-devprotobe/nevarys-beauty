@@ -3,7 +3,7 @@
 Politique testée (core/limitation.py, core/reseau.py, core/api_compte.py) :
 - quotas de tentatives (adresse ; jeton VALIDÉ) consommés à chaque requête admise par la frontière de confiance ;
 - quotas métier (contact, session) vérifiés avant, consommés seulement après création réussie ;
-- « ouvert » en panne : compartiment local borné ; « fermé » en panne : 503 sans effet ;
+- panne de stockage, de configuration ou de budget : 503 sans effet (V03-03, aucun compartiment local) ;
 - 429 = quota dépassé ; 503 = protection indisponible (routes d'authentification comprises).
 """
 
@@ -128,22 +128,48 @@ class ConfianceEtIdentitesTests(Base):
 
 @override_settings(NEVARYS_PROXY_COUNT=1, NEVARYS_DEBIT=PETIT)
 class PolitiqueDePanneTests(Base):
-    def setUp(self):
-        super().setUp()
-        limitation.SECOURS.vider()
+    """V03-03 : politique de panne unique et fermée. Aucun compartiment local : tout stockage, configuration ou budget
+    indisponible donne 503 avec Retry-After, jamais une admission dégradée."""
 
-    def test_devis_en_panne_applique_le_compartiment_local_borne(self):
-        # COR-06 : stockage indisponible, politique « ouvert » : deux passages puis plafond local (2) atteint.
+    def test_aucun_compartiment_local_dans_le_module(self):
+        self.assertFalse(hasattr(limitation, "CompartimentSecours"))
+        self.assertFalse(hasattr(limitation, "SECOURS"))
+
+    def test_devis_en_panne_refuse_en_503_a_chaque_passage(self):
         corps = {"lines": LIGNES, "country": "CM", "currency": "XAF", "zoneId": "douala-pilote"}
         with patch.object(comptes_services, "consommer_lot", side_effect=comptes_services.LimiteIndisponible("devis")):
-            statuts = [
+            reponses = [
                 self.api.post(
                     "/api/cart/quote", json.dumps(corps), content_type="application/json", **_xff("198.51.100.61")
-                ).status_code
+                )
                 for _ in range(3)
             ]
-        self.assertEqual(statuts[:2], [200, 200])
-        self.assertEqual(statuts[2], 429, "au-delà du plafond local : refus avec Retry-After, pas de passage libre")
+        self.assertEqual([r.status_code for r in reponses], [503, 503, 503])
+        self.assertIn("Retry-After", reponses[0])
+
+    def test_configuration_incompatible_refuse_en_503(self):
+        corps = {"lines": LIGNES, "country": "CM", "currency": "XAF", "zoneId": "douala-pilote"}
+        erreur = comptes_services.ConfigurationIncompatible("empreinte")
+        with patch.object(comptes_services, "consommer_lot", side_effect=erreur):
+            r = self.api.post(
+                "/api/cart/quote", json.dumps(corps), content_type="application/json", **_xff("198.51.100.62")
+            )
+        self.assertEqual(r.status_code, 503)
+        self.assertEqual(r.json()["error"], "limit_unavailable")
+
+    def test_budget_atteint_refuse_une_creation_en_503_sans_commande(self):
+        avant = Commande.objects.count()
+        erreur = comptes_services.BudgetAtteint("budget")
+        with patch.object(comptes_services, "consommer_lot", side_effect=erreur):
+            r = self.api.post(
+                "/api/checkouts",
+                json.dumps(self.corps_commande()),
+                content_type="application/json",
+                HTTP_IDEMPOTENCY_KEY="cle-budget-v03-0001",
+                **_xff("203.0.113.230"),
+            )
+        self.assertEqual(r.status_code, 503)
+        self.assertEqual(Commande.objects.count(), avant)
 
     def test_creer_en_panne_refuse_en_503_sans_commande(self):
         avant = Commande.objects.count()
@@ -158,21 +184,6 @@ class PolitiqueDePanneTests(Base):
         self.assertEqual(r.status_code, 503)
         self.assertIn("Retry-After", r)
         self.assertEqual(Commande.objects.count(), avant)
-
-    def test_compartiment_secours_est_borne_en_entrees(self):
-        # COR-06 : mémoire bornée : au-delà de ENTREES_MAX, les entrées les plus anciennes sont évincées.
-        with patch.object(limitation.CompartimentSecours, "ENTREES_MAX", 3):
-            compartiment = limitation.CompartimentSecours()
-            maintenant = comptes_services.timezone.now()
-            for n in range(10):
-                compartiment.admettre(f"k{n}", 5, comptes_services.FENETRE_MAXIMALE_LIMITES, maintenant)
-            self.assertEqual(compartiment.taille(), 3)
-
-    def test_secours_pour_un_maximum_nul_refuse(self):
-        compartiment = limitation.CompartimentSecours()
-        self.assertFalse(
-            compartiment.admettre("z", 0, comptes_services.FENETRE_MAXIMALE_LIMITES, comptes_services.timezone.now())
-        )
 
 
 @override_settings(NEVARYS_PROXY_COUNT=1)

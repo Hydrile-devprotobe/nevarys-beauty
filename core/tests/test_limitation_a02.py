@@ -106,8 +106,9 @@ class RouteLimiteTests(Base):
         self.assertIn("Retry-After", r)
         self.assertEqual(Commande.objects.count(), avant, "aucune commande sans compteur fiable")
 
-    def test_devis_sans_adresse_fiable_passe_par_le_compartiment_partage(self):
-        self.assertNotEqual(self._devis().status_code, 503)
+    def test_devis_sans_adresse_fiable_est_refuse_en_503(self):
+        # V03-03 : aucune décision fiable sans adresse : 503 (aucun compartiment partagé).
+        self.assertEqual(self._devis().status_code, 503)
 
     def test_ipv6_meme_prefixe_64_partage_le_compteur(self):
         for n in (1, 2):
@@ -129,9 +130,12 @@ class RouteLimiteTests(Base):
         self.assertIn("Votre panier est conservé", contenu)
         self.assertNotIn("203.0.113.60", contenu)
 
-    def test_stockage_indisponible_devis_passe_avec_journal(self):
+    def test_stockage_indisponible_devis_refuse_en_503(self):
+        # V03-03 : politique unique fermée : le devis n'est plus admis sans compteur fiable.
         with patch.object(comptes_services, "consommer_lot", side_effect=comptes_services.LimiteIndisponible("devis")):
-            self.assertEqual(self._devis("198.51.100.50").status_code, 200)
+            r = self._devis("198.51.100.50")
+        self.assertEqual(r.status_code, 503)
+        self.assertIn("Retry-After", r)
 
     def test_stockage_indisponible_creer_refuse_en_503(self):
         avant = Commande.objects.count()

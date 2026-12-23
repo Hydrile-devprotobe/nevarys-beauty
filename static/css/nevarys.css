@@ -754,6 +754,7 @@ h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus, section[tabindex="-1"]:focus
 .ouverture--sobre::after { display: none; }
 .ouverture .monogramme { position: absolute; right: -40px; top: 24px; width: 260px; opacity: .2; pointer-events: none; }
 .erreur-page { max-width: 640px; padding: 56px 0; display: grid; gap: 16px; justify-items: start; }
+.erreur-page--limite { padding-inline: 16px; }  /* V03-07 : marge latérale sur mobile, page 429/503 */
 .lien-carte { text-decoration: none; color: inherit; }
 .indicateur .statut { justify-self: start; }
 

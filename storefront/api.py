@@ -92,8 +92,19 @@ def _lire(corps):
 @never_cache
 @require_POST
 def creer(request):
+    # V03-04 : toute réservation métier non validée (rejeu, erreur, exception) est libérée à la sortie.
+    try:
+        reponse = _creer(request)
+    except Exception:
+        limitation.liberer(request)
+        raise
+    limitation.liberer(request)
+    return reponse
+
+
+def _creer(request):
     # E02-A A02 : limitation avant tout travail (adresse client et jeton) puis, une fois le corps lu, par courriel de
-    # contact. Politique « ferme » : sans compteur fiable, la commande n'est pas créée (503).
+    # contact. Sans compteur fiable (stockage, configuration ou budget), la commande n'est pas créée (503).
     refus = limitation.verifier(request, "creer", jeton=True)
     if refus is not None:
         return refus
@@ -143,7 +154,7 @@ def creer(request):
         except IntegrityError:  # deux envois simultanés de la même clé
             existante = Commande.objects.get(cle_idempotence=cle)
         else:
-            limitation.enregistrer_succes("creer", metier)
+            limitation.valider(request)  # quota métier définitif : la commande vient d'être créée
             if client is not None:  # commande rattachée au compte du titulaire du jeton (jamais à un autre)
                 Commande.objects.filter(pk=existante.pk, client__isnull=True).update(client=client)
             tentative = existante.tentatives.first()

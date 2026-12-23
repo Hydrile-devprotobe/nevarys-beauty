@@ -243,6 +243,17 @@ def _valeurs_initiales(client, adresses_client, adresse_id):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def commande(request):
+    # V03-04 : toute réservation métier non validée (erreur, refus, exception) est libérée à la sortie.
+    try:
+        reponse = _commande(request)
+    except Exception:
+        limitation.liberer(request)
+        raise
+    limitation.liberer(request)
+    return reponse
+
+
+def _commande(request):
     if request.method == "POST":  # E02-A A02 : seule la soumission de commande est comptée (affichage libre)
         # Tentative : adresse (toute soumission). Métier : session, vérifiée ici et consommée après création seulement.
         metier = []
@@ -305,7 +316,7 @@ def commande(request):
                 code_carte=request.session.get("carte_cadeau", ""),
                 cgv=d["cgv"],
             )
-            limitation.enregistrer_succes("commande", metier)  # quota métier : après création seulement
+            limitation.valider(request)  # quota métier définitif : la commande vient d'être créée
         except commandes.CommandeRefusee as refus:
             if refus.code == "stock":
                 messages.error(request, refus.message)

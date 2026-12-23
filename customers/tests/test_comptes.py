@@ -667,7 +667,11 @@ class PurgeTests(TestCase):
         LimiteClient.objects.update(debut=timezone.now() - timedelta(days=5))
         call_command("nevarys_purge_clients", stdout=io.StringIO())
         self.assertEqual(CodeVerification.objects.count(), 0)
-        self.assertEqual(LimiteClient.objects.count(), 0)
+        # V03 : les lignes de configuration (cfg-) ne sont jamais purgées ; aucune identité périmée ne subsiste.
+        self.assertEqual(LimiteClient.objects.exclude(cle__startswith="cfg-").count(), 0)
+        budget = LimiteClient.objects.filter(cle="cfg-budget").first()
+        self.assertIsNotNone(budget)
+        self.assertEqual(budget.compteur, 0, "le budget suit exactement les identités purgées")
 
 
 class MigrationsReversiblesTests(TransactionTestCase):

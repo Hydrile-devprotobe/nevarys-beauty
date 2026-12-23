@@ -31,7 +31,7 @@ PROD_VALIDE = {
     "NEVARYS_GCS_BUCKET_PUBLIC": "nevarys-fictif-medias-publies",
     "NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE": "1",  # LOT 07 (R-63) : imposé en production
     # E02-A A02 V02 : clé HMAC dédiée et proxy approuvé (valeurs fictives de contrôle, jamais de secret réel).
-    "NEVARYS_CLE_LIMITES": "fictif-limites-recette-REC02-0a1b2c3d4e5f6g7h8i9j",  # valeur fictive de contrôle (REC-02 : remplace le marqueur expurgé)
+    "NEVARYS_CLE_LIMITES": "fictif-limites-recette-REC02-0a1b2c3d4e5f6g7h8i9j",
     "NEVARYS_PROXIES_APPROUVES": "172.20.0.10",
 }
 
@@ -79,6 +79,8 @@ class ProductionTests(SimpleTestCase):
             "clé de limitation égale à SECRET_KEY": {"NEVARYS_CLE_LIMITES": CLE},
             "clé de limitation trop courte": {"NEVARYS_CLE_LIMITES": "courte"},
             "proxy non approuvé absent": {"NEVARYS_PROXIES_APPROUVES": ""},
+            "époque de limitation invalide (V03)": {"NEVARYS_EPOQUE_LIMITES": "0"},
+            "budget d'identités nul en production (V03)": {"NEVARYS_LIMITES_BUDGET_LIGNES": "0"},
         }
         for nom, surcharge in cas.items():
             with self.subTest(nom):

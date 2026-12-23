@@ -17,6 +17,7 @@ from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError, IntegrityError, connection, transaction
+from django.db.models import F
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
@@ -72,16 +73,32 @@ class LimiteIndisponible(Exception):
     """Compteurs inaccessibles (délai de verrou dépassé ou erreur de base) : aucune décision n'est prise."""
 
 
+class BudgetAtteint(LimiteIndisponible):
+    """Budget global de lignes d'identités atteint : aucune nouvelle identité n'est admise (503, V03-02)."""
+
+
+class ConfigurationIncompatible(LimiteIndisponible):
+    """Configuration de limitation divergente entre processus ou non concordante : refus sûr (503, V03-01)."""
+
+
+# Lignes réservées (préfixe cfg-) : jamais lues comme compteurs d'identité, jamais purgées par le cycle normal.
+CLE_EPOQUE = "cfg-epoque"  # compteur = époque active ; debut = dernière activation (fenêtre de rotation)
+CLE_BUDGET = "cfg-budget"  # compteur = nombre d'identités comptées (exact, maintenu dans chaque transaction)
+PREFIXE_CONFIG = "cfg-"
+PREFIXE_EMPREINTE_CONFIG = "cfg-fp:"  # une ligne par empreinte de configuration admise pour l'époque
+
+
 @dataclass(frozen=True)
 class DecisionLimite:
     autorise: bool
     compteur: int
     reessai_s: int
+    reservation: tuple | None = None  # (cle, debut) de la ligne incrémentée : permet de la libérer (V03-04)
 
 
 @dataclass(frozen=True)
 class Demande:
-    """Une demande de limitation. consommer=False : vérification seule (quota métier, consommé après succès)."""
+    """Une demande de limitation. consommer=False : vérification seule, sans incrément."""
 
     portee: str
     valeur: str
@@ -171,7 +188,7 @@ def _ecrire(demandes, cles_par, lignes, decisions, maintenant):
             ligne.compteur, ligne.debut = 0, maintenant
         ligne.compteur += 1
         ligne.save(update_fields=["compteur", "debut"])
-        resultat.append(DecisionLimite(True, decision.compteur + 1, 0))
+        resultat.append(DecisionLimite(True, decision.compteur + 1, 0, reservation=(ligne.cle, ligne.debut)))
     return resultat
 
 
@@ -183,12 +200,72 @@ class _LotRefuse(Exception):
         self.decisions = decisions
 
 
+# --- Barrière de configuration (V03-01) et budget global (V03-02) ----------------------------------------------
+#
+# Empreinte de configuration : HMAC-SHA-256 à clé courante, liée à l'époque. Deux processus de même époque mais de
+# clés différentes produisent deux empreintes : le second est refusé (503) au lieu d'écrire des compteurs divergents.
+# Les lignes cfg- sont dans la même table : elles ne sont jamais lues comme compteurs et jamais purgées.
+
+
+def _empreinte_configuration(epoque, cle=None):
+    cle = cle.encode() if cle else _cle_courante_limites()
+    message = f"nevarys/limites/configuration/v1|{epoque}".encode()
+    return hmac.new(cle, message, hashlib.sha256).hexdigest()[:32]
+
+
+def _verifier_configuration(maintenant):
+    """Lève ConfigurationIncompatible si ce processus n'est pas dans la configuration admise (lecture sans verrou)."""
+    epoque = settings.NEVARYS_EPOQUE_LIMITES
+    ligne = LimiteClient.objects.filter(cle=CLE_EPOQUE).first()
+    if ligne is None:  # premier démarrage : l'époque configurée devient l'époque active
+        LimiteClient.objects.bulk_create(
+            [LimiteClient(cle=CLE_EPOQUE, debut=maintenant, compteur=epoque)], ignore_conflicts=True
+        )
+        ligne = LimiteClient.objects.filter(cle=CLE_EPOQUE).first()
+    if ligne is None or ligne.compteur != epoque:
+        raise ConfigurationIncompatible("époque")
+    attendue = PREFIXE_EMPREINTE_CONFIG + _empreinte_configuration(epoque)
+    enregistrees = set(
+        LimiteClient.objects.filter(cle__startswith=PREFIXE_EMPREINTE_CONFIG).values_list("cle", flat=True)
+    )
+    if enregistrees == {attendue}:
+        return
+    if not enregistrees:  # aucune configuration enregistrée pour l'époque : celle-ci est admise
+        LimiteClient.objects.bulk_create([LimiteClient(cle=attendue, debut=maintenant)], ignore_conflicts=True)
+        return
+    raise ConfigurationIncompatible("empreinte")  # autre configuration enregistrée, ou divergence entre processus
+
+
+def _garantir_budget(maintenant):
+    """Crée la ligne de budget si elle manque (la migration la crée normalement). Comptage exact à la création."""
+    if not LimiteClient.objects.filter(cle=CLE_BUDGET).exists():
+        compte = LimiteClient.objects.exclude(cle__startswith=PREFIXE_CONFIG).count()
+        LimiteClient.objects.bulk_create(
+            [LimiteClient(cle=CLE_BUDGET, debut=maintenant, compteur=compte)], ignore_conflicts=True
+        )
+
+
+def _verrouiller_budget():
+    return LimiteClient.objects.select_for_update().get(cle=CLE_BUDGET)
+
+
+def _ajuster_budget(ligne_budget, delta):
+    """Ajuste le compteur d'identités (ligne déjà verrouillée par l'appelant). Refus si budget atteint."""
+    nouveau = ligne_budget.compteur + delta
+    maximum = settings.NEVARYS_LIMITES_BUDGET_LIGNES
+    if delta > 0 and maximum > 0 and nouveau > maximum:
+        raise BudgetAtteint("budget de lignes d'identités atteint")
+    ligne_budget.compteur = max(0, nouveau)
+    ligne_budget.save(update_fields=["compteur"])
+
+
 def consommer_lot(demandes):
     """Décide un lot de demandes de façon atomique (I1 à I7). Retourne une décision par demande, dans l'ordre.
 
-    Un refus d'une demande quelconque n'écrit rien. Lève LimiteIndisponible si le stockage ne répond pas.
-    Lecture préalable sans verrou : un refus fondé sur des compteurs déjà atteints n'écrit ni ne crée aucune ligne,
-    ce qui borne le coût des abus (les compteurs ne décroissent pas dans une fenêtre).
+    Un refus d'une demande quelconque n'écrit rien (V03-04 : aucune réservation). Lève LimiteIndisponible (503) si le
+    stockage ne répond pas, si la configuration est incompatible (V03-01) ou si le budget d'identités est atteint
+    (V03-02). Lecture préalable sans verrou : un refus fondé sur des compteurs déjà atteints n'écrit ni ne crée
+    aucune ligne, ce qui borne le coût des abus.
     """
     demandes = list(demandes)
     maintenant = timezone.now()
@@ -198,6 +275,8 @@ def consommer_lot(demandes):
         raise ValueError("une même clé courante figure deux fois dans un lot")
     tous = sorted({cle for cles in cles_par for cle in cles})
     try:
+        if settings.NEVARYS_VERIFIER_CONFIGURATION_LIMITES:
+            _verifier_configuration(maintenant)
         lues = {ligne.cle: ligne for ligne in LimiteClient.objects.filter(cle__in=tous)}
         apercu = _bilan(demandes, cles_par, lues, maintenant)
         if not all(decision.autorise for decision in apercu):
@@ -207,7 +286,11 @@ def consommer_lot(demandes):
                 ancien = _lire_delai_verrou()
                 try:
                     _fixer_delai_verrou(DELAI_VERROU_LIMITES)
+                    ligne_budget = None
                     if courantes:
+                        # Verrous dans l'ordre : budget, puis lignes d'identité par clé croissante (pas d'interblocage).
+                        _garantir_budget(maintenant)
+                        ligne_budget = _verrouiller_budget()
                         LimiteClient.objects.bulk_create(
                             [LimiteClient(cle=cle, debut=maintenant) for cle in courantes], ignore_conflicts=True
                         )
@@ -215,9 +298,15 @@ def consommer_lot(demandes):
                         ligne.cle: ligne
                         for ligne in LimiteClient.objects.select_for_update().filter(cle__in=tous).order_by("cle")
                     }
+                    if ligne_budget is not None:
+                        # Seules les lignes créées par cette transaction portent l'horodatage de l'appel : pas de double
+                        # comptage avec une identité déjà existante ou créée par une autre transaction.
+                        nouvelles = sum(1 for cle in courantes if lignes[cle].debut == maintenant)
+                        if nouvelles:
+                            _ajuster_budget(ligne_budget, nouvelles)  # BudgetAtteint : annule aussi les insertions
                     decisions = _bilan(demandes, cles_par, lignes, maintenant)
                     if not all(decision.autorise for decision in decisions):
-                        raise _LotRefuse(decisions)  # annule aussi les lignes créées ci-dessus
+                        raise _LotRefuse(decisions)  # annule aussi les lignes créées et le budget ci-dessus
                     return _ecrire(demandes, cles_par, lignes, decisions, maintenant)
                 finally:
                     _fixer_delai_verrou(ancien)  # I7 : restauré avant la sortie du bloc
@@ -247,19 +336,139 @@ def compter(portee, valeur, fenetre):
         raise LimiteIndisponible(portee) from exc
 
 
+def liberer_reservation(reservation):
+    """Annule l'incrément d'une réservation métier si la fenêtre est toujours la même (V03-04). Retourne 0 ou 1.
+
+    Une ligne réouverte entre-temps (autre debut) ou purgée n'est pas touchée (aucune autre fenêtre décrémentée).
+    """
+    cle, debut = reservation
+    return LimiteClient.objects.filter(cle=cle, debut=debut, compteur__gt=0).update(compteur=F("compteur") - 1)
+
+
 def reinitialiser_limite(portee, valeur):
-    LimiteClient.objects.filter(cle__in=_cles_de_lecture(portee, valeur)).delete()
+    """Supprime les identités d'une demande et décrémente le budget du nombre réellement supprimé (exact)."""
+    maintenant = timezone.now()
+    with transaction.atomic():
+        _garantir_budget(maintenant)
+        ligne_budget = _verrouiller_budget()
+        supprimees = (
+            LimiteClient.objects.filter(cle__in=_cles_de_lecture(portee, valeur))
+            .exclude(cle__startswith=PREFIXE_CONFIG)
+            .delete()[0]
+        )
+        if supprimees:
+            ligne_budget.compteur = max(0, ligne_budget.compteur - supprimees)
+            ligne_budget.save(update_fields=["compteur"])
 
 
 def purger_limites(maintenant, taille_lot=5000):
-    """Supprime les lignes inertes (plus anciennes que CONSERVATION_LIMITES), par lots bornés. Retourne le nombre."""
+    """Supprime les lignes inertes (plus anciennes que CONSERVATION_LIMITES), par lots bornés. Retourne le nombre.
+
+    Les lignes cfg- ne sont jamais purgées. Le budget est décrémenté du nombre réellement supprimé. La suppression
+    répète la condition d'inertie sous verrou : une ligne réactivée entre la sélection et la suppression est conservée.
+    """
     limite = maintenant - CONSERVATION_LIMITES
     supprimees = 0
     while True:
-        identifiants = list(LimiteClient.objects.filter(debut__lt=limite).values_list("pk", flat=True)[:taille_lot])
+        identifiants = list(
+            LimiteClient.objects.filter(debut__lt=limite)
+            .exclude(cle__startswith=PREFIXE_CONFIG)
+            .values_list("pk", flat=True)[:taille_lot]
+        )
         if not identifiants:
             return supprimees
-        supprimees += LimiteClient.objects.filter(pk__in=identifiants).delete()[0]
+        with transaction.atomic():
+            _garantir_budget(maintenant)
+            ligne_budget = _verrouiller_budget()
+            effacees = LimiteClient.objects.filter(pk__in=identifiants, debut__lt=limite).delete()[0]
+            if effacees:
+                ligne_budget.compteur = max(0, ligne_budget.compteur - effacees)
+                ligne_budget.save(update_fields=["compteur"])
+        supprimees += effacees
+
+
+# --- Époques de configuration : préparation et activation (V03-01) --------------------------------------------
+
+
+def _epoque_active():
+    ligne = LimiteClient.objects.filter(cle=CLE_EPOQUE).first()
+    return None if ligne is None else ligne.compteur
+
+
+def etat_configuration():
+    """État sans aucune valeur secrète ni empreinte (pour l'exploitation)."""
+    budget = LimiteClient.objects.filter(cle=CLE_BUDGET).first()
+    ligne_epoque = LimiteClient.objects.filter(cle=CLE_EPOQUE).first()
+    return {
+        "epoque_active": None if ligne_epoque is None else ligne_epoque.compteur,
+        "epoque_configuree": settings.NEVARYS_EPOQUE_LIMITES,
+        "empreintes_enregistrees": LimiteClient.objects.filter(cle__startswith=PREFIXE_EMPREINTE_CONFIG).count(),
+        "identites_comptees": None if budget is None else budget.compteur,
+        "budget_maximum": settings.NEVARYS_LIMITES_BUDGET_LIGNES,
+        "verification_active": settings.NEVARYS_VERIFIER_CONFIGURATION_LIMITES,
+    }
+
+
+def preparer_epoque():
+    """Enregistre l'empreinte de la configuration NOUVELLE pour l'époque suivante (rotation de NEVARYS_CLE_LIMITES).
+
+    Preuves exigées : NEVARYS_CLE_LIMITES_PRECEDENTE fournie et concordante avec l'empreinte enregistrée (la chaîne
+    de clés est prouvée) ; époque configurée = époque active + 1 ; une rotation précédente a plus d'une fenêtre
+    (FENETRE_MAXIMALE_LIMITES). Pendant la préparation, deux empreintes coexistent : tous les processus sont refusés
+    (503) jusqu'à l'activation. C'est un arrêt contrôlé, documenté dans la procédure.
+    """
+    precedente = settings.NEVARYS_CLE_LIMITES_PRECEDENTE
+    if not precedente or not settings.NEVARYS_CLE_LIMITES:
+        raise ConfigurationIncompatible("rotation sans clé courante et clé précédente")
+    maintenant = timezone.now()
+    with transaction.atomic():
+        ligne = LimiteClient.objects.select_for_update().filter(cle=CLE_EPOQUE).first()
+        if ligne is None:
+            raise ConfigurationIncompatible("époque non initialisée")
+        if settings.NEVARYS_EPOQUE_LIMITES != ligne.compteur + 1:
+            raise ConfigurationIncompatible("l'époque configurée doit être l'époque active + 1")
+        if maintenant - ligne.debut < FENETRE_MAXIMALE_LIMITES:
+            raise ConfigurationIncompatible("rotation trop proche de la précédente")
+        attendue = PREFIXE_EMPREINTE_CONFIG + _empreinte_configuration(ligne.compteur, precedente)
+        enregistrees = set(
+            LimiteClient.objects.filter(cle__startswith=PREFIXE_EMPREINTE_CONFIG).values_list("cle", flat=True)
+        )
+        if enregistrees != {attendue}:
+            raise ConfigurationIncompatible("chaîne de clés non concordante")
+        LimiteClient.objects.bulk_create(
+            [
+                LimiteClient(
+                    cle=PREFIXE_EMPREINTE_CONFIG + _empreinte_configuration(settings.NEVARYS_EPOQUE_LIMITES),
+                    debut=maintenant,
+                )
+            ],
+            ignore_conflicts=True,
+        )
+    return etat_configuration()
+
+
+def activer_epoque():
+    """Active l'époque configurée : retire les empreintes anciennes, avance l'époque. Refus sans préparation."""
+    maintenant = timezone.now()
+    epoque = settings.NEVARYS_EPOQUE_LIMITES
+    nouvelle = PREFIXE_EMPREINTE_CONFIG + _empreinte_configuration(epoque)
+    with transaction.atomic():
+        ligne = LimiteClient.objects.select_for_update().filter(cle=CLE_EPOQUE).first()
+        if ligne is None:
+            raise ConfigurationIncompatible("époque non initialisée")
+        anciennes = LimiteClient.objects.filter(cle__startswith=PREFIXE_EMPREINTE_CONFIG).exclude(cle=nouvelle)
+        if ligne.compteur == epoque:  # déjà active : seules les empreintes obsolètes sont retirées
+            anciennes.delete()
+            return etat_configuration()
+        if ligne.compteur != epoque - 1:
+            raise ConfigurationIncompatible("activation hors séquence")
+        if not LimiteClient.objects.filter(cle=nouvelle).exists():
+            raise ConfigurationIncompatible("préparation absente")
+        anciennes.delete()
+        ligne.compteur = epoque
+        ligne.debut = maintenant
+        ligne.save(update_fields=["compteur", "debut"])
+    return etat_configuration()
 
 
 def _fenetre_connexion():

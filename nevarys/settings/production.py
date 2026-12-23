@@ -122,6 +122,13 @@ if env_int("NEVARYS_PROXY_COUNT", 1) >= 1 and not NEVARYS_PROXIES_APPROUVES:  # 
         "NEVARYS_PROXIES_APPROUVES est obligatoire lorsque NEVARYS_PROXY_COUNT ≥ 1 (adresse fixe du proxy Caddy)."
     )
 
+# V03-01 / V03-02 : époque explicite, barrière de configuration imposée, budget d'identités strictement positif.
+if NEVARYS_EPOQUE_LIMITES < 1:  # noqa: F405
+    _erreurs.append("NEVARYS_EPOQUE_LIMITES doit être un entier ≥ 1 (époque de configuration de la limitation).")
+NEVARYS_VERIFIER_CONFIGURATION_LIMITES = True  # imposé : aucun processus ne décide hors de la configuration admise
+if NEVARYS_LIMITES_BUDGET_LIGNES < 1:  # noqa: F405
+    _erreurs.append("NEVARYS_LIMITES_BUDGET_LIGNES doit être un entier ≥ 1 en production (budget global d'identités).")
+
 if _erreurs:
     raise ImproperlyConfigured("Configuration de production invalide :\n- " + "\n- ".join(_erreurs))
 
