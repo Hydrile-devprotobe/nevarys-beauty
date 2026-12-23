@@ -51,9 +51,18 @@ Méthode : symboles importés par les 91 binaires chargés (`nm -D`), formats re
 En Debian 13, les élevées de `util-linux` (CVE-2026-76642, -78408, -78409, -78410) visent `mount` et `nsenter`,
 jamais appelés ; seule `libuuid` est chargée.
 
-**Les autres critiques et élevées** (paquets non chargés : perl, sqlite3, ncurses, acl, attr, gzip, libtasn1…) ne sont
-atteignables qu'après une première prise d'exécution dans le conteneur. **Les moyennes, faibles et non notées** n'ont pas
-été analysées une par une.
+### Les 120 failles une à une : `FAILLES_DEBIAN12.csv`
+
+Gravité, applicabilité, base du verdict, exploitabilité, mesure compensatoire et état en Debian 13 pour chacune.
+
+| Groupe | Nombre | Verdict |
+|---|---|---|
+| Paquet sans bibliothèque chargée | 77 | non atteignable à distance : exploitable seulement après une prise d'exécution dans le conteneur |
+| Bibliothèque chargée, non applicable | 37 | fonction non importée ou configuration contraire |
+| Bibliothèque chargée, **non exclue** | 3 | CVE-2026-95619 et -102010 (élevées), -114691 (moyenne), toutes dans libstdc++ |
+| Bibliothèque chargée, non déterminée | 3 | entrées provisoires Debian sur xz, sans description |
+
+Un verdict « non applicable » par fonction non importée ne couvre pas un appel résolu à l'exécution (`dlsym`).
 
 ### Migration Debian 13 (essai local)
 
