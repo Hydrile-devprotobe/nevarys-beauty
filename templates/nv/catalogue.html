@@ -14,6 +14,9 @@
     <h1 class="nv-titre--orne">Catalogue des composants</h1>
     <p>Page interne, données fictives. {{ registre|length }} composants, états compris.</p>
     <nav class="nv-rang" aria-label="Plateforme et thème">{% for p in plateformes %}<a class="nv-btn" href="?plateforme={{ p }}&amp;theme={{ theme }}"{% if p == plateforme %} aria-current="true"{% endif %}>{{ p }}</a>{% endfor %}{% for t in themes %}<a class="nv-btn" href="?plateforme={{ plateforme }}&amp;theme={{ t }}"{% if t == theme %} aria-current="true"{% endif %}>{{ t }}</a>{% endfor %}</nav>
+    <section class="nv-catalogue__matieres" aria-labelledby="matieres"><h2 class="nv-titre" id="matieres">Matières</h2>
+      {% for cle, nom, usage in matieres %}<p class="nv-matiere nv-matiere--{{ cle }}" data-matiere="{{ cle }}"><b>{{ nom }}</b> {{ usage }}</p>{% endfor %}
+    </section>
     <div class="nv-catalogue__grille">
       <section class="nv-panneau nv-pile" id="panneau">{% include "nv/_tete.html" with c=composants.panneau %}
         <div class="nv-panneau" data-etat-demo="repos"><h3 class="nv-titre">Livraison à Douala</h3><p class="nv-petit">Frais et délai affichés avant le paiement.</p></div>

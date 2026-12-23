@@ -15,7 +15,7 @@ const CIBLE = { recherche: '[data-nv3=recherche]', filtres: '[data-nv3=filtres]'
 async function preparer(p, e) {
   const r = await p.goto((e.hote === 'workshop' ? WORKSHOP : BEAUTY) + e.url, { waitUntil: 'load' });
   // Bandeau « LOCAL » : propre à l'environnement de recette, absent en production et des maquettes (documenté).
-  if (process.env.BANDEAU !== '1') await p.evaluate(() => { const f = new CSSStyleSheet(); f.replaceSync('.nv3-env,.bandeau-env,.w-env{display:none!important}'); document.adoptedStyleSheets = [f]; });
+  if (process.env.BANDEAU !== '1') await p.evaluate(() => { const f = new CSSStyleSheet(); f.replaceSync('.nv3-env,.bandeau-env,.w-env,.nv-etude{display:none!important}'); document.adoptedStyleSheets = [f]; });
   await p.evaluate(() => document.fonts.ready);
   if (e.action) {
     const c = p.locator(CIBLE[e.action]).first();

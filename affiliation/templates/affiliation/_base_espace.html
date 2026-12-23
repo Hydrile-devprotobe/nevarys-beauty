@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>{% block titre %}{% translate "Mon espace affilié" %}{% endblock %} · NÉVARYS AFFILIATION</title>
 </head>
-<body class="beauty nw nw-aff nv3-affil" data-nv3-vue="{{ request.resolver_match.url_name }}" data-nv-plateforme="affilier">
+<body class="beauty nw nw-aff nv3-affil" data-nv3-vue="{{ request.resolver_match.url_name }}" data-nv-plateforme="affilier"{% if theme_nv == "quiet" %} data-nv-theme="quiet"{% endif %}>
   {% include "includes/icones.html" %}
   <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>
   <div class="nw-cadre">
@@ -27,7 +27,7 @@
         </ul>{% endif %}
       </div>
       <div class="nw-trophee nw-trophee--aff" aria-hidden="true"></div>
-      {% if bandeau_environnement %}<p class="nw-env"><strong>{{ bandeau_environnement }}</strong> · {% translate "données fictives" %}</p>{% endif %}
+      {% if bandeau_environnement %}<p class="nw-env"><strong>{{ bandeau_environnement }}</strong> · {% translate "données fictives" %} {% include "includes/etude.html" %}</p>{% endif %}
       <p class="nw-version version-plateforme">NÉVARYS BEAUTY {{ version_plateforme }}</p>
     </nav>
     <div class="nw-principal">

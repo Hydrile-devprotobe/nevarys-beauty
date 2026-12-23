@@ -41,15 +41,16 @@ def catalogue_composants(request):
     from django.http import Http404
     from django.shortcuts import render
 
-    from core.composants import REGISTRE
+    from core.composants import MATIERES, REGISTRE
 
     if not settings.NEVARYS_CATALOGUE_COMPOSANTS:
         raise Http404
-    plateformes, themes = ("beauty", "affilier", "workshop"), ("imperial", "quiet")
+    plateformes, themes = ("beauty", "affilier", "workshop", "mobile"), ("imperial", "quiet")
     plateforme, theme = request.GET.get("plateforme"), request.GET.get("theme")
     contexte = {
         "registre": REGISTRE,
         "composants": {c.cle.replace("-", "_"): c for c in REGISTRE},
+        "matieres": MATIERES,
         "plateformes": plateformes,
         "themes": themes,
         "plateforme": plateforme if plateforme in plateformes else "beauty",

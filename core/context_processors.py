@@ -3,6 +3,15 @@ from django.conf import settings
 BANDEAUX = {"local": "LOCAL", "recette": "RECETTE", "test": "TEST"}
 
 
+THEMES = ("imperial", "quiet")  # liste fermée ; le premier est le défaut
+
+
+def theme_choisi(request):
+    """Préférence d'affichage lue dans un témoin, validée contre la liste fermée. N'ouvre aucun droit."""
+    choix = request.COOKIES.get("nv_theme")
+    return choix if choix in THEMES else THEMES[0]
+
+
 def nevarys(request):
     """Contexte commun minimal : surface et bandeau d'environnement.
 
@@ -13,6 +22,8 @@ def nevarys(request):
         "bandeau_environnement": BANDEAUX.get(settings.NEVARYS_ENV),
         "version_plateforme": "V" + ".".join(settings.NEVARYS_VERSION.split(".")[:2]),
     }
+    if settings.NEVARYS_THEMES_ETUDE:
+        contexte |= {"themes_etude": True, "theme_nv": theme_choisi(request)}
     if contexte["surface"] == "beauty":
         from entreprise.services import logo_public, profil_public
 

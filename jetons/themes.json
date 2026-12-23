@@ -54,7 +54,13 @@
    "panel-line-from": "rgba(184,158,184,0.4)",
    "panel-line-to": "rgba(230,196,119,0.55)",
    "action-shine-from": "#FFE1A0",
-   "action-shine-to": "#D9A24C"
+   "action-shine-to": "#D9A24C",
+   "verre-fume": "rgba(35,13,48,0.9)",
+   "matiere-metal": "repeating-linear-gradient(90deg,rgba(255,255,255,0.05) 0 1px,rgba(0,0,0,0.04) 1px 3px),linear-gradient(100deg,#C99A55,#F3D392 45%,#C99A55)",
+   "matiere-metal-texte": "#1A0E04",
+   "matiere-satin": "linear-gradient(115deg,#230D30,#1E1027 38%,#230D30 62%,#1E1027)",
+   "matiere-pierre": "radial-gradient(120% 90% at 12% 8%,rgba(255,255,255,0.05),rgba(255,255,255,0) 60%),radial-gradient(90% 120% at 88% 92%,rgba(0,0,0,0.22),rgba(0,0,0,0) 55%),linear-gradient(#1E1027,#1E1027)",
+   "matiere-obsidienne": "linear-gradient(155deg,rgba(255,255,255,0.1),rgba(255,255,255,0) 28%),linear-gradient(#120A18,#120A18)"
   },
   "beauty": {
    "surface-page": "#29151B",
@@ -83,7 +89,11 @@
    "panel-line-from": "rgba(240,190,200,0.5)",
    "panel-line-to": "rgba(240,180,120,0.6)",
    "action-shine-from": "#F8CF97",
-   "action-shine-to": "#D9914F"
+   "action-shine-to": "#D9914F",
+   "verre-fume": "rgba(58,30,42,0.9)",
+   "matiere-satin": "linear-gradient(115deg,#43242E,#371C26 38%,#43242E 62%,#371C26)",
+   "matiere-pierre": "radial-gradient(120% 90% at 12% 8%,rgba(255,255,255,0.05),rgba(255,255,255,0) 60%),radial-gradient(90% 120% at 88% 92%,rgba(0,0,0,0.22),rgba(0,0,0,0) 55%),linear-gradient(#371C26,#371C26)",
+   "matiere-obsidienne": "linear-gradient(155deg,rgba(255,255,255,0.1),rgba(255,255,255,0) 28%),linear-gradient(#29151B,#29151B)"
   },
   "affilier": {
    "surface-page": "#0A0714",
@@ -112,7 +122,11 @@
    "panel-line-from": "rgba(176,120,190,0.45)",
    "panel-line-to": "rgba(233,176,96,0.65)",
    "action-shine-from": "#F9D58F",
-   "action-shine-to": "#D9953F"
+   "action-shine-to": "#D9953F",
+   "verre-fume": "rgba(28,16,30,0.9)",
+   "matiere-satin": "linear-gradient(115deg,#251621,#1A0F1B 38%,#251621 62%,#1A0F1B)",
+   "matiere-pierre": "radial-gradient(120% 90% at 12% 8%,rgba(255,255,255,0.05),rgba(255,255,255,0) 60%),radial-gradient(90% 120% at 88% 92%,rgba(0,0,0,0.22),rgba(0,0,0,0) 55%),linear-gradient(#1A0F1B,#1A0F1B)",
+   "matiere-obsidienne": "linear-gradient(155deg,rgba(255,255,255,0.1),rgba(255,255,255,0) 28%),linear-gradient(#0A0714,#0A0714)"
   },
   "workshop": {
    "surface-page": "#0A0714",
@@ -141,7 +155,11 @@
    "panel-line-from": "rgba(176,120,190,0.45)",
    "panel-line-to": "rgba(233,176,96,0.65)",
    "action-shine-from": "#F9D58F",
-   "action-shine-to": "#D9953F"
+   "action-shine-to": "#D9953F",
+   "verre-fume": "rgba(24,14,32,0.9)",
+   "matiere-satin": "linear-gradient(115deg,#201429,#150D1C 38%,#201429 62%,#150D1C)",
+   "matiere-pierre": "radial-gradient(120% 90% at 12% 8%,rgba(255,255,255,0.05),rgba(255,255,255,0) 60%),radial-gradient(90% 120% at 88% 92%,rgba(0,0,0,0.22),rgba(0,0,0,0) 55%),linear-gradient(#150D1C,#150D1C)",
+   "matiere-obsidienne": "linear-gradient(155deg,rgba(255,255,255,0.1),rgba(255,255,255,0) 28%),linear-gradient(#0A0714,#0A0714)"
   },
   "mobile": {}
  },
@@ -159,7 +177,13 @@
    "panel-line-from": "{border.default}",
    "panel-line-to": "{border.default}",
    "action-shine-from": "{color.champagne}",
-   "action-shine-to": "{color.champagne}"
+   "action-shine-to": "{color.champagne}",
+   "verre-fume": "rgba(36,35,38,0.9)",
+   "matiere-metal": "repeating-linear-gradient(90deg,rgba(255,255,255,0.05) 0 1px,rgba(0,0,0,0.04) 1px 3px),linear-gradient(100deg,{color.champagne},{color.cachemire} 45%,{color.champagne})",
+   "matiere-metal-texte": "{color.noir-imperial}",
+   "matiere-satin": "linear-gradient(115deg,{surface.overlay},{surface.raised} 38%,{surface.overlay} 62%,{surface.raised})",
+   "matiere-pierre": "radial-gradient(120% 90% at 12% 8%,rgba(255,255,255,0.05),rgba(255,255,255,0) 60%),radial-gradient(90% 120% at 88% 92%,rgba(0,0,0,0.22),rgba(0,0,0,0) 55%),linear-gradient({surface.raised},{surface.raised})",
+   "matiere-obsidienne": "linear-gradient(155deg,rgba(255,255,255,0.1),rgba(255,255,255,0) 28%),linear-gradient({surface.page},{surface.page})"
   }
  },
  "couleurs-mobile": {

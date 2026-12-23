@@ -12,7 +12,7 @@
   <script src="{% static 'js/nv3.js' %}" defer></script>
 </head>
 {% with nom_vue=request.resolver_match.url_name %}
-<body class="nv3 beauty{% if nom_vue == 'accueil' %} nv3-accueil{% endif %}{% if nom_vue == 'boutique' %} nv4-b02{% endif %}{% if nom_vue != 'boutique' and nom_vue != 'collection' and nom_vue != 'assistant' %} nv3-bas-flux{% endif %}{% if nom_vue == 'affilies' or nom_vue|slice:':8' == 'affilie_' %} nv3-affil{% endif %}" data-nv3-vue="{{ nom_vue }}" data-nv-plateforme="beauty">
+<body class="nv3 beauty{% if nom_vue == 'accueil' %} nv3-accueil{% endif %}{% if nom_vue == 'boutique' %} nv4-b02{% endif %}{% if nom_vue != 'boutique' and nom_vue != 'collection' and nom_vue != 'assistant' %} nv3-bas-flux{% endif %}{% if nom_vue == 'affilies' or nom_vue|slice:':8' == 'affilie_' %} nv3-affil{% endif %}" data-nv3-vue="{{ nom_vue }}" data-nv-plateforme="beauty"{% if theme_nv == "quiet" %} data-nv-theme="quiet"{% endif %}>
   {% include "includes/icones.html" %}
   <svg class="sr-only" aria-hidden="true" focusable="false"><defs>
     <symbol id="n-etincelle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
@@ -34,7 +34,7 @@
   <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>
   <div class="bandeau-reseau" role="status" data-reseau hidden>{% include "includes/icone.html" with nom="horsligne" %}<span><strong>{% translate "Connexion perdue." %}</strong> {% translate "Votre panier est conservé. Les achats et paiements reprendront au retour du réseau." %}</span><button class="btn btn--or" type="button" data-reseau-recharger>{% translate "Réessayer" %}</button></div>
   <header class="nv3-entete">
-    {% if bandeau_environnement %}<p class="nv3-env">{{ bandeau_environnement }} · {% translate "données fictives" %}</p>{% endif %}
+    {% if bandeau_environnement %}<p class="nv3-env">{{ bandeau_environnement }} · {% translate "données fictives" %} {% include "includes/etude.html" %}</p>{% endif %}
     {% if banniere %}<div class="nv3-banniere" role="region" aria-label="{% translate 'Annonce' %}">{% if banniere.lien %}<a href="{{ banniere.lien }}">{{ banniere.texte }}</a>{% else %}{{ banniere.texte }}{% endif %}</div>{% endif %}
     {% if nom_vue == 'accueil' %}
     <div class="nv4-pill" data-obj="B01-C002">

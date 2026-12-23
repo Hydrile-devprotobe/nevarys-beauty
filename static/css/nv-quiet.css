@@ -1,0 +1,33 @@
+/* E02-E — étude Quiet Luxury. Chargée seulement si NEVARYS_THEMES_ETUDE est actif (local, recette) : jamais en production.
+   Rattache les anciennes feuilles aux jetons --nv-* ; ne touche ni à l'ordre, ni aux textes, ni aux actions, ni aux photos. */
+body[data-nv-theme="quiet"][data-nv-plateforme]{
+  --nx-nocturne:var(--nv-surface-page);--nx-surface:var(--nv-surface-page);--nx-surface-basse:var(--nv-surface-page);
+  --nx-surface-1:var(--nv-surface-raised);--nx-surface-2:var(--nv-surface-raised);--nx-surface-3:var(--nv-surface-overlay);--nx-surface-4:var(--nv-surface-overlay);
+  --nx-imperial:var(--nv-surface-raised);--nx-prune:var(--nv-surface-overlay);--nx-carte:var(--nv-surface-raised);--papier:var(--nv-surface-page);--blanc:var(--nv-surface-raised);
+  --nx-or:var(--nv-text-accent);--nx-or-clair:var(--nv-color-cachemire);--nx-or-vif:var(--nv-text-accent);
+  --nx-magenta:var(--nv-surface-overlay);--nx-magenta-sombre:var(--nv-surface-overlay);--nx-magenta-clair:var(--nv-color-rose-poudre);
+  --nx-blanc-soyeux:var(--nv-text-primary);--nx-sur-variante:var(--nv-text-secondary);--nx-mauve:var(--nv-text-muted);--sourdine:var(--nv-text-muted);--texte-2:var(--nv-text-secondary);
+  --nx-contour:var(--nv-border-strong);--nx-bord-or:var(--nv-border-default);--nx-bord-or-faible:var(--nv-border-subtle);--nx-bord-or-fort:var(--nv-border-default);--bordure:var(--nv-border-default);--bordure-forte:var(--nv-border-strong);
+  --ok:var(--nv-status-success);--erreur:var(--nv-status-error);--attente:var(--nv-status-warning);--champ:var(--nv-surface-page);
+  --nv3-or-1:var(--nv-color-cachemire);--nv3-or-2:var(--nv-text-accent);--nv3-or-3:var(--nv-color-bronze);--nv3-or:var(--nv-text-accent);--nv3-ivoire:var(--nv-text-primary);--nv3-sourdine:var(--nv-text-secondary);
+  --nv3-fond:var(--nv-surface-page);--nv3-verre:var(--nv-verre-fume);--nv3-trait:var(--nv-border-default);
+  --nv4-fond:var(--nv-surface-page);--nv4-ivoire:var(--nv-text-primary);--nv4-or:var(--nv-text-accent);--nv4-or-clair:var(--nv-color-cachemire);--nv4-or-fonce:var(--nv-color-bronze);--nv4-trait:var(--nv-border-default);--nv4-verre:var(--nv-verre-fume);
+  --b2-ivoire:var(--nv-text-primary);--b2-or:var(--nv-text-accent);--b2-trait:var(--nv-border-default);--b2-verre:var(--nv-verre-fume);
+  --nw-or-1:var(--nv-color-cachemire);--nw-or-2:var(--nv-text-accent);--nw-or-3:var(--nv-color-bronze);--nw-fond:var(--nv-surface-page);--nw-lat:var(--nv-surface-page);--nw-vio:var(--nv-surface-overlay);--nw-vio-clair:var(--nv-platform-accent);--nw-trait:var(--nv-border-default);--nw-trait-f:var(--nv-border-subtle);
+  color:var(--nv-text-primary)}
+[data-nv-theme="quiet"][data-nv-plateforme]:is(*,#nv){background:var(--nv-surface-page)}
+[data-nv-theme="quiet"] :is(.nw-lateral,.nw-haut,.nv4-pill,.nv3-bas,.nv3-pied,.pied):is(*,#nv){background:var(--nv-surface-page)}
+[data-nv-theme="quiet"] :is(.nw-trophee,.nv3-decor){filter:saturate(.35) brightness(.85)}
+[data-nv-theme="quiet"] :is(.nw-item[aria-current="page"],.nw-groupe[open]>.nw-item){background:var(--nv-surface-raised);box-shadow:inset 0 0 0 1px var(--nv-border-default)}
+/* Surfaces dont le fond est écrit en dur dans les anciennes feuilles ; disparaît écran par écran quand ils passent aux jetons. */
+[data-nv-theme="quiet"] :is(.nv3-carte,.nv3-cat:not([aria-current]),.nv3-recherche,.nv3-tri,.nv3-pilule--menu,.reassurance,.nw .panneau,.indicateur,.nw-recherche,.nw-utilisateur,.nw-gw__carte,.nw-gw__equipes li):is(*,#nv){background:var(--nv-surface-raised);border-color:var(--nv-border-default)}
+[data-nv-theme="quiet"] .nv3-carte__visuel:is(*,#nv){background:var(--nv-surface-overlay)}
+[data-nv-theme="quiet"] .nw tr:is(*,#nv),[data-nv-theme="quiet"] .nv3-cat:is(*,#nv)::before{background-image:none}
+/* Quatre caractères : BEAUTY éditorial (titres amples), AFFILIER banque privée (chiffres), WORKSHOP exécutif (dense, argent). */
+[data-nv-theme="quiet"][data-nv-plateforme="beauty"]{--nv-font-display:var(--nv-font-accent-serif)}
+[data-nv-theme="quiet"][data-nv-plateforme="beauty"] :is(h1,.nv-titre--orne){font-weight:500;letter-spacing:.01em;text-wrap:balance}
+[data-nv-theme="quiet"][data-nv-plateforme="affilier"] :is(.nv-montant,.nv-tuile__valeur,td,dd){font-variant-numeric:tabular-nums lining-nums}
+[data-nv-theme="quiet"][data-nv-plateforme="workshop"] :is(.nv-panneau,.nv-tuile){border-radius:var(--nv-radius-s)}
+.nv-etude{min-height:24px;margin-inline-start:.5rem;padding:0 .625rem;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.nv-etude[aria-pressed="true"]{background:var(--nv-action-primary-bg);color:var(--nv-action-primary-fg)}
+.nv-etude:focus-visible{outline:2px solid var(--nv-border-focus);outline-offset:2px}

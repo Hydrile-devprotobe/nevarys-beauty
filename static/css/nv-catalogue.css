@@ -5,3 +5,5 @@
 .nv-catalogue p{margin:0}
 .nv-catalogue .nv-btn[aria-current]{background:var(--nv-action-primary-bg);color:var(--nv-action-primary-fg)}
 .nv-visuel{display:grid;place-items:center;min-height:7rem;border-radius:var(--nv-radius-m);background:var(--nv-surface-overlay);color:var(--nv-text-muted)}
+.nv-catalogue__matieres{display:grid;gap:var(--nv-space-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+.nv-catalogue__matieres h2{grid-column:1/-1}.nv-catalogue__matieres p{min-height:7rem}.nv-catalogue__matieres b{display:block}

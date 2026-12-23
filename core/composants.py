@@ -284,3 +284,11 @@ REGISTRE = tuple(
         ),
     )
 )
+
+MATIERES = (
+    ("metal", "Métal brossé", "Action principale et filets."),
+    ("verre", "Verre fumé", "Une seule surface flottante par vue."),
+    ("satin", "Satin", "Bandeau éditorial."),
+    ("pierre", "Pierre", "Surface de travail."),
+    ("obsidienne", "Obsidienne", "Fond de page mis en valeur."),
+)

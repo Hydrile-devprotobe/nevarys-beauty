@@ -120,4 +120,15 @@
 .nv-dialogue::backdrop{background:color-mix(in srgb,var(--nv-surface-page) 72%,transparent)}
 .nv-dialogue--tiroir{height:100dvh;max-height:none;margin-block:0;margin-inline:auto 0;border-radius:var(--nv-drawer-radius) 0 0 var(--nv-drawer-radius)}
 
+/* Matières (E02-E) : immobiles, une couleur pleine posée d'abord ; le verre n'est translucide que si le flou existe. */
+.nv-matiere{padding:var(--nv-space-5);border:1px solid var(--nv-border-default);border-radius:var(--nv-radius-l);background-color:var(--nv-surface-raised);color:var(--nv-text-primary)}
+.nv-matiere--metal{background-color:var(--nv-action-primary-bg);background-image:var(--nv-matiere-metal);color:var(--nv-matiere-metal-texte)}
+.nv-matiere--satin{background-image:var(--nv-matiere-satin)}
+.nv-matiere--pierre{background-image:var(--nv-matiere-pierre)}
+.nv-matiere--obsidienne{background-color:var(--nv-surface-page);background-image:var(--nv-matiere-obsidienne)}
+.nv-matiere--verre{background-color:var(--nv-surface-overlay)}
+@supports (backdrop-filter:blur(1px)){.nv-matiere--verre{background-color:var(--nv-verre-fume);backdrop-filter:blur(14px)}}
+@media (prefers-reduced-transparency:reduce){.nv-matiere--verre{background-color:var(--nv-surface-overlay);backdrop-filter:none}}
+@media (forced-colors:active){.nv-matiere{background-image:none;backdrop-filter:none;border-color:CanvasText}}
+
 @media (forced-colors:active){.nv-panneau,.nv-tuile,.nv-btn{border-color:CanvasText}.nv-menu a[aria-current="page"]{outline:2px solid Highlight}}

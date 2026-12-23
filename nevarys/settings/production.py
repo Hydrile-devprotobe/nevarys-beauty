@@ -12,6 +12,8 @@ from .base import *  # noqa: F403
 from .env import ajouter_alias_proprietaire, database_from_env, env, env_bool, env_int, env_list
 
 NEVARYS_ENV = env("NEVARYS_ENV", "production")
+# E02-E : variante d'étude Quiet Luxury, possible en recette seulement ; en production la variable est sans effet.
+NEVARYS_THEMES_ETUDE = NEVARYS_ENV == "recette" and env_bool("NEVARYS_THEMES_ETUDE", False)
 DEBUG = False
 
 _erreurs = []

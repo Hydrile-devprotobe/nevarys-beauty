@@ -254,6 +254,9 @@ NEVARYS_COD_SIMULATION = env_bool("NEVARYS_COD_SIMULATION", False)
 # E02-D : catalogue interne des composants (/composants/), sans donnée réelle. Activé seulement en local ; la production
 # ne lit aucune variable d'environnement pour ce réglage.
 NEVARYS_CATALOGUE_COMPOSANTS = False
+# E02-E : étude Quiet Luxury, au choix de la personne qui teste. Imperial Nocturne reste le thème par défaut.
+# La variante n'existe qu'en local et, sur demande explicite, en recette (voir production.py) — jamais en production.
+NEVARYS_THEMES_ETUDE = False
 # LOT 03 (B-15) : alertes internes par e-mail professionnel (file locale ; vide = aucun envoi). Aucune adresse inventée.
 NEVARYS_ALERTES_EMAIL = env("NEVARYS_ALERTES_EMAIL", "")
 NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES = env_int("NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES", 60)
