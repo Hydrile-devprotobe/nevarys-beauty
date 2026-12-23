@@ -53,7 +53,6 @@
 
 (commun) {
 	import tls-{$NEVARYS_TLS_MODE:acme}
-	import acces-{$NEVARYS_ACCES:restreint}
 	encode zstd gzip
 	request_body {
 		max_size 12MB
@@ -63,8 +62,12 @@
 		-Via
 	}
 
-	# Ordre explicite (route) : sondes bloquées, maintenance, puis Django.
+	# Ordre explicite (route) : accès, sondes bloquées, maintenance, puis Django.
 	route {
+		# EN PREMIER et DANS route : hors de route, Caddy exécute « respond » APRÈS route (donc après Django) et le
+		# mode restreint ne bloquait personne (défaut corrigé en E02-A, contrôlé par scripts/e02/verifier_acces_caddy.sh).
+		import acces-{$NEVARYS_ACCES:restreint}
+
 		# Sondes et métriques : réseau privé seulement (Docker, agent de supervision).
 		@internes path /healthz /readyz /metriques
 		respond @internes 404

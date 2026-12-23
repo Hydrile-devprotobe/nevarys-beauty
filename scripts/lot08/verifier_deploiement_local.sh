@@ -17,6 +17,7 @@ MANAGE=(uv run --frozen python manage.py)
 COMMUN=(DJANGO_SECRET_KEY="$CLE" NEVARYS_BEAUTY_HOST=boutique.recette-fictive.cm NEVARYS_WORKSHOP_HOST=atelier.recette-fictive.cm
   NOTCHPAY_PUBLIC_KEY=pk_fictive NOTCHPAY_HASH_KEY=hsk_fictive NEVARYS_MEDIA_STOCKAGE=media.stockage.StockageGCS
   NEVARYS_GCS_BUCKET_PRIVE=fictif-prive NEVARYS_GCS_BUCKET_PUBLIC=fictif-public NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE=1
+  NEVARYS_CLE_LIMITES="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')" NEVARYS_PROXIES_APPROUVES=10.89.17.10
   NEVARYS_ENV=production DJANGO_SETTINGS_MODULE=nevarys.settings.production)
 echo "1. migrations avec le rôle propriétaire"
 env DATABASE_URL="$PROP" DJANGO_SETTINGS_MODULE=nevarys.settings.local "${MANAGE[@]}" migrate --noinput -v0
