@@ -56,13 +56,6 @@ def _cle(portee, valeur):
     return hashlib.sha256(f"aff:{portee}:{valeur}".encode()).hexdigest()[:48]
 
 
-def limite_atteinte(portee, valeur, maximum, fenetre):
-    ligne = LimiteAffilie.objects.filter(cle=_cle(portee, valeur)).first()
-    if ligne is None or timezone.now() - ligne.debut > fenetre:
-        return False
-    return ligne.compteur >= maximum
-
-
 def compter(portee, valeur, fenetre):
     """Incrémente (verrou de ligne) en rouvrant la fenêtre si elle est échue ; retourne la nouvelle valeur."""
     cle = _cle(portee, valeur)
