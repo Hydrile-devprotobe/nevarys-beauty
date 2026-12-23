@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.http import Http404
-from django.shortcuts import redirect, render
+from django.shortcuts import render
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
@@ -12,7 +12,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from catalog import vitrine
 from catalog.models import marche_actif
-from core.pages import contexte_page
+from core.pages import contexte_page, retour_panier
 from core.reseau import ip_client
 from customers import services as comptes
 
@@ -27,19 +27,19 @@ def code(request):
     if request.POST.get("action") == "retirer":
         request.session.pop("code_promo", None)
         messages.info(request, _("Code retiré."))
-        return redirect("panier")
+        return retour_panier(request)
     saisi = (request.POST.get("code") or "").strip().upper()[:30]
     ip, fenetre = ip_client(request), timedelta(minutes=10)
     from django.conf import settings
 
     if not saisi:
         messages.error(request, _("Saisissez un code."))
-        return redirect("panier")
+        return retour_panier(request)
     if not comptes.consommer("promo-code", ip, settings.NEVARYS_PROMO_ESSAIS_CODE, fenetre).autorise:
         messages.error(request, _("Trop d'essais. Réessayez dans quelques minutes."))
-        return redirect("panier")
+        return retour_panier(request)
     request.session["code_promo"] = saisi  # l'évaluation du panier dit s'il est valable
-    return redirect("panier")
+    return retour_panier(request)
 
 
 @require_GET

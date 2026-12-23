@@ -10,7 +10,7 @@ const { BEAUTY, WORKSHOP, etat } = require('./session.js');
 const AXE = fs.readFileSync(process.env.AXE || require.resolve('axe-core/axe.min.js'), 'utf8');
 const ECRANS = JSON.parse(fs.readFileSync(path.join(__dirname, 'ecrans.json'), 'utf8'));
 const LARGEURS = (process.env.WIDTHS || '320,390,768,1024,1280,1440').split(',').map(Number);
-const CIBLE = { recherche: '[data-nv3=recherche]', filtres: '[data-nv3=filtres]', apercu: '[data-nv3=apercu]', sac: 'a[data-nv3=sac]' };
+const CIBLE = { recherche: '[data-nb=recherche]', filtres: '[data-nb=filtres]', apercu: '[data-nb=apercu]', sac: 'a[data-nb=sac]' };
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const ESPACES = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
 

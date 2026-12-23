@@ -1,78 +1,76 @@
-{% extends "storefront/base.html" %}{% load i18n catalogue %}
+{% extends "storefront/base.html" %}{% load i18n catalogue medias %}
 {% block titre %}{% translate "Livraison et paiement" %}{% endblock %}
 {% block contenu %}
-<ol class="etapes marge-haut" aria-label="{% translate 'Étapes' %}"><li class="fait">{% include "includes/icone.html" with nom="ok" taille="s" %}1. {% translate "Panier" %}</li><li aria-current="step">2. {% translate "Livraison et paiement" %}</li><li>3. {% translate "Suivi" %}</li></ol>
-<form method="post" class="colonnes-achat" novalidate data-commande>
+{% translate "Panier" as t_panier %}{% translate "Commande" as t_commande %}{% url 'panier' as u_panier %}{% include "nb/fil.html" with lien=u_panier lien_nom=t_panier ici=t_commande %}
+<form method="post" class="nb-commande" novalidate data-commande>
   {% csrf_token %}
-  <div>
-    <h1 class="titre-edito t-xl">{% translate "Livraison et paiement" %}</h1>
-    {% if client %}
-    <p class="texte-sourdine petit">{% blocktranslate with email=client.email %}Connecté avec {{ email }}. La commande sera ajoutée à votre compte. Tous les champs sont obligatoires sauf mention contraire.{% endblocktranslate %}</p>
-    {% if adresses_client %}<nav class="pile-s" aria-label="{% translate 'Mes adresses enregistrées' %}"><p class="legende">{% translate "Mes adresses" %}</p><div class="options options--cartes">{% for a in adresses_client %}<a class="option" href="?adresse={{ a.pk }}"><span>{{ a.libelle }}<small>{{ a.quartier }}, {{ a.zone.libelle }}</small></span></a>{% endfor %}</div></nav>{% endif %}
-    {% else %}
-    <p class="texte-sourdine petit">{% translate "Achat sans compte. Tous les champs sont obligatoires sauf mention contraire." %}</p>
-    <p class="ligne"><a class="btn btn--discret btn--compact" href="{% url 'compte_connexion' %}?suivant={% url 'commande' %}">{% translate "Se connecter" %}</a><a class="btn btn--discret btn--compact" href="{% url 'compte_inscription' %}">{% translate "Créer un compte" %}</a></p>
-    {% endif %}
-    {% if form.errors %}<div class="avis avis--erreur marge-haut" role="alert" tabindex="-1" id="resume-erreurs">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% blocktranslate count n=form.errors|length %}{{ n }} information à corriger{% plural %}{{ n }} informations à corriger{% endblocktranslate %}</strong><ul class="liste-erreurs">{% for champ in form %}{% for e in champ.errors %}<li><a href="#{{ champ.id_for_label }}">{{ e }}</a></li>{% endfor %}{% endfor %}{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul></div></div>{% endif %}
-    {% if avis_prix %}<div class="avis avis--attente marge-haut" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "Le prix a changé depuis l’affichage." %}</strong><p>{{ avis_prix }} {% translate "Aucun paiement n’a été lancé. Vérifiez le nouveau total puis validez à nouveau." %}</p></div></div>{% endif %}
-    <section class="bloc-etape" aria-labelledby="t-livraison">
-      <h2 id="t-livraison" class="titre-edito t-m"><span class="rang" aria-hidden="true">1</span>{% translate "Livraison" %}</h2>
-      <fieldset>
-        <legend class="legende">{{ form.zone.label }}</legend>
-        <div class="options options--cartes">{% for z in zones %}<label class="option"><input type="radio" name="zone" value="{{ z.slug }}" data-frais="{{ z.frais }}"{% if form.zone.value == z.slug %} checked{% endif %} required><span>{{ z.libelle }}<small>{{ z.frais|fcfa }} · {{ z.delai }}</small></span></label>{% endfor %}</div>
-        {% for e in form.zone.errors %}<p class="erreur-champ" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}
-      </fieldset>
-      <div class="champ">
-        <label for="id_quartier">{{ form.quartier.label }}</label>
-        <select id="id_quartier" name="quartier" class="saisie" required{% if form.quartier.errors %} aria-invalid="true" aria-describedby="err-quartier"{% endif %}>
-          <option value="">{% translate "Choisir un quartier desservi" %}</option>
-          {% for z in zones %}<optgroup label="{{ z.libelle }}" data-zone="{{ z.slug }}">{% for q in z.quartiers %}<option value="{{ q }}"{% if quartier_saisi == q %} selected{% endif %}>{{ q }}</option>{% endfor %}</optgroup>{% endfor %}
-          <option value="__autre"{% if quartier_saisi == "__autre" %} selected{% endif %}>{% translate "Mon quartier n’est pas dans la liste" %}</option>
-        </select>
-        {% for e in form.quartier.errors %}<p class="erreur-champ" id="err-quartier" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}
-      </div>
-      {% include "storefront/achat/_champ.html" with champ=form.repere facultatif=True %}
-      <div class="grille-champs deux">
-        {% include "storefront/achat/_champ.html" with champ=form.nom %}
-        <div class="champ">
+  <div class="nb-commande__tete">
+    <div><h1 class="nb-titre">{% translate "Commande express" %}</h1>
+    {% if client %}<p>{% blocktranslate with email=client.email %}Connecté avec {{ email }}. La commande sera ajoutée à votre compte.{% endblocktranslate %}</p>{% else %}<p>{% translate "Achat sans compte." %} <a href="{% url 'compte_connexion' %}?suivant={% url 'commande' %}">{% translate "Se connecter" %}</a> {% translate "ou" %} <a href="{% url 'compte_inscription' %}">{% translate "Créer un compte" %}</a></p>{% endif %}</div>
+    <ol class="nb-etapes" aria-label="{% translate 'Étapes' %}"><li aria-current="step"><b>1</b>{% translate "Livraison" %}</li><li><b>2</b>{% translate "Paiement" %}</li><li><b>3</b>{% translate "Confirmation" %}</li></ol>
+  </div>
+  <div class="nb-commande__pas">
+    {% if form.errors %}<div class="avis avis--erreur" role="alert" tabindex="-1" id="resume-erreurs">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% blocktranslate count n=form.errors|length %}{{ n }} information à corriger{% plural %}{{ n }} informations à corriger{% endblocktranslate %}</strong><ul class="liste-erreurs">{% for champ in form %}{% for e in champ.errors %}<li><a href="#{{ champ.id_for_label }}">{{ e }}</a></li>{% endfor %}{% endfor %}{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul></div></div>{% endif %}
+    {% if avis_prix %}<div class="avis avis--attente" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "Le prix a changé depuis l’affichage." %}</strong><p>{{ avis_prix }} {% translate "Aucun paiement n’a été lancé. Vérifiez le nouveau total puis validez à nouveau." %}</p></div></div>{% endif %}
+    <section class="nb-panneau nb-commande__infos" aria-labelledby="t-livraison">
+      <h2 id="t-livraison"><b aria-hidden="true">1</b>{% translate "Informations de livraison" %}</h2>
+      {% if adresses_client %}<nav class="nb-raccourcis" aria-label="{% translate 'Mes adresses enregistrées' %}">{% for a in adresses_client %}<a class="nb-pilule" href="?adresse={{ a.pk }}">{{ a.libelle }}<small>{{ a.quartier }}, {{ a.zone.libelle }}</small></a>{% endfor %}</nav>{% endif %}
+      <div class="nb-champs">
+        {% include "storefront/achat/_champ.html" with champ=form.nom icone="i-utilisateur" %}
+        <div class="champ"><svg class="ico-nv" aria-hidden="true"><use href="#i-telephone"/></svg>
           <label for="{{ form.telephone.id_for_label }}">{{ form.telephone.label }}</label>
-          <span class="aide" id="aide-tel">{{ form.telephone.help_text }}</span>
           <div class="prefixe"><span aria-hidden="true">+237</span><input id="{{ form.telephone.id_for_label }}" name="telephone" class="saisie" inputmode="tel" autocomplete="tel-national" maxlength="20" value="{{ form.telephone.value|default:'' }}" aria-describedby="aide-tel{% if form.telephone.errors %} err-tel{% endif %}"{% if form.telephone.errors %} aria-invalid="true"{% endif %} required></div>
+          <span class="aide" id="aide-tel">{{ form.telephone.help_text }}</span>
           {% for e in form.telephone.errors %}<p class="erreur-champ" id="err-tel" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}
         </div>
-      </div>
-      {% include "storefront/achat/_champ.html" with champ=form.email %}
-    </section>
-    <section class="bloc-etape" aria-labelledby="t-paiement">
-      <h2 id="t-paiement" class="titre-edito t-m"><span class="rang" aria-hidden="true">2</span>{% translate "Paiement" %}</h2>
-      <fieldset>
-        <legend class="legende">{{ form.operateur.label }}</legend>
-        <div class="options options--cartes">
-          <label class="option option--mtn"><input type="radio" name="operateur" value="mtn"{% if form.operateur.value != "orange" %} checked{% endif %}><span><span class="marque-op marque-op--mtn" aria-hidden="true">MTN</span>MTN MoMo<small>{% translate "Validation sur votre téléphone MTN" %}</small></span></label>
-          <label class="option option--orange"><input type="radio" name="operateur" value="orange"{% if form.operateur.value == "orange" %} checked{% endif %}><span><span class="marque-op marque-op--orange" aria-hidden="true">OM</span>Orange Money<small>{% translate "Validation sur votre téléphone Orange" %}</small></span></label>
+        <div class="champ"><svg class="ico-nv" aria-hidden="true"><use href="#i-boutique"/></svg>
+          <label for="id_quartier">{{ form.quartier.label }}</label>
+          <select id="id_quartier" name="quartier" class="saisie" required{% if form.quartier.errors %} aria-invalid="true" aria-describedby="err-quartier"{% endif %}>
+            <option value="">{% translate "Choisir un quartier desservi" %}</option>
+            {% for z in zones %}<optgroup label="{{ z.libelle }}" data-zone="{{ z.slug }}">{% for q in z.quartiers %}<option value="{{ q }}"{% if quartier_saisi == q %} selected{% endif %}>{{ q }}</option>{% endfor %}</optgroup>{% endfor %}
+            <option value="__autre"{% if quartier_saisi == "__autre" %} selected{% endif %}>{% translate "Mon quartier n’est pas dans la liste" %}</option>
+          </select>
+          {% for e in form.quartier.errors %}<p class="erreur-champ" id="err-quartier" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}
         </div>
-      </fieldset>
-      <p class="mention-securite">{% include "includes/icone.html" with nom="bouclier" %}<span>{% translate "Vous serez redirigé vers la page sécurisée de notre prestataire de paiement pour saisir le numéro du compte Mobile Money à débiter et valider sur votre téléphone." %} <strong>{% translate "NÉVARYS ne demande jamais votre code secret." %}</strong></span></p>
-      {% if simulation %}<div class="avis avis--info">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Recette : paiement simulé, aucun montant ne sera débité. Utilisez des coordonnées fictives." %}</div></div>{% endif %}
+        {% include "storefront/achat/_champ.html" with champ=form.repere facultatif=True icone="i-suivi" %}
+        <div class="nb-champs__large">{% include "storefront/achat/_champ.html" with champ=form.email icone="n-bulle" %}</div>
+      </div>
+    </section>
+    <section class="nb-panneau nb-commande__mode" aria-labelledby="t-mode">
+      <h2 id="t-mode"><b aria-hidden="true">2</b>{{ form.zone.label }}</h2>
+      <fieldset><legend class="sr-only">{{ form.zone.label }}</legend>
+        <div class="nb-choix">{% for z in zones %}<label><input type="radio" name="zone" value="{{ z.slug }}" data-frais="{{ z.frais }}"{% if form.zone.value == z.slug %} checked{% endif %} required><span><svg class="ico-nv" aria-hidden="true"><use href="#i-camion"/></svg><b>{{ z.libelle }}<small>{% translate "Livraison en" %} {{ z.delai }}</small></b><i class="nb-pilule num">{{ z.frais|fcfa }}</i></span></label>{% endfor %}</div>
+        {% for e in form.zone.errors %}<p class="erreur-champ" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}</fieldset>
+    </section>
+    <section class="nb-panneau nb-commande__paiement" aria-labelledby="t-paiement">
+      <h2 id="t-paiement"><b aria-hidden="true">3</b>{% translate "Paiement" %}</h2>
+      <fieldset><legend class="sr-only">{{ form.operateur.label }}</legend>
+        <div class="nb-choix nb-choix--deux">
+          <label><input type="radio" name="operateur" value="mtn"{% if form.operateur.value != "orange" %} checked{% endif %}><span><span class="marque-op marque-op--mtn" aria-hidden="true">MTN</span><b>MTN MoMo<small>{% translate "Validation sur votre téléphone MTN" %}</small></b></span></label>
+          <label><input type="radio" name="operateur" value="orange"{% if form.operateur.value == "orange" %} checked{% endif %}><span><span class="marque-op marque-op--orange" aria-hidden="true">OM</span><b>Orange Money<small>{% translate "Validation sur votre téléphone Orange" %}</small></b></span></label>
+        </div></fieldset>
+      <p class="nb-note"><svg class="ico-nv" aria-hidden="true"><use href="#i-bouclier"/></svg><span>{% translate "Vous saisissez le numéro à débiter sur la page sécurisée de notre prestataire, puis vous validez sur votre téléphone." %} <strong>{% translate "NÉVARYS ne demande jamais votre code secret." %}</strong></span></p>
+      {% if simulation %}<p class="nb-note nb-note--info"><svg class="ico-nv" aria-hidden="true"><use href="#n-bulle"/></svg><span>{% translate "Recette : paiement simulé, aucun montant ne sera débité. Utilisez des coordonnées fictives." %}</span></p>{% endif %}
       <div class="champ"><label class="case">{{ form.cgv }} <span>{% translate "J’accepte les" %} <a href="{% url 'aide' %}" target="_blank" rel="noopener">{% translate "conditions de vente et la politique de retours" %}</a>.</span></label>{% for e in form.cgv.errors %}<p class="erreur-champ" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}</div>
     </section>
   </div>
-  <aside class="recap" aria-labelledby="t-recap">
-    <h2 id="t-recap" class="titre-edito t-m">{% translate "Votre commande" %}</h2>
-    <ul class="petit liste-recap">{% for lg in lignes %}<li class="ligne-entre"><span>{{ lg.quantite }} × {{ lg.produit.nom }} <span class="texte-sourdine">{{ lg.variante.libelle }}</span></span><span class="num">{{ lg.total|fcfa }}</span></li>{% endfor %}</ul>
-    <dl>
+  <aside class="nb-panneau nb-recap" aria-labelledby="t-recap">
+    <h2 id="t-recap">{% translate "Votre commande" %}</h2>
+    <ul class="nb-recap__lignes">{% for lg in lignes %}<li><span class="nb-ligne__visuel" aria-hidden="true">{% image_media lg.produit.images.all.0.media tailles="72px" alt="" %}</span><span><b>{{ lg.produit.nom }}</b><small>{{ lg.variante.libelle }} · {% translate "Quantité" %} {{ lg.quantite }}</small></span><strong class="num">{{ lg.total|fcfa }}</strong></li>{% endfor %}</ul>
+    <p class="nb-recap__modifier"><a class="nv-lien" href="{% url 'panier' %}">{% translate "Modifier le panier ou ajouter un code" %}</a></p>
+    <dl class="nb-totaux">
       <div><dt>{% translate "Sous-total" %}</dt><dd class="num" data-sous-total="{{ sous_total_net }}" data-carte="{{ carte_solde }}">{{ sous_total|fcfa }}</dd></div>
-      {% for promo, montant in evaluation.appliquees %}<div><dt>{{ promo.nom }}</dt><dd class="num remise">−{{ montant|fcfa }}</dd></div>{% endfor %}
-      {% if carte and not carte_erreur %}<div><dt>{% translate "Carte cadeau" %} ({{ carte.code_masque }})</dt><dd class="num remise">−{{ carte_montant|fcfa }}</dd></div>{% endif %}
+      {% for promo, montant in evaluation.appliquees %}<div class="remise"><dt>{{ promo.nom }}</dt><dd class="num">−{{ montant|fcfa }}</dd></div>{% endfor %}
+      {% if carte and not carte_erreur %}<div class="remise"><dt>{% translate "Carte cadeau" %} ({{ carte.code_masque }})</dt><dd class="num">−{{ carte_montant|fcfa }}</dd></div>{% endif %}
       <div><dt>{% translate "Livraison" %}</dt><dd class="num" data-frais>{% if frais is not None %}{{ frais|fcfa }}{% else %}{% translate "Choisissez une ville" %}{% endif %}</dd></div>
       <div class="total"><dt>{% translate "Total à payer" %}</dt><dd class="num" data-total aria-live="polite">{{ total|fcfa }}</dd></div>
     </dl>
     <input type="hidden" name="total_attendu" value="{% if frais is not None %}{{ total }}{% endif %}" data-total-attendu>
-    <div class="barre-achat">
-      <div class="resume"><strong class="num" data-total>{{ total|fcfa }}</strong><span>{% translate "Livraison incluse si la ville est choisie" %}</span></div>
-      <button class="btn" type="submit">{% translate "Payer par Mobile Money" %}</button>
-    </div>
-    <p class="tres-petit texte-sourdine">{% blocktranslate %}Le stock est réservé dès le lancement du paiement. Vous pourrez revenir au suivi de la commande à tout moment, même après avoir quitté la page.{% endblocktranslate %}</p>
+    <p class="nb-sac__info"><svg class="ico-nv" aria-hidden="true"><use href="#i-info"/></svg><span>{% translate "Le stock est réservé dès le lancement du paiement. Vous pourrez revenir au suivi à tout moment." %}</span></p>
+    <button class="nv-btn nv-btn--or nb-payer" type="submit"><svg class="ico-nv" aria-hidden="true"><use href="#i-cadenas"/></svg>{% translate "Payer par Mobile Money" %}</button>
+    {% include "nb/assurances.html" %}
   </aside>
+  <div class="nb-commande__scene" aria-hidden="true"></div>
+  <a class="nb-pilule nb-retour" href="{% url 'boutique' %}"><svg class="ico-nv nb-chevron--g" aria-hidden="true"><use href="#n-chevron"/></svg>{% translate "Retour à la boutique" %}</a>
 </form>
 {% endblock %}

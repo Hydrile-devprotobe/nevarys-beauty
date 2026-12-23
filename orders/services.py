@@ -247,6 +247,19 @@ def lignes_du_panier(panier, marche):
     return resultat
 
 
+def etapes_livraison(commande):
+    """Quatre étapes lisibles d'une commande payée : [(libellé, "fait" | "actuel" | "")]. Vide si elle n'avance pas."""
+    if commande.statut_paiement != StatutPaiement.PAYE or commande.annulee_le or commande.numerique:
+        return []
+    rang = {"aucune": 1, "a_preparer": 1, "en_preparation": 1, "expediee": 2, "livree": 4}.get(
+        commande.statut_logistique
+    )
+    if rang is None:  # bloquée ou retournée : le statut exact est affiché à la place des étapes
+        return []
+    libelles = (_("Confirmée"), _("Préparation"), _("En livraison"), _("Livrée"))
+    return [(nom, "fait" if i < rang else "actuel" if i == rang else "") for i, nom in enumerate(libelles)]
+
+
 def restaurer_panier(session, commande):
     """Après un refus ou une expiration : le panier reprend les lignes figées."""
     panier = panier_de_session(session, creer=True)

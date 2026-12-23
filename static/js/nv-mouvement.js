@@ -35,7 +35,7 @@
   };
 
   // Profondeur au pointeur : visuel principal d'une fiche ou de l'accueil. Rien au clavier, rien au toucher.
-  document.querySelectorAll(".ouverture-visuel, .fiche .galerie > .visuel, .fiche .galerie > .visuel-bouton").forEach((cible) => {
+  document.querySelectorAll(".ouverture-visuel, .nb-galerie__scene > .visuel").forEach((cible) => {
     let cadre = 0;
     cible.classList.add("nv-incline");
     cible.addEventListener("pointerenter", surveiller, { once: true });

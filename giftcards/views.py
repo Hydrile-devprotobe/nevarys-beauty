@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
-from core.pages import contexte_page
+from core.pages import contexte_page, retour_panier
 from core.reseau import ip_client
 from customers import services as comptes
 from customers.views import _page, connexion_requise
@@ -114,17 +114,17 @@ def panier_carte(request):
     """Ajoute ou retire la carte cadeau du panier. Les essais sont limités par adresse IP."""
     if request.POST.get("action") == "retirer":
         request.session.pop("carte_cadeau", None)
-        return redirect("panier")
+        return retour_panier(request)
     saisi = (request.POST.get("code") or "").strip().upper()[:24]
     ip, fenetre = ip_client(request), timedelta(hours=1)
     if not saisi:
         request.session.pop("carte_cadeau", None)
-        return redirect("panier")
+        return retour_panier(request)
     if not comptes.consommer("carte-code", ip, settings.NEVARYS_CARTE_ESSAIS_CODE, fenetre).autorise:
         messages.error(request, _("Trop d'essais. Réessayez dans une heure."))
-        return redirect("panier")
+        return retour_panier(request)
     request.session["carte_cadeau"] = saisi  # l'évaluation du panier dit si elle est utilisable
-    return redirect("panier")
+    return retour_panier(request)
 
 
 def _contexte_compte(request):

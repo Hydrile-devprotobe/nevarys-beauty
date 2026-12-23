@@ -10,21 +10,22 @@ const ECRANS = JSON.parse(fs.readFileSync(process.env.ECRANS || path.join(__dirn
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 const LARGEURS = (process.env.WIDTHS || '').split(',').filter(Boolean).map(Number);
 const HAUT = { 1440: 900, 1280: 800, 1024: 768, 768: 1024, 390: 844, 320: 568 };
-const CIBLE = { recherche: '[data-nv3=recherche]', filtres: '[data-nv3=filtres]', apercu: '[data-nv3=apercu]', sac: 'a[data-nv3=sac]' };
+const CIBLE = { recherche: '[data-nb=recherche]', filtres: '[data-nb=filtres]', apercu: '[data-nb=apercu]', sac: 'a[data-nb=sac]' };
 
 async function preparer(p, e) {
+  for (const u of e.avant || []) await p.goto((e.hote === 'workshop' ? WORKSHOP : BEAUTY) + u); // état de session (recherches récentes)
   const r = await p.goto((e.hote === 'workshop' ? WORKSHOP : BEAUTY) + e.url, { waitUntil: 'load' });
   // Bandeau « LOCAL » : propre à l'environnement de recette, absent en production et des maquettes (documenté).
-  if (process.env.BANDEAU !== '1') await p.evaluate(() => { const f = new CSSStyleSheet(); f.replaceSync('.nv3-env,.bandeau-env,.w-env,.nv-etude{display:none!important}'); document.adoptedStyleSheets = [f]; });
+  if (process.env.BANDEAU !== '1') await p.evaluate(() => { const f = new CSSStyleSheet(); f.replaceSync('.nb-env,.bandeau-env,.w-env,.nv-etude{display:none!important}'); document.adoptedStyleSheets = [f]; });
   await p.evaluate(() => document.fonts.ready);
   if (e.action) {
-    const c = p.locator(CIBLE[e.action]).first();
+    const c = p.locator(e.cible || CIBLE[e.action]).first();
     if (e.action === 'apercu') await c.focus();
     await c.click({ force: true });
     await p.waitForSelector('dialog[open]', { timeout: 5000 });
     await p.waitForLoadState('networkidle');
   }
-  if (e.saisie) await p.fill(e.saisie[0], e.saisie[1]);
+  if (e.saisie) { await p.fill(e.saisie[0], e.saisie[1]); await p.waitForTimeout(400); await p.waitForLoadState('networkidle'); }
   await p.waitForTimeout(700);
   return r ? r.status() : 0;
 }

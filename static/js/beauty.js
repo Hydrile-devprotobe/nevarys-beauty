@@ -39,6 +39,11 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   formulaire.addEventListener("change", (evenement) => {
     if (evenement.target.name === "zone") { quartier.value = ""; appliquer(); }
+    if (evenement.target === quartier) { // un quartier choisi en premier désigne sa zone
+      const groupe = quartier.selectedOptions[0]?.closest("optgroup");
+      const zone = groupe && formulaire.querySelector(`input[name="zone"][value="${CSS.escape(groupe.dataset.zone)}"]`);
+      if (zone && !zone.checked) { zone.checked = true; appliquer(); }
+    }
   });
   appliquer();
   document.getElementById("resume-erreurs")?.focus();
@@ -62,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
 (() => {
   const galerie = document.querySelector(".galerie");
   if (!galerie || typeof HTMLDialogElement === "undefined") return;
-  const images = [...galerie.querySelectorAll("img")];
+  const images = [...galerie.querySelectorAll(".visuel img")];
   if (!images.length) return;
   const grande = (img) => {
     const candidats = (img.getAttribute("srcset") || "").split(",").map((c) => c.trim().split(/\s+/)).filter((c) => c[0]);

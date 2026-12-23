@@ -1,0 +1,14 @@
+{% load i18n medias catalogue %}<div class="nb-apercu__contenu" data-adresse="{% url 'produit_apercu' produit.slug %}">
+  <header class="nb-apercu__tete"><svg class="ico-nv" aria-hidden="true"><use href="#i-oeil"/></svg><h2 id="t-apercu">{% translate "Aperçu rapide immersif" %}</h2><a class="nv-lien" href="{% url 'produit' produit.slug %}">{% translate "Voir la fiche complète" %} <svg class="ico-nv" aria-hidden="true"><use href="#n-fleche"/></svg></a><button type="button" class="nb-fermer" data-nb-ferme><svg class="ico-nv" aria-hidden="true"><use href="#i-fermer"/></svg><span class="sr-only">{% translate "Fermer l’aperçu" %}</span></button></header>
+  <article class="nb-fiche nb-fiche--rapide">
+    <div class="nb-fiche__media">{% include "nb/galerie.html" with prefixe="r-" %}</div>
+    <div class="nb-fiche__infos">
+      {% include "nb/entete_fiche.html" %}
+      <p class="nb-fiche__accroche">{{ produit.accroche }}</p>
+      {% include "nb/prix.html" %}
+      {% include "nb/notes.html" %}
+      {% url 'produit' produit.slug as adresse_fiche %}{% include "nb/achat.html" with action_variante=adresse_fiche %}
+    </div>
+  </article>
+  {% include "nb/assurances.html" %}
+</div>

@@ -103,5 +103,35 @@ def resume(produit):
     return moyenne, n
 
 
+def noter(produits):
+    """Pose nb_avis et note_moyenne (None sous le minimum) sur une liste de produits, en une seule requête."""
+    produits = list(produits)
+    lignes = (
+        Avis.objects.filter(produit__in=produits, statut=StatutAvis.PUBLIE)
+        .values("produit_id")
+        .annotate(m=Avg("note"), n=Count("id"))
+        .order_by()
+    )
+    resumes = {ligne["produit_id"]: ligne for ligne in lignes}
+    for p in produits:
+        ligne = resumes.get(p.pk)
+        p.nb_avis = ligne["n"] if ligne else 0
+        p.note_moyenne = round(ligne["m"], 1) if p.nb_avis >= settings.NEVARYS_AVIS_MINIMUM_MOYENNE else None
+        p.note_etoiles = round(p.note_moyenne) if p.note_moyenne else 0
+    return produits
+
+
+def produits_bien_notes(minimum):
+    """Identifiants des produits dont la moyenne est affichée (assez d'avis) et atteint le minimum demandé."""
+    return list(
+        Avis.objects.filter(statut=StatutAvis.PUBLIE)
+        .values("produit_id")
+        .annotate(m=Avg("note"), n=Count("id"))
+        .filter(n__gte=settings.NEVARYS_AVIS_MINIMUM_MOYENNE, m__gte=minimum)
+        .order_by()
+        .values_list("produit_id", flat=True)
+    )
+
+
 def publies(produit, limite=20):
     return list(Avis.objects.filter(produit=produit, statut=StatutAvis.PUBLIE)[:limite])

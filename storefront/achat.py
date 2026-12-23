@@ -18,6 +18,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from catalog.models import Variante, ZoneLivraison, marche_actif
+from core.pages import retour_panier
 from core.reseau import ip_client
 from customers import limitation
 from giftcards import services as cartes
@@ -84,9 +85,10 @@ def panier(request):
     bloquant = any(not lg["vendable"] or lg["disponible"] < lg["quantite"] for lg in lignes)
     evaluation = _evaluer_promotions(request, lignes)
     carte_panier, carte_montant, carte_erreur = _evaluer_carte(request, sous_total - evaluation.remise)
+    fenetre = request.GET.get("fenetre") == "1"  # même contenu, sans la page autour (tiroir du panier)
     return render(
         request,
-        "storefront/achat/panier.html",
+        "storefront/achat/_sac.html" if fenetre else "storefront/achat/panier.html",
         {
             **_contexte(request),
             "lignes": lignes,
@@ -118,6 +120,15 @@ def _page_produit(produit):
     return reverse("produit", args=[produit.slug])
 
 
+def _quantite_demandee(request, variante):
+    """Quantité saisie, ramenée entre 1 et le stock disponible (le panier et la commande revérifient)."""
+    try:
+        voulue = int(request.POST.get("quantite", 1))
+    except ValueError:
+        voulue = 1
+    return max(1, min(voulue, commandes.QUANTITE_MAX, variante.disponible))
+
+
 @require_POST
 def panier_ajouter(request):
     marche = marche_actif()
@@ -128,6 +139,8 @@ def panier_ajouter(request):
         raise Http404
     if variante.disponible < 1:
         messages.error(request, _("Cet article est en rupture de stock."))
+        if request.POST.get("fenetre") == "1":
+            return retour_panier(request)
         return redirect("produit", slug=variante.produit.slug)
     selection = [x for x in request.POST.getlist("selection") if x][:20]
     personnalisation = {
@@ -143,11 +156,12 @@ def panier_ajouter(request):
     commandes.ajouter_au_panier(
         commandes.panier_de_session(request.session, creer=True),
         variante,
+        quantite=_quantite_demandee(request, variante),
         selection=selection,
         personnalisation=personnalisation,
     )
     messages.success(request, _("%(p)s ajouté au panier.") % {"p": variante.produit.nom})
-    return redirect("panier")
+    return redirect("commande") if request.POST.get("suite") == "commande" else retour_panier(request)
 
 
 @require_POST
@@ -162,7 +176,7 @@ def panier_modifier(request):
             else:
                 ligne.quantite = max(1, min(commandes.QUANTITE_MAX, ligne.quantite + (1 if action == "plus" else -1)))
                 ligne.save(update_fields=["quantite"])
-    return redirect("panier")
+    return retour_panier(request)
 
 
 # --- Livraison et paiement --------------------------------------------------------

@@ -21,7 +21,7 @@ from catalog.models import Produit, marche_actif
 from core.pages import contexte_page
 from core.reseau import ip_client
 from operations.models import AuditEvent, journaliser
-from orders.services import jeton_de
+from orders.services import etapes_livraison, jeton_de
 
 from . import services
 from .forms import (
@@ -310,20 +310,38 @@ def reinitialisation(request):
 # --- Espace client ---------------------------------------------------------------------------------------
 
 
+def _fidelite(client):
+    """Points et niveau réels ; None tant que le programme n'est pas ouvert commercialement."""
+    from loyalty import services as fidelite
+    from loyalty.models import ParametresFidelite
+
+    if not ParametresFidelite.charger().actif:
+        return None
+    return {"points": fidelite.solde(client), **fidelite.progression(client)}
+
+
 @connexion_requise
 @require_http_methods(["GET"])
 def tableau(request):
     client = request.client
     commandes = client.commandes.order_by("-cree_le")
+    derniere = commandes.prefetch_related("lignes__variante__produit__images__media").first()
+    favoris = client.favoris.values_list("produit_id", flat=True)
+    abonnements = client.abonnements.filter(statut__in=["actif", "suspendu"]).select_related("formule__box")
     return _page(
         request,
         "customers/tableau.html",
         {
             "titre_page": _("Mon compte"),
-            "dernieres": list(commandes[:3]),
+            "derniere": derniere,
+            "derniere_jeton": jeton_de(derniere) if derniere else "",
+            "derniere_etapes": etapes_livraison(derniere) if derniere else [],
             "nb_commandes": commandes.count(),
-            "nb_adresses": client.adresses.count(),
-            "nb_favoris": client.favoris.count(),
+            "nb_favoris": len(favoris),
+            "nb_abonnements": abonnements.count(),
+            "abonnement": abonnements.order_by("prochaine_echeance", "pk").first(),
+            "favoris": list(vitrine.produits(marche_actif()).filter(pk__in=favoris)[:3]),
+            "fidelite": _fidelite(client),
             "section": "tableau",
         },
     )

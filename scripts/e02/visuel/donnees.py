@@ -18,11 +18,12 @@ from django.utils import timezone
 from accounts.roles import DIRECTION, FINANCE
 from accounts.tests.outils import creer_compte
 from affiliation.models import Affilie, LienAffilie, SecondFacteurAffilie
-from catalog.models import Marche, Variante, ZoneLivraison
+from boxes.models import Abonnement, FormuleAbonnement
+from catalog.models import Marche, Produit, Variante, ZoneLivraison
 from commissions import services as ledger
 from commissions.models import RegleCommission
 from commissions.tests.outils import programme, regle, vente
-from customers.models import Client
+from customers.models import Client, Favori
 from orders import services as commandes
 from payments import services as paiements
 from payments.tests.outils import prestataire_repond
@@ -98,6 +99,25 @@ Promotion.objects.filter(slug="flash-audit").update(statut="brouillon")
 Banniere.objects.filter(texte__startswith="Vente flash d'audit").update(actif=False)
 
 client = Client.objects.get(email="audit-client@example.com")
+# B05 : trois favoris, une commande payée en cours de livraison et une formule de Box, comme sur la maquette.
+publies = Produit.objects.filter(statut="publie", nature="simple").order_by("nom")
+for p_fav in [p for p in publies if p.images.exists()][:3]:
+    Favori.objects.get_or_create(client=client, produit=p_fav)
+if not client.commandes.exists():
+    vendables = [
+        v for v in Variante.objects.filter(actif=True, produit__in=publies) if v.disponible > 3 and not v.est_composee
+    ]
+    coord = commandes.Coordonnees(client.nom_affiche, "+237699000099", client.email, zone.slug, "Akwa", "")
+    lignes = [commandes.LigneDemandee(v.sku, 1) for v in vendables[:2]]
+    c = commandes.creer_commande(marche, lignes, coord, "mtn", "web", fournisseur="simule", cgv=True)
+    prestataire_repond(paiements.initier(c.tentatives.get()), "complete")
+    type(c).objects.filter(pk=c.pk).update(client=client, statut_logistique="expediee")
+formule = FormuleAbonnement.objects.filter(actif=True).first()
+if formule and not client.abonnements.exists():
+    Abonnement.objects.create(
+        client=client, formule=formule, statut="actif", nom=client.nom_affiche, telephone="+237699000099",
+        zone=zone, quartier="Akwa", operateur="mtn", prochaine_echeance=(maintenant + timedelta(days=21)).date(),
+    )  # fmt: skip
 d["client_email"] = client.email
 d["lien_affilie"] = LienAffilie.objects.filter(affilie=affilie).values_list("code", flat=True).first()
 F.write_text(json.dumps(d))

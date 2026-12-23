@@ -92,7 +92,7 @@
     {"nom": "information", "sel": ".nb-concierge__info", "boite": [854, 828, 356, 200]},
     {"nom": "navigation basse", "sel": ".nb-nav", "boite": [196, 1175, 837, 87]}
   ]},
-  "B07": {"hote": "beauty", "url": "/boutique/", "profil": "anonyme", "taille": [1122, 1402], "action": "recherche", "zones": [
+  "B07": {"hote": "beauty", "url": "/boutique/", "profil": "panier", "taille": [1122, 1402], "action": "recherche", "avant": ["/recherche/?q=eau%20de%20parfum", "/recherche/?q=parfum%20oud", "/recherche/?q=vanille%20candy", "/recherche/?q=afnan%209%20pm"], "saisie": ["#spot-q", "lattafa"], "zones": [
     {"nom": "fenêtre", "sel": ".nb-spot", "boite": [114, 93, 903, 1186]},
     {"nom": "titre", "sel": ".nb-spot__titre", "boite": [372, 122, 392, 67]},
     {"nom": "fermer", "sel": ".nb-spot .nb-fermer", "boite": [949, 110, 47, 47]},
@@ -115,7 +115,7 @@
     {"nom": "produits", "sel": ".nb-grille>li", "boite": [524, 574, 679, 499], "tous": true},
     {"nom": "navigation basse", "sel": ".nb-nav", "boite": [196, 1175, 837, 87]}
   ]},
-  "B09": {"hote": "beauty", "url": "/boutique/", "profil": "anonyme", "taille": [1224, 1285], "action": "apercu", "zones": [
+  "B09": {"hote": "beauty", "url": "/boutique/", "profil": "anonyme", "taille": [1224, 1285], "cible": "[data-nb=apercu][href*=ama-fac-suger]", "action": "apercu", "zones": [
     {"nom": "fenêtre", "sel": ".nb-apercu", "boite": [39, 181, 1151, 860]},
     {"nom": "titre", "sel": ".nb-apercu__tete h2", "boite": [84, 205, 339, 36]},
     {"nom": "fermer", "sel": ".nb-apercu .nb-fermer", "boite": [1117, 195, 55, 55]},
