@@ -85,6 +85,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "core.middleware.OctetNulMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "customers.middleware.ClientMiddleware",
     "affiliation.middleware.AffilieMiddleware",

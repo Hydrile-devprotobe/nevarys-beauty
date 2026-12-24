@@ -392,3 +392,10 @@ R-124 NOUVEAU V02  Compteurs d'échecs de connexion et de mot de passe : contrô
 R-125 NOUVEAU V02  Interpréteur CPython de l'image et bibliothèques embarquées des roues (psycopg_binary, pillow) : suivis par aucun des contrôles actuels.
 R-113 MIS À JOUR V02  Garde automatique ajoutée : core/tests/test_dependances.py échoue si ImageMath est utilisé.
 R-120 MIS À JOUR V02  120 failles avec verdict (docs/e02/partie01_v02/FAILLES_DEBIAN12.csv) : 3 non exclues (CVE-2026-95619 et -102010 élevées, -114691 moyenne), ouvertes aussi en Debian 13. Aucune mise à jour disponible ne les retire.
+R-118 CORRIGÉ P02  Passerelle WORKSHOP recomposée d'après W01 : aucun texte superposé ni débordement de 320 à 1440 px (docs/e02/partie02_v01, phase I).
+R-122 CORRIGÉ P02  Accueil WORKSHOP : aucun débordement à 320 px avec l'espacement de texte WCAG 1.4.12.
+R-126 NOUVEAU P02  Polices de BEAUTY : 63 Ko sur B02 à B10 et 171 Ko sur B01, pour un budget de 60 Ko. Allègement possible seulement avec un outil à installer : décision P2-02.
+R-127 NOUVEAU P02  Fidélité aux maquettes mesurée, non parfaite : mise en page conforme (120 zones sur 120 dans BEAUTY, une zone sous le seuil dans WORKSHOP), rendu au pixel différent là où les données réelles remplacent les données dessinées. Seule la validation du propriétaire vaut acceptation d'un écran.
+R-128 NOUVEAU P02  Application mobile vérifiée sur export web dans Chromium et par assemblage du bundle Android : ni appareil réel, ni simulateur, ni lecteur d'écran réel (suite de R-116, B-37 ; phase E03-D).
+R-129 NOUVEAU P02  Aucune CI distante sur les commits de la partie 02 (B-39) : contrôles équivalents exécutés localement seulement, par le coordinateur.
+R-130 NOUVEAU P02  Relectures de la partie 02 faites par le coordinateur : elles ne sont pas indépendantes. Revue indépendante et test d'intrusion restent dus en E03.

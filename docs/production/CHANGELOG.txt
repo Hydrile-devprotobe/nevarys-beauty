@@ -161,3 +161,12 @@ LOT E02 PARTIE 01 V02 (2026-12-23)
   ~ modules déplacés de core vers storefront et customers sans changement de route ni de permission ; limitations atomiques ; usage unique des passkeys
   - parcours.json ; valeurs par défaut de la VM dans les workflows
 E02 V02  Défaut corrigé : le compteur de limite des affiliés (affiliation/comptes.py, depuis le LOT 04) pouvait renvoyer une erreur serveur quand un essai réussi supprimait la ligne pendant une requête simultanée. Trouvé par la suite complète ; test : affiliation/tests/test_compteur.py. Aucun contournement de la limite.
+
+LOT E02 PARTIE 02 V01 (2026-12-24) — phases D à J
+  + jetons partagés (jetons/*.json), nv-composants.css, nv-espaces.css, étude Quiet Luxury, mouvement à trois niveaux, catalogue des composants (local)
+  ~ BEAUTY B01 à B10, AFFILIER A01 à A06, WORKSHOP W01 à W08 recomposés d'après les maquettes, avec les données réelles
+  ~ application mobile : cinq onglets, concierge contextuel, PRIVILÈGE dans Mon espace, états vide, chargement, erreur, hors ligne et reprise
+  ~ pages Catalogue et Stock du WORKSHOP : nombre de requêtes SQL constant (211 à 60, 104 à 45)
+  Sécurité : octet nul refusé (400) dans les adresses, formulaires et corps JSON, au lieu d'une erreur 500 (core.middleware.OctetNulMiddleware)
+  Corrigé : débordements R-118 et R-122 ; erreur 500 de /api/v1/compte/ sans marché actif ; instabilité visuelle de la fiche produit sur mobile
+  Aucune migration, aucune dépendance, aucune règle métier, aucun droit modifié ; anciennes adresses conservées

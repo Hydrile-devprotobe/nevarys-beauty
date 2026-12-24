@@ -8,6 +8,9 @@ Phases autorisées : D, E, F, G, H, I, J. Phase K, partie 03 et lot E03 : interd
 | `CRITERES_FIGES.csv` | 181 sous-critères, poids, seuils des coefficients 1 et 0,5, preuve attendue. Figés avant tout code. |
 | `MATRICE_24.csv` | 24 maquettes : empreinte, dimensions, route réelle, rôle, état, mesures de départ, statut. |
 | `ECARTS_ET_ARBITRAGES.csv` | Écarts constatés et décisions demandées au propriétaire. |
+| `COMPOSANTS.csv` | 33 composants : usage, clavier, équivalent mobile. Généré par `scripts/jetons/fiches.py`. |
+| `INVENTAIRE_MOTION.csv` | Chaque animation web, sa durée, sa courbe et son repli. Généré par `scripts/jetons/mouvement.py`. |
+| `MATRICE_DROITS_AVANT_APRES.csv` | Réponse de chaque route par rôle, avant et après la partie 02. |
 | `scripts/e02/visuel/` | Données fictives, captures natives, mesures. |
 
 ## Méthode de comparaison (figée)
@@ -29,3 +32,27 @@ Phases autorisées : D, E, F, G, H, I, J. Phase K, partie 03 et lot E03 : interd
 - Trois familles de critères sont à zéro d'avance : CI GitHub (facturation bloquée), appareils réels, technologies
   d'assistance réelles. Aucun poids n'est redistribué.
 - Toute note est une autoévaluation, distincte d'une revue indépendante.
+
+## Refaire les contrôles
+
+| Contrôle | Commande |
+|---|---|
+| Captures au format des PNG, puis mesures | `node scripts/e02/visuel/captures.js <dossier>` puis `python3 scripts/e02/visuel/mesurer.py <maquettes> <dossier> <sortie>` |
+| Accessibilité, débordements, cibles, focus | `node scripts/e02/visuel/controle_page.js` |
+| Poids, TBT, réseau lent, seconde visite | `MODE=severe PORT_AUDIT=8003 node scripts/e02/visuel/budgets.js <sortie.json>` (`poids`, `tbt`, `severe`, `chaud`), profil `nevarys.settings.perf` |
+| Mouvement et mouvement réduit | `node scripts/e02/visuel/mouvement.js` |
+| Bascule Quiet Luxury | `node scripts/e02/visuel/quiet.js` |
+| Aucun changement d'affichage après un déplacement de règles CSS | `node scripts/e02/visuel/styles.js <sortie.json>`, avant puis après |
+| Contrats d'API web et mobile | `python3 scripts/e02/contrats.py`, `python3 scripts/e02/contrats_mobile.py` |
+| Application mobile | `npm run typecheck` et `npm test` dans `mobile/` ; recette : `mobile/tests/web-recette/natif.js` |
+
+## Application mobile (phase J)
+
+Cinq onglets : Accueil, Boutique, Univers, Sac, Mon espace. Le concierge s'ouvre depuis chaque écran et connaît la page de
+départ. PRIVILÈGE se trouve dans Mon espace. Ces écrans sont dérivés de l'étude E01-C : ce ne sont pas des maquettes
+contractuelles. Ils ont été vérifiés dans Chromium sur l'export web et par assemblage du bundle Android, sans appareil réel.
+
+## Retour arrière
+
+Chaque phase tient dans des commits distincts, sans migration ni dépendance : `git revert` du commit suffit, dans l'ordre
+inverse. Version mobile précédente : APK de la V02. Le thème d'étude se coupe seul (`NEVARYS_THEMES_ETUDE`, faux par défaut).

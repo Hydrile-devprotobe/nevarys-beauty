@@ -524,3 +524,15 @@ DEC-414  E02 V02 (propriétaire) : second facteur obligatoire pour les affiliés
 DEC-415  E02 V02 (propriétaire) : parcours.json retiré du versionnement et valeurs par défaut de la VM supprimées ; historique Git conservé.
 DEC-416  E02 V02 : protection contre les commandes impayées codée mais inactive (valeur 0) tant que le propriétaire n'a pas arbitré.
 DEC-417  E02 V02 : aucune image de production changée (Debian 13 et Caddy 2.11 essayés en local seulement) ; en attente d'autorisation.
+
+--- LOT E02, PARTIE 02 (2026-12-24) : QUIET LUXURY & IMMERSIVE EXPERIENCE, phases D à J ---
+DEC-418  E02 P02 (propriétaire) : partie 01 V02 acceptée par exception, sous réserves, à 78/100, en raison du blocage de facturation GitHub Actions. Partie 02 autorisée pour les seules phases D à J. Aucun risque n'est fermé par cette acceptation.
+DEC-419  E02-D : une seule source de jetons (jetons/*.json) pour le web et le mobile ; nv-jetons.css et mobile/src/jetons.ts sont générés par scripts/jetons/generer.py et comparés par un test.
+DEC-420  E02-E : Imperial Nocturne reste le thème par défaut. Quiet Luxury est une étude, visible en local et sur demande en recette, jamais en production ; aucune substitution sans décision (P2-03).
+DEC-421  E02-F : trois niveaux de mouvement (essentiel, standard, immersif) ; le réglage système « réduire les animations » prime toujours ; durées et courbes issues des jetons.
+DEC-422  E02-G, H, I : les 24 maquettes sont rapprochées avec les données réelles de la base. Un chiffre ou une fonction que NÉVARYS n'a pas n'est pas dessiné : il est remplacé par l'équivalent réel et inscrit au registre des écarts.
+DEC-423  E02-I : le niveau de densité Quotidien est tenu dans un témoin signé, faute de troisième valeur en base ; aucune migration ajoutée (P2-57).
+DEC-424  E02-I : une feuille commune et une feuille propre par écran WORKSHOP. Règle : une feuille ne doit pas charger les règles des autres écrans ; le test FeuillesBornees garde le budget de 35 Ko.
+DEC-425  E02-J : application native à cinq onglets (Accueil, Boutique, Univers, Sac, Mon espace), concierge contextuel, PRIVILÈGE dans Mon espace ; écrans dérivés de E01-C, présentés comme tels ; aucune WebView, aucune dépendance ajoutée.
+DEC-426  E02-J : /api/v1/compte/ répond 503 market_unavailable quand aucun marché n'est actif, au lieu d'une erreur 500.
+DEC-427  E02 P02, DÉCISIONS DEMANDÉES AU PROPRIÉTAIRE : P2-01 (italique de B01), P2-02 (allègement des polices, fontTools), P2-03 (thème par plateforme), P2-04 (lotus), P2-05 (Inter), P2-08 (B02), P2-44 (appareil mémorisé), P2-57 (densité entre appareils), P2-59 (écrans mobiles). Détail : docs/e02/partie02_v01/ECARTS_ET_ARBITRAGES.csv.

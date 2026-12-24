@@ -18,6 +18,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from catalog.models import marche_actif
+from core.pages import lire_json
 from customers import limitation
 from customers import services as services_clients
 from orders import services as commandes
@@ -112,7 +113,7 @@ def _creer(request):
     if not 8 <= len(cle) <= 100:
         return _erreur(422, "idempotency_key_required")
     try:
-        corps = json.loads(request.body)
+        corps = lire_json(request.body)
         demandes, coordonnees, total_attendu = _lire(corps)
     except (ValueError, KeyError, TypeError):
         return _erreur(422, "invalid_body")
