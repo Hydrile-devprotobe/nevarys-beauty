@@ -269,6 +269,10 @@
 .na-pastille{padding-inline:7px;font-size:.75rem}
 }
 @media (max-width:1100px){
+.na-finances .na-mois{min-height:275px}
+.na-lignes li{grid-template-columns:auto minmax(0,1fr) auto;padding-block:8px}
+.na-lignes .nv-statut{grid-column:2/4}
+.na-evolution .nv-titre small{display:block}
 .na-pilotage .na-regles ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px}
 :is(.na-pilotage,.na-studio,.na-finances,.na-compte){display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .na-ouverture{padding:18px 0 6px}
@@ -292,8 +296,6 @@
 .nv-espace .na-lien{padding-inline-end:14px;background-size:auto 0,auto,auto}
 .nv-espace .na-solde{padding:18px;background-size:auto 0,auto,auto,auto}
 .na-regles ul,.na-jalons ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 8px}
-.na-lignes li{grid-template-columns:auto minmax(0,1fr) auto;padding-block:8px}
-.na-lignes .nv-statut{grid-column:2/4}
 .na-statut .na-laurier{width:76px;height:76px}
 .na-statut{column-gap:16px}
 .na-statut__nom{font-size:1.5rem}

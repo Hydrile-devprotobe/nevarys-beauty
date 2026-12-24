@@ -216,7 +216,7 @@ body.nb-accueil .nb-entete { position: relative; z-index: 5; }
   .nv4-page .nv4-grille { grid-template-columns: minmax(0, 1fr); }
   .nv4-page .nv4-bandeau > * { margin-inline-start: 112px; }
   .nv4-page .nv4-bandeau .nv4-btn { white-space: normal; height: auto; min-height: 33px; padding-block: 8px; text-align: center; }
-  .nv4-outils { gap: 0; margin-inline-start: 4px; }
+  .nv4-outils { gap: 0; margin-inline-start: auto; }
 }
 @media (max-width: 1054px) {
   .nv4-page .nv4-hero .nv4-btn, .nv4-page .nv4-hero .nv4-recherche, .nv4-page .nv4-bandeau .nv4-btn, .nv4-page .nv4-filtres .nv4-puces { position: relative; inset: auto; }

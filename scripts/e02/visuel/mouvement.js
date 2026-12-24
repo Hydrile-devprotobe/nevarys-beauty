@@ -5,7 +5,6 @@ const { chromium } = require('playwright');
 const { BEAUTY, WORKSHOP, etat } = require('./session.js');
 
 const R = {}; const note = (cle, ok, detail) => { R[cle] = { ok: Boolean(ok), detail }; };
-const mediane = (l) => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
 const niveau = (p) => p.evaluate(() => document.body.dataset.nvMouvement);
 const temoin = (v) => ({ name: 'nv_mouvement', value: v, url: BEAUTY });
 // Durée la plus longue réellement calculée sur la page, tous éléments et pseudo-éléments confondus (ms).
@@ -125,17 +124,27 @@ const dureeMax = (p) => p.evaluate(() => {
   };
   const choisies = process.env.ONLY ? process.env.ONLY.split(',') : Object.keys(taches);
   await Promise.all(choisies.filter((k) => taches[k]).map((k) => taches[k]().catch((e) => note(k, false, String(e).slice(0, 300)))));
-  // Navigation : mesurée seule, après les autres, en alternant les deux niveaux. Temps du clic au premier rendu de la page suivante.
+  // Navigation : mesurée seule, après les autres, 40 paires alternées dans deux pages ouvertes. Le temps de réponse du serveur est retiré :
+  // il ne dépend pas du mouvement et sa variation (dizaines de ms) masquait la mesure. Critère : borne haute de l'IC95 de l'écart ≤ 20 ms.
   if (!process.env.ONLY || choisies.includes('navigation')) {
-    const t = { immersif: [], essentiel: [] };
-    for (let i = 0; i < 12; i += 1) for (const n of i % 2 ? ['immersif', 'essentiel'] : ['essentiel', 'immersif']) {
-      const p = await page(); await p.context().addCookies([temoin(n)]); await p.goto(`${BEAUTY}/`); await p.waitForTimeout(150);
-      const d = await p.evaluate(() => { sessionStorage.setItem('t0', String(performance.timeOrigin + performance.now())); [...document.querySelectorAll('a[href$="/boutique/"]')][0].click(); return 1; });
+    const N = 40; const t = { immersif: [], essentiel: [] }; const pages = {};
+    const med = (l) => { const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    for (const n of Object.keys(t)) { pages[n] = await page(); await pages[n].context().addCookies([temoin(n)]); }
+    for (let i = 0; i < N + 2; i += 1) for (const n of i % 2 ? ['immersif', 'essentiel'] : ['essentiel', 'immersif']) {
+      const p = pages[n]; await p.bringToFront(); await p.goto(`${BEAUTY}/`); await p.waitForTimeout(150);
+      await p.evaluate(() => { sessionStorage.setItem('t0', String(performance.timeOrigin + performance.now())); document.querySelector('a[href$="/boutique/"]').click(); });
       await p.waitForURL('**/boutique/'); await p.waitForLoadState('domcontentloaded');
-      if (d && i > 1) t[n].push(await p.evaluate(() => performance.timeOrigin + performance.getEntriesByType('navigation')[0].domInteractive - Number(sessionStorage.getItem('t0'))));
-      await p.context().close();
+      const d = await p.evaluate(() => { const e = performance.getEntriesByType('navigation')[0], o = performance.timeOrigin - Number(sessionStorage.getItem('t0')); return { depart: o + e.requestStart, hors_serveur: o + e.domInteractive - (e.responseEnd - e.requestStart), total: o + e.domInteractive }; });
+      if (i > 1) t[n].push(d); // deux premiers tours : mise en cache
     }
-    const m = { immersif: mediane(t.immersif), essentiel: mediane(t.essentiel) }; note('navigation', m.immersif - m.essentiel <= 20, { ...m, ecart_ms: m.immersif - m.essentiel, n: t.immersif.length });
+    const l = { n: N };
+    for (const k of ['depart', 'hors_serveur', 'total']) {
+      const d = t.immersif.map((x, i) => x[k] - t.essentiel[i][k]); const b = []; let g = 12345;
+      const tirer = () => { g = (g * 1103515245 + 12345) % 2147483648; return Math.floor((g / 2147483648) * N); };
+      for (let i = 0; i < 4000; i += 1) b.push(med(d.map(() => d[tirer()])));
+      b.sort((x, y) => x - y); l[k] = { immersif: med(t.immersif.map((x) => x[k])), essentiel: med(t.essentiel.map((x) => x[k])), ecart_ms: med(d), ic95: [b[100], b[3899]] };
+    }
+    note('navigation', l.depart.ic95[1] <= 20 && l.hors_serveur.ic95[1] <= 20, l);
   }
   await nav.close();
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify(R, null, 1));

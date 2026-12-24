@@ -10,7 +10,10 @@ from PIL import Image
 avant, apres = Path(sys.argv[1]), Path(sys.argv[2])
 seuil = float(sys.argv[3]) if len(sys.argv) > 3 else 0.1
 echecs = 0
-for a in sorted(avant.glob("*.png")):
+captures = sorted(avant.glob("*.png"))
+if not captures:
+    sys.exit(f"aucune capture dans {avant} : rien n'a été comparé")
+for a in captures:
     b = apres / a.name
     if not b.exists():
         print(a.stem, "absent")

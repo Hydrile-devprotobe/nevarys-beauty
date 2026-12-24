@@ -187,7 +187,7 @@
 .nb-ouverture--compte{padding:0;margin:0;min-height:96px}
 .nb-ouverture--compte :is(.nb-titre,p){margin-inline-start:0}
 }
-@media (min-width:701px) and (max-width:900px){.nb-derniere{grid-template-columns:auto minmax(0,1fr) auto}.nb-derniere .nb-piste{grid-row:2;grid-column:1/-1}}
+@media (min-width:701px) and (max-width:900px),(min-width:1101px) and (max-width:1200px){.nb-derniere{grid-template-columns:auto minmax(0,1fr) auto}.nb-derniere .nb-piste{grid-row:2;grid-column:1/-1}}
 @media (max-width:700px){
 .nb-ouverture--compte .nb-ouverture__portrait{inset:-160px -14px auto auto}
 .nb-commande__tete{flex-direction:column}

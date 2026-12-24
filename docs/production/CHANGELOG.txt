@@ -169,6 +169,7 @@ LOT E02 PARTIE 02 V01 (2026-12-24) — phases D à J
   ~ texte agrandi à 200 % : plus aucun débordement sur les 24 écrans
   ~ AFFILIER et WORKSHOP entre 1101 et 1650 px : disposition intermédiaire, plus de tableaux rognés ni de titres cachés
   ~ plus aucun mot coupé de 320 à 1672 px sur les 24 écrans, hors adresses e-mail et numéros dans les tableaux étroits
+  ~ plus aucun texte caché sous un bouton, superposé ou hors de l'écran de 320 à 1672 px (nouveau contrôle recouvre.js)
   ~ contraste des compteurs corrigé en Quiet Luxury ; montants lisibles au centre des anneaux
   ~ pages Catalogue et Stock du WORKSHOP : nombre de requêtes SQL constant (211 à 60, 104 à 45)
   Sécurité : octet nul refusé (400) dans les adresses, formulaires et corps JSON, au lieu d'une erreur 500 (core.middleware.OctetNulMiddleware)

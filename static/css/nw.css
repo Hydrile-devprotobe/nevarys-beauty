@@ -31,6 +31,7 @@ body.nw{--nv-lat:272px;--titre:var(--nv-font-accent-serif);--r-l:14px;--filet:li
 .nw-recherche:focus-within{outline:2px solid var(--nv-border-focus);outline-offset:2px}
 .nw-recherche input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;color:var(--nv-text-primary);font:400 .9375rem/1.2 var(--nv-font-body)}
 .nw-recherche input::placeholder{color:var(--nv-text-secondary);opacity:1}
+.nw-recherche input{text-overflow:ellipsis}
 .nw .nw-recherche input:focus-visible{outline:none}
 .nw-recherche kbd{padding:4px 9px;border:1px solid var(--nv-border-default);border-radius:8px;font:500 .75rem/1.3 var(--nv-font-body);color:var(--nv-text-secondary)}
 .nw-outils{display:flex;align-items:center;gap:22px;margin-inline-start:auto}

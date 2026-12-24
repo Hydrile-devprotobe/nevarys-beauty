@@ -56,6 +56,7 @@
 .nw-w07 .nw-action{min-height:76px}
 }
 @media (max-width:1400px){
+.nw-w07 .nw-evolution .nw-donnees:not([open]){position:static}
 .nw-w07 .nw-grille{grid-template-columns:3fr 2fr}
 .nw-w07 .nw-droite{grid-row:auto;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
 .nw-w07 :is(.nw-evolution,.nw-repartition){height:auto;min-height:212px}
