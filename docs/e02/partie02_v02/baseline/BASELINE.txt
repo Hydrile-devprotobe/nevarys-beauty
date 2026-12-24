@@ -1,0 +1,10 @@
+Baseline V02 rejouée sur 551197ceecb82bfb24debdff8620b9c1c16a252b (arbre b0843e5a), 2026-12-24 UTC, base PostgreSQL 17.12 neuve, données fictives.
+Versions : Python 3.13.18, Django 5.2.20, ruff 0.17.6, Node 22.24.0, Playwright 1.63.0, Chromium 159.0.8154.112, numpy 2.5.3, Pillow 13.0.0.
+Suite (scripts exécutés sur une copie figée du commit, 7 lots) : 1956 tests, 0 échec, 1 sauté, couverture 93%.
+ruff check et format --check, manage.py check, makemigrations --check : réussis.
+Fidélité : 322 zones sur 323 (BEAUTY 120/120, AFFILIER 74/74, WORKSHOP 128/129 ; W01 « aides » IoU 0,412).
+Budgets : 14/24 (B01 170,8 Ko de polices, B02 à B10 63,2) ; CSS max 34,9, JS 18,2, total 263,5 Ko.
+Laboratoire, 3 passages : LCP sévère médian max 3 524 ms (pire passage 3 612), CLS max 0,031, TBT médian 0 (pire 57 ms).
+Contrats (routes, modèles, permissions, migrations, commandes) : identiques à la V01.
+Mobile : vérification de types réussie, 60 tests, 0 échec. Recettes navigateur et matrice des droits : rejouées en C07.
+Inventaire : 29 applications métier (plus le paquet nevarys), 197 routes BEAUTY, 290 routes WORKSHOP, 151 modèles, 56 permissions, 131 migrations (Django compris), 27 commandes ; 172 valeurs de design, 61 de mouvement (test_jetons), 33 composants ; 24 écrans (scripts/e02/visuel/ecrans.json).

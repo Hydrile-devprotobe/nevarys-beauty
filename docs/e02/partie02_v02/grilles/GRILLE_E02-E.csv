@@ -1,0 +1,22 @@
+﻿unite;id;critere;sous_critere;poids;seuil_1;seuil_05;coefficient;points;preuve_ou_motif;commit
+E02-E;E-FC1;Fidélité contractuelle;Imperial Nocturne reste le défaut : aucun écran ne change sans attribut de thème;8;part de pixels modifiés ≤ 0,1 %;≤ 1 %;1;8;"preuves/fidelite/ecarts_D_E_F.txt (24 écrans, au plus 0,01 %) ; core/tests/test_quiet.py (même page à l'attribut près)";551197c
+E02-E;E-FC2;Fidélité contractuelle;Valeurs quiet conformes à l'étude E01-D (6 couleurs du mandat, élévation, verre);6;6/6 exactes;—;1;6;core/tests/test_quiet.py (six couleurs du mandat);551197c
+E02-E;E-FC3;Fidélité contractuelle;Aucune substitution silencieuse : écarts proposés et décision demandée;6;registre complet, bascule réservée à la recette;—;1;6;"docs/ECARTS_ET_ARBITRAGES.csv (P2-03, P2-05) ; core/tests/test_quiet.py (introuvable en production)";551197c
+E02-E;E-UX1;Ergonomie UX;Hiérarchie : un seul élément d'action principal par vue de référence;7;4 plateformes sur 4;3;0,5;3,5;docs/ECARTS_ET_ARBITRAGES.csv P2-72 : une seule action dorée sur B01, B04, A04, W05 et W06, mais plusieurs sur A03 et W03, comme sur les maquettes;551197c
+E02-E;E-UX2;Ergonomie UX;Quiet n'altère ni ordre, ni libellés, ni actions (même DOM);7;DOM identique hors attribut;—;1;7;core/tests/test_quiet.py (même page à l'attribut près, aucun droit ouvert);551197c
+E02-E;E-UX3;Ergonomie UX;Bascule réversible sans rechargement de données ni perte de saisie;6;prouvé au navigateur;rechargement requis;1;6;preuves/navigateur/quiet.txt;551197c
+E02-E;E-DS1;Direction artistique et DS;Quatre variantes : BEAUTY éditorial, AFFILIER banque privée, WORKSHOP exécutif, MOBILE natif;5;4 thèmes générés et capturés;3;1;5;"core/tests/test_quiet.py (quatre plateformes distinctes) ; captures/quiet/";551197c
+E02-E;E-DS2;Direction artistique et DS;Matières métal brossé, verre fumé, satin, pierre, obsidienne en CSS/SVG;5;5/5 au catalogue;≥ 3;1;5;"core/tests/test_quiet.py (cinq matières lisibles) ; captures/quiet/matieres.jpg";551197c
+E02-E;E-DS3;Direction artistique et DS;Lotus conservé et logo inchangé dans les deux thèmes;5;0 altération;—;1;5;"core/tests/test_quiet.py ; preuves/fidelite/ecarts_D_E_F.txt ; aucun fichier de logo ou de lotus modifié par le thème";551197c
+E02-E;E-MO1;Motion 2D/3D;"Reflets et matières immobiles par défaut ; aucun mouvement permanent";5;0 boucle;—;1;5;core/tests/test_quiet.py (aucune boucle);551197c
+E02-E;E-MO2;Motion 2D/3D;Matières neutres en mouvement réduit et en contraste forcé;5;prouvé;un des deux;1;5;preuves/navigateur/quiet.txt;551197c
+E02-E;E-RA1;Responsive accessibilité;Contraste AA mesuré par état et par plateforme, texte sur verre compris (fond le plus défavorable);5;100 % ≥ 4,5:1;≥ 95 %;1;5;"core/tests/test_quiet.py, core/tests/test_jetons.py (4,5:1 sur les cinq matières) ; preuves/navigateur/socle.json";551197c
+E02-E;E-RA2;Responsive accessibilité;Repli opaque sans backdrop-filter et en transparence réduite;3;prouvé;—;1;3;preuves/navigateur/quiet.txt;551197c
+E02-E;E-RA3;Responsive accessibilité;axe-core sur 8 écrans en thème quiet;2;0 violation;0 grave;1;2;preuves/navigateur/socle.json (18 écrans en Quiet Luxury, 0 violation);551197c
+E02-E;E-PE1;Performance;Surcoût du thème quiet;5;≤ 3 Ko gzip;≤ 5 Ko;1;5;feuille du thème : 1415 octets gzip (preuves/performance/quiet_gzip.txt);551197c
+E02-E;E-PE2;Performance;Surfaces avec flou visibles simultanément;5;≤ 2 par écran;≤ 3;1;5;preuves/navigateur/socle.json (au plus 2 surfaces floues visibles);551197c
+E02-E;E-FN1;Fonctions interconnexions;Thème sans effet sur sessions, panier, permissions ni données;5;tests identiques sous les deux thèmes;—;1;5;core/tests/test_quiet.py (même page à l'attribut près, aucun droit ouvert);551197c
+E02-E;E-FN2;Fonctions interconnexions;Suites complètes sur le commit de phase;4;0 échec;—;1;4;preuves/tests/suites_par_phase.txt (suite complète, 0 échec, sur le commit qui clôt la phase);551197c
+E02-E;E-FN3;Fonctions interconnexions;CI GitHub verte;1;verte;—;0;0;GitHub n'a démarré aucune tâche (facturation, B-39) : preuves/ci/ci.txt;551197c
+E02-E;E-SE1;Sécurité code;Choix du thème validé côté serveur (liste fermée), non injectable;3;prouvé par test négatif;—;1;3;"core/tests/test_quiet.py (liste fermée) ; preuves/tests/mutations.txt (6 défauts volontaires sur 6 détectés)";551197c
+E02-E;E-SE2;Sécurité code;Contrôles statiques sans nouvelle alerte;2;0;—;1;2;"preuves/statique/controles.txt, preuves/securite/secrets_comparaison.txt (seules alertes : Pillow, R-113, et 12 remarques bandit identiques à la V02 ; 0 secret nouveau)";551197c

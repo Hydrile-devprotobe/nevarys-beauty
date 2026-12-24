@@ -1,0 +1,790 @@
+[
+ {
+  "id": "B01",
+  "html": 9.3,
+  "css": 33.4,
+  "js": 18.2,
+  "polices": 170.8,
+  "images": 31.8,
+  "total": 263.5,
+  "lcp": 744,
+  "fcp": 604,
+  "cls": 0.0016,
+  "tbt": 0,
+  "element": "IMG",
+  "lcp_etendue": [
+   744,
+   744
+  ],
+  "fcp_etendue": [
+   604,
+   604
+  ],
+  "cls_etendue": [
+   0.0016,
+   0.0016
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": [
+   "polices"
+  ]
+ },
+ {
+  "id": "B02",
+  "html": 10.1,
+  "css": 33.4,
+  "js": 18.2,
+  "polices": 63.2,
+  "images": 24,
+  "total": 148.9,
+  "lcp": 740,
+  "fcp": 712,
+  "cls": 0.0008,
+  "tbt": 0,
+  "element": "nb-ouverture__portrait",
+  "lcp_etendue": [
+   740,
+   740
+  ],
+  "fcp_etendue": [
+   712,
+   712
+  ],
+  "cls_etendue": [
+   0.0008,
+   0.0008
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": [
+   "polices"
+  ]
+ },
+ {
+  "id": "B03",
+  "html": 9.6,
+  "css": 33.4,
+  "js": 18.2,
+  "polices": 63.2,
+  "images": 29.2,
+  "total": 153.6,
+  "lcp": 900,
+  "fcp": 800,
+  "cls": 0.0189,
+  "tbt": 0,
+  "element": "IMG",
+  "lcp_etendue": [
+   900,
+   900
+  ],
+  "fcp_etendue": [
+   800,
+   800
+  ],
+  "cls_etendue": [
+   0.0189,
+   0.0189
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": [
+   "polices"
+  ]
+ },
+ {
+  "id": "B04",
+  "html": 8.9,
+  "css": 32.8,
+  "js": 18.2,
+  "polices": 63.2,
+  "images": 22.8,
+  "total": 145.9,
+  "lcp": 432,
+  "fcp": 412,
+  "cls": 0.0007,
+  "tbt": 0,
+  "element": "nb-commande__scene",
+  "lcp_etendue": [
+   432,
+   432
+  ],
+  "fcp_etendue": [
+   412,
+   412
+  ],
+  "cls_etendue": [
+   0.0007,
+   0.0007
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": [
+   "polices"
+  ]
+ },
+ {
+  "id": "B05",
+  "html": 8.8,
+  "css": 32.8,
+  "js": 18.2,
+  "polices": 63.2,
+  "images": 21.1,
+  "total": 144.1,
+  "lcp": 496,
+  "fcp": 496,
+  "cls": 0.0019,
+  "tbt": 0,
+  "element": "nb-ouverture__portrait",
+  "lcp_etendue": [
+   496,
+   496
+  ],
+  "fcp_etendue": [
+   496,
+   496
+  ],
+  "cls_etendue": [
+   0.0019,
+   0.0019
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": [
+   "polices"
+  ]
+ },
+ {
+  "id": "B06",
+  "html": 7.6,
+  "css": 32.8,
+  "js": 18.2,
+  "polices": 63.2,
+  "images": 19.3,
+  "total": 141.1,
+  "lcp": 464,
+  "fcp": 448,
+  "cls": 0.0003,
+  "tbt": 0,
+  "element": "nb-ouverture__portrait",
+  "lcp_etendue": [
+   464,
+   464
+  ],
+  "fcp_etendue": [
+   448,
+   448
+  ],
+  "cls_etendue": [
+   0.0003,
+   0.0003
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": [
+   "polices"
+  ]
+ },
+ {
+  "id": "B07",
+  "html": 10.2,
+  "css": 33.4,
+  "js": 18.2,
+  "polices": 63.2,
+  "images": 24.1,
+  "total": 149.1,
+  "lcp": 660,
+  "fcp": 596,
+  "cls": 0.0013,
+  "tbt": 0,
+  "element": "IMG",
+  "lcp_etendue": [
+   660,
+   660
+  ],
+  "fcp_etendue": [
+   596,
+   596
+  ],
+  "cls_etendue": [
+   0.0013,
+   0.0013
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": [
+   "polices"
+  ]
+ },
+ {
+  "id": "B08",
+  "html": 10.1,
+  "css": 33.4,
+  "js": 18.2,
+  "polices": 63.2,
+  "images": 24,
+  "total": 148.9,
+  "lcp": 740,
+  "fcp": 712,
+  "cls": 0.0008,
+  "tbt": 0,
+  "element": "nb-ouverture__portrait",
+  "lcp_etendue": [
+   740,
+   740
+  ],
+  "fcp_etendue": [
+   712,
+   712
+  ],
+  "cls_etendue": [
+   0.0008,
+   0.0008
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": [
+   "polices"
+  ]
+ },
+ {
+  "id": "B09",
+  "html": 10.1,
+  "css": 33.4,
+  "js": 18.2,
+  "polices": 63.2,
+  "images": 24,
+  "total": 148.9,
+  "lcp": 740,
+  "fcp": 712,
+  "cls": 0.0008,
+  "tbt": 0,
+  "element": "nb-ouverture__portrait",
+  "lcp_etendue": [
+   740,
+   740
+  ],
+  "fcp_etendue": [
+   712,
+   712
+  ],
+  "cls_etendue": [
+   0.0008,
+   0.0008
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": [
+   "polices"
+  ]
+ },
+ {
+  "id": "B10",
+  "html": 10.2,
+  "css": 33.4,
+  "js": 18.2,
+  "polices": 63.2,
+  "images": 24.1,
+  "total": 149.1,
+  "lcp": 592,
+  "fcp": 592,
+  "cls": 0.0001,
+  "tbt": 0,
+  "element": "nb-ouverture__portrait",
+  "lcp_etendue": [
+   592,
+   592
+  ],
+  "fcp_etendue": [
+   592,
+   592
+  ],
+  "cls_etendue": [
+   0.0001,
+   0.0001
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": [
+   "polices"
+  ]
+ },
+ {
+  "id": "A01",
+  "html": 6.9,
+  "css": 28.4,
+  "js": 7.8,
+  "polices": 48.1,
+  "images": 50.4,
+  "total": 141.6,
+  "lcp": 452,
+  "fcp": 452,
+  "cls": 0.0101,
+  "tbt": 0,
+  "element": "na-pub__visuel",
+  "lcp_etendue": [
+   452,
+   452
+  ],
+  "fcp_etendue": [
+   452,
+   452
+  ],
+  "cls_etendue": [
+   0.0101,
+   0.0101
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ },
+ {
+  "id": "A02",
+  "html": 7.5,
+  "css": 29.3,
+  "js": 7.8,
+  "polices": 48.1,
+  "images": 29.1,
+  "total": 121.8,
+  "lcp": 348,
+  "fcp": 324,
+  "cls": 0.0002,
+  "tbt": 0,
+  "element": "nv-lat",
+  "lcp_etendue": [
+   348,
+   348
+  ],
+  "fcp_etendue": [
+   324,
+   324
+  ],
+  "cls_etendue": [
+   0.0002,
+   0.0002
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ },
+ {
+  "id": "A03",
+  "html": 13.9,
+  "css": 29.3,
+  "js": 9.2,
+  "polices": 48.1,
+  "images": 46.9,
+  "total": 147.4,
+  "lcp": 380,
+  "fcp": 348,
+  "cls": 0.0005,
+  "tbt": 0,
+  "element": "nv-ouverture na-ouverture",
+  "lcp_etendue": [
+   380,
+   380
+  ],
+  "fcp_etendue": [
+   348,
+   348
+  ],
+  "cls_etendue": [
+   0.0005,
+   0.0005
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ },
+ {
+  "id": "A04",
+  "html": 7.6,
+  "css": 29.3,
+  "js": 7.8,
+  "polices": 48.1,
+  "images": 33.5,
+  "total": 126.3,
+  "lcp": 320,
+  "fcp": 296,
+  "cls": 0.0002,
+  "tbt": 0,
+  "element": "nv-lat",
+  "lcp_etendue": [
+   320,
+   320
+  ],
+  "fcp_etendue": [
+   296,
+   296
+  ],
+  "cls_etendue": [
+   0.0002,
+   0.0002
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ },
+ {
+  "id": "A05",
+  "html": 7.6,
+  "css": 29.3,
+  "js": 7.8,
+  "polices": 48.1,
+  "images": 37.1,
+  "total": 129.9,
+  "lcp": 312,
+  "fcp": 296,
+  "cls": 0.0002,
+  "tbt": 0,
+  "element": "nv-lat",
+  "lcp_etendue": [
+   312,
+   312
+  ],
+  "fcp_etendue": [
+   296,
+   296
+  ],
+  "cls_etendue": [
+   0.0002,
+   0.0002
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ },
+ {
+  "id": "A06",
+  "html": 11,
+  "css": 34.2,
+  "js": 10.1,
+  "polices": 48.2,
+  "images": 36.8,
+  "total": 140.3,
+  "lcp": 444,
+  "fcp": 420,
+  "cls": 0.0002,
+  "tbt": 0,
+  "element": "nv-lat nw-lateral",
+  "lcp_etendue": [
+   444,
+   444
+  ],
+  "fcp_etendue": [
+   420,
+   420
+  ],
+  "cls_etendue": [
+   0.0002,
+   0.0002
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ },
+ {
+  "id": "W01",
+  "html": 6.7,
+  "css": 23.2,
+  "js": 7.8,
+  "polices": 48.2,
+  "images": 41.6,
+  "total": 127.5,
+  "lcp": 296,
+  "fcp": 252,
+  "cls": 0.0029,
+  "tbt": 0,
+  "element": "nw-gw__visuel",
+  "lcp_etendue": [
+   296,
+   296
+  ],
+  "fcp_etendue": [
+   252,
+   252
+  ],
+  "cls_etendue": [
+   0.0029,
+   0.0029
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ },
+ {
+  "id": "W02",
+  "html": 12.7,
+  "css": 33.7,
+  "js": 10.1,
+  "polices": 48.1,
+  "images": 34.8,
+  "total": 139.4,
+  "lcp": 396,
+  "fcp": 396,
+  "cls": 0,
+  "tbt": 0,
+  "element": "nw-scene nw-scene--globe",
+  "lcp_etendue": [
+   396,
+   396
+  ],
+  "fcp_etendue": [
+   396,
+   396
+  ],
+  "cls_etendue": [
+   0,
+   0
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ },
+ {
+  "id": "W03",
+  "html": 12.8,
+  "css": 34.7,
+  "js": 10.1,
+  "polices": 48.2,
+  "images": 31.5,
+  "total": 137.3,
+  "lcp": 628,
+  "fcp": 612,
+  "cls": 0.0002,
+  "tbt": 0,
+  "element": "nv-lat nw-lateral",
+  "lcp_etendue": [
+   628,
+   628
+  ],
+  "fcp_etendue": [
+   612,
+   612
+  ],
+  "cls_etendue": [
+   0.0002,
+   0.0002
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ },
+ {
+  "id": "W04",
+  "html": 12.7,
+  "css": 33.4,
+  "js": 10.1,
+  "polices": 48.1,
+  "images": 30.3,
+  "total": 134.6,
+  "lcp": 432,
+  "fcp": 432,
+  "cls": 0,
+  "tbt": 0,
+  "element": "nw-scene nw-scene--entrepot",
+  "lcp_etendue": [
+   432,
+   432
+  ],
+  "fcp_etendue": [
+   432,
+   432
+  ],
+  "cls_etendue": [
+   0,
+   0
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ },
+ {
+  "id": "W05",
+  "html": 10.9,
+  "css": 34.7,
+  "js": 10.1,
+  "polices": 48.1,
+  "images": 28.8,
+  "total": 132.6,
+  "lcp": 472,
+  "fcp": 420,
+  "cls": 0.0005,
+  "tbt": 0,
+  "element": "nv-lat nw-lateral",
+  "lcp_etendue": [
+   472,
+   472
+  ],
+  "fcp_etendue": [
+   420,
+   420
+  ],
+  "cls_etendue": [
+   0.0005,
+   0.0005
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ },
+ {
+  "id": "W06",
+  "html": 11.3,
+  "css": 34.4,
+  "js": 10.1,
+  "polices": 48.1,
+  "images": 29.1,
+  "total": 133,
+  "lcp": 408,
+  "fcp": 384,
+  "cls": 0.0002,
+  "tbt": 0,
+  "element": "nv-lat nw-lateral",
+  "lcp_etendue": [
+   408,
+   408
+  ],
+  "fcp_etendue": [
+   384,
+   384
+  ],
+  "cls_etendue": [
+   0.0002,
+   0.0002
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ },
+ {
+  "id": "W07",
+  "html": 11.5,
+  "css": 34.5,
+  "js": 10.1,
+  "polices": 48.1,
+  "images": 36,
+  "total": 140.2,
+  "lcp": 568,
+  "fcp": 504,
+  "cls": 0.0005,
+  "tbt": 0,
+  "element": "nv-lat nw-lateral",
+  "lcp_etendue": [
+   568,
+   568
+  ],
+  "fcp_etendue": [
+   504,
+   504
+  ],
+  "cls_etendue": [
+   0.0005,
+   0.0005
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ },
+ {
+  "id": "W08",
+  "html": 12.6,
+  "css": 34.9,
+  "js": 10.1,
+  "polices": 48.1,
+  "images": 26,
+  "total": 131.7,
+  "lcp": 368,
+  "fcp": 340,
+  "cls": 0,
+  "tbt": 0,
+  "element": "nv-lat nw-lateral",
+  "lcp_etendue": [
+   368,
+   368
+  ],
+  "fcp_etendue": [
+   340,
+   340
+  ],
+  "cls_etendue": [
+   0,
+   0
+  ],
+  "tbt_etendue": [
+   0,
+   0
+  ],
+  "passages": 1,
+  "depasse": []
+ }
+]

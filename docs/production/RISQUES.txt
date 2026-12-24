@@ -399,3 +399,5 @@ R-127 NOUVEAU P02  Fidélité aux maquettes mesurée, non parfaite : mise en pag
 R-128 NOUVEAU P02  Application mobile vérifiée sur export web dans Chromium et par assemblage du bundle Android : ni appareil réel, ni simulateur, ni lecteur d'écran réel (suite de R-116, B-37 ; phase E03-D).
 R-129 NOUVEAU P02  Aucune CI distante sur les commits de la partie 02 (B-39) : contrôles équivalents exécutés localement seulement, par le coordinateur.
 R-130 NOUVEAU P02  Relectures de la partie 02 faites par le coordinateur : elles ne sont pas indépendantes. Revue indépendante et test d'intrusion restent dus en E03.
+R-131 NOUVEAU V02-P02  Playfair Display est sous licence OFL avec nom réservé : un sous-ensemble fabriqué par nous ne peut pas garder ce nom (LICENCE-playfair-display.txt, condition 3). Parade proposée : renommer le fichier généré et la famille CSS, sources et notices conservées. Attend l'accord du propriétaire avant C02.
+R-132 NOUVEAU V02-P02  Budget de 60 Ko de polices sur B01 : 170,8 Ko mesurés, six fichiers. Faisabilité non mesurée ; C02 s'arrête pour arbitrage si le sous-ensemble et les graisses fixes ne suffisent pas.
