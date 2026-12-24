@@ -13,6 +13,8 @@ Mesures de laboratoire en local, base et comptes fictifs, Chromium sous Linux. R
 - Contrastes : 0 violation « color-contrast » d'axe sur les 24 écrans dans les deux thèmes, 0 erreur de page ; les paires
   de jetons (textes, états, focus, bordures, boutons) passent les seuils 4,5:1 et 3:1 sur les quatre plateformes.
 - Mobile : recette web 39/39 dans les deux thèmes, 34 écrans audités, 0 violation ; typage et 60 tests unitaires verts.
+- Suite Django complète en local, PostgreSQL réel, sur le code de `f31239a` : 1 979 tests, 0 échec, 1 ignoré, couverture
+  93 %. La CI GitHub ne s'exécute pas (facturation, B-39) : elle n'est pas comptée comme verte.
 
 ## Activation et retour arrière
 
