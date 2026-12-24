@@ -30,6 +30,12 @@ class VitrineImperialNocturneTests(TestCase):
         self.assertIn("2 articles", page)  # soins : sérum et crème
         self.assertIn("1 article", page)  # parfums : ambre
 
+    def test_panier_vide_au_singulier(self):
+        # En français, zéro s'accorde au singulier : « 0 article ».
+        page = client_beauty().get("/panier/")
+        self.assertContains(page, "<p>0 article</p>", html=True)
+        self.assertNotContains(page, "Panier, 0 articles")
+
     def test_ajout_rapide_pour_une_variante_unique_en_stock(self):
         beauty = client_beauty()
         page = beauty.get("/boutique/")

@@ -138,3 +138,6 @@
 .nv-etude:focus-visible{outline:2px solid var(--nv-border-focus);outline-offset:2px}
 
 @media (forced-colors:active){.nv-panneau,.nv-tuile,.nv-btn{border-color:CanvasText}.nv-menu a[aria-current="page"]{outline:2px solid Highlight}}
+.nv-action{overflow-wrap:anywhere}.nv-action>span{min-width:0}
+.nv-panneau__tete>:is(h2,h3){min-width:0;overflow-wrap:break-word}
+@media (pointer:coarse){:is(.nv-btn,.nv4-btn,.nv4-puce,.nv-saisie,button.nv-lien,input:not([type=checkbox],[type=radio],[type=hidden],[type=range]),select,textarea,.nw-chercher button){min-height:44px!important}:is(.na-filtres,.nw-onglets,.nw-filtres,.nw-puces,.nv-segments,.onglets) :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:44px!important}}

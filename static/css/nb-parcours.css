@@ -225,3 +225,5 @@
 .nb-recap__lignes li{grid-template-columns:78px minmax(0,1fr);gap:4px 12px}
 .nb-recap__lignes li>:nth-child(3){grid-column:2;justify-self:start;padding-block-end:8px}
 }
+@media (min-width:1000px){.nb-compte__chiffres{grid-template-columns:repeat(auto-fit,minmax(max(11rem,22%),1fr))}}
+@media (min-width:701px){.nb-concierge__services{grid-template-columns:repeat(auto-fit,minmax(max(6.25rem,14%),1fr))}}

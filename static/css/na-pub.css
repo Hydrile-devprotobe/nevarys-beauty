@@ -40,7 +40,7 @@ body.na-pub{--ligne:color-mix(in srgb,var(--nv-panel-line-from) 60%,transparent)
 .na-pub__visuel{height:335px;margin:-14px 7px 0 0;background:url("../v3/a01-ecrin.webp") 50% 0/405px 352px no-repeat}
 
 /* Carte d'accès */
-.na-pub__carte{display:grid;align-content:start;justify-items:center;min-height:318px;margin-top:3px;padding:11px 26px 12px;border:1px solid transparent;border-radius:20px;text-align:center;background:radial-gradient(80% 60% at 0 0,color-mix(in srgb,var(--nv-tone-violet) 34%,transparent),transparent 74%) padding-box,radial-gradient(70% 60% at 100% 100%,color-mix(in srgb,var(--nv-tone-magenta) 26%,transparent),transparent 76%) padding-box,linear-gradient(165deg,var(--nv-panel-from),var(--nv-panel-to)) padding-box,linear-gradient(150deg,color-mix(in srgb,var(--nv-text-primary) 74%,transparent),var(--nv-panel-line-from) 40%,var(--nv-panel-line-to)) border-box;box-shadow:0 0 34px -10px var(--nv-halo-rose)}
+.na-pub__carte{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;min-height:318px;margin-top:3px;padding:11px 26px 12px;border:1px solid transparent;border-radius:20px;text-align:center;background:radial-gradient(80% 60% at 0 0,color-mix(in srgb,var(--nv-tone-violet) 34%,transparent),transparent 74%) padding-box,radial-gradient(70% 60% at 100% 100%,color-mix(in srgb,var(--nv-tone-magenta) 26%,transparent),transparent 76%) padding-box,linear-gradient(165deg,var(--nv-panel-from),var(--nv-panel-to)) padding-box,linear-gradient(150deg,color-mix(in srgb,var(--nv-text-primary) 74%,transparent),var(--nv-panel-line-from) 40%,var(--nv-panel-line-to)) border-box;box-shadow:0 0 34px -10px var(--nv-halo-rose)}
 .nv-espace .na-pub__carte>.ico-nv{width:22px;height:20px;color:var(--nv-text-primary)}
 .na-pub__carte h2{max-width:240px;margin:3px 0 0;font:500 .75rem/17px var(--nv-font-body);letter-spacing:.2em;text-transform:uppercase;color:var(--nv-text-primary)}
 .na-pub__carte h2 span{display:block;color:var(--nv-text-accent)}
@@ -54,7 +54,7 @@ body.na-pub{--ligne:color-mix(in srgb,var(--nv-panel-line-from) 60%,transparent)
 .nv-espace .na-pub__saisie input:focus-visible{outline:none}
 .nv-espace .na-pub__carte .nv-btn{justify-content:center;width:100%;min-height:36px;border-radius:9px;font-size:.8125rem}
 .na-pub__carte>a.nv-btn{margin-top:18px}
-.na-pub__carte ul{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin:auto 0 0;padding:8px 0 0;list-style:none;font-size:.6875rem;line-height:1.3}
+.na-pub__carte ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(4.5rem,28%),1fr));width:100%;margin:auto 0 0;padding:8px 0 0;list-style:none;font-size:.6875rem;line-height:1.3}
 .na-pub__carte li{display:grid;align-content:center;padding:0 6px}
 .na-pub__carte li+li{border-inline-start:1px solid var(--nv-border-default)}
 .na-pub__carte li b{font:700 1.0625rem/1.25 var(--nv-font-body);color:var(--nv-text-accent)}

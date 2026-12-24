@@ -403,3 +403,4 @@ body.nb{background:radial-gradient(300px 220px at 100% 150px,var(--nv-halo-rose)
 .nb-carte .nb-sacoche{width:44px;inset-inline-end:5px}
 .nb-nav a{font-size:min(.625rem,3.2vw)}
 }
+@media (min-width:701px){.nb-nav{height:auto;min-height:88px}.nb-nav a{height:auto;min-height:67px;white-space:normal;text-align:center}}

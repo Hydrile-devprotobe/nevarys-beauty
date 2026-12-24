@@ -3,6 +3,7 @@
 // Un ID vient de ecrans.json (session et ouverture comprises) ; une URL est visitée sans session sur BEAUTY, ou
 // avec la session d'un profil : client@/compte/commandes/.
 // Variables : WIDTHS=320,1280 ; AXE=<chemin d'axe.min.js> ; ESPACEMENT=0 pour ne pas rejouer 1.4.12.
+// HAUTEUR=390 : orientation paysage (900 par défaut).
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -53,7 +54,7 @@ const visible = () => {
   for (const c of liste) { const pr = ecran(c).profil; if (pr && !(pr in sessions)) sessions[pr] = await etat(nav, pr); }
   const un = async ([cle, w]) => {
     const e = ecran(cle);
-    const ctx = await nav.newContext({ viewport: { width: w, height: 900 }, storageState: sessions[e.profil], reducedMotion: 'reduce', bypassCSP: true });
+    const ctx = await nav.newContext({ viewport: { width: w, height: +(process.env.HAUTEUR || 900) }, storageState: sessions[e.profil], reducedMotion: 'reduce', bypassCSP: true });
     const p = await ctx.newPage(); const r = { page: cle, largeur: w };
     try {
       const rep = await p.goto((e.hote === 'workshop' ? WORKSHOP : BEAUTY) + e.url, { waitUntil: 'load' }); r.statut = rep.status();

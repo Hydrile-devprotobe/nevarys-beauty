@@ -37,3 +37,9 @@ body[data-nv-theme="quiet"].nb::after{opacity:.45}
 [data-nv-theme="quiet"][data-nv-plateforme="workshop"] :is(.nv-panneau,.nv-tuile){border-radius:var(--nv-radius-s)}
 /* Compteurs : fond assombri, 4,5:1 au moins avec le texte clair. */
 [data-nv-theme="quiet"].nw :is(.nw-pastille,.compteur,.nw-nombre){background:color-mix(in srgb,var(--nv-tone-violet) 34%,var(--nv-surface-page))}
+/* Anneau et légende : teintes sourdes écartées par la clarté (R-138) ; les pastilles de statut gardent leurs jetons. */
+[data-nv-theme="quiet"] .nv-anneau [data-ton="violet"]{--ton:var(--nv-anneau-violet)}
+[data-nv-theme="quiet"] .nv-anneau [data-ton="or"]{--ton:var(--nv-anneau-or)}
+[data-nv-theme="quiet"] .nv-anneau [data-ton="magenta"]{--ton:var(--nv-anneau-magenta)}
+[data-nv-theme="quiet"] .nv-anneau [data-ton="bleu"]{--ton:var(--nv-anneau-bleu)}
+[data-nv-theme="quiet"] .nv-anneau [data-ton="vert"]{--ton:var(--nv-anneau-vert)}

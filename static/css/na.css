@@ -77,9 +77,9 @@
 .nv-espace .na-lien{padding-inline-end:34%;background:url("../v3/a03-chaine.webp") 96% 100%/auto 86% no-repeat padding-box,linear-gradient(165deg,var(--nv-panel-from),var(--nv-panel-to)) padding-box,linear-gradient(180deg,var(--nv-panel-line-from),var(--nv-panel-line-to)) border-box}
 .nv-espace :is(.na-lien,.na-message){padding-block:9px}
 .nv-espace :is(.na-lien,.na-message) .nv-panneau__tete{margin-bottom:5px}
-.na-lien ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:9px}
+.na-lien ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(5rem,30%),1fr));margin-top:9px}
 .na-lien li{display:grid;justify-items:center}
-.na-lien .nv-rond{position:relative;margin-bottom:22px}
+.na-lien .nv-rond{position:relative;margin-bottom:max(22px,calc(2.6rem - 20px))}
 .na-lien .nv-rond>span:not(.sr-only){position:absolute;top:47px;left:50%;transform:translateX(-50%);font:500 .8125rem/1.3 var(--nv-font-body);white-space:nowrap}
 .na-lien p[role]{margin:0}
 .na-qr{display:contents}
@@ -100,7 +100,7 @@
 .na-produits__cartes div{display:grid;align-content:center;justify-items:start;gap:6px;padding:10px 12px 10px 0}
 .na-produits__cartes h3{margin:0;font:600 .875rem/1.3 var(--nv-font-body)}
 .na-produits__cartes p{margin:0;font-size:.8125rem;color:var(--nv-text-secondary)}
-.na-produits__cartes .nv-btn{min-height:32px;padding:4px 18px;font-size:.8125rem}
+.na-produits__cartes .nv-btn{flex-wrap:wrap;justify-content:center;min-height:32px;padding:4px max(6px,34px - 1rem);font-size:.8125rem}
 .na-produits .nv-pagination{margin-top:12px}
 .na-liens__un{display:grid;gap:12px;padding-block:16px;border-top:1px solid var(--nv-border-subtle)}
 .na-liens__un p{margin:0}
@@ -142,7 +142,7 @@
 .na-compte .nv-action{border-color:var(--nv-border-subtle)}
 .na-compte .nv-action small{display:block;font-size:.75rem;color:var(--nv-status-warning)}
 .na-compte .nv-action small[data-etat="ok"]{color:var(--nv-status-success)}
-.na-jalons ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.na-jalons ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(calc((1rem - 16px)*7),22%),1fr));gap:12px}
 .na-jalons li{display:grid;justify-items:center;gap:4px;text-align:center;font-size:.875rem;line-height:1.3;color:var(--nv-text-secondary)}
 .na-jalons li>span{position:relative;display:grid;place-items:center;width:100px;height:100px;margin-bottom:6px;color:var(--nv-text-muted)}
 .na-jalons li>span>svg:first-child{position:absolute;inset:0;width:100%;height:100%;fill:color-mix(in srgb,var(--nv-tone-violet) 12%,var(--nv-surface-page));stroke:currentColor;stroke-width:1.4}
@@ -308,3 +308,5 @@
 .na-kpis .nv-tuile:first-child{grid-column:auto}
 }
 .na .qr-mfa{width:200px;height:200px;padding:8px;border:4px solid var(--nv-tone-or);border-radius:var(--nv-radius-m);background:white}
+.na-produits__cartes div{grid-template-columns:minmax(0,1fr)}.na-produits__cartes :is(h3,.nv-btn){max-width:100%;overflow-wrap:break-word;white-space:normal}
+.na-profil li span{overflow-wrap:anywhere}

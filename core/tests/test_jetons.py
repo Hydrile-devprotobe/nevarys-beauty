@@ -2,6 +2,7 @@
 
 import csv
 import json
+import math
 import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -40,6 +41,21 @@ def contraste(texte, fond):
     fond = rgb(fond)[:3]
     a, b = sorted((luminance(poser(texte, fond)), luminance(fond)), reverse=True)
     return (a + 0.05) / (b + 0.05)
+
+
+def oklab(couleur):
+    r, g, b = (v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in (x / 255 for x in rgb(couleur)[:3]))
+    cones = (
+        0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b,
+        0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b,
+        0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b,
+    )
+    x, y, z = (v ** (1 / 3) for v in cones)
+    return (
+        0.2104542553 * x + 0.7936177850 * y - 0.0040720468 * z,
+        1.9779984951 * x - 2.4285922050 * y + 0.4505937099 * z,
+        0.0259040371 * x + 0.7827717662 * y - 0.8086757660 * z,
+    )
 
 
 def themes():
@@ -139,6 +155,27 @@ class SourcesTests(SimpleTestCase):
 
 
 class ContrastesTests(SimpleTestCase):
+    def test_anneau_du_theme_cible_voisins_distincts(self):
+        """R-138 : segments voisins à au moins 15 (ΔE OKLab) et à 3:1 des fonds, avec 2 à 5 parts."""
+        css = generer.CIBLE_QUIET.read_text(encoding="utf-8")
+        jetons = dict(re.findall(r"(--nv-[\w-]+):([^;}]+)", css))
+
+        def teinte(ton):
+            regle = re.search(rf'\.nv-anneau \[data-ton="{ton}"\]\{{--ton:var\((--nv-[\w-]+)\)', css)
+            valeur = jetons[regle[1] if regle else f"--nv-tone-{ton}"]
+            while valeur.startswith("var("):
+                valeur = jetons[valeur[4:-1]]
+            return valeur
+
+        a, b, c, d, e = (teinte(t) for t in ("violet", "or", "magenta", "bleu", "vert"))
+        for x, y in ((a, b), (b, c), (c, a), (c, d), (d, a), (d, e), (e, a)):
+            self.assertGreaterEqual(100 * math.dist(oklab(x), oklab(y)), 15, f"{x} / {y}")
+        for (theme, plateforme), j in themes():
+            if theme == "quiet":
+                for x in (a, b, c, d, e):
+                    for fond in ("surface-page", "surface-raised", "panel-from"):
+                        self.assertGreaterEqual(contraste(x, j[fond]), 3, f"{plateforme} {x} sur {fond}")
+
     def test_toutes_les_paires(self):
         faibles = [f"{t}/{p} {a} sur {f} : {r:.2f} < {s}" for t, p, a, f, r, s in paires() if r < s]
         self.assertEqual(faibles, [])
