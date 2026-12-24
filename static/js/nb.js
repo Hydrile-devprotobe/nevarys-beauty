@@ -212,7 +212,7 @@
         const r = await fetch(adresseDe(f) + "?" + p, { credentials: "same-origin", headers: { Accept: "application/json" } });
         const recu = r.ok ? await r.json() : null;
         if (numero === tour && nombre) nombre.textContent = recu ? ` (${recu.nombre})` : "";
-      } catch { if (nombre) nombre.textContent = ""; }
+      } catch { if (numero === tour && nombre) nombre.textContent = ""; }
     };
     f.addEventListener("input", () => { clearTimeout(minuterie); minuterie = setTimeout(compter, 250); });
     f.addEventListener("submit", (e) => { e.preventDefault(); location.href = adresseDe(f) + (String(parametres()) ? "?" + parametres() : ""); });
@@ -273,7 +273,16 @@
     l.rel = "stylesheet"; l.href = adresse; l.onload = suite; l.onerror = suite;
     document.head.append(l);
   });
-  const chargerApercu = async (adresse) => { poser(apercu, await demander(adresse)); animer(apercu); };
+  // Seule la réponse à la dernière demande est posée : une réponse ou un échec dépassés, arrivés en retard, sont ignorés.
+  let demandeApercu = 0;
+  const chargerApercu = async (adresse) => {
+    const numero = ++demandeApercu;
+    let recu;
+    try { recu = await demander(adresse); } catch (e) { if (numero !== demandeApercu) return false; throw e; }
+    if (numero !== demandeApercu) return false;
+    poser(apercu, recu); animer(apercu);
+    return true;
+  };
   const ouvrirApercu = async (lien) => {
     if (!apercu) {
       apercu = document.createElement("dialog");
@@ -283,7 +292,10 @@
       corps.append(preparer(apercu));
     }
     lien.setAttribute("aria-busy", "true");
-    try { await Promise.all([feuilleFiche(), chargerApercu(lien.dataset.adresse)]); ouvrir(apercu); $("[data-nb-ferme]", apercu).focus(); }
+    try {
+      const [, posee] = await Promise.all([feuilleFiche(), chargerApercu(lien.dataset.adresse)]);
+      if (posee) { ouvrir(apercu); $("[data-nb-ferme]", apercu).focus(); }
+    }
     catch { location.href = lien.href; }
     finally { lien.removeAttribute("aria-busy"); }
   };
@@ -292,8 +304,8 @@
     if (!f || !f.matches("[data-nb-variante]")) return;
     const sku = new FormData(f).get("variante");
     try {
-      await chargerApercu($(".nb-apercu__contenu", apercu).dataset.adresse + "?variante=" + encodeURIComponent(sku));
-      $("input[name=variante]:checked", apercu)?.focus();
+      const posee = await chargerApercu($(".nb-apercu__contenu", apercu).dataset.adresse + "?variante=" + encodeURIComponent(sku));
+      if (posee) $("input[name=variante]:checked", apercu)?.focus();
     } catch { f.submit(); }
   });
 

@@ -8,7 +8,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
     "test:recette": "node --experimental-strip-types --test --test-concurrency=1 tests/api.recette.test.ts",
-    "test": "node --experimental-strip-types --test tests/hosts.unit.test.ts tests/layout.unit.test.ts tests/client.unit.test.ts tests/logique.unit.test.ts tests/version.unit.test.ts tests/jetons.unit.test.ts tests/navigation.unit.test.ts tests/etats.unit.test.ts tests/statique.unit.test.ts",
+    "test": "node --experimental-strip-types --test tests/hosts.unit.test.ts tests/layout.unit.test.ts tests/client.unit.test.ts tests/logique.unit.test.ts tests/version.unit.test.ts tests/jetons.unit.test.ts tests/navigation.unit.test.ts tests/etats.unit.test.ts tests/statique.unit.test.ts tests/message.unit.test.ts",
     "recette:web": "node tests/web-recette/natif.js"
   },
   "engines": {

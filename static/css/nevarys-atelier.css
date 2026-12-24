@@ -1,6 +1,6 @@
 /* NÉVARYS — règles que seuls WORKSHOP, la connexion interne et l'espace affilié emploient (E02-G) ;
    BEAUTY ne les charge pas. Placée juste après nevarys.css. */
-.puce { flex: none; min-height: var(--cible); padding: 0 16px; border-radius: 999px; border: 1px solid var(--nx-bord-or); background: var(--nx-surface-1); color: var(--nx-sur-variante); font-weight: 600; font-size: 0.875rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background-color var(--d-micro) var(--e-entree), color var(--d-micro) var(--e-entree), border-color var(--d-micro) var(--e-entree); }
+.puce { flex: none; min-height: var(--cible); padding: 0 16px; border-radius: 999px; border: 1px solid var(--nx-bord-or); background: var(--nx-surface-1); color: var(--nx-sur-variante); font-weight: 600; font-size: 0.875rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .puce:hover { border-color: var(--nx-bord-or-fort); color: var(--nx-blanc-soyeux); }
 .puce[aria-pressed="true"] { background: var(--nx-or); color: var(--prune-nuit); border-color: var(--nx-or); }
 

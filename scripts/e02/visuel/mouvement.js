@@ -102,6 +102,35 @@ const dureeMax = (p) => p.evaluate(() => {
       await p.locator('[data-nb=apercu]').first().tap(); await p.locator('dialog[open]').waitFor({ timeout: 3000 }).catch(() => {}); l.ouvre = await p.locator('dialog[open]').count(); await p.locator('dialog[open] [data-nb-ferme]').first().tap(); await p.waitForTimeout(250); l.ferme = await p.locator('dialog[open]').count();
       note('toucher', l.ouvre === 1 && l.ferme === 0, l);
     },
+    // Gestes rapides : la réponse d'une demande dépassée arrive après celle de la dernière et ne doit rien remplacer.
+    async demandes_inversees() {
+      const l = {}; const attendre = (ms) => new Promise((f) => setTimeout(f, ms));
+      const fiche = (p) => p.locator('dialog#nb-apercu[open] .nb-apercu__contenu').getAttribute('data-adresse');
+      { const p = await page(); await p.goto(`${BEAUTY}/boutique/`); const liens = p.locator('[data-nb=apercu]');
+        const [a, b] = [await liens.nth(0).getAttribute('data-adresse'), await liens.nth(1).getAttribute('data-adresse')];
+        await p.route((u) => u.pathname === a, async (r) => { await attendre(1200); await r.continue(); });
+        await liens.nth(0).evaluate((x) => x.click()); await attendre(150); await liens.nth(1).evaluate((x) => x.click()); await attendre(2200);
+        l.apercu = { demandee_en_dernier: b, affichee: await fiche(p) }; l.apercu.ok = l.apercu.affichee === b; await p.context().close(); }
+      { const p = await page(); await p.goto(`${BEAUTY}/boutique/`); const liens = p.locator('[data-nb=apercu]'); let skus = [];
+        for (let i = 0; i < await liens.count() && skus.length < 2; i += 1) {
+          await liens.nth(i).evaluate((x) => x.click()); await p.locator('dialog#nb-apercu[open]').waitFor();
+          skus = await p.locator('#nb-apercu input[name=variante]:not([disabled])').evaluateAll((x) => x.map((e) => [e.value, e.checked]));
+          if (skus.length < 2) { await p.keyboard.press('Escape'); await p.locator('dialog#nb-apercu[open]').waitFor({ state: 'detached' }).catch(() => {}); await attendre(300); }
+        }
+        const depart = (skus.find((x) => x[1]) || [])[0]; const autre = (skus.find((x) => !x[1]) || [])[0];
+        await p.route((u) => u.searchParams.get('variante') === autre, async (r) => { await attendre(1200); await r.continue(); });
+        const choisir = (v) => p.locator(`#nb-apercu input[name=variante][value="${v}"]`).evaluate((x) => x.click());
+        await choisir(autre); await attendre(150); await choisir(depart); await attendre(2200);
+        l.variante = { demandee_en_dernier: depart, affichee: await p.locator('#nb-apercu input[name=variante]:checked').getAttribute('value') };
+        l.variante.ok = Boolean(depart && autre) && l.variante.affichee === depart; await p.context().close(); }
+      { const p = await page(); await p.goto(`${BEAUTY}/boutique/`); await p.locator('.nb-filtres-ouvre').click(); await p.locator('dialog[open] [data-nb-filtres]').waitFor(); let n = 0;
+        await p.route((u) => u.searchParams.get('compte') === '1', async (r) => { n += 1; if (n === 1) { await attendre(900); await r.abort(); } else await r.continue(); });
+        const saisir = () => p.locator('dialog[open] [data-nb-filtres]').evaluate((f) => f.dispatchEvent(new Event('input')));
+        await saisir(); await attendre(450); await saisir(); await attendre(1500);
+        l.compteur = { demandes: n, affiche: (await p.locator('dialog[open] [data-nb-nombre]').textContent()).trim() };
+        l.compteur.ok = n === 2 && /^\(\d+\)$/.test(l.compteur.affiche); await p.context().close(); }
+      note('demandes_inversees', l.apercu.ok && l.variante.ok && l.compteur.ok, l);
+    },
     async profondeur() {
       const p = await page(); await p.goto(`${BEAUTY}/produit/kaly/`); const v = p.locator('.nv-incline').first(); const t = () => v.evaluate((x) => getComputedStyle(x).transform); const l = { repos: await t() };
       await v.scrollIntoViewIfNeeded(); const b = await v.boundingBox(); await p.mouse.move(b.x + b.width - 6, b.y + 20); await p.mouse.move(b.x + b.width - 4, b.y + 12); await p.waitForTimeout(300); l.survol = await v.evaluate((x) => [x.style.getPropertyValue('--nv-rx'), x.style.getPropertyValue('--nv-ry')].map(parseFloat)); l.niveau = await niveau(p);

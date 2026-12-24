@@ -191,3 +191,5 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   + scripts/e02/visuel/themes.js ; recette de bascule étendue au panier (quiet.js)
   ~ C04 : ergonomie (cibles tactiles 44 px, texte agrandi, champs de recherche), zone « aides » de W01, anneau du thème cible, fiche W05, galerie produit, « 0 article » ; aucune migration, aucune dépendance, aucune règle métier modifiée
   + outils scripts/e02/visuel/cibles.js, etats.js, statuts_w05.js, planches.py
+  ~ C05 : survols et focus sans fondu de couleur ; aperçu rapide, variante, compteur des filtres et message bref de l'application fiabilisés ; aucune bibliothèque, aucune migration
+  + outils scripts/e02/visuel/fluidite.js et peinture.js, test mobile/tests/message.unit.test.ts

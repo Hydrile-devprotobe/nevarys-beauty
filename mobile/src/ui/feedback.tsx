@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { QueryState } from '../state/query';
 import { delais } from '../delais';
 import { etatErreur } from '../errors';
+import { messageBref } from '../messageBref';
 import { useNav } from '../navigation/auth';
 import { Action, colors, courbes, fonts, Icon, motion, rayons, tailles, useReduceMotion, type SymbolName } from '../theme';
 import { haptic } from '../haptics';
@@ -24,20 +25,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const reduce = useReduceMotion();
   const insets = useSafeAreaInsets();
   const compteur = useRef(0);
-  const minuteur = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const reduit = useRef(reduce);
+  reduit.current = reduce;
+  const [message] = useState(() => messageBref<Toast>({
+    poser: setToast,
+    entrer: () => {
+      progress.setValue(0);
+      Animated.timing(progress, { toValue: 1, duration: reduit.current ? 0 : motion.menu, easing: courbes.enter, useNativeDriver: true }).start();
+    },
+    sortir: fini => Animated.timing(progress, { toValue: 0, duration: reduit.current ? 0 : motion.micro, easing: courbes.exit, useNativeDriver: true })
+      .start(({ finished }) => fini(finished)),
+  }));
 
   const show = useCallback((text: string, kind: Toast['kind'] = 'ok') => {
     if (kind === 'ok') haptic.success(); else if (kind === 'error') haptic.error();
-    clearTimeout(minuteur.current);
-    setToast({ id: ++compteur.current, text, kind });
-    progress.setValue(0);
-    Animated.timing(progress, { toValue: 1, duration: reduce ? 0 : motion.menu, easing: courbes.enter, useNativeDriver: true }).start();
-    minuteur.current = setTimeout(() => {
-      Animated.timing(progress, { toValue: 0, duration: reduce ? 0 : motion.micro, easing: courbes.exit, useNativeDriver: true })
-        .start(({ finished }) => { if (finished) setToast(null); }); // interrompu par un nouveau message : le garder
-    }, kind === 'error' ? delais.messageErreur : delais.message);
-  }, [progress, reduce]);
-  useEffect(() => () => clearTimeout(minuteur.current), []);
+    message.montrer({ id: ++compteur.current, text, kind }, kind === 'error' ? delais.messageErreur : delais.message);
+  }, [message]);
+  useEffect(() => () => message.arreter(), [message]);
 
   return <ToastContext.Provider value={show}>
     {children}

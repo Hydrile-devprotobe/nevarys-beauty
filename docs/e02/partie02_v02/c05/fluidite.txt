@@ -1,0 +1,24 @@
+Profil : processeur / 4, 390 x 844, tactile. Laboratoire, sans appareil réel. Trois passes par geste.
+geste;tache_la_plus_longue_ms;pire_image_ms;images_de_plus_de_50_ms;decalage_non_sollicite
+recherche;74;67;1;0
+recherche;103;117;1;0
+recherche;110;100;1;0
+filtres;94;100;1;0
+filtres;83;83;1;0
+filtres;88;83;1;0
+apercu;85;117;1;0
+apercu;71;67;1;0
+apercu;150;150;1;0
+sac;59;67;1;0
+sac;66;67;1;0
+sac;62;67;2;0
+galerie;0;50;0;0
+galerie;0;50;0;0
+galerie;0;33;0;0
+
+Fuites : après 3 puis 23 ouvertures et fermetures, ramasse-miettes forcé.
+fenetre;ecouteurs_3;ecouteurs_23;noeuds_3;noeuds_23;memoire_ko_3;memoire_ko_23
+recherche;58;58;1325;1325;2015;2078
+filtres;66;66;1772;1772;2034;2091
+apercu;73;73;2028;2028;2049;2125
+sac;66;66;1806;1806;2050;2121

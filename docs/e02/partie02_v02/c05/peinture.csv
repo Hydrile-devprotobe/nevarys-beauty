@@ -1,0 +1,18 @@
+Événements de peinture pendant les 500 ms qui suivent le survol (le focus pour .saisie), médiane de 3 essais, 1280 x 900, Chromium.
+selecteur;page;avant;apres;sans_transition_avant
+main a;anonyme:/;4;2;2
+.vedette;anonyme:/;0;0;0
+.nv4-btn, .nv4-puce, .nv4-pagi, .nv4-carte, .nv4-ccarte, .nv4-nav a, .nv4-outil;anonyme:/;4;2;2
+.nb-carte;anonyme:/boutique/;2;2;2
+.option > span;anonyme:/produit/kaly/;2;2;2
+.saisie;anonyme:/affilies/connexion/;22;2;2
+.btn;anonyme:/coffrets/;0;0;0
+.indicateur;ws:/;23;3;2
+.onglets a, .onglets button;ws:/clients/;0;0;0
+.tableau tbody tr;ws:/clients/;14;2;2
+.puce;non affiché sur les pages sondées;—;—;—
+.univers a;non affiché sur les pages sondées;—;—;—
+.carte-produit;non affiché sur les pages sondées;—;—;—
+.carte-produit .nom;non affiché sur les pages sondées;—;—;—
+.media;non affiché sur les pages sondées;—;—;—
+.barre;non affiché sur les pages sondées;—;—;—

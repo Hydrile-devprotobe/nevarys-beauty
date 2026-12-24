@@ -1,0 +1,12 @@
+== tests unitaires mobiles (65) et typage
+# tests 65
+# pass 65
+# fail 0
+# skipped 0
+== message bref, avant correctif (module identique au comportement d'origine) : 2 échecs sur 5
+not ok - le rappel en retard du premier message n’efface pas le second (attendu B, obtenu vide)
+not ok - après l’arrêt, aucune sortie ni aucun effacement
+== recette navigateur de l'application
+  ✔ E5 deux messages rapprochés : le second reste lisible
+39/39 étapes réussies ; erreurs de page : 0
+audit : 34 écrans, 411 éléments actifs ; sans nom 0, sans rôle 0, cibles < 44 px 0, axe 0, débordement 0, texte agrandi : débordement 0, coupé 0

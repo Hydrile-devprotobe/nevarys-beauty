@@ -1,10 +1,12 @@
 """Inventaire du mouvement web, tiré des feuilles de style (E02-F).
 
-    python scripts/jetons/mouvement.py              écrit docs/e02/partie02_v01/INVENTAIRE_MOTION.csv
+    python scripts/jetons/mouvement.py              écrit docs/e02/partie02_v02/c05/INVENTAIRE_MOTION.csv
     python scripts/jetons/mouvement.py --verifier   échoue si l'inventaire est périmé ou une règle enfreinte
 
-Règles E01-E : durées et courbes prises dans les jetons, images clés limitées à transform et opacity, jamais de
-propriété de mise en page, un but pour chaque animation. Repli commun : la règle « mouvement réduit » de nevarys.css.
+Règles E01-E : durées et courbes prises dans les jetons, images clés et transitions limitées à transform et opacity,
+jamais de propriété de mise en page, un but pour chaque animation. Seule exception : display et overlay sur les fenêtres
+(dialog), qui ne sont pas interpolées et rendent la fermeture réversible. Couleur, bordure et ombre changent sans fondu.
+Repli commun : la règle « mouvement réduit » de nevarys.css. L'inventaire de la V01 reste dans partie02_v01/.
 """
 
 import csv
@@ -14,10 +16,10 @@ import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2]
-SORTIE = RACINE / "docs/e02/partie02_v01/INVENTAIRE_MOTION.csv"
+SORTIE = RACINE / "docs/e02/partie02_v02/c05/INVENTAIRE_MOTION.csv"
 IGNOREES = {"nv-jetons.css"}
 COMPOSITEUR = {"transform", "opacity"}
-ETAT = {"color", "background-color", "border-color", "box-shadow", "filter", "fill", "visibility", "overlay", "display"}
+DISCRETES = {"display", "overlay"}
 # But de chaque animation, par sélecteur : le premier motif qui convient l'emporte.
 BUTS = (
     (r"::view-transition", "Relier deux pages sans retarder la navigation"),
@@ -88,11 +90,12 @@ def inventaire():
                     defauts.append(f"{nom} : {selecteur} : courbe hors jetons ({valeur})")
                 if not durees and "linear both" not in valeur:
                     defauts.append(f"{nom} : {selecteur} : aucune durée de jeton ({valeur})")
-                autorisees = COMPOSITEUR if prop == "animation" else COMPOSITEUR | ETAT
+                fenetre = prop == "transition" and selecteur.startswith("dialog")
+                autorisees = COMPOSITEUR | DISCRETES if fenetre else COMPOSITEUR
                 if props - autorisees:
                     defauts.append(f"{nom} : {selecteur} : propriété interdite {sorted(props - autorisees)}")
                 but = next(b for motif, b in BUTS if re.search(motif, selecteur))
-                nature = "compositeur" if props <= COMPOSITEUR else "changement d'état"
+                nature = "compositeur" if props <= COMPOSITEUR else "fermeture réversible"
                 lignes.append(
                     [
                         nom,
