@@ -136,7 +136,10 @@ def inscription(request):
         return refus
     telephone = ""
     if donnees.get("phone"):
-        telephone = telephone_e164(str(donnees["phone"]), marche_actif().code) or ""
+        marche = marche_actif()
+        if marche is None:
+            return _erreur(503, "market_unavailable")
+        telephone = telephone_e164(str(donnees["phone"]), marche.code) or ""
         if not telephone:
             return _erreur(422, "invalid_phone", fields=["phone"])
     try:
@@ -295,7 +298,10 @@ def profil(request):
             champs.append("nom")
         if "phone" in donnees:
             valeur = _texte(donnees, "phone", 30)
-            e164 = telephone_e164(valeur, marche_actif().code) if valeur else ""
+            marche = marche_actif() if valeur else None
+            if valeur and marche is None:
+                return _erreur(503, "market_unavailable")
+            e164 = telephone_e164(valeur, marche.code) if valeur else ""
             if valeur and not e164:
                 return _erreur(422, "invalid_phone", fields=["phone"])
             client.telephone = e164 or ""
@@ -359,7 +365,10 @@ def adresses(request):
     donnees = _corps(request)
     if donnees is None:
         return _erreur(422, "invalid_body")
-    valeurs, erreurs = _valider_adresse(donnees, marche_actif())
+    marche = marche_actif()
+    if marche is None:
+        return _erreur(503, "market_unavailable")
+    valeurs, erreurs = _valider_adresse(donnees, marche)
     if erreurs:
         return _erreur(422, "invalid_address", fields=sorted(erreurs), details=erreurs)
     try:
@@ -384,7 +393,10 @@ def adresse(request, pk):
     donnees = _corps(request)
     if donnees is None:
         return _erreur(422, "invalid_body")
-    valeurs, erreurs = _valider_adresse(donnees, marche_actif())
+    marche = marche_actif()
+    if marche is None:
+        return _erreur(503, "market_unavailable")
+    valeurs, erreurs = _valider_adresse(donnees, marche)
     if erreurs:
         return _erreur(422, "invalid_address", fields=sorted(erreurs), details=erreurs)
     for cle, valeur in valeurs.items():
