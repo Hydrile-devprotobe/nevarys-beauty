@@ -15,7 +15,7 @@ La validation graphique reste à la décision du propriétaire (`matrice_24.csv`
 | Montants 128 589 100 FCFA et compteurs à 4 chiffres : 231 indicateurs, débordements | — | **0** | `grands_nombres.txt` |
 | États vides, erreurs, ajout, chargement : 12 états × 2 thèmes × 2 largeurs | — | **48/48** | `etats.txt` |
 | Fiche W05 à texte agrandi, une commande par statut | — | **0** | `statuts_w05.txt` |
-| Recette navigateur BEAUTY (clavier, achat invité avec et sans JavaScript) | — | **en cours de rejeu** | `recette.txt` |
+| Recette navigateur BEAUTY (clavier, achat invité avec et sans JavaScript) | — | **142/142** | `recette.txt` |
 | Parcours à quatre plateformes | — | **15/15** | `recette.txt` |
 | Budgets de poids, deux thèmes | 24/24 | **24/24** (CSS 34,7 · JS 18,3 · polices 59,9 · total 152,8 Ko au plus) | `poids_imperial.txt`, `poids_quiet.txt` |
 | Suite Django complète (PostgreSQL 17) | 1 979 tests | **1 981, 0 échec, 1 ignoré, 93 %** | `suite_complete.txt` |
