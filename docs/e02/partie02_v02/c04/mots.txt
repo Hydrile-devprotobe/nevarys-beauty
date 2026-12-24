@@ -1,0 +1,5 @@
+A06 320 2 example (TD), 237699200013 (TD)
+A06 390 1 com (TD)
+W08 320 6 nevarys (SMALL), nevarys (TD)
+W08 390 3 test (TD)
+mots coupés : 12

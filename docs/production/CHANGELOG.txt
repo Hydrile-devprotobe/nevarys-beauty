@@ -189,3 +189,5 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   Aucune migration, aucune dépendance d'exécution, aucune règle métier, aucun droit modifié
   + C03 : thèmes cibles BEAUTY, AFFILIER, WORKSHOP et mobile (jetons/quiet.css, palettes), activables par plateforme, désactivés par défaut ; décors désaturés et lotus atténués en thème cible
   + scripts/e02/visuel/themes.js ; recette de bascule étendue au panier (quiet.js)
+  ~ C04 : ergonomie (cibles tactiles 44 px, texte agrandi, champs de recherche), zone « aides » de W01, anneau du thème cible, fiche W05, galerie produit, « 0 article » ; aucune migration, aucune dépendance, aucune règle métier modifiée
+  + outils scripts/e02/visuel/cibles.js, etats.js, statuts_w05.js, planches.py

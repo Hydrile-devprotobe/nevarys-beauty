@@ -1,0 +1,27 @@
+72 mesures, 26 à revoir
+B02 texte 200 % 1280 déb=0 coupés=1  « Mon espace » +14
+B03 texte 200 % 1280 déb=0 coupés=1  « Mon espace » +14
+B04 texte 200 % 1280 déb=0 coupés=1  « Mon espace » +14
+B05 texte 200 % 1280 déb=0 coupés=3  « Commandes » +18 |  « Abonnements » +36 |  « Mon espace » +14
+B06 texte 200 % 1280 déb=0 coupés=4  « Rechercher » +14 |  « Suivre une commande » +11 |  « Questions fréquentes » +11 |  « Mon espace » +14
+B07 texte 200 % 1280 déb=0 coupés=1  « Mon espace » +14
+B08 texte 200 % 1280 déb=0 coupés=3 nb-fenetre.nb-crystal « Crystal Filters » +62 | btn.btn--discret « Réinitialiser » +18 |  « Mon espace » +14
+B09 texte 200 % 1280 déb=0 coupés=1  « Mon espace » +14
+B10 texte 200 % 1280 déb=0 coupés=1  « Mon espace » +14
+A01 texte 200 % 1280 déb=0 coupés=2  « Niveau » +15 |  « unique » +38
+A02 texte 200 % 1280 déb=0 coupés=1 nv-lat « Performances » +14
+A03 texte 200 % 390 déb=0 coupés=4 nv-rond « Copier le lien » +57 | nv-rond « WhatsApp » +42 |  « Afnan 9 PM Elixir » +43 |  « Afnan Supremacy Noir » +35
+A03 texte 200 % 1280 déb=0 coupés=3 nv-lat « Performances » +14 | nv-rond « Copier le lien » +57 | nv-rond « WhatsApp » +42
+A03 zoom 200 % 1280 déb=0 coupés=2 nv-rond « Copier le lien » +17 | nv-rond « WhatsApp » +10
+A04 texte 200 % 1280 déb=0 coupés=1 nv-lat « Performances » +14
+A05 texte 200 % 1280 déb=0 coupés=4 nv-lat « Performances » +14 | nv-panneau.na-profil « r***@example.com » +10 | nv-action « Double authentification » +51 | nv-panneau__tete « Assistance NÉVARYS » +37
+A06 texte 200 % 390 déb=0 coupés=2  « Candidatures » +30 |  « Commissions » +29
+A06 texte 200 % 1280 déb=0 coupés=5 nv-lat.nw-lateral « 3 » +36 | nv-lat.nw-lateral « 12 » +36 | nv-lat.nw-lateral « 1 » +35 |  « Candidatures » +50 |  « Commissions » +49
+W02 texte 200 % 1280 déb=0 coupés=5 nv-lat.nw-lateral « 3 » +36 | nv-lat.nw-lateral « 12 » +36 | nv-lat.nw-lateral « 1 » +35 | nw-action « Gérer un remboursement » +33 | nw-action « Encaissements » +19
+W03 texte 200 % 1280 déb=0 coupés=3 nv-lat.nw-lateral « 3 » +36 | nv-lat.nw-lateral « 12 » +36 | nv-lat.nw-lateral « 1 » +35
+W04 texte 200 % 390 déb=0 coupés=1  « Réapprovisionnement urge » +8
+W04 texte 200 % 1280 déb=0 coupés=3 nv-lat.nw-lateral « 3 » +36 | nv-lat.nw-lateral « 12 » +36 | nv-lat.nw-lateral « 1 » +35
+W05 texte 200 % 1280 déb=0 coupés=4 nv-lat.nw-lateral « 3 » +39 | nv-lat.nw-lateral « 12 » +39 | nv-lat.nw-lateral « 1 » +38 | nv-panneau__tete « À préparer » +108
+W06 texte 200 % 1280 déb=0 coupés=3 nv-lat.nw-lateral « 3 » +36 | nv-lat.nw-lateral « 12 » +36 | nv-lat.nw-lateral « 1 » +35
+W07 texte 200 % 1280 déb=0 coupés=3 nv-lat.nw-lateral « 3 » +36 | nv-lat.nw-lateral « 12 » +36 | nv-lat.nw-lateral « 1 » +35
+W08 texte 200 % 1280 déb=0 coupés=4 nv-lat.nw-lateral « 3 » +36 | nv-lat.nw-lateral « 12 » +36 | nv-lat.nw-lateral « 1 » +35 | nw-action « Inviter un collaborateur » +12

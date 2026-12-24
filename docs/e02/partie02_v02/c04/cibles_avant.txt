@@ -1,0 +1,27 @@
+488 actions principales sondées, 102 sous 44 px
+A01 320 : 2 | input.<na-pub__saisie> « email » 195×42 | input.<na-pub__saisie> « mot_de_passe » 195×42
+A02 320 : 1 | input.<nv-cherche> « q » 220×42
+A03 320 : 11 | input.<nv-cherche> « q » 220×42 | input.nv-saisie «  » 258×36 | button.nv-btn « Copier le message » 102×32 | a.<na-filtres> « Tous » 64×30
+A04 320 : 2 | input.<nv-cherche> « q » 220×42 | button.nv-lien « Annuler RT-6F164BFA2A » 53×24
+A05 320 : 2 | input.<nv-cherche> « q » 220×42 | a.nv-btn « Vérifier mes coordonné » 225×38
+A06 320 : 1 | input.<nw-recherche> « q » 216×42
+W02 320 : 1 | input.<nw-recherche> « q » 216×42
+W03 320 : 6 | input.<nw-recherche> « q » 216×42 | input.<nw-chercher> « q » 212×42 | button.<nw-chercher> « Nom ou SKU » 44×42 | a.nv-btn « Modifier » 266×38
+W04 320 : 3 | input.<nw-recherche> « q » 216×42 | input.<nw-chercher> « q » 204×42 | button.<nw-chercher> « Rechercher un produit, » 44×42
+W05 320 : 7 | input.<nw-recherche> « q » 216×42 | input.<nw-chercher> « q » 69×42 | button.<nw-chercher> « Référence NV-… » 44×42 | a.nv-btn « Ouvrir la fiche » 131×36
+W06 320 : 1 | input.<nw-recherche> « q » 216×42
+W07 320 : 6 | input.<nw-recherche> « q » 216×42 | input.<nw-chercher> « q » 212×42 | button.<nw-chercher> « Transaction ou command » 44×42 | a.<LI> « 0 commandes à vérifier » 139×24
+W08 320 : 8 | input.<nw-recherche> « q » 216×42 | a.<nw-onglets> « Utilisateurs » 288×40 | a.<nw-onglets> « Rôles » 288×40 | a.<nw-onglets> « Permissions » 288×40
+A01 390 : 2 | input.<na-pub__saisie> « email » 257×42 | input.<na-pub__saisie> « mot_de_passe » 257×42
+A02 390 : 1 | input.<nv-cherche> « q » 290×42
+A03 390 : 11 | input.<nv-cherche> « q » 290×42 | input.nv-saisie «  » 328×36 | button.nv-btn « Copier le message » 102×32 | a.<na-filtres> « Tous » 64×30
+A04 390 : 2 | input.<nv-cherche> « q » 290×42 | button.nv-lien « Annuler RT-6F164BFA2A » 53×24
+A05 390 : 2 | input.<nv-cherche> « q » 290×42 | a.nv-btn « Vérifier mes coordonné » 225×38
+A06 390 : 1 | input.<nw-recherche> « q » 286×42
+W02 390 : 1 | input.<nw-recherche> « q » 286×42
+W03 390 : 6 | input.<nw-recherche> « q » 286×42 | input.<nw-chercher> « q » 132×42 | button.<nw-chercher> « Nom ou SKU » 44×42 | a.nv-btn « Modifier » 336×38
+W04 390 : 3 | input.<nw-recherche> « q » 286×42 | input.<nw-chercher> « q » 86×42 | button.<nw-chercher> « Rechercher un produit, » 44×42
+W05 390 : 7 | input.<nw-recherche> « q » 286×42 | input.<nw-chercher> « q » 294×42 | button.<nw-chercher> « Référence NV-… » 44×42 | a.nv-btn « Ouvrir la fiche » 166×36
+W06 390 : 1 | input.<nw-recherche> « q » 286×42
+W07 390 : 6 | input.<nw-recherche> « q » 286×42 | input.<nw-chercher> « q » 128×42 | button.<nw-chercher> « Transaction ou command » 44×42 | a.<LI> « 0 commandes à vérifier » 139×24
+W08 390 : 8 | input.<nw-recherche> « q » 286×42 | a.<nw-onglets> « Utilisateurs » 176×40 | a.<nw-onglets> « Rôles » 176×40 | a.<nw-onglets> « Permissions » 176×40
