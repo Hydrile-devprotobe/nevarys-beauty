@@ -93,6 +93,20 @@
     });
   };
 
-  const demarrer = () => { toasts(); squelettes(); panneaux(); secrets(); };
+  /* Listes et aides repliables [data-fermeture] : Échap ou un clic ailleurs les referme. */
+  const fermetures = () => {
+    const ouverts = () => document.querySelectorAll("details[data-fermeture][open]");
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      ouverts().forEach((d) => {
+        const dedans = d.contains(document.activeElement);
+        d.open = false;
+        if (dedans) d.querySelector("summary").focus();
+      });
+    });
+    document.addEventListener("click", (e) => ouverts().forEach((d) => { if (!d.contains(e.target)) d.open = false; }));
+  };
+
+  const demarrer = () => { toasts(); squelettes(); panneaux(); secrets(); fermetures(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();
 })();

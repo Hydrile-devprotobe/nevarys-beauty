@@ -172,6 +172,9 @@ LOT E02 PARTIE 02 V01 (2026-12-24) — phases D à J
   ~ plus aucun texte caché sous un bouton, superposé ou hors de l'écran de 320 à 1672 px (nouveau contrôle recouvre.js)
   ~ contraste des compteurs corrigé en Quiet Luxury ; montants lisibles au centre des anneaux
   ~ pages Catalogue et Stock du WORKSHOP : nombre de requêtes SQL constant (211 à 60, 104 à 45)
+  ~ tiroir du panier : « + », « − » et « Retirer » agissent (défaut introduit pendant la partie 02) ; gestes envoyés un par un
+  ~ WORKSHOP : le compteur du menu remplace le chevron, comme sur les maquettes ; montants de neuf chiffres jamais coupés
+  + contrôles : effet réel de chaque geste repris par JavaScript, grands nombres de 320 à 1672 px
   Sécurité : octet nul refusé (400) dans les adresses, formulaires et corps JSON, au lieu d'une erreur 500 (core.middleware.OctetNulMiddleware)
   ~ l'API et les notifications de paiement lisent elles-mêmes leur corps : un envoi multipart est refusé (422), sans erreur 500
   ~ budgets de transfert : le script et le test échouent au dépassement ; feuilles WORKSHOP allégées sous 35 Ko

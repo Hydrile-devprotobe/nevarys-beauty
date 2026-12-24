@@ -17,6 +17,7 @@ body.nw{--nv-lat:272px;--titre:var(--nv-font-accent-serif);--r-l:14px;--filet:li
 .nw-item:hover{background:color-mix(in srgb,var(--nv-platform-accent) 10%,transparent)}
 .nw .nv-lat .nw-groupe[data-courant]>.nw-item{border-color:var(--nv-action-shine-from);background:var(--phare);box-shadow:0 0 22px -6px var(--nv-halo-or);font-weight:600}
 .nw .nw-chev{width:15px;height:15px;flex:none;color:var(--nv-text-accent)}
+.nw .nw-pastille+.nw-chev{display:none}
 .nw-groupe[open] .nw-chev{transform:rotate(90deg)}
 .nw :is(.nw-pastille,.compteur,.nw-nombre){display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:var(--nv-radius-pill);background:color-mix(in srgb,var(--nv-tone-violet) 58%,var(--nv-surface-page));color:var(--nv-text-primary);font:700 .75rem/1 var(--nv-font-body)}
 .nw-sous{display:grid;gap:2px;margin:4px 0 8px;padding:0 0 0 48px;list-style:none}

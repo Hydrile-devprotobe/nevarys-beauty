@@ -44,6 +44,7 @@ Phases autorisées : D, E, F, G, H, I, J. Phase K, partie 03 et lot E03 : interd
 | Zoom et texte agrandi à 200 % | `node scripts/e02/visuel/zoom.js` |
 | Mots coupés en pleine syllabe | `node scripts/e02/visuel/mots.js 390,1280,1440,1536` |
 | Textes cachés, superposés ou hors de l’écran | `node scripts/e02/visuel/recouvre.js 320,390,768,1280` |
+| Montants et compteurs d’exploitation (128 589 100 FCFA, 1 284 commandes) | `node scripts/e02/visuel/grands_nombres.js` |
 | Parcours complet : affilié, invité, client, équipe, attribution | `manage.py shell -c "exec(open('scripts/e02/visuel/reassort.py').read())"`, puis `node scripts/e02/visuel/parcours.js` |
 | Poids, TBT, réseau lent, seconde visite | `MODE=severe PORT_AUDIT=8003 node scripts/e02/visuel/budgets.js <sortie.json>` (`poids`, `tbt`, `severe`, `chaud` ; sortie 1 hors budget, sauf seuil nommé dans `TOLERE`), profil `nevarys.settings.perf` |
 | Mouvement et mouvement réduit | `node scripts/e02/visuel/mouvement.js` |

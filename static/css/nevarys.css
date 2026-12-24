@@ -524,6 +524,8 @@ a.carte-produit, .carte-produit .carte-lien { text-decoration: none; color: inhe
 .panneau .corps { padding: 20px; display: grid; gap: 16px; }
 .indicateur { position: relative; background: linear-gradient(160deg, var(--nx-imperial), var(--nx-carte)); border: 1px solid var(--nx-bord-or-faible); border-radius: var(--r-l); padding: 18px; display: grid; gap: 4px; text-decoration: none; color: inherit; overflow: hidden; transition: border-color var(--d-micro) var(--e-entree), transform var(--d-micro) var(--e-entree), box-shadow var(--d-micro) var(--e-entree); }
 a.indicateur:hover { border-color: var(--nx-bord-or-fort); transform: translateY(-2px); box-shadow: var(--ombre); color: inherit; }
+/* Avant nw.css : évite de charger Playfair pour rien. */
+.nw .indicateur, .nw .panneau > header { --titre: var(--texte); }
 .indicateur .valeur { font-family: var(--titre); font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; color: var(--nx-or-clair); line-height: 1.1; }
 .indicateur .libelle { font-size: 0.6875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--nx-sur-variante); order: -1; }
 .indicateur .detail { font-size: 0.8125rem; color: var(--nx-sur-variante); }

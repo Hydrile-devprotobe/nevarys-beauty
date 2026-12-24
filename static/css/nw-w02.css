@@ -11,7 +11,7 @@
 .nw-ecran .nw-a-traiter{margin-top:22px}
 
 /* W02 Command Center */
-.nw-scene--globe{top:-22px;right:226px;width:578px;height:189px;background-image:url("../v3/w02-globe.webp")}
+.nw-scene--globe{top:-22px;right:226px;width:578px;height:189px;background-image:url("../v3/w02-globe.webp");mask-image:linear-gradient(90deg,transparent,currentColor 22%,currentColor 84%,transparent)}
 .nw-w02 .nw-grille{grid-template-columns:660fr 358fr 285fr}
 .nw-w02 .nw-kpis{grid-column:1/-1}
 .nw-w02 :is(.nw-performance,.nw-repartition,.nw-actions){height:267px}

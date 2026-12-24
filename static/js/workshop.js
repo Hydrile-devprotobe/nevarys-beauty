@@ -90,19 +90,10 @@ document.addEventListener("DOMContentLoaded", conserverSemantiqueTableaux);
 // Sélection du texte d'un champ en lecture seule (liens à copier), sans gestionnaire en ligne (CSP).
 document.addEventListener("focusin", (e) => { if (e.target.matches && e.target.matches("[data-selectionner]")) e.target.select(); });
 
-// Recherche au clavier (Ctrl ou ⌘ + K) et listes déroulantes de la barre haute : Échap ou un clic ailleurs les referme.
+// Recherche au clavier (Ctrl ou ⌘ + K).
 document.addEventListener("keydown", (e) => {
   if (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) {
     const champ = document.getElementById("q-global");
     if (champ) { e.preventDefault(); champ.focus(); champ.select(); }
   }
-  if (e.key !== "Escape") return;
-  document.querySelectorAll("details[data-fermeture][open]").forEach((d) => {
-    const dedans = d.contains(document.activeElement);
-    d.open = false;
-    if (dedans) d.querySelector("summary").focus();
-  });
-});
-document.addEventListener("click", (e) => {
-  document.querySelectorAll("details[data-fermeture][open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; });
 });

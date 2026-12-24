@@ -15,6 +15,8 @@
     if (!r.ok) throw new Error(String(r.status));
     return new DOMParser().parseFromString(await r.text(), "text/html").body;
   };
+  // Un bouton nommé « action » masque la propriété du même nom : l'adresse se lit toujours sur l'attribut.
+  const adresseDe = (f) => f.getAttribute("action");
   const poser = (hote, source) => hote.replaceChildren(...[...source.childNodes].map((n) => document.importNode(n, true)));
 
   // --- Pile de fenêtres et historique ----------------------------------------------------------------------
@@ -203,13 +205,13 @@
       const p = parametres();
       p.set("compte", "1");
       try {
-        const r = await fetch(f.action + "?" + p, { credentials: "same-origin", headers: { Accept: "application/json" } });
+        const r = await fetch(adresseDe(f) + "?" + p, { credentials: "same-origin", headers: { Accept: "application/json" } });
         const recu = r.ok ? await r.json() : null;
         if (numero === tour && nombre) nombre.textContent = recu ? ` (${recu.nombre})` : "";
       } catch { if (nombre) nombre.textContent = ""; }
     };
     f.addEventListener("input", () => { clearTimeout(minuterie); minuterie = setTimeout(compter, 250); });
-    f.addEventListener("submit", (e) => { e.preventDefault(); location.href = f.action + (String(parametres()) ? "?" + parametres() : ""); });
+    f.addEventListener("submit", (e) => { e.preventDefault(); location.href = adresseDe(f) + (String(parametres()) ? "?" + parametres() : ""); });
 
     // Deux curseurs sur les bornes réelles du catalogue ; les champs restent la valeur envoyée.
     const bloc = $("[data-nb-prix]", f);
@@ -304,16 +306,29 @@
     $$("[data-nb-compte-texte]").forEach((t) => { t.textContent = t.textContent.split(",")[0] + ", " + libelle; });
     dire($(".messages", sac)?.textContent.trim() || libelle);
   };
-  const envoyer = async (f, bouton) => {
+  // Un geste à la fois : le contenu affiché est toujours celui de la dernière réponse du serveur.
+  let file = Promise.resolve();
+  const panier = (adresse, options) => {
+    const tour = file.then(async () => recevoirPanier(await demander(adresse, options)));
+    file = tour.catch(() => {});
+    return tour;
+  };
+  const envoyer = (f, bouton) => {
     const donnees = new FormData(f);
     if (bouton && bouton.name) donnees.set(bouton.name, bouton.value);
     donnees.set("fenetre", "1");
-    recevoirPanier(await demander(f.action, { method: "POST", body: donnees }));
+    return panier(adresseDe(f), { method: "POST", body: donnees });
+  };
+  // Envoi ordinaire de secours : la valeur du bouton part avec le formulaire, même si le tiroir l'a déjà remplacé.
+  const secours = (f, bouton) => {
+    if (bouton && bouton.name) f.append(Object.assign(document.createElement("input"), { type: "hidden", name: bouton.name, value: bouton.value }));
+    if (!f.isConnected) { f.hidden = true; corps.append(f); }
+    HTMLFormElement.prototype.submit.call(f);
   };
   if (sac && !horsTiroir) {
     sac.nbOuvrir = async (lien) => {
       ouvrir(sac);
-      try { recevoirPanier(await demander(sac.dataset.adresse)); $("[data-nb-ferme]", sac).focus(); }
+      try { await panier(sac.dataset.adresse); $("[data-nb-ferme]", sac).focus(); }
       catch { location.href = lien.href; }
     };
     document.addEventListener("submit", async (e) => {
@@ -332,7 +347,7 @@
         const meme = repere && $$("[data-nb-panier-geste]", sac).find((x) => x.elements.sku && x.elements.sku.value === repere[0]);
         const cible = meme && $$("button", meme).find((b) => b.value === repere[1] && !b.disabled);
         (cible || $("[data-nb-ferme]", sac)).focus();
-      } catch { f.removeAttribute("aria-busy"); HTMLFormElement.prototype.submit.call(f); }
+      } catch { secours(f, bouton); }
       f.removeAttribute("aria-busy");
     }, true); // en capture : avant le verrou d'envoi unique de nv-mouvement.js
   }

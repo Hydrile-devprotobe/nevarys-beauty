@@ -7,6 +7,7 @@ from pathlib import Path
 
 from django.contrib.auth.models import Permission
 from django.db import connection
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from accounts.models import Invitation
@@ -16,6 +17,7 @@ from core import graphes
 from core.stockage import alleger
 from core.tests.test_r2 import alternatives, borne, selecteurs
 from workshop import pilotage_equipe
+from workshop.indicateurs import indicateur
 
 from .test_menu_regroupe import liens_menu
 
@@ -163,6 +165,20 @@ class Barres(SimpleTestCase):
 
     def test_sans_donnee(self):
         self.assertEqual(graphes.barres([("lun.", 0)])["total"], 0)
+
+
+class GrandsNombres(SimpleTestCase):
+    def rendre(self, valeur):
+        kpi = indicateur("Chiffre d’affaires", valeur, "e-pieces", "or", unite="FCFA")
+        return render_to_string("workshop/nw/indicateurs.html", {"kpis": [kpi]})
+
+    def test_corps_reduit_des_neuf_chiffres(self):
+        """Un montant ne doit jamais être coupé ; en dessous, le corps de la maquette est conservé."""
+        for valeur, reduit in ((99_999_999, False), (100_000_000, True), (-9_999_999, False), (-10_000_000, True)):
+            page = self.rendre(valeur)
+            self.assertEqual("nw-kpi__long" in page, reduit, valeur)
+            self.assertInHTML("<small>FCFA</small>", page)
+            self.assertEqual(page.count("<span"), page.count("</span>"))
 
 
 class FeuillesBornees(SimpleTestCase):

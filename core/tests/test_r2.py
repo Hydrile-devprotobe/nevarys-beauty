@@ -111,6 +111,12 @@ class CoucheCssBornee(SimpleTestCase):
         )  # CSP : aucun attribut style ; seules les propriétés CSSOM (variables) sont posées
         self.assertNotIn("cssText", js)
 
+    def test_adresse_des_formulaires_lue_sur_l_attribut(self):
+        """Un bouton nommé « action » masque form.action : le tiroir du panier envoyait ses gestes à une adresse
+        inexistante. Aucun script ne lit donc cette propriété."""
+        for f in sorted(JS.parent.glob("*.js")):
+            self.assertNotRegex(f.read_text("utf-8"), r"\.action\b", f.name)
+
     def test_ancienne_couche_supprimee(self):
         for ancien in ("static/css/nevarys-r2.css", "static/js/r2.js"):
             self.assertFalse((RACINE / ancien).exists(), f"{ancien} doit être supprimé (V03)")

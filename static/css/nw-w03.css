@@ -6,7 +6,7 @@
 .nw .nw-pas .ico-nv{width:14px;height:14px}
 
 /* W03 Product Atelier */
-.nw-scene--atelier{top:-42px;left:516px;width:400px;height:141px;background-image:url("../v3/w02-globe.webp");background-size:400px auto;background-position:0 100%}
+.nw-scene--atelier{top:-42px;left:516px;width:400px;height:141px;background-image:url("../v3/w02-globe.webp");background-size:400px auto;background-position:0 100%;mask-image:linear-gradient(90deg,transparent,currentColor 22%,currentColor 84%,transparent)}
 .nw-w03 .nw-grille{grid-template-columns:866fr 486fr;align-items:start}
 .nw-w03 .nw-kpis{grid-template-columns:273fr 274fr 185fr 185fr;grid-auto-columns:auto;gap:10px;margin:0}
 .nw-w03 .nw-kpi{grid-template-columns:58px minmax(0,1fr)}
