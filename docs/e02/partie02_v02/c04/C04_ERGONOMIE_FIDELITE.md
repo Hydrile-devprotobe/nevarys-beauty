@@ -26,10 +26,11 @@ Les « avant » des cibles tactiles et de l'agrandissement rejouent le même cod
 
 ## Écrans dont le rendu change à la taille contractuelle
 
+Comparaison à **données égales** : les feuilles CSS d'avant C04 sont servies à la place des nouvelles sur la même base.
 Un seul changement de mise en page : **W01**, zone « aides » (séparateurs verticaux de la maquette, 26 px de haut au lieu
-de 63). Les autres écarts avec l'état précédent sont de l'anticrénelage (au plus 22/255) ou des données de session (ordre
-des recherches récentes sur B07). **B01 ne change pas en C04** : son seul écart avec la V01 reste l'italique (C02).
-B02 est conservé (P2-08).
+de 63). Les autres écarts sont du lissage et des photographies (au plus 17/255), du même ordre qu'entre deux captures
+identiques (B01 : 154 pixels au-dessus de 8/255 d'une passe à l'autre sans rien changer, 44 entre l'ancien et le nouveau
+CSS). **B01 ne change pas en C04** : son seul écart avec la V01 reste l'italique (C02). B02 est conservé (P2-08).
 
 ## Corrections
 
@@ -40,7 +41,12 @@ B02 est conservé (P2-08).
   la souris ne changent pas. Les poignées du curseur de prix restent à 28 px (seuil AA 24 px tenu) ; des champs de prix
   de 44 px donnent le même réglage.
 - **Téléphone** : les champs de recherche de WORKSHOP prennent toute la ligne (libellés d'aide tronqués sur W07 et W08).
-- **W05** : la puce de statut ne recouvre plus le titre quand le texte est agrandi.
+- **W05, puce de statut** : à texte agrandi elle passe sous le titre au lieu de le recouvrir (elle débordait de 129 px
+  à 1280). Une première correction la renvoyait aussi à la ligne à la taille normale dès que la référence contenait des
+  lettres larges : **régression introduite puis corrigée pendant C04**. La règle ne s'applique plus que si le panneau
+  fait 20 em ou moins ; à 1672 px il est identique à l'état d'avant C04 sur sept commandes.
+- **W05, boutons** : « Marquer expédiée » débordait de son bouton à 200 % (+27 px). Le contrôle ne mesurait que la
+  commande affichée par défaut ; `statuts_w05.js` mesure désormais une commande par statut.
 - **Panier vide** : « 0 articles » devient « 0 article » (titre et annonce aux lecteurs d'écran) ; test écrit avant.
 - **Anneau en thème cible (R-138)** : les trois premiers segments étaient trois beiges voisins (ΔE 8,6 entre les deux
   premiers, 15 attendu). Cinq teintes sourdes écartées par la clarté, propres à l'anneau ; test écrit avant. Imperial
@@ -71,4 +77,7 @@ données réelles du catalogue ; aucun produit, avis, stock ni statistique n'a �
 - **À VALIDER PAR LE PROPRIÉTAIRE** : les 23 écrans en attente, le delta de B01, les cinq écrans mobiles dérivés.
 - Quelques adresses électroniques et numéros passent à la ligne au milieu dans des cellules étroites (A06 et W08, 320 et
   390 px) : texte entier, comportement inchangé.
+- W05 utilise une requête de conteneur : un navigateur antérieur à 2023 garde la mise en page d'avant C04 (sans effet
+  à la taille normale).
+- Les contrôles navigateur mesurent les données du moment (R-139) : seule la fiche W05 est mesurée statut par statut.
 - Relecture par le coordinateur : elle n'est pas indépendante.
