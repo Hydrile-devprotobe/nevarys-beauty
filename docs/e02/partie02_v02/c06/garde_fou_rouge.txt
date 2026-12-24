@@ -1,0 +1,24 @@
+Garde-fou : dépassement volontaire (CSS et JS gonflés) dans une copie jetable du code 3f21491, supprimée ensuite.
+--- test Django core.tests.test_budgets (sortie 1) : premier échec et bilan ---
+FAIL: test_chaque_ecran_tient_les_plafonds_dans_les_deux_themes (core.tests.test_budgets.BudgetsDesVingtQuatreEcransTests.test_chaque_ecran_tient_les_plafonds_dans_les_deux_themes) (ecran='B01', theme='imperial')
+----------------------------------------------------------------------
+    self.assertEqual(depassements(mesure), [], f"{identifiant} {theme} : {mesure}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['css', 'js'] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+'css'
+
+- ['css', 'js']
+AssertionError: Lists differ: ['css', 'js'] != []
+AssertionError: Lists differ: ['css', 'js'] != []
+AssertionError: Lists differ: ['css', 'js'] != []
+AssertionError: Lists differ: ['css', 'js'] != []
+Ran 2 tests in 6.169s
+FAILED (failures=48)
+--- budgets.js (sortie 1) ---
+B01 html=9.3 css=40.9 js=52.2 polices=59.8 images=31.8 total=194 DÉPASSE css,js
+W08 html=12.5 css=42.3 js=43.7 polices=40 images=25.9 total=164.4 DÉPASSE css,js
+bilan poids : 0/2 écrans dans tous les budgets
+HORS BUDGET : B01 css,js ; W08 css,js

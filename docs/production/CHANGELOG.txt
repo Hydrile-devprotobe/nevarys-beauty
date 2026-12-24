@@ -193,3 +193,5 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   + outils scripts/e02/visuel/cibles.js, etats.js, statuts_w05.js, planches.py
   ~ C05 : survols et focus sans fondu de couleur ; aperçu rapide, variante, compteur des filtres et message bref de l'application fiabilisés ; aucune bibliothèque, aucune migration
   + outils scripts/e02/visuel/fluidite.js et peinture.js, test mobile/tests/message.unit.test.ts
+  ~ C06 : faces réduites de Manrope réservées à la boutique ; WORKSHOP et AFFILIER sur l'original ; budgets.js étendu (sans cache, surcouches, chargements tardifs, transfert total) ; aucune dépendance, aucune migration
+  + core/tests/test_budgets.py (garde-fou), scripts/e02/visuel/mise_en_page.js, docs/e02/partie02_v02/c06/

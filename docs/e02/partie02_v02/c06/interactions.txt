@@ -1,0 +1,12 @@
+geste recherche    168/97/117/2/0  112/61/67/1/0  128/81/83/1/0 (interaction ms / tâche max ms / pire image ms / images > 50 ms / décalage)
+geste filtres      136/81/83/1/0  112/65/67/1/0  160/117/117/1/0 (interaction ms / tâche max ms / pire image ms / images > 50 ms / décalage)
+geste apercu       16/86/83/1/0  16/84/100/1/0  24/118/117/1/0 (interaction ms / tâche max ms / pire image ms / images > 50 ms / décalage)
+geste sac          88/0/50/0/0  88/52/50/0/0  96/53/67/1/0 (interaction ms / tâche max ms / pire image ms / images > 50 ms / décalage)
+geste galerie      40/0/50/0/0  40/0/67/1/0  40/0/50/0/0 (interaction ms / tâche max ms / pire image ms / images > 50 ms / décalage)
+geste ajout au sac 48/120/150/2/0  72/91/117/1/0  40/113/150/1/0 (interaction ms / tâche max ms / pire image ms / images > 50 ms / décalage)
+geste menu affilié 48/0/33/0/0  48/0/33/0/0  40/0/17/0/0 (interaction ms / tâche max ms / pire image ms / images > 50 ms / décalage)
+geste menu atelier 80/0/50/0/0  72/0/83/1/0  48/0/33/0/0 (interaction ms / tâche max ms / pire image ms / images > 50 ms / décalage)
+fuite recherche  écouteurs 58 -> 58 · nœuds 1325 -> 1325 · mémoire Ko 2016 -> 2078
+fuite filtres    écouteurs 66 -> 66 · nœuds 1772 -> 1772 · mémoire Ko 2034 -> 2091
+fuite apercu     écouteurs 73 -> 73 · nœuds 2028 -> 2028 · mémoire Ko 2049 -> 2125
+fuite sac        écouteurs 66 -> 66 · nœuds 1806 -> 1806 · mémoire Ko 2050 -> 2121
