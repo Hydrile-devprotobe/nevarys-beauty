@@ -59,7 +59,9 @@ const dureeMax = (p) => p.evaluate(() => {
           const clore = () => new Promise((fin_) => { addEventListener('popstate', fin_, { once: true }); f.querySelector('[data-nb-ferme]').click(); });
           const milieu = await figer(40); await clore(); const rendu = document.activeElement === b; const apres = op(f); await fin();
           const ferme = getComputedStyle(f).display === 'none';
-          b.click(); await figer(120); await clore(); const v = await figer(90); b.click(); const reprise = op(f); await fin();
+          // L'aperçu ne s'ouvre qu'après avoir reçu sa fiche : on lit l'opacité à l'instant où l'attribut « open » revient.
+          const rouvrir = () => new Promise((dit) => { new MutationObserver((_, o) => { if (f.open) { o.disconnect(); dit(op(f)); } }).observe(f, { attributes: true, attributeFilter: ['open'] }); b.click(); });
+          await rouvrir(); await figer(120); await clore(); const v = await figer(90); const reprise = await rouvrir(); await fin();
           return { focus_dedans_immediat: dedans, milieu, apres, sans_saut: Math.abs(apres - milieu) < 0.02 && Math.abs(reprise - v) < 0.02, focus_rendu: rendu, ferme, reouverture_en_cours: [v, reprise, op(f)], ouvert: f.open };
         }, sel);
         await p.keyboard.press('Escape'); await p.waitForTimeout(250);
