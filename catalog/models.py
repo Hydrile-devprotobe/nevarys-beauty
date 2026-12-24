@@ -329,8 +329,14 @@ class Variante(models.Model):
 
     @property
     def disponible(self):
-        """Stock vendable. Un coffret ou une Box se calcule d'après ses composants (aucun stock propre)."""
-        liens = list(self.composants.select_related("composant"))
+        """Stock vendable. Un coffret ou une Box se calcule d'après ses composants (aucun stock propre).
+
+        composants_lus : lecture groupée posée par une page de liste, pour l'affichage seulement. Sans elle (vente,
+        réservation, API), la composition est toujours relue en base.
+        """
+        liens = getattr(self, "composants_lus", None)
+        if liens is None:
+            liens = list(self.composants.select_related("composant"))
         if not liens:
             return max(0, self.stock_physique - self.stock_reserve)
         fixes = [lien for lien in liens if not lien.optionnel]

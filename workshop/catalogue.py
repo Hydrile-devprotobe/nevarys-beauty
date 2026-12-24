@@ -162,7 +162,9 @@ def produits(request):
         qs = qs.filter(pk__in=pilotage.produits_en_alerte(request.GET["stock"]))
     if recherche:
         qs = qs.filter(Q(nom__icontains=recherche) | Q(variantes__sku__icontains=recherche)).distinct()
-    incomplets = {p.pk: m for p in base if p.statut != Statut.ARCHIVE and (m := publication.manques(p, marche))}
+    suivis = [p for p in base if p.statut != Statut.ARCHIVE]
+    donnees = publication.donnees_controles(suivis, marche)
+    incomplets = {p.pk: m for p in suivis if (m := publication.manques(p, marche, donnees))}
     if statut == "incomplet":
         qs = qs.filter(pk__in=incomplets)
     page = Paginator(qs, PRODUITS_PAR_PAGE).get_page(request.GET.get("page"))

@@ -2,8 +2,9 @@
 
 import threading
 
-from django.db import connections
+from django.db import connection, connections
 from django.test import TestCase, TransactionTestCase
+from django.test.utils import CaptureQueriesContext
 
 from accounts.roles import DIRECTION
 from accounts.tests.outils import client_workshop, connecter, creer_compte
@@ -57,6 +58,27 @@ class BaseComposition(TestCase):
 
 
 class DisponibiliteTests(BaseComposition):
+    def test_page_stock_lit_les_compositions_en_une_fois(self):
+        """Même stock affiché, sans requête par référence ; hors de cette page, la composition est relue en base."""
+        coffret = creer_compose("coffret-lot", "COF-LOT", [(self.a, 2, False), (self.c, 1, False)])
+        client = client_workshop()
+        connecter(client, creer_compte("direction@test.cm", DIRECTION))
+
+        def lire():
+            with CaptureQueriesContext(connection) as requetes:
+                page = client.get("/stock/")
+            return {x["v"].sku: x["v"].disponible for x in page.context["lignes"]}, len(requetes)
+
+        lire()  # contenu mis en cache à la première visite
+        avant, requetes = lire()
+        self.assertEqual(avant, {v.sku: v.disponible for v in Variante.objects.all()})
+        self.assertEqual(avant["COF-LOT"], 4)
+        for n in range(4):
+            produit_complet(slug=f"soin-lot-{n}", sku=f"LOT-{n}", stock=3)
+        self.assertEqual(lire()[1], requetes)
+        Variante.objects.filter(pk=self.c.pk).update(stock_physique=1)
+        self.assertEqual(coffret.disponible, 1)
+
     def test_stock_calcule_sur_le_composant_limitant(self):
         coffret = creer_compose("coffret-1", "CF-1", [(self.a, 2, False), (self.b, 3, False)])
         # A : 10 // 2 = 5 ; B : 6 // 3 = 2  → 2

@@ -148,6 +148,20 @@ class DonneesDemoTests(TestCase):
             total = sum(variante.mouvements.values_list("quantite", flat=True))
             self.assertEqual(total, variante.stock_physique, variante.sku)
 
+    def test_controles_groupes_identiques_et_a_requetes_constantes(self):
+        """La page Catalogue contrôle toutes les fiches d'un coup : mêmes réponses, sans requête par fiche."""
+        call_command("nevarys_seed_demo", stdout=io.StringIO())
+        marche = marche_cm()
+        Prix.objects.filter(variante__produit__slug="foulard-signature").delete()
+        fiches = list(Produit.objects.select_related("categorie").prefetch_related("variantes"))
+        self.assertGreater(len(fiches), 5)
+        attendu = {p.pk: publication.controles(p, marche) for p in fiches}
+        with self.assertNumQueries(4):
+            donnees = publication.donnees_controles(fiches, marche)
+            groupe = {p.pk: publication.controles(p, marche, donnees) for p in fiches}
+        self.assertEqual(groupe, attendu)
+        self.assertTrue(any(not c.ok for liste in groupe.values() for c in liste))
+
     @override_settings(NEVARYS_ENV="production")
     def test_seed_refuse_en_production(self):
         with self.assertRaisesMessage(CommandError, "refusées en production"):
