@@ -1,6 +1,11 @@
 /* NÉVARYS WORKSHOP (E02-I) — W07 Financial Intelligence : règles propres à cet écran. Suit nw-ecrans.css, qui porte le commun. */
 
 /* W07 Financial Intelligence */
+/* infobulles : hors du flux tant qu'elles sont fermées */
+.nw .infobulle>[role="tooltip"]{display:none}
+.nw .infobulle:is(:hover,:focus,:focus-visible)>[role="tooltip"]{display:block}
+.infobulle{position:relative;display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid var(--nv-border-strong);border-radius:50%;font-size:.75rem;cursor:help}
+.infobulle>[role="tooltip"]{position:absolute;z-index:5;bottom:calc(100% + 8px);inset-inline-start:-60px;width:max-content;max-width:220px;padding:8px 12px;border:1px solid var(--nv-border-default);border-radius:10px;background:var(--nv-surface-overlay);color:var(--nv-text-primary);line-height:1.4}
 .nw-scene--finance{top:-35px;right:-4px;width:800px;height:181px;background-image:url("../v3/w07-carte.webp"),url("../v3/w07-coffre.webp");background-position:0 0,100% 100%;background-size:484px auto,332px auto;mask-image:linear-gradient(90deg,transparent,currentColor 7%,currentColor 97%,transparent),linear-gradient(transparent,currentColor 20%);mask-composite:intersect}
 .nw .nw-w07 .nw-soustitre{margin-top:4px;font-size:1.0625rem;line-height:1.3;letter-spacing:0;text-transform:none}
 .nw-w07 .nw-grille{grid-template-columns:602fr 354fr 351fr;gap:var(--e) 14px;align-items:start}

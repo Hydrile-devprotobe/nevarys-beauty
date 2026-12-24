@@ -39,3 +39,12 @@ class OctetNul(TestCase):
         self.assertEqual((reponse.status_code, reponse.json()["error"]), (422, "invalid_body"))
         reponse = nav.post("/api/account/register", b'{"email":"a\\u0000@x.cm"}', content_type="application/json")
         self.assertEqual(reponse.status_code, 422)
+
+    def test_formulaire_multipart_envoye_a_l_api(self):
+        """Le filtre ne lit pas le corps à la place de l'API : elle refuse elle-même ce qu'elle n'attend pas."""
+        nav = client_beauty()
+        for chemin in ("/api/account/register", "/api/account/token", "/api/cart/quote", "/api/checkouts"):
+            for corps in ({"a": "b"}, {"a": "b\0"}):
+                self.assertEqual(nav.post(chemin, corps).status_code, 422, chemin)
+        with self.settings(NEVARYS_PAIEMENT_ADAPTATEUR="simule"):  # signature absente : refus, pas une erreur
+            self.assertEqual(nav.post("/paiements/notifications/simule/", {"a": "b"}).status_code, 403)

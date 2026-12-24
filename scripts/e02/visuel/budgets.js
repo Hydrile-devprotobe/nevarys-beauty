@@ -2,6 +2,7 @@
 // allégés, empreintes et gzip réels). Usage : PORT_AUDIT=8003 node scripts/e02/visuel/budgets.js <sortie.json>
 // MODE=poids  (défaut) : cache froid, format natif : CSS bloquant, JS, polices, HTML, images chargées sans délai.
 // MODE=tbt    : processeur ×4, REPETITIONS passages (3), TBT et CLS (médiane, étendue).
+// Sortie 1 dès qu'un seuil est dépassé, sauf ceux nommés dans TOLERE (ex. TOLERE=polices, arbitrage P2-02).
 // MODE=severe : 390 × 844, 50 Ko/s, latence 400 ms, processeur ×4 (profil du LOT 05), LCP et CLS. MODE=chaud : idem, 2e visite.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -11,7 +12,8 @@ const { BEAUTY, WORKSHOP, etat } = require('./session.js');
 const ECRANS = JSON.parse(fs.readFileSync(path.join(__dirname, 'ecrans.json'), 'utf8'));
 const MODE = process.env.MODE || 'poids'; const N = +(process.env.REPETITIONS || (MODE === 'poids' ? 1 : 3));
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
-const SEUILS = { css: 35, js: 40, polices: 60, total: 300 };
+const SEUILS = { css: 35, js: 40, polices: 60, total: 300, ...{ tbt: { tbt: 200, cls: 0.1 }, severe: { lcp: 4000, cls: 0.1 }, chaud: { cls: 0.1 } }[MODE] };
+const TOLERE = (process.env.TOLERE || '').split(',');
 const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 async function passage(nav, e, sess) {
@@ -65,5 +67,7 @@ async function passage(nav, e, sess) {
       : `${id} lcp=${r.lcp} [${r.lcp_etendue}] cls=${r.cls} tbt=${r.tbt} [${r.tbt_etendue}] fcp=${r.fcp} total=${r.total} ${r.element}`);
   }
   fs.writeFileSync(process.argv[2], JSON.stringify(res, null, 1));
-  console.log(`bilan ${MODE} : ${res.filter((r) => !r.depasse.length).length}/${res.length} écrans dans tous les budgets de transfert`);
+  console.log(`bilan ${MODE} : ${res.filter((r) => !r.depasse.length).length}/${res.length} écrans dans tous les budgets`);
+  const hors = res.filter((r) => r.depasse.some((k) => !TOLERE.includes(k)));
+  if (hors.length || !res.length) { console.log(`HORS BUDGET : ${hors.map((r) => `${r.id} ${r.depasse}`).join(' ; ') || 'aucun écran mesuré'}`); process.exitCode = 1; }
 })();

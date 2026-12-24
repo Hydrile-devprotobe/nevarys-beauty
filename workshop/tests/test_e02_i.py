@@ -199,7 +199,8 @@ class FeuillesBornees(SimpleTestCase):
                 self.assertTrue((CSS / cible).resolve().exists(), cible)
 
     def test_budget_par_page(self):
-        """Poids réellement servi : la feuille allégée par core.stockage, puis compressée."""
+        """Poids réellement transféré : feuille allégée par core.stockage, compressée, avec ses en-têtes de réponse
+        (480 octets par fichier, mesurés dans le navigateur)."""
         commun = ("nv-jetons.css", "nevarys.css", "nv-composants.css")
         for propre in (
             *(("nv-espaces.css", "nw.css", "nw-ecrans.css", propre) for propre in self.ECRANS),
@@ -207,7 +208,7 @@ class FeuillesBornees(SimpleTestCase):
             ("nw-acces.css",),
         ):
             poids = sum(
-                len(gzip.compress(alleger((CSS / n).read_text("utf-8")).encode(), 9)) for n in (*commun, *propre)
+                480 + len(gzip.compress(alleger((CSS / n).read_text("utf-8")).encode(), 9)) for n in (*commun, *propre)
             )
             self.assertLessEqual(poids, 35 * 1024, f"{propre} : {poids} o")
 

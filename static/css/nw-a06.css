@@ -67,3 +67,6 @@
 @media (max-width:760px){
 .nw-a06 .nw-grille{grid-template-columns:minmax(0,1fr)}
 }
+@media (max-width:360px){
+.nw-mesure b{white-space:nowrap}
+}

@@ -187,10 +187,6 @@
 /* W06 Creative Studio */
 :is(.nw-gauche,.nw-droite,.nw-bibliotheque){min-width:0;grid-template-columns:minmax(0,1fr)}
 
-/* W07 Financial Intelligence */
-.infobulle{position:relative;display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid var(--nv-border-strong);border-radius:50%;font-size:.75rem;cursor:help}
-.infobulle>[role="tooltip"]{position:absolute;z-index:5;bottom:calc(100% + 8px);inset-inline-start:-60px;width:max-content;max-width:220px;padding:8px 12px;border:1px solid var(--nv-border-default);border-radius:10px;background:var(--nv-surface-overlay);color:var(--nv-text-primary);line-height:1.4}
-
 /* W03 Product Atelier */
 .nw-gauche{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e);min-width:0}
 .nw-liste{display:flex;flex-direction:column;overflow:visible}
@@ -201,7 +197,6 @@
 /* Reprises historiques présentes sous la ligne de flottaison */
 .nw-ecran .indicateurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));gap:12px;margin-top:10px}
 .nw-ecran .indicateur{padding:14px 16px}
-.nw-ecran .liste-courte{overflow-wrap:anywhere}
 .nw-ecran .avis{margin-bottom:var(--e)}
 .nw-ecran .panneau ul{margin:0;padding:0;list-style:none}
 
@@ -278,5 +273,4 @@
 }
 @media (max-width:360px){
 .nw .nw-ecran .nv-table--cartes td:has(>.nv-statut){grid-column:1/-1}
-.nw-mesure b{white-space:nowrap}
 }

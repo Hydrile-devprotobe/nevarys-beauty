@@ -36,6 +36,9 @@ class SecurityHeadersMiddleware:
 class OctetNulMiddleware:
     """Refuse (400) un octet nul dans l'adresse ou un formulaire. PostgreSQL ne sait pas l'enregistrer : chaque
     recherche ou filtre recopié dans une requête SQL répondait par une erreur 500. Aucune saisie légitime n'en contient.
+
+    Les vues exemptées de CSRF (API, notifications de paiement) lisent le corps brut : lire le formulaire avant elles
+    le consommerait. Elles valident elles-mêmes ce qu'elles reçoivent.
     """
 
     FORMULAIRES = ("application/x-www-form-urlencoded", "multipart/form-data")
@@ -48,7 +51,8 @@ class OctetNulMiddleware:
 
     def process_view(self, request, vue, args, kwargs):
         nul = "\0" in request.path_info or any("\0" in v for _cle, liste in request.GET.lists() for v in liste)
-        if not nul and request.method == "POST" and request.content_type in self.FORMULAIRES:
+        formulaire = request.content_type in self.FORMULAIRES and not getattr(vue, "csrf_exempt", False)
+        if not nul and request.method == "POST" and formulaire:
             nul = any("\0" in v for _cle, liste in request.POST.lists() for v in liste)
         if nul:
             raise BadRequest("Octet nul dans la demande.")

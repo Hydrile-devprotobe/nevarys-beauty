@@ -77,9 +77,6 @@ body.nw{--nv-lat:272px;--titre:var(--nv-font-accent-serif);--r-l:14px;--filet:li
 .nw[data-nv-densite="quotidien"] .tableau td{height:var(--nv-density-daily-row)}
 .nw[data-nv-densite="expert"] :is(.tableau,.nv-table){font-size:.875rem}
 .nw[data-nv-densite="expert"] .tableau :is(th,td){height:var(--nv-density-expert-row);padding-block:2px}
-/* infobulles : hors du flux tant qu'elles sont fermées */
-.nw .infobulle>[role="tooltip"]{display:none}
-.nw .infobulle:is(:hover,:focus,:focus-visible)>[role="tooltip"]{display:block}
 
 /* Protections FORTRESS (W08 et Réglages) et préférences d'affichage */
 .nw-coche{display:inline-flex;align-items:center;gap:8px;min-height:44px}
