@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { appVersion, connected } from './config';
 import { delais } from './delais';
 import { updateToOffer } from './version';
+import { choixValide, reglageMouvement } from './mouvement';
 import { linking, navigationTheme, RootNavigator } from './navigation/root';
 import { Launch, NotConnected, Onboarding, UpdateRequired } from './screens/boot';
 import { CartProvider } from './state/cart';
@@ -17,6 +18,7 @@ import { FavoritesProvider } from './state/favorites';
 import { NetworkProvider } from './state/network';
 import { lirePlace, noterPlace } from './state/place';
 import { SESSION_EXPIREE, SessionProvider, useSession } from './state/session';
+import { cleMouvement, plain } from './storage';
 import { colors, fontFiles } from './theme';
 import { ConfirmProvider, OffreProvider, ToastProvider, useToast } from './ui/feedback';
 
@@ -62,7 +64,9 @@ function Shell() {
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts(fontFiles);
-  if (!fontsLoaded && !fontError) return null; // le lancement natif reste affiché pendant le chargement des polices
+  const [mouvementLu, setMouvementLu] = useState(false);
+  useEffect(() => { void plain.getJson(cleMouvement).then(v => reglageMouvement.changer(choixValide(v))).finally(() => setMouvementLu(true)); }, []);
+  if ((!fontsLoaded && !fontError) || !mouvementLu) return null; // le lancement natif reste affiché : polices, puis niveau de mouvement
   return <SafeAreaProvider>
     <StatusBar style="light" />
     <NetworkProvider>

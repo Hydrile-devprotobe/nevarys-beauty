@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { couleursImperial, jetonsDesign as d, jetonsMouvement as m } from './jetons';
+import { niveauEffectif, reglageMouvement } from './mouvement';
 
 // Charte Imperial Nocturne : valeurs générées depuis jetons/*.json, la source partagée avec le web (E02-D).
 export const colors: Record<keyof typeof couleursImperial, string> = couleursImperial;
@@ -47,7 +48,7 @@ export const courbes = {
 let reglageConnu = false;
 
 /** Réglage système « Réduire les animations » (iOS / Android), suivi en direct. */
-export function useReduceMotion() {
+function useSystemeReduit() {
   const [reduce, setReduce] = useState(reglageConnu);
   useEffect(() => {
     let actif = true;
@@ -57,6 +58,31 @@ export function useReduceMotion() {
     return () => { actif = false; abonnement.remove(); };
   }, []);
   return reduce;
+}
+
+/** Choix fait dans Réglages > Mouvement, suivi en direct. */
+export const useChoixMouvement = () => useSyncExternalStore(reglageMouvement.suivre, reglageMouvement.lire, reglageMouvement.lire);
+
+/** Niveau appliqué ici : `boutique` autorise « immersif » (accueil, fiche) ; partout ailleurs, « standard » au plus. */
+export function useNiveau(boutique = false) {
+  return niveauEffectif(useChoixMouvement(), useSystemeReduit(), boutique);
+}
+
+/** Vrai au niveau « essentiel » : réglage du téléphone ou choix de la personne. */
+export const useReduceMotion = () => useNiveau() === 'essentiel';
+
+/** Entrée en scène d'une photo de la boutique : un seul mouvement, au niveau « immersif » seulement. */
+export function Scene({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const immersif = useNiveau(true) === 'immersif';
+  const progress = useRef(new Animated.Value(immersif ? 0 : 1)).current;
+  useEffect(() => {
+    if (!immersif) { progress.setValue(1); return; }
+    const animation = Animated.timing(progress, { toValue: 1, duration: motion.cinematic, easing: courbes.enter, useNativeDriver: true });
+    animation.start();
+    return () => animation.stop();
+  }, [immersif, progress]);
+  const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [1.08, 1] });
+  return <Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>;
 }
 
 /** Entrée en fondu + léger glissement (ease-out). Aucune entrée si le système demande moins d'animations. */

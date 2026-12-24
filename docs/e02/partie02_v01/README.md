@@ -52,8 +52,9 @@ Phases autorisées : D, E, F, G, H, I, J. Phase K, partie 03 et lot E03 : interd
 ## Application mobile (phase J)
 
 Cinq onglets : Accueil, Boutique, Univers, Sac, Mon espace. Le concierge s'ouvre depuis chaque écran et connaît la page de
-départ. PRIVILÈGE se trouve dans Mon espace. Ces écrans sont dérivés de l'étude E01-C : ce ne sont pas des maquettes
-contractuelles. Ils ont été vérifiés dans Chromium sur l'export web et par assemblage du bundle Android, sans appareil réel.
+départ. PRIVILÈGE se trouve dans Mon espace. Réglages > Mouvement propose les trois niveaux du web : essentiel, standard,
+immersif. Ces écrans sont dérivés de l'étude E01-C : ce ne sont pas des maquettes contractuelles. Ils ont été vérifiés dans
+Chromium sur l'export web et par assemblage du bundle Android, sans appareil réel.
 
 ## Retour arrière
 

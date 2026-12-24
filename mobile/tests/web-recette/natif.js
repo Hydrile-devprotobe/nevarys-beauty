@@ -184,6 +184,32 @@ const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); consol
     await touche('Notifications'); await voir('bientôt disponibles'); await photo('c10-push'); await p.goBack();
     await touche('Confidentialité et données'); await voir('Supprimer mon compte'); await photo('c10-confidentialite');
   });
+  await etape('C12 mouvement : trois niveaux, choix gardé au redémarrage, scène au niveau immersif seulement', async () => {
+    // Plus grande échelle vue sur la photo d'ouverture pendant la première seconde et demie, puis échelle finale.
+    const scene = async (niveau) => {
+      await onglet('Mon espace'); await touche('Réglages'); const puce = p.getByRole('radio', { name: niveau, exact: true });
+      await puce.click(); if (await puce.getAttribute('aria-checked') !== 'true') throw new Error(`${niveau} non coché`);
+      if (niveau === 'Immersif') await photo('c12-mouvement');
+      await onglet('Accueil'); await voir('Découvrir la collection'); await p.waitForTimeout(700); await p.goto('about:blank'); await p.goto(B + '/', { waitUntil: 'commit' });
+      const releve = await p.evaluate(() => new Promise((fin) => {
+        const vues = []; const debut = performance.now();
+        const lire = () => {
+          const bouton = [...document.querySelectorAll('[role=button]')].find(e => e.textContent === 'Découvrir la collection');
+          const photo = bouton && bouton.parentElement.parentElement.firstElementChild;
+          if (photo) vues.push(new DOMMatrix(getComputedStyle(photo).transform).a);
+          if (performance.now() - debut < 6000 && !(vues.length > 90)) requestAnimationFrame(lire); else fin({ max: Math.max(...vues), fin: vues.at(-1), n: vues.length });
+        };
+        lire();
+      }));
+      if (!releve.n || Math.abs(releve.fin - 1) > 0.001) throw new Error(`${niveau} : ${JSON.stringify(releve)}`);
+      await onglet('Mon espace'); await touche('Réglages');
+      if (await p.getByRole('radio', { name: niveau, exact: true }).getAttribute('aria-checked') !== 'true') throw new Error(`${niveau} oublié au redémarrage`);
+      return releve.max;
+    };
+    const immersif = await scene('Immersif'); if (immersif < 1.01) throw new Error(`immersif sans entrée en scène (${immersif})`);
+    const essentiel = await scene('Essentiel'); if (essentiel > 1.001) throw new Error(`essentiel animé (${essentiel})`);
+    const auto = await scene('Automatique'); if (auto > 1.001) throw new Error(`automatique au-delà de standard (${auto})`);
+  });
   await etape('C11 déconnexion puis reconnexion', async () => {
     await onglet('Mon espace'); await bouton(/^Se déconnecter/); await p.getByText('Se déconnecter', { exact: true }).last().click();
     await voir('Votre espace NÉVARYS'); await touche('Se connecter');

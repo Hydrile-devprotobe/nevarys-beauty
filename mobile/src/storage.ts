@@ -7,6 +7,8 @@ import { Platform } from 'react-native';
 import { webRecette } from './config';
 
 const sansCoffre = Platform.OS === 'web';
+/** Niveau de mouvement choisi : préférence d'affichage, gardée sur le téléphone, jamais envoyée. */
+export const cleMouvement = 'nevarys.mouvement.v1';
 
 export const secure = {
   async get(key: string): Promise<string | null> {

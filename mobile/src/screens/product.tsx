@@ -10,7 +10,7 @@ import type { Props } from '../navigation/types';
 import { useCart } from '../state/cart';
 import { useQuery } from '../state/query';
 import { useSession } from '../state/session';
-import { Action, colors, Icon, rayons } from '../theme';
+import { Action, colors, Icon, rayons, Scene } from '../theme';
 import { Query, SkeletonList, useToast } from '../ui/feedback';
 import { Badge, BoutonConcierge, BoutonIcone, Card, Chip, Choix, EnTeteDroite, Group, Photo, Row, Screen, Section, Stars, T, useLayout } from '../ui/kit';
 import { FavoriteButton, Price, ProductGrid, Stepper } from '../ui/product';
@@ -23,10 +23,10 @@ function Gallery({ images, name }: { images: string[]; name: string }) {
   const [index, setIndex] = useState(0);
   const liste = images.length ? images : [null];
   return <View style={{ gap: 10, alignItems: 'center' }}>
-    <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ width: taille, borderRadius: rayons.l }}
+    <View style={{ borderRadius: rayons.l, overflow: 'hidden' }}><Scene><ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ width: taille, borderRadius: rayons.l }}
       onMomentumScrollEnd={e => setIndex(Math.round(e.nativeEvent.contentOffset.x / taille))} accessibilityLabel={`Photos de ${name}`}>
       {liste.map((u, i) => <Photo key={i} uri={u} label={`${name}, photo ${i + 1} sur ${liste.length}`} style={{ width: taille, height: taille }} />)}
-    </ScrollView>
+    </ScrollView></Scene></View>
     {liste.length > 1 ? <View style={{ flexDirection: 'row', gap: 6 }} accessibilityLabel={`Photo ${index + 1} sur ${liste.length}`}>
       {liste.map((_, i) => <View key={i} style={[styles.dot, i === index && styles.dotOn]} />)}</View> : null}
   </View>;

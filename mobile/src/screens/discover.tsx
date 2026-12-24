@@ -11,7 +11,7 @@ import type { Props } from '../navigation/types';
 import { useSession } from '../state/session';
 import { useQuery } from '../state/query';
 import { useReprise } from '../state/reprise';
-import { Action, Appear, colors, fonts, Icon, rayons, tailles, useReduceMotion, Voile } from '../theme';
+import { Action, Appear, colors, fonts, Icon, rayons, Scene, tailles, useReduceMotion, Voile } from '../theme';
 import type { Filters, Home, ProductCard, ProductQuery, SortKey } from '../types';
 import { EmptyState, ErrorLine, ErrorState, Query, SkeletonList, UpdateBanner } from '../ui/feedback';
 import { Badge, BoutonConcierge, BoutonIcone, Card, Chip, Choix, Group, kitStyles, Photo, Row, Screen, Section, T, useLayout } from '../ui/kit';
@@ -42,7 +42,7 @@ function Ouverture({ o }: { o: Home['opening'] | undefined }) {
   const mise = useLayout();
   const ouvrir = () => o?.collectionSlug ? nav.navigate('Collection', { slug: o.collectionSlug }) : o?.productSlug ? nav.navigate('Product', { slug: o.productSlug }) : nav.navigate('Collections');
   return <Appear><View style={[styles.hero, { minHeight: mise.ouverture }]}>
-    {o?.imageUrl ? <Photo uri={o.imageUrl} style={StyleSheet.absoluteFill} /> : <Image source={require('../../assets/portrait.webp')} style={styles.portrait} resizeMode="cover" accessible={false} />}
+    <Scene style={StyleSheet.absoluteFill}>{o?.imageUrl ? <Photo uri={o.imageUrl} style={StyleSheet.absoluteFill} /> : <Image source={require('../../assets/portrait.webp')} style={styles.portrait} resizeMode="cover" accessible={false} />}</Scene>
     <View style={styles.heroTexte}>
       <Voile />
       {o?.demo ? <Badge tone="muted">Démonstration</Badge> : null}

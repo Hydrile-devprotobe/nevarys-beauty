@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { couleursImperial, jetonsMouvement } from '../src/jetons.ts';
+import { CHOIX_MOUVEMENT, choixValide, niveauEffectif, reglageMouvement } from '../src/mouvement.ts';
 
 const lire = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
 
@@ -37,4 +38,29 @@ test('chaque animation du mobile suit les jetons et le réglage « réduire les 
     assert.doesNotMatch(code, /animationType="/, f);
   }
   assert.ok(animations >= 6, String(animations));
+});
+
+test('mouvement : trois niveaux, réglage du téléphone prioritaire, « immersif » dans la boutique seulement', () => {
+  for (const choix of ['auto', 'essentiel', 'standard', 'immersif'] as const) {
+    assert.equal(niveauEffectif(choix, true, true), 'essentiel', `${choix} : le réglage du téléphone passe en premier`);
+    assert.equal(niveauEffectif(choix, false), choix === 'essentiel' ? 'essentiel' : 'standard', `${choix} : hors boutique`);
+  }
+  assert.equal(niveauEffectif('immersif', false, true), 'immersif');
+  assert.equal(niveauEffectif('auto', false, true), 'standard');
+  for (const v of [null, undefined, 3, '', 'IMMERSIF', { valeur: 'immersif' }, 'x'.repeat(5000)]) assert.equal(choixValide(v), 'auto');
+  assert.deepEqual(CHOIX_MOUVEMENT.map(c => c.valeur), ['auto', 'essentiel', 'standard', 'immersif']);
+});
+
+test('mouvement : le choix est suivi en direct, puis l’abonnement s’arrête', () => {
+  let appels = 0;
+  const arreter = reglageMouvement.suivre(() => { appels += 1; });
+  reglageMouvement.changer('immersif'); assert.equal(reglageMouvement.lire(), 'immersif');
+  arreter(); reglageMouvement.changer('auto'); assert.equal(appels, 1);
+});
+
+test('mouvement : « immersif » absent du sac, du paiement et de l’espace personnel', () => {
+  const dossier = new URL('../src/', import.meta.url);
+  const usages = (readdirSync(dossier, { recursive: true }) as string[]).filter(f => /\.tsx$/.test(f) && f !== 'theme.tsx')
+    .filter(f => /<Scene\b|useNiveau\(true\)/.test(readFileSync(new URL(f, dossier), 'utf8')));
+  assert.deepEqual(usages.sort(), ['screens/discover.tsx', 'screens/product.tsx']);
 });

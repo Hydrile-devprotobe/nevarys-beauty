@@ -7,12 +7,14 @@ import { appVersion, privacyUrl, pushEnabled, siteUrl, termsUrl } from '../confi
 import { errorMessage } from '../errors';
 import { fcfa, MOT_DE_PASSE_MIN, motDePasseAcceptable, phoneE164, pluriel } from '../format';
 import { haptic } from '../haptics';
+import { CHOIX_MOUVEMENT, reglageMouvement } from '../mouvement';
 import { useNav } from '../navigation/auth';
 import type { Props } from '../navigation/types';
 import { PUSH_CATEGORIES, readPushCategories, registerForPush, writePushCategories } from '../push';
 import { invalidate, useQuery } from '../state/query';
 import { deviceLabel, SESSION_EXPIREE, useSession } from '../state/session';
-import { Action, colors, Icon } from '../theme';
+import { cleMouvement, plain } from '../storage';
+import { Action, colors, Icon, useChoixMouvement } from '../theme';
 import type { AddressInput, PushCategory } from '../types';
 import { EmptyState, ErrorState, Query, SkeletonList, useConfirm, useToast } from '../ui/feedback';
 import { Badge, Bascule, Card, Chip, Choix, Field, Group, Row, Screen, Section, T } from '../ui/kit';
@@ -156,6 +158,7 @@ export function AddressEditScreen({ route, navigation }: Props<'AddressEdit'>) {
 
 export function SettingsScreen({ navigation }: Props<'Settings'>) {
   const { status } = useSession();
+  const mouvement = useChoixMouvement();
   return <Screen gap={20}>
     <T v="h1" header>Réglages</T>
     <Group>
@@ -164,6 +167,11 @@ export function SettingsScreen({ navigation }: Props<'Settings'>) {
       <Row icon="bell" title="Notifications" onPress={() => navigation.navigate('NotificationPrefs')} />
       <Row icon="info" title="À propos et mentions légales" onPress={() => navigation.navigate('About')} last />
     </Group>
+    <Section title="Mouvement">
+      <Choix label="Niveau de mouvement">{CHOIX_MOUVEMENT.map(c => <Chip key={c.valeur} label={c.nom} selected={mouvement === c.valeur}
+        onPress={() => { reglageMouvement.changer(c.valeur); void plain.setJson(cleMouvement, c.valeur); }} />)}</Choix>
+      <T v="small">{CHOIX_MOUVEMENT.find(c => c.valeur === mouvement)?.note} Le réglage « réduire les animations » de votre téléphone passe toujours en premier.</T>
+    </Section>
   </Screen>;
 }
 
