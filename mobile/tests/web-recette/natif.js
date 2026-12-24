@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const path = require('path');
 const auditer = require('./audit');
+const messagesRapproches = require('./messages');
 
 const out = process.argv[2] || '.';
 const HOTE = process.env.HOTE || 'beauty.localhost';
@@ -251,6 +252,11 @@ const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); consol
   await etape('E4 reprise : l’application rouverte retrouve le dernier écran public', async () => {
     await p.goto(B + '/'); await onglet('Univers'); await bouton(/^Coffrets/); await bouton(/coffret/i); await voir('Contenu du coffret'); await p.waitForTimeout(400);
     await p.goto('about:blank'); await p.goto(B + '/'); await voir('Contenu du coffret'); await retourAppli().click(); await voir('Coffrets');
+  });
+
+  await etape('E5 deux messages rapprochés : le second reste lisible', async () => {
+    await onglet('Accueil'); await p.getByRole('button', { name: /^Voir /i }).first().click(); await voir('Avis clients');
+    const opacite = await messagesRapproches(p); if (opacite !== 1) throw new Error(`second message perdu (opacité ${opacite})`);
   });
 
   // --- États : visiteur, refus et pannes provoqués par le serveur, réseau coupé, reprise ---

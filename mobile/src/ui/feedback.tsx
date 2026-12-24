@@ -33,7 +33,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     progress.setValue(0);
     Animated.timing(progress, { toValue: 1, duration: reduce ? 0 : motion.menu, easing: courbes.enter, useNativeDriver: true }).start();
     minuteur.current = setTimeout(() => {
-      Animated.timing(progress, { toValue: 0, duration: reduce ? 0 : motion.micro, easing: courbes.exit, useNativeDriver: true }).start(() => setToast(null));
+      Animated.timing(progress, { toValue: 0, duration: reduce ? 0 : motion.micro, easing: courbes.exit, useNativeDriver: true })
+        .start(({ finished }) => { if (finished) setToast(null); }); // interrompu par un nouveau message : le garder
     }, kind === 'error' ? delais.messageErreur : delais.message);
   }, [progress, reduce]);
   useEffect(() => () => clearTimeout(minuteur.current), []);
