@@ -76,8 +76,13 @@
 .nw-w05 .nw-commande{height:100%}
 .nw-w05 .nw-table{flex:none;max-height:430px}
 }
+@media (max-width:520px){
+.nw .nw-w05 .nw-commande .nv-titre{white-space:normal}
+.nw-commande .nw-couples>div{flex-wrap:wrap}
+}
 @media (max-width:900px){
 .nw-w05 .nw-grille{grid-template-columns:minmax(0,1fr)}
+.nw-tuiles--ligne a>span{min-width:0;overflow-wrap:anywhere}
 }
 
 /* Niveau expert : une seule ligne par rangée, le tableau défile en largeur si besoin */

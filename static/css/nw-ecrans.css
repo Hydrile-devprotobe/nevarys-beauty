@@ -247,7 +247,12 @@
 }
 @media (max-width:520px){
 .nw main.nw-ecran .nv-panneau__tete{flex-wrap:wrap}
-.nw-bloc>header{flex-wrap:wrap}
+.nw main.nw-ecran :is(.nw-nouveau,.nw-nouveau summary){max-width:100%;white-space:normal}
+.nw main.nw-ecran .statut{white-space:normal}
+.nw-bloc>header,.nw-lignes li>:is(a,div){flex-wrap:wrap}
+.nw-tuiles a>*{max-width:100%;overflow-wrap:break-word}
+.nw-action,.nw-action>span,.nw-ouverture{min-width:0;overflow-wrap:anywhere}
+.nw main.nw-ecran .nw-boutons,.nw main.nw-w06 .nw-actions nav,.nw main.nw-w08 .nw-actions nav{grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr))}
 .nw .nw-puces li{border-radius:12px;overflow-wrap:anywhere}
 .nw-kpis{grid-template-columns:minmax(0,1fr)}
 .nw-surtitre{letter-spacing:.2em}

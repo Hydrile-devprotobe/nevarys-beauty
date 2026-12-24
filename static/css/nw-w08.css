@@ -17,7 +17,7 @@
 .nw .nw-w08 .nw-grille .nv-panneau{padding:5px 16px 9px}
 .nw .nw-w08 .nv-titre{font-size:1.125rem}
 .nw .nw-w08 .nw-grille .nv-panneau__tete{min-height:34px;margin-bottom:4px}
-.nw-w08 .nw-onglets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.nw-w08 .nw-onglets{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(150px,9.3rem),1fr));gap:6px}
 .nw-w08 .nw-onglets a{justify-content:center;min-height:40px;font-size:1rem}
 .nw-w08 .nw-liste{min-height:359px}
 .nw-w08 .nw-nouveau{margin-inline-start:auto}
@@ -77,6 +77,7 @@
 .nw .nw-w08 .nw-action .ico-nv:last-child{display:none}
 .nw-garanties{display:flex;flex-wrap:wrap;grid-column:1/-1;gap:10px 14px;margin:0;padding:0;list-style:none}
 .nw-garanties li{display:flex;flex:1;align-items:center;justify-content:center;gap:16px;min-height:46px;padding:0 14px;border:1px solid var(--nv-border-subtle);border-radius:12px;background:var(--nv-surface-raised);white-space:nowrap}
+@media (max-width:640px){.nw .nw-w08 .nw-action{gap:12px}.nw-garanties li{flex-basis:100%;white-space:normal}}
 .nw .nw-garanties .ico-nv:first-child{color:var(--nv-text-accent)}
 .nw .nw-w08 .nw-bloc{margin-top:var(--e);padding:12px 18px 16px}
 

@@ -41,6 +41,7 @@ Phases autorisées : D, E, F, G, H, I, J. Phase K, partie 03 et lot E03 : interd
 |---|---|
 | Captures au format des PNG, puis mesures | `node scripts/e02/visuel/captures.js <dossier>` puis `python3 scripts/e02/visuel/mesurer.py <maquettes> <dossier> <sortie>` |
 | Accessibilité, débordements, cibles, focus | `node scripts/e02/visuel/controle_page.js` |
+| Zoom et texte agrandi à 200 % | `node scripts/e02/visuel/zoom.js` |
 | Poids, TBT, réseau lent, seconde visite | `MODE=severe PORT_AUDIT=8003 node scripts/e02/visuel/budgets.js <sortie.json>` (`poids`, `tbt`, `severe`, `chaud`), profil `nevarys.settings.perf` |
 | Mouvement et mouvement réduit | `node scripts/e02/visuel/mouvement.js` |
 | Bascule Quiet Luxury | `node scripts/e02/visuel/quiet.js` |

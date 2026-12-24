@@ -29,7 +29,7 @@
 .nw-w03 .nw-sante .nw-lignes li>*{min-height:47px;padding-block:3px}
 .nw-w03 .nw-medaille{width:34px;height:34px}
 .nw-vitrines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
-.nw-vitrines a{display:grid;grid-template-rows:96px 1fr;height:148px;border:1px solid var(--nv-border-default);border-radius:12px;overflow:hidden;color:var(--nv-text-primary);text-decoration:none;background:linear-gradient(180deg,transparent 60%,color-mix(in srgb,var(--nv-tone-violet) 26%,transparent))}
+.nw-vitrines a{display:grid;grid-template-rows:96px 1fr;height:max(148px,9.2rem);border:1px solid var(--nv-border-default);border-radius:12px;overflow:hidden;color:var(--nv-text-primary);text-decoration:none;background:linear-gradient(180deg,transparent 60%,color-mix(in srgb,var(--nv-tone-violet) 26%,transparent))}
 .nw-vitrines a:hover{border-color:var(--nv-action-shine-from)}
 .nw-vitrines img{display:block;width:100%;height:96px;object-fit:cover}
 .nw-vitrines span{grid-row:2;display:grid;align-content:center;padding:2px 14px;line-height:1.3}

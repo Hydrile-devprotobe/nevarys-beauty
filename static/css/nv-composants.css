@@ -2,7 +2,7 @@
    Coexistence : aucun sélecteur d'élément, aucune classe historique touchée. Ordre : cette feuille suit nevarys.css et la
    couche de plateforme. Aucune @layer tant que les anciennes feuilles restent hors couche (elles l'emporteraient). */
 .ico-nv{width:1.5em;height:1.5em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.nv-pile{display:grid;gap:var(--nv-space-4);min-width:0}
+.nv-pile{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--nv-space-4);min-width:0}
 .nv-rang{display:flex;flex-wrap:wrap;align-items:center;gap:var(--nv-space-3)}
 .nv-grille{display:grid;gap:var(--nv-space-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--nv-min,15rem)),1fr))}
 .nv-discret{color:var(--nv-text-muted)}
@@ -12,6 +12,7 @@
 .nv-panneau{position:relative;min-width:0;padding:var(--nv-space-5);border:1px solid transparent;border-radius:var(--nv-card-radius);color:var(--nv-text-primary);background:linear-gradient(165deg,var(--nv-panel-from),var(--nv-panel-to)) padding-box,linear-gradient(180deg,var(--nv-panel-line-from),var(--nv-panel-line-to)) border-box;box-shadow:var(--nv-card-shadow)}
 .nv-panneau__tete{display:flex;flex-wrap:wrap;align-items:center;gap:var(--nv-space-3);margin:0 0 var(--nv-space-4)}
 .nv-panneau__tete>:is(h2,h3){flex:1 1 auto;margin:0}
+@media (max-width:640px){.nv-panneau__tete>:is(h2,h3){max-width:100%;overflow-wrap:break-word}}
 .nv-panneau__tete>.ico-nv{color:var(--nv-tone-or)}
 .nv-titre{margin:0;font:600 1.1875rem/1.25 var(--nv-font-body);color:var(--nv-text-primary)}
 .nv-titre--orne{font:500 1.75rem/1.15 var(--nv-font-display);letter-spacing:.01em}

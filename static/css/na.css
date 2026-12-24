@@ -29,7 +29,7 @@
 .na-statut>:is(svg.nv-jauge,p){grid-column:1/3;margin:0}
 .na-statut .na-laurier{width:112px;height:112px}
 .na-statut h2{margin:0;font:400 .9375rem/1.3 var(--nv-font-body);color:var(--nv-text-secondary)}
-.na-statut__nom{width:fit-content;margin:0 0 10px;font:600 2.125rem/1.1 var(--nv-font-accent-serif);color:var(--nv-titre-from)}
+.na-statut__nom{width:fit-content;max-width:100%;overflow-wrap:break-word;margin:0 0 10px;font:600 2.125rem/1.1 var(--nv-font-accent-serif);color:var(--nv-titre-from)}
 .na-statut .nv-jauge{height:9px}
 .na-regles .nv-titre{font-size:.9375rem}
 .na-regles ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -237,6 +237,7 @@
 .na-kpis .nv-tuile:first-child{grid-column:1/3}
 .na-kpis .nv-tuile{min-height:112px}
 .na-raccourcis,.na-produits__cartes{grid-template-columns:minmax(0,1fr)}
+.na-actions ul{grid-template-columns:repeat(auto-fit,minmax(max(84px,5.2rem),1fr));gap:12px}
 .na-creer__scene{padding:16px}
 .na-creer__visuel{display:none}
 .nv-espace .na-lien{padding-inline-end:14px;background-size:auto 0,auto,auto}

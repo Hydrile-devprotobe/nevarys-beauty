@@ -83,7 +83,7 @@ html:has(body.nb){scroll-padding-block:16px 130px}
 .nb-logo b{width:172px;height:32px;background:linear-gradient(180deg,var(--nv-titre-from),var(--nv-action-shine-to));-webkit-mask:url("../img/nb-mot.svg") center/contain no-repeat;mask:url("../img/nb-mot.svg") center/contain no-repeat}
 .nb-logo i{font:500 .75rem/1 var(--nv-font-body);letter-spacing:.42em;margin-inline-start:.42em}
 .nb-cherche{box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;height:48px;padding:0 18px;border:1px solid var(--bord);border-radius:999px;background:var(--verre);box-shadow:var(--lueur),0 0 20px -8px var(--nv-halo-or);color:var(--ivoire);font:400 .9375rem/1 var(--nv-font-body);text-decoration:none}
-.nb-cherche span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nb-cherche span{margin-block:-.25em;padding-block:.25em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .nb-cherche .ico-nv{width:25px;height:25px}
 .nb-ronds{display:flex;align-items:center;justify-content:space-between;width:275px;margin:0 0 14px 7px}
 .nb-ronds .nb-rond{background:color-mix(in srgb,var(--nv-surface-page) 60%,transparent);border-color:color-mix(in srgb,var(--nv-filet) 22%,transparent)}
@@ -213,7 +213,7 @@ html:has(body.nb){scroll-padding-block:16px 130px}
 .nb-spot__suggestions a>:last-child{color:var(--accent)}
 .nb-spot .nb-grille{margin:0 0 37px;gap:14px}
 .nb-spot__univers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:0 0 37px;padding:0;list-style:none}
-.nb-spot__univers a{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;gap:14px;height:93px;padding-inline-end:16px;overflow:hidden;border:1px solid var(--bord);border-radius:22px;background:var(--voile);color:var(--ivoire);text-decoration:none}
+.nb-spot__univers a{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;gap:14px;min-height:93px;padding-inline-end:16px;overflow:hidden;border:1px solid var(--bord);border-radius:22px;background:var(--voile);color:var(--ivoire);text-decoration:none}
 .nb-spot__vue{align-self:stretch;overflow:hidden}
 .nb-spot__vue img{display:block;width:120px;height:91px;object-fit:cover}
 .nb-spot__univers :is(b,small){display:block}
@@ -255,8 +255,8 @@ html:has(body.nb){scroll-padding-block:16px 130px}
 .nb.nb .nb-sac__totaux{margin-inline:18px 9px;padding-block:15px 12px}
 .nb-sac__info{min-height:66px;box-sizing:border-box}
 .nb-totaux{display:grid;gap:7px;margin:0;padding:12px 0;border-top:1px solid var(--nv-border-subtle)}
-.nb-totaux div{display:flex;justify-content:space-between;gap:16px}
-.nb-totaux dd{margin:0;text-align:end}
+.nb-totaux div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px}
+.nb-totaux dd{margin:0 0 0 auto;text-align:end}
 .nb-totaux .remise{color:var(--nv-status-success)}
 .nb-totaux .total{align-items:baseline;padding-top:8px;border-top:1px solid var(--nv-border-subtle);font-weight:600;font-size:1.0625rem}
 .nb-totaux .total dd{color:var(--nv-titre-from);font-size:1.625rem}
@@ -332,7 +332,7 @@ body.nb{background:radial-gradient(300px 220px at 100% 150px,var(--nv-halo-rose)
 .nb-carte__prix{display:flex;flex-wrap:wrap;align-content:flex-end;gap:0 4px;min-height:46px;padding-inline-end:48px;font-size:clamp(.8125rem,4vw,1rem)}
 .nb-grille--liste .nb-carte__visuel{flex-basis:104px;aspect-ratio:auto}
 .nb-nav{bottom:max(8px,env(safe-area-inset-bottom));height:68px;padding:0 6px;border-radius:28px}
-.nb-nav a{height:56px;gap:2px;border-radius:22px;font-size:.75rem}
+.nb-nav a{height:56px;gap:2px;border-radius:22px;font-size:min(.75rem,4vw)}
 .nb-nav .ico-nv{width:25px;height:25px}
 .nb-assurances{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0}
 .nb-assurances li:nth-child(3){border:0}
@@ -375,7 +375,7 @@ body.nb{background:radial-gradient(300px 220px at 100% 150px,var(--nv-halo-rose)
 .nb-pied .interieur{grid-template-columns:minmax(0,1fr)}
 .nb-tete .nb-rond:nth-child(2){display:none}
 .nb-grille,.nb .grille-produits,.nb-grille--quatre{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr))}
-.nb-nav a{font-size:.6875rem;letter-spacing:-.01em}
+.nb-nav a{font-size:min(.6875rem,3.3vw);letter-spacing:-.01em}
 }
 @media (max-height:620px){
 .nb-nav{position:static}
@@ -392,5 +392,5 @@ body.nb{background:radial-gradient(300px 220px at 100% 150px,var(--nv-halo-rose)
 .nb-carte__corps{padding-inline:10px}
 .nb-carte__prix{padding-inline-end:42px;font-size:.78125rem;letter-spacing:-.02em}
 .nb-carte .nb-sacoche{width:44px;inset-inline-end:5px}
-.nb-nav a{font-size:.625rem}
+.nb-nav a{font-size:min(.625rem,3.2vw)}
 }

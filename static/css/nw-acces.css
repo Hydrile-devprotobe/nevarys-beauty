@@ -93,11 +93,11 @@
 .nw-gw__visuel{top:-20px;inset-inline-end:-24px;width:300px;height:369px;background-size:300px auto;opacity:.5}
 .nw-gw .nw-gw__marque{width:min(300px,100%);justify-items:start}
 .nw-gw__marque>span{font-size:3.5rem;line-height:44px}
-.nw-gw__marque b{margin-top:8px;font-size:2.5rem;line-height:36px}
-.nw-gw__marque i{gap:14px;margin-top:8px;font-size:1rem}
+.nw-gw__marque b{margin-top:8px;font-size:min(2.5rem,12.6vw);line-height:36px}
+.nw-gw__marque i{gap:14px;margin-top:8px;font-size:min(1rem,5vw)}
 .nw-gw__marque i::before{display:none}
 .nw-gw .nw-gw__badge{margin-top:16px;letter-spacing:.14em}
-.nw-gw .nw-gw__titre{margin:12px 0 0;font-size:2.75rem;line-height:46px}
+.nw-gw .nw-gw__titre{margin:12px 0 0;font-size:min(2.75rem,14vw);line-height:46px}
 .nw-gw .nw-gw__soustitre{margin-inline-start:0;line-height:1.4}
 .nw-gw :is(.nw-gw__legende,.nw-gw__equipes){display:none}
 .nw-gw__carte{min-height:0}

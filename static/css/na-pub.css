@@ -9,11 +9,11 @@ body.na-pub{--ligne:color-mix(in srgb,var(--nv-panel-line-from) 60%,transparent)
 /* Barre du haut */
 .na-pub__entete{position:relative;z-index:3;border-bottom:1px solid var(--ligne);background:color-mix(in srgb,var(--nv-surface-page) 88%,transparent)}
 .na-pub__barre{display:flex;align-items:center;gap:80px;max-width:1048px;min-height:50px;margin:0 auto}
-.na-pub__nav{flex:1;position:relative;height:22px;margin-inline-end:-30px}
+.na-pub__nav{flex:1;position:relative;min-height:22px;margin-inline-end:-30px}
 .na-pub__nav::before{content:"";position:absolute;inset-block:0;inset-inline-start:-40px;width:1px;background:var(--nv-border-default)}
 .na-pub__nav ul,.na-pub__pied ul{display:flex;align-items:center;justify-content:space-between;margin-block:0;padding:0;list-style:none}
 .na-pub__nav a,.na-pub__pied li a{display:inline-flex;align-items:center;min-height:44px;color:var(--nv-text-primary);font:500 .8125rem/1.2 var(--nv-font-body);text-decoration:none}
-.na-pub__nav ul{margin-block:-11px}
+.na-pub__nav ul{flex-wrap:wrap;margin-block:-11px}
 .na-pub__nav a:hover,.na-pub__pied li a:hover{color:var(--nv-text-accent);text-decoration:underline;text-underline-offset:6px}
 .na-pub__nav a[aria-current]{color:var(--nv-text-accent)}
 .nv-espace .na-pub__rejoindre{min-height:36px;padding:0 20px;border-radius:12px;font-size:.8125rem}

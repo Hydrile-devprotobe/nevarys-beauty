@@ -16,7 +16,7 @@
 .nb-commande__tete p{margin:6px 0 0;font-size:.875rem;color:var(--doux)}
 .nb-commande__tete p a{color:var(--accent)}
 .nb-etapes{display:flex;flex:none;gap:0;width:308px;margin:-3px 0 0;padding:0;list-style:none;font-size:.875rem}
-.nb-etapes li{position:relative;display:grid;justify-items:center;gap:6px;flex:1}
+.nb-etapes li{position:relative;display:grid;justify-items:center;gap:6px;flex:1;min-width:0;overflow-wrap:anywhere;text-align:center}
 .nb-etapes b{position:relative;z-index:1;display:grid;place-items:center;box-sizing:border-box;width:46px;height:46px;border:1px solid var(--bord);border-radius:50%;background:var(--nv-surface-raised);box-shadow:var(--lueur);font-weight:600}
 .nb-etapes li+li::before{content:"";position:absolute;top:23px;right:50%;width:100%;height:1px;background:var(--nv-border-default)}
 .nb-etapes [aria-current] b{border-color:var(--nv-capsule-line);background:var(--or);color:var(--nv-action-primary-fg);box-shadow:var(--halo)}
@@ -100,7 +100,7 @@
 .nb-derniere small{display:block;color:var(--doux)}
 .nb-derniere__visuels{display:flex;gap:8px}
 .nb-derniere__visuels .nb-ligne__visuel{width:88px;height:88px;border-radius:16px}
-.nb-piste{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0;padding:0;list-style:none;font-size:.8125rem;text-align:center}
+.nb-piste{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow-wrap:break-word;margin:0;padding:0;list-style:none;font-size:.8125rem;text-align:center}
 .nb-derniere .nv-btn{min-height:44px;padding-inline:18px;font-size:.9375rem}
 .nb-piste li{position:relative;display:grid;justify-items:center;gap:8px;color:var(--doux)}
 .nb-piste i{position:relative;z-index:1;width:18px;height:18px;border:2px solid var(--nv-border-strong);border-radius:50%;background:var(--nv-surface-raised)}
@@ -187,6 +187,7 @@
 .nb-ouverture--compte{padding:0;margin:0;min-height:96px}
 .nb-ouverture--compte :is(.nb-titre,p){margin-inline-start:0}
 }
+@media (min-width:701px) and (max-width:900px){.nb-derniere{grid-template-columns:auto minmax(0,1fr) auto}.nb-derniere .nb-piste{grid-row:2;grid-column:1/-1}}
 @media (max-width:700px){
 .nb-ouverture--compte .nb-ouverture__portrait{inset:-160px -14px auto auto}
 .nb-commande__tete{flex-direction:column}
@@ -207,7 +208,7 @@
 .nb-ouverture--concierge{grid-template-columns:minmax(0,1fr)}
 .nb-ouverture--concierge>:not(.nb-ouverture__portrait){grid-column:1}
 .nb-ouverture--concierge .nb-ouverture__portrait{display:none}
-.nb-concierge__services{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0}
+.nb-concierge__services{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0;overflow-wrap:anywhere}
 .nb-univers__collections,.nb-univers__tuiles{grid-template-columns:minmax(0,1fr)}
 .nb-univers__collections a{min-height:220px}
 .nb-recap,.nb-compte__accueil,.nb-concierge__echange{padding:16px 14px}.nb-ouverture--compte,.nb-ouverture--concierge{padding-bottom:16px}
