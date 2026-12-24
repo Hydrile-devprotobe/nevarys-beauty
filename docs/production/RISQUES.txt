@@ -404,6 +404,7 @@ R-132 TRAITÉ V02-C02  B01 : 170,8 Ko → 59,9 Ko de polices en laboratoire, san
 R-133 NOUVEAU V02-C02  Marges étroites : B01 polices (environ 0,1 Ko sous 60) et W08 CSS (quelques octets sous 35). Toute modification de ces écrans doit rejouer les budgets.
 R-134 NOUVEAU V02-C02  Rendu des polices réduites vérifié seulement dans Chromium sous Linux : ni Windows, ni macOS, ni iOS, ni Android, ni appareil réel.
 R-135 NOUVEAU V02-C02  Un caractère rare dans un nom ou un texte saisi fait charger la police d'origine : rendu correct, budget de polices dépassé pour cette page.
-R-136 NOUVEAU V02-C03  Thème cible non vérifié sur appareil réel ni hors Chromium sous Linux ; contrastes sur dégradés et images non jugés par l'outil ; états survol, erreur, vide et chargement non capturés écran par écran (C04).
+R-136 NOUVEAU V02-C03  Thème cible non vérifié sur appareil réel ni hors Chromium sous Linux ; contrastes sur dégradés et images non jugés par l'outil ; états survol, erreur, vide et chargement non capturés écran par écran (C04). — Partiellement traité en V02-C04 : douze états (vides, erreurs, ajout, chargement) capturés dans les deux thèmes à 390 et 1280 px ; survol et appareils réels toujours non vérifiés.
 R-137 NOUVEAU V02-C03  La feuille du thème ne contient que les jetons lus : après ajout d'un jeton dans une page, régénérer (generer.py) ; un test signale la variable manquante.
-R-138 NOUVEAU V02-C03  Anneau W02 en thème cible : segments de teintes proches, valeurs écrites à côté (à revoir en C04).
+R-138 NOUVEAU V02-C03  Anneau W02 en thème cible : segments de teintes proches, valeurs écrites à côté (à revoir en C04). — TRAITÉ en V02-C04 (DEC-437, test core/tests/test_jetons.py).
+R-139 NOUVEAU V02-C04  Les contrôles navigateur mesurent l'état courant des données : un libellé propre à un statut non affiché peut déborder sans être vu (cas W05, corrigé). Seule la fiche W05 est mesurée statut par statut (scripts/e02/visuel/statuts_w05.js).
