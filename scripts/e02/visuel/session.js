@@ -71,4 +71,17 @@ async function etat(browser, profil) {
   return f;
 }
 
-module.exports = { BEAUTY, WORKSHOP, FIXTURES, etat, totp };
+// Ouvre la surcouche d'un écran (ecrans.json : action, cible, saisie) et attend son chargement.
+const CIBLE = { recherche: '[data-nb=recherche]', filtres: '[data-nb=filtres]', apercu: '[data-nb=apercu]', sac: 'a[data-nb=sac]' };
+async function agir(p, e) {
+  if (e.action) {
+    const c = p.locator(e.cible || CIBLE[e.action]).first();
+    if (e.action === 'apercu') await c.focus();
+    await c.click({ force: true });
+    await p.waitForSelector('dialog[open]', { timeout: 5000 });
+    await p.waitForLoadState('networkidle');
+  }
+  if (e.saisie) { await p.fill(e.saisie[0], e.saisie[1]); await p.waitForTimeout(400); await p.waitForLoadState('networkidle'); }
+}
+
+module.exports = { BEAUTY, WORKSHOP, FIXTURES, etat, totp, agir };
