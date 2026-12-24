@@ -1,35 +1,28 @@
 /* NÉVARYS — feuille partagée BEAUTY + WORKSHOP.
    Thème « Imperial Nocturne » (export Stitch, DESIGN.md) : nocturne profond,
-   prune velours, or champagne, magenta signature ; Playfair Display + Manrope.
+   prune velours, or champagne, magenta signature ; NV Affiche (issue de Playfair Display) + Manrope.
    Polices locales (OFL), aucune ressource externe (CSP 'self'). */
-@font-face {
-  font-family: "Manrope";
-  src: url("../fonts/manrope-latin-wght.woff2") format("woff2");
-  font-weight: 200 800; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Playfair Display";
-  src: url("../fonts/playfair-display-latin-wght.woff2") format("woff2");
-  /* LOT 05 (R-60) : « optional » — sur réseau lent, le titre s'affiche aussitôt avec la police de repli et
-     n'attend pas Playfair ; dès que la police est en cache (visite suivante, réseau correct), l'identité est
-     identique. Manrope (texte courant, préchargée) reste en « swap ». */
-  font-weight: 400 900; font-style: normal; font-display: optional;
-}
-@font-face {
-  font-family: "Playfair Display";
-  src: url("../fonts/playfair-display-latin-wght-italic.woff2") format("woff2");
-  /* E02-D : « swap » pour l'italique seule (titres B02 à B10), auparavant redéclarée dans nv4-b02.css. */
-  font-weight: 400 900; font-style: italic; font-display: swap;
-}
-/* Cormorant Garamond : déclarée une seule fois ici (E02-D) ; téléchargée seulement si un texte l'emploie. */
-@font-face { font-family: "Cormorant Garamond"; font-weight: 300; font-style: normal; font-display: swap; src: url("../fonts/cormorant-garamond-latin-300-normal.woff2") format("woff2"); }
-@font-face { font-family: "Cormorant Garamond"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/cormorant-garamond-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Cormorant Garamond"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Cormorant Garamond"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Cormorant Garamond"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/cormorant-garamond-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Cormorant Garamond"; font-weight: 400; font-style: italic; font-display: swap; src: url("../fonts/cormorant-garamond-latin-400-italic.woff2") format("woff2"); }
-@font-face { font-family: "Cormorant Garamond"; font-weight: 500; font-style: italic; font-display: swap; src: url("../fonts/cormorant-garamond-latin-500-italic.woff2") format("woff2"); }
-@font-face { font-family: "Cormorant Garamond"; font-weight: 600; font-style: italic; font-display: swap; src: url("../fonts/cormorant-garamond-latin-600-italic.woff2") format("woff2"); }
+/* Manrope, NV Affiche (sous-ensemble renommé de Playfair Display, nom réservé par sa licence OFL), Cormorant Garamond.
+   Courant = français et signes usuels ; tout autre caractère charge le fichier d'origine. NV Titres : titres fixes. */
+/* polices:debut — généré par scripts/e02/polices/generer.py */
+@font-face{font-family:"Manrope";src:url("../fonts/manrope-latin-wght.woff2");font-weight:200 800;font-display:swap;unicode-range:U+0-202E,U+2030-2317,U+2319-10FFFF}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght.woff2");font-weight:400;font-display:optional}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght.woff2");font-weight:500;font-display:optional}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght.woff2");font-weight:501 900;font-display:optional}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght-italic.woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght-italic.woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght-italic.woff2");font-weight:501 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-300-normal.woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-400-normal.woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-400-italic.woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-500-normal.woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-500-italic.woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-600-normal.woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-600-italic.woff2");font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-700-normal.woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Manrope";src:url("../fonts/nv-manrope-courant.woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Manrope";src:url("../fonts/nv-manrope-courant-signes.woff2");font-weight:200 800;font-display:swap;unicode-range:U+23,U+2A,U+40,U+5F,U+C2,U+C7-C8,U+CA-CB,U+CE,U+D4,U+152,U+2018,U+201C-201D,U+2212}
+/* polices:fin */
 :root {
   color-scheme: dark;
   /* Imperial Nocturne — primitives (DESIGN.md) */
@@ -82,7 +75,7 @@
   --verif: var(--nx-magenta-clair); --verif-fond: rgba(229, 0, 164, .16);
   --neutre: var(--nx-sur-variante); --neutre-fond: rgba(208, 197, 180, .1);
   /* Typographie */
-  --titre: "Playfair Display", Georgia, "Times New Roman", serif;
+  --titre: "NV Affiche", Georgia, "Times New Roman", serif;
   --texte: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   /* Échelle */
   --r: 0.5rem;       /* rounded DEFAULT */

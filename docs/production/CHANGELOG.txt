@@ -181,3 +181,9 @@ LOT E02 PARTIE 02 V01 (2026-12-24) — phases D à J
   ~ budgets de transfert : le script et le test échouent au dépassement ; feuilles WORKSHOP allégées sous 35 Ko
   Corrigé : débordements R-118 et R-122 ; erreur 500 de /api/v1/compte/ sans marché actif ; instabilité visuelle de la fiche produit sur mobile
   Aucune migration, aucune dépendance, aucune règle métier, aucun droit modifié ; anciennes adresses conservées
+
+LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
+  = C01 : décisions, référence rejouée et plan de diff, documents seuls
+  ~ C02 : polices réduites (sous-ensembles nv-*, originaux gardés en repli), préchargements ajustés, feuille servie allégée
+  + outil de construction isolé scripts/e02/polices/, comparaison avant/après scripts/e02/visuel/avant_apres.js, core/tests/test_polices.py
+  Aucune migration, aucune dépendance d'exécution, aucune règle métier, aucun droit modifié

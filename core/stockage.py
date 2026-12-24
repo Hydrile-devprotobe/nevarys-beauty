@@ -11,8 +11,19 @@ from whitenoise.storage import CompressedManifestStaticFilesStorage
 JETON = re.compile(r"""(/\*.*?\*/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|url\([^)]*\))|(\s+)""", re.S)
 
 
+# Bloc le plus intérieur : il ne contient que des déclarations (les sélecteurs sont au-dehors).
+BLOC = re.compile(r"\{[^{}]*\}")
+
+
+def _valeurs(m):
+    """Couleurs hexadécimales en minuscules et « 0.5 » écrit « .5 » : même valeur, meilleure compression."""
+    bloc = re.sub(r"#[0-9a-fA-F]{3,8}\b", lambda c: c[0].lower(), m[0])
+    return re.sub(r"(?<![\w.])0(?=\.\d)", "", bloc)
+
+
 def alleger(css):
-    """Retire les commentaires et réduit les blancs, sans toucher aux chaînes ni aux url(). Idempotent."""
+    """Retire les commentaires et les blancs inutiles, abrège les valeurs, sans toucher aux chaînes ni aux url().
+    Idempotent."""
 
     def remplacer(m):
         if m[1] is not None:
@@ -31,6 +42,8 @@ def alleger(css):
     texte = re.sub(r"\s*([{};])\s*", r"\1", texte)
     texte = re.sub(r",\s+", ",", texte)
     texte = re.sub(r"([\w-]):\s+", r"\1:", texte).replace(";}", "}").strip()
+    texte = re.sub(r"\s+!important", "!important", texte)
+    texte = BLOC.sub(_valeurs, texte)
     suite = iter(gardes)
     return re.sub("\0", lambda _m: next(suite), texte)
 

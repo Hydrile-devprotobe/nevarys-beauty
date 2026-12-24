@@ -156,12 +156,20 @@ class FeuillesTests(SimpleTestCase):
         self.assertEqual(re.findall(r"\b\d*\.?\d+m?s\b", css), [])
 
     def test_police_declaree_une_seule_fois(self):
-        faces = []
+        """Une même face (famille, graisse, style, fichier) n'est déclarée qu'une fois (C02 : un fichier d'origine
+        sert de repli à plusieurs graisses) ; les déclarations restent dans la feuille partagée, celle de la boutique et
+        celle de l'accueil."""
+        faces, feuilles = [], set()
         for f in CSS.glob("*.css"):
             for bloc in re.findall(r"@font-face\s*\{([^}]*)\}", f.read_text(encoding="utf-8")):
-                faces.append(re.search(r"url\([^)]*?([\w-]+\.woff2)", bloc)[1])
+                champs = dict(
+                    (c.split(":", 1)[0].strip(), c.split(":", 1)[1].strip()) for c in bloc.split(";") if ":" in c
+                )
+                faces.append(tuple(champs.get(n, "") for n in ("font-family", "font-weight", "font-style", "src")))
+                feuilles.add(f.name)
+        self.assertTrue(faces)
         self.assertEqual(len(faces), len(set(faces)))
-        self.assertEqual(len(faces), 11)
+        self.assertEqual(feuilles, {"nevarys.css", "nb.css", "nv4.css"})
 
     def test_allegement_conserve_chaines_et_calculs(self):
         source = (
@@ -176,6 +184,21 @@ class FeuillesTests(SimpleTestCase):
         for f in CSS.glob("*.css"):
             css = f.read_text(encoding="utf-8")
             self.assertEqual(alleger(alleger(css)), alleger(css), f.name)
+
+    def test_allegement_des_valeurs_sans_changer_le_sens(self):
+        """C02 : couleurs hexadécimales en minuscules et zéros de tête ôtés dans les seules déclarations ; sélecteurs
+        d'identifiant, chaînes et url() inchangés."""
+        source = (
+            "#Contenu > .a ~ .b { color: #E6C477; margin: 0.5em -0.25em 10.5px; }\n"
+            ".d { width: calc(100% - 0.5px) !important; }\n"
+            '@media (min-width: 600px) { .c::after { content: "0.5 > #ABC"; background: url(#Grad); } }'
+        )
+        self.assertEqual(
+            alleger(source),
+            "#Contenu > .a ~ .b{color:#e6c477;margin:.5em -.25em 10.5px}.d{width:calc(100% - .5px)!important}"
+            '@media (min-width:600px){.c::after{content:"0.5 > #ABC";background:url(#Grad)}}',
+        )
+        self.assertEqual(alleger(alleger(source)), alleger(source))
 
     def test_collecte_reelle_allegee_et_complete(self):
         """La collecte de production livre des feuilles allégées, aux mêmes empreintes d'une fois sur l'autre."""

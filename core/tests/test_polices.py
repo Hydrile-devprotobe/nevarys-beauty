@@ -1,0 +1,165 @@
+"""C02 (V02) : polices — sources d'origine intactes, sous-ensembles reproductibles, noms réservés, budgets, couverture.
+
+Sans fontTools ici (outil de construction seulement) : le manifeste écrit par `scripts/e02/polices/generer.py` fait foi,
+et ses empreintes sont recalculées sur les fichiers réels."""
+
+import csv
+import hashlib
+import re
+import string
+from pathlib import Path
+
+from django.conf import settings
+from django.test import SimpleTestCase
+
+RACINE = Path(settings.BASE_DIR)
+POLICES = RACINE / "static" / "fonts"
+MANIFESTE = POLICES / "EMPREINTES_POLICES.csv"
+# Ordre de la cascade : feuille partagée, puis boutique BEAUTY, puis accueil. La dernière déclaration est essayée
+# la première ; l'original, déclaré avant, ne sert qu'aux caractères que le sous-ensemble n'a pas.
+FEUILLES = [RACINE / "static" / "css" / n for n in ("nevarys.css", "nb.css", "nv4.css")]
+# Exigence : lettres, chiffres, français, ponctuation d'interface, monnaie (FCFA, €) — écrite ici indépendamment du
+# corpus du générateur.
+PONCTUATION = " .,;:!?'’\"«»()-–—…·/%+&@_°€\u00a0\u202f"
+COURANT = set(string.ascii_letters + string.digits + "àâçèéêëîïôùûüœÀÇÈÉÊÎÔŒ" + PONCTUATION)
+
+
+def lignes():
+    with MANIFESTE.open(encoding="utf-8") as f:
+        return list(csv.DictReader(f, delimiter=";"))
+
+
+def points(plage):
+    """Points de code d'une plage unicode-range."""
+    s = set()
+    for morceau in filter(None, (m.strip()[2:] for m in plage.split(","))):
+        debut, _, fin = morceau.partition("-")
+        s.update(range(int(debut, 16), int(fin or debut, 16) + 1))
+    return s
+
+
+def blocs():
+    """Corps des règles @font-face des trois feuilles, dans l'ordre de la cascade."""
+    return [b for f in FEUILLES for b in re.findall(r"@font-face\s*\{([^}]*)\}", f.read_text(encoding="utf-8"))]
+
+
+def champ(bloc, nom, defaut=""):
+    trouve = re.search(nom + r"\s*:\s*([^;]+)", bloc)
+    return trouve[1].strip() if trouve else defaut
+
+
+def faces():
+    """Déclarations @font-face des feuilles : (famille, graisse, style, fichier, plage)."""
+    for bloc in blocs():
+        yield (
+            champ(bloc, "font-family").strip("\"'"),
+            champ(bloc, "font-weight", "400"),
+            champ(bloc, "font-style", "normal"),
+            re.search(r"url\([\"']?\.\./fonts/([\w.-]+)", bloc)[1],
+            champ(bloc, "unicode-range"),
+        )
+
+
+class PolicesTests(SimpleTestCase):
+    def test_les_metriques_globales_sont_celles_de_la_source(self):
+        # Chrome en déduit la largeur par défaut des champs de saisie (A06 : colonnes décalées sinon) ;
+        # « gasp » et « prep » règlent le lissage sous Windows.
+        for ligne in lignes():
+            self.assertEqual(ligne["metriques_sortie"], ligne["metriques_source"], ligne["sortie"])
+
+    def test_empreintes_des_sources_et_des_sorties(self):
+        rangs = lignes()
+        self.assertTrue(rangs)
+        for r in rangs:
+            for role in ("source", "sortie"):
+                contenu = (POLICES / r[role]).read_bytes()
+                self.assertEqual(hashlib.sha256(contenu).hexdigest(), r[f"sha256_{role}"], r[role])
+        declares = {f[3] for f in faces()}
+        produits = {r["sortie"] for r in rangs}
+        self.assertLessEqual(produits, declares, "sous-ensemble produit mais jamais déclaré")
+        self.assertEqual({f.name for f in POLICES.glob("nv-*.woff2")}, produits, "fichier nv- hors manifeste")
+
+    def test_aucune_famille_reservee_sur_un_sous_ensemble(self):
+        """OFL : « Playfair Display » est un nom réservé ; un sous-ensemble (version modifiée) ne le porte pas."""
+        for r in lignes():
+            for champ in ("sortie", "famille_interne", "famille_css"):
+                self.assertNotRegex(r[champ], r"(?i)playfair", r["sortie"])
+        for famille, _, _, fichier, _ in faces():
+            self.assertNotEqual(famille, "Playfair Display", fichier)
+
+    def test_faces_beauty_sous_60_ko(self):
+        """B01 télécharge au plus ces huit fichiers ; l'en-tête HTTP de chacun est compté (0,5 Ko)."""
+        titres = [(g, v) for g in ("affiche", "cormorant") for v in ("titres-400", "titres-400i")]
+        b01 = {("manrope", "courant"), ("affiche", "500"), ("affiche", "500i"), ("cormorant", "500"), *titres}
+        fichiers = {(r["groupe"], r["variante"]): POLICES / r["sortie"] for r in lignes()}
+        self.assertLessEqual(b01, set(fichiers))
+        total = sum(fichiers[c].stat().st_size + 512 for c in b01)
+        self.assertLessEqual(total, 60 * 1024, f"{total / 1024:.1f} Ko")
+
+    def test_chaque_face_reduite_a_son_repli_complet(self):
+        """Un caractère de l'original absent d'un sous-ensemble est servi par l'original, de même graisse et style,
+        déclaré avant le sous-ensemble (celui-ci est essayé le premier)."""
+        toutes = list(enumerate(faces()))
+        reduites = [(i, f) for i, f in toutes if f[3].startswith("nv-") and not re.search("titres|signes", f[3])]
+        self.assertEqual(len(reduites), 4, reduites)
+        for rang, (famille, graisse, style, fichier, _) in reduites:
+            origines = [(i, f) for i, f in toutes if not f[3].startswith("nv-")]
+            replis = [(i, f) for i, f in origines if f[:3] == (famille, graisse, style)]
+            self.assertEqual(len(replis), 1, fichier)
+            avant, repli = replis[0]
+            self.assertLess(avant, rang, fichier)
+            if repli[4]:
+                temoins = {ord(c) for c in "ABCabc012éàçœßøåñÿ€’«»"} - ({0x20AC} if "cormorant" in fichier else set())
+                self.assertLessEqual(temoins, points(repli[4]), fichier)
+
+    def test_faces_reduites_jamais_optional(self):
+        """Une face réduite « optional » arrivée trop tard est abandonnée et le navigateur demande aussi l'original
+        (mesuré sur B01 : 38 Ko de trop) : les faces réduites sont en « swap »."""
+        for bloc in blocs():
+            if "../fonts/nv-" in bloc:
+                self.assertIn("font-display:swap", bloc.replace(" ", ""), bloc)
+
+    def test_pas_de_telechargement_inutile_du_repli_courant(self):
+        """L'espace fine insécable (prix en FCFA) et ⌘ manquent dans Manrope : le repli ne doit pas être demandé
+        pour eux (il ne pourrait pas les afficher)."""
+        repli = [f for f in faces() if f[0] == "Manrope" and f[1] == "200 800" and not f[3].startswith("nv-")]
+        self.assertEqual(len(repli), 1)
+        self.assertFalse({0x202F, 0x2318} & points(repli[0][4]))
+        self.assertTrue(repli[0][4])
+
+    def test_feuille_partagee_sans_face_propre_a_la_boutique(self):
+        """WORKSHOP et AFFILIER ne paient pas les déclarations des sous-ensembles de titres de BEAUTY."""
+        partagee = FEUILLES[0].read_text(encoding="utf-8")
+        self.assertNotRegex(partagee, "nv-(affiche|cormorant)")
+
+    def test_caracteres_des_gabarits_couverts(self):
+        """Les titres fixes servis par les familles « titres » sont entièrement couverts par leur sous-ensemble."""
+        titres = {r["variante"] + "/" + r["groupe"]: set(r["texte"]) for r in lignes() if "titres" in r["variante"]}
+        accueil = (RACINE / "storefront/templates/storefront/_accueil_contenu.html").read_text(encoding="utf-8")
+        entete = (RACINE / "storefront/templates/storefront/base.html").read_text(encoding="utf-8")
+        h2 = re.findall(r'class="nv4-h2[^"]*"[^>]*>(.*?)</h[23]>', accueil, re.S)
+        self.assertGreaterEqual(len(h2), 6)
+        html = "".join(h2)
+        ecrits = "".join(re.findall(r'translate "([^"]+)"', html)) + re.sub(r"<[^>]+>|\{%.*?%\}", "", html)
+        self.assertLessEqual(set(ecrits) - {"\n"}, titres["titres-400/cormorant"])
+        self.assertLessEqual(set("Collection"), titres["titres-400i/cormorant"])
+        self.assertIn('{% translate "Collection" %}', accueil)
+        motif = r'class="nv4-hero__mot"[^>]*>([^<]+)<.*?translate "([^"]+)".*?translate "([^"]+)"'
+        heros = re.search(motif, accueil, re.S)
+        logo = re.search(r'class="nv4-logo"[^>]*>([^<]+)<span class="sr-only">([^{]+)\{% translate "([^"]+)"', entete)
+        self.assertLessEqual(set(heros[1] + heros[2] + logo[1]), titres["titres-400/affiche"])
+        nv4 = (RACINE / "static/css/nv4.css").read_text(encoding="utf-8")
+        self.assertRegex(nv4, r"\.nv4-logo \.sr-only \{ font-family: system-ui; \}")  # texte masqué : sans police
+        self.assertLessEqual(set(heros[3]), titres["titres-400i/affiche"])
+
+    def test_courant_couvre_le_francais_et_la_monnaie(self):
+        """Manrope : le fichier courant et son fichier de signes rares se complètent."""
+        courants = [r for r in lignes() if r["groupe"] == "manrope"]
+        self.assertEqual(len(courants), 2)
+        couverts = set("".join(r["texte"] + r["absents_source"] for r in courants))
+        self.assertEqual(COURANT - couverts, set())
+        # « … » : les noms longs sont tronqués (text-overflow: ellipsis), ce qui demande le signe à la police.
+        noms = set(string.ascii_letters + string.digits + "àâçèéêëîïôùûœÉ '’-&.,()…")
+        for r in lignes():
+            if r["variante"] in ("500", "500i"):
+                self.assertEqual(noms - set(r["texte"]) - set(r["absents_source"]), set(), r["sortie"])

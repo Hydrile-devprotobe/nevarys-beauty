@@ -399,5 +399,8 @@ R-127 NOUVEAU P02  Fidélité aux maquettes mesurée, non parfaite : mise en pag
 R-128 NOUVEAU P02  Application mobile vérifiée sur export web dans Chromium et par assemblage du bundle Android : ni appareil réel, ni simulateur, ni lecteur d'écran réel (suite de R-116, B-37 ; phase E03-D).
 R-129 NOUVEAU P02  Aucune CI distante sur les commits de la partie 02 (B-39) : contrôles équivalents exécutés localement seulement, par le coordinateur.
 R-130 NOUVEAU P02  Relectures de la partie 02 faites par le coordinateur : elles ne sont pas indépendantes. Revue indépendante et test d'intrusion restent dus en E03.
-R-131 NOUVEAU V02-P02  Playfair Display est sous licence OFL avec nom réservé : un sous-ensemble fabriqué par nous ne peut pas garder ce nom (LICENCE-playfair-display.txt, condition 3). Parade proposée : renommer le fichier généré et la famille CSS, sources et notices conservées. Attend l'accord du propriétaire avant C02.
-R-132 NOUVEAU V02-P02  Budget de 60 Ko de polices sur B01 : 170,8 Ko mesurés, six fichiers. Faisabilité non mesurée ; C02 s'arrête pour arbitrage si le sous-ensemble et les graisses fixes ne suffisent pas.
+R-131 TRAITÉ V02-C02  Playfair : sous-ensembles renommés (NVA, NVT), copyright et licence conservés (DEC-431). Relecture juridique de la licence non faite.
+R-132 TRAITÉ V02-C02  B01 : 170,8 Ko → 59,9 Ko de polices en laboratoire, sans retirer de face.
+R-133 NOUVEAU V02-C02  Marges étroites : B01 polices (environ 0,1 Ko sous 60) et W08 CSS (quelques octets sous 35). Toute modification de ces écrans doit rejouer les budgets.
+R-134 NOUVEAU V02-C02  Rendu des polices réduites vérifié seulement dans Chromium sous Linux : ni Windows, ni macOS, ni iOS, ni Android, ni appareil réel.
+R-135 NOUVEAU V02-C02  Un caractère rare dans un nom ou un texte saisi fait charger la police d'origine : rendu correct, budget de polices dépassé pour cette page.

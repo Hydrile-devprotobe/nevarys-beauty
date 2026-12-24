@@ -1,0 +1,25 @@
+B01 lcp=508 [492,556] cls=0.0018 tbt=0 [0,0] fcp=404 total=152.9 IMG
+B02 lcp=460 [460,484] cls=0.0015 tbt=0 [0,0] fcp=460 total=111.8 nb-ouverture__portrait
+B03 lcp=588 [508,604] cls=0.0192 tbt=0 [0,0] fcp=436 total=95 IMG
+B04 lcp=544 [540,544] cls=0.001 tbt=0 [0,0] fcp=436 total=93.7 nb-commande__scene
+B05 lcp=464 [456,480] cls=0.0002 tbt=0 [0,0] fcp=464 total=110.2 nb-ouverture__portrait
+B06 lcp=476 [468,584] cls=0.003 tbt=0 [0,0] fcp=392 total=103.9 nb-ouverture__portrait
+B07 lcp=680 [664,732] cls=0.0013 tbt=0 [0,0] fcp=488 total=111.9 IMG
+B08 lcp=460 [460,484] cls=0.0015 tbt=0 [0,0] fcp=460 total=111.8 nb-ouverture__portrait
+B09 lcp=460 [460,484] cls=0.0015 tbt=0 [0,0] fcp=460 total=111.8 nb-ouverture__portrait
+B10 lcp=488 [344,520] cls=0.0001 tbt=0 [0,0] fcp=488 total=112 nb-ouverture__portrait
+A01 lcp=360 [304,368] cls=0.0101 tbt=0 [0,0] fcp=360 total=130.3 na-pub__visuel
+A02 lcp=400 [396,460] cls=0.0005 tbt=0 [0,0] fcp=364 total=107.3 nv-lat
+A03 lcp=488 [488,500] cls=0.0005 tbt=0 [0,0] fcp=368 total=136.2 nv-ouverture na-ouverture
+A04 lcp=468 [420,484] cls=0.0006 tbt=0 [0,0] fcp=364 total=118.1 nv-lat
+A05 lcp=444 [396,512] cls=0 tbt=0 [0,0] fcp=396 total=125.4 nv-lat
+A06 lcp=576 [360,596] cls=0.0002 tbt=0 [0,0] fcp=480 total=132.3 nv-lat nw-lateral
+W01 lcp=312 [304,324] cls=0.0029 tbt=0 [0,0] fcp=256 total=115.9 nw-gw__visuel
+W02 lcp=604 [476,652] cls=0.0006 tbt=0 [0,0] fcp=604 total=131.5 nw-scene nw-scene--globe
+W03 lcp=808 [712,948] cls=0.0002 tbt=0 [0,39] fcp=576 total=125.8 nv-lat nw-lateral
+W04 lcp=500 [468,516] cls=0.0005 tbt=0 [0,0] fcp=500 total=126.5 nw-scene nw-scene--entrepot
+W05 lcp=748 [652,768] cls=0.0005 tbt=0 [0,0] fcp=576 total=124.6 nv-lat nw-lateral
+W06 lcp=492 [476,540] cls=0 tbt=0 [0,0] fcp=492 total=121.6 nv-lat nw-lateral
+W07 lcp=600 [592,624] cls=0 tbt=0 [0,0] fcp=496 total=128.9 nv-lat nw-lateral
+W08 lcp=744 [724,760] cls=0 tbt=0 [0,0] fcp=540 total=123.6 nv-lat nw-lateral
+bilan tbt : 24/24 écrans dans tous les budgets

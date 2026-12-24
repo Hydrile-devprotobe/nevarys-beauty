@@ -1,6 +1,12 @@
 /* NÉVARYS R2 V04 — B01 « Cinematic Entrance » (accueil Beauty), reconstruit depuis la maquette B01 (1055 × 1491).
-   Préfixe nv4- ; polices locales (Playfair Display, Cormorant Garamond, Manrope). Jetons issus de mesures de la maquette
+   Préfixe nv4- ; polices locales (NV Affiche issue de Playfair Display, Cormorant Garamond, Manrope). Jetons issus de mesures de la maquette
    (voir docs/production/rapports/LOT_R2_V04/B01/FICHE_OBJETS.csv). Aucune image de page, aucun hotspot, aucun texte rasterisé. */
+/* polices:debut — généré par scripts/e02/polices/generer.py */
+@font-face{font-family:"NV Titres";src:url("../fonts/nv-affiche-titres-400.woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"NV Titres";src:url("../fonts/nv-affiche-titres-400i.woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"NV Titres CG";src:url("../fonts/nv-cormorant-titres-400.woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"NV Titres CG";src:url("../fonts/nv-cormorant-titres-400i.woff2");font-weight:400;font-style:italic;font-display:swap}
+/* polices:fin */
 
 .nb-accueil {
   --nv4-fond: #0d0b09;
@@ -10,8 +16,8 @@
   --nv4-or-fonce: #b98a46;
   --nv4-trait: rgba(226, 184, 114, 0.42);
   --nv4-verre: linear-gradient(180deg, rgba(58, 46, 36, 0.82), rgba(20, 16, 13, 0.9));
-  --nv4-didone: "Playfair Display", "Cormorant Garamond", Georgia, serif;
-  --nv4-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --nv4-didone: "NV Affiche", "Cormorant Garamond", Georgia, serif;
+  --nv4-serif: "Cormorant Garamond", "NV Affiche", Georgia, serif;
   --nv4-sans: "Manrope", system-ui, sans-serif;
 }
 .nb-accueil:is(body, .apercu-beauty) { background: var(--nv4-fond); }
@@ -23,7 +29,8 @@ body.nb-accueil .nb-entete { position: relative; z-index: 5; }
 
 /* ---------- Barre pilule (B01-C002 à C013) ---------- */
 .nv4-pill { position: relative; width: 884px; max-width: calc(100% - 24px); height: 52px; margin: 10px auto 0; display: flex; align-items: center; padding: 0 28px 0 44px; border-radius: 26px; border: 1px solid rgba(226, 184, 114, 0.55); background: linear-gradient(180deg, rgba(86, 70, 56, 0.55), rgba(24, 19, 15, 0.78) 55%, rgba(60, 48, 38, 0.6)); box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.35), inset 0 -1px 0 rgba(226, 184, 114, 0.25), 0 10px 30px -12px #000; backdrop-filter: blur(12px); }
-.nv4-logo { padding-block: 10px; font: 400 32px/1 var(--nv4-didone); letter-spacing: 0.055em; margin-inline-start: 8px; color: var(--nv4-ivoire); text-decoration: none; margin-top: -2px; }
+.nv4-logo { padding-block: 10px; font: 400 32px/1 "NV Titres", Georgia, serif; letter-spacing: 0.055em; margin-inline-start: 8px; color: var(--nv4-ivoire); text-decoration: none; margin-top: -2px; }
+.nv4-logo .sr-only { font-family: system-ui; } /* texte masqué : aucune police à charger pour lui */
 .nv4-nav { display: flex; gap: 30px; margin-inline-start: 72px; }
 .nv4-nav a { position: relative; white-space: nowrap; font: 500 16px/1 var(--nv4-serif); color: var(--nv4-ivoire); text-decoration: none; padding: 14px 0; }
 .nv4-nav a[aria-current="page"]::after { content: ""; position: absolute; inset-inline: -8px; bottom: 3px; height: 3px; border-radius: 3px; background: radial-gradient(ellipse at center, var(--nv4-or) 0, rgba(226, 184, 114, 0) 72%); }
@@ -51,9 +58,9 @@ body.nb-accueil .nb-entete { position: relative; z-index: 5; }
 .nv4-cristal--b { inset: 150px 168px auto auto; width: 54px; height: 90px; opacity: 0.7; }
 .nv4-hero__titre { position: absolute; inset: 0; margin: 0; font-weight: 400; pointer-events: none; }
 .nv4-hero__titre > * { position: absolute; display: block; width: fit-content; left: 230px; right: 345px; margin-inline: auto; text-align: center; white-space: nowrap; }
-.nv4-hero__mot { top: 96px; font: 400 65px/1.1 var(--nv4-didone); letter-spacing: 0.02em; background: linear-gradient(180deg, #fff6df 15%, #d9b98a 70%, #b9925e); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.55)); }
-.nv4-hero__l1 { top: 164px; font: 400 44px/1.15 var(--nv4-didone); color: var(--nv4-ivoire); text-shadow: 0 3px 14px rgba(0, 0, 0, 0.6); }
-.nv4-hero__l2 { top: 200px; font: italic 400 44px/1.15 var(--nv4-didone); color: var(--nv4-or-clair); text-shadow: 0 3px 14px rgba(0, 0, 0, 0.6); }
+.nv4-hero__mot { top: 96px; font: 400 65px/1.1 "NV Titres", Georgia, serif; letter-spacing: 0.02em; background: linear-gradient(180deg, #fff6df 15%, #d9b98a 70%, #b9925e); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.55)); }
+.nv4-hero__l1 { top: 164px; font: 400 44px/1.15 "NV Titres", Georgia, serif; color: var(--nv4-ivoire); text-shadow: 0 3px 14px rgba(0, 0, 0, 0.6); }
+.nv4-hero__l2 { top: 200px; font: italic 400 44px/1.15 "NV Titres", Georgia, serif; color: var(--nv4-or-clair); text-shadow: 0 3px 14px rgba(0, 0, 0, 0.6); }
 .nv4-orn { inset: 262px auto auto 352px; width: 198px; height: 12px; background: linear-gradient(90deg, transparent, rgba(226, 184, 114, 0.7) 40%, transparent 48%, transparent 52%, rgba(226, 184, 114, 0.7) 60%, transparent); background-size: 100% 1px; background-repeat: no-repeat; background-position: 0 6px; }
 .nv4-orn::after { content: ""; position: absolute; inset: 1px 0 auto 93px; width: 10px; height: 10px; background: var(--nv4-or); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
 .nv4-hero__tag { inset: 277px auto auto 230px; width: 480px; text-align: center; font: 300 17px/1.3 var(--nv4-sans); color: #efe6d6; }
@@ -78,7 +85,7 @@ body.nb-accueil .nb-entete { position: relative; z-index: 5; }
 .nv4-vedette .rupture { color: var(--nv-status-error); }
 
 /* ---------- Titres communs ---------- */
-.nv4-h2 { margin: 0; font: 400 34px/1.05 var(--nv4-serif); color: var(--nv4-ivoire); }
+.nv4-h2 { margin: 0; font: 400 34px/1.05 "NV Titres CG", Georgia, serif; color: var(--nv4-ivoire); }
 .nv4-h2--s { font-size: 30px; }
 .nv4-h2--b { font-size: 29px; color: #d8bd92; }
 .nv4-filet { display: block; }
@@ -95,7 +102,7 @@ body.nb-accueil .nb-entete { position: relative; z-index: 5; }
 .nv4-ccarte:nth-of-type(1) { left: 271px; width: 360px; }
 .nv4-ccarte:nth-of-type(2) { left: 645px; width: 376px; }
 .nv4-ccarte__txt { position: absolute; inset: 0 auto 0 24px; width: 200px; display: flex; flex-direction: column; align-items: flex-start; padding: 20px 0 16px; }
-.nv4-ccarte small { font: italic 400 19px/1 var(--nv4-serif); }
+.nv4-ccarte small { font: italic 400 19px/1 "NV Titres CG", Georgia, serif; }
 .nv4-ccarte b { display: block; margin-top: 4px; max-width: 190px; font: italic 500 24px/1.08 var(--nv4-didone); color: var(--nv4-or-clair); }
 .nv4-ccarte__d { display: block; margin-top: 6px; margin-bottom: 8px; font: 400 12px/1.35 var(--nv4-sans); color: #e8dcc6; }
 .nv4-ccarte__fl { margin-top: auto; display: grid; place-items: center; width: 43px; height: 24px; border-radius: 12px; background: linear-gradient(180deg, #f1d4a2, #b98a46); color: #2a1a08; }
