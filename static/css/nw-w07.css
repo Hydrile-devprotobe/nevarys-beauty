@@ -38,7 +38,7 @@
 .nw .nw-w07 .nw-anomalies .nw-lignes small{font-size:.75rem}
 .nw-w07 .nw-anomalies .nw-medaille{width:28px;height:28px}
 .nw-w07 .nw-actions nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.nw-w07 .nw-action{flex-direction:column;justify-content:center;gap:8px;min-height:96px;padding:6px 3px;font-size:.75rem;line-height:1.3;text-align:center;hyphens:auto}
+.nw-w07 .nw-action{flex-direction:column;justify-content:center;gap:8px;min-height:96px;padding:6px 1px;font-size:.75rem;line-height:1.3;text-align:center;hyphens:auto}
 .nw-w07 .nw-action>span{flex:none;max-width:100%}
 .nw .nw-w07 .nw-action .ico-nv{width:28px;height:28px}
 .nw .nw-w07 .nw-action .ico-nv:last-child{display:none}
@@ -51,7 +51,7 @@
 .nw-definitions dd{margin:4px 0 0;font-weight:600;font-size:1.125rem;font-variant-numeric:tabular-nums}
 
 /* W02 Command Center */
-@media (max-width:1600px){
+@media (max-width:1650px){
 .nw-w07 .nw-actions nav{grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr))}
 .nw-w07 .nw-action{min-height:76px}
 }

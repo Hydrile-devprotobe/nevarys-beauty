@@ -15,7 +15,7 @@
 .nw-w04 .nw-alertes .nw-lignes li>*{min-height:56px}
 
 /* W02 Command Center */
-@media (max-width:1600px){
+@media (max-width:1650px){
 .nw-w04 .nw-grille{grid-template-columns:minmax(0,1fr)}
 .nw-w04 .nw-droite{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .nw-w04 .nw-liste{height:auto}

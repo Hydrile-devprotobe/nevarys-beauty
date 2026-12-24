@@ -135,6 +135,7 @@
 .na-profil__tete .na-pastille{margin-top:12px;border-color:var(--nv-panel-line-from);background:color-mix(in srgb,var(--nv-tone-violet) 26%,var(--nv-surface-page));color:var(--nv-text-primary)}
 .na-profil li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:38px}
 .na-profil li>.ico-nv{color:var(--nv-text-accent)}
+.na-profil li>.ico-nv:first-child+span:last-child{flex:1 1 0;min-width:0}
 .na-profil li>:is(.nv-statut,.nv-lien){margin-inline-start:auto}
 .na-profil>.nv-btn{display:flex;width:fit-content;min-height:38px;margin:10px auto 0;padding-block:4px}
 .na-compte :is(.na-parametres,.na-securite) .nv-pile{gap:7px}
@@ -223,7 +224,7 @@
 .na-compte .na-formulaires{margin-top:24px}
 }
 /* Entre la tablette et la largeur des maquettes (1 672 px) : mêmes panneaux, moins de colonnes serrées. */
-@media (min-width:1101px) and (max-width:1600px){
+@media (min-width:1101px) and (max-width:1650px){
 .na-kpis .nv-tuile{padding:12px 10px;column-gap:8px}
 .na-kpis .nv-tuile__nom{font-size:.8125rem}
 .na-kpis .nv-tuile__medaillon{width:36px;height:36px}
@@ -261,13 +262,14 @@
 .na-evolution .nv-titre small{display:block}
 .na-duo{grid-template-columns:minmax(0,1fr)}
 }
-@media (min-width:1101px) and (max-width:1240px){
+@media (min-width:1101px) and (max-width:1320px){
 .na-raccourcis{grid-template-columns:repeat(2,minmax(0,1fr))}
 .na-compte .na-statut{padding-inline-end:18px;background-size:0,auto,auto}
 .na-profil__initiale{width:64px;height:64px;font-size:1.75rem}
-.na-pastille{padding-inline:9px;font-size:.75rem}
+.na-pastille{padding-inline:7px;font-size:.75rem}
 }
 @media (max-width:1100px){
+.na-pilotage .na-regles ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px}
 :is(.na-pilotage,.na-studio,.na-finances,.na-compte){display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .na-ouverture{padding:18px 0 6px}
 .na-ouverture .na-titre{margin-top:14px}

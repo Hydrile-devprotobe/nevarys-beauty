@@ -209,10 +209,10 @@
 @media (max-width:1400px){
 .nw .nw-barre>.nw-onglets{flex-wrap:wrap}
 }
-@media (max-width:1600px){
+@media (max-width:1650px){
 .nw-court{max-width:none;white-space:normal}
 }
-@media (min-width:1101px) and (max-width:1600px){
+@media (min-width:1101px) and (max-width:1650px){
 .nw :is(.nw-scene--globe,.nw-scene--entrepot,.nw-scene--quai,.nw-scene--studio,.nw-scene--finance){transform:scale(.8);transform-origin:100% 100%;mask-image:linear-gradient(90deg,transparent 2%,currentColor 40%,currentColor 94%,transparent)}
 .nw .nw-ecran .nw-kpi__valeur{font-size:1.375rem}
 }

@@ -120,3 +120,4 @@
 .nw-gw .nw-gw__valider{font-size:1.375rem}
 }
 @media (forced-colors:active){.nw-gw :is(.nw-gw__titre,.nw-gw__marque>span){background:none;color:CanvasText}.nw-gw__carte{border-color:CanvasText}}
+@media (max-width:359px){.nw-gw__tete h1{font-size:1.5rem}}

@@ -33,8 +33,8 @@ PERM = "accounts.rapprocher_paiements"
 CONSERVES = ("periode", "mesure", "operateur", "statut", "q")
 TRANSACTIONS_PAR_PAGE = 5
 ACTIONS_FINANCE = (
-    ("accounts.voir_finance", "workshop:encaissements", "w-carte", _l("Suivre les encaissements")),
-    (PERM, "workshop:finance_remboursements", "w-boucle", _l("Suivre les remboursements")),
+    ("accounts.voir_finance", "workshop:encaissements", "w-carte", _l("Paiements encaissés")),
+    (PERM, "workshop:finance_remboursements", "w-boucle", _l("Paiements remboursés")),
     (PERM, "workshop:finance_historique", "w-telecharger", _l("Exporter l’historique")),
     (PERM, "workshop:rapprochement", "w-banque", _l("Rapprocher les paiements")),
 )

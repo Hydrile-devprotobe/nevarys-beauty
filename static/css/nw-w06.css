@@ -13,7 +13,7 @@
 .nw-w06 .nw-table{flex:1;min-height:0}
 .nw .nw-w06 .nw-table .nv-table{--ligne:var(--rang,48px);font-size:.875rem}
 .nw .nw-w06 .nw-table thead th{height:32px}
-@media (min-width:1601px){
+@media (min-width:1651px){
 .nw .nw-w06 .nw-table :is(th,td){padding-inline:7px}
 .nw .nw-w06 .nw-table td{white-space:nowrap}
 .nw .nw-w06 .nw-table .nw-court{max-width:134px}
@@ -54,7 +54,7 @@
 .nw .nw-w06 .nw-action .ico-nv:last-child{display:none}
 
 /* W02 Command Center */
-@media (max-width:1600px){
+@media (max-width:1650px){
 .nw-w06 .nw-grille{grid-template-columns:minmax(0,1fr)}
 .nw-w06 .nw-liste{height:auto}
 .nw-w06 .nw-table{flex:none;max-height:430px}

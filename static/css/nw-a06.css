@@ -38,7 +38,7 @@
 .nw-a06 .nw-derniers{grid-row:1/3;min-height:343px}
 .nw-a06 .nw-derniers .nv-table{--ligne:var(--rang,47px)}
 
-@media (max-width:1600px){
+@media (max-width:1650px){
 .nw .nw-a06 .nw-repartition{padding-inline-end:18px;background-size:0,auto,auto}
 .nw[data-vue="affilies"] .nw-recherche{flex-basis:250px}
 .nw-bonjour p{font-size:.8125rem;line-height:1.2}

@@ -200,7 +200,7 @@
 .nb-compte__salut{flex-direction:column;align-items:stretch;padding:0}
 .nb-compte__rang{min-width:0}
 .nb-compte__chiffres{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.nb-compte__chiffres a{padding:10px 12px}
+.nb-compte__chiffres a{gap:0 8px;padding:10px 12px}
 .nb-compte__chiffres :is(b,span){min-width:0;overflow-wrap:anywhere}
 .nb-compte__bas{grid-template-columns:minmax(0,1fr)}
 .nb-derniere{grid-template-columns:auto minmax(0,1fr)}
@@ -215,3 +215,13 @@
 }
 /* Avant le script, le menu est déjà replié sur petit écran : le contenu ne saute pas. Sans JavaScript, il reste ouvert. */
 @media (scripting:enabled) and (max-width:1100px){.nb-compte__menu:not([data-pret])>nav{display:none}}
+/* téléphones étroits : aucun mot coupé */
+@media (max-width:379px){
+.nb-compte__chiffres a{grid-template-columns:minmax(0,1fr);gap:4px;align-content:center;font-size:.875rem}
+.nb-compte__chiffres .ico-nv{grid-row:auto}
+}
+@media (max-width:359px){
+.nb-concierge__services{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nb-recap__lignes li{grid-template-columns:78px minmax(0,1fr);gap:4px 12px}
+.nb-recap__lignes li>:nth-child(3){grid-column:2;justify-self:start;padding-block-end:8px}
+}
