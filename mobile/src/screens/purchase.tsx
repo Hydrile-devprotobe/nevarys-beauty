@@ -1,9 +1,10 @@
-// Achat : panier (codes promo et carte cadeau, devis serveur), commande (adresse, opérateur Mobile Money), suivi du paiement.
+// Achat : sac (codes promo et carte cadeau, devis serveur), commande (adresse, opérateur Mobile Money), suivi du paiement.
 import { randomUUID } from 'expo-crypto';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Linking, Switch, View } from 'react-native';
+import { AppState, Linking, View } from 'react-native';
 import { termsUrl } from '../config';
 import { toQuoteLines } from '../cartLogic';
+import { delais } from '../delais';
 import { errorMessage } from '../errors';
 import { emailValide, fcfa, phoneE164 } from '../format';
 import { haptic } from '../haptics';
@@ -17,13 +18,13 @@ import { clearAttempt, readAttempt, track, writeAttempt, type Attempt } from '..
 import { useQuery } from '../state/query';
 import { useQuote } from '../state/quote';
 import { useSession } from '../state/session';
-import { Action, colors, Icon } from '../theme';
+import { Action, colors, Icon, rayons } from '../theme';
 import type { CheckoutRequest, Operator, OrderRef, PaymentStatus, Quote } from '../types';
-import { EmptyState, ErrorState, Skeleton, useToast } from '../ui/feedback';
-import { Badge, Card, Chip, Field, Group, Line, Photo, Row, Screen, Section, T } from '../ui/kit';
+import { EmptyState, ErrorLine, Skeleton, useToast } from '../ui/feedback';
+import { Bascule, Card, Chip, Choix, Field, Group, Line, Photo, Row, Screen, Section, T } from '../ui/kit';
 import { Stepper } from '../ui/product';
 
-// --- Panier -------------------------------------------------------------------------------------------------------------
+// --- Sac -------------------------------------------------------------------------------------------------------------
 function QuoteSummary({ quote, indicative }: { quote: Quote | null; indicative: number }) {
   return <Card style={{ gap: 10 }}>
     <Line label="Sous-total" value={fcfa(quote?.subtotal ?? indicative)} />
@@ -45,19 +46,21 @@ export function CartScreen() {
   const empty = cart.cart.lines.length === 0;
   const promoApplied = !!cart.cart.promoCode && promo === cart.cart.promoCode && !!quote && !quote.promoError && quote.discount > 0;
 
-  if (empty) return <Screen><EmptyState icon="bag" title="Votre panier est vide" text="Découvrez nos parfums, soins et coffrets : ils vous attendent."
+  if (empty) return <Screen><EmptyState icon="bag" title="Votre sac est vide" text="Parfums, brumes et déodorants vous attendent en boutique."
     action="Découvrir la boutique" onAction={() => nav.navigate('Tabs', { screen: 'Shop' })} /></Screen>;
 
   const erreurs = new Map((quote?.lines ?? []).map(l => [l.sku, l.error]));
   const libelle = (e: string | null | undefined) => e === 'insufficient_stock' ? 'Stock insuffisant pour cette quantité.' : e === 'unavailable' ? 'Cet article n’est plus en vente.'
     : e === 'selection' ? 'Sélection de la Box invalide.' : e ? 'Cet article ne peut pas être commandé.' : '';
   return <Screen onRefresh={refresh} refreshing={loading}
-    footer={<><Action disabled={!quote || quote.blocking} onPress={() => nav.navigate('Checkout')}>Passer à la livraison</Action>
-      {error?.offline ? <T v="small" color={colors.gold} style={{ textAlign: 'center' }}>Hors connexion : le total sera recalculé dès le retour du réseau.</T> : null}</>}>
-    <T v="h1" header>Votre panier</T>
+    footer={<>{error ? <ErrorLine error={error} onRetry={refresh} /> : null}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}><T v="h3">{quote ? 'Total hors livraison' : 'Sous-total indicatif'}</T>
+        <T v="total" accessibilityLiveRegion="polite">{fcfa(quote ? quote.total : cart.subtotal)}</T></View>
+      <Action disabled={!quote || quote.blocking} onPress={() => nav.navigate('Checkout')}>Passer à la livraison</Action></>}>
+    <T v="h1" header>Votre sac</T>
     {cart.cart.lines.map(l => <Card key={l.key}>
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        <Photo uri={l.imageUrl} style={{ width: 72, height: 72, borderRadius: 12 }} />
+        <Photo uri={l.imageUrl} style={{ width: 72, height: 72, borderRadius: rayons.m }} />
         <View style={{ flex: 1, gap: 2 }}>
           <T v="h3" numberOfLines={2}>{l.name}</T>
           <T v="small">{l.label}{l.selection.length ? ` · ${l.selection.length} article${l.selection.length > 1 ? 's' : ''} choisi${l.selection.length > 1 ? 's' : ''}` : ''}</T>
@@ -67,7 +70,7 @@ export function CartScreen() {
       {erreurs.get(l.sku) ? <T v="small" color={colors.error} accessibilityLiveRegion="polite">{libelle(erreurs.get(l.sku))}</T> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         {l.selection.length ? <T v="small">Quantité : 1 (Box configurée)</T> : <Stepper value={l.quantity} min={0} max={10} label={l.name} onChange={n => cart.setQty(l.key, n)} />}
-        <Action quiet onPress={() => { cart.remove(l.key); haptic.select(); }}>Retirer</Action>
+        <Action quiet label={`Retirer ${l.name} du sac`} onPress={() => { cart.remove(l.key); haptic.select(); }}>Retirer</Action>
       </View>
     </Card>)}
 
@@ -100,7 +103,7 @@ export function CheckoutScreen({ navigation }: Props<'Checkout'>) {
   const [error, setError] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<Attempt | null>(null);
-  const { quote, refresh } = useQuote(zoneId || undefined, form.email);
+  const { quote, error: devisErreur, refresh } = useQuote(zoneId || undefined, form.email);
   const set = (k: keyof typeof form) => (v: string) => setForm(f => ({ ...f, [k]: v }));
   const zone = zones.data?.zones.find(z => z.id === zoneId);
 
@@ -154,7 +157,7 @@ export function CheckoutScreen({ navigation }: Props<'Checkout'>) {
     if (!terms) e.terms = 'Acceptez les conditions de vente.';
     setErrors(e); setError('');
     if (Object.keys(e).length || !zone || !tel || !quote) return;
-    if (quote.blocking) { setError('Un article de votre panier n’est plus disponible pour cette livraison.'); return; }
+    if (quote.blocking) { setError('Un article de votre sac n’est plus disponible pour cette livraison.'); return; }
     const request: CheckoutRequest = {
       lines: toQuoteLines(cart.cart).map((l, i) => ({ ...l, expectedUnitAmount: cart.cart.lines[i].unitPrice })),
       customer: { name: form.name.trim(), phone: tel, area: form.area.trim(), landmark: form.landmark.trim(), email: form.email.trim().toLowerCase() },
@@ -167,8 +170,9 @@ export function CheckoutScreen({ navigation }: Props<'Checkout'>) {
   };
 
   return <Screen footer={<>
+      {devisErreur ? <ErrorLine error={devisErreur} onRetry={refresh} /> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <T v="h3">Total</T><T v="price" style={{ fontSize: 20 }} accessibilityLiveRegion="polite">{quote ? fcfa(quote.total) : '—'}</T></View>
+        <T v="h3">Total</T><T v="total" accessibilityLiveRegion="polite">{quote ? fcfa(quote.total) : '—'}</T></View>
       <Action busy={busy} disabled={!quote} onPress={() => void payer()}>{quote?.paidInFull ? 'Valider avec ma carte cadeau' : 'Payer par Mobile Money'}</Action></>}>
     <T v="h1" header>Livraison et paiement</T>
     {pending ? <Card style={{ borderColor: colors.gold }}>
@@ -181,14 +185,14 @@ export function CheckoutScreen({ navigation }: Props<'Checkout'>) {
       {addresses.data.items.map(a => <Chip key={a.id} icon="pin" label={`${a.label} · ${a.area}`} onPress={() => choisirAdresse(a.id)} />)}</View></Section> : null}
 
     <Section title="Ville de livraison">
-      {zones.data ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {zones.data.zones.map(z => <Chip key={z.id} label={`${z.label} · ${fcfa(z.fee)}`} selected={z.id === zoneId} onPress={() => { setZoneId(z.id); setForm(f => ({ ...f, area: '' })); }} />)}</View>
-        : zones.error ? <ErrorState error={zones.error} onRetry={() => void zones.refetch()} /> : <Skeleton height={44} />}
+      {zones.data ? <Choix label="Ville de livraison">
+        {zones.data.zones.map(z => <Chip key={z.id} label={`${z.label} · ${fcfa(z.fee)}`} selected={z.id === zoneId} onPress={() => { setZoneId(z.id); setForm(f => ({ ...f, area: '' })); }} />)}</Choix>
+        : zones.error ? <ErrorLine error={zones.error} onRetry={() => void zones.refetch()} /> : <Skeleton height={44} />}
       {zone?.delay ? <T v="small">Délai estimé : {zone.delay}</T> : null}
       {errors.zone ? <T v="small" color={colors.error}>{errors.zone}</T> : null}
     </Section>
-    {zone?.areas.length ? <Section title="Quartier"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      {zone.areas.map(a => <Chip key={a} label={a} selected={form.area === a} onPress={() => set('area')(a)} />)}</View>
+    {zone?.areas.length ? <Section title="Quartier"><Choix label="Quartier">
+      {zone.areas.map(a => <Chip key={a} label={a} selected={form.area === a} onPress={() => set('area')(a)} />)}</Choix>
       {errors.area ? <T v="small" color={colors.error}>{errors.area}</T> : null}</Section>
       : <Field label="Quartier" value={form.area} onChangeText={set('area')} error={errors.area} />}
     <Field label="Repère (facultatif)" value={form.landmark} onChangeText={set('landmark')} hint="Par exemple : près de la pharmacie." />
@@ -196,23 +200,22 @@ export function CheckoutScreen({ navigation }: Props<'Checkout'>) {
     <Field label="Téléphone de livraison" value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" error={errors.phone} />
     <Field label="E-mail pour le reçu" value={form.email} onChangeText={set('email')} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" error={errors.email} />
 
-    {!quote?.paidInFull ? <Section title="Mobile Money"><View style={{ flexDirection: 'row', gap: 8 }}>
+    {!quote?.paidInFull ? <Section title="Mobile Money"><Choix label="Opérateur Mobile Money">
       <Chip label="MTN MoMo" selected={operator === 'mtn'} onPress={() => setOperator('mtn')} />
-      <Chip label="Orange Money" selected={operator === 'orange'} onPress={() => setOperator('orange')} /></View>
+      <Chip label="Orange Money" selected={operator === 'orange'} onPress={() => setOperator('orange')} /></Choix>
       <T v="small">Vous validez la demande sur votre téléphone. NÉVARYS ne vous demande jamais votre code secret.</T></Section> : null}
 
     <Card>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Switch accessibilityLabel="Accepter les conditions de vente" value={terms} onValueChange={setTerms} trackColor={{ true: colors.gold, false: colors.surface3 }} thumbColor={colors.text} />
-        <T style={{ flex: 1 }}>J’accepte les conditions de vente et de retour.</T></View>
+      <Bascule label="J’accepte les conditions de vente et de retour." value={terms} onChange={setTerms} />
       {errors.terms ? <T v="small" color={colors.error}>{errors.terms}</T> : null}
       {termsUrl ? <Action quiet onPress={() => void Linking.openURL(termsUrl as string)}>Lire les conditions</Action> : null}
     </Card>
-    {quote ? <QuoteSummary quote={quote} indicative={cart.subtotal} /> : <Skeleton height={140} />}
+    {quote || devisErreur ? <QuoteSummary quote={quote} indicative={cart.subtotal} /> : <Skeleton height={140} />}
   </Screen>;
 }
 
 // --- Suivi du paiement -------------------------------------------------------------------------------------------------
+const LIVRAISON: Record<string, string | undefined> = { preparing: 'En préparation', shipped: 'Expédiée', delivered: 'Livrée', returned: 'Retournée au dépôt' };
 const LABELS: Record<PaymentStatus, { title: string; help: string; tone: 'gold' | 'ok' | 'error' | 'muted' }> = {
   pending: { title: 'Paiement en attente', help: 'Validez la demande sur votre téléphone. Vos articles restent réservés pendant la vérification.', tone: 'gold' },
   paid: { title: 'Paiement confirmé', help: 'Le paiement a été vérifié par NÉVARYS. Un reçu vous est envoyé par e-mail.', tone: 'ok' },
@@ -220,7 +223,6 @@ const LABELS: Record<PaymentStatus, { title: string; help: string; tone: 'gold' 
   expired: { title: 'Paiement expiré', help: 'Le délai de validation est dépassé. Aucun paiement n’a été confirmé.', tone: 'error' },
   review: { title: 'Paiement en cours de vérification', help: 'Notre équipe vérifie ce paiement avec le prestataire. Ne refaites pas de paiement.', tone: 'muted' },
 };
-const POLL_MS = 10_000;
 const POLL_MAX = 12;
 
 export function PaymentScreen({ route, navigation }: Props<'Payment'>) {
@@ -250,7 +252,7 @@ export function PaymentScreen({ route, navigation }: Props<'Payment'>) {
 
   useEffect(() => {
     if (order.status !== 'pending' && order.status !== 'review') return;
-    const t = setInterval(() => { if (essais.current++ < POLL_MAX) void verifier(); }, POLL_MS);
+    const t = setInterval(() => { if (essais.current++ < POLL_MAX) void verifier(); }, delais.verification);
     const s = AppState.addEventListener('change', e => { if (e === 'active') void verifier(); });
     return () => { clearInterval(t); s.remove(); };
   }, [order.status, verifier]);
@@ -260,23 +262,23 @@ export function PaymentScreen({ route, navigation }: Props<'Payment'>) {
     if (!(await openPayment(order.paymentUrl).catch(() => false))) setMessage('La page de paiement n’est pas disponible. Vérifiez le statut ou contactez le service client.');
     else void verifier();
   };
+  const livraison = LIVRAISON[order.fulfillment ?? ''];
   const sansPaiement = order.amount === 0 && order.status === 'paid';
   return <Screen footer={<>
     {order.status === 'pending' && safePaymentUrl(order.paymentUrl) ? <Action onPress={() => void reprendre()}>Payer par Mobile Money</Action> : null}
     {order.status === 'failed' || order.status === 'expired' ? <Action onPress={() => navigation.replace('Checkout')}>Réessayer ma commande</Action> : null}
     {order.status === 'paid' && session === 'member' ? <Action onPress={() => navigation.replace('Order', { reference: order.reference })}>Voir ma commande</Action> : null}
-    <Action quiet busy={checking} onPress={() => void verifier()}>Vérifier le paiement</Action>
+    {order.status === 'paid' ? null : <Action quiet busy={checking} onPress={() => void verifier()}>Vérifier le paiement</Action>}
     <Action quiet onPress={() => navigation.popTo('Tabs')}>Retour à l’accueil</Action></>}>
     <View style={{ alignItems: 'center', gap: 10, paddingVertical: 12 }} accessibilityLiveRegion="polite">
       <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.imperial, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={order.status === 'paid' ? 'check' : order.status === 'failed' || order.status === 'expired' ? 'close' : 'clock'} size={32} color={info.tone === 'ok' ? colors.ok : info.tone === 'error' ? colors.error : colors.gold} /></View>
-      <Badge tone={info.tone}>{info.title}</Badge>
       <T v="h1" header style={{ textAlign: 'center' }}>{sansPaiement ? 'Commande réglée par carte cadeau' : info.title}</T>
       <T style={{ textAlign: 'center' }}>{info.help}</T>
     </View>
     <Group>
-      <Row title="Référence" value={order.reference} /><Row title="Montant" value={fcfa(order.amount)} />
-      <Row title="Livraison" value={order.fulfillment === 'delivered' ? 'Livrée' : order.fulfillment === 'shipped' ? 'Expédiée' : order.fulfillment === 'returned' ? 'Retournée au dépôt' : order.fulfillment === 'preparing' ? 'En préparation' : '—'} last />
+      <Row title="Référence" value={order.reference} /><Row title="Montant" value={fcfa(order.amount)} last={!livraison} />
+      {livraison ? <Row title="Livraison" value={livraison} last /> : null}
     </Group>
     {message ? <T color={colors.error} accessibilityLiveRegion="polite">{message}</T> : null}
     <T v="small">Le paiement est confirmé uniquement lorsque NÉVARYS l’a vérifié auprès du prestataire. Conservez la référence {order.reference}.</T>

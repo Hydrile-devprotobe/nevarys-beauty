@@ -1,6 +1,6 @@
 // Fiche produit : galerie, variantes, prix et promotion, stock, ajout au panier, favori, partage, détails, avis, livraison, associés.
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { fcfa } from '../format';
 import { haptic } from '../haptics';
 import { productShareUrl } from '../deepLinks';
@@ -10,20 +10,20 @@ import type { Props } from '../navigation/types';
 import { useCart } from '../state/cart';
 import { useQuery } from '../state/query';
 import { useSession } from '../state/session';
-import { Action, colors, Icon } from '../theme';
+import { Action, colors, Icon, rayons } from '../theme';
 import { Query, SkeletonList, useToast } from '../ui/feedback';
-import { Badge, Card, Chip, Group, Photo, Row, Screen, Section, Stars, T, useLayout } from '../ui/kit';
+import { Badge, BoutonConcierge, BoutonIcone, Card, Chip, Choix, EnTeteDroite, Group, Photo, Row, Screen, Section, Stars, T, useLayout } from '../ui/kit';
 import { FavoriteButton, Price, ProductGrid, Stepper } from '../ui/product';
 
 function Gallery({ images, name }: { images: string[]; name: string }) {
   const f = useWindowDimensions();
   const mise = useLayout();
-  const largeur = Math.min(f.width, mise.coquille) - (mise.large ? 0 : 0);
+  const largeur = Math.min(f.width, mise.coquille);
   const taille = mise.large ? Math.min(mise.photo, 520) : Math.min(largeur - 2 * mise.gouttiere, 520);
   const [index, setIndex] = useState(0);
   const liste = images.length ? images : [null];
   return <View style={{ gap: 10, alignItems: 'center' }}>
-    <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ width: taille, borderRadius: 18 }}
+    <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ width: taille, borderRadius: rayons.l }}
       onMomentumScrollEnd={e => setIndex(Math.round(e.nativeEvent.contentOffset.x / taille))} accessibilityLabel={`Photos de ${name}`}>
       {liste.map((u, i) => <Photo key={i} uri={u} label={`${name}, photo ${i + 1} sur ${liste.length}`} style={{ width: taille, height: taille }} />)}
     </ScrollView>
@@ -36,8 +36,8 @@ function Detail({ title, text }: { title: string; text: string }) {
   const [open, setOpen] = useState(false);
   if (!text.trim()) return null;
   return <View style={styles.accordion}>
-    <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => { haptic.select(); setOpen(o => !o); }} style={styles.accordionHead}>
-      <T v="h3" style={{ flex: 1 }}>{title}</T><Icon name="chevron" size={18} color={colors.gold} />
+    <Pressable accessibilityRole="button" aria-expanded={open} onPress={() => { haptic.select(); setOpen(o => !o); }} style={styles.accordionHead}>
+      <T v="h3" style={{ flex: 1 }}>{title}</T><View style={{ transform: [{ rotate: open ? '-90deg' : '90deg' }] }}><Icon name="chevron" size={18} color={colors.gold} /></View>
     </Pressable>
     {open ? <View style={{ paddingBottom: 14 }}><T>{text}</T></View> : null}
   </View>;
@@ -62,12 +62,11 @@ export function ProductScreen({ route, navigation }: Props<'Product'>) {
     if (!p) return;
     navigation.setOptions({
       title: '',
-      headerRight: () => <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      headerRight: () => <EnTeteDroite>
         <FavoriteButton slug={p.slug} name={p.name} />
-        <Pressable accessibilityRole="button" accessibilityLabel={`Partager ${p.name}`} hitSlop={8} style={styles.headBtn}
-          onPress={() => { haptic.tap(); const url = productShareUrl(siteUrl, p.slug); void Share.share({ message: `${p.name} — ${url}`, url, title: p.name }); }}>
-          <Icon name="share" size={22} color={colors.text} /></Pressable>
-      </View>,
+        <BoutonIcone icon="share" label={`Partager ${p.name}`} onPress={() => { const url = productShareUrl(siteUrl, p.slug); void Share.share({ message: `${p.name} : ${url}`, url, title: p.name }); }} />
+        <BoutonConcierge compact onPress={() => navigation.navigate('Concierge', { sujet: 'produit', slug: p.slug, nom: p.name })} />
+      </EnTeteDroite>,
     });
   }, [p, navigation]);
 
@@ -79,14 +78,14 @@ export function ProductScreen({ route, navigation }: Props<'Product'>) {
     if (!p || !variant || !variant.available) return;
     cart.add({ sku: variant.sku, productSlug: p.slug, name: p.name, label: variant.label, imageUrl: p.imageUrl, unitPrice: unit, quantity: qty });
     haptic.success();
-    toast(`${p.name} ajouté au panier`);
+    toast(`${p.name} ajouté au sac`);
   };
 
   return <Screen onRefresh={() => void q.refetch()} refreshing={q.refreshing} gap={20}
     footer={p ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <Stepper value={qty} onChange={setQty} min={1} max={10} label={p.name} />
-      <View style={{ flex: 1 }}><Action disabled={!variant?.available} onPress={ajouter}>
-        {variant?.available ? `Ajouter · ${fcfa(shown * qty)}` : 'Indisponible'}</Action></View>
+      <View style={{ flex: 1 }}><Action icon={variant?.available ? 'bag' : undefined} disabled={!variant?.available} label={variant?.available ? `Ajouter au sac, ${fcfa(shown * qty)}` : undefined} onPress={ajouter}>
+        {variant?.available ? 'Ajouter au sac' : 'Indisponible'}</Action></View>
     </View> : undefined}>
     <Query q={q} skeleton={<SkeletonList n={3} height={220} />}>
       {d => <>
@@ -101,13 +100,14 @@ export function ProductScreen({ route, navigation }: Props<'Product'>) {
             {d.demo ? <Badge tone="muted">Fiche de démonstration</Badge> : null}
           </View>
         </View>
-        {d.variants.length > 1 ? <View style={{ gap: 8 }}><T v="label">Format</T><View style={styles.wrap}>
-          {d.variants.map(v => <Chip key={v.sku} label={`${v.label}${v.available ? '' : ' · épuisé'}`} selected={v.sku === sku} onPress={() => setSku(v.sku)} />)}</View></View> : null}
+        {d.variants.length > 1 ? <View style={{ gap: 8 }}><T v="label">Format</T><Choix label="Format">
+          {d.variants.map(v => <Chip key={v.sku} label={`${v.label}${v.available ? '' : ' · épuisé'}`} selected={v.sku === sku} onPress={() => setSku(v.sku)} />)}</Choix></View> : null}
         <View style={{ gap: 4 }}>
           <Price amount={variant?.amount ?? d.priceFrom} promo={variant ? variant.promoAmount : d.promoPrice} size="l" />
+          {qty > 1 && variant?.available ? <T v="small">{qty} exemplaires : {fcfa(shown * qty)}</T> : null}
           {variant && !variant.available ? <T color={colors.error}>Ce format est momentanément épuisé.</T>
             : variant?.lowStock ? <T color={colors.gold}>Plus que quelques exemplaires disponibles.</T>
-            : <T v="small">Disponible · livraison à Douala et Yaoundé</T>}
+            : <T v="small">Disponible{d.deliveryZones.length ? `, livraison : ${d.deliveryZones.map(z => z.label).join(', ')}` : ''}</T>}
         </View>
         {d.description ? <T>{d.description}</T> : null}
         <View><Detail title="Conseils d’utilisation" text={d.usage} /><Detail title="Composition (INCI)" text={d.ingredients} /><Detail title="Précautions" text={d.precautions} /></View>
@@ -128,8 +128,6 @@ export function ProductScreen({ route, navigation }: Props<'Product'>) {
         </Section>
 
         {d.related.length ? <Section title="Complétez votre rituel"><ProductGrid items={d.related} onOpen={r => nav.push('Product', { slug: r.slug })} /></Section> : null}
-        <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(productShareUrl(siteUrl, d.slug))} style={{ minHeight: 44, justifyContent: 'center' }}>
-          <T v="small" color={colors.gold}>Voir cette fiche sur le site</T></Pressable>
       </>}
     </Query>
   </Screen>;
@@ -138,9 +136,7 @@ export function ProductScreen({ route, navigation }: Props<'Product'>) {
 const styles = StyleSheet.create({
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.surface3 },
   dotOn: { backgroundColor: colors.gold, width: 18 },
-  headBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   accordion: { borderTopWidth: 1, borderTopColor: colors.border },
   accordionHead: { minHeight: 52, flexDirection: 'row', alignItems: 'center' },
-  reply: { backgroundColor: colors.imperial, borderRadius: 12, padding: 12, gap: 4, marginTop: 4 },
+  reply: { backgroundColor: colors.imperial, borderRadius: rayons.m, padding: 12, gap: 4, marginTop: 4 },
 });

@@ -5,6 +5,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ApiError } from '../http';
+import { useReprise } from './reprise';
 import { CACHE_PREFIX, useSession } from './session';
 
 type Entry<T> = { at: number; data: T };
@@ -36,8 +37,8 @@ export function useQuery<T>(key: string, fetcher: () => Promise<T>, options: { t
 
   const load = useCallback(async (force: boolean, fromPull = false) => {
     const known = memory.get(fullKey) as Entry<T> | undefined;
-    if (!force && known && Date.now() - known.at < ttl) { setDataState(known.data); setLoading(false); return; }
-    if (fromPull) setRefreshing(true);
+    if (!force && known && Date.now() - known.at < ttl) { setDataState(known.data); setError(null); setStale(false); setLoading(false); return; }
+    if (fromPull) setRefreshing(true); else if (!known) setLoading(true);
     let promise = inflight.get(fullKey) as Promise<T> | undefined;
     if (!promise) {
       promise = fetcherRef.current().finally(() => inflight.delete(fullKey));
@@ -89,6 +90,9 @@ export function useQuery<T>(key: string, fetcher: () => Promise<T>, options: { t
     if (focused && enabled) void load(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused]);
+
+  // Reprise : retour du réseau ou de l'application au premier plan. Une lecture en échec est relancée sans attendre un geste.
+  useReprise(() => { if (focused && enabled) void load(error !== null || stale); });
 
   const setData = useCallback((updater: (old: T | undefined) => T | undefined) => {
     setDataState(old => {

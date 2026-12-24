@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { couleursImperial, jetonsMouvement as m } from './jetons';
+import { couleursImperial, jetonsDesign as d, jetonsMouvement as m } from './jetons';
 
 // Charte Imperial Nocturne : valeurs générées depuis jetons/*.json, la source partagée avec le web (E02-D).
 export const colors: Record<keyof typeof couleursImperial, string> = couleursImperial;
@@ -22,8 +22,15 @@ export const fonts = {
   body: 'Manrope_400Regular', semibold: 'Manrope_600SemiBold', bold: 'Manrope_700Bold', extrabold: 'Manrope_800ExtraBold',
   title: 'PlayfairDisplay_600SemiBold', titleBold: 'PlayfairDisplay_700Bold', titleItalic: 'PlayfairDisplay_500Medium_Italic',
 };
-/** @deprecated conservé pour compatibilité : titres en Playfair Display. */
-export const serif = fonts.title;
+
+// Échelle typographique, rayons et cible tactile : les jetons communs. Aucune taille n'est écrite dans un écran.
+export const tailles = {
+  xs: d['font-size-xs'], s: d['font-size-s'], m: d['font-size-m'], l: d['font-size-l'], xl: d['font-size-xl'], xxl: d['font-size-2xl'], xxxl: d['font-size-3xl'],
+};
+export const rayons = { s: d['radius-s'], m: d['radius-m'], l: d['radius-l'], xl: d['radius-xl'], pilule: d['radius-pill'] };
+export const CIBLE = m['target-comfortable'];
+/** Réduction à l'appui : le même retour partout. */
+export const APPUI = m['motion-scale-press'];
 
 // Durées de la charte (ms), générées depuis jetons/motion.json : les dix durées de E01-E.
 export const motion = {
@@ -106,38 +113,72 @@ const paths = {
   eye: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
   eyeoff: 'M17.9 17.9A10.9 10.9 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22',
   help: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',
+  // Signes de la maison, repris du sprite de BEAUTY (storefront/templates/nb/symboles.html).
+  lotus: 'M24 4c4 5 5 11 0 18-5-7-4-13 0-18zM11 10c5 1 9 5 11 12-6 0-10-4-11-12zM37 10c-5 1-9 5-11 12 6 0 10-4 11-12zM4 16c5 0 10 3 13 8-6 2-11 0-13-8zM44 16c-5 0-10 3-13 8 6 2 11 0 13-8zM14 28c4 2 8 2 10 0 2 2 6 2 10 0',
+  etincelle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
+  bulle: 'M4 5h16v11H11l-4.5 4v-4H4zM8 9h8M8 12h5',
 };
+const cadres: Partial<Record<keyof typeof paths, string>> = { lotus: '0 0 48 34' };
 export type SymbolName = keyof typeof paths;
 
 export function Icon({ name, color = colors.text, size = 22, filled = false }: { name: SymbolName; color?: string; size?: number; filled?: boolean }) {
-  return <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
-    <Path d={paths[name]} fill={filled ? color : 'none'} stroke={color} strokeWidth={1.55} strokeLinecap="round" strokeLinejoin="round" />
+  const cadre = cadres[name];
+  return <Svg width={size} height={size} viewBox={cadre ?? '0 0 24 24'} accessible={false}>
+    <Path d={paths[name]} fill={filled ? color : 'none'} stroke={color} strokeWidth={cadre ? 2.2 : 1.55} strokeLinecap="round" strokeLinejoin="round" />
   </Svg>;
 }
 
-/** Bouton : or (action principale, texte prune), discret (contour or) ; retour immédiat à l'appui. */
-export function Action({ children, onPress, quiet = false, gold = false, busy = false, disabled = false }: {
-  children: ReactNode; onPress: () => void; quiet?: boolean; gold?: boolean; busy?: boolean; disabled?: boolean;
+/** Dégradé champagne : l'or des maquettes, réservé à l'action principale et à l'onglet actif. */
+export function Champagne() {
+  const id = `or${useId().replace(/\W/g, '')}`;
+  return <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none" accessible={false}>
+    <Defs><LinearGradient id={id} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={colors.champagneHaut} /><Stop offset="1" stopColor={colors.champagneBas} /></LinearGradient></Defs>
+    <Rect width="100%" height="100%" fill={`url(#${id})`} />
+  </Svg>;
+}
+
+/** Voile de lecture au pied d'une photo : il naît en fondu, sans bord visible ; le texte commence là où il est assez dense. */
+export function Voile() {
+  const id = `voile${useId().replace(/\W/g, '')}`;
+  return <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none" accessible={false}>
+    <Defs><LinearGradient id={id} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={colors.nocturne} stopOpacity={0} /><Stop offset="0.3" stopColor={colors.nocturne} stopOpacity={0.74} /><Stop offset="1" stopColor={colors.nocturne} stopOpacity={0.9} /></LinearGradient></Defs>
+    <Rect width="100%" height="100%" fill={`url(#${id})`} />
+  </Svg>;
+}
+
+/** Lueur prune en haut des écrans, comme sur BEAUTY : un seul dessin fixe, sans animation. Sous une barre de titre, elle naît en fondu (`fondu`). */
+export function Lueur({ fondu = false }: { fondu?: boolean }) {
+  const id = `lueur${useId().replace(/\W/g, '')}`;
+  return <Svg style={styles.lueur} width="100%" height={LUEUR} pointerEvents="none" accessible={false}>
+    <Defs><RadialGradient id={id} cx="0.8" cy="0" rx="0.9" ry="1" fx="0.8" fy="0"><Stop offset="0" stopColor={colors.plum} stopOpacity={0.85} /><Stop offset="1" stopColor={colors.plum} stopOpacity={0} /></RadialGradient>
+      <LinearGradient id={`${id}f`} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={colors.nocturne} stopOpacity={1} /><Stop offset="0.4" stopColor={colors.nocturne} stopOpacity={0} /></LinearGradient></Defs>
+    <Rect width="100%" height="100%" fill={`url(#${id})`} />
+    {fondu ? <Rect width="100%" height="100%" fill={`url(#${id}f)`} /> : null}
+  </Svg>;
+}
+const LUEUR = 320;
+
+/** Bouton : champagne (action principale, texte prune) ou discret (contour or) ; retour immédiat à l'appui. */
+export function Action({ children, onPress, quiet = false, busy = false, disabled = false, icon, label }: {
+  children: ReactNode; onPress: () => void; quiet?: boolean; busy?: boolean; disabled?: boolean; icon?: SymbolName; label?: string;
 }) {
-  const foreground = quiet ? colors.gold : colors.onGold;
-  void gold; // l'action principale est déjà or dans la charte
-  return <Pressable accessibilityRole="button" accessibilityState={{ busy, disabled: disabled || busy }}
+  const plein = !quiet && !disabled;
+  const foreground = disabled && !quiet ? colors.mauve : quiet ? colors.gold : colors.onGold;
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} aria-busy={busy} aria-disabled={disabled || busy}
     disabled={disabled || busy} onPress={onPress}
     style={({ pressed }) => [styles.action, quiet && styles.quiet, disabled && styles.disabled, pressed && styles.pressed]}>
-    {busy ? <ActivityIndicator color={foreground} /> : <Text style={[styles.actionLabel, { color: disabled && !quiet ? colors.mauve : foreground }]}>{children}</Text>}
+    {plein ? <Champagne /> : null}
+    {busy ? <ActivityIndicator color={foreground} /> : <>
+      {icon ? <View><Icon name={icon} size={18} color={foreground} /></View> : null}
+      <Text style={[styles.actionLabel, { color: foreground }]}>{children}</Text></>}
   </Pressable>;
 }
 
-export function Notice({ children }: { children: ReactNode }) {
-  return <View style={styles.notice}><Text accessibilityLiveRegion="polite" style={styles.noticeText}>{children}</Text></View>;
-}
-
 const styles = StyleSheet.create({
-  action: { minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.gold, paddingHorizontal: 18, paddingVertical: 10, borderWidth: 1, borderColor: 'rgba(255,225,160,0.5)' },
+  lueur: { position: 'absolute', top: 0, left: 0, right: 0 },
+  action: { minHeight: 50, borderRadius: rayons.xl, overflow: 'hidden', flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.gold, paddingHorizontal: 20, paddingVertical: 10, borderWidth: 1, borderColor: colors.goldEdge },
   quiet: { backgroundColor: colors.imperial, borderColor: colors.borderStrong },
-  disabled: { backgroundColor: colors.surface3, borderColor: 'transparent' },
-  pressed: { transform: [{ scale: 0.98 }], opacity: 0.9 },
-  actionLabel: { textAlign: 'center', fontFamily: fonts.bold, fontSize: 15, letterSpacing: 0.2 },
-  notice: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 14, backgroundColor: colors.imperial },
-  noticeText: { color: colors.muted, fontFamily: fonts.body, fontSize: 13, lineHeight: 19 },
+  disabled: { backgroundColor: colors.surface3, borderColor: colors.surface3 },
+  pressed: { transform: [{ scale: APPUI }], opacity: 0.9 },
+  actionLabel: { flexShrink: 1, textAlign: 'center', fontFamily: fonts.bold, fontSize: tailles.m, letterSpacing: 0.2 },
 });

@@ -4,6 +4,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 import type { Api } from './client';
+import { delais } from './delais';
 
 export async function shareReceipt(api: Api, reference: string): Promise<'shared' | 'saved' | 'unavailable'> {
   const response = await api.receipt(reference);
@@ -12,7 +13,7 @@ export async function shareReceipt(api: Api, reference: string): Promise<'shared
     const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
     const a = document.createElement('a');
     a.href = url; a.download = `justificatif-${reference}.pdf`; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    setTimeout(() => URL.revokeObjectURL(url), delais.liberation);
     return 'saved';
   }
   const file = new File(Paths.cache, `justificatif-${reference}.pdf`);

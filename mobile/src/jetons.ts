@@ -23,6 +23,15 @@ export const couleursImperial = {
   "orange": "#FF7900",
   "ok": "#6FDC9C",
   "error": "#FF8A8A",
+  "champagneHaut": "#FFE1A0",
+  "champagneBas": "#D9A24C",
+  "fieldEdge": "#999080",
+  "goldEdge": "rgba(255,225,160,0.5)",
+  "goldSoft": "rgba(230,196,119,0.16)",
+  "okSoft": "rgba(111,220,156,0.16)",
+  "errorSoft": "rgba(255,138,138,0.16)",
+  "veil": "rgba(18,10,24,0.55)",
+  "scrim": "rgba(8,4,12,0.72)",
 } as const;
 
 /** Jetons de design E01-D : espaces, rayons, tailles, opacités, palette d'étude. */

@@ -2,35 +2,46 @@
 // préférences de notifications et à propos.
 import * as Application from 'expo-application';
 import { useEffect, useState } from 'react';
-import { Linking, Platform, Share, Switch, View } from 'react-native';
+import { Linking, Platform, Share, View } from 'react-native';
 import { appVersion, privacyUrl, pushEnabled, siteUrl, termsUrl } from '../config';
 import { errorMessage } from '../errors';
-import { fcfa, MOT_DE_PASSE_MIN, motDePasseAcceptable, phoneE164 } from '../format';
+import { fcfa, MOT_DE_PASSE_MIN, motDePasseAcceptable, phoneE164, pluriel } from '../format';
 import { haptic } from '../haptics';
 import { useNav } from '../navigation/auth';
 import type { Props } from '../navigation/types';
 import { PUSH_CATEGORIES, readPushCategories, registerForPush, writePushCategories } from '../push';
 import { invalidate, useQuery } from '../state/query';
-import { deviceLabel, useSession } from '../state/session';
-import { Action, colors } from '../theme';
+import { deviceLabel, SESSION_EXPIREE, useSession } from '../state/session';
+import { Action, colors, Icon } from '../theme';
 import type { AddressInput, PushCategory } from '../types';
 import { EmptyState, ErrorState, Query, SkeletonList, useConfirm, useToast } from '../ui/feedback';
-import { Badge, Card, Chip, Field, Group, Row, Screen, Section, T } from '../ui/kit';
+import { Badge, Bascule, Card, Chip, Choix, Field, Group, Row, Screen, Section, T } from '../ui/kit';
 
 export function AccountScreen() {
   const nav = useNav();
-  const { status, customer, signOut, api } = useSession();
+  const { status, customer, signOut, api, expired } = useSession();
   const confirm = useConfirm();
   const notifications = useQuery('notifications', () => api.notifications(), { private: true, enabled: status === 'member', ttlMs: 30_000 });
   const messages = useQuery('messages', () => api.conversations(), { private: true, enabled: status === 'member', ttlMs: 30_000 });
+  const club = useQuery('loyalty', () => api.loyalty(), { private: true, enabled: status === 'member', ttlMs: 60_000 });
   if (status !== 'member') return <Screen gap={20}>
-    <EmptyState icon="user" title="Votre espace NÉVARYS" text="Connectez-vous pour retrouver vos commandes, favoris, adresses, points et messages." action="Se connecter" onAction={() => nav.navigate('Login')} />
+    <EmptyState icon="user" title={expired ? 'Session expirée' : 'Votre espace NÉVARYS'} text={expired ? SESSION_EXPIREE : 'Connectez-vous pour retrouver vos commandes, favoris, adresses, points et messages.'} action="Se connecter" onAction={() => nav.navigate('Login')} />
     <Action quiet onPress={() => nav.navigate('Register')}>Créer un compte</Action>
-    <Group><Row icon="receipt" title="Suivre une commande" onPress={() => nav.navigate('Orders')} /><Row icon="help" title="Aide" onPress={() => nav.navigate('Help')} />
+    <Group><Row icon="receipt" title="Suivre une commande" onPress={() => nav.navigate('Orders')} />
+      <Row icon="crown" title="NÉVARYS PRIVILÈGE" subtitle="Points, niveaux et récompenses" onPress={() => nav.navigate('Club')} />
+      <Row icon="help" title="Aide" onPress={() => nav.navigate('Help')} />
       <Row icon="sliders" title="Réglages" onPress={() => nav.navigate('Settings')} last /></Group>
   </Screen>;
-  return <Screen onRefresh={() => { void notifications.refetch(); void messages.refetch(); }} refreshing={false} gap={20}>
-    <Card><T v="label">Bonjour</T><T v="h1" header>{customer?.displayName}</T><T v="small">{customer?.email}</T></Card>
+  const l = club.data;
+  return <Screen onRefresh={() => { void notifications.refetch(); void messages.refetch(); void club.refetch(); }} refreshing={club.refreshing} gap={20}>
+    <View style={{ gap: 2 }}><T v="small">Bonjour</T><T v="h1" header>{customer?.displayName}</T><T v="small">{customer?.email}</T></View>
+    <Card onPress={() => nav.navigate('Club')} style={{ borderColor: colors.borderStrong, backgroundColor: colors.plum }}
+      label={`NÉVARYS PRIVILÈGE${l?.open ? `, niveau ${l.level.label}, ${pluriel(l.balance, 'point')}` : ''}`}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Icon name="crown" size={30} color={colors.goldLight} />
+        <View style={{ flex: 1 }}><T v="h2" color={colors.goldLight}>PRIVILÈGE</T>
+          <T v="small" color={colors.text}>{l ? l.open ? `Niveau ${l.level.label}, ${pluriel(l.balance, 'point')}` : 'Le programme ouvre bientôt' : 'Points, niveaux et récompenses'}</T></View>
+        <Icon name="chevron" size={18} color={colors.goldLight} /></View>
+    </Card>
     <Group>
       <Row icon="receipt" title="Mes commandes" onPress={() => nav.navigate('Orders')} />
       <Row icon="heart" title="Mes favoris" onPress={() => nav.navigate('Favorites')} />
@@ -47,7 +58,7 @@ export function AccountScreen() {
       <Row icon="pin" title="Mes adresses" onPress={() => nav.navigate('Addresses')} />
       <Row icon="sliders" title="Réglages" onPress={() => nav.navigate('Settings')} last />
     </Group>
-    <Action quiet onPress={async () => { if (await confirm({ title: 'Se déconnecter ?', message: 'Votre panier reste sur cet appareil.', confirm: 'Se déconnecter' })) await signOut(); }}>Se déconnecter</Action>
+    <Action quiet onPress={async () => { if (await confirm({ title: 'Se déconnecter ?', message: 'Votre sac reste sur cet appareil.', confirm: 'Se déconnecter' })) await signOut(); }}>Se déconnecter</Action>
   </Screen>;
 }
 
@@ -91,7 +102,7 @@ export function AddressesScreen({ navigation }: Props<'Addresses'>) {
       {d => <View style={{ gap: 12 }}>{d.items.map(a => <Card key={a.id}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><T v="h3">{a.label}</T>{a.default ? <Badge tone="ok">Par défaut</Badge> : null}</View>
         <T>{a.fullName} · {a.phone}</T><T>{a.area}, {a.zone}</T>{a.landmark ? <T v="small">{a.landmark}</T> : null}
-        <View style={{ flexDirection: 'row', gap: 10 }}><View style={{ flex: 1 }}><Action quiet onPress={() => navigation.navigate('AddressEdit', { id: a.id })}>Modifier</Action></View><View style={{ flex: 1 }}><Action quiet onPress={() => void supprimer(a.id)}>Supprimer</Action></View></View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}><View style={{ flexGrow: 1 }}><Action quiet onPress={() => navigation.navigate('AddressEdit', { id: a.id })}>Modifier</Action></View><View style={{ flexGrow: 1 }}><Action quiet onPress={() => void supprimer(a.id)}>Supprimer</Action></View></View>
       </Card>)}</View>}
     </Query>
   </Screen>;
@@ -134,14 +145,12 @@ export function AddressEditScreen({ route, navigation }: Props<'AddressEdit'>) {
     <Field label="Nom de l’adresse" value={form.label} onChangeText={set('label')} error={errors.label} maxLength={40} />
     <Field label="Destinataire" value={form.fullName} onChangeText={set('fullName')} error={errors.fullName} autoComplete="name" />
     <Field label="Téléphone de livraison" value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" error={errors.phone} />
-    <Section title="Ville"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{zones.data?.zones.map(z => <Chip key={z.id} label={z.label} selected={form.zoneId === z.id} onPress={() => setForm(f => ({ ...f, zoneId: z.id, area: '' }))} />)}</View>
+    <Section title="Ville"><Choix label="Ville">{zones.data?.zones.map(z => <Chip key={z.id} label={z.label} selected={form.zoneId === z.id} onPress={() => setForm(f => ({ ...f, zoneId: z.id, area: '' }))} />)}</Choix>
       {errors.zoneId ? <T v="small" color={colors.error}>{errors.zoneId}</T> : null}</Section>
-    {zone?.areas.length ? <Section title="Quartier"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{zone.areas.map(a => <Chip key={a} label={a} selected={form.area === a} onPress={() => set('area')(a)} />)}</View>
+    {zone?.areas.length ? <Section title="Quartier"><Choix label="Quartier">{zone.areas.map(a => <Chip key={a} label={a} selected={form.area === a} onPress={() => set('area')(a)} />)}</Choix>
       {errors.area ? <T v="small" color={colors.error}>{errors.area}</T> : null}</Section> : <Field label="Quartier" value={form.area} onChangeText={set('area')} error={errors.area} />}
     <Field label="Repère (facultatif)" value={form.landmark ?? ''} onChangeText={set('landmark')} maxLength={96} />
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <Switch accessibilityLabel="Adresse par défaut" value={!!form.default} onValueChange={v => setForm(f => ({ ...f, default: v }))} trackColor={{ true: colors.gold, false: colors.surface3 }} thumbColor={colors.text} />
-      <T>Utiliser comme adresse par défaut</T></View>
+    <Bascule label="Utiliser comme adresse par défaut" value={!!form.default} onChange={v => setForm(f => ({ ...f, default: v }))} />
   </Screen>;
 }
 
@@ -206,9 +215,7 @@ export function PrivacyScreen() {
   };
   return <Screen gap={20}>
     <T v="h1" header>Confidentialité</T>
-    <Card><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <Switch accessibilityLabel="Recevoir les actualités et offres par e-mail" value={!!customer?.marketing} onValueChange={v => void marketing(v)} trackColor={{ true: colors.gold, false: colors.surface3 }} thumbColor={colors.text} />
-      <T style={{ flex: 1 }}>Actualités et offres par e-mail</T></View><T v="small">Vous pouvez changer d’avis à tout moment.</T></Card>
+    <Card><Bascule label="Recevoir les actualités et offres par e-mail" value={!!customer?.marketing} onChange={v => void marketing(v)} /><T v="small">Vous pouvez changer d’avis à tout moment.</T></Card>
     <Group>
       {privacyUrl ? <Row icon="shield" title="Politique de confidentialité" onPress={() => void Linking.openURL(privacyUrl)} /> : null}
       {termsUrl ? <Row icon="info" title="Conditions de vente" onPress={() => void Linking.openURL(termsUrl as string)} /> : null}
@@ -241,10 +248,9 @@ export function NotificationPrefsScreen() {
     <T v="h1" header>Notifications</T>
     <Card style={{ borderColor: pushEnabled ? colors.border : colors.gold }}>
       <T v="h3">{pushEnabled ? 'Notifications push activées' : 'Notifications push : bientôt disponibles'}</T>
-      <T>{pushEnabled ? 'Choisissez ce que vous souhaitez recevoir.' : 'Les alertes sur votre téléphone ne sont pas encore actives. Vos choix sont conservés sur cet appareil et s’appliqueront à l’activation. En attendant, retrouvez tout dans l’onglet Notifications de votre compte.'}</T></Card>
-    <Group>{PUSH_CATEGORIES.map((c, i) => <View key={c.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderBottomWidth: i === PUSH_CATEGORIES.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
-      <View style={{ flex: 1 }}><T v="h3">{c.label}</T><T v="small">{c.hint}</T></View>
-      <Switch accessibilityLabel={c.label} value={selected.includes(c.key)} onValueChange={v => void bascule(c.key, v)} trackColor={{ true: colors.gold, false: colors.surface3 }} thumbColor={colors.text} /></View>)}</Group>
+      <T>{pushEnabled ? 'Choisissez ce que vous souhaitez recevoir.' : 'Les alertes sur votre téléphone ne sont pas encore actives. Vos choix sont conservés sur cet appareil et s’appliqueront à l’activation. En attendant, retrouvez tout dans Notifications, depuis Mon espace.'}</T></Card>
+    <Group>{PUSH_CATEGORIES.map((c, i) => <View key={c.key} style={{ paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: i === PUSH_CATEGORIES.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
+      <Bascule label={c.label} value={selected.includes(c.key)} onChange={v => void bascule(c.key, v)} /><T v="small" style={{ paddingLeft: 62 }}>{c.hint}</T></View>)}</Group>
   </Screen>;
 }
 

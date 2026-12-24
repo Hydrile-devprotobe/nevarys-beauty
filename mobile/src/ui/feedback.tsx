@@ -1,16 +1,20 @@
-// Retours à l'utilisateur : toasts, confirmations, états vide / erreur / chargement, bandeau hors connexion.
+// Retours à l'utilisateur : messages brefs, confirmations, états vide / erreur / chargement, mise à jour proposée.
 // Tout est annoncé aux lecteurs d'écran (live regions) ; les animations respectent « Réduire les animations ».
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Modal, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { QueryState } from '../state/query';
-import { useOnline } from '../state/network';
-import { Action, colors, courbes, fonts, Icon, motion, useReduceMotion, type SymbolName } from '../theme';
+import { delais } from '../delais';
+import { etatErreur } from '../errors';
+import { useNav } from '../navigation/auth';
+import { Action, colors, courbes, fonts, Icon, motion, rayons, tailles, useReduceMotion, type SymbolName } from '../theme';
 import { haptic } from '../haptics';
-import { Spinner, T } from './kit';
+import { BoutonIcone, Spinner, T } from './kit';
 
 // --- Toasts ---------------------------------------------------------------------------------------------------
 type Toast = { id: number; text: string; kind: 'ok' | 'error' | 'info' };
+// Sous l'en-tête, jamais en bas : le total et l'action principale y sont, et doivent rester lisibles.
+const SOUS_ENTETE = 64;
 const ToastContext = createContext<(text: string, kind?: Toast['kind']) => void>(() => undefined);
 export const useToast = () => useContext(ToastContext);
 
@@ -30,16 +34,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     Animated.timing(progress, { toValue: 1, duration: reduce ? 0 : motion.menu, easing: courbes.enter, useNativeDriver: true }).start();
     minuteur.current = setTimeout(() => {
       Animated.timing(progress, { toValue: 0, duration: reduce ? 0 : motion.micro, easing: courbes.exit, useNativeDriver: true }).start(() => setToast(null));
-    }, kind === 'error' ? 5000 : 3200);
+    }, kind === 'error' ? delais.messageErreur : delais.message);
   }, [progress, reduce]);
   useEffect(() => () => clearTimeout(minuteur.current), []);
 
   return <ToastContext.Provider value={show}>
     {children}
-    {toast ? <Animated.View pointerEvents="none" style={[styles.toast, { bottom: 90 + insets.bottom, opacity: progress,
-      transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }]}>
-      <Icon name={toast.kind === 'error' ? 'info' : 'check'} size={18} color={toast.kind === 'error' ? colors.error : colors.ok} />
-      <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.toastText} maxFontSizeMultiplier={1.4}>{toast.text}</Text>
+    {toast ? <Animated.View pointerEvents="none" style={[styles.toastZone, { top: SOUS_ENTETE + insets.top, opacity: progress,
+      transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] }) }] }]}>
+      <View style={styles.toast}><Icon name={toast.kind === 'ok' ? 'check' : 'info'} size={18} color={{ ok: colors.ok, error: colors.error, info: colors.gold }[toast.kind]} />
+      <Text accessibilityLiveRegion="polite" accessibilityRole="alert" style={styles.toastText} maxFontSizeMultiplier={1.4}>{toast.text}</Text></View>
     </Animated.View> : null}
   </ToastContext.Provider>;
 }
@@ -82,38 +86,49 @@ export function EmptyState({ icon = 'bag', title, text, action, onAction }: { ic
   </View>;
 }
 
-export function ErrorState({ error, onRetry, text }: { error?: { offline?: boolean; message?: string } | null; onRetry?: () => void; text?: string }) {
-  const offline = !!error?.offline;
+export function ErrorState({ error, onRetry }: { error?: unknown; onRetry?: () => void }) {
+  const nav = useNav();
+  const e = etatErreur(error);
   return <View style={styles.empty} accessibilityLiveRegion="polite">
-    <View style={styles.emptyIcon}><Icon name={offline ? 'wifioff' : 'info'} size={30} color={colors.gold} /></View>
-    <T v="h2" header style={{ textAlign: 'center' }}>{offline ? 'Vous êtes hors connexion' : 'Un souci est survenu'}</T>
-    <T style={{ textAlign: 'center' }}>{text ?? (offline ? 'Vérifiez votre connexion puis réessayez. Vos données restent en sécurité.' : error?.message || 'Réessayez dans un instant.')}</T>
-    {onRetry ? <View style={{ alignSelf: 'stretch', marginTop: 8 }}><Action quiet onPress={onRetry}>Réessayer</Action></View> : null}
+    <View style={styles.emptyIcon}><Icon name={e.icone} size={30} color={colors.gold} /></View>
+    <T v="h2" header style={{ textAlign: 'center' }}>{e.titre}</T>
+    <T style={{ textAlign: 'center' }}>{e.texte}</T>
+    <View style={{ alignSelf: 'stretch', marginTop: 8 }}>
+      {e.action === 'connexion' ? <Action onPress={() => nav.navigate('Login')}>Se connecter</Action>
+        : e.action === 'reessayer' && onRetry ? <Action quiet onPress={onRetry}>Réessayer</Action>
+        : <Action quiet onPress={() => nav.canGoBack() ? nav.goBack() : nav.navigate('Tabs')}>Revenir en arrière</Action>}
+    </View>
+  </View>;
+}
+
+/** Même information, sur une ligne : devis du sac, suite d'une liste… Le reste de l'écran reste utilisable. */
+export function ErrorLine({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  const e = etatErreur(error);
+  return <View style={styles.ligne} accessibilityRole="alert" accessibilityLiveRegion="polite">
+    <Icon name={e.icone} size={20} color={colors.gold} />
+    <View style={{ flex: 1, gap: 2 }}><T v="h3">{e.titre}</T><T v="small" color={colors.muted}>{e.texte}</T></View>
+    {e.action === 'reessayer' ? <BoutonIcone icon="refresh" label="Réessayer" onPress={onRetry} color={colors.gold} /> : null}
   </View>;
 }
 
 /** Bandeau affiché quand l'affichage vient du cache (dernière réponse connue). */
 export function StaleNotice({ stale }: { stale: boolean }) {
   if (!stale) return null;
-  return <View style={styles.stale} accessibilityLiveRegion="polite"><Icon name="clock" size={16} color={colors.gold} />
-    <T v="small" color={colors.muted} style={{ flex: 1 }}>Affichage des dernières données connues : la mise à jour n’a pas pu se faire.</T></View>;
+  return <View style={styles.ligne} accessibilityLiveRegion="polite"><Icon name="clock" size={20} color={colors.gold} />
+    <T v="small" color={colors.muted} style={{ flex: 1 }}>Dernières données connues : la mise à jour n’a pas pu se faire.</T></View>;
 }
 
-export function OfflineBanner() {
-  const online = useOnline();
-  const insets = useSafeAreaInsets();
-  if (online) return null;
-  return <View style={[styles.offline, { paddingTop: 8 + insets.top * 0 }]} accessibilityLiveRegion="polite" accessibilityRole="alert">
-    <Icon name="wifioff" size={16} color={colors.onGold} /><Text style={styles.offlineText} maxFontSizeMultiplier={1.4}>Hors connexion — les achats et paiements nécessitent Internet.</Text>
-  </View>;
-}
-
-/** M003 : invitation non bloquante ; l'installation passe par le lien de distribution de recette (aucune boutique publiée). */
-export function UpdateBanner({ version, onDismiss }: { version: string; onDismiss: () => void }) {
-  return <View style={styles.update} accessibilityRole="summary" accessibilityLiveRegion="polite">
-    <Icon name="info" size={16} color={colors.text} />
-    <Text style={styles.updateText} maxFontSizeMultiplier={1.4}>Version {version} disponible — installez-la depuis le lien de distribution NÉVARYS.</Text>
-    <Pressable onPress={onDismiss} accessibilityRole="button" accessibilityLabel="Masquer l'information de mise à jour" hitSlop={12} style={styles.updateClose}><Icon name="close" size={16} color={colors.text} /></Pressable>
+/** Mise à jour facultative (M003) : proposée sur l'accueil seulement ; aucune boutique publiée à ce jour. */
+type Offre = { version: string; ignorer: () => void } | null;
+const OffreContext = createContext<Offre>(null);
+export const OffreProvider = OffreContext.Provider;
+export function UpdateBanner() {
+  const offre = useContext(OffreContext);
+  if (!offre) return null;
+  return <View style={styles.ligne} accessibilityLiveRegion="polite">
+    <Icon name="download" size={20} color={colors.gold} />
+    <T v="small" color={colors.text} style={{ flex: 1 }}>Version {offre.version} disponible : installez-la depuis le lien de distribution NÉVARYS.</T>
+    <BoutonIcone icon="close" label="Masquer l’information de mise à jour" onPress={offre.ignorer} />
   </View>;
 }
 
@@ -141,7 +156,7 @@ export function Query<T>({ q, children, empty, skeleton }: {
   q: QueryState<T>; children: (data: T) => ReactNode; empty?: (data: T) => boolean | ReactNode; skeleton?: ReactNode;
 }) {
   if (q.data === undefined) {
-    if (q.loading) return <>{skeleton ?? <Spinner />}</>;
+    if (q.loading || q.refreshing) return <>{skeleton ?? <Spinner />}</>;
     return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   }
   const vide = empty?.(q.data);
@@ -152,16 +167,12 @@ export function Query<T>({ q, children, empty, skeleton }: {
 }
 
 const styles = StyleSheet.create({
-  toast: { position: 'absolute', left: 16, right: 16, alignSelf: 'center', maxWidth: 520, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface3, borderRadius: 14, borderWidth: 1, borderColor: colors.borderStrong, paddingHorizontal: 16, paddingVertical: 14 },
-  toastText: { flex: 1, color: colors.text, fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(8,4,12,0.72)', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  dialog: { width: '100%', maxWidth: 420, backgroundColor: colors.card, borderRadius: 20, borderWidth: 1, borderColor: colors.borderStrong, padding: 22, gap: 10 },
+  toastZone: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
+  toast: { width: '100%', maxWidth: 520, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface3, borderRadius: rayons.l, borderWidth: 1, borderColor: colors.borderStrong, paddingHorizontal: 16, paddingVertical: 14 },
+  toastText: { flex: 1, color: colors.text, fontFamily: fonts.semibold, fontSize: tailles.s, lineHeight: 20 },
+  backdrop: { flex: 1, backgroundColor: colors.scrim, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  dialog: { width: '100%', maxWidth: 420, backgroundColor: colors.card, borderRadius: rayons.xl, borderWidth: 1, borderColor: colors.borderStrong, padding: 22, gap: 10 },
   empty: { alignItems: 'center', gap: 10, paddingVertical: 36, paddingHorizontal: 12 },
-  emptyIcon: { width: 68, height: 68, borderRadius: 34, backgroundColor: colors.imperial, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  stale: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.imperial, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: colors.border },
-  offline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.gold, paddingHorizontal: 14, paddingBottom: 8 },
-  offlineText: { color: colors.onGold, fontFamily: fonts.bold, fontSize: 12, flexShrink: 1 },
-  update: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surface3, paddingHorizontal: 14, paddingVertical: 8 },
-  updateText: { color: colors.text, fontFamily: fonts.bold, fontSize: 12, flex: 1 },
-  updateClose: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  emptyIcon: { width: 68, height: 68, borderRadius: 34, backgroundColor: colors.imperial, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  ligne: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.imperial, borderRadius: rayons.m, paddingLeft: 14, paddingRight: 6, paddingVertical: 8, minHeight: 60, borderWidth: 1, borderColor: colors.borderStrong },
 });

@@ -1,5 +1,6 @@
 // Client HTTP de l'API NÉVARYS : jeton en Bearer (jamais dans l'URL), délai maximal, erreurs typées, détection hors
 // connexion et version de l'application en en-tête. Module pur (aucune dépendance React Native), testé sous Node.
+import { delais } from './delais.ts';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -7,13 +8,16 @@ export class ApiError extends Error {
   readonly fields: string[];
   readonly details: Record<string, string>;
   readonly offline: boolean;
-  constructor(status: number, code: string, message = '', extra: { fields?: string[]; details?: Record<string, string>; offline?: boolean } = {}) {
+  /** Attente demandée par le serveur (Retry-After, en secondes), ou null. */
+  readonly retryAfter: number | null;
+  constructor(status: number, code: string, message = '', extra: { fields?: string[]; details?: Record<string, string>; offline?: boolean; retryAfter?: number | null } = {}) {
     super(message || code);
     this.status = status;
     this.code = code;
     this.fields = extra.fields ?? [];
     this.details = extra.details ?? {};
     this.offline = extra.offline ?? false;
+    this.retryAfter = extra.retryAfter ?? null;
   }
   /** Jeton absent, expiré ou révoqué : l'application renvoie vers la connexion. */
   get unauthorized() { return this.status === 401; }
@@ -42,6 +46,9 @@ export function withQuery(path: string, query?: Query) {
   return parts.length ? `${path}?${parts.join('&')}` : path;
 }
 
+/** Retry-After en secondes : on ignore une valeur illisible et on borne à une heure. */
+const attente = (v: string | null | undefined) => v && /^\d{1,6}$/.test(v) ? Math.min(3600, Number(v)) : null;
+
 export function createHttp(options: HttpOptions) {
   const root = options.baseUrl.replace(/\/+$/, '').replace(/\/api$/, '');
   const fetchImpl = options.fetchImpl ?? fetch;
@@ -52,7 +59,7 @@ export function createHttp(options: HttpOptions) {
     }
     const jeton = extra.anonymous ? null : options.token?.() ?? null;
     const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), options.timeoutMs ?? 15000);
+    const timer = setTimeout(() => abort.abort(), options.timeoutMs ?? delais.requete);
     let response: Response;
     try {
       response = await fetchImpl(`${root}/api${path}`, {
@@ -83,6 +90,7 @@ export function createHttp(options: HttpOptions) {
         typeof corps?.message === 'string' ? corps.message : '', {
           fields: Array.isArray(corps?.fields) ? (corps.fields as unknown[]).map(String) : [],
           details: corps?.details && typeof corps.details === 'object' ? corps.details as Record<string, string> : {},
+          retryAfter: attente(response.headers?.get?.('Retry-After')),
         });
       if (error.unauthorized && !extra.anonymous && jetonPresent()) options.onUnauthorized?.();
       throw error;
@@ -102,7 +110,8 @@ export function createHttp(options: HttpOptions) {
     /** Fichier binaire (justificatif PDF) : retourne la réponse brute après contrôle du statut. */
     async blob(path: string) {
       const response = await raw('GET', path);
-      if (!response.ok) throw new ApiError(response.status, 'error', 'Document indisponible.');
+      if (response.status === 401 && jetonPresent()) options.onUnauthorized?.();
+      if (!response.ok) throw new ApiError(response.status, response.status === 401 ? 'unauthorized' : 'error', 'Document indisponible.');
       return response;
     },
   };

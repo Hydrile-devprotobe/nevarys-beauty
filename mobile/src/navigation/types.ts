@@ -1,9 +1,11 @@
 // Routes de l'application (une seule pile racine + onglets) et paramètres typés.
 import type { NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { Contexte } from '../concierge';
 import type { OrderRef, SortKey } from '../types';
+import type { NomOnglet } from './onglets';
 
-export type TabParams = { Home: undefined; Shop: undefined; Cart: undefined; Club: undefined; Account: undefined };
+export type TabParams = Record<NomOnglet, undefined>;
 export type Redirect = { name: keyof RootParams; params?: object } | undefined;
 
 export type RootParams = {
@@ -15,7 +17,7 @@ export type RootParams = {
   Forgot: undefined;
   Reset: { email: string };
   // Découverte
-  Catalog: { q?: string; category?: string; brand?: string; family?: string; sort?: SortKey; title?: string; autofocus?: boolean } | undefined;
+  Catalog: { q?: string; category?: string; brand?: string; family?: string; sort?: SortKey; minPrice?: number; maxPrice?: number; inStock?: boolean; title?: string; autofocus?: boolean } | undefined;
   Product: { slug: string };
   Collection: { slug: string };
   Collections: undefined;
@@ -42,6 +44,7 @@ export type RootParams = {
   Subscriptions: undefined;
   Subscription: { id: number };
   // PRIVILÈGE, parrainage, cartes
+  Club: undefined;
   Rewards: undefined;
   Levels: undefined;
   LoyaltyHistory: undefined;
@@ -51,6 +54,7 @@ export type RootParams = {
   GiftCardBuy: undefined;
   GiftCardAdd: undefined;
   // Assistance
+  Concierge: Contexte | undefined;
   Messages: undefined;
   Thread: { id: number };
   NewMessage: { subject?: string } | undefined;

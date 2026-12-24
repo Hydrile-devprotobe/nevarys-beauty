@@ -17,7 +17,10 @@ type Ctx = {
   status: Status; customer: Customer | null; api: Api; connected: boolean;
   signIn: (auth: AuthSuccess) => Promise<void>; signOut: (remote?: boolean) => Promise<void>;
   setCustomer: (c: Customer) => void; scope: string;
+  /** Vrai quand le serveur a refusé un jeton : l'écran l'explique au lieu de montrer un visiteur sans raison. */
+  expired: boolean;
 };
+export const SESSION_EXPIREE = 'Votre session a expiré. Reconnectez-vous pour continuer.';
 const SessionContext = createContext<Ctx | null>(null);
 
 /** Identifiant de périmètre du cache : les données privées d'un compte ne sont jamais relues par un autre. */
@@ -39,12 +42,13 @@ export async function clearPrivateCache() {
 export function SessionProvider({ children, onSignedOut }: { children: ReactNode; onSignedOut?: () => void }) {
   const [status, setStatus] = useState<Status>('loading');
   const [customer, setCustomerState] = useState<Customer | null>(null);
+  const [expired, setExpired] = useState(false);
   const tokenRef = useRef<string | null>(null);
   const signOutRef = useRef<(remote?: boolean) => Promise<void>>(async () => undefined);
 
   const api = useMemo(() => createApi(createHttp({
     baseUrl: apiRoot || 'https://invalide.invalid', token: () => tokenRef.current, appVersion,
-    onUnauthorized: () => { void signOutRef.current(false); },
+    onUnauthorized: () => { if (tokenRef.current) setExpired(true); void signOutRef.current(false); },
   })), []);
 
   const signOut = useCallback(async (remote = true) => {
@@ -63,6 +67,7 @@ export function SessionProvider({ children, onSignedOut }: { children: ReactNode
     tokenRef.current = auth.token;
     setCustomerState(auth.customer);
     setStatus('member');
+    setExpired(false);
     await secure.set(SESSION_KEY, JSON.stringify({ token: auth.token, customer: auth.customer })).catch(() => undefined);
   }, []);
 
@@ -88,8 +93,8 @@ export function SessionProvider({ children, onSignedOut }: { children: ReactNode
   }, [api]);
 
   const value = useMemo<Ctx>(() => ({
-    status, customer, api, connected: apiRoot.length > 0, signIn, signOut, setCustomer: setCustomerState, scope: cacheScope(customer),
-  }), [status, customer, api, signIn, signOut]);
+    status, customer, api, connected: apiRoot.length > 0, signIn, signOut, setCustomer: setCustomerState, scope: cacheScope(customer), expired,
+  }), [status, customer, api, signIn, signOut, expired]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 

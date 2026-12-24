@@ -24,7 +24,7 @@ export function Launch({ message }: { message?: string }) {
 }
 
 const SLIDES: { icon: SymbolName; title: string; text: string }[] = [
-  { icon: 'catalog', title: 'La beauté, sélectionnée pour vous', text: 'Parfums, soins, coffrets et Box : une sélection exigeante, livrée à Douala et Yaoundé.' },
+  { icon: 'catalog', title: 'La beauté, sélectionnée pour vous', text: 'Parfums, brumes, coffrets et Box : une sélection exigeante, livrée à Douala et Yaoundé.' },
   { icon: 'shield', title: 'Payez en Mobile Money, en confiance', text: 'MTN MoMo ou Orange Money. Vous validez sur votre téléphone : NÉVARYS ne vous demande jamais votre code secret.' },
   { icon: 'crown', title: 'NÉVARYS PRIVILÈGE', text: 'Cumulez des points, montez de niveau, parrainez vos proches et offrez des cartes cadeaux.' },
   { icon: 'truck', title: 'Suivez chaque étape', text: 'Commandes, livraisons, retours et messages : tout est dans votre poche, même avec une connexion lente.' },
@@ -34,17 +34,19 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   const f = useWindowDimensions();
   const mise = useLayout();
   const insets = useSafeAreaInsets();
+  const reduce = useReduceMotion();
   const [index, setIndex] = useState(0);
+  const [hauteur, setHauteur] = useState(0);
   const ref = useRef<ScrollView>(null);
   const largeur = Math.min(f.width, mise.coquille);
-  const aller = (i: number) => { setIndex(i); ref.current?.scrollTo({ x: i * largeur, animated: true }); haptic.select(); };
+  const aller = (i: number) => { setIndex(i); ref.current?.scrollTo({ x: i * largeur, animated: !reduce }); haptic.select(); };
   const dernier = index === SLIDES.length - 1;
   return <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + 16 }]}>
     <View style={{ alignItems: 'flex-end', paddingHorizontal: 20, minHeight: 48, justifyContent: 'center' }}>
-      {!dernier ? <Pressable accessibilityRole="button" onPress={onDone} hitSlop={10} style={{ minHeight: 44, justifyContent: 'center' }}><T v="small" color={colors.gold}>Passer</T></Pressable> : null}</View>
-    <ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ flex: 1, alignSelf: 'center', width: largeur }} contentContainerStyle={{ flexGrow: 1 }}
+      {!dernier ? <Pressable accessibilityRole="button" onPress={onDone} style={{ minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' }}><T v="small" color={colors.gold}>Passer</T></Pressable> : null}</View>
+    <ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ flex: 1, alignSelf: 'center', width: largeur }} contentContainerStyle={{ flexGrow: 1 }} tabIndex={0} onLayout={e => setHauteur(e.nativeEvent.layout.height)}
       onMomentumScrollEnd={e => setIndex(Math.round(e.nativeEvent.contentOffset.x / largeur))}>
-      {SLIDES.map((s, i) => <View key={i} style={{ width: largeur, paddingHorizontal: 32, alignItems: 'center', justifyContent: 'center', gap: 18 }} accessible accessibilityLabel={`${s.title}. ${s.text}. Page ${i + 1} sur ${SLIDES.length}`}>
+      {SLIDES.map((s, i) => <View key={i} style={{ width: largeur, minHeight: hauteur, paddingHorizontal: 32, alignItems: 'center', justifyContent: 'center', gap: 18 }} accessible accessibilityLabel={`${s.title}. ${s.text}. Page ${i + 1} sur ${SLIDES.length}`}>
         <View style={styles.badge}><Icon name={s.icon} size={44} color={colors.gold} /></View>
         <T v="h1" header style={{ textAlign: 'center' }}>{s.title}</T><T style={{ textAlign: 'center' }}>{s.text}</T></View>)}
     </ScrollView>

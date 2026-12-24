@@ -16,6 +16,8 @@ const MESSAGES: Record<string, string> = {
   not_found: 'Cet élément est introuvable.',
   unauthorized: 'Votre session a expiré. Reconnectez-vous.',
   market_unavailable: 'La boutique est momentanément indisponible.',
+  forbidden: 'Vous n’avez pas accès à cette page.',
+  limit_unavailable: 'Le service est momentanément indisponible. Réessayez dans un instant.',
   offline: 'Connexion interrompue. Vérifiez votre réseau et réessayez.',
   insecure_base: 'La boutique est momentanément indisponible.',
   invalid_response: 'Réponse inattendue du service. Réessayez.',
@@ -35,7 +37,7 @@ const MESSAGES: Record<string, string> = {
 const LOCAL_FIRST = new Set([
   'invalid_credentials', 'email_not_verified', 'too_many_attempts', 'code_invalid', 'code_expired', 'code_locked', 'weak_password',
   'terms_required', 'invalid_phone', 'invalid_address', 'address_limit', 'not_found', 'unauthorized', 'offline', 'insecure_base',
-  'invalid_response', 'idempotency_key_reused', 'invalid_device', 'invalid_amount', 'market_unavailable',
+  'invalid_response', 'idempotency_key_reused', 'invalid_device', 'invalid_amount', 'market_unavailable', 'forbidden',
 ]);
 
 export function errorMessage(error: unknown, fallback = 'Un souci est survenu. Réessayez dans un instant.') {
@@ -43,6 +45,9 @@ export function errorMessage(error: unknown, fallback = 'Un souci est survenu. R
   if (LOCAL_FIRST.has(error.code)) return MESSAGES[error.code] ?? fallback;
   if (error.message && error.message !== error.code) return error.message;
   if (MESSAGES[error.code]) return MESSAGES[error.code];
+  if (error.status === 401) return MESSAGES.unauthorized;
+  if (error.status === 403) return MESSAGES.forbidden;
+  if (error.status === 429) return MESSAGES.too_many_attempts;
   if (error.status >= 500) return 'Le service est momentanément indisponible. Réessayez dans un instant.';
   return fallback;
 }
@@ -54,4 +59,20 @@ export function fieldErrors(error: unknown, map: Record<string, string> = {}): R
   const noms = error.fields.length ? error.fields : Object.keys(error.details);
   for (const f of noms) sortie[map[f] ?? f] = MESSAGES[error.code] ?? error.details[f] ?? errorMessage(error);
   return sortie;
+}
+
+export type EtatErreur = { titre: string; texte: string; icone: 'wifioff' | 'lock' | 'clock' | 'info' | 'search'; action: 'reessayer' | 'connexion' | null };
+
+const duree = (s: number) => s < 60 ? `${s} seconde${s > 1 ? 's' : ''}` : `${Math.ceil(s / 60)} minute${s > 60 ? 's' : ''}`;
+
+/** Écran d'erreur : ce qui s'est passé et ce que la personne peut faire. Le code technique n'apparaît jamais. */
+export function etatErreur(error: unknown): EtatErreur {
+  const e = error instanceof ApiError ? error : new ApiError(500, 'error');
+  if (e.offline || e.status === 0) return { titre: 'Connexion interrompue', texte: 'Vérifiez votre réseau, puis réessayez. Votre sac est conservé.', icone: 'wifioff', action: 'reessayer' };
+  if (e.status === 401) return { titre: 'Session expirée', texte: 'Reconnectez-vous pour retrouver cette page.', icone: 'lock', action: 'connexion' };
+  if (e.status === 403) return { titre: 'Accès refusé', texte: errorMessage(e), icone: 'lock', action: null };
+  if (e.status === 404) return { titre: 'Page introuvable', texte: 'Cet élément n’existe plus ou n’est plus proposé.', icone: 'search', action: null };
+  if (e.status === 429) return { titre: 'Trop de demandes', texte: `Patientez ${e.retryAfter ? duree(e.retryAfter) : 'quelques minutes'} avant de réessayer.`, icone: 'clock', action: 'reessayer' };
+  if (e.status >= 500) return { titre: 'Service indisponible', texte: `Réessayez dans ${e.retryAfter ? duree(e.retryAfter) : 'un instant'}. Votre sac est conservé.`, icone: 'clock', action: 'reessayer' };
+  return { titre: 'Un souci est survenu', texte: errorMessage(e), icone: 'info', action: 'reessayer' };
 }

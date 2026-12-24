@@ -13,7 +13,7 @@ import { useSession } from '../state/session';
 import { Action, colors, Icon } from '../theme';
 import type { OrderDetail, OrderSummary, PaymentStatus, SupportType } from '../types';
 import { EmptyState, Query, SkeletonList, useConfirm, useToast } from '../ui/feedback';
-import { Badge, Card, Chip, Field, Group, Line, Row, Screen, Section, Stars, T } from '../ui/kit';
+import { Badge, Card, Chip, Choix, Field, Group, Line, Row, Screen, Section, Stars, T } from '../ui/kit';
 import { Stepper } from '../ui/product';
 
 const PAIEMENT: Record<PaymentStatus, { label: string; tone: 'gold' | 'ok' | 'error' | 'muted' }> = {
@@ -38,7 +38,7 @@ export function OrdersScreen({ navigation }: Props<'Orders'>) {
   useEffect(() => { if (status !== 'member') void readTracked().then(setInvite); }, [status]);
 
   if (status !== 'member') return <Screen>
-    <T v="h1" header>Suivi de commande</T>
+    <T v="h1" header>Suivre une commande</T>
     {invite.length ? <Group>{invite.map((o, i) => <Row key={o.id} icon="receipt" title={o.reference} subtitle={dateFr(new Date(o.savedAt).toISOString())} value={fcfa(o.amount)}
       onPress={() => navigation.navigate('Payment', { order: { id: o.id, reference: o.reference, token: o.token, status: 'pending', amount: o.amount, currency: 'XAF' }, kind: 'order' })} last={i === invite.length - 1} />)}</Group>
       : <EmptyState icon="receipt" title="Aucune commande suivie sur cet appareil" text="Connectez-vous pour retrouver toutes vos commandes, vos reçus et vos retours." />}
@@ -170,13 +170,13 @@ export function ReturnScreen({ route, navigation }: Props<'Return'>) {
     <T v="h1" header>Retour ou échange</T>
     <Query q={q}>
       {d => <>
-        <View style={{ flexDirection: 'row', gap: 8 }}><Chip label="Retour" selected={type === 'retour'} onPress={() => setType('retour')} /><Chip label="Échange" selected={type === 'echange'} onPress={() => setType('echange')} /></View>
+        <Choix label="Type de demande"><Chip label="Retour" selected={type === 'retour'} onPress={() => setType('retour')} /><Chip label="Échange" selected={type === 'echange'} onPress={() => setType('echange')} /></Choix>
         <Section title="Articles concernés">{d.lines.filter(l => l.returnableQuantity > 0).map(l => <Card key={l.sku}>
           <T v="h3">{l.name}</T><T v="small">{l.label} · {l.returnableQuantity} retournable{l.returnableQuantity > 1 ? 's' : ''}</T>
           <Stepper value={qty[l.sku] ?? 0} min={0} max={l.returnableQuantity} label={l.name} onChange={n => setQty(s => ({ ...s, [l.sku]: n }))} /></Card>)}
           {!d.lines.some(l => l.returnableQuantity > 0) ? <T>Tous les articles de cette commande ont déjà fait l’objet d’une demande.</T> : null}</Section>
-        <Section title="Motif"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {d.returnReasons.map(m => <Chip key={m.code} label={m.label} selected={reason === m.code} onPress={() => setReason(m.code)} />)}</View></Section>
+        <Section title="Motif"><Choix label="Motif du retour">
+          {d.returnReasons.map(m => <Chip key={m.code} label={m.label} selected={reason === m.code} onPress={() => setReason(m.code)} />)}</Choix></Section>
         <Field label="Commentaire (facultatif)" value={message} onChangeText={setMessage} multiline maxLength={1000} />
         {error ? <T color={colors.error} accessibilityLiveRegion="polite">{error}</T> : null}
         <T v="small">Notre équipe vous répond sous 24 heures ouvrées. Aucun remboursement n’est déclenché automatiquement.</T>
@@ -209,7 +209,7 @@ export function SupportScreen({ route, navigation }: Props<'Support'>) {
   return <Screen footer={<><Action busy={busy} onPress={() => void envoyer()}>Envoyer</Action><Action quiet disabled={busy} onPress={() => void demandeRemboursement()}>Demander un remboursement</Action></>}>
     <T v="h1" header>Besoin d’aide ?</T>
     <T>Commande {reference}. Choisissez le sujet puis décrivez la situation.</T>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{types.map(t => <Chip key={t.key} label={t.label} selected={type === t.key} onPress={() => setType(t.key)} />)}</View>
+    <Choix label="Sujet">{types.map(t => <Chip key={t.key} label={t.label} selected={type === t.key} onPress={() => setType(t.key)} />)}</Choix>
     <Field label="Votre message" value={message} onChangeText={setMessage} multiline maxLength={1000} error={error} />
     <T v="small">Réponse sous 24 heures ouvrées. Les remboursements sont traités manuellement et tracés.</T>
   </Screen>;
@@ -232,9 +232,9 @@ export function ReviewScreen({ route, navigation }: Props<'Review'>) {
   };
   return <Screen footer={<Action busy={busy} onPress={() => void envoyer()}>Publier mon avis</Action>}>
     <T v="h1" header>Votre avis</T><T>{name}</T>
-    <View style={{ flexDirection: 'row', gap: 4 }} accessibilityRole="radiogroup">
-      {[1, 2, 3, 4, 5].map(n => <Pressable key={n} accessibilityRole="radio" accessibilityState={{ selected: rating === n }} accessibilityLabel={`${n} étoile${n > 1 ? 's' : ''}`}
-        hitSlop={4} onPress={() => { setRating(n); haptic.select(); }} style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ flexDirection: 'row', gap: 4 }} accessibilityRole="radiogroup" accessibilityLabel="Votre note">
+      {[1, 2, 3, 4, 5].map(n => <Pressable key={n} accessibilityRole="radio" aria-checked={rating === n} accessibilityLabel={`${n} étoile${n > 1 ? 's' : ''}`}
+        onPress={() => { setRating(n); haptic.select(); }} style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="star" size={34} color={colors.gold} filled={n <= rating} /></Pressable>)}</View>
     <Field label="Titre (facultatif)" value={title} onChangeText={setTitle} maxLength={80} />
     <Field label="Votre avis" value={text} onChangeText={setText} multiline maxLength={1500} />
