@@ -1,10 +1,10 @@
-{% load i18n %}<form method="post" class="liste-champs" data-passkey="{{ operation }}" data-options="{{ options }}"
+{% load i18n %}<form method="post" class="nw-gw__form" data-passkey="{{ operation }}" data-options="{{ options }}"
   data-attente="{% translate 'Suivez les indications de votre appareil…' %}"
   data-echec="{% translate 'Opération annulée ou refusée par votre appareil. Réessayez.' %}"
   data-doublon="{% translate 'Cet appareil possède déjà une passkey pour ce compte.' %}"
   data-indisponible="{% translate 'Ce navigateur ne prend pas en charge les passkeys.' %}">
   {% csrf_token %}<input type="hidden" name="passkey">
-  {% if operation == "enrolement" %}<div class="champ"><label for="passkey-nom">{% translate "Nom de cette passkey" %}</label><input id="passkey-nom" class="saisie" name="nom" maxlength="64" autocomplete="off" placeholder="{% translate 'Ordinateur du bureau, clé de sécurité…' %}"></div>{% endif %}
-  <button class="btn btn--bloc" type="submit">{{ libelle }}</button>
-  <p class="petit texte-sourdine" role="status" data-passkey-etat></p>
+  {% if operation == "enrolement" %}<div class="nv-champ"><label for="passkey-nom">{% translate "Nom de cette passkey" %}</label><input id="passkey-nom" class="nv-saisie" name="nom" maxlength="64" autocomplete="off" placeholder="{% translate 'Ordinateur du bureau, clé de sécurité…' %}"></div>{% endif %}
+  <button class="nv-btn nv-btn--or nv-btn--large" type="submit">{{ libelle }}</button>
+  <p class="nv-discret" role="status" data-passkey-etat></p>
 </form>

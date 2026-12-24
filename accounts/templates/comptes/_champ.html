@@ -1,6 +1,6 @@
-<div class="champ">
-  <label for="{{ champ.id_for_label }}">{{ champ.label }}</label>
-  {% if champ.help_text %}<span class="aide" id="{{ champ.auto_id }}_helptext">{{ champ.help_text }}</span>{% endif %}
-  {{ champ }}
-  {% for e in champ.errors %}<p class="erreur-champ" id="{{ champ.auto_id }}_erreur" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ e }}</p>{% endfor %}
+{% load i18n %}<div class="nv-champ">
+  <label for="{{ champ.id_for_label }}"><svg class="ico-nv" aria-hidden="true"><use href="#{% if champ.name == 'username' %}w-courriel{% elif champ.name == 'jeton' %}e-ecu{% elif champ.field.widget.input_type == 'password' %}i-cadenas{% else %}i-utilisateur{% endif %}"/></svg>{{ champ.label }}</label>
+  {% if champ.help_text %}<span class="nv-champ__aide" id="{{ champ.auto_id }}_helptext">{{ champ.help_text }}</span>{% endif %}
+  {% if champ.field.widget.input_type == 'password' %}<span class="nv-secret" data-nv-voir="{% translate 'Afficher le mot de passe' %}">{{ champ }}</span>{% else %}{{ champ }}{% endif %}
+  {% for e in champ.errors %}<p class="nv-champ__erreur" id="{{ champ.auto_id }}_erreur" role="alert"><svg class="ico-nv" aria-hidden="true"><use href="#i-alerte"/></svg>{{ e }}</p>{% endfor %}
 </div>

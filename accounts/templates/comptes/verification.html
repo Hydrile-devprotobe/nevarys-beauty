@@ -1,14 +1,14 @@
 {% extends "comptes/base.html" %}{% load i18n static %}
 {% block titre %}{% translate "Vérification en deux étapes" %}{% endblock %}
+{% block entete %}<h1>{% translate "Vérification en deux étapes" %}</h1><p>{% if options %}{% translate "Confirmez votre identité avec votre passkey." %}{% else %}{% translate "Saisissez le code à 6 chiffres affiché par votre application d’authentification." %}{% endif %}</p>{% endblock %}
 {% block carte %}
-<div><h1>{% translate "Vérification en deux étapes" %}</h1><p class="petit texte-sourdine">{% if options %}{% translate "Confirmez votre identité avec votre passkey." %}{% else %}{% translate "Saisissez le code à 6 chiffres affiché par votre application d’authentification." %}{% endif %}</p></div>
 {% if options %}{% translate "Utiliser ma passkey" as libelle %}{% include "comptes/_passkey.html" with operation="verification" %}{% endif %}
-<form method="post" class="liste-champs" novalidate>
+<form method="post" class="nw-gw__form" novalidate>
   {% csrf_token %}
   {% include "comptes/_champ.html" with champ=form.jeton %}
-  <button class="btn btn--bloc{% if options %} btn--discret{% endif %}" type="submit">{% if options %}{% translate "Vérifier avec un code" %}{% else %}{% translate "Vérifier" %}{% endif %}</button>
+  <button class="nv-btn nv-btn--large{% if not options %} nv-btn--or{% endif %}" type="submit">{% if options %}{% translate "Vérifier avec un code" %}{% else %}{% translate "Vérifier" %}{% endif %}</button>
 </form>
-<p class="tres-petit texte-sourdine">{% if passkey_exigee %}{% translate "Votre rôle exige votre passkey. Passkey perdue : un code de secours permet d’en enregistrer une nouvelle. Sans code de secours, deux personnes habilitées rétablissent votre accès." %}{% else %}{% translate "Téléphone perdu : utilisez un code de secours. Sans code de secours, la Direction réinitialise votre second facteur après vérification de votre identité." %}{% endif %}</p>
-<form method="post" action="{% url 'comptes:deconnexion' %}">{% csrf_token %}<button class="btn btn--lien" type="submit">{% translate "Annuler et se déconnecter" %}</button></form>
+<p class="nv-discret">{% if passkey_exigee %}{% translate "Votre rôle exige votre passkey. Passkey perdue : un code de secours permet d’en enregistrer une nouvelle. Sans code de secours, deux personnes habilitées rétablissent votre accès." %}{% else %}{% translate "Téléphone perdu : utilisez un code de secours. Sans code de secours, la Direction réinitialise votre second facteur après vérification de votre identité." %}{% endif %}</p>
+<form method="post" action="{% url 'comptes:deconnexion' %}">{% csrf_token %}<button class="nv-lien" type="submit">{% translate "Annuler et se déconnecter" %}</button></form>
 {% if options %}<script src="{% static 'js/passkeys.js' %}" defer></script>{% endif %}
 {% endblock %}

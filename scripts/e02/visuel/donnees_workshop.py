@@ -12,7 +12,10 @@ from datetime import timedelta
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
+from accounts import equipe as gestion
 from accounts import mfa
+from accounts.models import Invitation
+from accounts.tests.outils import creer_compte
 from affiliation import comptes as comptes_affilies
 from affiliation import cycle
 from affiliation.models import Affilie, ParametresAffiliation, SecondFacteurAffilie
@@ -162,6 +165,24 @@ if not Affilie.objects.filter(nom_affiche="Marie N.").exists():
             ledger.traiter_commande(commande.pk, maintenant=quand + timedelta(hours=1))
             ledger.traiter_commande(commande.pk, maintenant=maintenant)
     ParametresAffiliation.objects.filter(pk=reglages.pk).update(candidatures_ouvertes=ouvertes)
+# --- W08 : une équipe fictive aux rôles variés, une invitation en attente, des connexions récentes ------------------
+EQUIPE = [  # courriel fictif, prénom, nom, rôle, jours depuis la dernière connexion (None : jamais)
+    ("direction2.visuel@nevarys.test", "Paul", "Essomba", "Direction", 1),
+    ("enrole@nevarys.test", "Ruth", "Mbarga", "Direction", None),
+    ("finance.visuel@nevarys.test", "Serge", "Kamga", "Finance", 0),
+    ("finance2.visuel@nevarys.test", "Carine", "Fotso", "Finance", 3),
+    ("catalogue.visuel@nevarys.test", "Linda", "Atangana", "Catalogue et Communication", 1),
+    ("logistique.visuel@nevarys.test", "Moussa", "Hamadou", "Logistique", 0),
+    ("ventes.visuel@nevarys.test", "Diane", "Ebollo", "Ventes et centre d'appels", 2),
+    ("lecture.visuel@nevarys.test", "Yves", "Njoya", "Lecture seule", 9),
+]
+for courriel, prenom, nom, role, depuis in EQUIPE:
+    membre = User.objects.filter(email=courriel).first() or creer_compte(email=courriel, role=role)
+    membre.first_name, membre.last_name = prenom, nom
+    membre.last_login = None if depuis is None else maintenant - timedelta(days=depuis, minutes=len(courriel) * 7)
+    membre.save(update_fields=["first_name", "last_name", "last_login"])
+if not Invitation.objects.filter(acceptee_le=None, revoquee_le=None, expire_le__gt=maintenant).exists():
+    gestion.inviter(acteur=direction, email=f"invitation.{maintenant:%j}@nevarys.test", roles=["Logistique"])
 if mfa.codes_restants(direction) < 3:
     mfa.creer_codes_secours(direction)  # valeurs ni affichées ni conservées : état d'un compte ordinaire
 n = Commande.objects.filter(telephone__startswith=TELEPHONES).count()

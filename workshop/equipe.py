@@ -9,8 +9,10 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
+from django.core.paginator import Paginator
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _l
 from django.views.decorators.http import require_http_methods, require_POST
@@ -22,7 +24,9 @@ from accounts.roles import NOMS, PERMISSIONS, ROLES, ROLES_SANS_WORKSHOP, ROLES_
 from catalog.models import Categorie
 from operations.models import AuditEvent, journaliser
 
+from . import pilotage_equipe as ecran
 from .catalogue import permission
+from .pilotage import adresse, filtre
 
 ACTIONS_SECURITE = [
     AuditEvent.Action.CONNEXION,
@@ -42,23 +46,87 @@ PERMISSIONS_RESA = [
 ]
 
 
+MEMBRES_PAR_PAGE = 6
+FILTRES = ("role", "statut", "facteur", "q")
+
+
+def _onglets(request):
+    droit = request.user.has_perm
+    return [
+        o
+        for o, ok in (
+            (
+                {"url": reverse("workshop:securite"), "titre": _("Utilisateurs"), "symbole": "e-groupe", "actif": True},
+                1,
+            ),
+            ({"url": "#t-roles", "titre": _("Rôles"), "symbole": "e-calque"}, 1),
+            ({"url": "#t-permissions", "titre": _("Permissions"), "symbole": "e-ecu"}, 1),
+            (
+                {"url": reverse("workshop:supervision"), "titre": _("Sécurité"), "symbole": "i-cadenas"},
+                droit("accounts.voir_supervision"),
+            ),
+            (
+                {"url": reverse("workshop:reglages"), "titre": _("Paramètres"), "symbole": "i-reglages"},
+                droit("accounts.gerer_reglages"),
+            ),
+        )
+        if ok
+    ]
+
+
+def _filtres(request):
+    facteurs = [("sans", _("À compléter")), ("avec", _("Actif"))]
+    return [
+        filtre(request, FILTRES, "role", _("Rôle"), "e-calque", [(n, n) for n in NOMS], _("Tous")),
+        filtre(
+            request,
+            FILTRES,
+            "statut",
+            _("Statut"),
+            "i-ok",
+            [(cle, titre) for cle, (_etat, _symbole, titre) in ecran.STATUTS.items()],
+            _("Tous"),
+        ),
+        filtre(request, FILTRES, "facteur", _("Second facteur"), "e-ecu", facteurs, _("Tous")),
+    ]
+
+
+def _retenir(equipe, g):
+    """Filtres de la liste, appliqués en mémoire : l'équipe est petite et déjà lue pour les indicateurs."""
+    if g.get("role"):
+        equipe = [m for m in equipe if g["role"] in m["roles"]]
+    if g.get("statut"):
+        equipe = [m for m in equipe if m["cle"] == g["statut"]]
+    if g.get("facteur") in ("avec", "sans"):
+        complet = g["facteur"] == "avec"
+        equipe = [m for m in equipe if (m["mfa"] and not m["passkey_due"]) == complet]
+    terme = " ".join(g.get("q", "").split())[:60].casefold()
+    if terme:
+        equipe = [m for m in equipe if terme in f"{m['nom']} {m['user'].email} {' '.join(m['roles'])}".casefold()]
+    return equipe
+
+
+def _compte_gere(request, equipe):
+    """Fiche de gestion ouverte par ?compte=… ; jamais son propre compte (il se gère dans le profil)."""
+    m = next((m for m in equipe if str(m["user"].pk) == request.GET.get("compte")), None)
+    if m is None:
+        return None
+    u = m["user"]
+    return m | {
+        "soi": u == request.user,
+        "codes": mfa.codes_restants(u),
+        "passkeys": passkeys.de(u).count(),
+        "recuperation": gestion.demande_recuperation(u) if passkeys.recuperation_a_deux(u) else None,
+    }
+
+
 @require_http_methods(["GET"])
 @permission("accounts.gerer_equipe")
 def securite(request):
-    User = get_user_model()
-    membres = [
-        {
-            "user": u,
-            "roles": [g.name for g in u.groups.all()],
-            "statut": gestion.statut_membre(u),
-            "mfa": mfa.a_mfa_actif(u),
-            "codes": mfa.codes_restants(u),
-            "passkeys": passkeys.de(u).count(),
-            "passkey_exigee": passkeys.exigee(u),
-            "recuperation": gestion.demande_recuperation(u) if passkeys.recuperation_a_deux(u) else None,
-        }
-        for u in User.objects.filter(is_staff=True).prefetch_related("groups").order_by("-is_active", "email")
-    ]
+    equipe = ecran.comptes()
+    demandes = ecran.recuperations()
+    base = reverse("workshop:securite")
+    page = Paginator(_retenir(equipe, request.GET), MEMBRES_PAR_PAGE).get_page(request.GET.get("page"))
     matrice = [
         {"code": code, "libelle": libelle, "roles": [("accounts", code) in ROLES[n] for n in NOMS]}
         for code, libelle in PERMISSIONS
@@ -66,14 +134,36 @@ def securite(request):
         {"code": code, "libelle": libelle, "roles": [(app, code) in ROLES[n] for n in NOMS]}
         for app, code, libelle in PERMISSIONS_RESA
     ]
-    evenements = AuditEvent.objects.filter(action__in=ACTIONS_SECURITE).order_by("-cree_le")[:25]
+    evenements = AuditEvent.objects.filter(action__in=ACTIONS_SECURITE).select_related("acteur").order_by("-cree_le")
     return render(
         request,
         "workshop/equipe/securite.html",
         {
             "actif": "securite",
-            "membres": membres,
-            "roles": NOMS,
+            "kpis": ecran.kpis(equipe, demandes, {"alertes": f"{base}?facteur=sans#t-membres"}),
+            "onglets": _onglets(request),
+            "page": page,
+            "filtres": _filtres(request),
+            "parametres": adresse(request, FILTRES).removeprefix("?"),
+            "conserves": [(c, request.GET[c]) for c in FILTRES if c != "q" and request.GET.get(c)],
+            "recherche": request.GET.get("q", "")[:60],
+            "gere": _compte_gere(request, equipe),
+            "inviter": "inviter" in request.GET,
+            "roles_cles": ecran.apercu_roles(),
+            "domaines": [titre for titre, _code in ecran.DOMAINES],
+            "demandes": demandes,
+            "niveau": ecran.protections(equipe) if request.user.has_perm("accounts.voir_supervision") else None,
+            "actions": [
+                {"url": f"{base}?inviter=1#t-membres", "symbole": "e-groupe", "libelle": _("Inviter un collaborateur")},
+                {"url": "#t-permissions", "symbole": "e-calque", "libelle": _("Consulter les droits")},
+                {
+                    "url": f"{base}?facteur=avec#t-membres",
+                    "symbole": "e-ecu",
+                    "libelle": _("Réinitialiser un second facteur"),
+                },
+                {"url": "#t-journal", "symbole": "e-document", "libelle": _("Lire le journal")},
+            ],
+            "colonnes": NOMS,
             "roles_attribuables": [*NOMS, *ROLES_SANS_WORKSHOP],
             "roles_sensibles": ROLES_SENSIBLES,
             "est_direction": "Direction" in roles_de(request.user),
@@ -81,7 +171,7 @@ def securite(request):
             .select_related("cree_par")
             .order_by("-cree_le")[:50],
             "matrice": matrice,
-            "evenements": evenements,
+            "evenements": evenements[:25],
             "mfa_obligatoire": settings.NEVARYS_MFA_OBLIGATOIRE,
             "passkey_obligatoire": passkeys.exigence_active(),
         },

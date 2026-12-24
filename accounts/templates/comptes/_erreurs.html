@@ -1,1 +1,1 @@
-{% load i18n %}{% if form.non_field_errors %}<div class="avis avis--erreur" role="alert" tabindex="-1" id="resume-erreurs">{% include "includes/icone.html" with nom="alerte" %}<div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>{% endif %}
+{% load i18n %}{% if form.non_field_errors %}<div class="nv-avis" data-etat="erreur" role="alert" tabindex="-1" id="resume-erreurs"><svg class="ico-nv" aria-hidden="true"><use href="#i-alerte"/></svg><div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>{% endif %}

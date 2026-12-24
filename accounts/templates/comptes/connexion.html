@@ -1,14 +1,19 @@
 {% extends "comptes/base.html" %}{% load i18n %}
+{% block entete %}<h1>{% translate "Authentification" %}</h1><p>{% translate "Accédez au Workshop NÉVARYS" %}</p>{% endblock %}
 {% block carte %}
-<div><h1>{% translate "Connexion" %}</h1><p class="petit texte-sourdine">{% translate "Accès réservé à l’équipe NÉVARYS. Deuxième étape : code de votre application d’authentification." %}</p></div>
-{% if session_expiree %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="horloge" %}<div>{% translate "Votre session a expiré ou vous n’êtes pas connecté : reconnectez-vous pour revenir à la page demandée." %}</div></div>{% endif %}
-<form method="post" class="liste-champs" novalidate>
-  {% csrf_token %}
-  {% include "comptes/_erreurs.html" %}
+{% if session_expiree %}<div class="nv-avis" data-etat="attente" role="status"><svg class="ico-nv" aria-hidden="true"><use href="#i-horloge"/></svg><div>{% translate "Votre session a expiré ou vous n’êtes pas connecté : reconnectez-vous pour revenir à la page demandée." %}</div></div>{% endif %}
+{% include "comptes/_erreurs.html" %}
+<form method="post" class="nw-gw__form" novalidate>
+  {% csrf_token %}<div class="nw-gw__champs">
   {% include "comptes/_champ.html" with champ=form.username %}
   {% include "comptes/_champ.html" with champ=form.password %}
+  <div class="nv-champ nw-gw__suite"><p><svg class="ico-nv" aria-hidden="true"><use href="#e-ecu"/></svg>{% translate "Étape suivante" %}</p><p>{% translate "Votre passkey ou votre code à 6 chiffres" %}</p></div></div>
   <input type="hidden" name="next" value="{{ next }}">
-  <button class="btn btn--bloc" type="submit">{% translate "Continuer" %}</button>
+  <p class="nw-gw__duree"><svg class="ico-nv" aria-hidden="true"><use href="#i-horloge"/></svg>{% blocktranslate count n=heures_session %}Session d’une heure au plus, sans appareil mémorisé{% plural %}Session de {{ n }} h au plus, sans appareil mémorisé{% endblocktranslate %}</p>
+  <button class="nv-btn nv-btn--or nw-gw__valider" type="submit">{% translate "Se connecter" %}<svg class="ico-nv" aria-hidden="true"><use href="#e-fleche"/></svg></button>
 </form>
-<p class="tres-petit texte-sourdine">{% translate "Après 5 échecs, la connexion est suspendue 15 minutes. Mot de passe oublié : demandez une réinitialisation à la Direction." %}</p>
+<div class="nw-gw__aides">
+<details name="aide" data-fermeture><summary><svg class="ico-nv" aria-hidden="true"><use href="#w-cle"/></svg>{% translate "Code de secours" %}</summary><p>{% translate "Téléphone perdu : saisissez votre mot de passe, puis un code de secours à la place du code à 6 chiffres. Chaque code sert une seule fois." %}</p></details>
+<details name="aide" data-fermeture><summary><svg class="ico-nv" aria-hidden="true"><use href="#i-telephone"/></svg>{% translate "Premier accès" %}</summary><p>{% translate "À votre première connexion, WORKSHOP vous guide pour activer votre second facteur. Préparez une application d’authentification sur votre téléphone." %}</p></details>
+<details name="aide" data-fermeture><summary><svg class="ico-nv" aria-hidden="true"><use href="#w-aide"/></svg>{% translate "Aide d’accès" %}</summary><p>{% translate "Après 5 échecs, la connexion est suspendue 15 minutes. Mot de passe oublié : demandez une réinitialisation à la Direction." %}</p></details></div>
 {% endblock %}

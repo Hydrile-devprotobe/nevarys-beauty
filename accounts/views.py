@@ -63,7 +63,16 @@ def connexion(request):
         return _etape_mfa(request)
     # Arrivée depuis une page protégée (session expirée ou absente) : message explicite (W006).
     expiree = request.method == "GET" and bool(suivant)
-    return render(request, "comptes/connexion.html", {"form": form, "next": suivant or "", "session_expiree": expiree})
+    return render(
+        request,
+        "comptes/connexion.html",
+        {
+            "form": form,
+            "next": suivant or "",
+            "session_expiree": expiree,
+            "heures_session": max(1, settings.SESSION_COOKIE_AGE // 3600),
+        },
+    )
 
 
 def _exiger_premiere_etape(request):

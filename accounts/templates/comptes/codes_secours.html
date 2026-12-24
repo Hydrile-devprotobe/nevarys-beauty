@@ -1,9 +1,8 @@
 {% extends "comptes/base.html" %}{% load i18n %}
 {% block titre %}{% translate "Codes de secours" %}{% endblock %}
+{% block entete %}<h1>{% translate "Vos codes de secours" %}</h1><p>{% translate "Chaque code fonctionne une seule fois si vous n’avez plus votre téléphone. Ils ne seront plus affichés : notez-les et rangez-les hors de votre téléphone." %}</p>{% endblock %}
 {% block carte %}
-<div><h1>{% translate "Vos codes de secours" %}</h1>
-<p class="petit">{% translate "Chaque code fonctionne une seule fois si vous n’avez plus votre téléphone. Ils ne seront plus affichés : notez-les et rangez-les hors de votre téléphone." %}</p></div>
-{% if premier %}<div class="avis avis--ok" role="status">{% include "includes/icone.html" with nom="ok" %}<div>{% translate "Second facteur activé." %}</div></div>{% endif %}
+{% if premier %}<div class="nv-avis" data-etat="ok" role="status"><svg class="ico-nv" aria-hidden="true"><use href="#i-ok"/></svg><div>{% translate "Second facteur activé." %}</div></div>{% endif %}
 <ul class="codes-secours" aria-label="{% translate 'Codes de secours' %}">{% for c in codes %}<li>{{ c }}</li>{% endfor %}</ul>
-<a class="btn btn--bloc" href="{% url 'workshop:tableau' %}">{% translate "J’ai conservé mes codes" %}</a>
+<a class="nv-btn nv-btn--or nv-btn--large" href="{% url 'workshop:tableau' %}">{% translate "J’ai conservé mes codes" %}</a>
 {% endblock %}

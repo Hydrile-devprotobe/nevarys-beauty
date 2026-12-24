@@ -73,6 +73,26 @@
     });
   };
 
-  const demarrer = () => { toasts(); squelettes(); panneaux(); };
+  /* Mot de passe : bouton « afficher », ajouté seulement si le script tourne ; le champ reste masqué par défaut. */
+  const secrets = () => {
+    document.querySelectorAll("[data-nv-voir]").forEach((bloc) => {
+      const champ = bloc.querySelector("input");
+      const bouton = document.createElement("button");
+      const ns = document.querySelector("svg").namespaceURI;
+      const icone = document.createElementNS(ns, "svg"), trace = document.createElementNS(ns, "use");
+      icone.setAttribute("class", "ico-nv"); icone.setAttribute("aria-hidden", "true"); trace.setAttribute("href", "#i-oeil");
+      icone.append(trace);
+      bouton.type = "button"; bouton.className = "nv-secret__voir";
+      bouton.setAttribute("aria-label", bloc.dataset.nvVoir); bouton.setAttribute("aria-pressed", "false");
+      bouton.append(icone); bloc.append(bouton);
+      bouton.addEventListener("click", () => {
+        const visible = champ.type === "password";
+        champ.type = visible ? "text" : "password";
+        bouton.setAttribute("aria-pressed", String(visible));
+      });
+    });
+  };
+
+  const demarrer = () => { toasts(); squelettes(); panneaux(); secrets(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();
 })();

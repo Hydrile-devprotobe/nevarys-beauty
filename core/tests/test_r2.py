@@ -14,7 +14,7 @@ from affiliation.tests.outils import MDP, actif, ouvrir
 
 RACINE = Path(__file__).resolve().parents[2]
 CSS_FEUILLES = [
-    RACINE / "static" / "css" / n for n in ("nb.css", "nb-catalogue.css", "nb-parcours.css", "nv3-w.css", "nv4.css")
+    RACINE / "static" / "css" / n for n in ("nb.css", "nb-catalogue.css", "nb-parcours.css", "nw-acces.css", "nv4.css")
 ]
 JS = RACINE / "static" / "js" / "nb.js"
 PREFIXES = (
@@ -139,7 +139,7 @@ class ThemesParRoute(TestCase):
     def test_feuille_et_script_charges_sur_beauty_seulement_pour_les_superpositions(self):
         self.assertContains(client_beauty().get("/boutique/"), "js/nb.js")
         self.assertNotContains(client_workshop().get("/comptes/connexion/"), "js/nb.js")
-        self.assertContains(client_workshop().get("/comptes/connexion/"), "css/nv3-w.css")
+        self.assertContains(client_workshop().get("/comptes/connexion/"), "css/nw-acces.css")
 
 
 class SuperpositionsRepliSansJs(TestCase):
