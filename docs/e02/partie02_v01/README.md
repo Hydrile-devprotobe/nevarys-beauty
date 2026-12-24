@@ -6,7 +6,7 @@ Phases autorisées : D, E, F, G, H, I, J. Phase K, partie 03 et lot E03 : interd
 | Fichier | Rôle |
 |---|---|
 | `CRITERES_FIGES.csv` | 181 sous-critères, poids, seuils des coefficients 1 et 0,5, preuve attendue. Figés avant tout code. |
-| `MATRICE_24.csv` | 24 maquettes : empreinte, dimensions, route réelle, rôle, état, mesures de départ, statut. |
+| `MATRICE_24.csv` | 24 maquettes : empreinte, dimensions, route réelle, rôle, état, mesures avant et après, zones en place, écarts, statut. |
 | `ECARTS_ET_ARBITRAGES.csv` | Écarts constatés et décisions demandées au propriétaire. |
 | `COMPOSANTS.csv` | 33 composants : usage, clavier, équivalent mobile. Généré par `scripts/jetons/fiches.py`. |
 | `INVENTAIRE_MOTION.csv` | Chaque animation web, sa durée, sa courbe et son repli. Généré par `scripts/jetons/mouvement.py`. |
@@ -29,6 +29,8 @@ Phases autorisées : D, E, F, G, H, I, J. Phase K, partie 03 et lot E03 : interd
 - Les photographies, noms, prix et chiffres des maquettes ne sont pas des données réelles. Les pages montrent le catalogue,
   les commandes et le ledger réels de la base : un écart natif est attendu et n'est pas masqué.
 - La fidélité au pixel n'est pas promise. Seul le propriétaire valide un écran.
+- La mesure retenue est la composition : elle progresse sur les 24 écrans. La mesure native, au pixel, baisse sur B02, B08,
+  B09, B10, W03, W06, W07 et W08, dont le contenu réel est plus dense que l'ancien ; ces valeurs restent dans la matrice.
 - Trois familles de critères sont à zéro d'avance : CI GitHub (facturation bloquée), appareils réels, technologies
   d'assistance réelles. Aucun poids n'est redistribué.
 - Toute note est une autoévaluation, distincte d'une revue indépendante.
