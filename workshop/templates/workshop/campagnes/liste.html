@@ -1,20 +1,34 @@
-{% extends "workshop/base.html" %}{% load i18n %}
+{% extends "workshop/base.html" %}{% load static i18n medias %}
 {% block titre %}{% translate "Campagnes éditoriales" %}{% endblock %}
 {% block fil %}{% translate "Campagnes" %}{% endblock %}
+{% block feuilles_ecran %}{% endblock %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}">{% endblock %}
+{% block ecran %}nw-ecran nw-w06{% endblock %}
+{% block recherche_invite %}{% translate "Rechercher un média, une campagne, un contenu…" %}{% endblock %}
+{% block ouverture %}{% translate "Campagnes · Médias · Contenus · Planification" as soustitre %}{% include "workshop/nw/ouverture.html" with titre="Creative Studio" visuel="studio" %}{% endblock %}
+{% block sections %}{% endblock %}
 {% block contenu %}
-<div class="w-titre"><div><h1>{% translate "Campagnes éditoriales" %}</h1><p class="petit texte-sourdine">{% translate "Mises en avant BEAUTY et liens de campagne. Budgets et diffusion restent dans les régies." %}</p></div>
-  <div class="actions"><a class="btn" href="{% url 'workshop:nouvelle_campagne' %}">{% include "includes/icone.html" with nom="plus" %}{% translate "Nouvelle campagne" %}</a></div></div>
-<p class="petit" role="status">{% if affichee %}{% blocktranslate with nom=affichee.nom fin=affichee.fin|date:"j M Y, H:i" %}Accueil BEAUTY : <strong>{{ nom }}</strong> jusqu’au {{ fin }} (heure de Douala).{% endblocktranslate %}{% else %}{% translate "Accueil BEAUTY : contenu permanent (aucune campagne en cours)." %}{% endif %}</p>
-<section class="panneau"><div class="tableau-cadre"><table class="tableau empilable">
-  <caption class="sr-only">{% translate "Campagnes, de la plus récente à la plus ancienne" %}</caption>
-  <thead><tr><th scope="col">{% translate "Campagne" %}</th><th scope="col">{% translate "Emplacement" %}</th><th scope="col">{% translate "Période (Douala)" %}</th><th scope="col">{% translate "Destination" %}</th><th scope="col">{% translate "Canal prévu" %}</th><th scope="col">{% translate "Statut" %}</th></tr></thead>
-  <tbody>{% for c in campagnes %}<tr>
-    <th scope="row" data-libelle="{% translate 'Campagne' %}"><a href="{% url 'workshop:campagne' c.pk %}">{{ c.nom }}</a>{% if c.est_demo %} <span class="badge-role">{% translate "démo" %}</span>{% endif %}</th>
-    <td data-libelle="{% translate 'Emplacement' %}">{{ c.get_emplacement_display }}</td>
-    <td class="num" data-libelle="{% translate 'Période (Douala)' %}">{{ c.debut|date:"j M Y, H:i" }} → {{ c.fin|date:"j M Y, H:i" }}</td>
-    <td data-libelle="{% translate 'Destination' %}">{{ c.destination_libelle }}</td>
-    <td data-libelle="{% translate 'Canal prévu' %}">{{ c.get_canal_display }}</td>
-    <td data-libelle="{% translate 'Statut' %}">{% include "workshop/campagnes/_etat.html" with etat=c.etat_courant %}</td>
-  </tr>{% empty %}<tr><td colspan="6" class="etat-vide">{% translate "Aucune campagne. L’accueil affiche le contenu permanent." %}</td></tr>{% endfor %}</tbody>
-</table></div></section>
+<div class="nw-grille">
+{% include "workshop/nw/indicateurs.html" %}
+<div class="nw-gauche">
+<div class="nv-panneau nw-barre">{% translate "Studio créatif" as l %}{% include "workshop/nw/onglets.html" with onglets=onglets libelle=l only %}<a class="nv-btn nv-btn--or" href="{% url 'workshop:nouvelle_campagne' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-plus"/></svg>{% translate "Nouvelle campagne" %}</a></div>
+<section class="nv-panneau nw-liste" aria-labelledby="t-liste"><h2 class="sr-only" id="t-liste">{% translate "Campagnes éditoriales" %}</h2>
+{% if lignes %}<div class="nv-defile nw-table"><table class="nv-table nv-table--cartes"><caption class="sr-only">{% translate "Campagnes, de la plus récente à la plus ancienne, heure de Douala" %}</caption>
+<thead><tr><th scope="col">{% translate "Campagne" %}</th><th scope="col">{% translate "Destination" %}</th><th scope="col">{% translate "Période" %}</th><th scope="col">{% translate "Canal prévu" %}</th><th scope="col">{% translate "Statut" %}</th><th scope="col">{% translate "Actions" %}</th></tr></thead>
+<tbody>{% for l in lignes %}{% with c=l.c %}<tr{% if affichee.pk == c.pk %} data-choisi{% endif %}>
+<td data-nom="{% translate 'Campagne' %}"><span class="nw-article"><span class="nw-vignette" aria-hidden="true">{% image_media c.visuel tailles="46px" alt="" %}</span><span><a href="{% url 'workshop:campagne' c.pk %}">{{ c.nom }}</a><small class="nw-note">{{ c.titre }}{% if c.est_demo %} · {% translate "démo" %}{% endif %}</small></span></span></td>
+<td data-nom="{% translate 'Destination' %}">{{ c.destination_libelle }}<small class="nw-note nw-court">{{ c.get_emplacement_display }}</small></td>
+<td data-nom="{% translate 'Période' %}"><span class="nw-nb">{{ c.debut|date:"j b" }} – {{ c.fin|date:"j b Y" }}</span><small class="nw-note">{% blocktranslate with a=c.debut|date:"H:i" b=c.fin|date:"H:i" %}de {{ a }} à {{ b }}{% endblocktranslate %}</small></td>
+<td data-nom="{% translate 'Canal prévu' %}">{{ c.get_canal_display }}</td>
+<td data-nom="{% translate 'Statut' %}">{% include "workshop/nw/statut.html" with etat=l.etat symbole=l.symbole libelle=l.libelle only %}</td>
+<td class="nw-gestes"><a class="nw-voir" href="{% url 'workshop:campagne' c.pk %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-crayon"/></svg><span class="sr-only">{% blocktranslate with n=c.nom %}Ouvrir {{ n }}{% endblocktranslate %}</span></a><a class="nw-voir" href="{% url 'workshop:apercu_campagne' c.pk %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-oeil"/></svg><span class="sr-only">{% blocktranslate with n=c.nom %}Aperçu de {{ n }}{% endblocktranslate %}</span></a></td>
+</tr>{% endwith %}{% endfor %}</tbody></table></div>{% else %}{% translate "Aucune campagne" as t %}{% translate "L’accueil BEAUTY affiche le contenu permanent." as n %}{% include "workshop/nw/vide.html" with symbole="i-campagne" titre=t note=n only %}{% endif %}</section>
+{% if medias %}<section class="nv-panneau nw-bibliotheque" aria-labelledby="t-medias">{% blocktranslate asvar t count n=nombre_medias %}Bibliothèque média ({{ n }} fichier){% plural %}Bibliothèque média ({{ n }} fichiers){% endblocktranslate %}{% translate "Voir la bibliothèque" as s %}{% url 'workshop:medias' as u %}{% include "workshop/nw/tete.html" with symbole="i-image" ident="t-medias" titre=t url=u suite=s only %}
+<ul class="nw-pellicule">{% for m in medias %}<li><a href="{% url 'workshop:media' m.cle %}">{% image_media m tailles="112px" alt="" %}<span class="sr-only">{{ m.alt|default:_("Média sans description") }}</span></a></li>{% endfor %}<li><a class="nw-deposer" href="{% url 'workshop:medias' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-televerser"/></svg>{% translate "Ajouter des médias" %}</a></li></ul></section>{% endif %}</div>
+<div class="nw-droite"><section class="nv-panneau nw-performance" aria-labelledby="t-perf"><header class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#e-graphe"/></svg><h2 class="nv-titre" id="t-perf">{% translate "Promotions utilisées" %}</h2>{% include "workshop/nw/periode.html" with periode=periode only %}</header>{% if performance.total %}{% translate "Promotions utilisées, par tranche de jours" as l %}{% translate "Utilisations" as u %}{% include "workshop/nw/barres.html" with graphe=performance legende=l unite=u only %}{% else %}{% translate "Aucune promotion utilisée" as t %}{% translate "Choisissez une période plus longue." as n %}{% include "workshop/nw/vide.html" with symbole="e-graphe" titre=t note=n only %}{% endif %}</section>
+<section class="nv-panneau nw-planning" aria-labelledby="t-plan">{% translate "Planning de contenus" as t %}{% translate "Planifier" as s %}{% include "workshop/nw/tete.html" with symbole="i-calendrier" ident="t-plan" titre=t url=planning_url suite=s only %}
+{% if planning %}<ul class="nw-agenda">{% for e in planning %}<li><a href="{{ e.url }}"><time datetime="{{ e.date|date:'c' }}">{{ e.date|date:"j b" }}</time><span class="nw-vignette" aria-hidden="true">{% image_media e.media tailles="32px" alt="" %}</span><span><b>{{ e.titre }}</b><small class="sr-only">{{ e.type }}</small></span>{% if e.fait %}<span class="nw-point" data-etat="ok"><svg class="ico-nv" aria-hidden="true"><use href="#i-ok"/></svg><span class="sr-only">{% translate "En ligne" %}</span></span>{% else %}<span class="nw-point"><svg class="ico-nv" aria-hidden="true"><use href="#i-horloge"/></svg><span class="sr-only">{% translate "Programmé" %}</span></span>{% endif %}</a></li>{% endfor %}</ul>{% else %}<p class="nv-discret">{% translate "Rien n’est programmé." %}</p>{% endif %}</section>
+{% include "workshop/nw/actions.html" with actions=actions only %}</div>
+</div>
+{% include "workshop/nw/sections.html" %}
 {% endblock %}

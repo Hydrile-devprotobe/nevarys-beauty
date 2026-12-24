@@ -1,4 +1,4 @@
-"""Tracés SVG calculés côté serveur (E02-H) : une courbe et un anneau, sans script ni style en ligne (CSP).
+"""Tracés SVG calculés côté serveur (E02-H) : courbe, barres et anneau, sans script ni style en ligne (CSP).
 
 Chaque graphique est livré avec ses valeurs exactes ; les gabarits les reprennent dans un tableau équivalent."""
 
@@ -45,6 +45,34 @@ def courbe(points):
             {"x": round(x, 1), "y": round(y, 1), "libelle": libelle, "valeur": v, "sommet": i == rang}
             for i, ((x, y), (libelle, v)) in enumerate(zip(xy, points, strict=True))
         ],
+        "total": sum(valeurs),
+    }
+
+
+def barres(points, largeur=340, hauteur=94):
+    """points : [(libellé, valeur entière ≥ 0)]. Une seule mesure, un seul axe ; la ligne relie les sommets."""
+    gauche, haut, bas = 34, 8, hauteur - 20
+    valeurs = [v for _, v in points]
+    graduations = echelle(max(valeurs, default=0))
+    maximum, pas = graduations[-1] or 1, (largeur - gauche) / max(len(points), 1)
+    demi = min(pas * 0.31, 17)
+    sortie = []
+    for i, (libelle, valeur) in enumerate(points):
+        x, y = gauche + pas * (i + 0.5), bas - (bas - haut) * valeur / maximum
+        r = min(4, bas - y, demi)
+        trait = (
+            f"M{x - demi:.1f} {bas}V{y + r:.1f}q0 {-r:.1f} {r:.1f} {-r:.1f}H{x + demi - r:.1f}"
+            f"q{r:.1f} 0 {r:.1f} {r:.1f}V{bas}Z"
+        )
+        sortie.append({"x": f"{x:.1f}", "y": f"{y:.1f}", "libelle": libelle, "valeur": valeur})
+        sortie[-1]["barre"] = trait if valeur else ""
+    return {
+        "barres": sortie,
+        "ligne": "M" + "L".join(f"{b['x']} {b['y']}" for b in sortie) if sortie else "",
+        "traits": [{"y": f"{bas - (bas - haut) * g / maximum:.1f}", "valeur": g} for g in graduations],
+        "largeur": largeur,
+        "hauteur": hauteur,
+        "gauche": gauche,
         "total": sum(valeurs),
     }
 

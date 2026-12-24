@@ -1,22 +1,32 @@
-{% extends "workshop/base.html" %}{% load i18n %}
+{% extends "workshop/base.html" %}{% load static i18n medias catalogue %}
 {% block titre %}{% translate "Stock" %}{% endblock %}
 {% block fil %}{% translate "Stock" %}{% endblock %}
+{% block feuilles_ecran %}{% endblock %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}">{% endblock %}
+{% block ecran %}nw-ecran nw-w04{% endblock %}
+{% block recherche_invite %}{% translate "Rechercher un produit, une référence (SKU), une commande…" %}{% endblock %}
+{% block ouverture %}{% translate "Gestion des stocks & inventaire" as soustitre %}{% include "workshop/nw/ouverture.html" with titre="Inventory Control" visuel="entrepot" %}{% endblock %}
+{% block sections %}{% endblock %}
 {% block contenu %}
-<div class="w-titre"><div><h1>{% translate "Stock" %}</h1><p class="petit texte-sourdine">{% translate "Un entrepôt · disponible = physique − réservé · chaque changement est un mouvement motivé" %}</p></div></div>
-{% include "workshop/stock/_onglets.html" with vue="sku" %}
-<nav class="onglets" aria-label="{% translate 'Filtre' %}"><a href="?"{% if not filtre %} aria-current="page"{% endif %}>{% translate "Tous les SKU" %}</a><a href="?filtre=bas"{% if filtre == "bas" %} aria-current="page"{% endif %}>{% translate "Stock bas" %}</a><a href="?filtre=rupture"{% if filtre == "rupture" %} aria-current="page"{% endif %}>{% translate "Rupture" %}</a></nav>
-<form class="barre-filtres" method="get">{% if filtre %}<input type="hidden" name="filtre" value="{{ filtre }}">{% endif %}<div class="champ"><label for="s-q">{% translate "Rechercher" %}</label><input id="s-q" name="q" class="saisie" type="search" value="{{ recherche }}" placeholder="{% translate 'SKU ou produit' %}"></div><button class="btn btn--discret btn--compact" type="submit">{% translate "Filtrer" %}</button></form>
-<div class="panneau tableau-cadre"><table class="tableau empilable">
-  <caption class="sr-only">{% translate "Stock par SKU" %}</caption>
-  <thead><tr><th scope="col">{% translate "SKU" %}</th><th scope="col">{% translate "Produit" %}</th><th scope="col" class="nombre">{% translate "Physique" %}</th><th scope="col" class="nombre">{% translate "Réservé" %}</th><th scope="col" class="nombre">{% translate "Disponible" %}</th><th scope="col" class="nombre">{% translate "Seuil" %}</th><th scope="col">{% translate "État" %}</th></tr></thead>
-  <tbody>{% for v in variantes %}<tr>
-    <td data-libelle="{% translate 'SKU' %}" class="num"><a href="{% url 'workshop:stock_variante' v.sku %}">{{ v.sku }}</a></td>
-    <td data-libelle="{% translate 'Produit' %}">{{ v.produit.nom }} · {{ v.libelle }}{% if v.produit.statut != "publie" %} <span class="texte-sourdine">({{ v.produit.get_statut_display|lower }})</span>{% endif %}</td>
-    <td data-libelle="{% translate 'Physique' %}" class="nombre">{{ v.stock_physique }}</td>
-    <td data-libelle="{% translate 'Réservé' %}" class="nombre">{{ v.stock_reserve }}</td>
-    <td data-libelle="{% translate 'Disponible' %}" class="nombre"><strong>{{ v.disponible }}</strong></td>
-    <td data-libelle="{% translate 'Seuil' %}" class="nombre">{{ v.seuil_alerte }}</td>
-    <td data-libelle="{% translate 'État' %}">{% include "workshop/stock/_etat.html" %}</td>
-  </tr>{% empty %}<tr><td colspan="7">{% translate "Aucun SKU dans cette vue." %}</td></tr>{% endfor %}</tbody>
-</table></div>
+<div class="nw-grille">
+{% include "workshop/nw/indicateurs.html" %}
+<section class="nv-panneau nw-liste" aria-labelledby="t-liste"><h2 class="sr-only" id="t-liste" tabindex="-1">{% translate "Stock par référence" %}</h2>
+<div class="nw-barre">{% translate "Vues du stock" as l %}{% include "workshop/nw/onglets.html" with onglets=onglets libelle=l only %}{% if peut_ajuster %}<details class="nw-choix nw-nouveau" data-fermeture><summary class="nv-btn"><svg class="ico-nv" aria-hidden="true"><use href="#i-plus"/></svg>{% translate "Enregistrer un mouvement" %}</summary><form class="nw-bulle" method="get"><div class="nv-champ"><label for="f-ref">{% translate "Référence concernée" %}</label><select class="nv-saisie" id="f-ref" name="reference" required><option value="">{% translate "Choisir…" %}</option>{% for sku, nom in references %}<option value="{{ sku }}">{{ nom }} · {{ sku }}</option>{% endfor %}</select><p class="nv-champ__aide">{% translate "Le motif et la quantité se saisissent à l’étape suivante." %}</p></div><button class="nv-btn nv-btn--or" type="submit">{% translate "Continuer" %}</button></form></details>{% endif %}</div>
+<div class="nw-filtres">{% for f in filtres %}{% include "workshop/nw/filtre.html" with f=f only %}{% endfor %}{% translate "Rechercher un produit, un SKU" as l %}{% include "workshop/nw/chercher.html" with ident="f-q" libelle=l valeur=recherche conserves=conserves only %}</div>
+{% if lignes %}<div class="nv-defile nw-table"><table class="nv-table nv-table--cartes"><caption class="sr-only">{% translate "Stock par référence ; disponible = physique − réservé" %}</caption>
+<thead><tr><th scope="col">{% translate "Produit" %}</th><th scope="col">{% translate "SKU" %}</th><th scope="col">{% translate "Stock disponible" %}</th><th scope="col">{% translate "Réservé" %}</th><th scope="col">{% translate "Stock total" %}</th><th scope="col">{% translate "Statut" %}</th><th scope="col">{% translate "Actions" %}</th></tr></thead>
+<tbody>{% for l in lignes %}{% with v=l.v %}<tr>
+<td data-nom="{% translate 'Produit' %}"><span class="nw-article"><span class="nw-vignette" aria-hidden="true">{% with m=v.produit.images.all.0.media %}{% image_media m tailles="44px" alt="" %}{% endwith %}</span><span><a href="{% url 'workshop:stock_variante' v.sku %}">{{ v.produit.nom }}</a><small>{{ v.libelle }}{% if v.produit.statut != "publie" %} · {{ v.produit.get_statut_display|lower }}{% endif %}</small></span></span></td>
+<td data-nom="{% translate 'SKU' %}">{{ v.sku }}</td>
+<td data-nom="{% translate 'Stock disponible' %}"><strong>{{ v.disponible|milliers }}</strong></td>
+<td data-nom="{% translate 'Réservé' %}">{{ v.stock_reserve|milliers }}</td>
+<td data-nom="{% translate 'Stock total' %}">{{ v.stock_physique|milliers }}</td>
+<td data-nom="{% translate 'Statut' %}">{% include "workshop/nw/statut.html" with etat=l.etat.0 symbole=l.etat.1 libelle=l.etat.2 only %}<small class="nw-note">{% blocktranslate with n=v.seuil_alerte %}seuil {{ n }}{% endblocktranslate %}</small></td>
+<td><a class="nw-voir" href="{% url 'workshop:stock_variante' v.sku %}"><svg class="ico-nv" aria-hidden="true"><use href="#{% if peut_ajuster %}i-crayon{% else %}i-oeil{% endif %}"/></svg><span class="sr-only">{% if peut_ajuster %}{% blocktranslate with s=v.sku %}Enregistrer un mouvement pour {{ s }}{% endblocktranslate %}{% else %}{% blocktranslate with s=v.sku %}Mouvements de {{ s }}{% endblocktranslate %}{% endif %}</span></a></td>
+</tr>{% endwith %}{% endfor %}</tbody></table></div>
+{% include "workshop/nw/pages.html" %}{% else %}{% translate "Aucune référence dans cette vue" as t %}{% translate "Changez un filtre ou revenez à la liste complète." as n %}{% include "workshop/nw/vide.html" with symbole="w-cubes" titre=t note=n only %}<p class="nw-centre"><a class="nv-btn" href="?">{% translate "Effacer les filtres" %}</a></p>{% endif %}</section>
+<div class="nw-droite"><section class="nv-panneau nw-repartition" aria-labelledby="t-rep">{% translate "Répartition du stock" as t %}{% include "workshop/nw/tete.html" with symbole="w-cubes" ident="t-rep" titre=t only %}{% if repartition.total %}{% translate "unités" as unite %}{% include "nv/anneau.html" with anneau=repartition %}{% else %}{% translate "Aucun stock enregistré" as t %}{% include "workshop/nw/vide.html" with symbole="w-cubes" titre=t only %}{% endif %}</section>
+<section class="nv-panneau nw-alertes" aria-labelledby="t-alertes">{% translate "Alertes & actions prioritaires" as t %}{% include "workshop/nw/tete.html" with symbole="w-cloche" ident="t-alertes" titre=t only %}{% include "workshop/nw/lignes.html" with lignes=alertes only %}</section></div>
+</div>
+{% include "workshop/nw/sections.html" %}
 {% endblock %}

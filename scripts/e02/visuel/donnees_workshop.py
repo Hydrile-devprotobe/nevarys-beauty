@@ -21,6 +21,7 @@ from campaigns.models import Campagne
 from catalog.models import Collection, Marche, Variante, ZoneLivraison
 from commissions import services as ledger
 from commissions.tests.outils import vente
+from contents.models import Contenu
 from inventory import services as inventaire
 from media.models import Media
 from orders import apres_vente
@@ -29,6 +30,7 @@ from orders.models import Commande
 from payments import services as paiements
 from payments.models import ModeRemboursement
 from payments.tests.outils import prestataire_repond
+from promotions.models import UtilisationPromotion
 
 User = get_user_model()
 maintenant = timezone.now()
@@ -83,6 +85,17 @@ if not Commande.objects.filter(telephone__startswith=TELEPHONES).exists():
         v = Variante.objects.get(sku=sku)
         if v.stock_physique > reste:
             inventaire.ajuster(v.pk, reste - v.stock_physique, "correction", "Comptage fictif", auteur=direction)
+# Les écrans parlent d'« aujourd'hui » : à chaque lancement, les ventes fictives glissent jusqu'à la date du jour.
+fictives = Commande.objects.filter(telephone__startswith=TELEPHONES)
+decalage = timezone.localdate() - timezone.localdate(fictives.latest("cree_le").cree_le)
+if decalage:
+    for c in fictives.prefetch_related("tentatives"):
+        dates = {
+            n: getattr(c, n) + decalage for n in ("cree_le", "paye_le", "expediee_le", "livree_le") if getattr(c, n)
+        }
+        Commande.objects.filter(pk=c.pk).update(**{n: min(d, maintenant) for n, d in dates.items()})
+        for t in c.tentatives.all():
+            c.tentatives.filter(pk=t.pk).update(cree_le=min(t.cree_le + decalage, maintenant))
 if not Campagne.objects.filter(nom="Parfums d’Orient (fictif)").exists():
     collection = Collection.objects.filter(statut="publie").first()
     visuels = list(Media.objects.filter(statut="publie").order_by("cree_le")[:6])
@@ -101,6 +114,24 @@ if not Campagne.objects.filter(nom="Parfums d’Orient (fictif)").exists():
             canal=canal, collection=collection, debut=maintenant + debut, statut=statut,
             fin=maintenant + debut + timedelta(days=duree), est_demo=True, cree_par=direction,
         )  # fmt: skip
+for rang, (titre, type_contenu, jours) in enumerate(
+    [
+        ("Focus : le layering", "article", 2),
+        ("Tutoriel : teint lumineux", "tutoriel", 5),
+        ("Offre de fin d’année", "article", 9),
+    ]
+):
+    Contenu.objects.update_or_create(
+        slug=f"planning-fictif-{rang}",
+        defaults={
+            "titre": titre, "type": type_contenu, "statut": "planifie", "droits_verifies": True,
+            "publie_le": maintenant + timedelta(days=jours), "droits_note": "Contenu fictif", "auteur": direction,
+            "visuel": Media.objects.filter(statut="publie").order_by("cree_le")[rang + 6],
+        },
+    )  # fmt: skip
+# Les promotions déjà utilisées dans la base d'audit sont étalées sur quatre semaines, en progression.
+for rang, pk in enumerate(UtilisationPromotion.objects.order_by("pk").values_list("pk", flat=True)):
+    UtilisationPromotion.objects.filter(pk=pk).update(cree_le=maintenant - timedelta(days=int(26 * 0.8**rang)))
 if not Affilie.objects.filter(nom_affiche="Marie N.").exists():
     reglages = ParametresAffiliation.courants()
     ouvertes, reglages.candidatures_ouvertes = reglages.candidatures_ouvertes, True

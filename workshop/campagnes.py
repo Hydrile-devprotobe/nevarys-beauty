@@ -8,20 +8,25 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
-from django.urls import set_urlconf
+from django.urls import reverse, set_urlconf
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _l
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from campaigns import services
 from campaigns.models import Campagne, Emplacement, Etat, StatutCampagne
 from catalog import vitrine
 from catalog.models import marche_actif
+from media.models import Media
 from operations.models import AuditEvent, journaliser
 
+from . import pilotage_studio as studio
 from .apercu import liens_vers_beauty
 from .catalogue import permission
 from .formulaires import CampagneForm
+from .indicateurs import Periode, voit_montants
+from .views import actions_autorisees
 
 
 def _frise(campagne=None, maintenant=None):
@@ -70,21 +75,52 @@ def _ouverture(campagne, request):
         set_urlconf(request.urlconf)
 
 
+ONGLETS = (
+    ("accounts.gerer_campagnes", "workshop:campagnes", _l("Campagnes")),
+    ("accounts.gerer_medias", "workshop:medias", _l("Bibliothèque média")),
+    ("accounts.gerer_contenus", "workshop:contenus_planification", _l("Planning éditorial")),
+    ("accounts.gerer_contenus", "workshop:contenus", _l("Créations")),
+    ("accounts.gerer_promotions", "workshop:promotions", _l("Promotions")),
+)
+ACTIONS_STUDIO = (
+    ("accounts.gerer_campagnes", "workshop:nouvelle_campagne", "i-plus", _l("Créer une campagne")),
+    ("accounts.gerer_medias", "workshop:medias", "i-image", _l("Importer des médias")),
+    ("accounts.gerer_contenus", "workshop:contenu_nouveau", "i-calendrier", _l("Rédiger un contenu")),
+    ("accounts.gerer_promotions", "workshop:promotion_nouvelle", "i-etiquette", _l("Créer une promotion")),
+)
+
+
 @require_GET
 @permission("accounts.gerer_campagnes")
 def liste(request):
-    maintenant = timezone.now()
-    campagnes = list(Campagne.objects.select_related("collection", "produit").order_by("-debut"))
-    for c in campagnes:
-        c.etat_courant = c.etat(maintenant)
+    """W06 Creative Studio : campagnes, médias, planning et effet mesuré des promotions."""
+    maintenant, user = timezone.now(), request.user
+    periode = Periode(request.GET.get("periode"), defaut="30j")
+    campagnes = list(Campagne.objects.select_related("collection", "produit", "visuel").order_by("-debut"))
+    affichee = services.campagne_affichee(maintenant)
+    voir_medias = user.has_perm("accounts.gerer_medias")
     return render(
         request,
         "workshop/campagnes/liste.html",
         {
             "actif": "campagnes",
-            "campagnes": campagnes,
-            "affichee": services.campagne_affichee(maintenant),
-            "Etat": Etat,
+            "kpis": studio.kpis(campagnes, affichee, periode, voit_montants(user), maintenant),
+            "lignes": [{"c": c} | studio.ETATS[c.etat(maintenant)] for c in campagnes],
+            "affichee": affichee,
+            "onglets": [
+                {"titre": titre, "url": reverse(vue), "actif": vue == "workshop:campagnes"}
+                for perm, vue, titre in ONGLETS
+                if user.has_perm(perm)
+            ],
+            "periode": periode,
+            "performance": studio.performance(periode),
+            "planning": studio.planning(campagnes, user, maintenant),
+            "planning_url": reverse("workshop:contenus_planification")
+            if user.has_perm("accounts.gerer_contenus")
+            else "",
+            "medias": studio.derniers_medias() if voir_medias else [],
+            "nombre_medias": Media.objects.count() if voir_medias else 0,
+            "actions": actions_autorisees(user, ACTIONS_STUDIO),
         },
     )
 

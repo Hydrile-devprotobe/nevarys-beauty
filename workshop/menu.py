@@ -365,7 +365,7 @@ def a_traiter(user):
             "commandes",
             n,
             _n("%(n)d commande à préparer", "%(n)d commandes à préparer", n) % {"n": n},
-            reverse("workshop:commandes"),
+            reverse("workshop:commandes") + "?file=apreparer",
         )
         n = DemandeSAV.objects.exclude(statut__in=[StatutSAV.CLOTUREE, StatutSAV.REFUSEE]).count()
         ajouter(

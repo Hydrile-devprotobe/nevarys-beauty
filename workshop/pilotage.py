@@ -5,13 +5,14 @@ Les droits sont vérifiés par la vue appelante ; ce module n'écrit rien et ne 
 from datetime import timedelta
 from urllib.parse import urlencode
 
-from django.db.models import Count, F, Q
+from django.db.models import Count, F, Q, Sum
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _l
 from django.utils.translation import ngettext
 
-from .indicateurs import indicateur, jours
+from .indicateurs import evolution, indicateur, jours, par_jour, parts_bornees, variantes_suivies
 
 
 def adresse(request, conserver, **changements):
@@ -201,3 +202,144 @@ def fiche_apercu(produit, marche):
         # Repère : la jauge est pleine à quatre fois le seuil d'alerte.
         "niveau": min(100, round(100 * disponible / (4 * seuil))) if disponible is not None and seuil else None,
     }
+
+
+# --- W04 Inventory Control ----------------------------------------------------------------------------------------
+
+ETATS_STOCK = {  # état, symbole, libellé (mêmes états que Variante.etat_stock)
+    "rupture": ("erreur", "i-refus", _l("Rupture")),
+    "bas": ("attente", "i-alerte", _l("Stock faible")),
+    "inactif": ("neutre", "i-moins", _l("Hors vente")),
+    "en_stock": ("ok", "i-ok", _l("En stock")),
+}
+
+
+def _valeur_du_stock(marche):
+    from catalog.models import Prix
+
+    qs = Prix.objects.filter(marche=marche, variante__in=variantes_suivies())
+    return qs.aggregate(v=Sum(F("montant") * F("variante__stock_physique")))["v"] or 0
+
+
+def inventaire_kpis(niveaux, p, marche, montants):
+    """Stock physique, valeur au prix de vente (droits financiers), mouvements de la période et ruptures."""
+    from inventory.models import MouvementStock
+
+    ouverture = niveaux["ouverture"]
+    physique = niveaux["physique"]
+    kpis = [
+        indicateur(
+            _("Stock total"),
+            physique,
+            "w-cube",
+            "or",
+            unite=_("unités"),
+            url="#t-liste",
+            serie=niveaux["jours"] if ouverture else [],
+            evolution=evolution(physique, ouverture),
+            note="" if ouverture else _("produits publiés"),
+        )
+    ]
+    if montants and marche:
+        kpis.append(
+            indicateur(
+                _("Valeur du stock"),
+                _valeur_du_stock(marche),
+                "i-panier",
+                "violet",
+                unite="FCFA",
+                url=reverse("workshop:analytics_stocks"),
+                note=_("au prix de vente public"),
+            )
+        )
+    else:
+        kpis.append(
+            indicateur(
+                _("Stock réservé"),
+                niveaux["reserve"],
+                "i-panier",
+                "violet",
+                unite=_("unités"),
+                url=reverse("workshop:stock_reservations"),
+                note=_("par des commandes en cours"),
+            )
+        )
+    tout = (p.avant[0], p.bornes[1])
+    serie = par_jour(MouvementStock.objects.filter(cree_le__date__range=tout), "cree_le", tout)
+    actuel = sum(v for j, v in serie.items() if j >= p.bornes[0])
+    avant = sum(v for j, v in serie.items() if j < p.bornes[0])
+    kpis.append(
+        indicateur(
+            _("Mouvements (7 j)"),
+            actuel,
+            "w-boucle",
+            "violet",
+            url=reverse("workshop:stock_mouvements"),
+            serie=[v for j, v in serie.items() if j >= p.bornes[0]],
+            evolution=evolution(actuel, avant),
+            note="" if avant else _("entrées, sorties, corrections"),
+        )
+    )
+    ruptures = niveaux["ruptures"]
+    kpis.append(
+        indicateur(
+            _("Articles en rupture"),
+            ruptures,
+            "i-alerte",
+            "rouge" if ruptures else "vert",
+            url="?filtre=rupture",
+            note=_("à réapprovisionner") if ruptures else _("rien à réapprovisionner"),
+        )
+    )
+    return kpis
+
+
+def repartition_stock():
+    """Unités physiques par catégorie (produits publiés, références en vente)."""
+    lignes = (
+        variantes_suivies()
+        .values("produit__categorie__nom", "produit__categorie_id")
+        .annotate(q=Sum("stock_physique"))
+        .order_by("produit__categorie_id")
+    )
+    return parts_bornees([(x["produit__categorie__nom"] or _("Sans catégorie"), x["q"] or 0) for x in lignes])
+
+
+def alertes_stock(niveaux):
+    from orders.models import Reservation, StatutReservation
+
+    r, b = niveaux["ruptures"], niveaux["bas"]
+    actives = Reservation.objects.filter(statut=StatutReservation.ACTIVE).aggregate(n=Count("pk"), q=Sum("quantite"))
+    n, q = actives["n"], actives["q"] or 0
+    return [
+        {
+            "symbole": "i-alerte",
+            "ton": "rouge" if r else "vert",
+            "titre": ngettext("%(n)d article en rupture", "%(n)d articles en rupture", r) % {"n": r}
+            if r
+            else _("Aucune rupture"),
+            "note": _("Réapprovisionnement urgent") if r else _("Toutes les références sont disponibles"),
+            "url": "?filtre=rupture" if r else "",
+        },
+        {
+            "symbole": "i-alerte",
+            "ton": "or" if b else "vert",
+            "titre": ngettext("%(n)d article en stock faible", "%(n)d articles en stock faible", b) % {"n": b}
+            if b
+            else _("Aucun stock faible"),
+            "note": _("Seuil d’alerte atteint") if b else _("Au-dessus des seuils d’alerte"),
+            "url": "?filtre=bas" if b else "",
+        },
+        {
+            "symbole": "w-boucle",
+            "ton": "violet",
+            "titre": ngettext("%(n)d réservation active", "%(n)d réservations actives", n) % {"n": n}
+            if n
+            else _("Aucune réservation active"),
+            "note": ngettext("%(q)d unité retenue par une commande", "%(q)d unités retenues par des commandes", q)
+            % {"q": q}
+            if n
+            else _("Tout le stock est disponible à la vente"),
+            "url": reverse("workshop:stock_reservations") if n else "",
+        },
+    ]

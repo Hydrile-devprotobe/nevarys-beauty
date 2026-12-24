@@ -17,6 +17,7 @@
 {% if ecran.tendances %}<section class="nv-panneau nw-tendances" aria-labelledby="t-tendances"><header class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#e-graphe"/></svg><h2 class="nv-titre" id="t-tendances">{% translate "Tendances & opportunités" %}</h2></header>{% include "workshop/nw/lignes.html" with lignes=ecran.tendances only %}</section>{% endif %}</div>{% endif %}
 </div>
 <section aria-labelledby="t-a-traiter" class="nv-panneau nw-a-traiter" data-a-traiter><header class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#i-alerte"/></svg><h2 class="nv-titre" id="t-a-traiter" tabindex="-1">{% translate "À traiter" %}</h2></header>
+  <p class="nv-discret">{% blocktranslate with prenom=user.first_name %}Bonjour {{ prenom }}{% endblocktranslate %} · {% now "l j F Y" %} · {% translate "heure de Douala" %} · {% translate "Marché actif : Cameroun (CM)" %}</p>
   {% if menu.a_traiter %}<ul class="nw-lignes nw-lignes--colonnes">{% for cle, a in menu.a_traiter.items %}<li data-ton="{% if a.niveau == 'erreur' %}rouge{% else %}or{% endif %}"><a href="{{ a.url }}"><span class="nw-medaille" aria-hidden="true"><svg class="ico-nv"><use href="#i-alerte"/></svg></span><span class="nw-lignes__texte"><b>{{ a.texte }}</b></span><svg class="ico-nv nw-lignes__fin" aria-hidden="true"><use href="#e-chevron"/></svg></a></li>{% endfor %}</ul>
   {% else %}<p class="nv-discret">{% translate "Rien en attente pour vos droits. Tout est à jour." %}</p>{% endif %}
 </section>
