@@ -23,7 +23,9 @@ import corpus  # noqa: E402
 
 RACINE = Path(__file__).resolve().parents[3]
 POLICES = RACINE / "static" / "fonts"
-# Feuille partagée (Manrope et replis) ; faces réduites des titres et noms de BEAUTY ; titres fixes de l'accueil.
+# Feuille partagée (originaux et replis seuls) ; faces réduites de la boutique BEAUTY, Manrope compris ; titres fixes
+# de l'accueil. WORKSHOP et AFFILIER tiennent leur budget avec les originaux : une face réduite de plus, demandée en
+# cours de rendu, leur faisait refaire la mise en page de tout le texte.
 FEUILLES = {n: RACINE / "static" / "css" / f"{n}.css" for n in ("nevarys", "nb", "nv4")}
 DEBUT, FIN = "/* polices:debut — généré par scripts/e02/polices/generer.py */\n", "/* polices:fin */\n"
 MANROPE = "manrope-latin-wght.woff2"
@@ -43,8 +45,8 @@ NOMS_GARDES = [0, 1, 2, 4, 6, 14]
 # groupe, variante, source, axe de graisse (None : fichier déjà statique), famille CSS, graisse CSS, style,
 # nom interne court, feuille qui le déclare
 SORTIES = [
-    ("manrope", "courant", MANROPE, (200, 800), "Manrope", "200 800", "normal", "NVM", "nevarys"),
-    ("manrope", "courant-signes", MANROPE, (200, 800), "Manrope", "200 800", "normal", "NVM", "nevarys"),
+    ("manrope", "courant", MANROPE, (200, 800), "Manrope", "200 800", "normal", "NVM", "nb"),
+    ("manrope", "courant-signes", MANROPE, (200, 800), "Manrope", "200 800", "normal", "NVM", "nb"),
     ("affiche", "500", PF, 500, "NV Affiche", "500", "normal", "NVA", "nb"),
     ("affiche", "500i", PFI, 500, "NV Affiche", "500", "italic", "NVA", "nb"),
     ("affiche", "500i-signes", PFI, 500, "NV Affiche", "500", "italic", "NVA", "nb"),

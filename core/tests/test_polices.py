@@ -10,7 +10,9 @@ import string
 from pathlib import Path
 
 from django.conf import settings
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
+
+from accounts.tests.outils import client_beauty, client_workshop
 
 RACINE = Path(settings.BASE_DIR)
 POLICES = RACINE / "static" / "fonts"
@@ -128,9 +130,12 @@ class PolicesTests(SimpleTestCase):
         self.assertTrue(repli[0][4])
 
     def test_feuille_partagee_sans_face_propre_a_la_boutique(self):
-        """WORKSHOP et AFFILIER ne paient pas les déclarations des sous-ensembles de titres de BEAUTY."""
+        """WORKSHOP et AFFILIER ne paient pas les sous-ensembles de BEAUTY, Manrope compris.
+
+        Les seuls originaux tenaient leur budget ; une face réduite arrivée tard leur faisait refaire la mise en page de
+        tout le texte (W08, processeur ×4 : 218 à 251 ms de mise en page, 105 à 146 ms avec l'original seul)."""
         partagee = FEUILLES[0].read_text(encoding="utf-8")
-        self.assertNotRegex(partagee, "nv-(affiche|cormorant)")
+        self.assertNotIn("fonts/nv-", partagee)
 
     def test_caracteres_des_gabarits_couverts(self):
         """Les titres fixes servis par les familles « titres » sont entièrement couverts par leur sous-ensemble."""
@@ -163,3 +168,20 @@ class PolicesTests(SimpleTestCase):
         for r in lignes():
             if r["variante"] in ("500", "500i"):
                 self.assertEqual(noms - set(r["texte"]) - set(r["absents_source"]), set(), r["sortie"])
+
+
+class PrechargementTests(TestCase):
+    def test_chaque_plateforme_precharge_la_police_qu_elle_declare(self):
+        """Une police préchargée mais non déclarée serait téléchargée pour rien."""
+        cas = (
+            (client_beauty(), "/boutique/", "nv-manrope-courant", "manrope-latin-wght"),
+            (client_beauty(), "/affilies/", "manrope-latin-wght", "nv-manrope-courant"),
+            (client_workshop(), "/comptes/connexion/", "manrope-latin-wght", "nv-manrope-courant"),
+        )
+        for client, adresse, attendue, exclue in cas:
+            with self.subTest(adresse=adresse):
+                page = client.get(adresse).content.decode("utf-8")
+                motif = r'<link rel="preload" href="[^"]*/fonts/([a-z0-9-]+)(?:\.[0-9a-f]{12})?\.woff2"'
+                prechargees = set(re.findall(motif, page))
+                self.assertIn(attendue, prechargees)
+                self.assertNotIn(exclue, prechargees)

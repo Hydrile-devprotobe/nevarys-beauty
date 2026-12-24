@@ -1,6 +1,8 @@
 /* NÉVARYS BEAUTY — présentation des écrans B02 à B10 et de toutes les pages intérieures (E02-G). Préfixe nb-.
    Proportions relevées sur les maquettes 1224 × 1285 (scripts/e02/visuel/ecrans.json) ; couleurs : jetons seulement. */
 /* polices:debut — généré par scripts/e02/polices/generer.py */
+@font-face{font-family:"Manrope";src:url("../fonts/nv-manrope-courant.woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Manrope";src:url("../fonts/nv-manrope-courant-signes.woff2");font-weight:200 800;font-display:swap;unicode-range:U+23,U+2A,U+40,U+5F,U+C2,U+C7-C8,U+CA-CB,U+CE,U+D4,U+152,U+2018,U+201C-201D,U+2212}
 @font-face{font-family:"NV Affiche";src:url("../fonts/nv-affiche-500.woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"NV Affiche";src:url("../fonts/nv-affiche-500i.woff2");font-weight:500;font-style:italic;font-display:swap}
 @font-face{font-family:"NV Affiche";src:url("../fonts/nv-affiche-500i-signes.woff2");font-weight:500;font-style:italic;font-display:swap;unicode-range:U+21,U+2F,U+3A-3B,U+3F,U+AB,U+B0,U+BB,U+2013-2014,U+2026}
