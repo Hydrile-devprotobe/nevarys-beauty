@@ -13,7 +13,7 @@
 .nw-w03 .nw-kpi__note{margin-inline-start:58px;max-width:none}
 .nw .nw-w03 .nw-kpi__icone .ico-nv{width:32px;height:32px}
 .nw-w03 .nw-kpi__trace{bottom:28px;width:27%}
-@media (min-width:1401px){
+@media (min-width:1601px){
 .nw-w03 .nw-kpis li:nth-child(n+3) .nw-kpi{grid-template-columns:50px minmax(0,1fr);padding-inline:10px}
 .nw-w03 .nw-kpis li:nth-child(n+3) .nw-kpi__note{margin-inline-start:50px}
 }
@@ -72,7 +72,7 @@
 .nw .nw-ecran .nw-fiche__actions .nv-btn{width:100%;min-height:38px;padding:0 8px}
 
 /* W02 Command Center */
-@media (max-width:1400px){
+@media (max-width:1600px){
 .nw-w03 .nw-grille{grid-template-columns:minmax(0,1fr)}
 .nw .nw-w03 .nw-fiche{min-height:0;margin-top:0}
 .nw-fiche__deux{grid-template-columns:repeat(2,minmax(0,1fr))}

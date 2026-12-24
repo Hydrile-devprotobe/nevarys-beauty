@@ -51,9 +51,13 @@
 .nw-definitions dd{margin:4px 0 0;font-weight:600;font-size:1.125rem;font-variant-numeric:tabular-nums}
 
 /* W02 Command Center */
+@media (max-width:1600px){
+.nw-w07 .nw-actions nav{grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr))}
+.nw-w07 .nw-action{min-height:76px}
+}
 @media (max-width:1400px){
 .nw-w07 .nw-grille{grid-template-columns:3fr 2fr}
-.nw-w07 .nw-droite{grid-row:auto;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.nw-w07 .nw-droite{grid-row:auto;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
 .nw-w07 :is(.nw-evolution,.nw-repartition){height:auto;min-height:212px}
 .nw-w07 .nw-droite>*{min-height:0}
 }

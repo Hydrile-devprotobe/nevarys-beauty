@@ -75,6 +75,7 @@
 .nw-gw__cadre{padding-inline:56px 32px}
 .nw-gw__visuel{opacity:.62;mask-image:linear-gradient(90deg,transparent 12%,currentColor 62%)}
 .nw-gw .nw-gw__etat{margin-inline:0 16px}
+.nw-gw__equipes li{padding-inline:12px;font-size:1.0625rem}
 .nw-gw .nw-gw__protections{margin-inline-start:0}
 }
 @media (max-width:1240px){

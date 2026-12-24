@@ -22,6 +22,7 @@
 .nw-w02 .nw-recentes .nv-table{--ligne:var(--rang,40px)}
 @media (max-width:1280px){
 .nw-w02 .nw-grille{grid-template-columns:3fr 2fr}
+.nw-w02 :is(.nw-recentes,.nw-tendances){grid-column:1/-1}
 .nw-w02 .nw-actions{grid-column:1/-1;height:auto}
 .nw-w02 .nw-actions nav{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .nw-w02 :is(.nw-performance,.nw-repartition){height:auto;min-height:267px}

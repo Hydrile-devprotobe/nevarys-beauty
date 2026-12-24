@@ -9,7 +9,7 @@
 .nw-w08 .nw-grille{grid-template-columns:967fr 394fr;gap:var(--e) 12px;align-items:start}
 .nw-w08 .nw-droite{position:relative;z-index:1;margin-top:calc(9px - var(--h));gap:9px}
 .nw-w08 .nw-kpis{gap:14px}
-@media (min-width:1401px){
+@media (min-width:1601px){
 .nw .nw-w08 .nw-kpi{grid-template-columns:58px minmax(0,1fr);padding-inline:12px 8px}
 .nw .nw-w08 .nw-kpi__nom{font-size:.875rem;letter-spacing:-.01em}
 .nw-w08 .nw-kpi__note--seule{margin-inline-start:58px}
@@ -25,7 +25,7 @@
 .nw-roles-choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px;margin:0;padding:0;border:0;font-size:.875rem}
 .nw-roles-choix legend{padding:0;font-weight:600}
 .nw .nw-w08 .nw-liste .nv-table{--ligne:var(--rang,34px);font-size:.8125rem}
-@media (min-width:1401px){
+@media (min-width:1601px){
 .nw .nw-w08 .nw-liste .nv-table td{padding-block:0;white-space:nowrap}
 .nw .nw-w08 .nw-liste .nw-voir{width:28px;height:28px}
 .nw .nw-w08 .nw-liste .nv-statut{padding-block:1px}
@@ -77,12 +77,12 @@
 .nw .nw-w08 .nw-action .ico-nv:last-child{display:none}
 .nw-garanties{display:flex;flex-wrap:wrap;grid-column:1/-1;gap:10px 14px;margin:0;padding:0;list-style:none}
 .nw-garanties li{display:flex;flex:1;align-items:center;justify-content:center;gap:16px;min-height:46px;padding:0 14px;border:1px solid var(--nv-border-subtle);border-radius:12px;background:var(--nv-surface-raised);white-space:nowrap}
-@media (max-width:640px){.nw .nw-w08 .nw-action{gap:12px}.nw-garanties li{flex-basis:100%;white-space:normal}}
+@media (max-width:640px){.nw .nw-w08 .nw-action{gap:10px;padding-inline:10px;font-size:.8125rem}.nw-w08 .nw-role{padding-inline:8px;font-size:.75rem}.nw-garanties li{flex-basis:100%;white-space:normal}}
 .nw .nw-garanties .ico-nv:first-child{color:var(--nv-text-accent)}
 .nw .nw-w08 .nw-bloc{margin-top:var(--e);padding:12px 18px 16px}
 
 /* W02 Command Center */
-@media (max-width:1400px){
+@media (max-width:1600px){
 .nw-w08 .nw-grille{grid-template-columns:minmax(0,1fr)}
 .nw-w08 .nw-droite{margin-top:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .nw-w08 .nw-droite>*{min-height:0}

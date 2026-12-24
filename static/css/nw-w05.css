@@ -14,7 +14,7 @@
 .nw .nw-w05 .nw-filtres .nw-choix summary{gap:6px;padding:0 8px;font-size:.75rem}
 .nw-w05 .nw-table{flex:1;min-height:0}
 .nw .nw-w05 .nw-table .nv-table{--ligne:var(--rang,44px);font-size:.8125rem}
-@media (min-width:1501px){
+@media (min-width:1601px){
 .nw .nw-w05 .nw-table :is(th,td){padding-inline:4px;white-space:nowrap}
 .nw .nw-w05 .nw-table .nw-court{max-width:86px}
 .nw .nw-w05 .nw-table .nv-statut{max-width:124px;white-space:normal;line-height:1.15}
@@ -69,7 +69,7 @@
 .nw .nw-w05 .nw-priorites .nw-medaille .ico-nv{width:15px;height:15px}
 
 /* W02 Command Center */
-@media (max-width:1500px){
+@media (max-width:1600px){
 .nw-scene--quai{mask-image:linear-gradient(90deg,transparent 14%,currentColor 44%,currentColor 93%,transparent)}
 .nw-w05 .nw-grille{grid-template-columns:repeat(2,minmax(0,1fr))}
 .nw-w05 .nw-liste{grid-column:1/-1;height:auto}

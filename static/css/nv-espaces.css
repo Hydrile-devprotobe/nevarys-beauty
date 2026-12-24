@@ -98,6 +98,7 @@ body.nv-espace::before,body.nv-espace::after{content:none}
 .nv-anneau__rond .nv-anneau__fond{stroke:color-mix(in srgb,var(--nv-text-primary) 13%,transparent)}
 .nv-anneau__rond p{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;margin:0;font-size:.8125rem;line-height:1.3;color:var(--nv-text-secondary)}
 .nv-anneau__rond strong{font-size:1.375rem;font-weight:700;color:var(--nv-text-primary)}
+.nv-anneau__rond strong[data-long]{font-size:1.0625rem}
 .nv-anneau .nv-legende{gap:11px}
 .nv-anneau .nv-legende li{align-items:baseline;gap:7px;line-height:1.25}
 .nv-anneau .nv-legende li>span:nth-child(2){min-width:0}
