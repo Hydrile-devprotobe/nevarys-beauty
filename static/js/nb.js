@@ -77,7 +77,8 @@
     const media = g.parentElement;
     const liens = $$(".nb-galerie__rail a", g);
     const rang = $("[data-nb-rang]", media);
-    let courant = 0;
+    let courant = 0, vise = null; // vise : image demandée tant que le défilement ne l'a pas atteinte.
+    const position = () => Math.round(scene.scrollLeft / scene.clientWidth);
     const marquer = (i) => {
       courant = i;
       liens.forEach((l, n) => { if (n === i) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); });
@@ -87,6 +88,7 @@
     };
     const aller = (i) => {
       const n = (i + vues.length) % vues.length;
+      vise = position() === n ? null : n;
       scene.scrollTo({ left: n * scene.clientWidth, behavior: /essentiel/.test(corps.dataset.nvMouvement || "") ? "auto" : "smooth" });
       marquer(n);
     };
@@ -97,7 +99,9 @@
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); aller(courant + (e.key === "ArrowRight" ? 1 : -1)); }
     });
     let attente = 0;
-    scene.addEventListener("scroll", () => { clearTimeout(attente); attente = setTimeout(() => marquer(Math.round(scene.scrollLeft / scene.clientWidth)), 90); }, { passive: true });
+    // Une pause entre deux images (appareil lent) ne doit pas faire retenir une image intermédiaire ; un geste reprend la main.
+    ["pointerdown", "touchstart", "wheel"].forEach((t) => scene.addEventListener(t, () => { vise = null; }, { passive: true }));
+    scene.addEventListener("scroll", () => { clearTimeout(attente); attente = setTimeout(() => { const i = position(); if (vise !== null && i !== vise) return; vise = null; marquer(i); }, 90); }, { passive: true });
   });
 
   const onglets = (racine) => $$("[data-nb-onglets]", racine).forEach((bloc) => {

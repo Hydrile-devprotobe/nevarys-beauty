@@ -1,5 +1,6 @@
 // E02-G — recette navigateur de BEAUTY : cinq entrées et Sac, fenêtres au clavier et avec l'historique, achat invité avec
 // et sans JavaScript jusqu'au paiement SIMULÉ, états vides et d'erreur. Aucun paiement réel, base locale jetable.
+// La limite réelle de 10 essais de code par adresse et par 10 minutes s'applique : au plus deux passes rapprochées.
 // Avant une nouvelle série : scripts/e02/visuel/reassort.py (chaque achat simulé consomme une unité). Usage : node scripts/e02/visuel/recette_beauty.js <sortie.json>   (serveur d'audit sur PORT_AUDIT, 8000 par défaut)
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -139,6 +140,16 @@ async function ecran(nav) {
   await p.locator('.nb-galerie__rail a').nth(2).click(); await egal('la troisième vignette montre la troisième image', position, 2);
   await p.locator('[data-nb-vue="1"]:visible').first().click(); await egal('la flèche passe à l’image suivante', position, 3);
   await egal('la vignette courante est annoncée', () => p.locator('.nb-galerie__rail a').evaluateAll((l) => l.findIndex((x) => x.getAttribute('aria-current') === 'true')), 3);
+  // Pause au milieu du défilement (appareil lent), imposée : la flèche doit repartir de l'image demandée.
+  await p.goto(BEAUTY + '/produit/lattafa-hayaati/');
+  await p.locator('.nb-galerie__scene').evaluate((s) => { s.scrollTo = (o) => { s.scrollLeft = s.clientWidth; setTimeout(() => { s.scrollLeft = o.left; }, 500); }; });
+  await p.locator('.nb-galerie__rail a').nth(2).click(); await p.waitForTimeout(250); await p.locator('[data-nb-vue="1"]:visible').first().click();
+  await egal('la flèche part de l’image demandée malgré une pause du défilement', position, 3);
+  await p.goto(BEAUTY + '/produit/lattafa-hayaati/');
+  await p.locator('.nb-galerie__scene').evaluate((s) => { s.scrollTo = () => { s.scrollLeft = s.clientWidth; }; }); // n'arrive jamais
+  await p.locator('.nb-galerie__rail a').nth(2).click(); await p.waitForTimeout(250); await p.locator('.nb-galerie__scene').hover(); await p.mouse.wheel(-4000, 0);
+  await egal('un geste reprend la main sur le défilement demandé', () => p.locator('.nb-galerie__rail a').evaluateAll((l) => l.findIndex((x) => x.getAttribute('aria-current') === 'true')), 0);
+  await p.goto(BEAUTY + '/produit/lattafa-hayaati/'); await p.locator('.nb-galerie__rail a').nth(3).click(); await egal('la quatrième vignette montre la quatrième image', position, 3);
   await p.locator('[data-nb-plein]').click(); await egal('l’agrandissement ouvre la visionneuse', () => p.locator('dialog[open] img').count().then((n) => n > 0), true); await p.keyboard.press('Escape');
   await egal('Échap ferme la visionneuse', () => p.locator('dialog[open]').count(), 0);
   const q = p.locator('.nb-achat input[name=quantite]').first(); const pas = p.locator('.nb-achat [data-pas="1"]').first();
