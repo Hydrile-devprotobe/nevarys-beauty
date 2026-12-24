@@ -138,9 +138,6 @@ html:has(body.nb){scroll-padding-block:16px 130px}
 .nb-oeil .ico-nv{width:18px;height:18px}
 :is(.nb-carte:hover,.nb-carte:focus-within) .nb-oeil{opacity:1}
 .nb-principal :is(p,li)>a:only-child:not([class]){padding-block:6px}
-@media (hover:none){
-.nb-oeil:not(:focus-visible){visibility:hidden}
-}
 @media (hover:hover){
 .nb-carte:hover{border-color:var(--nv-capsule-line);transform:translateY(-2px)}
 }

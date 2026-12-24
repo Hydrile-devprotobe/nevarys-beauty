@@ -46,18 +46,20 @@ const dureeMax = (p) => p.evaluate(() => {
     },
     async fenetres() {
       const l = {};
-      const cas = { recherche: ['/', '[data-nv3=recherche]'], filtres: ['/boutique/', '[data-nv3=filtres]'], apercu: ['/boutique/', '.nv3-apercu'], sac: ['/boutique/', 'a[data-nv3=sac]'] };
+      const cas = { recherche: ['/', '[data-nb=recherche]'], filtres: ['/boutique/', '.nb-filtres-ouvre'], apercu: ['/boutique/', '[data-nb=apercu]'], sac: ['/boutique/', 'a[data-nb=sac]'] };
       for (const [nom, [u, sel]] of Object.entries(cas)) {
         const p = await page(); await p.goto(BEAUTY + u); const d = p.locator(sel).first(); await d.focus();
         const r = await p.evaluate(async (s) => {
           const b = document.querySelector(s); const attendre = (ms) => new Promise((f) => setTimeout(f, ms)); const op = (x) => Number(getComputedStyle(x).opacity);
-          b.click(); const f = document.querySelector('dialog[open]'); const dedans = f.contains(document.activeElement);
+          b.click(); let f; for (let i = 0; i < 120 && !(f = document.querySelector('dialog[open]')); i += 1) await new Promise(requestAnimationFrame); const dedans = f.contains(document.activeElement); // l'aperçu se charge avant de s'ouvrir
           // Horloge des animations fixée à la main : la mesure ne dépend pas de la charge de la machine.
           const image = () => new Promise(requestAnimationFrame); const fin = async () => { f.getAnimations().forEach((x) => x.play()); await Promise.all(f.getAnimations().map((x) => x.finished.catch(() => {}))); await attendre(60); };
           const figer = async (ms) => { for (let i = 0; i < 60; i += 1) { await image(); if (f.getAnimations().length && f.getAnimations().every((x) => x.currentTime > 0)) break; } f.getAnimations().forEach((x) => { x.pause(); x.currentTime = ms; }); return op(f); };
-          const milieu = await figer(40); f.close(); const rendu = document.activeElement === b; const apres = op(f); await fin();
+          // La fermeture passe par le bouton et par l'historique, comme pour une personne ; la mesure suit dans la même tâche.
+          const clore = () => new Promise((fin_) => { addEventListener('popstate', fin_, { once: true }); f.querySelector('[data-nb-ferme]').click(); });
+          const milieu = await figer(40); await clore(); const rendu = document.activeElement === b; const apres = op(f); await fin();
           const ferme = getComputedStyle(f).display === 'none';
-          b.click(); await figer(120); f.close(); const v = await figer(90); b.click(); const reprise = op(f); await fin();
+          b.click(); await figer(120); await clore(); const v = await figer(90); b.click(); const reprise = op(f); await fin();
           return { focus_dedans_immediat: dedans, milieu, apres, sans_saut: Math.abs(apres - milieu) < 0.02 && Math.abs(reprise - v) < 0.02, focus_rendu: rendu, ferme, reouverture_en_cours: [v, reprise, op(f)], ouvert: f.open };
         }, sel);
         await p.keyboard.press('Escape'); await p.waitForTimeout(250);
@@ -69,7 +71,7 @@ const dureeMax = (p) => p.evaluate(() => {
     },
     async attente() {
       const l = {};
-      for (const [nom, u, sel, chemin] of [['panier', '/produit/kaly/', 'form.form-achat', '**/panier/ajouter/'], ['favori', '/boutique/', 'form.nv3-coeur', '**/favoris/basculer/']]) {
+      for (const [nom, u, sel, chemin] of [['panier', '/produit/kaly/', 'form.nb-achat', '**/panier/ajouter/'], ['favori', '/boutique/', 'form.nb-coeur', '**/favoris/basculer/']]) {
         const p = await page({}, nom === 'favori' ? 'client' : undefined); await p.goto(BEAUTY + u);
         const action = await p.locator(sel).first().getAttribute('action'); let envois = 0; let mode = 'lent';
         await p.route(BEAUTY + action, async (r) => { envois += 1; await new Promise((f) => setTimeout(f, 900)); return mode === 'erreur' ? r.fulfill({ status: 503, contentType: 'text/html', body: '<!doctype html><title>Indisponible</title><p>Service indisponible.' }) : mode === 'coupure' ? r.abort('connectionreset') : r.continue(); });
@@ -88,15 +90,15 @@ const dureeMax = (p) => p.evaluate(() => {
     },
     async onglet() {
       const p = await page(); await p.clock.install(); await p.addInitScript(() => { window.cache_ = false; Object.defineProperty(document, 'hidden', { get: () => window.cache_ }); });
-      await p.goto(`${BEAUTY}/produit/kaly/`); await Promise.all([p.waitForNavigation(), p.click('form.form-achat button[type=submit]')]);
-      const n = () => p.locator('ul.messages li').count(); const l = { depart: await n() };
+      await p.goto(`${BEAUTY}/produit/kaly/`); await Promise.all([p.waitForNavigation(), p.evaluate(() => document.querySelector('form.nb-achat').submit())]);
+      await p.mouse.move(2, 2); const n = () => p.locator('ul.messages li').count(); const l = { depart: await n() };
       await p.evaluate(() => { window.cache_ = true; }); await p.clock.runFor(20000); l.masque_20s = await n();
       await p.evaluate(() => { window.cache_ = false; }); await p.clock.runFor(3000); l.visible_3s = await n(); await p.clock.runFor(4000); await p.waitForTimeout(400); l.visible_7s = await n();
       note('onglet_masque', l.depart === 1 && l.masque_20s === 1 && l.visible_3s === 1 && l.visible_7s === 0, l);
     },
     async toucher() {
       const p = await page({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } }); await p.goto(`${BEAUTY}/boutique/`); const l = {};
-      await p.locator('.nv3-apercu').first().tap(); l.ouvre = await p.locator('dialog[open]').count(); await p.locator('dialog[open] button', { hasText: 'Fermer' }).tap(); await p.waitForTimeout(250); l.ferme = await p.locator('dialog[open]').count();
+      await p.locator('[data-nb=apercu]').first().tap(); await p.locator('dialog[open]').waitFor({ timeout: 3000 }).catch(() => {}); l.ouvre = await p.locator('dialog[open]').count(); await p.locator('dialog[open] [data-nb-ferme]').first().tap(); await p.waitForTimeout(250); l.ferme = await p.locator('dialog[open]').count();
       note('toucher', l.ouvre === 1 && l.ferme === 0, l);
     },
     async profondeur() {
@@ -112,7 +114,7 @@ const dureeMax = (p) => p.evaluate(() => {
         for (const u of ['/', '/boutique/', '/produit/kaly/']) {
           await p.goto(BEAUTY + u); await p.addStyleTag({ content: '' }).catch(() => {});
           const c = await p.context().newCDPSession(p); await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-          l[`${js ? 'avec' : 'sans'} JS ${u}`] = await p.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.checkVisibility() && Number(getComputedStyle(e).opacity) < 0.05 && e.textContent.trim() && !e.closest('dialog,[role=tooltip],.nv3-apercu')).map((e) => e.className || e.tagName));
+          l[`${js ? 'avec' : 'sans'} JS ${u}`] = await p.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.checkVisibility() && Number(getComputedStyle(e).opacity) < 0.05 && e.textContent.trim() && !e.closest('dialog,[role=tooltip],[data-nb=apercu]')).map((e) => e.className || e.tagName));
         }
         await p.context().close();
       }

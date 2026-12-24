@@ -370,8 +370,6 @@
 .infobulle{position:relative;display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid var(--nv-border-strong);border-radius:50%;font-size:.75rem;cursor:help}
 .infobulle>[role="tooltip"]{position:absolute;z-index:5;bottom:calc(100% + 8px);inset-inline-start:-60px;width:max-content;max-width:220px;padding:8px 12px;border:1px solid var(--nv-border-default);border-radius:10px;background:var(--nv-surface-overlay);color:var(--nv-text-primary);line-height:1.4}
 
-[data-nv-densite="expert"] .nw-table :is(.nw-vignette,.nw-initiales){width:28px;height:28px}
-[data-nv-densite="expert"] .nw-table :is(td,th){padding-block:0}
 
 
 /* W08 Administration Hub */
@@ -666,4 +664,15 @@
 .nw-kpis{grid-template-columns:minmax(0,1fr)}
 .nw-surtitre{letter-spacing:.2em}
 .nw-w02 .nw-tendances{padding-inline-end:18px;background-size:0,auto,auto}
+}
+
+/* Niveau expert : une seule ligne par rangée, le tableau défile en largeur si besoin */
+@media (min-width:641px){
+.nw[data-nv-densite="expert"] :is(.nw-table,.nw-recentes,.nw-derniers) td{padding-block:0;white-space:nowrap;line-height:1.2}
+.nw[data-nv-densite="expert"] :is(.nw-table,.nw-recentes,.nw-derniers) :is(.nw-vignette,.nw-initiales,.nw-voir){width:28px;height:28px;min-width:0;min-height:0}
+.nw[data-nv-densite="expert"] :is(.nw-table,.nw-recentes,.nw-derniers) td :is(small,.nv-statut,span){white-space:nowrap}
+.nw[data-nv-densite="expert"] :is(.nw-table,.nw-recentes,.nw-derniers) td small{display:inline;margin-inline-start:6px}
+.nw[data-nv-densite="expert"] :is(.nw-table,.nw-recentes,.nw-derniers) :is(.nw-article,.nw-qui-est,.nw-ref){min-height:0;padding-block:0}
+.nw[data-nv-densite="expert"] :is(.nw-table,.nw-recentes,.nw-derniers) :is(.nw-article,.nw-qui-est)>span:not([aria-hidden]){display:block}
+.nw[data-nv-densite="expert"] :is(.nw-table,.nw-recentes,.nw-derniers) .nv-statut{min-height:24px;padding-block:0}
 }

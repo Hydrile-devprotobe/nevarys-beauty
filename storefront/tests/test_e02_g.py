@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from django.conf import settings
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
 from accounts.tests.outils import client_beauty
 from catalog import publication
@@ -163,3 +163,11 @@ class RenduTests(Socle):
             page = (RACINE / f"deploy/caddy/{nom}.html").read_text("utf-8")
             self.assertRegex(page, r'<a class="agir" href="">Réessayer</a>')
             self.assertNotRegex(page, r"<script|https?://")
+
+
+class ApercuAuDoigt(SimpleTestCase):
+    def test_aucune_regle_ne_masque_l_apercu_sur_ecran_tactile(self):
+        """Constaté à l'écran : une règle « hover:none » rendait le bouton invisible aux téléphones (P2-22)."""
+        css = (Path(__file__).resolve().parents[2] / "static" / "css" / "nb.css").read_text("utf-8")
+        self.assertNotRegex(css, r"\.nb-oeil[^{}]*\{[^{}]*visibility:\s*hidden")
+        self.assertNotRegex(css, r"\.nb-oeil[^{}]*\{[^{}]*display:\s*none")

@@ -4,7 +4,7 @@ nb.css;.nb-carte;transition;border-color transform;--nvm-dur-fast;--nvm-easing-s
 nb.css;.nb-oeil;transition;opacity;--nvm-dur-fast;--nvm-easing-standard;compositeur;Répondre au survol, à la pression ou au focus;aucun mouvement
 nb.css;.nb-fenetre[open];animation;opacity transform;--nvm-dur-panel;--nvm-easing-enter;compositeur;Répondre au survol, à la pression ou au focus;aucun mouvement
 nevarys-atelier.css;.puce;transition;background-color border-color color;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
-nevarys-atelier.css;.w-connexion .boite;animation;opacity transform;--d-modale;--e-entree;compositeur;Faire remarquer un message ou une boîte de connexion;aucun mouvement
+nevarys-atelier.css;.w-connexion .boite;animation;opacity transform;--d-modale;--e-entree;compositeur;Répondre au survol, à la pression ou au focus;aucun mouvement
 nevarys-atelier.css;".infobulle > [role=""tooltip""]";transition;opacity;--nvm-dur-micro;--nvm-easing-standard;compositeur;Révéler une aide ou une action au survol et au focus;aucun mouvement
 nevarys-atelier.css;.panneau-mobile.panneau--ouvert;animation;transform;--nvm-dur-modal;--nvm-easing-enter;compositeur;Montrer d'où vient un panneau;aucun mouvement
 nevarys-atelier.css;.panneau-lateral.panneau--ouvert;animation;transform;--nvm-dur-drawer;--nvm-easing-enter;compositeur;Montrer d'où vient un panneau;aucun mouvement
@@ -37,5 +37,4 @@ nevarys.css;dialog[open], dialog[open]::backdrop;transition-duration;;--nvm-dur-
 nevarys.css;"[data-nv-mouvement=""immersif""] .nv-incline";transition;transform;--nvm-dur-micro;--nvm-easing-standard;compositeur;Donner de la profondeur au visuel principal (niveau immersif);aucun mouvement
 nevarys.css;::view-transition-old(root), ::view-transition-new(root);animation-duration;;--nvm-dur-menu;;compositeur;Relier deux pages sans retarder la navigation;aucun mouvement
 nv-composants.css;.nv-btn;transition;opacity transform;--nvm-dur-hover;--nvm-easing-standard;compositeur;Répondre au survol, à la pression ou au focus;aucun mouvement
-nv3-w.css;.nw-chev;transition;transform;--nvm-dur-micro;--nvm-easing-standard;compositeur;Indiquer l'état plié ou déplié;aucun mouvement
 nv4.css;.nv4-btn, .nv4-puce, .nv4-pagi, .nv4-carte, .nv4-ccarte, .nv4-nav a, .nv4-outil;transition;border-color filter;--nvm-dur-micro;--nvm-easing-standard;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
