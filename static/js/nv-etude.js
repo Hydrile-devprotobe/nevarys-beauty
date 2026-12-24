@@ -4,7 +4,9 @@
   const b = document.querySelector("[data-nv-etude]");
   if (!b) return;
   const etat = () => document.body.dataset.nvTheme === "quiet";
+  const feuille = document.querySelector('[data-nv-feuille="quiet"]'); // non bloquante tant que le thème n'est pas choisi
   const poser = (quiet) => {
+    if (feuille) feuille.media = quiet ? "all" : "not all";
     if (quiet) document.body.dataset.nvTheme = "quiet"; else delete document.body.dataset.nvTheme;
     b.setAttribute("aria-pressed", String(quiet));
   };

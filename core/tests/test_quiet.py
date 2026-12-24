@@ -140,7 +140,11 @@ class ChoixTests(TestCase):
         for chemin in ("/", "/boutique/", "/panier/", "/affilies/", "/compte/connexion/"):
             ref, quiet = (sans_csrf(self.page(t, chemin)) for t in ("imperial", "quiet"))
             self.assertIn(' data-nv-theme="quiet"', quiet, chemin)
-            self.assertEqual(quiet.replace(' data-nv-theme="quiet"', "", 1), ref, chemin)
+            # La feuille d'étude n'est appliquée, donc bloquante, que si le thème est choisi.
+            self.assertEqual(ref.count(' media="not all" data-nv-feuille="quiet"'), 1, chemin)
+            self.assertNotIn('media="not all"', quiet, chemin)
+            attendu = ref.replace(' media="not all"', "", 1)
+            self.assertEqual(quiet.replace(' data-nv-theme="quiet"', "", 1), attendu, chemin)
             self.assertEqual(ref.count("lotus"), quiet.count("lotus"))
 
     @override_settings(NEVARYS_THEMES_ETUDE=True)

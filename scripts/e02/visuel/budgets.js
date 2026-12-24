@@ -21,7 +21,8 @@ async function passage(nav, e, sess) {
   await cdp.send('Network.enable');
   if (MODE === 'chaud') await p.goto(url, { waitUntil: 'load' });
   const req = new Map(); let charge = false;
-  cdp.on('Network.responseReceived', (x) => { if (!charge) req.set(x.requestId, { type: x.type, url: x.response.url, o: 0 }); });
+  // Une police est comptée même si elle arrive après l'évènement « load » : elle fait partie du premier rendu utile.
+  cdp.on('Network.responseReceived', (x) => { if (!charge || x.type === 'Font') req.set(x.requestId, { type: x.type, url: x.response.url, o: 0 }); });
   cdp.on('Network.loadingFinished', (x) => { const r = req.get(x.requestId); if (r) r.o = x.encodedDataLength; });
   if (lab) await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 50 * 1024, uploadThroughput: 25 * 1024 });
   if (MODE !== 'poids') await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });

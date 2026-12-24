@@ -12,7 +12,7 @@
 .nw-gw__visuel{position:absolute;z-index:-1;top:-30px;inset-inline-end:-38px;width:504px;height:620px;background:url("../v3/w01-scene.webp") 100% 0/504px auto no-repeat;mask-image:linear-gradient(90deg,currentColor 92%,transparent)}
 .nw-gw .nw-gw__marque{display:grid;justify-items:center;width:372px;margin:0 0 0 78px;padding-top:7px;color:var(--nv-titre-from)}
 .nw-gw__marque>span{font:600 5.9rem/68px var(--nv-font-accent-serif);background:linear-gradient(135deg,var(--nv-text-primary),var(--nv-action-shine-to));-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:none}
-.nw-gw__marque b{margin-top:20px;font:500 3.35rem/44px var(--nv-font-accent-serif);letter-spacing:.13em;margin-inline-end:-.13em}
+.nw-gw__marque b{margin-top:20px;font:600 3.35rem/44px var(--nv-font-accent-serif);letter-spacing:.13em;margin-inline-end:-.13em}
 .nw-gw__marque i{display:flex;align-items:center;gap:26px;width:100%;margin-top:18px;font:400 1.375rem/22px var(--nv-font-body);letter-spacing:.42em}
 .nw-gw__marque i::before,.nw-gw__marque i::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--nv-action-shine-to))}
 .nw-gw__marque i::after{margin-inline-start:-.42em;transform:scaleX(-1)}
@@ -22,7 +22,7 @@
 .nw-gw .nw-gw__legende{display:flex;align-items:center;gap:24px;width:100%;margin:253px 0 0 6px;font:500 1rem/24px var(--nv-font-body);letter-spacing:.2em;text-transform:uppercase}
 .nw-gw__legende::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--nv-border-default),transparent)}
 .nw-gw .nw-gw__equipes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:min(734px,100%);margin-top:16px;padding:0;list-style:none}
-.nw-gw__equipes li{display:grid;align-content:center;gap:10px;min-height:114px;padding:10px clamp(12px,2vw,30px);overflow-wrap:anywhere;border:1px solid transparent;border-radius:14px;background:linear-gradient(150deg,color-mix(in srgb,var(--nv-surface-overlay) 88%,var(--nv-tone-violet)),var(--nv-surface-page)) padding-box,linear-gradient(140deg,var(--nv-action-shine-from),color-mix(in srgb,var(--nv-tone-violet) 60%,transparent)) border-box;font:500 1.4rem/1.12 var(--nv-font-accent-serif)}
+.nw-gw__equipes li{display:grid;align-content:center;gap:10px;min-height:114px;padding:10px clamp(12px,2vw,30px);overflow-wrap:anywhere;border:1px solid transparent;border-radius:14px;background:linear-gradient(150deg,color-mix(in srgb,var(--nv-surface-overlay) 88%,var(--nv-tone-violet)),var(--nv-surface-page)) padding-box,linear-gradient(140deg,var(--nv-action-shine-from),color-mix(in srgb,var(--nv-tone-violet) 60%,transparent)) border-box;font:600 1.4rem/1.12 var(--nv-font-accent-serif)}
 .nw-gw .nw-gw__equipes .ico-nv{width:36px;height:36px}
 .nw-gw__carte{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px;min-height:761px;padding:36px 52px 26px 60px;border:1px solid transparent;border-radius:22px;background:linear-gradient(165deg,color-mix(in srgb,var(--nv-surface-overlay) 90%,var(--nv-text-primary)),color-mix(in srgb,var(--nv-surface-page) 86%,var(--nv-tone-violet)) 40%,color-mix(in srgb,var(--nv-surface-page) 92%,var(--nv-tone-violet))) padding-box,linear-gradient(150deg,color-mix(in srgb,var(--nv-text-primary) 60%,transparent),var(--nv-action-shine-to) 45%,var(--nv-tone-violet)) border-box;box-shadow:var(--nv-elevation-2)}
 .nw-gw__tete{display:flex;align-items:center;gap:26px;min-height:72px}

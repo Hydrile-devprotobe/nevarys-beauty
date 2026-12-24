@@ -1,0 +1,68 @@
+/* NÉVARYS WORKSHOP (E02-I) — W06 Creative Studio : règles propres à cet écran. Suit nw-ecrans.css, qui porte le commun. */
+
+/* W06 Creative Studio */
+.nw-scene--studio{top:-66px;right:-18px;width:767px;height:197px;background-image:url("../v3/w06-portrait.webp"),url("../v3/w06-produits.webp");background-position:0 100%,100% 100%;background-size:295px auto,522px auto}
+.nw-w06 .nw-grille{grid-template-columns:950fr 384fr;gap:var(--e) 13px;align-items:start}
+.nw-w06 .nw-kpis{grid-column:1/-1}
+.nw-w06 :is(.nw-gauche,.nw-droite){gap:11px}
+.nw .nw-w06 .nv-panneau{padding:6px 14px 10px;border-radius:14px}
+.nw .nw-w06 .nw-barre{min-height:61px;margin:0;padding:0 8px 0 0;align-items:center}
+.nw-w06 .nw-barre .nw-onglets{flex:1 1 300px;min-width:0;align-self:stretch;align-items:center;padding:6px 8px}
+.nw-w06 .nw-liste{height:290px}
+.nw .nw-w06 .nw-liste{padding:6px 14px}
+.nw-w06 .nw-table{flex:1;min-height:0}
+.nw .nw-w06 .nw-table .nv-table{--ligne:var(--rang,48px);font-size:.875rem}
+.nw .nw-w06 .nw-table thead th{height:32px}
+@media (min-width:1401px){
+.nw .nw-w06 .nw-table :is(th,td){padding-inline:7px}
+.nw .nw-w06 .nw-table td{white-space:nowrap}
+.nw .nw-w06 .nw-table .nw-court{max-width:134px}
+.nw .nw-w06 .nw-article{gap:10px}
+}
+.nw-w06 .nw-vignette{width:46px;height:40px}
+.nw-gestes{white-space:nowrap}
+.nw-gestes .nw-voir+.nw-voir{margin-inline-start:4px}
+.nw-w06 .nw-bibliotheque{min-height:202px}
+.nw-pellicule{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(88px,1fr);gap:10px;margin:0;padding:3px;list-style:none;overflow-x:auto;scroll-snap-type:x proximity}
+.nw-pellicule li{scroll-snap-align:start}
+.nw-pellicule a{display:grid;height:124px;border:1px solid var(--nv-border-default);border-radius:12px;overflow:hidden}
+.nw-pellicule a:hover{border-color:var(--nv-action-shine-from)}
+.nw-pellicule img{width:100%;height:124px;object-fit:cover}
+.nw .nw-pellicule .nw-deposer{place-content:center;justify-items:center;gap:8px;padding:8px;border-style:dashed;color:var(--nv-text-primary);font-size:.8125rem;text-align:center;text-decoration:none}
+.nw .nw-deposer .ico-nv{width:26px;height:26px}
+.nw-w06 .nw-performance{min-height:175px}
+.nw-w06 .nw-planning{min-height:180px}
+.nw-w06 .nw-actions{min-height:196px}
+.nw .nw-w06 .nw-droite .nv-titre{font-size:1.0625rem}
+.nw .nw-w06 .nw-droite .nv-panneau{padding-block:4px 6px}
+.nw .nw-w06 .nw-droite .nv-panneau__tete{margin-bottom:2px}
+.nw-w06 .nv-panneau__tete .nw-choix{margin-inline-start:auto}
+.nw-barres{position:relative;margin:0}
+.nw-barres .barre{fill:var(--nv-tone-violet);opacity:.82}
+.nw-barres .ligne{stroke-width:2}
+.nw-w06 .nw-phrase{margin:-4px 0 4px;font-size:.8125rem;color:var(--nv-text-secondary)}
+.nw-agenda{display:grid;margin:0;padding:0;list-style:none}
+.nw-agenda a{display:grid;grid-template-columns:52px 34px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:32px;border-top:1px solid var(--nv-border-subtle);color:var(--nv-text-primary);font-size:.8125rem;text-decoration:none}
+.nw-agenda a:hover{background:color-mix(in srgb,var(--nv-platform-accent) 10%,transparent)}
+.nw-agenda b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw .nw-agenda .nw-vignette{width:32px;height:26px;border-radius:6px}
+.nw-point{display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--nv-tone-violet);border-radius:50%;color:var(--nv-text-primary)}
+.nw-point[data-etat]{border-color:var(--nv-status-success);color:var(--nv-status-success)}
+.nw .nw-point .ico-nv{width:13px;height:13px}
+.nw-w06 .nw-actions nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.nw-w06 .nw-action{min-height:49px;gap:10px;padding:0 12px;font-size:.8125rem;line-height:1.25}
+.nw .nw-w06 .nw-action .ico-nv:last-child{display:none}
+
+/* W02 Command Center */
+@media (max-width:1400px){
+.nw-w06 .nw-grille{grid-template-columns:minmax(0,1fr)}
+.nw-w06 .nw-liste{height:auto}
+.nw-w06 .nw-table{flex:none;max-height:430px}
+.nw-w06 .nw-droite{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.nw-w06 :is(.nw-performance,.nw-planning,.nw-actions){min-height:0}
+}
+
+/* Niveau expert : une seule ligne par rangée, le tableau défile en largeur si besoin */
+@media (min-width:641px){
+.nw[data-nv-densite="expert"] .nw-table td{padding-block:0;white-space:nowrap;line-height:1.2}
+}

@@ -1,6 +1,6 @@
 {% extends "workshop/base.html" %}{% load static i18n catalogue medias %}
 {% block feuilles_ecran %}{% endblock %}
-{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}">{% endblock %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-w02.css' %}">{% endblock %}
 {% block ecran %}nw-ecran nw-w02{% endblock %}
 {% block ouverture %}{% translate "Pilotez votre maison d’exception" as soustitre %}{% include "workshop/nw/ouverture.html" with titre="Command Center" visuel="globe" %}
 {% if mesure == "commandes" %}{% include "workshop/nw/periode.html" with classe="nw-periode" suite="&amp;mesure=commandes" %}{% else %}{% include "workshop/nw/periode.html" with classe="nw-periode" %}{% endif %}{% endblock %}

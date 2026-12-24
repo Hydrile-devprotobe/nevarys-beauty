@@ -2,7 +2,7 @@
 {% block titre %}{% translate "Produits" %}{% endblock %}
 {% block fil %}{% translate "Catalogue" %}{% endblock %}
 {% block feuilles_ecran %}{% endblock %}
-{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}">{% endblock %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-w03.css' %}">{% endblock %}
 {% block ecran %}nw-ecran nw-w03{% endblock %}
 {% block recherche_invite %}{% translate "Rechercher un produit, une référence (SKU), une collection…" %}{% endblock %}
 {% block ouverture %}{% translate "Orchestrez votre catalogue d’exception" as soustitre %}{% include "workshop/nw/ouverture.html" with titre="Product Atelier" visuel="atelier" %}{% endblock %}

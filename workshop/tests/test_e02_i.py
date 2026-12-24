@@ -166,7 +166,17 @@ class Barres(SimpleTestCase):
 
 
 class FeuillesBornees(SimpleTestCase):
-    FEUILLES = ("nw.css", "nw-ecrans.css", "nw-acces.css")
+    ECRANS = (
+        "nw-w02.css",
+        "nw-w03.css",
+        "nw-w04.css",
+        "nw-w05.css",
+        "nw-w06.css",
+        "nw-w07.css",
+        "nw-w08.css",
+        "nw-a06.css",
+    )
+    FEUILLES = ("nw.css", "nw-ecrans.css", "nw-acces.css", *ECRANS)
 
     def test_selecteurs_bornes(self):
         autres = ("[data-nv-densite", "[data-choisi", ".infobulle")
@@ -192,7 +202,7 @@ class FeuillesBornees(SimpleTestCase):
         """Poids réellement servi : la feuille allégée par core.stockage, puis compressée."""
         commun = ("nv-jetons.css", "nevarys.css", "nv-composants.css")
         for propre in (
-            ("nv-espaces.css", "nw.css", "nw-ecrans.css"),
+            *(("nv-espaces.css", "nw.css", "nw-ecrans.css", propre) for propre in self.ECRANS),
             ("nevarys-atelier.css", "nv-espaces.css", "nw.css"),
             ("nw-acces.css",),
         ):
