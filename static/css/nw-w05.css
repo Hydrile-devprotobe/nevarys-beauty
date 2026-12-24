@@ -22,9 +22,18 @@
 .nw .nw-w05 .nv-statut{gap:5px;padding-inline:7px;font-size:.75rem}
 .nw .nw-w05 .nv-statut .ico-nv{width:14px;height:14px}
 .nw-w05 .nw-commande{display:flex;flex-direction:column;gap:8px}
-.nw-w05 .nw-commande>.nv-panneau__tete{flex-wrap:wrap;gap:9px;padding-inline:6px 4px}
-.nw-w05 .nw-commande>.nv-panneau__tete>h2{flex-grow:0}.nw-w05 .nw-commande>.nv-panneau__tete>.nv-statut{flex:1 1 0;min-width:min-content;max-width:max-content;margin-inline-start:auto}
-.nw .nw-w05 .nw-commande .nv-titre{font-size:1.0625rem}
+.nw-w05 .nw-commande>.nv-panneau__tete{flex-wrap:nowrap;gap:9px;padding-inline:6px 4px}
+.nw-w05 .nw-commande>.nv-panneau__tete>h2{min-width:auto}
+.nw .nw-w05 .nw-commande .nv-titre{font-size:1.0625rem;white-space:nowrap}
+/* Panneau étroit au regard du texte (agrandissement) : la puce passe à la ligne au lieu de recouvrir le titre.
+   Au-delà de 20 em, mise en page de la maquette, quelle que soit la longueur de la référence. */
+.nw-w05 .nw-commande{container-type:inline-size}
+@container (max-width:20em){
+.nw-w05 .nw-commande>.nv-panneau__tete{flex-wrap:wrap}
+.nw-w05 .nw-commande>.nv-panneau__tete>h2{flex-grow:0;min-width:0}
+.nw-w05 .nw-commande>.nv-panneau__tete>.nv-statut{flex:1 1 0;min-width:min-content;max-width:max-content;margin-inline-start:auto}
+.nw .nw-w05 .nw-commande .nv-titre{white-space:normal}
+}
 .nw-client{display:flex;align-items:center;gap:12px;padding-inline:8px}
 .nw-client p{display:grid;flex:1;min-width:0;margin:0;line-height:1.3}
 .nw-client small,.nw-articles small,.nw-paiement small{color:var(--nv-text-secondary);font-size:.75rem}
