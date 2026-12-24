@@ -94,12 +94,23 @@ class BrandingForm(_Saisie, forms.ModelForm):
 
 
 class AffichageForm(forms.ModelForm):
+    """Les niveaux viennent de WORKSHOP ; une valeur absente du modèle s'enregistre comme la densité courante."""
+
+    densite = forms.ChoiceField(label=_l("Niveau d’affichage des tableaux"), widget=forms.RadioSelect)
+
     class Meta:
         model = PreferenceAffichage
         fields = ["densite", "animations_reduites", "texte_agrandi"]
         labels = {
-            "densite": _l("Densité des tableaux"),
             "animations_reduites": _l("Réduire les animations"),
             "texte_agrandi": _l("Agrandir le texte"),
         }
-        widgets = {"densite": forms.RadioSelect(choices=Densite.choices)}
+
+    def __init__(self, *args, niveaux=Densite.choices, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["densite"].choices = niveaux
+        self.choix = None
+
+    def clean_densite(self):
+        self.choix = self.cleaned_data["densite"]
+        return self.choix if self.choix in Densite.values else Densite.CONFORTABLE

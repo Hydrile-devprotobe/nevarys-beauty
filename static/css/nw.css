@@ -49,6 +49,10 @@ body.nw{--nv-lat:272px;--titre:var(--nv-font-accent-serif);--r-l:14px;--filet:li
 .nw-compte__menu :is(a,button){display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--nv-text-primary);font:500 .9375rem/1.2 var(--nv-font-body);text-decoration:none;cursor:pointer}
 .nw-compte__menu :is(a,button):hover{background:color-mix(in srgb,var(--nv-platform-accent) 14%,transparent)}
 .nw .nw-contenu{padding:0 18px 22px 16px}
+.nw .nw-page{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:18px;padding-block:16px 32px}
+.nw .nw-page>:is(.w-sections,.w-titre){margin:0}
+.nw-page :is([type=radio],[type=checkbox]){accent-color:var(--nv-action-shine-from)}
+.nw-page>.nw-niveau{width:100%;max-width:560px}
 .nw-page{padding-top:22px}
 
 /* Composants historiques, ramenés aux matières de l'espace */
@@ -76,6 +80,33 @@ body.nw{--nv-lat:272px;--titre:var(--nv-font-accent-serif);--r-l:14px;--filet:li
 .nw .infobulle>[role="tooltip"]{display:none}
 .nw .infobulle:is(:hover,:focus,:focus-visible)>[role="tooltip"]{display:block}
 
+/* Protections FORTRESS (W08 et Réglages) et préférences d'affichage */
+.nw-coche{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.nw-boutons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:auto}
+.nw-boutons form{margin:0}
+.nw .nw-reglage{display:grid;justify-items:start;gap:14px;max-width:720px;padding:22px 26px}
+.nw-reglage fieldset{display:grid;gap:10px;width:100%;margin:0 0 6px;padding:0;border:0}
+.nw-reglage legend{margin-bottom:12px;padding:0}
+.nw-niveau-choix{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 18px;border:1px solid var(--nv-border-default);border-radius:12px;cursor:pointer}
+.nw-niveau-choix:has(:checked){border-color:var(--nv-action-shine-from);background:color-mix(in srgb,var(--nv-tone-or) 12%,transparent)}
+.nw-niveau-choix i{--pas:11px;width:72px;height:33px;margin-inline-start:auto;border:1px solid var(--nv-border-default);background:repeating-linear-gradient(transparent 0 calc(var(--pas) - 1px),var(--nv-border-strong) calc(var(--pas) - 1px) var(--pas))}
+.nw-niveau-choix [data-niveau="quotidien"]{--pas:16px}
+.nw-niveau-choix [data-niveau="compacte"]{--pas:7px}
+.nw-suite{display:inline-flex;align-items:center;gap:8px;min-height:32px;color:var(--nv-text-accent);font-size:.875rem;text-decoration:none}
+.nw .nw-suite .ico-nv{width:18px;height:18px}
+.nw-niveau__corps{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:0 14px}
+.nw-niveau__corps ul{display:grid;gap:3px;margin:0;padding:0;list-style:none;font-size:.8125rem}
+.nw-niveau__corps li{display:flex;align-items:center;gap:10px;min-height:25px}
+.nw-niveau__corps li span{display:flex;flex-wrap:wrap;justify-content:space-between;flex:1;gap:0 4px}
+.nw-niveau__corps small{color:var(--nv-text-secondary);font-size:.75rem}
+.nw-niveau__corps>.nw-suite{grid-row:2;min-height:24px;margin:auto;justify-self:center}
+.nw-niveau__corps ul{grid-row:1/3;grid-column:2}
+.nw-niveau{position:relative;min-height:190px}
+.nw-niveau .nv-statut{margin-inline-start:auto}
+.nw-niveau .nv-anneau__rond{width:110px;height:110px}
+.nw .nw-niveau li .ico-nv{flex:none;width:17px;height:17px}
+.nw :is(.nw-niveau,.nw-garanties) [data-etat="ok"]>.ico-nv:last-of-type{color:var(--nv-status-success)}
+.nw :is(.nw-niveau,.nw-garanties) [data-etat="attente"]>.ico-nv:last-of-type{color:var(--nv-status-warning)}
 @media (max-width:1280px){.nw-haut{gap:14px;padding-inline:16px}.nw-qui{display:none}.nw-outils{gap:12px}.nw-utilisateur{padding-inline-end:10px;gap:6px}}
 @media (max-width:1100px){
 .nw .nv-lat{padding:10px 16px;overflow:visible;background:var(--nv-surface-page)}

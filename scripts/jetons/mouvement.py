@@ -31,7 +31,7 @@ BUTS = (
     (r"nv-incline", "Donner de la profondeur au visuel principal (niveau immersif)"),
     (r"grille-produits > li|univers > li", "Accompagner le défilement, sous le premier écran"),
     (r"ouverture|vedette", "Entrée en scène unique de l'accueil"),
-    (r"messages|avis|w-connexion", "Faire remarquer un message ou une boîte de connexion"),
+    (r"messages|avis|nw-gw", "Faire remarquer un message ou une boîte de connexion"),
     (r"barre", "Répondre au survol d'un graphique"),
     (r"visuel img", "Répondre au survol d'un visuel"),
     (r"tableau", "Suivre la ligne survolée"),
