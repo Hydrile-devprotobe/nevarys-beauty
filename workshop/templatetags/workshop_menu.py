@@ -18,3 +18,9 @@ def menu_workshop(context):
         request._nx_a_traiter = cache
     groupes, courante = menu_pour(user, context.get("actif"), cache)
     return {"groupes": groupes, "courante": courante, "a_traiter": cache}
+
+
+@register.simple_tag
+def numeros(page):
+    """Numéros de page à afficher autour de la page courante (points de suspension compris)."""
+    return page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)

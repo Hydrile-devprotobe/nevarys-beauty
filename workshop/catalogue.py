@@ -7,8 +7,9 @@ from functools import wraps
 from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Min, Q, Sum
+from django.db.models import Case, Count, F, Min, Q, Sum, When
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -23,6 +24,7 @@ from media.services import publier_si_documente
 from media.traitement import importer
 from operations.models import AuditEvent, journaliser
 
+from . import pilotage
 from .apercu import liens_vers_beauty
 from .formulaires import (
     CollectionForm,
@@ -118,47 +120,123 @@ def exporter(request):
     return reponse
 
 
+FILTRES_PRODUITS = ("statut", "categorie", "collection", "stock", "q")
+PRODUITS_PAR_PAGE = 20
+
+
 @require_GET
 @permission("accounts.gerer_catalogue")
 def produits(request):
+    """Product Atelier (W03) : liste filtrable, santé du catalogue et aperçu d'une fiche."""
     marche = marche_actif()
-    statut = request.GET.get("statut", "")
-    categorie = request.GET.get("categorie", "")
+    # « ?alerte=incomplet » : ancienne adresse du même filtre, toujours acceptée.
+    statut = "incomplet" if request.GET.get("alerte") == "incomplet" else request.GET.get("statut", "")
+    categorie, collection_ = request.GET.get("categorie", ""), request.GET.get("collection", "")
     recherche = request.GET.get("q", "").strip()[:80]
-    qs = (
-        Produit.objects.select_related("categorie")
+    actives = Q(variantes__actif=True)
+    base = (
+        Produit.objects.select_related("categorie", "marque", "famille_olfactive")
         .annotate(
             nb_variantes=Count("variantes", distinct=True),
             prix_min=Min("variantes__prix__montant", filter=Q(variantes__prix__marche=marche)),
-            disponible=Sum("variantes__stock_physique", filter=Q(variantes__actif=True)),
         )
-        .prefetch_related("images__media", "variantes")
-        .order_by("statut", "nom")
+        .prefetch_related("images__media", "variantes__prix", "collections")
+        .order_by(Case(When(statut=Statut.PUBLIE, then=0), When(statut=Statut.BROUILLON, then=1), default=2), "nom")
     )
+    # Sommes sans jointure sur les prix : une variante vendue sur deux marchés compterait double.
+    stocks = dict(
+        Produit.objects.values("pk")
+        .annotate(n=Sum(F("variantes__stock_physique") - F("variantes__stock_reserve"), filter=actives))
+        .values_list("pk", "n")
+    )
+    qs = base
     if statut in Statut.values:
         qs = qs.filter(statut=statut)
+    elif statut == "sans_image":
+        qs = qs.filter(images__isnull=True)
     if categorie:
         qs = qs.filter(categorie__slug=categorie)
+    if collection_:
+        qs = qs.filter(collections__slug=collection_)
+    if request.GET.get("stock") in ("faible", *pilotage.STOCK):
+        qs = qs.filter(pk__in=pilotage.produits_en_alerte(request.GET["stock"]))
     if recherche:
         qs = qs.filter(Q(nom__icontains=recherche) | Q(variantes__sku__icontains=recherche)).distinct()
-    lignes = [(p, publication.manques(p, marche)) for p in qs]
-    if request.GET.get("alerte") == "incomplet":
-        lignes = [(p, m) for p, m in lignes if m]
-    compteurs = {s: Produit.objects.filter(statut=s).count() for s in Statut.values}
+    incomplets = {p.pk: m for p in base if p.statut != Statut.ARCHIVE and (m := publication.manques(p, marche))}
+    if statut == "incomplet":
+        qs = qs.filter(pk__in=incomplets)
+    page = Paginator(qs, PRODUITS_PAR_PAGE).get_page(request.GET.get("page"))
+    lignes = [
+        {
+            "produit": p,
+            "manques": len(incomplets.get(p.pk, ())),
+            "stock": max(0, stocks.get(p.pk) or 0) if p.nature == "simple" else None,
+            "etat": pilotage.STATUTS_PRODUIT[p.statut][0],
+            "symbole": pilotage.STATUTS_PRODUIT[p.statut][1],
+            "apercu": pilotage.adresse(request, (*FILTRES_PRODUITS, "page"), fiche=p.pk) + "#fiche-produit",
+        }
+        for p in page
+    ]
+    rang = next((i for i, x in enumerate(lignes) if str(x["produit"].pk) == request.GET.get("fiche")), 0)
+    total = Produit.objects.count()
+    options = [(v, t) for v, t in Statut.choices] + [
+        ("incomplet", _("Fiches incomplètes")),
+        ("sans_image", _("Sans image")),
+    ]
+    filtres = [
+        pilotage.filtre(
+            request,
+            FILTRES_PRODUITS,
+            "categorie",
+            _("Catégorie"),
+            "i-etiquette",
+            Categorie.objects.values_list("slug", "nom"),
+            _("Toutes"),
+        ),
+        pilotage.filtre(request, FILTRES_PRODUITS, "statut", _("Statut"), "e-valide", options, _("Tous")),
+        pilotage.filtre(
+            request,
+            FILTRES_PRODUITS,
+            "collection",
+            _("Collection"),
+            "e-calque",
+            Collection.objects.exclude(statut=Statut.ARCHIVE).values_list("slug", "nom"),
+            _("Toutes"),
+        ),
+        pilotage.filtre(
+            request,
+            FILTRES_PRODUITS,
+            "stock",
+            _("Stock"),
+            "w-cube",
+            [("faible", _("Stock faible")), ("bas", _("Sous le seuil")), ("rupture", _("Rupture"))],
+            _("Tous"),
+        ),
+    ]
     return render(
         request,
         "workshop/catalogue/liste.html",
         {
             "actif": "catalogue",
+            "kpis": pilotage.atelier_kpis(),
+            "page": page,
             "lignes": lignes,
-            "statut": statut,
-            "categorie": categorie,
+            "filtres": filtres,
+            "conserves": [(c, request.GET.get(c)) for c in FILTRES_PRODUITS if c != "q" and request.GET.get(c)],
+            "parametres": pilotage.adresse(request, FILTRES_PRODUITS)[1:],
             "recherche": recherche,
-            "categories": Categorie.objects.all(),
-            "statuts": Statut.choices,
-            "compteurs": compteurs,
-            "total": sum(compteurs.values()),
+            "total": total,
             "marche": marche,
+            "vitrines": pilotage.collections_en_vitrine(),
+            "sante": pilotage.sante_catalogue(
+                len(incomplets),
+                Produit.objects.exclude(statut=Statut.ARCHIVE).filter(images__isnull=True).count(),
+                Produit.objects.filter(pk__in=pilotage.produits_en_alerte("faible")).count(),
+            ),
+            "fiche": pilotage.fiche_apercu(lignes[rang]["produit"], marche) if lignes else None,
+            "fiche_avant": lignes[rang - 1]["apercu"] if lignes and rang else "",
+            "fiche_apres": lignes[rang + 1]["apercu"] if rang + 1 < len(lignes) else "",
+            "peut_publier": request.user.has_perm("accounts.publier_catalogue"),
         },
     )
 

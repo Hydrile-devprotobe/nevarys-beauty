@@ -8,8 +8,10 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _l
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
@@ -23,11 +25,28 @@ from affiliation.models import (
     StatutAffilie,
     TypeAnomalie,
 )
+from commissions import services as commissions
 from operations.models import AuditEvent, journaliser
+from retraits import services as retraits
 
 from .catalogue import permission
+from .gouvernance import DOSSIERS, gouvernance
+from .indicateurs import Periode
+from .views import a_traiter_de
 
 PAR_PAGE = 50
+
+# Six premières actions autorisées, dans l'ordre de la maquette A06 ; chaque adresse reste protégée par sa propre vue.
+ACTIONS_ADMINISTRATION = (
+    (cycle.PERM_GERER, "workshop:affilies", "i-utilisateur", _l("Candidatures"), "#candidatures"),
+    (cycle.PERM_VOIR, "workshop:affilies_liens", "i-lien", _l("Liens de partage"), ""),
+    (retraits.PERM_VOIR, "workshop:retraits", "w-carte", _l("Retraits"), ""),
+    (commissions.PERM_VOIR, "workshop:commissions", "e-pieces", _l("Commissions"), ""),
+    (cycle.PERM_VOIR, "workshop:affilies_anomalies", "i-bouclier", _l("Contrôle des fraudes"), ""),
+    (cycle.PERM_VOIR, "workshop:affilies_journal", "e-document", _l("Journal"), ""),
+    (cycle.PERM_VOIR, "workshop:affilies_attributions", "e-sac", _l("Attributions"), ""),
+    (cycle.PERM_VOIR, "workshop:affilies_liste", "e-groupe", _l("Tous les affiliés"), ""),
+)
 
 
 def _page(request, qs):
@@ -76,16 +95,29 @@ def candidatures(request):
         else:
             messages.success(request, _("Décision enregistrée."))
             return redirect("workshop:affilies")
-    qs = Affilie.objects.filter(statut__in=[StatutAffilie.EN_ATTENTE, StatutAffilie.CANDIDATURE]).order_by(
-        "soumise_le", "cree_le"
-    )
+    dossiers = Paginator(Affilie.objects.filter(statut__in=DOSSIERS).order_by("soumise_le", "cree_le"), PAR_PAGE)
     gerer = request.user.has_perm(cycle.PERM_GERER)
     if gerer:  # les coordonnées ne servent qu'à la validation : lecture journalisée (sans donnée personnelle)
         journaliser(AuditEvent.Action.AFFILIATION, acteur=request.user, operation="consultation_candidatures")
+    periode = Periode(request.GET.get("periode"), defaut="30j")
+    ecran = gouvernance(request.user, periode, reverse, a_traiter_de(request))
+    dossiers.count = ecran["dossiers"]  # déjà compté par la synthèse : une requête de moins
+    actions = [
+        {"url": ancre or reverse(vue), "symbole": symbole, "libelle": libelle}
+        for perm, vue, symbole, libelle, ancre in ACTIONS_ADMINISTRATION
+        if request.user.has_perm(perm)
+    ]
     return render(
         request,
         "workshop/affiliation/candidatures.html",
-        {"actif": "affilies", "page": _page(request, qs), "gerer": gerer},
+        {
+            "actif": "affilies",
+            "page": dossiers.get_page(request.GET.get("page")),
+            "gerer": gerer,
+            "periode": periode,
+            "ecran": ecran,
+            "actions": actions[:6],
+        },
     )
 
 

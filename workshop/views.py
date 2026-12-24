@@ -12,7 +12,16 @@ from django.views.decorators.http import require_GET
 from accounts import mfa
 from operations.models import AuditEvent
 
+from . import indicateurs
+from .menu import a_traiter
 from .sections import PAR_CLE
+
+
+def a_traiter_de(request):
+    """« À traiter », calculé une seule fois par requête (même cache que la balise menu_workshop)."""
+    if getattr(request, "_nx_a_traiter", None) is None:
+        request._nx_a_traiter = a_traiter(request.user)
+    return request._nx_a_traiter
 
 
 def _indicateurs(user, maintenant):
@@ -83,21 +92,83 @@ def _indicateurs(user, maintenant):
     return tuiles
 
 
+# Les cinq premières sont celles de la maquette W02 ; les suivantes, historiques, servent aux autres rôles.
 ACTIONS_RAPIDES = (
-    ("demandes_resa.traiter_demandes", "workshop:centre_appels", "telephone", _l("Appeler le prochain client")),
-    ("demandes_resa.traiter_demandes", "workshop:reservation_nouvelle", "plus", _l("Saisie assistée")),
-    ("accounts.voir_commandes", "workshop:commandes", "suivi", _l("Commandes")),
-    ("accounts.livrer_commandes", "workshop:livraisons", "camion", _l("Livraisons")),
-    ("accounts.voir_stock", "workshop:stock", "stock", _l("Stock")),
-    ("accounts.voir_finance", "workshop:encaissements", "tableau", _l("Encaissements")),
+    ("accounts.gerer_catalogue", "workshop:nouveau_produit", "i-plus", _l("Ajouter un produit")),
+    ("accounts.gerer_campagnes", "workshop:nouvelle_campagne", "i-campagne", _l("Créer une campagne")),
+    ("accounts.gerer_inventaire", "workshop:inventaires", "w-cube", _l("Enregistrer un stock")),
+    ("accounts.voir_commandes", "workshop:commandes", "i-camion", _l("Suivre une commande")),
+    ("accounts.rapprocher_paiements", "workshop:finance_remboursements", "w-boucle", _l("Gérer un remboursement")),
+    ("demandes_resa.traiter_demandes", "workshop:centre_appels", "i-telephone", _l("Appeler le prochain client")),
+    ("demandes_resa.traiter_demandes", "workshop:reservation_nouvelle", "i-plus", _l("Saisie assistée")),
+    ("accounts.livrer_commandes", "workshop:livraisons", "i-camion", _l("Livraisons")),
+    ("accounts.voir_stock", "workshop:stock", "w-cubes", _l("Stock")),
+    ("accounts.voir_finance", "workshop:encaissements", "e-pieces", _l("Encaissements")),
 )
+ACTIONS_VISIBLES = 5
 
 
-def _actions_rapides(user):
+def actions_autorisees(user, actions):
+    """[(permission, vue, symbole, libellé)] filtrées par droit ; l'adresse reste protégée par sa propre vue."""
     return [
-        {"url": reverse(vue), "icone": icone, "libelle": libelle}
-        for perm, vue, icone, libelle in ACTIONS_RAPIDES
+        {"url": reverse(vue), "symbole": symbole, "libelle": libelle}
+        for perm, vue, symbole, libelle in actions
         if user.has_perm(perm)
+    ]
+
+
+STATUTS_LOGISTIQUES = {  # état affiché, symbole : le libellé reste celui du modèle
+    "a_preparer": ("attente", "w-cube"),
+    "en_preparation": ("info", "w-cube"),
+    "expediee": ("attente", "i-camion"),
+    "livree": ("ok", "i-ok"),
+    "bloquee": ("erreur", "i-alerte"),
+    "retournee": ("neutre", "i-demitour"),
+}
+STATUTS_PAIEMENT = {
+    "en_attente": ("attente", "i-horloge"),
+    "paye": ("ok", "i-ok"),
+    "echoue": ("erreur", "i-refus"),
+    "expire": ("neutre", "i-horloge"),
+    "a_verifier": ("erreur", "i-alerte"),
+}
+
+
+def statut_commande(c):
+    """Statut utile d'une commande : annulation, puis préparation si elle a commencé, sinon paiement."""
+    if c.annulee_le:
+        return {"etat": "neutre", "symbole": "i-refus", "libelle": _l("Annulée")}
+    if c.statut_logistique in STATUTS_LOGISTIQUES:
+        etat, symbole = STATUTS_LOGISTIQUES[c.statut_logistique]
+        return {"etat": etat, "symbole": symbole, "libelle": c.get_statut_logistique_display()}
+    etat, symbole = STATUTS_PAIEMENT.get(c.statut_paiement, ("neutre", "i-info"))
+    return {"etat": etat, "symbole": symbole, "libelle": c.get_statut_paiement_display()}
+
+
+def premier_visuel(lignes):
+    """Visuel de la première ligne d'une commande (images et médias préchargés), sinon None."""
+    for ligne in lignes:
+        images = list(ligne.variante.produit.images.all())
+        if images:
+            return images[0].media
+    return None
+
+
+def _recentes(user):
+    """Quatre dernières commandes, sans donnée client (le nom reste dans la rubrique Commandes, selon le droit)."""
+    if not user.has_perm("accounts.voir_commandes"):
+        return None
+    from orders.models import Commande
+
+    qs = Commande.objects.prefetch_related("lignes__variante__produit__images__media").order_by("-cree_le")[:4]
+    return [
+        {
+            "commande": c,
+            "articles": sum(x.quantite for x in c.lignes.all()),
+            "media": premier_visuel(c.lignes.all()),
+        }
+        | statut_commande(c)
+        for c in qs
     ]
 
 
@@ -111,15 +182,26 @@ def _activites(user):
 
 @require_GET
 def tableau(request):
+    periode = indicateurs.Periode(request.GET.get("periode"))
+    ecran = indicateurs.commandement(request.user, periode, a_traiter_de(request), reverse)
+    mesure = "commandes" if request.GET.get("mesure") == "commandes" or "courbe" not in ecran else "ca"
+    courbe = ecran.get("courbe_commandes") if mesure == "commandes" else ecran.get("courbe")
+    actions = actions_autorisees(request.user, ACTIONS_RAPIDES)
     return render(
         request,
         "workshop/tableau.html",
         {
             "actif": "tableau",
+            "periode": periode,
+            "ecran": ecran,
+            "mesure": mesure,
+            "courbe": (courbe or ecran.get("courbe")) and {**(courbe or ecran["courbe"]), "montant": mesure == "ca"},
+            "recentes": _recentes(request.user),
             "codes_restants": mfa.codes_restants(request.user),
             "tuiles": _indicateurs(request.user, timezone.now()),
             "activites": _activites(request.user),
-            "actions_rapides": _actions_rapides(request.user),
+            "actions_rapides": actions[:ACTIONS_VISIBLES],
+            "autres_actions": actions[ACTIONS_VISIBLES:],
         },
     )
 

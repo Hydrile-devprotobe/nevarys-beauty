@@ -91,7 +91,9 @@ const visible = () => {
     } catch (x) { r.erreur = String(x).slice(0, 240); }
     await ctx.close(); res.push(r);
   };
-  await Promise.all([0, 1, 2, 3].map(async () => { while (taches.length) await un(taches.shift()); }));
+  // Une page qui ne répond plus est signalée en erreur au bout de 60 s, jamais ignorée.
+  const borne = (t) => { let m; return Promise.race([un(t), new Promise((f) => { m = setTimeout(() => { res.push({ page: t[0], largeur: t[1], erreur: 'délai de 60 s dépassé' }); f(); }, 60000); })]).finally(() => clearTimeout(m)); };
+  await Promise.all([0, 1, 2, 3].map(async () => { while (taches.length) await borne(taches.shift()); }));
   await nav.close();
   res.sort((a, b) => a.page.localeCompare(b.page) || a.largeur - b.largeur);
   fs.writeFileSync(process.argv[2], JSON.stringify(res, null, 1));
