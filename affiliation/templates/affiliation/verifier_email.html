@@ -1,12 +1,10 @@
-{% extends "storefront/base.html" %}{% load i18n %}
+{% extends "affiliation/_base_public.html" %}{% load i18n %}
 {% block titre %}{% translate "Confirmer mon adresse" %}{% endblock %}
-{% block contenu %}
-<div class="pile colonne-etroite">
-  <h1 class="titre-edito t-xl marge-haut">{% translate "Confirmer mon adresse e-mail" %}</h1>
+{% block page %}
+  <h1 class="nv-entete">{% translate "Confirmer mon adresse e-mail" %}</h1>
   {% if valide %}
-  <form method="post" class="carte pile">{% csrf_token %}<p>{% translate "Validez pour confirmer que cette adresse vous appartient." %}</p><button class="btn btn--or" type="submit">{% translate "Confirmer mon adresse" %}</button></form>
+  <form method="post" class="nv-panneau pile">{% csrf_token %}<p>{% translate "Validez pour confirmer que cette adresse vous appartient." %}</p><button class="nv-btn nv-btn--or" type="submit">{% translate "Confirmer mon adresse" %}</button></form>
   {% else %}
   <div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Lien invalide ou expiré. Demandez-en un nouveau depuis la page" %} <a href="{% url 'affilie_securite' %}">{% translate "Sécurité de votre espace" %}</a>.</div></div>
   {% endif %}
-</div>
 {% endblock %}

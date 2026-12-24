@@ -1,17 +1,87 @@
-{% extends "storefront/base.html" %}{% load i18n %}
-{% block titre %}{% translate "Programme d’affiliation" %}{% endblock %}
+{% extends "affiliation/_base_public.html" %}{% load static i18n %}
+{% block feuilles %}<link rel="preload" as="image" href="{% static 'v3/a01-ecrin.webp' %}" type="image/webp" fetchpriority="high">{% endblock %}
 {% block contenu %}
-<div class="pile colonne-etroite nv-heros">
-  <h1 class="titre-edito t-xl marge-haut">{% translate "Programme d’affiliation NÉVARYS (pilote)" %}</h1>
-  <p>{% translate "Partagez vous-même vos liens personnels vers la boutique ou un produit. Aucun message n’est envoyé à votre place." %}</p>
-  <ul class="nv-grille-atouts">
-    <li>{% translate "Un seul niveau : aucun droit d’entrée, aucune rémunération du recrutement." %}</li>
-    <li>{% translate "Les commissions et les retraits ne sont pas encore ouverts : aucun solde n’est affiché." %}</li>
-    <li>{% translate "Votre espace ne montre jamais le nom, le téléphone ou l’adresse d’un client." %}</li>
-    <li>{% translate "Vos données (nom, e-mail, téléphone, canal de partage) servent uniquement à examiner votre candidature et à vous joindre." %}</li>
-    <li><a href="{% url 'affilie_charte' %}">{% translate "Lire la charte du programme pilote" %}</a></li>
+{% url 'affilie_candidature' as candidature %}
+<section class="na-pub__heros">
+  <div class="na-pub__texte">
+    <p class="na-pub__surtitre">{% translate "Programme d’affiliation NÉVARYS" %}</p>
+    <h1 class="na-pub__titre">{% translate "Faites découvrir la beauté NÉVARYS" %} <em>{% translate "à votre façon" %}</em></h1>
+    <p class="na-pub__intro">{% translate "Partagez vous-même vos liens personnels vers la boutique ou un produit. Aucun message n’est envoyé à votre place, aucun droit d’entrée n’est demandé." %}</p>
+    <p class="na-pub__actions"><a class="nv-btn nv-btn--or" href="{{ candidature }}"><svg class="ico-nv" aria-hidden="true"><use href="#e-diamant"/></svg>{% translate "Devenir affilié" %}<svg class="ico-nv" aria-hidden="true"><use href="#e-fleche"/></svg></a><a class="nv-btn" href="{% url 'affilie_connexion' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-utilisateur"/></svg>{% translate "Se connecter" %}</a></p>
+    <ul class="na-pub__gages">
+      <li><svg class="ico-nv" aria-hidden="true"><use href="#e-laurier"/></svg>{% translate "Programme pilote" %}</li>
+      <li><svg class="ico-nv" aria-hidden="true"><use href="#e-groupe"/></svg>{% translate "Un seul niveau" %}</li>
+      <li><svg class="ico-nv" aria-hidden="true"><use href="#e-diamant"/></svg>{% translate "Sans droit d’entrée" %}</li>
+    </ul>
+  </div>
+  <div class="na-pub__visuel" aria-hidden="true"></div>
+  <div class="na-pub__carte">
+    <svg class="ico-nv" aria-hidden="true"><use href="#e-diamant"/></svg>
+    {% if request.affilie %}
+    <h2>{% translate "Votre espace affilié" %} <span>NÉVARYS</span></h2>
+    <p>{% blocktranslate trimmed with nom=request.affilie.nom_affiche %}Vous êtes connecté en tant que {{ nom }}.{% endblocktranslate %}</p>
+    <a class="nv-btn nv-btn--or" href="{% url 'affilie_espace' %}">{% translate "Ouvrir mon espace" %}<svg class="ico-nv" aria-hidden="true"><use href="#e-fleche"/></svg></a>
+    {% else %}
+    <h2>{% translate "Ouvrez votre espace affilié" %} <span>NÉVARYS</span></h2>
+    <p>{% translate "Déjà membre ? Retrouvez vos liens, vos ventes attribuées et l’état de votre compte." %}</p>
+    <form method="post" action="{% url 'affilie_connexion' %}">
+      {% csrf_token %}
+      <label class="sr-only" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+      <span class="na-pub__saisie"><svg class="ico-nv" aria-hidden="true"><use href="#e-couvert"/></svg><input type="email" name="email" id="{{ form.email.id_for_label }}" autocomplete="username" inputmode="email" maxlength="120" required placeholder="{% translate 'Adresse e-mail' %}"></span>
+      <label class="sr-only" for="{{ form.mot_de_passe.id_for_label }}">{{ form.mot_de_passe.label }}</label>
+      <span class="na-pub__saisie"><svg class="ico-nv" aria-hidden="true"><use href="#i-cadenas"/></svg><input type="password" name="mot_de_passe" id="{{ form.mot_de_passe.id_for_label }}" autocomplete="current-password" maxlength="128" required placeholder="{% translate 'Mot de passe' %}"></span>
+      <button class="nv-btn nv-btn--or" type="submit">{% translate "Se connecter" %}<svg class="ico-nv" aria-hidden="true"><use href="#e-fleche"/></svg></button>
+    </form>
+    {% endif %}
+    <ul>
+      <li>{% translate "Jusqu’à" %} <b>{{ parametres.liens_max }}</b> {% translate "liens actifs" %}</li>
+      <li><b>{{ nb_produits }}</b> {% translate "produits à partager" %}</li>
+      <li>{% translate "Niveau" %} <b>{% translate "unique" %}</b></li>
+    </ul>
+  </div>
+</section>
+{% if not parametres.candidatures_ouvertes %}<div class="avis avis--info na-pub__ferme" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Les candidatures ne sont pas ouvertes pour le moment." %}</div></div>{% endif %}
+
+<section class="na-pub__section" id="avantages">
+  <h2>{% translate "Pourquoi rejoindre le programme NÉVARYS ?" %}</h2>
+  <ul class="na-pub__pourquoi">
+    <li data-ton="or" id="commissions"><svg class="ico-nv" aria-hidden="true"><use href="#e-pieces"/></svg><h3>{% translate "Commissions annoncées" %}</h3><p>{% translate "Non activées pendant le pilote : aucun solde n’est affiché et aucune somme n’est promise." %}</p></li>
+    <li><svg class="ico-nv" aria-hidden="true"><use href="#e-diamant"/></svg><h3>{% translate "Produits du catalogue" %}</h3><p>{% translate "Soins, parfums et vestiaire réellement publiés dans la boutique, au prix affiché." %}</p></li>
+    <li><svg class="ico-nv" aria-hidden="true"><use href="#e-partage"/></svg><h3>{% translate "Outils de partage" %}</h3><p>{% translate "Un lien personnel, son code QR et un message prérempli avec la mention de partenariat." %}</p></li>
+    <li><svg class="ico-nv" aria-hidden="true"><use href="#i-bouclier"/></svg><h3>{% translate "Clients protégés" %}</h3><p>{% translate "Votre espace ne montre jamais le nom, le téléphone ou l’adresse d’un client." %}</p></li>
+    <li data-ton="or"><svg class="ico-nv" aria-hidden="true"><use href="#e-couronne"/></svg><h3>{% translate "Un seul niveau" %}</h3><p>{% translate "Aucun droit d’entrée, aucune rémunération du recrutement." %}</p></li>
   </ul>
-  {% if parametres.candidatures_ouvertes %}<p><a class="btn btn--or" href="{% url 'affilie_candidature' %}">{% translate "Candidater" %}</a></p>{% else %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Les candidatures ne sont pas ouvertes pour le moment." %}</div></div>{% endif %}
-  <p class="petit"><a href="{% url 'affilie_connexion' %}">{% translate "J’ai déjà un compte affilié" %}</a></p>
-</div>
+</section>
+
+<section class="na-pub__section na-pub__section--suite">
+  <h2>{% translate "Comment ça marche ?" %}</h2>
+  <ol class="na-pub__etapes">
+    <li><b aria-hidden="true">1</b><svg class="ico-nv" aria-hidden="true"><use href="#i-utilisateur"/></svg><div><h3>{% translate "Candidature" %}</h3><p>{% translate "Créez votre compte, puis envoyez votre candidature à l’équipe." %}</p></div></li>
+    <li><b aria-hidden="true">2</b><svg class="ico-nv" aria-hidden="true"><use href="#e-partage"/></svg><div><h3>{% translate "Partage" %}</h3><p>{% translate "Créez vos liens et partagez-les vous-même." %}</p></div></li>
+    <li><b aria-hidden="true">3</b><svg class="ico-nv" aria-hidden="true"><use href="#e-courbe"/></svg><div><h3>{% translate "Suivi" %}</h3><p>{% translate "Suivez les réservations et commandes attribuées à vos liens." %}</p></div></li>
+  </ol>
+</section>
+
+<section class="na-pub__bande"><div class="na-pub__reperes">
+  <div><p class="na-pub__surtitre">{% translate "Le programme en clair" %}</p><h2>{% translate "Des règles simples, connues avant de commencer." %}</h2></div>
+  <ul>
+    <li><svg class="ico-nv" aria-hidden="true"><use href="#e-pieces"/></svg><span><b>0 FCFA</b>{% translate "de droit d’entrée" %}</span></li>
+    <li><svg class="ico-nv" aria-hidden="true"><use href="#e-calque"/></svg><span><b>{{ nb_produits }}</b>{% translate "produits publiés" %}</span></li>
+    <li><svg class="ico-nv" aria-hidden="true"><use href="#e-courbe"/></svg><span><b>{{ fenetre }}</b>{% translate "d’attribution" %}</span></li>
+    <li><svg class="ico-nv" aria-hidden="true"><use href="#i-lien"/></svg><span><b>{{ parametres.liens_max }}</b>{% translate "liens actifs au plus" %}</span></li>
+  </ul>
+</div></section>
+
+<section class="na-pub__espace">
+  <div class="na-pub__espace-texte">
+    <p class="na-pub__surtitre">{% translate "Votre espace affilié" %}</p>
+    <h2>{% translate "Suivez vos liens, vos ventes attribuées et votre compte." %}</h2>
+    <p>{% translate "Un tableau de bord lisible, protégé par la double authentification. Vos données servent uniquement à examiner votre candidature et à vous joindre." %}</p>
+  </div>
+  {% comment %}Illustration de l'espace : libellés réels, aucun chiffre inventé ; masquée aux lecteurs d'écran, le texte voisin dit tout.{% endcomment %}
+  <div class="na-pub__apercu" aria-hidden="true">
+    <div class="na-pub__apercu-menu"><b></b><i>{% translate "Espace affilié" %}</i><span>{% translate "Pilotage" %}</span><span>{% translate "Promotion" %}</span><span>{% translate "Performances" %}</span><span>{% translate "Finance" %}</span><span>{% translate "Mon compte" %}</span></div>
+    <div class="na-pub__apercu-corps"><p><b>{% translate "Bienvenue" %}</b>{% translate "Votre espace affilié" %}</p><ul><li>{% translate "Liens actifs" %}<i></i></li><li>{% translate "Réservations" %}<i></i></li><li>{% translate "Commandes" %}<i></i></li><li>{% translate "Livrées" %}<i></i></li></ul><svg viewBox="0 0 520 70" preserveAspectRatio="none"><path d="M0 62C70 58 90 30 160 38S260 60 320 34 430 40 520 10"/></svg></div>
+  </div>
+</section>
 {% endblock %}

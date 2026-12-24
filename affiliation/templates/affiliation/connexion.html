@@ -1,15 +1,13 @@
-{% extends "storefront/base.html" %}{% load i18n %}
+{% extends "affiliation/_base_public.html" %}{% load i18n %}
 {% block titre %}{% translate "Connexion affilié" %}{% endblock %}
-{% block contenu %}
-<div class="pile colonne-etroite">
-  <h1 class="titre-edito t-xl marge-haut">{% translate "Connexion affilié" %}</h1>
-  <form method="post" class="carte pile" novalidate>
+{% block page %}
+  <h1 class="nv-entete">{% translate "Connexion affilié" %}</h1>
+  <form method="post" class="nv-panneau pile" novalidate>
     {% csrf_token %}{% include "customers/_erreurs.html" %}
     {% include "storefront/achat/_champ.html" with champ=form.email %}
     {% include "storefront/achat/_champ.html" with champ=form.mot_de_passe %}
-    <button class="btn btn--or btn--bloc" type="submit">{% translate "Se connecter" %}</button>
+    <button class="nv-btn nv-btn--or nv-btn--large" type="submit">{% translate "Se connecter" %}</button>
   </form>
-  <p class="petit"><a href="{% url 'affilie_mot_de_passe_oublie' %}">{% translate "Mot de passe oublié ?" %}</a> {% translate "Accès impossible : écrivez à l’équipe depuis la page" %} <a href="{% url 'contact' %}">{% translate "Contact" %}</a>.</p>
-  <p class="petit"><a href="{% url 'affilie_candidature' %}">{% translate "Candidater" %}</a> · <a href="{% url 'affilies' %}">{% translate "Découvrir le programme" %}</a></p>
-</div>
+  <p class="nv-petit"><a href="{% url 'affilie_mot_de_passe_oublie' %}">{% translate "Mot de passe oublié ?" %}</a> {% translate "Accès impossible : écrivez à l’équipe depuis la page" %} <a href="{% url 'contact' %}">{% translate "Contact" %}</a>.</p>
+  <p class="nv-petit"><a href="{% url 'affilie_candidature' %}">{% translate "Candidater" %}</a> · <a href="{% url 'affilies' %}">{% translate "Découvrir le programme" %}</a></p>
 {% endblock %}

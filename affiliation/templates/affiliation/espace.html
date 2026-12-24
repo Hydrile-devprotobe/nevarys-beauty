@@ -1,18 +1,43 @@
-{% extends "affiliation/_base_espace.html" %}{% load i18n %}
-{% block titre %}{% translate "Mon espace affilié" %}{% endblock %}
+{% extends "affiliation/_base_espace.html" %}{% load i18n catalogue medias %}
+{% block titre %}{% translate "Pilotage" %}{% endblock %}
+{% block classe %}na-pilotage{% endblock %}
+{% block ouverture %}<header class="nv-ouverture na-ouverture">
+  <div class="nv-bonjour na-bonjour"><p>{% blocktranslate with nom=affilie.nom_affiche %}Bienvenue, <strong>{{ nom }}</strong>{% endblocktranslate %}</p><p>{% translate "Votre espace affilié NÉVARYS" %}</p></div>
+  <p class="nv-surtitre na-surtitre" lang="en">Affiliate Command Center</p>
+  <h1 class="nv-entete na-titre">{% translate "Votre tableau de bord d’affilié" %}</h1>
+  <p class="nv-chapo na-chapo">{% translate "Suivez vos ventes attribuées, vos liens et vos commissions." %}</p>
+</header>{% endblock %}
 {% block espace %}
-<h1 class="titre-edito t-xl marge-haut">{% translate "Mon statut" %}</h1>
-<div class="carte pile">
-  <p><strong>{{ affilie.get_statut_display }}</strong></p>
-  <p class="petit">{% translate "Votre code public" %} : <span class="num">{{ affilie.code_public }}</span></p>
-  {% if affilie.statut == "candidature" %}
-    <p>{% translate "Votre candidature n’est pas encore soumise à l’équipe." %}</p>
-    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="soumettre"><button class="btn btn--or" type="submit">{% translate "Soumettre ma candidature" %}</button></form>
-  {% elif affilie.statut == "en_attente" %}<p>{% translate "L’équipe examine votre candidature" %}{% if affilie.soumise_le %} ({% translate "soumise le" %} {{ affilie.soumise_le|date:"d/m/Y" }}){% endif %}. {% translate "Aucun délai n’est garanti et aucune réponse automatique n’est envoyée : revenez consulter cette page." %}</p>
-  {% elif affilie.statut == "actif" %}<p>{% translate "Vous pouvez créer vos liens et les partager vous-même." %}</p><p><a class="btn btn--or" href="{% url 'affilie_liens' %}">{% translate "Mes liens" %}</a></p>
-  {% elif affilie.statut == "suspendu" %}<p>{% translate "Votre compte est suspendu" %}{% if affilie.decidee_le %} ({{ affilie.decidee_le|date:"d/m/Y" }}){% endif %} : {% translate "les liens, les statistiques et les nouvelles attributions sont bloqués. Votre historique est conservé par l’équipe mais n’est pas consultable ici." %}</p><p class="petit">{% translate "Pour connaître la suite, écrivez à l’équipe depuis la page" %} <a href="{% url 'contact' %}">{% translate "Contact" %}</a>.</p>
-  {% endif %}
-  <div class="avis avis--info" role="note">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Commissions et retraits : non activés pour le moment. Aucun solde n’est calculé ni affiché." %}</div></div>
+{% with stats=ventes.stats %}
+<ul class="na-kpis" aria-label="{% translate 'Vos chiffres' %}">
+  <li class="nv-tuile nv-tuile--phare"><span class="nv-tuile__medaillon"><svg class="ico-nv" aria-hidden="true"><use href="#e-pieces"/></svg></span><span class="nv-tuile__nom">{% if commissions.visible %}{% translate "Commissions validées (simulé)" %}{% else %}{% translate "Commissions" %}{% endif %}</span>{% if commissions.soldes %}<strong class="nv-tuile__valeur">{{ commissions.soldes.disponible|fcfa }}</strong><span class="nv-tuile__note">{{ commissions.soldes.attente|fcfa }} {% translate "en attente" %}</span>{% elif commissions.visible %}<strong class="nv-tuile__valeur nv-tuile__valeur--texte">{% translate "Masquées" %}</strong><span class="nv-tuile__note">{% blocktranslate with s=commissions.seuil %}Affichées à partir de {{ s }}{% endblocktranslate %}</span>{% else %}<strong class="nv-tuile__valeur nv-tuile__valeur--texte">{% translate "Non activées" %}</strong><span class="nv-tuile__note">{% translate "Aucun solde n’est calculé" %}</span>{% endif %}</li>
+  <li class="nv-tuile" data-ton="violet"><span class="nv-tuile__medaillon"><svg class="ico-nv" aria-hidden="true"><use href="#i-calendrier"/></svg></span><span class="nv-tuile__nom">{% translate "Réservations" %}</span><strong class="nv-tuile__valeur">{{ stats.demandes }}</strong><span class="nv-tuile__note">{% translate "via vos liens" %}</span></li>
+  <li class="nv-tuile" data-ton="magenta"><span class="nv-tuile__medaillon"><svg class="ico-nv" aria-hidden="true"><use href="#i-panier"/></svg></span><span class="nv-tuile__nom">{% translate "Commandes" %}</span><strong class="nv-tuile__valeur">{{ stats.commandes }}</strong><span class="nv-tuile__note">{% translate "attribuées" %}</span></li>
+  <li class="nv-tuile" data-ton="bleu"><span class="nv-tuile__medaillon"><svg class="ico-nv" aria-hidden="true"><use href="#i-camion"/></svg></span><span class="nv-tuile__nom">{% translate "Livrées" %}</span>{% if ventes.detail %}<strong class="nv-tuile__valeur">{{ stats.livrees }}</strong><span class="nv-tuile__note">{% translate "commandes" %}</span>{% else %}<strong class="nv-tuile__valeur nv-tuile__valeur--texte">{% translate "Masquées" %}</strong><span class="nv-tuile__note">{% blocktranslate with s=ventes.seuil %}Dès {{ s }} ventes{% endblocktranslate %}</span>{% endif %}</li>
+</ul>
+<section class="nv-panneau na-evolution" aria-labelledby="t-evolution"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#e-graphe"/></svg><h2 class="nv-titre" id="t-evolution">{% translate "Évolution de vos commissions" %}{% if commissions.visible %} <small>{% translate "simulation, six derniers mois" %}</small>{% endif %}</h2></div>
+  {% if commissions.evolution %}{% translate "Commissions simulées par mois" as legende %}{% include "nv/evolution.html" with trace=commissions.evolution ident="t-evolution" legende=legende %}
+  {% elif commissions.visible %}<div class="nv-etat"><svg class="ico-nv" aria-hidden="true"><use href="#i-cadenas"/></svg><strong>{% blocktranslate with s=commissions.seuil %}La courbe s’affiche à partir de {{ s }} commissions{% endblocktranslate %}</strong><span>{% translate "En dessous, elle pourrait révéler le sort d’une vente précise." %}</span><a class="nv-lien" href="{% url 'affilie_liens' %}">{% translate "Partager un lien" %}</a></div>
+  {% else %}<div class="nv-etat"><svg class="ico-nv" aria-hidden="true"><use href="#e-graphe"/></svg><strong>{% translate "Les commissions ne sont pas activées" %}</strong><span>{% translate "Les conditions de rémunération vous seront présentées avant toute activation." %}</span><a class="nv-lien" href="{% url 'affilie_statistiques' %}">{% translate "Voir mes performances" %}</a></div>{% endif %}
+</section>
+<div class="na-duo">
+  <section class="nv-panneau na-dernieres" aria-labelledby="t-dernieres"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#e-calque"/></svg><h2 class="nv-titre" id="t-dernieres">{% translate "Dernières commissions" %}</h2><a class="nv-lien" href="{% url 'affilie_commissions' %}">{% translate "Tout voir" %} <svg class="ico-nv" aria-hidden="true"><use href="#e-fleche"/></svg></a></div>
+    {% if dernieres %}<ul class="na-lignes">{% for c in dernieres %}<li><span class="na-lignes__rond"><svg class="ico-nv" aria-hidden="true"><use href="#e-pieces"/></svg></span><span class="na-lignes__quoi"><b>{% translate "Commission sur vente" %}</b><small>{{ c.eligible_le|date:"F Y" }}</small></span><strong class="nv-montant">{{ c.montant_net|fcfa }}</strong>{% include "affiliation/_etat_commission.html" with court=True %}</li>{% endfor %}</ul>
+    {% else %}<div class="nv-etat"><strong>{% translate "Rien à afficher pour l’instant" %}</strong><span>{% if commissions.visible %}{% blocktranslate with s=commissions.seuil %}Le détail apparaît à partir de {{ s }} commissions.{% endblocktranslate %}{% else %}{% translate "Aucune commission n’est calculée pendant le pilote." %}{% endif %}</span></div>{% endif %}
+  </section>
+  <section class="nv-panneau na-repartition" aria-labelledby="t-repartition"><div class="nv-panneau__tete"><h2 class="nv-titre" id="t-repartition">{% translate "Ventes par étape" %}</h2></div>
+    {% if ventes.repartition %}{% include "nv/anneau.html" with anneau=ventes.repartition unite=_("Ventes") %}
+    {% else %}<div class="nv-etat"><strong>{% if ventes.vide %}{% translate "Aucune vente attribuée" %}{% else %}{% translate "Détail masqué" %}{% endif %}</strong><span>{% if not capture_active %}{% translate "Le suivi des liens n’est pas encore activé pendant le pilote." %}{% else %}{% blocktranslate with s=ventes.seuil %}La répartition apparaît à partir de {{ s }} ventes.{% endblocktranslate %}{% endif %}</span></div>{% endif %}
+  </section>
 </div>
-<form method="post" action="{% url 'affilie_deconnexion' %}">{% csrf_token %}<button class="btn btn--discret" type="submit">{% translate "Me déconnecter" %}</button></form>
+{% endwith %}
+<div class="na-cote">
+  <section class="nv-panneau na-statut" aria-labelledby="t-statut"><svg class="na-laurier" aria-hidden="true"><use href="#e-laurier"/></svg><div><h2 id="t-statut">{% translate "Votre statut" %}</h2><p class="na-statut__nom">{% translate "Affilié actif" %}</p><p class="na-pastille na-pastille--or">{% translate "Code" %} <span class="num">{{ affilie.code_public }}</span></p></div>
+    <svg class="nv-jauge" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="{% blocktranslate with a=quota.actifs m=quota.maximum %}{{ a }} liens actifs sur {{ m }}{% endblocktranslate %}"><rect width="100" height="4" rx="2"/><rect width="{{ quota.part }}" height="4" rx="2"/></svg>
+    <p>{% blocktranslate count a=quota.actifs with m=quota.maximum %}<strong>{{ a }}</strong> lien actif sur {{ m }} possibles.{% plural %}<strong>{{ a }}</strong> liens actifs sur {{ m }} possibles.{% endblocktranslate %}{% if affilie.decidee_le %} {% translate "Compte activé le" %} {{ affilie.decidee_le|date:"j F Y" }}.{% endif %}</p></section>
+  {% include "affiliation/_regles.html" %}
+  <section class="nv-panneau na-actions" aria-labelledby="t-actions"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#e-eclair"/></svg><h2 class="nv-titre" id="t-actions">{% translate "Actions rapides" %}</h2></div>
+    <ul><li><a href="{% url 'affilie_liens' %}#nouveau"><svg class="ico-nv" aria-hidden="true"><use href="#i-lien"/></svg>{% translate "Créer un lien" %}</a></li><li><a href="{% url 'affilie_commissions' %}" data-ton="magenta"><svg class="ico-nv" aria-hidden="true"><use href="#e-pieces"/></svg>{% translate "Commissions" %}</a></li><li><a href="{% url 'affilie_retraits' %}" data-ton="violet"><svg class="ico-nv" aria-hidden="true"><use href="#e-portefeuille"/></svg>{% translate "Retraits" %}</a></li></ul></section>
+  {% if a_promouvoir %}<section class="nv-panneau na-promo" aria-labelledby="t-promo"><div><h2 id="t-promo">{% translate "À partager" %}</h2><p>{{ a_promouvoir.nom }}</p><a class="nv-btn nv-btn--or" href="{% url 'affilie_liens' %}?produit={{ a_promouvoir.slug }}#nouveau">{% translate "Créer son lien" %} <svg class="ico-nv" aria-hidden="true"><use href="#e-fleche"/></svg></a></div></section>{% endif %}
+</div>
 {% endblock %}

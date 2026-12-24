@@ -2,46 +2,45 @@
 <html lang="{{ LANGUAGE_CODE|default:'fr' }}">
 <head>
   {% include "includes/tete.html" %}
-  <link rel="stylesheet" href="{% static 'css/nevarys-atelier.css' %}">
-  <link rel="stylesheet" href="{% static 'css/nv3-w.css' %}">
+  <link rel="stylesheet" href="{% static 'css/nv-composants.css' %}">
+  <link rel="stylesheet" href="{% static 'css/nv-espaces.css' %}">
+  <link rel="stylesheet" href="{% static 'css/na.css' %}">{% block feuilles %}{% endblock %}
   <meta name="robots" content="noindex, nofollow">
   <title>{% block titre %}{% translate "Mon espace affilié" %}{% endblock %} · NÉVARYS AFFILIATION</title>
 </head>
-<body class="beauty nw nw-aff nv3-affil" data-nv3-vue="{{ request.resolver_match.url_name }}" data-nv-plateforme="affilier"{% if theme_nv == "quiet" %} data-nv-theme="quiet"{% endif %}{% if mouvement_nv %} data-nv-mouvement="{{ mouvement_nv }}"{% endif %}>
-  {% include "includes/icones.html" %}
+<body class="beauty nv-espace na" data-nv-plateforme="affilier"{% if theme_nv == "quiet" %} data-nv-theme="quiet"{% endif %}{% if mouvement_nv %} data-nv-mouvement="{{ mouvement_nv }}"{% endif %}>
+  {% include "includes/icones.html" %}{% include "nv/symboles_espace.html" %}
   <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>
-  <div class="nw-cadre">
-    <nav class="nw-lateral" aria-label="{% translate 'Espace affilié' %}">
-      <a class="nw-logo" href="{% url 'affilie_espace' %}"><b>NÉVARYS<sup>®</sup></b><i>AFFILIATION</i><span class="sr-only">{% translate "Mon statut" %}</span></a>
-      <button class="nw-bascule" type="button" aria-expanded="false" aria-controls="w-menu" data-menu-bascule data-libelle-ouvrir="{% translate 'Menu' %}" data-libelle-fermer="{% translate 'Fermer' %}">{% include "includes/icone.html" with nom="menu" %}<span data-libelle-menu>{% translate "Menu" %}</span></button>
-      <div class="nw-menu" id="w-menu" data-replie="true">
-        {% if affilie %}<ul class="nw-liste">
-          <li><a class="nw-item" href="{% url 'affilie_espace' %}"{% if rubrique == "espace" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="tableau" %}<span>{% translate "Mon statut" %}</span></a></li>
-          {% if affilie.statut == "actif" %}
-          <li><a class="nw-item" href="{% url 'affilie_liens' %}"{% if rubrique == "liens" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="lien" %}<span>{% translate "Mes liens" %}</span></a></li>
-          <li><a class="nw-item" href="{% url 'affilie_statistiques' %}"{% if rubrique == "stats" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="tableau" %}<span>{% translate "Statistiques" %}</span></a></li>
-          <li><a class="nw-item" href="{% url 'affilie_commissions' %}"{% if rubrique == "commissions" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="etiquette" %}<span>{% translate "Commissions" %}</span></a></li>
-          <li><a class="nw-item" href="{% url 'affilie_retraits' %}"{% if rubrique == "retraits" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="boite" %}<span>{% translate "Retraits" %}</span></a></li>
-          {% endif %}
-          <li><a class="nw-item" href="{% url 'affilie_securite' %}"{% if rubrique == "securite" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="bouclier" %}<span>{% translate "Sécurité" %}</span></a></li>
-          <li><a class="nw-item" href="{% url 'affilie_aide' %}"{% if rubrique == "aide" %} aria-current="page"{% endif %}>{% include "includes/icone.html" with nom="info" %}<span>{% translate "Aide" %}</span></a></li>
-        </ul>{% endif %}
-      </div>
-      <div class="nw-trophee nw-trophee--aff" aria-hidden="true"></div>
-      {% if bandeau_environnement %}<p class="nw-env"><strong>{{ bandeau_environnement }}</strong> · {% translate "données fictives" %} {% include "includes/etude.html" %}</p>{% endif %}
-      <p class="nw-version version-plateforme">NÉVARYS BEAUTY {{ version_plateforme }}</p>
+  <div class="nv-coque">
+    <nav class="nv-lat" aria-label="{% translate 'Espace affilié' %}">
+      <a class="nv-marque na-logo" href="{% url 'affilie_espace' %}"><svg class="nv-marque__couronne" aria-hidden="true"><use href="#e-couronne"/></svg><b aria-hidden="true"></b><i aria-hidden="true">AFFILIATION</i><span class="sr-only">NÉVARYS AFFILIATION — {% translate "Pilotage" %}</span></a>
+      {% if affilie %}<button class="nv-lat__bascule" type="button" aria-expanded="false" aria-controls="w-menu" data-menu-bascule data-libelle-ouvrir="{% translate 'Menu' %}" data-libelle-fermer="{% translate 'Fermer' %}">{% include "includes/icone.html" with nom="menu" %}<span data-libelle-menu>{% translate "Menu" %}</span></button>
+      <ul class="nv-menu na-menu" id="w-menu" data-replie="true">
+        <li><a href="{% url 'affilie_espace' %}"{% if rubrique == "pilotage" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#i-accueil"/></svg><span>{% translate "Pilotage" %}</span></a></li>
+        {% if affilie.statut == "actif" %}
+        <li><a href="{% url 'affilie_liens' %}"{% if rubrique == "promotion" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#i-lien"/></svg><span>{% translate "Promotion" %}</span></a></li>
+        <li><a href="{% url 'affilie_statistiques' %}"{% if rubrique == "performances" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#e-courbe"/></svg><span>{% translate "Performances" %}</span></a></li>
+        <li><a href="{% url 'affilie_retraits' %}"{% if rubrique == "finance" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#e-portefeuille"/></svg><span>{% translate "Finance" %}</span></a></li>
+        {% else %}
+        <li><span class="na-menu__ferme"><svg class="ico-nv" aria-hidden="true"><use href="#i-lien"/></svg><span>{% translate "Promotion" %}<small>{% translate "après activation" %}</small></span></span></li>
+        <li><span class="na-menu__ferme"><svg class="ico-nv" aria-hidden="true"><use href="#e-courbe"/></svg><span>{% translate "Performances" %}<small>{% translate "après activation" %}</small></span></span></li>
+        <li><span class="na-menu__ferme"><svg class="ico-nv" aria-hidden="true"><use href="#e-portefeuille"/></svg><span>{% translate "Finance" %}<small>{% translate "après activation" %}</small></span></span></li>
+        {% endif %}
+        <li><a href="{% url 'affilie_securite' %}"{% if rubrique == "compte" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#e-diamant"/></svg><span>{% translate "Mon compte" %}</span></a></li>
+        <li><a href="{% url 'affilie_aide' %}"{% if rubrique == "assistance" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#e-casque"/></svg><span>{% translate "Assistance" %}</span></a></li>
+      </ul>{% endif %}
+      <p class="nv-lat__env">{% if bandeau_environnement %}<strong>{{ bandeau_environnement }}</strong> · {% translate "données fictives" %} {% include "includes/etude.html" %}<br>{% endif %}<span class="version-plateforme">NÉVARYS BEAUTY {{ version_plateforme }}</span></p>
     </nav>
-    <div class="nw-principal">
-      <header class="nw-haut">
-        <p class="nw-bienvenue">{% translate "Votre espace affilié NÉVARYS" %}</p>
-        <div class="nw-outils">
-          <a class="nw-rond" href="{% url 'accueil' %}">{% include "includes/icone.html" with nom="accueil" %}<span class="sr-only">{% translate "Retour à la boutique" %}</span></a>
-          {% if affilie %}<form method="post" action="{% url 'affilie_deconnexion' %}">{% csrf_token %}<button class="nw-rond" type="submit">{% include "includes/icone.html" with nom="sortie" %}<span class="sr-only">{% translate "Me déconnecter" %}</span></button></form>{% endif %}
-        </div>
+    <div class="nv-corps">
+      <header class="nv-outils">
+        {% if affilie.statut == "actif" %}<form class="nv-cherche" method="get" action="{% url 'affilie_liens' %}#produits" role="search"><svg class="ico-nv" aria-hidden="true"><use href="#i-recherche"/></svg><label class="sr-only" for="na-q">{% translate "Rechercher un produit à promouvoir" %}</label><input id="na-q" name="q" type="search" maxlength="60" placeholder="{% translate 'Rechercher un produit à promouvoir…' %}" value="{{ recherche|default:'' }}"></form>{% endif %}
+        <a class="nv-rond" href="{% url 'accueil' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-boutique"/></svg><span class="sr-only">{% translate "Retour à la boutique" %}</span></a>
+        {% if affilie %}<a class="nv-rond nv-rond--or" href="{% url 'affilie_securite' %}"><b aria-hidden="true">{{ affilie.nom_affiche|slice:":1"|upper }}</b><span class="sr-only">{% translate "Mon compte" %} : {{ affilie.nom_affiche }}</span></a>
+        <form method="post" action="{% url 'affilie_deconnexion' %}">{% csrf_token %}<button class="nv-rond" type="submit"><svg class="ico-nv" aria-hidden="true"><use href="#i-sortie"/></svg><span class="sr-only">{% translate "Me déconnecter" %}</span></button></form>{% endif %}
       </header>
-      <main id="contenu" class="nw-contenu" tabindex="-1">
+      <main id="contenu" class="nv-contenu {% block classe %}na-page{% endblock %}" tabindex="-1">
+        {% block ouverture %}{% endblock %}
         {% include "includes/messages.html" %}
-        <section class="nw-hero" aria-hidden="false"><p class="nw-surtitre">AFFILIATE COMMAND CENTER</p></section>
         {% block espace %}{% endblock %}
       </main>
     </div>

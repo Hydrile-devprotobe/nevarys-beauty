@@ -1,59 +1,63 @@
 {% extends "affiliation/_base_espace.html" %}{% load i18n catalogue %}
 {% block titre %}{% translate "Mes retraits" %}{% endblock %}
+{% block classe %}na-finances{% endblock %}
+{% block ouverture %}<header class="nv-ouverture na-ouverture">
+  <div class="nv-bonjour na-bonjour"><p lang="en">Royal Wallet</p><p>{% translate "Votre solde et vos retraits, séparés de vos commissions." %}</p></div>
+  <h1 class="nv-entete na-titre">{% translate "Gérez votre solde et vos retraits" %}</h1>
+  {% include "affiliation/_finance_menu.html" with onglet="retraits" %}
+</header>{% endblock %}
 {% block espace %}
-<h1 class="titre-edito t-xl marge-haut">{% translate "Mes retraits" %}</h1>
 {% if not visible %}
-<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Les retraits ne sont pas activés. Aucun montant n’est dû et aucun versement n’est possible. Les conditions seront présentées avant toute activation." %}</div></div>
-<button class="btn" type="button" disabled>{% translate "Demander un retrait (non disponible)" %}</button>
+<section class="nv-panneau na-etroit" aria-labelledby="t-ferme"><div class="nv-etat" role="status"><svg class="ico-nv" aria-hidden="true"><use href="#e-portefeuille"/></svg><strong id="t-ferme">{% translate "Les retraits ne sont pas activés" %}</strong><span>{% translate "Aucun montant n’est dû et aucun versement n’est possible. Les conditions seront présentées avant toute activation." %}</span><button class="nv-btn" type="button" disabled>{% translate "Demander un retrait (non disponible)" %}</button><a class="nv-lien" href="{% url 'affilie_statistiques' %}">{% translate "Voir mes performances" %}</a></div></section>
 {% else %}
-<div class="avis avis--attente" role="note">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "SIMULATION" %}</strong> — {% translate "données fictives de démonstration : aucun argent réel, aucun opérateur contacté, aucun numéro réel. Ne saisissez jamais un code ou un PIN de votre opérateur." %}</div></div>
-<dl class="carte pile">
-  <div><dt>{% translate "Disponible pour un retrait (simulé)" %}</dt><dd class="num">{{ soldes.disponible|fcfa }}</dd></div>
-  <div><dt>{% translate "Réservé (retraits en cours)" %}</dt><dd class="num">{{ soldes.reserve|fcfa }}</dd></div>
-  <div><dt>{% translate "En attente de validation" %}</dt><dd class="num">{{ soldes.attente|fcfa }}</dd></div>
-  {% if soldes.creance %}<div><dt>{% translate "Montant à régulariser, en cours d’examen par l’équipe (simulé)" %}</dt><dd class="num">{{ soldes.creance|fcfa }}</dd></div>{% endif %}
-</dl>
-<p class="petit">{% translate "Seul le montant « disponible » peut être retiré ; une commission en attente de validation ne l’est jamais." %}</p>
-
-<section class="carte pile" aria-labelledby="t-b"><h2 id="t-b">{% translate "Bénéficiaire" %}</h2>
-  {% if beneficiaire %}<p>{{ beneficiaire.get_operateur_display }} · <span class="num">{{ beneficiaire.numero_masque }}</span>{% if beneficiaire.utilisable_des and beneficiaire.utilisable_des > now %} — {% translate "utilisable après le délai de sécurité" %} ({{ beneficiaire.utilisable_des|date:"j M Y H:i" }}){% endif %}</p>
+{% translate "aucun argent réel, aucun opérateur contacté, aucun numéro réel. Ne saisissez jamais un code ou un PIN de votre opérateur." as texte_simulation %}{% include "affiliation/_simulation.html" with texte=texte_simulation %}
+<section class="nv-tuile nv-tuile--phare na-solde" aria-labelledby="t-solde"><h2 id="t-solde">{% translate "Disponible pour un retrait (simulé)" %}</h2><p class="nv-tuile__valeur">{{ soldes.disponible|fcfa }}</p><p class="nv-petit">{% translate "Seul ce montant peut être retiré." %}{% if soldes.creance %} {% translate "À régulariser, en cours d’examen par l’équipe" %} : {{ soldes.creance|fcfa }}.{% endif %}</p></section>
+<ul class="na-etats" aria-label="{% translate 'États de vos montants (simulés)' %}">
+  <li class="nv-tuile" data-ton="violet"><svg class="ico-nv" aria-hidden="true"><use href="#i-horloge"/></svg><span class="nv-tuile__nom">{% translate "En attente de validation" %}</span><strong class="nv-tuile__valeur">{{ soldes.attente|fcfa }}</strong></li>
+  <li class="nv-tuile" data-ton="magenta"><svg class="ico-nv" aria-hidden="true"><use href="#i-cadenas"/></svg><span class="nv-tuile__nom">{% translate "Réservé (retraits en cours)" %}</span><strong class="nv-tuile__valeur">{{ soldes.reserve|fcfa }}</strong></li>
+  <li class="nv-tuile" data-ton="bleu"><svg class="ico-nv" aria-hidden="true"><use href="#e-valide"/></svg><span class="nv-tuile__nom">{% translate "Versé (simulation)" %}</span><strong class="nv-tuile__valeur">{{ verse|fcfa }}</strong></li>
+</ul>
+<section class="nv-panneau na-evolution" aria-labelledby="t-evolution"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#e-graphe"/></svg><h2 class="nv-titre" id="t-evolution">{% translate "Évolution de vos commissions" %} <small>{% translate "simulation, six derniers mois" %}</small></h2></div>
+  {% if commissions.evolution %}{% translate "Commissions simulées par mois" as legende %}{% include "nv/evolution.html" with trace=commissions.evolution ident="t-evolution" legende=legende %}
+  {% else %}<div class="nv-etat"><strong>{% if commissions.visible %}{% blocktranslate with s=commissions.seuil %}La courbe s’affiche à partir de {{ s }} commissions{% endblocktranslate %}{% else %}{% translate "Les commissions ne sont pas activées" %}{% endif %}</strong><a class="nv-lien" href="{% url 'affilie_commissions' %}">{% translate "Ouvrir mes commissions" %}</a></div>{% endif %}</section>
+<section class="nv-panneau na-retrait" aria-labelledby="t-r"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#e-envoi"/></svg><h2 class="nv-titre" id="t-r">{% translate "Demander un retrait" %}</h2></div>
+  {% if apercu %}
+  <form method="post" class="nv-pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="demander"><input type="hidden" name="montant" value="{{ apercu.montant }}"><input type="hidden" name="cle" value="{{ apercu.cle }}">
+    <dl class="na-couples"><div><dt>{% translate "Montant demandé" %}</dt><dd class="nv-montant">{{ apercu.montant|fcfa }}</dd></div><div><dt>{% translate "Frais (simulés)" %}</dt><dd class="nv-montant">{{ apercu.frais|fcfa }}</dd></div><div><dt>{% translate "Vous recevrez" %}</dt><dd class="nv-montant">{{ apercu.net|fcfa }}</dd></div>{% if beneficiaire %}<div><dt>{% translate "Vers" %}</dt><dd>{{ beneficiaire.get_operateur_display }} · {{ beneficiaire.numero_masque }}</dd></div>{% endif %}</dl>
+    <label class="na-case"><input type="checkbox" name="confirme" value="oui" required> <span>{% translate "Je confirme ce retrait vers le bénéficiaire indiqué" %}</span></label>
+    <button class="nv-btn nv-btn--or nv-btn--large" type="submit">{% translate "Confirmer le retrait" %}</button><a class="nv-lien" href="{% url 'affilie_retraits' %}">{% translate "Modifier le montant" %}</a></form>
+  {% elif beneficiaire %}
+  <form method="post" class="nv-pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="apercu">
+    <div class="nv-champ"><label for="mt">{% translate "Montant en FCFA" %}</label><input id="mt" name="montant" class="nv-saisie" inputmode="numeric" required aria-describedby="mt-aide"><p class="nv-champ__aide" id="mt-aide">{% blocktranslate with a=parametres.montant_minimum|fcfa b=parametres.montant_maximum|fcfa %}Entre {{ a }} et {{ b }} par retrait (hypothèses de simulation).{% endblocktranslate %}</p></div>
+    <dl class="na-couples"><div><dt>{% translate "Bénéficiaire" %}</dt><dd>{{ beneficiaire.get_operateur_display }}<br><span class="num">{{ beneficiaire.numero_masque }}</span></dd></div></dl>
+    <button class="nv-btn nv-btn--or nv-btn--large" type="submit">{% translate "Voir les frais et le montant reçu" %}</button><p class="nv-petit nv-discret">{% translate "Rien n’est demandé à cette étape : les frais s’affichent avant votre confirmation." %}</p></form>
+  {% else %}<div class="nv-etat"><strong>{% translate "Ajoutez d’abord un bénéficiaire" %}</strong><span>{% translate "Un retrait part toujours vers un numéro vérifié." %}</span><a class="nv-btn" href="#t-b">{% translate "Ajouter un bénéficiaire" %}</a></div>{% endif %}
+</section>
+<section class="nv-panneau na-historique" aria-labelledby="t-h"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#i-horloge"/></svg><h2 class="nv-titre" id="t-h">{% translate "Historique des retraits" %}</h2></div>
+  {% if page.object_list %}
+  <div class="nv-defile"><table class="nv-table nv-table--cartes"><caption class="sr-only">{% translate "Mes retraits simulés" %}</caption>
+  <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col" class="nv-num">{% translate "Demandé" %}</th><th scope="col" class="nv-num">{% translate "Frais" %}</th><th scope="col" class="nv-num">{% translate "Reçu" %}</th><th scope="col">{% translate "État" %}</th></tr></thead>
+  <tbody>{% for d in page %}<tr><td data-nom="{% translate 'Date' %}">{{ d.cree_le|date:"d/m/Y" }}</td><td data-nom="{% translate 'Demandé' %}" class="nv-num">{{ d.montant_brut|fcfa }}</td><td data-nom="{% translate 'Frais' %}" class="nv-num">{{ d.frais|fcfa }}</td><td data-nom="{% translate 'Reçu' %}" class="nv-num">{{ d.montant_net|fcfa }}</td><td data-nom="{% translate 'État' %}">{% for code, texte in etats.items %}{% if code == d.statut %}<span class="na-etat">{{ texte }}</span>{% endif %}{% endfor %}{% if d.statut == "reserve" or d.statut == "en_revue" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="annuler"><input type="hidden" name="demande" value="{{ d.pk }}"><button class="nv-lien" type="submit">{% translate "Annuler" %}<span class="sr-only"> {{ d.reference }}</span></button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  {% include "workshop/_pagination.html" %}
+  {% else %}<div class="nv-etat"><strong>{% translate "Aucun retrait pour le moment" %}</strong><span>{% translate "Vos demandes et leur état apparaîtront ici." %}</span></div>{% endif %}
+</section>
+<section class="nv-panneau na-mois" aria-labelledby="t-mois"><svg class="na-laurier" aria-hidden="true"><use href="#e-laurier"/></svg><h2 id="t-mois">{% translate "Commissions du mois" %} <small>{% translate "simulation" %}</small></h2>{% if commissions.evolution %}<p class="nv-tuile__valeur">{{ commissions.evolution.mois_courant|fcfa }}</p>{% else %}<p>{% translate "Non affichées" %}</p>{% endif %}<a class="nv-lien" href="{% url 'affilie_commissions' %}">{% translate "Voir mes commissions" %}</a></section>
+<section class="nv-panneau na-beneficiaire" aria-labelledby="t-b"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#i-telephone"/></svg><h2 class="nv-titre" id="t-b">{% translate "Bénéficiaire" %}</h2></div>
+  {% if beneficiaire %}<p class="na-beneficiaire__actuel"><svg class="ico-nv" aria-hidden="true"><use href="#i-telephone"/></svg><span><b>{{ beneficiaire.get_operateur_display }}</b> <span class="num">{{ beneficiaire.numero_masque }}</span>{% if beneficiaire.utilisable_des and beneficiaire.utilisable_des > now %}<small>{% translate "utilisable après le délai de sécurité" %} ({{ beneficiaire.utilisable_des|date:"j M Y H:i" }})</small>{% endif %}</span></p>
   {% else %}<p>{% translate "Aucun bénéficiaire vérifié." %}</p>{% endif %}
   {% if beneficiaire_en_attente %}
-  <form method="post" class="pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="code">
-    <p class="petit">{% blocktranslate with n=beneficiaire_en_attente.numero_masque %}Un code a été adressé (simulation) à {{ n }}. Valable 10 minutes, 5 essais au plus.{% endblocktranslate %}</p>
-    <label for="code">{% translate "Code à 8 chiffres" %}</label><input id="code" name="code" class="saisie" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
-    <button class="btn btn--or" type="submit">{% translate "Valider le code" %}</button></form>
+  <form method="post" class="nv-pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="code">
+    <div class="nv-champ"><label for="code">{% translate "Code à 8 chiffres" %}</label><input id="code" name="code" class="nv-saisie" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required aria-describedby="code-aide"><p class="nv-champ__aide" id="code-aide">{% blocktranslate with n=beneficiaire_en_attente.numero_masque %}Un code a été adressé (simulation) à {{ n }}. Valable 10 minutes, 5 essais au plus.{% endblocktranslate %}</p></div>
+    <button class="nv-btn nv-btn--or" type="submit">{% translate "Valider le code" %}</button></form>
   {% endif %}
   {% if reauth %}
-  <form method="post" class="pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="beneficiaire">
-    <label for="op">{% translate "Opérateur" %}</label><select id="op" name="operateur" class="saisie"><option value="mtn">MTN MoMo</option><option value="orange">Orange Money</option></select>
-    <label for="num">{% translate "Numéro (fictif en simulation, 6XXXXXXXX)" %}</label><input id="num" name="numero" class="saisie" inputmode="tel" autocomplete="off" required>
-    <p class="petit">{% translate "Changer de bénéficiaire notifie l’ancien et le nouveau canal et impose un délai avant le prochain retrait." %}</p>
-    <button class="btn" type="submit">{% if beneficiaire %}{% translate "Changer de bénéficiaire" %}{% else %}{% translate "Ajouter un bénéficiaire" %}{% endif %}</button></form>
-  {% else %}<p class="petit">{% translate "Pour ajouter ou changer de bénéficiaire, confirmez d’abord votre identité depuis la page" %} <a href="{% url 'affilie_securite' %}">{% translate "Sécurité" %}</a>.</p>{% endif %}
-</section>
-
-<section class="carte pile" aria-labelledby="t-r"><h2 id="t-r">{% translate "Demander un retrait" %}</h2>
-  <p class="petit">{% blocktranslate with a=parametres.montant_minimum|fcfa b=parametres.montant_maximum|fcfa %}Entre {{ a }} et {{ b }} par retrait (hypothèses de simulation). Des frais sont retenus et affichés avant confirmation.{% endblocktranslate %}</p>
-  {% if apercu %}
-  <form method="post" class="pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="demander"><input type="hidden" name="montant" value="{{ apercu.montant }}"><input type="hidden" name="cle" value="{{ apercu.cle }}">
-    <dl class="pile"><div><dt>{% translate "Montant demandé" %}</dt><dd class="num">{{ apercu.montant|fcfa }}</dd></div><div><dt>{% translate "Frais (simulés)" %}</dt><dd class="num">{{ apercu.frais|fcfa }}</dd></div><div><dt>{% translate "Vous recevrez" %}</dt><dd class="num">{{ apercu.net|fcfa }}</dd></div></dl>
-    <label class="ligne case-confirmation"><input type="checkbox" name="confirme" value="oui" required> {% translate "Je confirme ce retrait vers le bénéficiaire indiqué" %}</label>
-    <button class="btn btn--or" type="submit">{% translate "Confirmer le retrait" %}</button></form>
-  {% elif beneficiaire %}
-  <form method="post" class="pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="apercu">
-    <label for="mt">{% translate "Montant en FCFA" %}</label><input id="mt" name="montant" class="saisie" inputmode="numeric" required>
-    <button class="btn" type="submit">{% translate "Voir les frais et le montant reçu" %}</button></form>
-  {% else %}<p class="petit">{% translate "Ajoutez et vérifiez d’abord un bénéficiaire." %}</p>{% endif %}
-</section>
-
-<section class="carte pile" aria-labelledby="t-h"><h2 id="t-h">{% translate "Historique" %}</h2>
-  {% if page.object_list %}
-  <div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Mes retraits simulés" %}</caption>
-  <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col" class="num">{% translate "Demandé" %}</th><th scope="col" class="num">{% translate "Frais" %}</th><th scope="col" class="num">{% translate "Reçu" %}</th><th scope="col">{% translate "État" %}</th><th scope="col">{% translate "Action" %}</th></tr></thead>
-  <tbody>{% for d in page %}<tr><td data-libelle="{% translate 'Date' %}">{{ d.cree_le|date:"j M Y" }}</td><td data-libelle="{% translate 'Demandé' %}" class="num">{{ d.montant_brut|fcfa }}</td><td data-libelle="{% translate 'Frais' %}" class="num">{{ d.frais|fcfa }}</td><td data-libelle="{% translate 'Reçu' %}" class="num">{{ d.montant_net|fcfa }}</td><td data-libelle="{% translate 'État' %}">{% for code, texte in etats.items %}{% if code == d.statut %}{{ texte }}{% endif %}{% endfor %}</td><td data-libelle="{% translate 'Action' %}">{% if d.statut == "reserve" or d.statut == "en_revue" %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="annuler"><input type="hidden" name="demande" value="{{ d.pk }}"><button class="btn btn--discret" type="submit">{% translate "Annuler" %}<span class="sr-only"> {{ d.reference }}</span></button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
-  {% include "workshop/_pagination.html" %}
-  {% else %}<p class="petit">{% translate "Aucun retrait pour le moment." %}</p>{% endif %}
+  <details class="na-depli"{% if not beneficiaire and not beneficiaire_en_attente %} open{% endif %}><summary>{% if beneficiaire %}{% translate "Changer de bénéficiaire" %}{% else %}{% translate "Ajouter un bénéficiaire" %}{% endif %}</summary>
+  <form method="post" class="nv-pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="beneficiaire">
+    <div class="nv-champ"><label for="op">{% translate "Opérateur" %}</label><select id="op" name="operateur" class="nv-saisie"><option value="mtn">MTN MoMo</option><option value="orange">Orange Money</option></select></div>
+    <div class="nv-champ"><label for="num">{% translate "Numéro (fictif en simulation, 6XXXXXXXX)" %}</label><input id="num" name="numero" class="nv-saisie" inputmode="tel" autocomplete="off" required></div>
+    <p class="nv-petit">{% translate "Changer de bénéficiaire notifie l’ancien et le nouveau canal et impose un délai avant le prochain retrait." %}</p>
+    <button class="nv-btn" type="submit">{% if beneficiaire %}{% translate "Enregistrer ce bénéficiaire" %}{% else %}{% translate "Ajouter ce bénéficiaire" %}{% endif %}</button></form></details>
+  {% else %}<p class="nv-petit">{% translate "Pour ajouter ou changer de bénéficiaire, confirmez d’abord votre identité dans" %} <a href="{% url 'affilie_securite' %}#t-reauth">{% translate "Mon compte" %}</a>.</p>{% endif %}
 </section>
 {% endif %}
 {% endblock %}

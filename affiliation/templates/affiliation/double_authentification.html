@@ -1,11 +1,11 @@
 {% extends "affiliation/_base_espace.html" %}{% load i18n %}
 {% block titre %}{% translate "Double authentification" %}{% endblock %}
+{% block ouverture %}<header class="nv-ouverture na-ouverture"><div class="nv-bonjour na-bonjour"><p>{% translate "Mon compte" %}</p><p>{% translate "Un code à six chiffres protège votre compte et vos retraits." %}</p></div><h1 class="nv-entete na-titre">{% translate "Double authentification" %}</h1></header>{% endblock %}
 {% block espace %}
-<h1 class="titre-edito t-xl marge-haut">{% translate "Double authentification" %}</h1>
-<section class="carte pile" aria-labelledby="t-app"><h2 id="t-app">{% if remplacement %}{% translate "Associer une nouvelle application" %}{% else %}{% translate "Associer une application d’authentification" %}{% endif %}</h2>
-  <p class="petit">{% translate "Scannez ce code avec votre application d’authentification, ou saisissez la clé, puis entrez le code à 6 chiffres qu’elle affiche." %}</p>
+<section class="nv-panneau nv-pile na-etroit" aria-labelledby="t-app"><h2 class="nv-titre" id="t-app">{% if remplacement %}{% translate "Associer une nouvelle application" %}{% else %}{% translate "Associer une application d’authentification" %}{% endif %}</h2>
+  <p class="nv-petit">{% translate "Scannez ce code avec votre application d’authentification, ou saisissez la clé, puis entrez le code à 6 chiffres qu’elle affiche." %}</p>
   <img class="qr-mfa" src="{{ qr }}" alt="{% translate 'Code à scanner avec l’application' %}" width="200" height="200">
   <p class="num">{{ secret }}</p>
-  <form method="post" novalidate>{% csrf_token %}{% include "customers/_erreurs.html" %}{% include "storefront/achat/_champ.html" with champ=form.code %}<button class="btn btn--or" type="submit">{% translate "Activer" %}</button></form>
+  <form method="post" novalidate>{% csrf_token %}{% include "customers/_erreurs.html" %}{% include "storefront/achat/_champ.html" with champ=form.code %}<button class="nv-btn nv-btn--or" type="submit">{% translate "Activer" %}</button></form>
 </section>
 {% endblock %}

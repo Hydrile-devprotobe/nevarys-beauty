@@ -7,9 +7,10 @@ from functools import wraps
 from urllib.parse import quote
 
 from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import prefetch_related_objects
 from django.http import Http404
 from django.shortcuts import redirect, render
-from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
@@ -20,7 +21,7 @@ from catalog.models import Produit
 from core.pages import contexte_page
 from core.reseau import ip_client
 
-from . import attribution, comptes, liens, recuperation, second_facteur
+from . import attribution, canaux, comptes, liens, recuperation, second_facteur, tableau
 from .forms import (
     CandidatureForm,
     CodeForm,
@@ -104,7 +105,16 @@ def charte(request):
 
 @require_http_methods(["GET"])
 def presentation(request):
-    return _page(request, "affiliation/presentation.html", {"parametres": ParametresAffiliation.courants()})
+    return _page(
+        request,
+        "affiliation/presentation.html",
+        {
+            "parametres": ParametresAffiliation.courants(),
+            "form": ConnexionForm(),
+            "nb_produits": Produit.objects.filter(statut="publie").count(),
+            "fenetre": attribution.fenetre_effective_libelle(),
+        },
+    )
 
 
 @never_cache
@@ -236,7 +246,7 @@ def double_authentification(request):
                 a.refresh_from_db()
                 comptes.ouvrir_session(request, a, facteur="totp")
                 return _page(
-                    request, "affiliation/codes_secours.html", {"codes": codes, "affilie": a, "rubrique": "securite"}
+                    request, "affiliation/codes_secours.html", {"codes": codes, "affilie": a, "rubrique": "compte"}
                 )
     appareil = second_facteur.preparer(a.pk)
     return _page(
@@ -245,7 +255,7 @@ def double_authentification(request):
         {
             "form": form,
             "affilie": a,
-            "rubrique": "securite",
+            "rubrique": "compte",
             "remplacement": existant is not None,
             "secret": second_facteur.secret_lisible(appareil.cle_en_attente),
             "qr": qr_code_data_uri(second_facteur.adresse_otpauth(a, appareil.cle_en_attente)),
@@ -274,14 +284,31 @@ def espace(request):
         else:
             messages.success(request, _("Candidature soumise. L'équipe l'examine : aucune réponse automatique."))
         return redirect("affilie_espace")
-    return _page(request, "affiliation/espace.html", {"affilie": a, "statuts": StatutAffilie, "rubrique": "espace"})
+    contexte = {"affilie": a, "statuts": StatutAffilie, "rubrique": "pilotage"}
+    if a.statut != StatutAffilie.ACTIF:
+        return _page(request, "affiliation/statut.html", contexte)
+    contexte.update(
+        {
+            "ventes": tableau.ventes(a),
+            "commissions": tableau.commissions(a),
+            "dernieres": tableau.dernieres_commissions(a),
+            "quota": tableau.liens_actifs(a),
+            "a_promouvoir": Produit.objects.filter(statut="publie")
+            .prefetch_related("images__media")
+            .order_by("-modifie_le")
+            .first(),
+            "capture_active": attribution.capture_active(),
+        }
+    )
+    return _page(request, "affiliation/espace.html", contexte)
 
 
 @actif_requis
 @require_http_methods(["GET", "POST"])
 def liste_liens(request):
     a = request.affilie
-    form = LienForm(request.POST or None)
+    choisi = request.GET.get("produit", "")[:140]
+    form = LienForm(request.POST or None, initial={"produit": choisi, "canal": a.canal_principal})
     if request.method == "POST":
         if form.is_valid():
             try:
@@ -305,16 +332,42 @@ def liste_liens(request):
                 "whatsapp": "https://wa.me/?text=" + quote(texte, safe="") if texte else "",
             }
         )
-    produits = Produit.objects.filter(statut="publie").order_by("nom")[:60]
+    # Produits à promouvoir : une seule lecture du catalogue publié (nom, adresse, catégorie), puis filtre et page de
+    # quatre ; les photos ne sont lues que pour les cartes affichées. « Promouvoir » préremplit le formulaire.
+    publies = list(
+        Produit.objects.filter(statut="publie")
+        .select_related("categorie")
+        .only("nom", "slug", "categorie")
+        .order_by("nom")
+    )
+    recherche, categorie = request.GET.get("q", "").strip()[:60], request.GET.get("categorie", "")[:80]
+    page_produits = Paginator(
+        [
+            p
+            for p in publies
+            if recherche.casefold() in p.nom.casefold() and (not categorie or p.categorie.slug == categorie)
+        ],
+        4,
+    ).get_page(request.GET.get("p"))
+    choisi = next((p for p in publies if p.slug == form["produit"].value()), None)
+    prefetch_related_objects([*page_produits, *([choisi] if choisi else [])], "images__media")
+    dernier = next((i for i in items if i["url"]), None)
     return _page(
         request,
         "affiliation/liens.html",
         {
             "items": items,
+            "dernier": dernier,
+            "qr": qr_code_data_uri(dernier["url"]) if dernier else "",
             "form": form,
-            "produits": produits,
+            "produits": publies[:60],
+            "choisi": choisi,
+            "page_produits": page_produits,
+            "categories": sorted({p.categorie for p in publies}, key=lambda c: (c.ordre, c.nom)),
+            "categorie": categorie,
+            "recherche": recherche,
             "affilie": a,
-            "rubrique": "liens",
+            "rubrique": "promotion",
             "capture_active": attribution.capture_active(),
             "liens_max": ParametresAffiliation.courants().liens_max,
         },
@@ -329,7 +382,9 @@ def revoquer(request, pk):
         raise Http404  # même réponse qu'un lien inexistant (IDOR)
     if request.method == "GET":  # étape de confirmation : un lien déjà partagé ne se révoque pas d'un seul appui
         return _page(
-            request, "affiliation/lien_revoquer.html", {"lien": lien, "affilie": request.affilie, "rubrique": "liens"}
+            request,
+            "affiliation/lien_revoquer.html",
+            {"lien": lien, "affilie": request.affilie, "rubrique": "promotion"},
         )
     try:
         liens.revoquer_lien(pk, affilie_id=request.affilie.pk)
@@ -340,23 +395,21 @@ def revoquer(request, pk):
     return redirect("affilie_liens")
 
 
-SEUIL_DETAIL = 5  # pilote : en dessous, le détail par étape pourrait révéler le sort d'une personne identifiable
+SEUIL_DETAIL = tableau.SEUIL_DETAIL
 
 
 @actif_requis
 @require_http_methods(["GET"])
 def statistiques(request):
-    stats = attribution.statistiques(request.affilie)
+    ventes = tableau.ventes(request.affilie)
     return _page(
         request,
         "affiliation/statistiques.html",
         {
             "affilie": request.affilie,
-            "stats": stats,
-            "rubrique": "stats",
-            "vide": not (stats["demandes"] or stats["commandes"]),
-            "detail": max(stats["demandes"], stats["commandes"]) >= SEUIL_DETAIL,
-            "seuil": SEUIL_DETAIL,
+            "rubrique": "performances",
+            **ventes,
+            "commissions": tableau.commissions(request.affilie),
             "capture_active": attribution.capture_active(),
         },
     )
@@ -455,50 +508,34 @@ def securite_compte(request):
             "facteur_form": facteur_form,
             "facteur": facteur,
             "facteur_recent": comptes.facteur_recent(request),
-            "rubrique": "securite",
+            "email_masque": canaux.masquer(a.email),
+            "telephone_masque": canaux.masquer(a.telephone),
+            "quota": tableau.liens_actifs(a),
+            "premier_lien": LienAffilie.objects.filter(affilie=a).exists(),
+            "commissions": tableau.regle_affichee(),
+            "rubrique": "compte",
         },
     )
 
 
-SEUIL_DETAIL_COMMISSIONS = 5  # comme les statistiques : pas de détail qui révélerait le sort d'une vente
-
-
-def _simulation_visible():
-    from django.conf import settings
-
-    from commissions.models import ParametresCommission
-
-    return bool(settings.NEVARYS_COMMISSIONS_AFFILIES_SIMULATION and ParametresCommission.courants().programme_actif)
+SEUIL_DETAIL_COMMISSIONS = SEUIL_DETAIL  # comme les statistiques : pas de détail qui révélerait le sort d'une vente
 
 
 @actif_requis
 @require_http_methods(["GET"])
 def commissions_affilie(request):
     """LOT 05 : SES commissions SIMULÉES seulement (soldes dérivés du ledger), aucun détail client, aucun retrait."""
-    from django.core.paginator import Paginator
-
-    from commissions import services as commissions
     from commissions.models import Commission
 
-    visible = _simulation_visible()
-    contexte = {"affilie": request.affilie, "rubrique": "commissions", "visible": visible}
-    if visible:
+    contexte = {"affilie": request.affilie, "rubrique": "finance", **tableau.commissions(request.affilie)}
+    if contexte["visible"]:
         qs = Commission.objects.filter(affilie=request.affilie).only(
             "statut", "montant_net", "eligible_le", "disponible_a_partir_du", "gelee_le", "validation_bloquee"
         )
-        nombre = qs.count()
-        contexte.update(
-            {
-                # revue UX/fraude : sous le seuil, aucun solde (il révélerait le sort d'une vente précise)
-                "soldes": commissions.soldes_affilie(request.affilie) if nombre >= SEUIL_DETAIL_COMMISSIONS else None,
-                "nombre": nombre,
-                "detail": nombre >= SEUIL_DETAIL_COMMISSIONS,
-                "seuil": SEUIL_DETAIL_COMMISSIONS,
-                "page": Paginator(qs.order_by("-eligible_le", "-id"), 20).get_page(request.GET.get("page"))
-                if nombre >= SEUIL_DETAIL_COMMISSIONS
-                else None,
-                "regle": commissions.regle_applicable(timezone.now()),
-            }
+        contexte["page"] = (
+            Paginator(qs.order_by("-eligible_le", "-id"), 20).get_page(request.GET.get("page"))
+            if contexte["detail"]
+            else None
         )
     return _page(request, "affiliation/commissions.html", contexte)
 
@@ -511,10 +548,10 @@ def aide(request):
         "affiliation/aide.html",
         {
             "affilie": request.affilie,
-            "rubrique": "aide",
+            "rubrique": "assistance",
             "capture_active": attribution.capture_active(),
             "fenetre": attribution.fenetre_effective_libelle(),
-            "simulation_visible": _simulation_visible(),
+            "simulation_visible": tableau.simulation_visible(),
         },
     )
 

@@ -1,0 +1,16 @@
+{% extends "affiliation/_base_espace.html" %}{% load i18n %}
+{% block titre %}{% translate "Mon statut" %}{% endblock %}
+{% block ouverture %}<header class="nv-ouverture na-ouverture"><div class="nv-bonjour na-bonjour"><p>{% blocktranslate with nom=affilie.nom_affiche %}Bienvenue, <strong>{{ nom }}</strong>{% endblocktranslate %}</p><p>{% translate "Votre espace affilié NÉVARYS" %}</p></div><h1 class="nv-entete na-titre">{% translate "Mon statut" %}</h1></header>{% endblock %}
+{% block espace %}
+<section class="nv-panneau nv-pile na-etroit" aria-labelledby="t-etat"><h2 class="nv-titre" id="t-etat">{{ affilie.get_statut_display }}</h2>
+  <p class="nv-discret">{% translate "Votre code public" %} : <span class="num">{{ affilie.code_public }}</span></p>
+  {% if affilie.statut == "candidature" or affilie.statut == "en_attente" %}<ol class="nv-etapes"><li data-fait><b><svg class="ico-nv" aria-hidden="true"><use href="#i-ok"/></svg></b>{% translate "Compte créé" %}</li><li{% if affilie.statut == "en_attente" %} data-fait{% else %} aria-current="step"{% endif %}><b>{% if affilie.statut == "en_attente" %}<svg class="ico-nv" aria-hidden="true"><use href="#i-ok"/></svg>{% else %}2{% endif %}</b>{% translate "Candidature soumise" %}</li><li{% if affilie.statut == "en_attente" %} aria-current="step"{% endif %}><b>3</b>{% translate "Examen par l’équipe" %}</li></ol>{% endif %}
+  {% if affilie.statut == "candidature" %}
+    <p>{% translate "Votre candidature n’est pas encore soumise à l’équipe." %}</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="soumettre"><button class="nv-btn nv-btn--or" type="submit">{% translate "Soumettre ma candidature" %}</button></form>
+  {% elif affilie.statut == "en_attente" %}<p>{% translate "L’équipe examine votre candidature" %}{% if affilie.soumise_le %} ({% translate "soumise le" %} {{ affilie.soumise_le|date:"d/m/Y" }}){% endif %}. {% translate "Aucun délai n’est garanti et aucune réponse automatique n’est envoyée : revenez consulter cette page." %}</p>
+  {% elif affilie.statut == "suspendu" %}<p>{% translate "Votre compte est suspendu" %}{% if affilie.decidee_le %} ({{ affilie.decidee_le|date:"d/m/Y" }}){% endif %} : {% translate "les liens, les statistiques et les nouvelles attributions sont bloqués. Votre historique est conservé par l’équipe mais n’est pas consultable ici." %}</p><p>{% translate "Pour connaître la suite, écrivez à l’équipe depuis la page" %} <a href="{% url 'contact' %}">{% translate "Contact" %}</a>.</p>
+  {% endif %}
+  <p class="nv-avis"><svg class="ico-nv" aria-hidden="true"><use href="#i-info"/></svg><span>{% translate "Commissions et retraits : non activés pour le moment. Aucun solde n’est calculé ni affiché." %}</span></p>
+</section>
+{% endblock %}

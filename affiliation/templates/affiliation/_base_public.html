@@ -1,0 +1,48 @@
+{% load static i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'fr' }}">
+<head>
+  {% include "includes/tete.html" %}
+  <link rel="stylesheet" href="{% static 'css/nv-composants.css' %}">
+  <link rel="stylesheet" href="{% static 'css/nv-espaces.css' %}">
+  <link rel="stylesheet" href="{% static 'css/na-pub.css' %}">{% block feuilles %}{% endblock %}
+  <meta name="robots" content="noindex">
+  <title>{% block titre %}{% translate "Programme d’affiliation" %}{% endblock %} · NÉVARYS BEAUTY</title>
+</head>
+{% url 'affilies' as programme %}
+<body class="beauty nv-espace na-pub" data-vue="{{ request.resolver_match.url_name }}" data-nv-plateforme="affilier"{% if theme_nv == "quiet" %} data-nv-theme="quiet"{% endif %}{% if mouvement_nv %} data-nv-mouvement="{{ mouvement_nv }}"{% endif %}>
+  {% include "includes/icones.html" %}{% include "nv/symboles_espace.html" %}
+  <a class="lien-evitement" href="#contenu">{% translate "Aller au contenu" %}</a>
+  <header class="na-pub__entete">
+    <div class="na-pub__barre">
+      <a class="na-pub__logo" href="{{ programme }}"><b aria-hidden="true"></b><span class="sr-only">NÉVARYS — {% translate "Programme d’affiliation" %}</span></a>
+      <button class="nv-lat__bascule" type="button" aria-expanded="false" aria-controls="w-menu" data-menu-bascule data-libelle-ouvrir="{% translate 'Menu' %}" data-libelle-fermer="{% translate 'Fermer' %}">{% include "includes/icone.html" with nom="menu" %}<span data-libelle-menu>{% translate "Menu" %}</span></button>
+      <nav class="na-pub__nav" id="w-menu" data-replie="true" aria-label="{% translate 'Programme d’affiliation' %}"><ul>
+        <li><a href="{{ programme }}"{% if request.path == programme %} aria-current="page"{% endif %}>{% translate "Programme" %}</a></li>
+        <li><a href="{{ programme }}#avantages">{% translate "Avantages" %}</a></li>
+        <li><a href="{{ programme }}#commissions">{% translate "Commissions" %}</a></li>
+        <li><a href="{% url 'affilie_charte' %}"{% if request.resolver_match.url_name == "affilie_charte" %} aria-current="page"{% endif %}>{% translate "Charte" %}</a></li>
+        <li><a href="{% if request.affilie %}{% url 'affilie_espace' %}{% else %}{% url 'affilie_connexion' %}{% endif %}"{% if request.resolver_match.url_name == "affilie_connexion" %} aria-current="page"{% endif %}>{% if request.affilie %}{% translate "Mon espace" %}{% else %}{% translate "Connexion" %}{% endif %}</a></li>
+      </ul></nav>
+      <a class="nv-btn nv-btn--or na-pub__rejoindre" href="{% url 'affilie_candidature' %}">{% translate "Rejoindre le programme" %}<svg class="ico-nv" aria-hidden="true"><use href="#e-fleche"/></svg></a>
+    </div>
+  </header>
+  <main id="contenu" tabindex="-1">
+    {% include "includes/messages.html" %}
+    {% block contenu %}<div class="na-pub__page">{% block page %}{% endblock %}</div>{% endblock %}
+  </main>
+  <footer class="na-pub__pied">
+    <div>
+      <a class="na-pub__logo" href="{% url 'accueil' %}"><b aria-hidden="true"></b><span class="sr-only">NÉVARYS BEAUTY — {% translate "Accueil de la boutique" %}</span></a>
+      <p>{% translate "Soins, parfums et vestiaire au Cameroun." %}</p>
+      <ul>
+        <li><a href="{% url 'boutique' %}">{% translate "Boutique" %}</a></li>
+        <li><a href="{% url 'affilie_charte' %}">{% translate "Charte" %}</a></li>
+        <li><a href="{% url 'legal_espace' 'cookies' %}">{% translate "Cookies et données" %}</a></li>
+        <li><a href="{% url 'legal' %}">{% translate "Informations légales" %}</a></li>
+        <li><a href="{% url 'contact' %}">{% translate "Contact" %}</a></li>
+      </ul>
+    </div>
+  </footer>
+  <p class="na-pub__env">{% if bandeau_environnement %}<strong>{{ bandeau_environnement }}</strong> · {% translate "données fictives" %} {% include "includes/etude.html" %} · {% endif %}<span class="version-plateforme">{{ version_plateforme }}</span></p>
+</body>
+</html>

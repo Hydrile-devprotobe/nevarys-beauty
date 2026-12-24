@@ -21,6 +21,7 @@ SANS_DECORATEUR = {
     "comptes/passkeys/": "son propre second facteur",
     "comptes/deconnexion/": "sa propre session",
     "comptes/invitation/<str:jeton>/": "jeton à usage unique",
+    "affichage/theme/": "préférence d'étude sans donnée, introuvable en production (testé ci-dessous)",
     "medias/<uuid:cle>/<slug:empreinte>/<int:largeur>.webp": "dérivé public, réservé à l'équipe sur cet hôte",
     "": "accueil : tuiles filtrées par permission",
     "affilies/corrections/": "contrôle interne à deux permissions alternatives (testé ci-dessous)",
@@ -73,6 +74,18 @@ class MatriceRoutesTests(TestCase):
                 self.assertLessEqual(set(requises), connues, chemin)  # une faute de frappe refuserait tout le monde
         self.assertEqual(sans, set(SANS_DECORATEUR))
         self.assertGreater(protegees, 180)
+
+    def test_theme_d_etude_introuvable_en_production(self):
+        """Seule route d'affichage sans permission : fermée par défaut, puis limitée à deux valeurs et à POST."""
+        appel = {"path": "/affichage/theme/", "data": {"theme": "quiet"}}
+        equipe = client_workshop()
+        with self.settings(NEVARYS_THEMES_ETUDE=False):
+            self.assertNotEqual(equipe.post(**appel).status_code, 204)
+            connecter(equipe, creer_compte("theme@example.com", NOMS[0]))
+            self.assertEqual(equipe.post(**appel).status_code, 404)
+        with self.settings(NEVARYS_THEMES_ETUDE=True):
+            self.assertEqual(equipe.post(**{**appel, "data": {"theme": "x"}}).status_code, 400)
+            self.assertEqual(equipe.post(**appel).status_code, 204)
 
     def test_chaque_role_est_refuse_sur_chaque_route_hors_de_ses_permissions(self):
         """403 côté serveur, en GET et en POST, pour tout couple rôle × route non autorisé."""

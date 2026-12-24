@@ -1,10 +1,10 @@
 {% extends "affiliation/_base_espace.html" %}{% load i18n %}
 {% block titre %}{% translate "Codes de secours" %}{% endblock %}
+{% block ouverture %}<header class="nv-ouverture na-ouverture"><div class="nv-bonjour na-bonjour"><p>{% translate "Mon compte" %}</p><p>{% translate "Ils remplacent votre application si vous perdez votre téléphone." %}</p></div><h1 class="nv-entete na-titre">{% translate "Codes de secours" %}</h1></header>{% endblock %}
 {% block espace %}
-<h1 class="titre-edito t-xl marge-haut">{% translate "Codes de secours" %}</h1>
-<section class="carte pile" aria-labelledby="t-codes"><h2 id="t-codes">{% translate "Conservez ces codes maintenant" %}</h2>
-  <p class="petit">{% translate "Ils ne seront plus jamais affichés. Chacun ne sert qu’une fois et n’autorise aucune opération de retrait." %}</p>
+<section class="nv-panneau nv-pile na-etroit" aria-labelledby="t-codes"><h2 class="nv-titre" id="t-codes">{% translate "Conservez ces codes maintenant" %}</h2>
+  <p class="nv-petit">{% translate "Ils ne seront plus jamais affichés. Chacun ne sert qu’une fois et n’autorise aucune opération de retrait." %}</p>
   <ul>{% for c in codes %}<li class="num">{{ c }}</li>{% endfor %}</ul>
-  <p><a class="btn btn--or" href="{% url 'affilie_espace' %}">{% translate "J’ai conservé mes codes" %}</a></p>
+  <p><a class="nv-btn nv-btn--or" href="{% url 'affilie_espace' %}">{% translate "J’ai conservé mes codes" %}</a></p>
 </section>
 {% endblock %}

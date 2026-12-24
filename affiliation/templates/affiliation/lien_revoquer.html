@@ -1,10 +1,10 @@
 {% extends "affiliation/_base_espace.html" %}{% load i18n %}
 {% block titre %}{% translate "Révoquer un lien" %}{% endblock %}
+{% block ouverture %}<header class="nv-ouverture na-ouverture"><div class="nv-bonjour na-bonjour"><p>{% translate "Promotion" %}</p><p>{% translate "Vérifiez avant de confirmer." %}</p></div><h1 class="nv-entete na-titre">{% translate "Révoquer ce lien ?" %}</h1></header>{% endblock %}
 {% block espace %}
-<h1 class="titre-edito t-xl marge-haut">{% translate "Révoquer ce lien ?" %}</h1>
-<div class="carte pile">
+<div class="nv-panneau nv-pile na-etroit">
   <p><strong>{% if lien.produit %}{{ lien.produit.nom }}{% else %}{% translate "Toute la boutique" %}{% endif %}</strong> · {{ lien.get_canal_display }}</p>
   <p>{% translate "Un lien révoqué cesse de fonctionner pour de nouvelles attributions. Les liens déjà partagés ne sont pas rappelés. Cette action est définitive pour ce lien (vous pourrez en créer un autre)." %}</p>
-  <form method="post">{% csrf_token %}<button class="btn btn--or" type="submit">{% translate "Oui, révoquer ce lien" %}</button> <a class="btn" href="{% url 'affilie_liens' %}">{% translate "Non, garder le lien" %}</a></form>
+  <form method="post">{% csrf_token %}<button class="nv-btn nv-btn--or" type="submit">{% translate "Oui, révoquer ce lien" %}</button> <a class="nv-btn" href="{% url 'affilie_liens' %}">{% translate "Non, garder le lien" %}</a></form>
 </div>
 {% endblock %}

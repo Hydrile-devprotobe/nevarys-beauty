@@ -1,0 +1,7 @@
+{% load i18n %}<section class="nv-panneau na-regles" aria-labelledby="t-regles"><h2 class="nv-titre" id="t-regles">{% translate "Les règles de votre programme" %}</h2>
+  <ul>
+    <li><svg class="ico-nv" aria-hidden="true"><use href="#e-pourcent"/></svg>{% if commissions.regle %}<span>{% translate "Commission simulée" %} <b>{{ commissions.regle.taux_affiche }}</b></span>{% else %}<span>{% translate "Commissions" %} <b>{% translate "non activées" %}</b></span>{% endif %}</li>
+    <li><svg class="ico-nv" aria-hidden="true"><use href="#i-calendrier"/></svg>{% if commissions.regle %}<span>{% translate "Validation après" %} <b>{% blocktranslate with j=commissions.regle.delai_validation_jours %}{{ j }} jours{% endblocktranslate %}</b></span>{% else %}<span>{% translate "Aucun droit" %} <b>{% translate "d’entrée" %}</b></span>{% endif %}</li>
+    <li><svg class="ico-nv" aria-hidden="true"><use href="#e-groupe"/></svg><span>{% translate "Un seul" %} <b>{% translate "niveau" %}</b></span></li>
+    <li><svg class="ico-nv" aria-hidden="true"><use href="#e-document"/></svg><a href="{% url 'affilie_charte' %}">{% translate "Charte du programme" %}</a></li>
+  </ul></section>
