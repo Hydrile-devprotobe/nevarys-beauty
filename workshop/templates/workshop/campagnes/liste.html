@@ -2,7 +2,7 @@
 {% block titre %}{% translate "Campagnes éditoriales" %}{% endblock %}
 {% block fil %}{% translate "Campagnes" %}{% endblock %}
 {% block feuilles_ecran %}{% endblock %}
-{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-w06.css' %}">{% endblock %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-w06.css' %}"><link rel="preload" as="image" href="{% static 'v3/w06-produits.webp' %}" type="image/webp" fetchpriority="high">{% endblock %}
 {% block ecran %}nw-ecran nw-w06{% endblock %}
 {% block recherche_invite %}{% translate "Rechercher un média, une campagne, un contenu…" %}{% endblock %}
 {% block ouverture %}{% translate "Campagnes · Médias · Contenus · Planification" as soustitre %}{% include "workshop/nw/ouverture.html" with titre="Creative Studio" visuel="studio" %}{% endblock %}

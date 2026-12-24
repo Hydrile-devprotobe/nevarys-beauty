@@ -210,11 +210,12 @@
 .nb-pages{padding:0 4px}
 .nb-pages ol{gap:0}
 .nb-galerie,.nb-fiche--rapide .nb-galerie{grid-template-columns:minmax(0,1fr);height:auto}
-.nb-galerie__rail{order:2;flex-direction:row}
+.nb-galerie::before{content:"";grid-area:1/1;aspect-ratio:1/1.02}/* place de la photo tenue dès l'arrivée du bandeau de vignettes */
+.nb-galerie__rail{grid-row:2;flex-direction:row}
 .nb-galerie__rail ul{display:flex}
 .nb-galerie__rail a{width:60px;height:62px}
 .nb-galerie__pas{display:none}
-.nb-galerie__scene{aspect-ratio:1/1.02;border-radius:23px}
+.nb-galerie__scene{grid-area:1/1;aspect-ratio:1/1.02;border-radius:23px}
 .nb-notes{grid-template-columns:minmax(0,1fr);min-height:0;padding:4px 16px;text-align:start}
 .nb-notes>div{grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:0 14px;padding:9px 0}
 .nb-notes>div+div{border-inline-start:0;border-top:1px solid var(--nv-border-subtle)}

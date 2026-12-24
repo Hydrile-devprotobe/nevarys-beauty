@@ -72,6 +72,7 @@ html:has(body.nb){scroll-padding-block:16px 130px}
 .nb .etoiles{font-size:.9375rem;gap:1px}
 /* En-tête */
 .nb-entete{position:relative;z-index:5}
+.nb-env{min-height:34px}/* place du bouton d'étude, posé par script : la page ne bouge pas (local et recette) */
 .nb-env,.nb-annonce{margin:0;padding:5px 16px;text-align:center;font-size:.8125rem;background:color-mix(in srgb,var(--nv-nuit) 80%,transparent);color:var(--doux)}
 .nb-tete{box-sizing:border-box;display:grid;grid-template-columns:172px minmax(0,505px) auto;align-items:center;gap:0 88px;max-width:1224px;height:97px;margin:0 auto;padding:0 31px 0 58px}
 .nb-entete:not(:has(.nv4-pill)){background:linear-gradient(180deg,color-mix(in srgb,var(--nv-surface-page) 92%,transparent),color-mix(in srgb,var(--nv-nuit) 72%,transparent));border-bottom:1px solid color-mix(in srgb,var(--nv-filet) 26%,transparent)}

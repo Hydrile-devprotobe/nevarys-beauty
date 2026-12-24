@@ -2,7 +2,7 @@
 {% block titre %}{% translate "Commandes" %}{% endblock %}
 {% block fil %}{% translate "Commandes" %}{% endblock %}
 {% block feuilles_ecran %}{% endblock %}
-{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-w05.css' %}">{% endblock %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-w05.css' %}"><link rel="preload" as="image" href="{% static 'v3/w05-quai.webp' %}" type="image/webp" fetchpriority="high">{% endblock %}
 {% block ecran %}nw-ecran nw-w05{% endblock %}
 {% block recherche_invite %}{% translate "Rechercher une commande, un client, un produit…" %}{% endblock %}
 {% block ouverture %}{% translate "Supervisez commandes, préparation, livraisons et SAV" as soustitre %}{% include "workshop/nw/ouverture.html" with titre="Order & Care Center" visuel="quai" %}{% endblock %}

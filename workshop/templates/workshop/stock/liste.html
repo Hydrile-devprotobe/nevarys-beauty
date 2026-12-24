@@ -2,7 +2,7 @@
 {% block titre %}{% translate "Stock" %}{% endblock %}
 {% block fil %}{% translate "Stock" %}{% endblock %}
 {% block feuilles_ecran %}{% endblock %}
-{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-w04.css' %}">{% endblock %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-w04.css' %}"><link rel="preload" as="image" href="{% static 'v3/w04-entrepot.webp' %}" type="image/webp" fetchpriority="high">{% endblock %}
 {% block ecran %}nw-ecran nw-w04{% endblock %}
 {% block recherche_invite %}{% translate "Rechercher un produit, une référence (SKU), une commande…" %}{% endblock %}
 {% block ouverture %}{% translate "Gestion des stocks & inventaire" as soustitre %}{% include "workshop/nw/ouverture.html" with titre="Inventory Control" visuel="entrepot" %}{% endblock %}

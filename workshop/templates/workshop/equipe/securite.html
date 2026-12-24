@@ -2,7 +2,7 @@
 {% block titre %}{% translate "Équipe et sécurité" %}{% endblock %}
 {% block fil %}{% translate "Équipe" %}{% endblock %}
 {% block feuilles_ecran %}{% endblock %}
-{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-w08.css' %}">{% endblock %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-w08.css' %}"><link rel="preload" as="image" href="{% static 'v3/w08-bouclier.webp' %}" type="image/webp" fetchpriority="high">{% endblock %}
 {% block ecran %}nw-ecran nw-w08{% endblock %}
 {% block recherche_invite %}{% translate "Rechercher un collaborateur, un rôle, une permission…" %}{% endblock %}
 {% block ouverture %}{% translate "Gestion des accès, rôles, sécurité et paramètres de la plateforme." as soustitre %}{% include "workshop/nw/ouverture.html" with titre="Administration Hub" visuel="bouclier" %}{% endblock %}

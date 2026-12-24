@@ -2,7 +2,7 @@
 {% block titre %}{% translate "Tableau financier" %}{% endblock %}
 {% block fil %}{% translate "Finance" %}{% endblock %}
 {% block feuilles_ecran %}{% endblock %}
-{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-w07.css' %}">{% endblock %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-w07.css' %}"><link rel="preload" as="image" href="{% static 'v3/w07-carte.webp' %}" type="image/webp" fetchpriority="high">{% endblock %}
 {% block ecran %}nw-ecran nw-w07{% endblock %}
 {% block recherche_invite %}{% translate "Rechercher une transaction, un paiement, une commande…" %}{% endblock %}
 {% block ouverture %}{% translate "Pilotez la performance financière de votre maison." as soustitre %}{% include "workshop/nw/ouverture.html" with titre="Financial Intelligence" visuel="finance" %}{% endblock %}

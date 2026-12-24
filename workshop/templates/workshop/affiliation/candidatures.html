@@ -2,7 +2,7 @@
 {% block titre %}{% translate "Gouvernance des affiliés" %}{% endblock %}
 {% block fil %}{% translate "Affiliés" %} / {% translate "Candidatures" %}{% endblock %}
 {% block feuilles_ecran %}{% endblock %}
-{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-a06.css' %}">{% endblock %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nw-ecrans.css' %}"><link rel="stylesheet" href="{% static 'css/nw-a06.css' %}"><link rel="preload" as="image" href="{% static 'v3/a06-portrait.webp' %}" type="image/webp" fetchpriority="high">{% endblock %}
 {% block ecran %}nw-ecran nw-a06{% endblock %}
 {% block accroche %}<div class="nw-bonjour"><p><b lang="en">Affiliate Governance</b><svg class="ico-nv" aria-hidden="true"><use href="#i-bouclier"/></svg></p><p>{% translate "Administration, supervision et pilotage du programme d’affiliation NÉVARYS." %}</p></div>{% endblock %}
 {% block recherche_invite %}{% translate "Rechercher…" %}{% endblock %}
