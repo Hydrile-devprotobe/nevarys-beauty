@@ -180,7 +180,7 @@
 
 /* W05 Order & Care Center */
 .nw-court{display:block;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nw .nw-ecran .nw-boutons .nv-btn{width:100%;min-height:36px;padding:0 8px}
+.nw .nw-ecran .nw-boutons .nv-btn{width:100%;min-height:36px;padding:0 8px;white-space:normal;text-align:center}
 .nw .nw-ecran .nw-boutons>:last-child:nth-child(odd){grid-column:1/-1}
 .nw .nw-ecran .nv-btn--danger{background:linear-gradient(180deg,color-mix(in srgb,var(--nv-status-error) 26%,var(--nv-surface-page)),color-mix(in srgb,var(--nv-status-error) 12%,var(--nv-surface-page)))}
 
