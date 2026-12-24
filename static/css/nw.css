@@ -4,7 +4,7 @@ body.nw{--nv-lat:272px;--titre:var(--nv-font-accent-serif);--r-l:14px;--filet:li
 .nw :is(.nv-lat,.nv-contenu) .sr-only{position:absolute}
 
 /* Colonne */
-.nw .nv-lat{padding:0 14px;scrollbar-width:thin;scrollbar-color:var(--nv-border-default) transparent;background:linear-gradient(180deg,var(--nv-surface-page) 440px,transparent 560px),url("../v3/w02-trophee.webp") 50% 100%/272px auto no-repeat,var(--nv-surface-page);border-inline-end-color:var(--nv-border-default)}
+.nw .nv-lat{padding:0 14px;scrollbar-width:thin;scrollbar-color:var(--nv-border-default) transparent;background:linear-gradient(180deg,var(--nv-surface-page) 440px,var(--nw-voile,transparent) 560px),url("../v3/w02-trophee.webp") 50% 100%/272px auto no-repeat,var(--nv-surface-page);border-inline-end-color:var(--nv-border-default)}
 .nw .nw-logo{width:198px;margin-top:18px}
 .nw .nw-logo b{width:198px;height:36px}
 .nw .nw-logo i{margin-top:6px;margin-inline-start:.42em;font-size:.75rem;letter-spacing:.42em}

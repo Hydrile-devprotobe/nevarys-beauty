@@ -187,3 +187,5 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   ~ C02 : polices réduites (sous-ensembles nv-*, originaux gardés en repli), préchargements ajustés, feuille servie allégée
   + outil de construction isolé scripts/e02/polices/, comparaison avant/après scripts/e02/visuel/avant_apres.js, core/tests/test_polices.py
   Aucune migration, aucune dépendance d'exécution, aucune règle métier, aucun droit modifié
+  + C03 : thèmes cibles BEAUTY, AFFILIER, WORKSHOP et mobile (jetons/quiet.css, palettes), activables par plateforme, désactivés par défaut ; décors désaturés et lotus atténués en thème cible
+  + scripts/e02/visuel/themes.js ; recette de bascule étendue au panier (quiet.js)

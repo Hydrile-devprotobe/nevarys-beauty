@@ -48,7 +48,7 @@ def themes():
     table = d["primitive"] | d["semantic"]
     for nom in t["plateformes"]:
         yield ("imperial", nom), d["semantic"] | t["imperial"]["commun"] | t["imperial"][nom]
-        quiet = d["semantic"] | t["quiet"]["alias"] | generer.plateforme_quiet(d, nom)
+        quiet = generer.quiet_commun(d, t) | generer.quiet_plateforme(d, t, nom)
         yield ("quiet", nom), {k: generer.resoudre(v, table) for k, v in quiet.items()}
 
 

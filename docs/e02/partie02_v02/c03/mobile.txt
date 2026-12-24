@@ -1,0 +1,12 @@
+Recette web de l'application (mobile/tests/web-recette/natif.js, 390x844), typage et tests unitaires
+
+== imperial
+39/39 étapes réussies ; erreurs de page : 0
+audit : 34 écrans, 411 éléments actifs ; sans nom 0, sans rôle 0, cibles < 44 px 0, axe 0, débordement 0, texte agrandi : débordement 0, coupé 0
+
+== cible
+39/39 étapes réussies ; erreurs de page : 0
+audit : 34 écrans, 411 éléments actifs ; sans nom 0, sans rôle 0, cibles < 44 px 0, axe 0, débordement 0, texte agrandi : débordement 0, coupé 0
+
+tsc --noEmit : sortie 0
+npm test : 60 tests, 60 réussis, 0 échec

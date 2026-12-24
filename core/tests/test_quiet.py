@@ -104,6 +104,138 @@ class MatieresTests(TestCase):
         )
 
 
+def chroma(hexa):
+    """Saturation perçue (CIELAB C*, D65) d'une couleur #RRGGBB."""
+    r, v, b = (((c / 255 + 0.055) / 1.055) ** 2.4 if c / 255 > 0.04045 else c / 255 / 12.92 for c in rgb(hexa)[:3])
+    x, y, z = (
+        (0.4124 * r + 0.3576 * v + 0.1805 * b) / 0.95047,
+        0.2126 * r + 0.7152 * v + 0.0722 * b,
+        (0.0193 * r + 0.1192 * v + 0.9505 * b) / 1.08883,
+    )
+    f = lambda t: t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116  # noqa: E731
+    return ((500 * (f(x) - f(y))) ** 2 + (200 * (f(y) - f(z))) ** 2) ** 0.5
+
+
+class CaracteresTests(TestCase):
+    """C03 : quatre caractères (P2-03), tous plus calmes qu'Imperial Nocturne."""
+
+    def setUp(self):
+        self.jeux = dict(themes())
+
+    def test_le_theme_cible_desature_chaque_plateforme(self):
+        for plateforme in ("beauty", "affilier", "workshop", "mobile"):
+            imperial, quiet = self.jeux["imperial", plateforme], self.jeux["quiet", plateforme]
+            for nom in ("surface-page", "surface-raised", "surface-overlay", "text-accent", "action-primary-bg"):
+                self.assertLess(chroma(quiet[nom]), chroma(imperial[nom]), f"{plateforme} {nom}")
+            for halo in ("halo-rose", "halo-or"):
+                self.assertLess(rgb(quiet[halo])[3], rgb(imperial[halo])[3], f"{plateforme} {halo}")
+
+    def test_beauty_et_mobile_gardent_la_prune_affilier_et_workshop_non(self):
+        for plateforme in ("beauty", "mobile"):
+            r, v, b = rgb(self.jeux["quiet", plateforme]["surface-page"])[:3]
+            self.assertTrue(r > v and b > v, f"{plateforme} : la prune d'Imperial doit rester ({r},{v},{b})")
+        for plateforme in ("affilier", "workshop"):
+            self.assertLess(chroma(self.jeux["quiet", plateforme]["surface-page"]), 3, plateforme)
+        pages = {p: self.jeux["quiet", p]["surface-raised"] for p in ("beauty", "affilier", "workshop")}
+        self.assertEqual(len(set(pages.values())), 3, pages)
+
+    def test_feuilles_separees_et_autonomes(self):
+        base, quiet = (CSS / "nv-jetons.css").read_text("utf-8"), (CSS / "nv-quiet.css").read_text("utf-8")
+        self.assertNotIn('data-nv-theme="quiet"', base)  # le défaut ne porte pas le poids du thème cible
+        definis = set(re.findall(r"(--nvm?-[\w-]+):", quiet)) | {"--nv-min"}
+        utilises = set(re.findall(r"var\((--nvm?-[\w-]+)", quiet))
+        self.assertEqual(utilises - definis, set())
+        # Elle remplace la feuille en service : tout jeton lu quelque part doit y être.
+        lus = set()
+        for f in [*CSS.glob("*.css"), *(RACINE / "static/js").glob("*.js"), *RACINE.glob("**/templates/**/*.html")]:
+            if f.name not in ("nv-jetons.css", "nv-quiet.css") and "node_modules" not in f.parts:
+                lus |= set(re.findall(r"var\((--nvm?-[\w-]+)", f.read_text("utf-8")))
+        self.assertEqual((lus & set(re.findall(r"(--nvm?-[\w-]+):", base))) - definis, set())
+
+    def test_les_filtres_du_theme_ne_visent_ni_produit_ni_etat(self):
+        regles = re.sub(r"/\*.*?\*/", "", (RACINE / "jetons/quiet.css").read_text("utf-8"), flags=re.S)
+        cibles = [s for s, corps in re.findall(r"([^{}]+)\{([^{}]*)\}", regles) if "filter:" in corps]
+        self.assertTrue(cibles)
+        for selecteur in cibles:
+            self.assertNotRegex(selecteur, r"produit|carte|pastille|badge|statut|montant|\bbody\b|\bimg\b|\*")
+        # Une règle qui repeint un fond en une fois efface aussi son image : le trophée WORKSHOP doit rester.
+        self.assertNotRegex(regles, r"\.nw-lateral[^{}]*\{[^}]*background:")
+
+    def test_lotus_attenue_et_jamais_supprime(self):
+        regles = (RACINE / "jetons/quiet.css").read_text("utf-8")
+        self.assertRegex(regles, r"body\[data-nv-theme=\"quiet\"\]\.nb::after[^{}]*\{[^}]*opacity:\.\d")
+        self.assertNotRegex(regles, r"::after[^{}]*\{[^}]*(display:none|background:none|opacity:0[;}])")
+
+
+class MobileAdouciTests(TestCase):
+    """C03 : « Imperial adouci » mobile, mêmes clés qu'Imperial, plus calme, lisible."""
+
+    def setUp(self):
+        t = generer.lire("themes.json")
+        self.imperial, self.adouci = t["couleurs-mobile"], t["couleurs-mobile-adouci"]
+
+    def test_memes_cles_et_marques_des_operateurs_intactes(self):
+        self.assertEqual(list(self.adouci), list(self.imperial))
+        for marque in ("mtn", "orange"):
+            self.assertEqual(self.adouci[marque], self.imperial[marque])
+        for nom in ("nocturne", "card", "imperial", "plum", "gold", "magenta"):
+            self.assertLess(chroma(self.adouci[nom]), chroma(self.imperial[nom]), nom)
+
+    def test_textes_lisibles(self):
+        c = self.adouci
+        faibles = [
+            f"{t} sur {f} : {contraste(c[t], c[f]):.2f}"
+            for t in ("text", "muted", "mauve", "gold", "goldLight", "ok", "error")
+            for f in ("nocturne", "surface", "card", "surface2", "surface3", "imperial")
+            if contraste(c[t], c[f]) < 4.5
+        ]
+        faibles += [
+            f"onGold sur {f} : {contraste(c['onGold'], c[f]):.2f}"
+            for f in ("gold", "champagneHaut", "champagneBas")
+            if contraste(c["onGold"], c[f]) < 4.5
+        ]
+        self.assertEqual(faibles, [])
+
+    def test_application_imperial_par_defaut(self):
+        theme = (RACINE / "mobile/src/theme.tsx").read_text(encoding="utf-8")
+        self.assertIn("process.env.EXPO_PUBLIC_THEME_CIBLE === '1'", theme)
+        self.assertIn("themeAdouci ? couleursAdouci : couleursImperial", theme)
+
+
+class ActivationTests(TestCase):
+    """P2-03 : activation par plateforme, en local et en recette seulement, toujours réversible."""
+
+    def theme(self, chemin, temoin=None, hote="beauty.localhost"):
+        self.client.cookies.clear()
+        if temoin:
+            self.client.cookies["nv_theme"] = temoin
+        reponse = self.client.get(chemin, HTTP_HOST=hote)
+        self.assertEqual(reponse.status_code, 200, chemin)  # une redirection vide passerait pour « imperial »
+        return "quiet" if ' data-nv-theme="quiet"' in reponse.content.decode() else "imperial"
+
+    @override_settings(NEVARYS_THEMES_ETUDE=True, NEVARYS_THEMES_CIBLE=["affilier"])
+    def test_seule_la_plateforme_activee_change(self):
+        self.assertEqual(self.theme("/affilies/"), "quiet")
+        self.assertEqual(self.theme("/boutique/"), "imperial")
+        self.assertEqual(self.theme("/comptes/connexion/", hote="workshop.localhost"), "imperial")
+
+    @override_settings(NEVARYS_THEMES_ETUDE=True, NEVARYS_THEMES_CIBLE=["beauty", "workshop"])
+    def test_le_choix_de_la_personne_prime(self):
+        self.assertEqual(self.theme("/boutique/"), "quiet")
+        self.assertEqual(self.theme("/comptes/connexion/", hote="workshop.localhost"), "quiet")
+        self.assertEqual(self.theme("/boutique/", "imperial"), "imperial")
+        self.assertEqual(self.theme("/affilies/"), "imperial")
+
+    @override_settings(NEVARYS_THEMES_CIBLE=["beauty", "affilier", "workshop"])
+    def test_sans_etude_l_activation_reste_sans_effet(self):
+        self.assertEqual(self.theme("/boutique/"), "imperial")
+
+    def test_aucune_activation_par_defaut_ni_en_production(self):
+        self.assertEqual(settings.NEVARYS_THEMES_CIBLE, [])
+        prod = (RACINE / "nevarys/settings/production.py").read_text(encoding="utf-8")
+        self.assertIn('NEVARYS_THEMES_CIBLE = env_list("NEVARYS_THEMES_CIBLE") if NEVARYS_THEMES_ETUDE else []', prod)
+
+
 class ChoixTests(TestCase):
     def test_valeur_validee_contre_la_liste_fermee(self):
         class Requete:
@@ -145,8 +277,11 @@ class ChoixTests(TestCase):
             self.assertIn(' data-nv-theme="quiet"', quiet, chemin)
             # La feuille d'étude n'est appliquée, donc bloquante, que si le thème est choisi.
             self.assertEqual(ref.count(' media="not all" data-nv-feuille="quiet"'), 1, chemin)
-            self.assertNotIn('media="not all"', quiet, chemin)
-            attendu = ref.replace(' media="not all"', "", 1)
+            # Choisi, le thème remplace la feuille en service : une seule des deux est bloquante.
+            self.assertEqual(quiet.count(' media="not all" data-nv-feuille="base"'), 1, chemin)
+            self.assertEqual(quiet.count('media="not all"'), 1, chemin)
+            attendu = ref.replace(' media="not all" data-nv-feuille="quiet"', ' data-nv-feuille="quiet"', 1)
+            attendu = attendu.replace(' data-nv-feuille="base"', ' media="not all" data-nv-feuille="base"', 1)
             self.assertEqual(quiet.replace(' data-nv-theme="quiet"', "", 1), attendu, chemin)
             self.assertEqual(ref.count("lotus"), quiet.count("lotus"))
 

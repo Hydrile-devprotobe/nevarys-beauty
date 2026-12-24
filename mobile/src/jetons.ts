@@ -34,6 +34,40 @@ export const couleursImperial = {
   "scrim": "rgba(8,4,12,0.72)",
 } as const;
 
+/** Imperial adouci (C03, P2-03) : actif seulement si la variable dédiée est posée à la construction. */
+export const couleursAdouci = {
+  "nocturne": "#18121A",
+  "surface": "#1E1720",
+  "surfaceLow": "#17121A",
+  "card": "#251C27",
+  "surface2": "#2C232E",
+  "surface3": "#362D38",
+  "imperial": "#2A1F2D",
+  "plum": "#3D2A38",
+  "gold": "#C9AF88",
+  "goldLight": "#DDCBA8",
+  "onGold": "#18121A",
+  "text": "#F1ECE3",
+  "muted": "#D3C9C0",
+  "mauve": "#B1A1AE",
+  "border": "rgba(201,175,136,0.18)",
+  "borderStrong": "rgba(201,175,136,0.38)",
+  "magenta": "#A8708F",
+  "mtn": "#FFCC00",
+  "orange": "#FF7900",
+  "ok": "#9CC4A6",
+  "error": "#E39A94",
+  "champagneHaut": "#DDCBA8",
+  "champagneBas": "#B89C74",
+  "fieldEdge": "#9A9296",
+  "goldEdge": "rgba(221,203,168,0.5)",
+  "goldSoft": "rgba(201,175,136,0.16)",
+  "okSoft": "rgba(156,196,166,0.16)",
+  "errorSoft": "rgba(227,154,148,0.16)",
+  "veil": "rgba(20,14,22,0.55)",
+  "scrim": "rgba(10,7,12,0.72)",
+} as const;
+
 /** Jetons de design E01-D : espaces, rayons, tailles, opacités, palette d'étude. */
 export const jetonsDesign = {
   "color-noir-imperial": "#121113",

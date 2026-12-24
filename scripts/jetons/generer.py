@@ -1,6 +1,6 @@
 """Génère les jetons NÉVARYS (E02-D) depuis les sources jetons/*.json.
 
-    python3 scripts/jetons/generer.py              # écrit static/css/nv-jetons.css et mobile/src/jetons.ts
+    python3 scripts/jetons/generer.py              # écrit nv-jetons.css, nv-quiet.css et mobile/src/jetons.ts
     python3 scripts/jetons/generer.py --verifier   # échoue si un fichier généré diffère de sa source
 
 Deux espaces séparés : --nv-* (design, 172 feuilles E01-D) et --nvm-* (mouvement, 61 jetons E01-E). Déterministe :
@@ -15,6 +15,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parents[2]
 SOURCES = RACINE / "jetons"
 CIBLE_CSS = RACINE / "static" / "css" / "nv-jetons.css"
+CIBLE_QUIET = RACINE / "static" / "css" / "nv-quiet.css"
 CIBLE_TS = RACINE / "mobile" / "src" / "jetons.ts"
 
 # Feuilles documentaires de E01-D : des consignes, pas des valeurs CSS. Conservées dans la source, jamais émises.
@@ -64,36 +65,87 @@ def bloc(selecteur, valeurs, espace="nv"):
     return selecteur + "{" + "".join(f"--{espace}-{k}:{css(v, espace)};" for k, v in valeurs.items()) + "}"
 
 
+def composants(d):
+    """Une propriété personnalisée se résout là où elle est déclarée : les jetons de composant sont donc redéclarés sur
+    chaque porteur de plateforme, sinon ils garderaient les couleurs de :root."""
+    valeurs = {k: v for k, v in d["component"].items() if k not in DOCUMENTAIRES}
+    return bloc(":root,[data-nv-plateforme]", valeurs)
+
+
+def quiet_commun(d, t):
+    return (
+        d["semantic"]
+        | t["quiet"]["alias"]
+        | {
+            "platform-accent": "{color.champagne}",
+            "platform-secondary": "{color.cachemire}",
+            "platform-surface-tint": "{color.anthracite}",
+        }
+    )
+
+
+def quiet_plateforme(d, t, nom):
+    """Accents de E01-D, puis la palette propre à la plateforme (C03), qui l'emporte."""
+    return plateforme_quiet(d, nom) | t["quiet"].get(nom, {})
+
+
 def generer_css():
+    """Feuille en service : Imperial Nocturne seul."""
     d, t = design(), lire("themes.json")
-    imperial, quiet = t["imperial"], dict(d["semantic"])
-    # Le défaut est Imperial Nocturne : les sémantiques E01-D servent de repli pour ce que le thème ne redéfinit pas.
-    racine = d["primitive"] | {**quiet, **imperial["commun"]}
-    composants = {k: v for k, v in d["component"].items() if k not in DOCUMENTAIRES}
+    imperial = t["imperial"]
+    # Les sémantiques E01-D servent de repli pour ce que le thème ne redéfinit pas.
+    racine = d["primitive"] | {**d["semantic"], **imperial["commun"]}
     lignes = [f"/* {NOTE} */", bloc(":root", racine)]
     for nom in t["plateformes"]:
         if imperial[nom]:
             lignes.append(bloc(f'[data-nv-plateforme="{nom}"]', imperial[nom]))
-    couleurs = {
-        k: v
-        for k, v in quiet.items()
-        if k.split("-")[0] in {"surface", "text", "border", "action", "status", "decor", "elevation", "focus"}
-    }
-    base = {
-        **couleurs,
-        **t["quiet"]["alias"],
-        "platform-accent": "{color.champagne}",
-        "platform-secondary": "{color.cachemire}",
-        "platform-surface-tint": "{color.anthracite}",
-    }
-    lignes.append(bloc('[data-nv-theme="quiet"]', base))
-    for nom in t["plateformes"]:
-        lignes.append(bloc(f'[data-nv-theme="quiet"][data-nv-plateforme="{nom}"]', plateforme_quiet(d, nom)))
-    # Une propriété personnalisée se résout là où elle est déclarée : les jetons de composant sont donc redéclarés sur
-    # chaque porteur de plateforme, sinon ils garderaient les couleurs de :root.
-    lignes.append(bloc(":root,[data-nv-plateforme]", composants))
+    lignes.append(composants(d))
     lignes.append(bloc(":root", mouvement(), "nvm"))
     return "\n".join(lignes) + "\n"
+
+
+def jetons_lus(definitions):
+    """Noms (« nv-… », « nvm-… ») réellement lus par les feuilles, les scripts et les gabarits, références comprises."""
+    fichiers = [p for p in (RACINE / "static" / "css").glob("*.css") if p not in (CIBLE_CSS, CIBLE_QUIET)]
+    fichiers += [*(RACINE / "static" / "js").glob("*.js"), *RACINE.glob("*/templates/**/*.html")]
+    fichiers += [*(RACINE / "templates").rglob("*.html"), SOURCES / "quiet.css"]
+    a_voir = set()
+    for f in sorted(fichiers):
+        a_voir |= set(re.findall(r"--(nvm?-[\w-]+)", f.read_text(encoding="utf-8")))
+    lus = set()
+    while a_voir:
+        nom = a_voir.pop()
+        lus.add(nom)
+        for valeur in definitions.get(nom, ()):
+            references = {"nv-" + r.replace(".", "-") for r in re.findall(r"\{([^}]+)\}", str(valeur))}
+            a_voir |= references - lus
+    return lus
+
+
+def generer_quiet():
+    """Feuille du thème cible, autonome : elle remplace la feuille en service au lieu de s'y ajouter (budget CSS).
+    Elle ne porte donc que les jetons lus ; l'oubli d'un jeton nouvellement lu fait échouer les tests de dérive."""
+    d, t = design(), lire("themes.json")
+    commun = quiet_commun(d, t)
+    propres = {nom: quiet_plateforme(d, t, nom) for nom in t["plateformes"]}
+    composant = {k: v for k, v in d["component"].items() if k not in DOCUMENTAIRES}
+    definitions = {}
+    for valeurs in (d["primitive"], commun, composant, *propres.values()):
+        for k, v in valeurs.items():
+            definitions.setdefault(f"nv-{k}", []).append(v)
+    definitions.update({f"nvm-{k}": [v] for k, v in mouvement().items()})
+    lus = jetons_lus(definitions)
+
+    def utiles(valeurs, espace="nv"):
+        return {k: v for k, v in valeurs.items() if f"{espace}-{k}" in lus}
+
+    lignes = [f"/* {NOTE} */", bloc(":root", utiles(d["primitive"]))]
+    lignes.append(bloc(':root,[data-nv-theme="quiet"]', utiles(commun)))
+    for nom, valeurs in propres.items():
+        lignes.append(bloc(f'[data-nv-theme="quiet"][data-nv-plateforme="{nom}"]', utiles(valeurs)))
+    lignes.append(bloc(":root,[data-nv-plateforme]", utiles(composant)))
+    lignes.append(bloc(":root", utiles(mouvement(), "nvm"), "nvm"))
+    return "\n".join(lignes) + "\n" + (SOURCES / "quiet.css").read_text(encoding="utf-8")
 
 
 def natif(valeur):
@@ -136,6 +188,10 @@ def generer_ts():
         + ts("couleursImperial", t["couleurs-mobile"])
     )
     parties.append(
+        "/** Imperial adouci (C03, P2-03) : actif seulement si la variable dédiée est posée à la construction. */\n"
+        + ts("couleursAdouci", t["couleurs-mobile-adouci"])
+    )
+    parties.append(
         "/** Jetons de design E01-D : espaces, rayons, tailles, opacités, palette d'étude. */\n"
         + ts("jetonsDesign", primitives)
     )
@@ -151,7 +207,7 @@ def generer_ts():
 
 
 def main():
-    attendus = {CIBLE_CSS: generer_css(), CIBLE_TS: generer_ts()}
+    attendus = {CIBLE_CSS: generer_css(), CIBLE_QUIET: generer_quiet(), CIBLE_TS: generer_ts()}
     if "--verifier" in sys.argv:
         ecarts = [
             str(p.relative_to(RACINE))

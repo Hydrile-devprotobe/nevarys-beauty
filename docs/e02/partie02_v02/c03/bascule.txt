@@ -1,0 +1,23 @@
+{
+ "depart": "imperial rgba(0, 0, 0, 0) #29151b",
+ "quiet": "quiet rgb(26, 19, 23) #1a1317",
+ "annonce": "true",
+ "retour": "imperial rgba(0, 0, 0, 0) #29151b",
+ "saisie": "saisie en cours",
+ "rechargements": 0,
+ "dernier_choix": "imperial rgba(0, 0, 0, 0) #29151b",
+ "apres_rechargement": "quiet rgb(26, 19, 23) #1a1317",
+ "identique": true,
+ "verre": "rgba(36, 35, 38, 0.9) flou=blur(14px)",
+ "transparence_reduite": "rgb(56, 48, 59) flou=none",
+ "contraste_force": true,
+ "animations": 0,
+ "sans_flou": "rgb(56, 48, 59) flou=none",
+ "panier_lignes": 2,
+ "panier_depart": "#1a1317",
+ "panier_imperial": "#29151b",
+ "panier_retour": "#1a1317",
+ "panier_conserve": true,
+ "panier_rechargements": 0
+}
+conforme

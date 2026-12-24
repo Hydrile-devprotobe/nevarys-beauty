@@ -4,6 +4,7 @@
   {% include "includes/tete.html" %}
   <link rel="stylesheet" href="{% static 'css/nv-composants.css' %}">
   <link rel="stylesheet" href="{% static 'css/nv-catalogue.css' %}">
+  {% if theme == "quiet" and not themes_etude %}<link rel="stylesheet" href="{% static 'css/nv-quiet.css' %}">{% endif %}
   <meta name="robots" content="noindex, nofollow">
   <title>Catalogue des composants · NÉVARYS</title>
   <script src="{% static 'js/nv-composants.js' %}" defer></script>

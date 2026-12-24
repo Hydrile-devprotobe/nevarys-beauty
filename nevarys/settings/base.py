@@ -258,6 +258,8 @@ NEVARYS_CATALOGUE_COMPOSANTS = False
 # E02-E : étude Quiet Luxury, au choix de la personne qui teste. Imperial Nocturne reste le thème par défaut.
 # La variante n'existe qu'en local et, sur demande explicite, en recette (voir production.py) — jamais en production.
 NEVARYS_THEMES_ETUDE = False
+# Plateformes (beauty, affilier, workshop) dont le thème cible est le défaut ; lu seulement si l'étude est active.
+NEVARYS_THEMES_CIBLE = []
 # LOT 03 (B-15) : alertes internes par e-mail professionnel (file locale ; vide = aucun envoi). Aucune adresse inventée.
 NEVARYS_ALERTES_EMAIL = env("NEVARYS_ALERTES_EMAIL", "")
 NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES = env_int("NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES", 60)

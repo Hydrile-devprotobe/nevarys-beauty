@@ -3,6 +3,7 @@
 // MODE=poids  (défaut) : cache froid, format natif : CSS bloquant, JS, polices, HTML, images chargées sans délai.
 // MODE=tbt    : processeur ×4, REPETITIONS passages (3), TBT et CLS (médiane, étendue).
 // Sortie 1 dès qu'un seuil est dépassé, sauf ceux nommés dans TOLERE (ex. TOLERE=polices, arbitrage P2-02).
+// THEME=quiet : mêmes mesures avec le thème cible (sa feuille devient bloquante, donc comptée).
 // MODE=severe : 390 × 844, 50 Ko/s, latence 400 ms, processeur ×4 (profil du LOT 05), LCP et CLS. MODE=chaud : idem, 2e visite.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -20,6 +21,7 @@ async function passage(nav, e, sess) {
   const lab = MODE === 'severe' || MODE === 'chaud';
   const ctx = await nav.newContext({ viewport: lab ? { width: 390, height: 844 } : { width: e.taille[0], height: e.taille[1] }, storageState: sess });
   const p = await ctx.newPage(); const cdp = await ctx.newCDPSession(p); const url = (e.hote === 'workshop' ? WORKSHOP : BEAUTY) + e.url;
+  if (process.env.THEME) await ctx.addCookies([{ name: 'nv_theme', value: process.env.THEME, url }]);
   await cdp.send('Network.enable');
   if (MODE === 'chaud') await p.goto(url, { waitUntil: 'load' });
   const req = new Map(); let charge = false;

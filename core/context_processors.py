@@ -9,10 +9,19 @@ THEMES = ("imperial", "quiet")  # liste fermée ; le premier est le défaut
 NIVEAUX_MOUVEMENT = ("essentiel", "standard", "immersif")  # absent : mode automatique (nv-mouvement.js)
 
 
+def plateforme(request):
+    if getattr(request, "surface", None) == "workshop":
+        return "workshop"
+    return "affilier" if getattr(request, "path", "").startswith("/affilies/") else "beauty"
+
+
 def theme_choisi(request):
-    """Préférence d'affichage lue dans un témoin, validée contre la liste fermée. N'ouvre aucun droit."""
+    """Préférence d'affichage lue dans un témoin, validée contre la liste fermée. N'ouvre aucun droit.
+    Sans choix : le thème cible si la plateforme est activée (NEVARYS_THEMES_CIBLE), sinon Imperial Nocturne."""
     choix = request.COOKIES.get("nv_theme")
-    return choix if choix in THEMES else THEMES[0]
+    if choix in THEMES:
+        return choix
+    return THEMES[1] if plateforme(request) in settings.NEVARYS_THEMES_CIBLE else THEMES[0]
 
 
 def mouvement_choisi(request):

@@ -232,3 +232,5 @@ LOT E02 PARTIE 02 (2026-12-24) : phases D à J réalisées localement. 24 maquet
 
 LOT E02 PARTIE 02 V02 C01 (2026-12-24) : neuf décisions inscrites (DEC-428 à DEC-430), baseline rejouée sur 551197c (1 956 tests, 14/24 budgets, 322/323 zones), grille et profils figés, plan de diff. Aucun code de produit modifié. En attente de validation ; C02 non commencé.
 LOT E02 PARTIE 02 V02 C02 (2026-12-24) : polices réduites. 24/24 budgets (B01 170,8 → 59,9 Ko), profils sévère, chaud et TBT 24/24, zones 322/323 inchangées, W02 sans cache 600/600 chargements identiques. Suite complète 1 966 tests, 0 échec, 1 sauté, couverture 93 % (jouée avant la correction des métriques ; ensuite tests des polices et des jetons seuls, 28 réussis). Aucune CI distante (B-39). Preuves : docs/e02/partie02_v02/c02/.
+
+LOT E02 PARTIE 02 V02 C03 (2026-12-24) : quatre thèmes cibles intégrés, désactivés par défaut. 24/24 budgets dans les deux thèmes, 0 violation de contraste axe sur 24 écrans, recette mobile 39/39 dans les deux thèmes. Validation du propriétaire non faite. Preuves : docs/e02/partie02_v02/c03/.

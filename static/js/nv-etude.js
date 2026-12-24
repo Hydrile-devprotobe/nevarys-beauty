@@ -4,8 +4,11 @@
   const b = document.querySelector("[data-nv-etude]");
   if (!b) return;
   const etat = () => document.body.dataset.nvTheme === "quiet";
-  const feuille = document.querySelector('[data-nv-feuille="quiet"]'); // non bloquante tant que le thème n'est pas choisi
+  // Feuille en service et feuille cible : seule celle du thème rendu est bloquante. La cible, placée après, l'emporte
+  // quand les deux sont actives ; la feuille en service n'est donc jamais coupée, seulement activée au besoin.
+  const base = document.querySelector('[data-nv-feuille="base"]'), feuille = document.querySelector('[data-nv-feuille="quiet"]');
   const poser = (quiet) => {
+    if (base && !quiet) base.media = "all";
     if (feuille) feuille.media = quiet ? "all" : "not all";
     if (quiet) document.body.dataset.nvTheme = "quiet"; else delete document.body.dataset.nvTheme;
     b.setAttribute("aria-pressed", String(quiet));

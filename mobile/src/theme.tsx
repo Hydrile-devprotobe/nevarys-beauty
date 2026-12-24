@@ -2,11 +2,13 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNod
 import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { couleursImperial, jetonsDesign as d, jetonsMouvement as m } from './jetons';
+import { couleursAdouci, couleursImperial, jetonsDesign as d, jetonsMouvement as m } from './jetons';
 import { niveauEffectif, reglageMouvement } from './mouvement';
 
 // Charte Imperial Nocturne : valeurs générées depuis jetons/*.json, la source partagée avec le web (E02-D).
-export const colors: Record<keyof typeof couleursImperial, string> = couleursImperial;
+// Thème cible « Imperial adouci » (C03, P2-03) : choisi à la construction seulement ; sans la variable, rien ne change.
+export const themeAdouci = process.env.EXPO_PUBLIC_THEME_CIBLE === '1';
+export const colors: Record<keyof typeof couleursImperial, string> = themeAdouci ? couleursAdouci : couleursImperial;
 
 // Polices OFL embarquées (@expo-google-fonts, fichiers TTF) : une famille par graisse, sans fontWeight,
 // pour un rendu identique sur Android. Si le chargement échoue, le système retombe sur sa police par défaut.
