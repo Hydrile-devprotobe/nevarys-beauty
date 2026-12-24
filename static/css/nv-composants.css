@@ -131,4 +131,9 @@
 @media (prefers-reduced-transparency:reduce){.nv-matiere--verre{background-color:var(--nv-surface-overlay);backdrop-filter:none}}
 @media (forced-colors:active){.nv-matiere{background-image:none;backdrop-filter:none;border-color:CanvasText}}
 
+/* Bascule d’étude (local et recette) : ici, car la feuille nv-quiet n’est appliquée que si le thème est choisi. */
+.nv-etude{min-height:24px;margin-inline-start:.5rem;padding:0 .625rem;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.nv-etude[aria-pressed="true"]{background:var(--nv-action-primary-bg);color:var(--nv-action-primary-fg)}
+.nv-etude:focus-visible{outline:2px solid var(--nv-border-focus);outline-offset:2px}
+
 @media (forced-colors:active){.nv-panneau,.nv-tuile,.nv-btn{border-color:CanvasText}.nv-menu a[aria-current="page"]{outline:2px solid Highlight}}

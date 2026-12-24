@@ -25,6 +25,3 @@ body[data-nv-theme="quiet"][data-nv-plateforme]{
 [data-nv-theme="quiet"][data-nv-plateforme="beauty"] :is(h1,.nv-titre--orne){font-weight:500;letter-spacing:.01em;text-wrap:balance}
 [data-nv-theme="quiet"][data-nv-plateforme="affilier"] :is(.nv-montant,.nv-tuile__valeur,td,dd){font-variant-numeric:tabular-nums lining-nums}
 [data-nv-theme="quiet"][data-nv-plateforme="workshop"] :is(.nv-panneau,.nv-tuile){border-radius:var(--nv-radius-s)}
-.nv-etude{min-height:24px;margin-inline-start:.5rem;padding:0 .625rem;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
-.nv-etude[aria-pressed="true"]{background:var(--nv-action-primary-bg);color:var(--nv-action-primary-fg)}
-.nv-etude:focus-visible{outline:2px solid var(--nv-border-focus);outline-offset:2px}

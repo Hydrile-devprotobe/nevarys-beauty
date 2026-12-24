@@ -95,6 +95,9 @@ class MatieresTests(TestCase):
             "{.nv-matiere--verre{background-color:var(--nv-surface-overlay);backdrop-filter:none}}",
             composants,
         )
+        # Le bouton de bascule reste habillé quand la feuille d'étude n'est pas appliquée.
+        self.assertIn(".nv-etude{min-height:24px", composants)
+        self.assertNotIn(".nv-etude", (CSS / "nv-quiet.css").read_text(encoding="utf-8"))
         self.assertLess(
             composants.index(".nv-matiere--verre{background-color:var(--nv-surface-overlay)}"),
             composants.index("@supports (backdrop-filter"),
