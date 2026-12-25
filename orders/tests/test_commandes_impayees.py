@@ -2,9 +2,11 @@
 n'est pas arbitrée (NEVARYS_COMMANDES_IMPAYEES_MAX=0). Données fictives, aucun paiement réel."""
 
 import threading
+from pathlib import Path
 
+from django.conf import settings
 from django.db import connection
-from django.test import TestCase, TransactionTestCase, override_settings
+from django.test import SimpleTestCase, TestCase, TransactionTestCase, override_settings
 
 from orders import services as commandes
 from orders.models import Commande
@@ -70,6 +72,8 @@ class Plafond(TestCase):
 class Concurrence(TransactionTestCase):
     """Même contact, références différentes : aucun verrou de stock commun, seul le verrou de contact protège."""
 
+    attendu = 2
+
     def test_commandes_paralleles_du_meme_contact(self):
         from catalog.tests.fabriques import produit_complet
 
@@ -95,5 +99,24 @@ class Concurrence(TransactionTestCase):
             f.start()
         for f in fils:
             f.join(timeout=30)
-        self.assertEqual(sorted(resultats), ["creee", "creee", "plafond", "plafond", "plafond", "plafond"])
-        self.assertEqual(Commande.objects.count(), 2)
+        self.assertEqual(sorted(resultats), ["creee"] * self.attendu + ["plafond"] * (6 - self.attendu))
+        self.assertEqual(Commande.objects.count(), self.attendu)
+
+
+class RecetteSeule(SimpleTestCase):
+    """D1 : plafond de 3 en recette seulement ; la valeur par défaut reste 0."""
+
+    def test_le_plafond_n_est_pose_que_par_la_configuration_de_recette(self):
+        def lire(chemin):
+            return (Path(settings.BASE_DIR) / chemin).read_text("utf-8")
+
+        self.assertIn(
+            'fixer "$CONFIG/web.env" NEVARYS_COMMANDES_IMPAYEES_MAX 3\n', lire("deploy/scripts/initialiser-recette.sh")
+        )
+        for chemin in ("deploy/web.env.example", ".env.example", "compose.yaml", "deploy/compose.prod.yml"):
+            self.assertNotRegex(lire(chemin), r"(?m)^\s*NEVARYS_COMMANDES_IMPAYEES_MAX\s*[=:]\s*[1-9]")
+
+
+@override_settings(NEVARYS_COMMANDES_IMPAYEES_MAX=3, NEVARYS_LIMITES_ACTIVES=False)
+class ConcurrenceAuPlafondDeRecette(Concurrence):
+    attendu = 3

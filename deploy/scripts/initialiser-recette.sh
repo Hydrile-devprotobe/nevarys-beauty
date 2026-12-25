@@ -66,6 +66,8 @@ for fichier in "$CONFIG/compose.env" "$CONFIG/web.env"; do
   fixer "$fichier" NEVARYS_WORKSHOP_HOST "$WORKSHOP"
 done
 fixer "$CONFIG/web.env" NEVARYS_MFA_OBLIGATOIRE "$MFA"
+# P03 V02 D1 : plafond de commandes impayées, recette seulement (production : 0, valeur commerciale non arbitrée).
+fixer "$CONFIG/web.env" NEVARYS_COMMANDES_IMPAYEES_MAX 3
 # E02-A A02 : clé HMAC de limitation, générée une seule fois sur la VM (y compris sur une installation antérieure) et jamais
 # remplacée ici : sa rotation suit docs/production/PROCEDURE_LIMITES_V03.txt. Sans elle, Django refuse de démarrer.
 if ! grep -q '^NEVARYS_CLE_LIMITES=.' "$CONFIG/web.env"; then
