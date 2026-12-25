@@ -23,7 +23,7 @@ Chaque défaut a été reproduit par un test en échec avant correction.
 | 12 | Courriel et adresse IP en clair dans les journaux de blocage | pseudonymes HMAC ; refus tracés ; `X-Request-ID` | `core/tests/test_e02_k_journaux.py` |
 | 13 | Listes d'API : requêtes SQL proportionnelles au nombre d'objets | chargements groupés | `storefront/tests/test_e02_k_requetes.py`, `REQUETES_SQL_AVANT_APRES.csv` |
 
-Contrats publics : aucun champ retiré ni renommé. Ajouts : en-tête `X-Request-ID`, `Idempotency-Key` facultatif sur
+Contrats publics : aucun champ retiré ni renommé. Ajouts : en-tête `X-Request-ID` (réponses de l'application ; pas sur les fichiers statiques), `Idempotency-Key` facultatif sur
 l'achat de carte, codes `503 request_in_progress` / `limit_unavailable`. L'application mobile traite déjà les 503
 (tentative conservée, même clé). Aucune migration, aucune dépendance, aucun changement de règle commerciale.
 

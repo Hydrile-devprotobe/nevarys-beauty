@@ -4,7 +4,7 @@ import io
 import logging
 import re
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from accounts.roles import DIRECTION
 from accounts.tests.outils import client_beauty, client_workshop, creer_compte
@@ -91,6 +91,13 @@ class IdentifiantRequeteTests(TestCase):
         autre = client_beauty().get("/api/app/config", HTTP_X_REQUEST_ID="fourni-par-le-client")
         self.assertTrue(re.fullmatch(r"[0-9a-f]{32}", autre["X-Request-ID"]))  # jamais celui fourni
         self.assertNotEqual(autre["X-Request-ID"], identifiant)
+
+    def test_un_fichier_statique_ne_porte_pas_d_identifiant(self):
+        # Aucune trace à corréler ; l'en-tête (48 octets par fichier) faisait dépasser le budget des polices de B01.
+        with override_settings(WHITENOISE_USE_FINDERS=True, WHITENOISE_AUTOREFRESH=True):
+            reponse = client_beauty().get("/static/css/na.css")
+        self.assertEqual(reponse.status_code, 200)
+        self.assertNotIn("X-Request-ID", reponse.headers)
 
     def test_hors_requete_les_journaux_restent_lisibles(self):
         with _Capture("nevarys.essai") as flux:

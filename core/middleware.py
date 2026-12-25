@@ -2,6 +2,7 @@
 
 import uuid
 
+from django.conf import settings
 from django.core.exceptions import BadRequest
 
 from .journal import requete_courante
@@ -25,7 +26,8 @@ POLITIQUE_CONTENU = "; ".join(
 class IdentifiantRequeteMiddleware:
     """Un identifiant par requête, renvoyé dans X-Request-ID et écrit sur chaque ligne de journal.
 
-    Toujours produit ici : la valeur envoyée par le client n'est jamais reprise.
+    Toujours produit ici : la valeur envoyée par le client n'est jamais reprise. Les fichiers statiques n'en portent
+    pas : ils n'ont pas de trace à corréler, et l'en-tête pesait sur les budgets de poids de chaque page.
     """
 
     def __init__(self, get_response):
@@ -38,7 +40,8 @@ class IdentifiantRequeteMiddleware:
             response = self.get_response(request)
         finally:
             requete_courante.reset(jeton)
-        response.headers["X-Request-ID"] = request.id_requete
+        if not request.path_info.startswith(settings.STATIC_URL):
+            response.headers["X-Request-ID"] = request.id_requete
         return response
 
 
