@@ -20,6 +20,7 @@ from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from operations.models import AuditEvent, journaliser
 
@@ -86,8 +87,9 @@ def fenetre_effective_libelle():
     secondes = fenetre_effective_secondes()
     if secondes % 86400 == 0:
         jours = secondes // 86400
-        return _("%(n)s jour(s)") % {"n": jours}
-    return _("%(n)s heure(s)") % {"n": max(1, secondes // 3600)}
+        return ngettext("%(n)s jour", "%(n)s jours", jours) % {"n": jours}
+    heures = max(1, secondes // 3600)
+    return ngettext("%(n)s heure", "%(n)s heures", heures) % {"n": heures}
 
 
 def capture_active():

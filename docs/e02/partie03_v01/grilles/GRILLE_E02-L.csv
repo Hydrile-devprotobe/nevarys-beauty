@@ -1,0 +1,9 @@
+unite,critere,poids,coefficient_0_05_1,points,preuve,statut,limite
+E02-L,API interconnexions,20,,,,,
+E02-L,Finance antifraude,20,,,,,
+E02-L,Résilience restauration,15,,,,,
+E02-L,Tests bout en bout,15,,,,,
+E02-L,Sécurité,10,,,,,
+E02-L,Performance,10,,,,,
+E02-L,Supervision,5,,,,,
+E02-L,Documentation,5,,,,,

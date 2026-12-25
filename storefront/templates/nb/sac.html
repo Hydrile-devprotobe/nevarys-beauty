@@ -1,0 +1,19 @@
+{% load i18n catalogue %}<div class="nb-sac__contenu" data-nb-articles="{{ nb_panier|default:0 }}">
+  <header class="nb-sac__tete"><svg class="ico-nv" aria-hidden="true"><use href="#i-panier"/></svg><div class="nb-sac__titre">{% if fenetre %}<h2 id="t-sac">{% translate "Mon panier" %}</h2>{% else %}<h1 id="titre-panier">{% translate "Mon panier" %}</h1>{% endif %}<p>{% with n=nb_panier|default:0 %}{% if n > 1 %}{% blocktranslate %}{{ n }} articles{% endblocktranslate %}{% else %}{% blocktranslate %}{{ n }} article{% endblocktranslate %}{% endif %}{% endwith %}</p></div>{% if fenetre %}<button type="button" class="nb-fermer" data-nb-ferme><svg class="ico-nv" aria-hidden="true"><use href="#i-fermer"/></svg><span class="sr-only">{% translate "Fermer le panier" %}</span></button>{% endif %}</header>
+  {% if fenetre %}{% include "includes/messages.html" %}{% endif %}
+  {% if not lignes %}<div class="vide"><svg class="ico-nv" aria-hidden="true"><use href="#i-panier"/></svg><p><strong>{% translate "Le panier est vide" %}</strong></p><p>{% translate "Retrouvez les soins et parfums dans la boutique." %}</p><a class="btn" href="{% url 'boutique' %}">{% translate "Parcourir la boutique" %}</a></div>
+  {% else %}
+  {% if en_cours %}<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="horloge" %}<div><strong>{% blocktranslate with ref=en_cours.reference %}Commande {{ ref }} : paiement en cours.{% endblocktranslate %}</strong><p>{% translate "Vérifiez son statut avant de payer à nouveau." %}</p><div class="actions-avis"><a class="btn btn--compact" href="{% url 'retrouver' %}">{% translate "Suivre le paiement" %}</a></div></div></div>{% endif %}
+  <div class="nb-sac__lignes">{% include "nb/lignes.html" %}</div>
+  {% include "nb/reductions.html" %}
+  <dl class="nb-sac__totaux nb-totaux">
+    <div><dt>{% translate "Sous-total" %}</dt><dd class="num">{{ sous_total|fcfa }}</dd></div>
+    {% for promo, montant in evaluation.appliquees %}<div class="remise"><dt>{{ promo.nom }}</dt><dd class="num">−{{ montant|fcfa }}</dd></div>{% endfor %}
+    {% if carte and not carte_erreur %}<div class="remise"><dt>{% translate "Carte cadeau" %}</dt><dd class="num">{% translate "jusqu’à" %} −{{ carte_montant|fcfa }}</dd></div>{% endif %}
+    <div><dt>{% translate "Livraison" %}</dt><dd>{% if frais_min %}{% blocktranslate with f=frais_min|fcfa %}Selon la zone, dès {{ f }}{% endblocktranslate %}{% else %}—{% endif %}</dd></div>
+    <div class="total"><dt>{% translate "Total hors livraison" %}</dt><dd class="num">{{ sous_total_net|fcfa }}</dd></div>
+  </dl>
+  <p class="nb-sac__info"><svg class="ico-nv" aria-hidden="true"><use href="#i-info"/></svg><span>{% translate "Le stock est réservé au lancement du paiement. Vous validez le total, livraison comprise, à l’étape suivante." %}</span></p>
+  {% if bloquant %}<p class="erreur-champ" id="{{ prefixe }}note-bloquant">{% include "includes/icone.html" with nom="alerte" taille="s" %}{% translate "Retirez ou ajustez les articles indisponibles pour continuer." %}</p><button class="nv-btn nv-btn--or nb-sac__valider" type="button" disabled aria-describedby="{{ prefixe }}note-bloquant">{% translate "Continuer vers la livraison" %}</button>{% else %}<a class="nv-btn nv-btn--or nb-sac__valider" href="{% url 'commande' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-cadenas"/></svg>{% translate "Continuer vers la livraison" %}<svg class="ico-nv" aria-hidden="true"><use href="#n-fleche"/></svg></a>{% endif %}
+  {% endif %}
+</div>

@@ -29,7 +29,9 @@ class AccueilB01Tests(TestCase):
         for chemin in ('href="/"', 'href="/boutique/"', 'href="/assistant/"', 'href="/compte/connexion/"'):
             self.assertIn(chemin, nav)
         self.assertIn('href="/panier/"', page)  # le sac reste une vraie page (repli sans JS)
-        self.assertIn('href="/boutique/#q"', page)  # la loupe mène à la recherche réelle (repli sans JS)
+        self.assertIn(
+            'href="/recherche/" data-nb="recherche"', page
+        )  # la loupe mène à la recherche réelle (repli sans JS)
 
     def test_cartes_produit_reelles_sans_prix_fictif(self):
         page = self.page()

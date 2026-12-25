@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _
 
 from operations.models import AuditEvent, journaliser
 
-from .models import ComposantVariante, Famille, Prix, Produit, Statut, ZoneLivraison, marche_actif
+from .models import ComposantVariante, Famille, ImageProduit, Prix, Produit, Statut, ZoneLivraison, marche_actif
 
 
 @dataclass(frozen=True)
@@ -28,11 +28,33 @@ class PublicationRefusee(Exception):
         self.manques = manques
 
 
-def controles(produit, marche=None):
+def donnees_controles(produits, marche):
+    """Prix, visuels, zones et compositions de toute une liste, en quatre requêtes : la page Catalogue contrôle chaque
+    fiche. Mêmes règles que pour une seule fiche ; seule la lecture est groupée."""
+    pks = [p.pk for p in produits]
+    images, liens = {}, {}
+    for i in ImageProduit.objects.filter(produit__in=pks).select_related("media"):
+        images.setdefault(i.produit_id, []).append(i)
+    for lien in ComposantVariante.objects.filter(parent__produit__in=pks).select_related(
+        "parent", "composant__produit"
+    ):
+        liens.setdefault(lien.parent.produit_id, []).append(lien)
+    zones = ZoneLivraison.objects.livrables(marche) if marche else ZoneLivraison.objects.none()
+    return {
+        "prix": set(
+            Prix.objects.filter(variante__produit__in=pks, marche=marche).values_list("variante_id", flat=True)
+        ),
+        "images": images,
+        "liens": liens,
+        "transportables": set(zones.filter(produits_autorises__in=pks).values_list("produits_autorises", flat=True)),
+    }
+
+
+def controles(produit, marche=None, donnees=None):
     marche = marche or marche_actif()
+    donnees = donnees or donnees_controles([produit], marche)
     variantes = [v for v in produit.variantes.all() if v.actif]
-    prix = set(Prix.objects.filter(variante__in=variantes, marche=marche).values_list("variante_id", flat=True))
-    images = list(produit.images.select_related("media"))
+    prix, images = donnees["prix"], donnees["images"].get(produit.pk, [])
     famille = produit.categorie.famille if produit.categorie_id else None
     liste = [
         Controle(
@@ -58,11 +80,12 @@ def controles(produit, marche=None):
             Controle(_("Référence du dossier fournisseur"), bool(produit.dossier_fournisseur.strip())),
         ]
     if famille == Famille.PARFUM:
-        zones = ZoneLivraison.objects.livrables(marche).filter(produits_autorises=produit) if marche else []
         liste += [
             Controle(_("Format (concentration)"), bool(produit.concentration.strip())),
             Controle(_("Notes approuvées"), bool(produit.notes.strip())),
-            Controle(_("Autorisation de transport sur au moins une zone livrable"), bool(zones and zones.exists())),
+            Controle(
+                _("Autorisation de transport sur au moins une zone livrable"), produit.pk in donnees["transportables"]
+            ),
         ]
     if famille == Famille.TEXTILE:
         liste += [
@@ -71,7 +94,7 @@ def controles(produit, marche=None):
             Controle(_("Guide des mesures"), bool(produit.guide_mesures.strip())),
         ]
     if famille == Famille.COMPOSE:
-        liens = list(ComposantVariante.objects.filter(parent__produit=produit).select_related("composant__produit"))
+        liens = donnees["liens"].get(produit.pk, [])
         fixes = [lien for lien in liens if not lien.optionnel]
         choix = [lien for lien in liens if lien.optionnel]
         liste += [
@@ -97,8 +120,8 @@ def controles(produit, marche=None):
     return [c for c in liste if c is not None]
 
 
-def manques(produit, marche=None):
-    return [c.libelle for c in controles(produit, marche) if not c.ok]
+def manques(produit, marche=None, donnees=None):
+    return [c.libelle for c in controles(produit, marche, donnees) if not c.ok]
 
 
 def publier(produit, auteur):

@@ -1,16 +1,14 @@
-{% extends "storefront/base.html" %}{% load i18n %}
+{% extends "affiliation/_base_public.html" %}{% load i18n %}
 {% block titre %}{% translate "Mot de passe oublié" %}{% endblock %}
-{% block contenu %}
-<div class="pile colonne-etroite">
-  <h1 class="titre-edito t-xl marge-haut">{% translate "Mot de passe oublié" %}</h1>
+{% block page %}
+  <h1 class="nv-entete">{% translate "Mot de passe oublié" %}</h1>
   <p>{% translate "Indiquez l’adresse de votre compte affilié. La réponse est toujours la même, que l’adresse soit connue ou non." %}</p>
   {% if canal %}<div class="avis avis--info" role="note">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Démonstration : aucun e-mail réel n’est envoyé. Si vous ne recevez rien, écrivez à l’équipe depuis la page" %} <a href="{% url 'contact' %}">{% translate "Contact" %}</a>.</div></div>
   {% else %}<div class="avis avis--attente" role="note">{% include "includes/icone.html" with nom="info" %}<div>{% translate "La réinitialisation en ligne n’est pas encore ouverte : aucun lien ne peut vous être envoyé. Écrivez à l’équipe depuis la page" %} <a href="{% url 'contact' %}">{% translate "Contact" %}</a> {% translate "pour retrouver l’accès à votre compte." %}</div></div>{% endif %}
-  <form method="post" class="carte pile" novalidate>
+  <form method="post" class="nv-panneau pile" novalidate>
     {% csrf_token %}{% include "customers/_erreurs.html" %}
     {% include "storefront/achat/_champ.html" with champ=form.email %}
-    <button class="btn btn--or btn--bloc" type="submit">{% translate "Recevoir un lien de réinitialisation" %}</button>
+    <button class="nv-btn nv-btn--or nv-btn--large" type="submit">{% translate "Recevoir un lien de réinitialisation" %}</button>
   </form>
-  <p class="petit"><a href="{% url 'affilie_connexion' %}">{% translate "Retour à la connexion" %}</a></p>
-</div>
+  <p class="nv-petit"><a href="{% url 'affilie_connexion' %}">{% translate "Retour à la connexion" %}</a></p>
 {% endblock %}

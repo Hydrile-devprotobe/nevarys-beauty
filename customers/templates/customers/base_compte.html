@@ -1,25 +1,27 @@
-{% extends "storefront/base.html" %}{% load i18n %}
+{% extends "storefront/base.html" %}{% load static i18n %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nb-parcours.css' %}">{% if section == "tableau" %}<link rel="preload" as="image" href="{% static 'v3/b05-modele.webp' %}" type="image/webp" fetchpriority="high">{% endif %}{% endblock %}
 {% block titre %}{{ titre_page }}{% endblock %}
 {% block contenu %}
-<div class="espace-compte">
-  <nav class="menu-compte" aria-label="{% translate 'Espace client' %}">
-    <p class="legende">{{ request.client.nom_affiche }}</p>
-    <a href="{% url 'compte' %}"{% if section == "tableau" %} aria-current="page"{% endif %}>{% translate "Tableau de bord" %}</a>
-    <a href="{% url 'compte_commandes' %}"{% if section == "commandes" %} aria-current="page"{% endif %}>{% translate "Mes commandes" %}</a>
-    <a href="{% url 'compte_abonnements' %}"{% if section == "abonnements" %} aria-current="page"{% endif %}>{% translate "Mes abonnements" %}</a>
-    <a href="{% url 'fidelite' %}"{% if section == "fidelite" %} aria-current="page"{% endif %}>{% translate "NÉVARYS PRIVILÈGE" %}</a>
-    <a href="{% url 'compte_messagerie' %}"{% if section == "messagerie" %} aria-current="page"{% endif %}>{% translate "Messagerie" %}</a>
-    <a href="{% url 'compte_notifications' %}"{% if section == "notifications" %} aria-current="page"{% endif %}>{% translate "Notifications" %}</a>
-    <a href="{% url 'compte_cartes' %}"{% if section == "cartes" %} aria-current="page"{% endif %}>{% translate "Cartes cadeaux" %}</a>
-    <a href="{% url 'parrainage' %}"{% if section == "parrainage" %} aria-current="page"{% endif %}>{% translate "Parrainage" %}</a>
-    <a href="{% url 'compte_favoris' %}"{% if section == "favoris" %} aria-current="page"{% endif %}>{% translate "Mes favoris" %}</a>
-    <a href="{% url 'compte_adresses' %}"{% if section == "adresses" %} aria-current="page"{% endif %}>{% translate "Mes adresses" %}</a>
-    <a href="{% url 'compte_profil' %}"{% if section == "profil" %} aria-current="page"{% endif %}>{% translate "Mon profil" %}</a>
-    <a href="{% url 'compte_preferences' %}"{% if section == "preferences" %} aria-current="page"{% endif %}>{% translate "Préférences" %}</a>
-    <a href="{% url 'compte_securite' %}"{% if section == "securite" %} aria-current="page"{% endif %}>{% translate "Sécurité" %}</a>
-    <a href="{% url 'compte_confidentialite' %}"{% if section == "confidentialite" %} aria-current="page"{% endif %}>{% translate "Confidentialité et données" %}</a>
-    <a href="{% url 'compte_deconnexion' %}">{% translate "Se déconnecter" %}</a>
-  </nav>
-  <div class="pile contenu-compte">{% block compte %}{% endblock %}</div>
+{% translate "Mon espace" as t_espace %}{% url 'compte' as u_compte %}{% if section == "tableau" %}{% include "nb/fil.html" with ici=t_espace %}{% else %}{% include "nb/fil.html" with lien=u_compte lien_nom=t_espace ici=titre_page|default:t_espace %}{% endif %}
+<div class="nb-compte{% if section == "tableau" %} nb-compte--accueil{% endif %}">
+  <details class="nb-compte__menu" open data-nb-menu><summary><span class="nb-avatar" aria-hidden="true">{{ request.client.initiales }}</span><span><b>{{ request.client.nom_affiche }}</b><small>{% translate "Menu de mon espace" %}</small></span><svg class="ico-nv nb-chevron--d" aria-hidden="true"><use href="#n-chevron"/></svg></summary>
+  <nav aria-label="{% translate 'Espace client' %}"><ul class="nv-menu">
+    <li><a href="{% url 'compte' %}"{% if section == "tableau" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#n-grille"/></svg><span>{% translate "Tableau de bord" %}</span></a></li>
+    <li><a href="{% url 'compte_commandes' %}"{% if section == "commandes" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#i-panier"/></svg><span>{% translate "Mes commandes" %}</span></a></li>
+    <li><a href="{% url 'compte_favoris' %}"{% if section == "favoris" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#i-coeur"/></svg><span>{% translate "Mes favoris" %}</span></a></li>
+    <li><a href="{% url 'fidelite' %}"{% if section == "fidelite" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#n-couronne"/></svg><span>{% translate "NÉVARYS PRIVILÈGE" %}</span></a></li>
+    <li><a href="{% url 'compte_abonnements' %}"{% if section == "abonnements" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#i-boite"/></svg><span>{% translate "Mes abonnements" %}</span></a></li>
+    <li><a href="{% url 'compte_messagerie' %}"{% if section == "messagerie" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#n-bulle"/></svg><span>{% translate "Messagerie" %}</span></a></li>
+    <li><a href="{% url 'compte_notifications' %}"{% if section == "notifications" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#n-cloche"/></svg><span>{% translate "Notifications" %}</span>{% if nb_notifications %}<b class="nv-compteur">{{ nb_notifications }}</b>{% endif %}</a></li>
+    <li><a href="{% url 'compte_cartes' %}"{% if section == "cartes" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#n-cadeau"/></svg><span>{% translate "Cartes cadeaux" %}</span></a></li>
+    <li><a href="{% url 'parrainage' %}"{% if section == "parrainage" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#n-partage"/></svg><span>{% translate "Parrainage" %}</span></a></li>
+    <li><a href="{% url 'compte_adresses' %}"{% if section == "adresses" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#i-suivi"/></svg><span>{% translate "Mes adresses" %}</span></a></li>
+    <li><a href="{% url 'compte_profil' %}"{% if section == "profil" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#i-utilisateur"/></svg><span>{% translate "Mon profil" %}</span></a></li>
+    <li><a href="{% url 'compte_preferences' %}"{% if section == "preferences" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#i-reglages"/></svg><span>{% translate "Préférences" %}</span></a></li>
+    <li><a href="{% url 'compte_securite' %}"{% if section == "securite" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#i-cadenas"/></svg><span>{% translate "Sécurité" %}</span></a></li>
+    <li><a href="{% url 'compte_confidentialite' %}"{% if section == "confidentialite" %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#i-bouclier"/></svg><span>{% translate "Confidentialité et données" %}</span></a></li>
+    <li class="nb-compte__sortie"><a href="{% url 'compte_deconnexion' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-sortie"/></svg><span>{% translate "Se déconnecter" %}</span></a></li>
+  </ul></nav></details>
+  <div class="nb-compte__corps contenu-compte">{% block compte %}{% endblock %}</div>
 </div>
 {% endblock %}

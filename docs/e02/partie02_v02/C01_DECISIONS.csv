@@ -1,0 +1,10 @@
+id;decision_approuvee;bloc;fichiers;tests_et_preuves;statut_C01
+P2-01;Garder Playfair italique sur B01, contrôler à froid, soumettre le rendu modifié;C02, C04;static/css/nevarys.css (face italique);"capture à froid de B01 ; comparaison au PNG ; validation graphique du propriétaire";"DÉCIDÉ ; réalisation à recetter"
+P2-02;fontTools local autorisé, dans les limites de C02;C02;"scripts/e02/polices/ (nouveau) ; static/fonts/ ; static/css/nevarys.css ; core/tests/test_polices.py (nouveau)";"budgets.js MODE=poids 24/24 sans TOLERE ; empreintes avant/après ; licences";"DÉCIDÉ ; à réaliser"
+P2-03;"Imperial Nocturne adouci BEAUTY et mobile ; Quiet Luxury AFFILIER et WORKSHOP après recette comparative et validation";C03;"nevarys/settings/ ; core/context_processors.py ; static/css/nv-quiet.css ; design/ (jetons) ; mobile/src/theme.tsx";"core/tests/test_quiet.py ; core/tests/test_jetons.py ; quiet.js ; captures comparatives";"DÉCIDÉ ; à réaliser ; activation après validation"
+P2-04;Conserver lotus et pétales, atténués en Quiet Luxury;C03;static/css/nv-quiet.css;captures comparatives des deux thèmes;"DÉCIDÉ ; à réaliser"
+P2-05;Garder Manrope, ne pas introduire Inter;C02;aucun;baseline/polices_par_ecran.json : Inter demandée par aucun des 24 écrans;"DÉCIDÉ ; vérifié sur la baseline"
+P2-08;Conserver les améliorations de B02, à revalider graphiquement;C04;aucun changement de décision;planche B02 maquette, V01, V02;"DÉCIDÉ ; validation graphique attendue"
+P2-44;Refuser l'appareil mémorisé 12 h, aucune exemption MFA;C07;aucun;workshop/tests/test_e02_i.py : test_deux_etapes_annoncees_sans_promesse_d_appareil_memorise;"DÉCIDÉ ; vérifié par la suite"
+P2-57;Niveau Quotidien conservé dans le navigateur, sans migration ni synchronisation;C07;aucun;"workshop/tests/test_e02_i.py ; contrats : aucune migration ajoutée";"DÉCIDÉ ; vérifié par la suite"
+P2-59;Cinq écrans mobiles dérivés acceptés comme propositions;C04;aucun changement de décision;validation graphique et appareils physiques toujours nécessaires;"DÉCIDÉ ; validations attendues"

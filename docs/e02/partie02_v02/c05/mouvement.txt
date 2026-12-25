@@ -1,0 +1,7 @@
+Recette du mouvement (scripts/e02/visuel/mouvement.js), trois passes : 10 contrôles sur 10 à chaque passe.
+mouvement.json : aucun_faux_succes=ok, contenu_toujours_visible=ok, demandes_inversees=ok, fenetres=ok, mouvement_reduit=ok, navigation=ok, niveaux=ok, onglet_masque=ok, profondeur=ok, toucher=ok
+  demandes inversées : {"apercu": {"demandee_en_dernier": "/produit/afnan-9pm/apercu/", "affichee": "/produit/afnan-9pm/apercu/", "ok": true}, "variante": {"demandee_en_dernier": "24K-01", "affichee": "24K-01", "ok": true}, "compteur": {"demandes": 2, "affiche": "(42)", "ok": true}}
+mouvement_2.json : aucun_faux_succes=ok, contenu_toujours_visible=ok, demandes_inversees=ok, fenetres=ok, mouvement_reduit=ok, navigation=ok, niveaux=ok, onglet_masque=ok, profondeur=ok, toucher=ok
+  demandes inversées : {"apercu": {"demandee_en_dernier": "/produit/afnan-9pm/apercu/", "affichee": "/produit/afnan-9pm/apercu/", "ok": true}, "variante": {"demandee_en_dernier": "24K-01", "affichee": "24K-01", "ok": true}, "compteur": {"demandes": 2, "affiche": "(42)", "ok": true}}
+mouvement_3.json : aucun_faux_succes=ok, contenu_toujours_visible=ok, demandes_inversees=ok, fenetres=ok, mouvement_reduit=ok, navigation=ok, niveaux=ok, onglet_masque=ok, profondeur=ok, toucher=ok
+  demandes inversées : {"apercu": {"demandee_en_dernier": "/produit/afnan-9pm/apercu/", "affichee": "/produit/afnan-9pm/apercu/", "ok": true}, "variante": {"demandee_en_dernier": "24K-01", "affichee": "24K-01", "ok": true}, "compteur": {"demandes": 2, "affiche": "(42)", "ok": true}}

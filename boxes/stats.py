@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from django.db.models import Count, Sum
+from django.db.models import Count, Q, Sum
 from django.utils import timezone
 
 from .models import Abonnement, Echeance, FormuleAbonnement, StatutAbonnement
@@ -42,12 +42,13 @@ def statistiques(aujourdhui=None):
         )
         mois.append((premier, total))
     formules = [
-        {
-            "formule": f,
-            "actifs": f.abonnements.filter(statut=StatutAbonnement.ACTIF).count(),
-            "total": f.abonnements.count(),
-        }
+        {"formule": f, "actifs": f.nb_actifs, "total": f.nb_total}
         for f in FormuleAbonnement.objects.select_related("box")
+        .annotate(
+            nb_actifs=Count("abonnements", filter=Q(abonnements__statut=StatutAbonnement.ACTIF)),
+            nb_total=Count("abonnements"),
+        )
+        .order_by("box_id", "ordre", "id")  # Meta.ordering est ignoré dès qu'il y a une agrégation
     ]
     return {
         "taux_renouvellement": round(100 * payees / nb_echues) if nb_echues else None,

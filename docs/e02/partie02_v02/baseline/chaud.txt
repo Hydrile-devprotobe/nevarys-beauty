@@ -1,0 +1,26 @@
+B01 lcp=560 [532,628] cls=0.0015 tbt=2 [0,22] fcp=560 total=47.8 nv4-hero__portrait
+B02 lcp=664 [624,2056] cls=0.0015 tbt=0 [0,8] fcp=664 total=48.4 nb-ouverture__portrait
+B03 lcp=796 [772,860] cls=0.0119 tbt=0 [0,0] fcp=616 total=17.3 IMG
+B04 lcp=764 [708,796] cls=0.0015 tbt=0 [0,0] fcp=764 total=47.3 aide
+B05 lcp=640 [632,660] cls=0.0015 tbt=0 [0,0] fcp=596 total=8.8 nb-ouverture__portrait
+B06 lcp=704 [592,712] cls=0.0015 tbt=0 [0,0] fcp=704 total=11 P
+B07 lcp=668 [660,676] cls=0.0043 tbt=0 [0,15] fcp=660 total=10.2 nb-ouverture__portrait
+B08 lcp=664 [624,2056] cls=0.0015 tbt=0 [0,8] fcp=664 total=48.4 nb-ouverture__portrait
+B09 lcp=664 [624,2056] cls=0.0015 tbt=0 [0,8] fcp=664 total=48.4 nb-ouverture__portrait
+B10 lcp=732 [636,848] cls=0.0015 tbt=0 [0,9] fcp=732 total=10.2 nb-ouverture__portrait
+A01 lcp=684 [640,764] cls=0 tbt=0 [0,0] fcp=640 total=30.2 na-pub__visuel
+A02 lcp=632 [624,644] cls=0.0081 tbt=0 [0,0] fcp=576 total=7.6 nv-ouverture na-ouverture
+A03 lcp=648 [624,648] cls=0.0094 tbt=0 [0,10] fcp=548 total=13.8 nv-chapo na-chapo
+A04 lcp=660 [640,676] cls=0.0081 tbt=0 [0,0] fcp=580 total=7.5 nv-ouverture na-ouverture
+A05 lcp=676 [644,776] cls=0.0081 tbt=0 [0,0] fcp=580 total=7.6 nv-chapo na-chapo
+A06 lcp=692 [668,716] cls=0.0261 tbt=69 [13,76] fcp=588 total=11 nw-scene nw-scene--a06
+W01 lcp=572 [572,640] cls=0.0024 tbt=0 [0,0] fcp=572 total=6.6 nw-gw__visuel
+W02 lcp=716 [696,1020] cls=0.0103 tbt=32 [0,53] fcp=592 total=12.8 nw-scene nw-scene--globe
+W03 lcp=1048 [740,2584] cls=0.0088 tbt=66 [59,115] fcp=780 total=128.2 nw-scene nw-scene--atelier
+W04 lcp=804 [668,908] cls=0.0081 tbt=39 [0,45] fcp=804 total=35.3 nw-scene nw-scene--entrepot
+W05 lcp=708 [684,856] cls=0.0081 tbt=25 [0,73] fcp=708 total=10.9 nw-scene nw-scene--quai
+W06 lcp=852 [756,868] cls=0.0097 tbt=21 [18,108] fcp=672 total=116.6 nw-scene nw-scene--studio
+W07 lcp=660 [644,712] cls=0.0088 tbt=16 [0,77] fcp=544 total=34.9 nw-scene nw-scene--finance
+W08 lcp=672 [648,692] cls=0.0147 tbt=54 [48,89] fcp=588 total=12.5 nw-scene nw-scene--bouclier
+bilan chaud : 24/24 écrans dans tous les budgets
+rc=0

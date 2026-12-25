@@ -11,6 +11,7 @@ from catalog.models import ClasseFiscale, ZoneLivraison, marche_actif
 from orders.models import Politique, TypePolitique
 
 from .catalogue import permission
+from .pilotage_equipe import protections
 
 
 def _paiement():
@@ -55,6 +56,7 @@ def reglages(request):
             "classes": classes,
             "politiques": [(t, politiques.get(t.value)) for t in TypePolitique],
             "paiement": _paiement(),
+            "niveau": protections() if request.user.has_perm("accounts.voir_supervision") else None,
             "mfa_obligatoire": settings.NEVARYS_MFA_OBLIGATOIRE,
             "peut_modifier": request.user.has_perm("catalog.change_zonelivraison"),
         },

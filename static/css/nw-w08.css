@@ -1,0 +1,101 @@
+/* NÉVARYS WORKSHOP (E02-I) — W08 Administration Hub : règles propres à cet écran. Suit nw-ecrans.css, qui porte le commun. */
+
+/* W08 Administration Hub */
+.nw-scene--bouclier{top:-62px;left:500px;width:482px;height:156px;background-image:url("../v3/w08-bouclier.webp");background-size:474px auto;mask-image:linear-gradient(90deg,transparent,currentColor 14%,currentColor 90%,transparent)}
+.nw-w08 .nw-ouverture{margin-top:-4px}
+.nw .nw-w08 .nw-titre{margin-top:6px}
+.nw .nw-w08 .nw-soustitre{margin-top:0;font-size:1.0625rem;line-height:1.3;letter-spacing:0;text-transform:none}
+.nw-w08 .nw-soustitre::after{display:none}
+.nw-w08 .nw-grille{grid-template-columns:967fr 394fr;gap:var(--e) 12px;align-items:start}
+.nw-w08 .nw-droite{position:relative;z-index:1;margin-top:calc(9px - var(--h));gap:9px}
+.nw-w08 .nw-kpis{gap:14px}
+@media (min-width:1651px){
+.nw .nw-w08 .nw-kpi{grid-template-columns:58px minmax(0,1fr);padding-inline:12px 8px}
+.nw .nw-w08 .nw-kpi__nom{font-size:.875rem;letter-spacing:-.01em}
+.nw-w08 .nw-kpi__note--seule{margin-inline-start:58px}
+}
+.nw .nw-w08 .nw-grille .nv-panneau{padding:5px 16px 9px}
+.nw .nw-w08 .nv-titre{font-size:1.125rem}
+.nw .nw-w08 .nw-grille .nv-panneau__tete{min-height:34px;margin-bottom:4px}
+.nw-w08 .nw-onglets{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(150px,9.3rem),1fr));gap:6px}
+.nw-w08 .nw-onglets a{justify-content:center;min-height:40px;font-size:1rem}
+.nw-w08 .nw-liste{min-height:359px}
+.nw-w08 .nw-nouveau{margin-inline-start:auto}
+.nw .nw-w08 .nw-nouveau summary.nv-btn{min-height:32px;border-color:var(--nv-action-shine-from);font-size:.875rem}
+.nw-roles-choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px;margin:0;padding:0;border:0;font-size:.875rem}
+.nw-roles-choix legend{padding:0;font-weight:600}
+.nw .nw-w08 .nw-liste .nv-table{--ligne:var(--rang,34px);font-size:.8125rem}
+@media (min-width:1651px){
+.nw .nw-w08 .nw-liste .nv-table td{padding-block:0;white-space:nowrap}
+.nw .nw-w08 .nw-liste .nw-voir{width:28px;height:28px}
+.nw .nw-w08 .nw-liste .nv-statut{padding-block:1px}
+}
+.nw-w08 .nw-qui-est{gap:12px}
+.nw-w08 .nw-qui-est>span:last-child{line-height:1.12}
+.nw-w08 .nw-qui-est small{font-size:.75rem}
+.nw-w08 .nw-table .nw-initiales{width:30px;height:30px;font-size:.8125rem}
+.nw-role>span{overflow:hidden;max-width:138px;text-overflow:ellipsis}
+.nw-role{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:24px;margin-inline-end:4px;padding:0 10px;border:1px solid color-mix(in srgb,var(--nv-tone-violet) 60%,transparent);border-radius:7px;background:color-mix(in srgb,var(--nv-tone-violet) 14%,transparent)}
+.nw .nw-role .ico-nv{flex:none;width:15px;height:15px;color:var(--nv-text-accent)}
+.nw-droits{display:inline-block;padding:3px 10px;border-radius:9px;background:color-mix(in srgb,var(--nv-tone-violet) 24%,transparent);font-size:.8125rem}
+.nw-w08 .nw-liste .nw-pages{margin-top:auto}
+.nw-gestion__corps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px;margin-top:10px}
+.nw-gestion form{display:grid;align-content:start;justify-items:start;gap:12px}
+.nw-gestion .nv-champ,.nw-gestion fieldset{width:100%}
+.nw-w08 .nw-roles{min-height:181px}
+.nw-roles__corps{display:grid;grid-template-columns:278fr 642fr;gap:18px}
+.nw-roles__corps ul{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0;padding:0;list-style:none}
+.nw-roles__corps b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw-roles__corps li a{display:flex;align-items:center;gap:11px;min-height:39px;padding:0 11px;border:1px solid var(--nv-border-subtle);border-radius:10px;color:var(--nv-text-primary);font-size:.875rem;line-height:1.2;text-decoration:none}
+.nw-roles__corps li:first-child a{border-color:var(--nv-action-shine-from);background:var(--phare)}
+.nw-roles__corps li span{flex:1;min-width:0}
+.nw-roles__corps small{display:block;color:var(--nv-text-secondary);font-size:.75rem}
+.nw .nw-roles__corps .ico-nv{flex:none;width:19px;height:19px}
+.nw .nw-roles__corps li .ico-nv:last-child{width:13px;height:13px}
+.nw-matrice{width:100%;border-collapse:collapse;font-size:.8125rem;text-align:center}
+.nw-matrice :is(th,td){height:32px;padding:0 8px;border:1px solid var(--nv-border-subtle);font-weight:500}
+.nw-matrice :is(tbody th,thead th:first-child){text-align:start}
+.nw-roles .nw-matrice th{overflow:hidden;max-width:158px;padding-inline:6px;text-overflow:ellipsis;white-space:nowrap}
+.nw .nw-matrice .ico-nv{width:17px;height:17px;color:var(--nv-status-success)}
+.nw-defilant{position:relative;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--nv-border-default) transparent}
+.nw-matrice--entiere th:first-child{min-width:220px}
+.nw-journaux ul,.nw-demandes ul{display:grid;grid-template-columns:minmax(0,1fr);margin:0;padding:0;list-style:none;font-size:.8125rem}
+.nw-w08 .nw-journaux{min-height:183px}
+.nw-journaux li{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:27px;border-top:1px solid var(--nv-border-subtle)}
+.nw-journaux li>*{overflow:hidden;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+.nw-w08 .nw-demandes{min-height:177px}
+.nw-demandes .nv-defile{max-height:132px}
+.nw-demandes li{display:flex;align-items:center;gap:12px;min-height:43px}
+.nw .nw-demandes li>.ico-nv{flex:none;width:20px;height:20px;color:var(--nv-text-accent)}
+.nw-demandes li>span{flex:1;min-width:0;line-height:1.25}
+.nw-demandes li :is(b,small){display:block;overflow:hidden;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+.nw-demandes small{color:var(--nv-text-secondary);font-size:.75rem}
+.nw .nw-demandes .nv-btn{min-height:28px;padding:0 12px;font-size:.8125rem}
+.nw-w08 .nw-actions{min-height:215px}
+.nw-w08 .nw-actions nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 15px}
+.nw-w08 .nw-action{min-height:62px}
+.nw .nw-w08 .nw-action .ico-nv:last-child{display:none}
+.nw-garanties{display:flex;flex-wrap:wrap;grid-column:1/-1;gap:10px 14px;margin:0;padding:0;list-style:none}
+.nw-garanties li{display:flex;flex:1;align-items:center;justify-content:center;gap:16px;min-height:46px;padding:0 14px;border:1px solid var(--nv-border-subtle);border-radius:12px;background:var(--nv-surface-raised);white-space:nowrap}
+@media (max-width:640px){.nw .nw-w08 .nw-action{gap:10px;padding-inline:10px;font-size:.8125rem}.nw-w08 .nw-role{padding-inline:8px;font-size:.75rem}.nw-garanties li{flex-basis:100%;white-space:normal}}
+.nw .nw-garanties .ico-nv:first-child{color:var(--nv-text-accent)}
+.nw .nw-w08 .nw-bloc{margin-top:var(--e);padding:12px 18px 16px}
+
+/* W02 Command Center */
+@media (max-width:1650px){
+.nw-w08 .nw-grille{grid-template-columns:minmax(0,1fr)}
+.nw-w08 .nw-droite{margin-top:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.nw-w08 .nw-droite>*{min-height:0}
+}
+@media (max-width:900px){
+.nw-roles__corps{grid-template-columns:minmax(0,1fr)}
+.nw .nw-w08 .nw-nouveau{margin-inline-start:0}
+.nw-w08 .nw-nouveau .nw-bulle{inset-inline:0 auto}
+}
+
+/* Niveau expert : une seule ligne par rangée, le tableau défile en largeur si besoin */
+@media (min-width:641px){
+.nw[data-nv-densite="expert"] .nw-table :is(.nw-vignette,.nw-initiales,.nw-voir){width:28px;height:28px;min-width:0;min-height:0}
+.nw[data-nv-densite="expert"] .nw-table .nv-statut{min-height:24px;padding-block:0}
+}
+@media (max-width:379px){.nw .nw-w08 .nw-role{padding-inline:6px;font-size:.6875rem}.nw .nw-w08 .nw-role .ico-nv{display:none}}

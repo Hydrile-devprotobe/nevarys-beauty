@@ -1,0 +1,10 @@
+[Unit]
+Description=NÉVARYS — sauvegarde de base hebdomadaire (à activer après archivage-wal.sh activer)
+
+[Timer]
+OnCalendar=Sun *-*-* 00:30:00 UTC
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

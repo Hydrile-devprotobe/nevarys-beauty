@@ -1,4 +1,4 @@
-{% load i18n %}<div class="champ">
+{% load i18n %}<div class="champ">{% if icone %}<svg class="ico-nv" aria-hidden="true"><use href="#{{ icone }}"/></svg>{% endif %}
   <label for="{{ champ.id_for_label }}">{{ champ.label }}{% if facultatif %} <span class="facultatif">({% translate "facultatif" %})</span>{% endif %}</label>
   {% if champ.help_text %}<span class="aide" id="{{ champ.auto_id }}_helptext">{{ champ.help_text }}</span>{% endif %}
   {{ champ }}

@@ -1,0 +1,25 @@
+B01 html=9.3 css=33.4 js=18.5 polices=59.7 images=31.9 total=152.8 ok
+B02 html=10.1 css=33.4 js=18.5 polices=25.7 images=24.1 total=111.8 ok
+B03 html=9.7 css=33.4 js=18.5 polices=25.7 images=29.2 total=116.5 ok
+B04 html=8.9 css=32.8 js=18.5 polices=25.6 images=22.7 total=108.5 ok
+B05 html=8.8 css=32.8 js=18.5 polices=28.9 images=21.2 total=110.2 ok
+B06 html=7.6 css=32.8 js=18.5 polices=25.8 images=19.3 total=104 ok
+B07 html=10.2 css=33.4 js=18.5 polices=25.8 images=24.1 total=112 ok
+B08 html=10.1 css=33.4 js=18.5 polices=25.7 images=24.1 total=111.8 ok
+B09 html=10.1 css=33.4 js=18.5 polices=25.7 images=24.1 total=111.8 ok
+B10 html=10.3 css=33.4 js=18.5 polices=25.8 images=24.1 total=112.1 ok
+A01 html=6.9 css=28.2 js=8 polices=36.7 images=50.5 total=130.3 ok
+A02 html=7.5 css=29.2 js=8 polices=36.8 images=28.2 total=109.7 ok
+A03 html=13.9 css=29.2 js=9.3 polices=36.7 images=47 total=136.1 ok
+A04 html=7.5 css=29.2 js=8 polices=40 images=33.5 total=118.2 ok
+A05 html=7.6 css=29.2 js=8 polices=40 images=40.4 total=125.2 ok
+A06 html=10.9 css=34 js=10.2 polices=40 images=36.9 total=132 ok
+W01 html=6.7 css=22.9 js=8 polices=36.7 images=41.5 total=115.8 ok
+W02 html=12.5 css=33.5 js=10.2 polices=40 images=34.8 total=131 ok
+W03 html=12.8 css=34.5 js=10.2 polices=36.7 images=31.5 total=125.7 ok
+W04 html=12.7 css=33.2 js=10.2 polices=40 images=30.3 total=126.4 ok
+W05 html=10.6 css=34.6 js=10.2 polices=36.7 images=28.8 total=120.9 ok
+W06 html=11.3 css=34.2 js=10.2 polices=36.7 images=29.1 total=121.5 ok
+W07 html=11.5 css=34.3 js=10.2 polices=36.7 images=36 total=128.7 ok
+W08 html=12.6 css=34.7 js=10.2 polices=40 images=26 total=123.5 ok
+bilan poids : 24/24 écrans dans tous les budgets

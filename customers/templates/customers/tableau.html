@@ -1,10 +1,30 @@
-{% extends "customers/base_compte.html" %}{% load i18n catalogue %}
+{% extends "customers/base_compte.html" %}{% load i18n catalogue medias %}
 {% block compte %}
-<h1 class="titre-edito t-xl">{% translate "Mon compte" %}</h1>
-<p class="petit texte-sourdine"><span class="legende">{% translate "E-mail" %}</span> {{ request.client.email }}</p>
-<dl class="nv-kpis"><div><dt>{% translate "Commandes" %}</dt><dd>{{ nb_commandes }}</dd></div><div><dt>{% translate "Adresses enregistrées" %}</dt><dd>{{ nb_adresses }}</dd></div><div><dt>{% translate "Favoris" %}</dt><dd><a href="{% url 'compte_favoris' %}">{{ nb_favoris }}</a></dd></div></dl>
-<section class="pile-s" aria-labelledby="t-dernieres"><h2 id="t-dernieres" class="legende">{% translate "Dernières commandes" %}</h2>
-  {% for c in dernieres %}<a class="carte lien-carte ligne-entre" href="{% url 'compte_commandes' %}"><span><strong>{{ c.reference }}</strong><br><span class="petit texte-sourdine">{{ c.cree_le|date:"j M Y" }}</span></span><span class="petit">{{ c.total|fcfa }}</span></a>
-  {% empty %}<p class="texte-sourdine">{% translate "Aucune commande pour le moment." %}</p>{% endfor %}
+<div class="nb-ouverture nb-ouverture--compte"><h1 class="nb-titre">{% translate "Mon espace" %}</h1><p>{% translate "Vos commandes, vos favoris et vos avantages." %}</p><div class="nb-ouverture__portrait" aria-hidden="true"></div></div>
+<section class="nb-panneau nb-compte__accueil" aria-labelledby="t-bienvenue">
+  <div class="nb-compte__salut"><div><h2 id="t-bienvenue">{% blocktranslate with n=request.client.nom_affiche %}Bienvenue, {{ n }}{% endblocktranslate %}</h2><p>{{ request.client.email }}</p></div>
+    <a class="nb-compte__rang" href="{% url 'fidelite' %}"><svg class="ico-nv" aria-hidden="true"><use href="#n-couronne"/></svg><span><small>NÉVARYS PRIVILÈGE</small><b>{% if fidelite %}{{ fidelite.libelle }}{% else %}{% translate "Ouverture à venir" %}{% endif %}</b></span></a></div>
+  <ul class="nb-compte__chiffres">
+    <li><a href="{% url 'fidelite' %}"><svg class="ico-nv" aria-hidden="true"><use href="#n-couronne"/></svg><b class="num">{% if fidelite %}{{ fidelite.points|milliers }}{% else %}—{% endif %}</b><span>{% translate "Points" %}</span></a></li>
+    <li><a href="{% url 'compte_commandes' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-panier"/></svg><b class="num">{{ nb_commandes }}</b><span>{% translate "Commandes" %}</span></a></li>
+    <li><a href="{% url 'compte_favoris' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-coeur"/></svg><b class="num">{{ nb_favoris }}</b><span>{% translate "Favoris" %}</span></a></li>
+    <li><a href="{% url 'compte_abonnements' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-boite"/></svg><b class="num">{{ nb_abonnements }}</b><span>{% translate "Abonnements" %}</span></a></li>
+  </ul>
 </section>
+<section class="nb-panneau nb-compte__commande" aria-labelledby="t-derniere"><div class="nb-section__tete"><h2 id="t-derniere">{% translate "Dernière commande" %}</h2><a class="nv-lien" href="{% url 'compte_commandes' %}">{% translate "Toutes mes commandes" %} <svg class="ico-nv" aria-hidden="true"><use href="#n-fleche"/></svg></a></div>
+  {% if derniere %}<div class="nb-derniere"><span class="nb-derniere__visuels" aria-hidden="true">{% for l in derniere.lignes.all|slice:":1" %}{% if l.variante %}<span class="nb-ligne__visuel">{% image_media l.variante.produit.images.all.0.media tailles="72px" alt="" %}</span>{% endif %}{% endfor %}</span><p><b>{{ derniere.reference }}</b><small>{{ derniere.cree_le|date:"j F Y" }} · {{ derniere.total|fcfa }}</small></p>
+    {% if derniere_etapes %}<ol class="nb-piste">{% for nom, etat in derniere_etapes %}<li data-etat="{{ etat }}"{% if etat == "actuel" %} aria-current="step"{% endif %}><i aria-hidden="true"></i>{{ nom }}{% if etat == "fait" %}<span class="sr-only"> ({% translate "fait" %})</span>{% endif %}</li>{% endfor %}</ol>{% else %}<p class="nv-statut" data-etat="info">{% if derniere.annulee_le %}{% translate "Annulée" %}{% elif derniere.statut_paiement == "paye" %}{{ derniere.get_statut_logistique_display }}{% else %}{{ derniere.get_statut_paiement_display }}{% endif %}</p>{% endif %}
+    <a class="nv-btn" href="{% url 'suivi' derniere_jeton %}">{% translate "Suivre la commande" %}</a></div>
+  {% else %}<p>{% translate "Aucune commande pour le moment." %} <a href="{% url 'boutique' %}">{% translate "Parcourir la boutique" %}</a></p>{% endif %}
+</section>
+<section class="nb-compte__favoris" aria-labelledby="t-favoris"><div class="nb-section__tete"><h2 id="t-favoris">{% translate "Mes favoris" %}</h2>{% if nb_favoris %}<a class="nv-lien" href="{% url 'compte_favoris' %}">{% translate "Tous mes favoris" %} <svg class="ico-nv" aria-hidden="true"><use href="#n-fleche"/></svg></a>{% endif %}</div>
+  <ul class="nb-grille nb-grille--quatre">{% for p in favoris %}{% include "storefront/_carte.html" %}{% endfor %}<li class="nb-carte nb-carte--ajout"><a href="{% url 'boutique' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-plus"/></svg><b>{% translate "Ajouter un favori" %}</b><span>{% translate "Touchez le cœur d’un produit pour le retrouver ici." %}</span></a></li></ul></section>
+<div class="nb-compte__bas">
+  <section class="nb-panneau nb-compte__fidelite" aria-labelledby="t-fidelite"><h2 id="t-fidelite">{% translate "Programme PRIVILÈGE" %}</h2>
+    {% if fidelite %}<p><b>{{ fidelite.libelle }}</b> · {% with m=fidelite.points|milliers %}{% blocktranslate count n=fidelite.points %}{{ m }} point{% plural %}{{ m }} points{% endblocktranslate %}{% endwith %}</p><svg class="nv-jauge" viewBox="0 0 100 5" preserveAspectRatio="none" role="img" aria-label="{% blocktranslate with p=fidelite.pourcentage %}{{ p }} % du niveau suivant{% endblocktranslate %}"><rect width="100" height="5" rx="2.5"/><rect width="{{ fidelite.pourcentage }}" height="5" rx="2.5"/></svg>{% if fidelite.reste %}<p class="nv-petit">{% blocktranslate with m=fidelite.reste|fcfa n=fidelite.libelle_suivant %}Encore {{ m }} d’achats livrés pour atteindre {{ n }}.{% endblocktranslate %}</p>{% endif %}
+    {% else %}<p>{% translate "Le programme n’est pas encore ouvert. Aucun point n’est attribué pour le moment." %}</p>{% endif %}<a class="nv-lien" href="{% url 'fidelite' %}">{% translate "Voir le programme" %} <svg class="ico-nv" aria-hidden="true"><use href="#n-fleche"/></svg></a></section>
+  <section class="nb-panneau nb-compte__abos" aria-labelledby="t-abos"><h2 id="t-abos">{% translate "Mes abonnements" %}</h2>
+    {% if abonnement %}<p><b>{{ abonnement.formule.box.nom }}</b><br>{{ abonnement.get_statut_display }}{% if abonnement.prochaine_echeance %} · {% blocktranslate with d=abonnement.prochaine_echeance|date:"j F Y" %}prochaine échéance le {{ d }}{% endblocktranslate %}{% endif %}</p><a class="nv-lien" href="{% url 'compte_abonnements' %}">{% translate "Gérer mes abonnements" %} <svg class="ico-nv" aria-hidden="true"><use href="#n-fleche"/></svg></a>
+    {% else %}<p>{% translate "Aucun abonnement en cours." %}</p><a class="nv-lien" href="{% url 'box_liste' %}">{% translate "Découvrir les Box" %} <svg class="ico-nv" aria-hidden="true"><use href="#n-fleche"/></svg></a>{% endif %}</section>
+</div>
 {% endblock %}

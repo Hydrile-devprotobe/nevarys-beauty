@@ -1,4 +1,5 @@
-{% extends "workshop/base.html" %}{% load i18n %}
+{% extends "workshop/base.html" %}{% load static i18n %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nv-composants.css' %}"><link rel="stylesheet" href="{% static 'css/nb.css' %}"><link rel="stylesheet" href="{% static 'css/nv4.css' %}">{% endblock %}
 {% block titre %}{% translate "Aperçu" %} — {{ campagne.nom }}{% endblock %}
 {% block fil %}<a href="{% url 'workshop:campagnes' %}">{% translate "Campagnes" %}</a> › <a href="{% url 'workshop:campagne' campagne.pk %}">{{ campagne.nom }}</a> › {% translate "Aperçu" %}{% endblock %}
 {% block contenu %}
@@ -9,6 +10,6 @@
 {% if not eligible %}<div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Destination non éligible : sur BEAUTY, l’accueil afficherait le contenu permanent." %}</div></div>{% endif %}
 <div class="cadre-apercu large">
   <p class="bandeau-apercu">{% blocktranslate with d=campagne.debut|date:"j M Y, H:i" f=campagne.fin|date:"j M Y, H:i" %}APERÇU — du {{ d }} au {{ f }} (Douala){% endblocktranslate %}</p>
-  <div class="beauty apercu-beauty"><div class="b-principal">{{ contenu|safe }}</div></div>
+  {% include "nb/symboles.html" %}<div class="beauty nb nb-accueil apercu-beauty" data-nv-plateforme="beauty"><div class="b-principal">{{ contenu|safe }}</div></div>
 </div>
 {% endblock %}

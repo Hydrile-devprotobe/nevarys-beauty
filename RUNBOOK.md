@@ -77,6 +77,7 @@ Fichier `cycle.json` du bucket de sauvegardes :
 1. Créer les ressources du § 2.
 2. Sur la VM : `git clone` du dépôt (ou copie de la release), puis `sudo deploy/scripts/installer-vm.sh europe-west1-docker.pkg.dev`. Le script installe Docker et Compose, Google Cloud CLI, des journaux bornés, 1 Gio d'échange, `/etc/nevarys` (0700) et les timers.
 3. Renseigner `/etc/nevarys/compose.env`, `web.env` et `db.env` à partir des modèles : secrets réels, buckets, hôtes, `NEVARYS_TLS=<e-mail d'exploitation>`.
+   **Image Caddy** (`deploy/caddy-image` : Caddy recompilé, sans distribution). Le déploiement ne construit jamais sur la VM (`--no-build`) et échoue si l'image manque. Avant la production : la publier par digest et renseigner `CADDY_IMAGE` dans `compose.env` (**étape de publication non faite**). En recette seulement : `docker build -t localhost/nevarys-caddy:2.11.9-n1 deploy/caddy-image`. Retour arrière : remettre le `CADDY_IMAGE` précédent, puis relancer le déploiement.
 4. Première release : `sudo NEVARYS_CONTROLE_CATALOGUE=0 /opt/nevarys/deploy/scripts/deployer.sh <image>@sha256:<digest>`. Le catalogue répond 503 tant que le marché CM n'est pas configuré.
 5. Créer le compte Direction : `docker compose -p nevarys -f /opt/nevarys/deploy/compose.prod.yml --env-file /etc/nevarys/compose.env run --rm web python manage.py nevarys_bootstrap_direction`. Configurer ensuite le marché, les zones validées et le catalogue dans WORKSHOP.
 6. Vérifier : `sudo /opt/nevarys/deploy/scripts/etat-vm.sh`, première sauvegarde manuelle (`sauvegarder.sh`), restauration isolée (§ 9).
@@ -147,7 +148,31 @@ Le script compare les migrations appliquées en base à celles connues de l'imag
 - **Quoi** : `pg_dump` au format personnalisé, compressé et cohérent (instantané MVCC, sans arrêt), accompagné d'un manifeste JSON : taille, SHA-256, image, dernière migration, durée.
 - **Où** : `NEVARYS_SAUVEGARDE_DESTINATION`, bucket distinct. Rétention de 14 jours (cycle de vie) ; le compte de la VM ne peut pas supprimer. Copie locale de 2 jours au plus.
 - **Alerte** : `nevarys-verif-sauvegarde` vérifie chaque heure l'âge de la dernière sauvegarde dans le bucket. Au-delà de 26 h, le service échoue, `nevarys-alerte@` écrit une ligne `user.crit` « nevarys-alerte », et la règle de journaux Cloud Monitoring prévient l'astreinte.
-- **Hors périmètre** : médias (déjà dans Cloud Storage, avec versions) ; secrets (Secret Manager) ; certificats (réémis automatiquement si le volume est perdu).
+- **Chiffrement (facultatif en recette)** : `NEVARYS_SAUVEGARDE_CLE_GPG=<chemin d'une clé PUBLIQUE>` dans `compose.env`. Les exports et les journaux quittent la VM chiffrés (`.gpg`). Avec `NEVARYS_CHIFFREMENT_REQUIS=1`, rien ne part en clair : sans clé, le script échoue et efface son export. La clé **privée** ne va jamais sur la VM ni dans le dépôt ; garde, rotation et destruction : `docs/e02/partie03_v02/C05_REPRISE.md` (proposition à valider). Sans clé privée, une sauvegarde chiffrée est perdue : tester le déchiffrement à chaque exercice.
+- **Médias** : avec l'adaptateur local (recette), `sauvegarder.sh` exporte aussi les volumes `medias` et `medias_public` (`nevarys-medias-*`, chiffrés comme le reste, avec manifeste). En production ils sont dans Cloud Storage (versions) : non couverts par ces scripts.
+- **Hors périmètre** : secrets (Secret Manager) ; certificats (réémis automatiquement si le volume est perdu).
+
+### Archivage des journaux PostgreSQL (restauration à un instant) — désactivé par défaut
+
+Sans lui, la perte maximale est de **24 h**. Avec lui, elle est de **10 min** par construction (journal clos au plus tard après 5 min, expédition toutes les 5 min), hors durée de copie. Activation, en maintenance (la base redémarre) :
+
+```bash
+sudo /opt/nevarys/deploy/scripts/archivage-wal.sh activer
+```
+
+```bash
+sudo /opt/nevarys/deploy/scripts/sauvegarder-base.sh
+```
+
+```bash
+sudo systemctl enable --now nevarys-wal.timer nevarys-base.timer
+```
+
+Ensuite, ajouter `NEVARYS_ARCHIVAGE_REQUIS=1` dans `compose.env` : un archivage désactivé par la suite devient un échec (`expedier-wal.sh`) et une alerte (`etat-vm.sh`), au lieu d'un silence.
+
+Contrôle : `archivage-wal.sh etat`. La restauration refuse un journal corrompu ou un trou dans la suite des journaux, que PostgreSQL prendrait sinon pour la fin des archives. Exercice des pannes : `scripts/e02/exercice_journaux.sh <image>`. Retour arrière : `systemctl disable --now nevarys-wal.timer nevarys-base.timer` puis `archivage-wal.sh desactiver`. Les journaux copiés (`<destination>/wal`) et les sauvegardes de base (`nevarys-base-*`) suivent la règle de cycle de vie du bucket : **durée à arbitrer**, au moins 28 jours pour les bases et les journaux qui les suivent.
+
+**Non fait** : la copie isolée et immuable (verrou de rétention, projet et identités séparés) demande l'infrastructure réelle.
 
 ## 9. Restauration
 
@@ -161,7 +186,9 @@ Le script crée une base neuve, nommée `nevarys-restauration-<horodatage>`, sur
 
 ### Sinistre (VM perdue ou base corrompue)
 
-Objectifs : **perte de données de 24 h au plus**, **reprise en 4 h**.
+Objectifs : **reprise en 4 h** ; **perte de données de 15 min au plus** si l'archivage des journaux est activé (§ 8), **24 h** sinon. Ces objectifs sont vérifiés en laboratoire (§ 13 et `scripts/e02/exercice_restauration.sh`), pas sur l'infrastructure réelle.
+
+Export chiffré : présenter la clé privée à `restaurer.sh` avec `NEVARYS_SAUVEGARDE_GNUPGHOME=<dossier gpg temporaire>`, puis effacer ce dossier. L'application à la base se fait sans fichier en clair sur le disque : `gpg --decrypt nevarys-….dump.gpg | docker compose … exec -T db sh -c 'pg_restore …'`.
 
 1. **0 h 00** : déclarer l'incident, désigner le responsable. Si le site répond encore : `maintenance.sh on`.
 2. **0 h 15** : si la VM est perdue, recréer la VM (§ 2, commandes prêtes), puis `installer-vm.sh` et les fichiers `/etc/nevarys/*.env` depuis Secret Manager. Prévoir environ 30 min.
@@ -176,7 +203,27 @@ Objectifs : **perte de données de 24 h au plus**, **reprise en 4 h**.
 5. **1 h 15** : reprise des événements et rapprochement (§ 10), **site toujours en maintenance**.
 6. **Avant 4 h 00** : démarrer web et tâches, contrôles fonctionnels, `maintenance.sh off`, information des clients concernés.
 
-Les mesures en recette sont au § 13. Avec un export quotidien, la perte maximale est de 24 h par construction ; un export manuel avant chaque release la réduit pour les releases.
+Les mesures en recette sont au § 13. Avec un export quotidien seul, la perte maximale est de 24 h par construction ; un export manuel avant chaque release la réduit pour les releases.
+
+### Restauration à un instant (archivage activé)
+
+À utiliser quand la base a été détruite ou altérée après le dernier export. Récupérer la dernière sauvegarde de base **antérieure** à l'instant visé et le dossier `wal/`, puis :
+
+```bash
+sudo -E /opt/nevarys/deploy/scripts/restaurer-instant.sh ./nevarys-base-….tar.gz.gpg ./wal "AAAA-MM-JJ HH:MM:SS+00"
+```
+
+Sans instant, tous les journaux disponibles sont rejoués. La base obtenue est isolée (`nevarys-instant-<horodatage>`) : la contrôler (`manage.py nevarys_controle_invariants` depuis un conteneur sur son réseau), l'exporter (`docker exec nevarys-instant-…-db pg_dump -U nevarys -Fc nevarys`), puis l'appliquer comme à l'étape 4. Ensuite, refaire une sauvegarde de base.
+
+### Médias (adaptateur local seulement)
+
+Depuis l'export de la même nuit (`nevarys-medias-…`), après contrôle de l'empreinte avec son manifeste :
+
+```bash
+gpg --decrypt nevarys-medias-….tar.gz.gpg | docker compose -p nevarys -f /opt/nevarys/deploy/compose.prod.yml --env-file /etc/nevarys/compose.env run --rm --no-deps -T web tar -C /data -xzf -
+```
+
+Les fichiers ajoutés après l'export sont perdus (jusqu'à 24 h) : la restauration à un instant ne couvre que la base.
 
 ## 10. Reprise des événements et rapprochement avant réouverture
 
@@ -210,12 +257,36 @@ Après une restauration, la base ignore tout ce qui s'est passé entre l'heure d
 |---|---|---|---|
 | Disponibilité HTTPS des deux hôtes | vérification Cloud Monitoring (toutes les minutes, plusieurs régions dont l'Afrique si disponible) | 2 échecs consécutifs | astreinte |
 | Âge de la dernière sauvegarde | `nevarys-verif-sauvegarde` (journal « nevarys-alerte ») | > 26 h | relancer `sauvegarder.sh`, vérifier le timer et les droits |
+| Archivage et expédition des journaux (si activé) | `nevarys-wal`, `nevarys-etat` (journal « nevarys-alerte ») | archivage en échec, ou dernière expédition > 30 min | disque, droits sur le bucket, `archivage-wal.sh etat` |
 | Mémoire disponible | Ops Agent | < 512 Mio pendant 10 min | `etat-vm.sh`, journaux, éventuellement réduire `GUNICORN_WORKERS` |
 | Disque | Ops Agent | 75 % (alerte), 85 % (escalade) | images Docker anciennes : `docker image prune` (garder courante et précédente) |
 | Réponses 5xx | journal Gunicorn (Cloud Logging) | > 1 % sur 5 min | journaux, retour arrière si la cause est la release |
 | Conteneur en échec | `docker compose ps` (healthchecks) ; journal Docker | « unhealthy » | redémarrage automatique ; sinon intervention |
 | File de messages | `/metriques` : `nevarys_messages_attente_age_secondes`, `nevarys_messages{statut="echec"}` | > 15 min ; > 0 | vérifier le SMTP, SPF et DKIM |
 | Paiements à vérifier | `/metriques` : `nevarys_commandes{paiement="a_verifier"}` | > 0 | WORKSHOP › Commandes « à vérifier » |
+
+Conduite à tenir en cas d'incident (compromission, rançongiciel, indisponibilité, rotation des secrets) : `docs/e02/partie03_v01/M/RUNBOOKS_INCIDENTS.md`.
+
+### Transmission des alertes
+
+`deploy/scripts/alertes.py` reçoit toutes les alertes des scripts d'exploitation : un seul envoi tant que l'alerte reste ouverte, nouvel essai si l'envoi échoue, rappel à l'escalade sans acquittement, message de résolution quand la mesure redevient normale. Tant que `NEVARYS_ALERTE_COMMANDE` n'est pas renseignée, rien n'est envoyé : les lignes `nevarys-alerte` du journal restent la seule trace, et les alertes attendent.
+
+| Réglage (`compose.env`) | Rôle | Défaut |
+|---|---|---|
+| `NEVARYS_ALERTE_COMMANDE` | exécutable fourni par l'exploitant ; reçoit l'alerte en JSON sur l'entrée standard, code retour 0 si elle est partie | vide |
+| `NEVARYS_ALERTE_DESTINATAIRE`, `NEVARYS_ALERTE_ESCALADE` | noms transmis à la commande (à désigner) | `astreinte`, `direction` |
+| `NEVARYS_ALERTE_RENOTIFIER_MIN` | délai avant rappel à l'escalade d'une alerte non acquittée | 30 |
+| `NEVARYS_SEUIL_VERROUILLAGES`, `NEVARYS_SEUIL_ERREURS` | nombre d'événements en 6 minutes qui déclenche l'alerte | 5, 5 |
+
+```bash
+sudo /opt/nevarys/deploy/scripts/alertes.py etat
+```
+
+```bash
+sudo /opt/nevarys/deploy/scripts/alertes.py acquitter <clé> <nom>
+```
+
+`nevarys-invariants` (toutes les 15 min) exécute `nevarys_controle_invariants` et alerte en `critique` sur tout écart. Si la VM elle-même est arrêtée, aucune de ces alertes ne part : seule la vérification externe de disponibilité ci-dessus le signale.
 
 `/metriques` (format Prometheus) n'est joignable que dans le conteneur web : hôte de sonde `localhost`, réseau privé, bloqué par Caddy côté public. Le timer `nevarys-etat` (toutes les 5 min) lit ces métriques par `docker exec`, contrôle mémoire, disque et healthchecks, et écrit chaque dépassement en `user.crit` avec l'étiquette `nevarys-alerte`. L'Ops Agent remonte ces lignes ; une seule règle d'alerte basée sur les journaux couvre donc sauvegarde, mémoire, disque, conteneurs, file de messages et paiements à vérifier.
 

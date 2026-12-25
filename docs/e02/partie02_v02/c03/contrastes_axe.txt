@@ -1,0 +1,26 @@
+axe color-contrast, erreurs de page et hauteur de page, par écran (scripts/e02/visuel/themes.js)
+
+B01 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 2234 -> 2234
+B02 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 2004 -> 2004
+B03 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 1846 -> 1846
+B04 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 1901 -> 1901
+B05 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 1786 -> 1785
+B06 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 1766 -> 1766
+B07 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 2055 -> 2055
+B08 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 2004 -> 2004
+B09 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 2004 -> 2004
+B10 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 2004 -> 2004
+A01 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 1129 -> 1129
+A02 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 959 -> 959
+A03 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 1408 -> 1408
+A04 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 951 -> 951
+A05 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 1478 -> 1478
+A06 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 1276 -> 1276
+W01 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 992 -> 992
+W02 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 3692 -> 3692
+W03 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 995 -> 995
+W04 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 941 -> 941
+W05 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 993 -> 993
+W06 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 986 -> 986
+W07 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 1203 -> 1203
+W08 violations 0 -> 0 | erreurs 0 -> 0 | hauteur 2624 -> 2624

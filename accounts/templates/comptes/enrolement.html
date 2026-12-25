@@ -1,18 +1,17 @@
 {% extends "comptes/base.html" %}{% load i18n tz %}
 {% block titre %}{% translate "Activer le second facteur" %}{% endblock %}
+{% block entete %}<h1>{% translate "Activer le second facteur" %}</h1><p>{% blocktranslate with fin=fin|date:"j F Y à H:i" %}Obligatoire pour accéder à WORKSHOP. À faire avant le {{ fin }} (heure de Douala).{% endblocktranslate %}</p>{% endblock %}
 {% block carte %}
-<div><h1>{% translate "Activer le second facteur" %}</h1>
-<p class="petit texte-sourdine">{% blocktranslate with fin=fin|date:"j F Y à H:i" %}Obligatoire pour accéder à WORKSHOP. À faire avant le {{ fin }} (heure de Douala).{% endblocktranslate %}</p></div>
-<ol class="pile-s petit">
+<ol class="nw-gw__etapes">
   <li>{% translate "Ouvrez une application d’authentification (Google Authenticator, Microsoft Authenticator, 2FAS, Aegis…)." %}</li>
   <li>{% translate "Scannez le QR code ou saisissez la clé." %}</li>
   <li>{% translate "Saisissez le code à 6 chiffres affiché." %}</li>
 </ol>
 <img class="qr-mfa" src="{{ qr }}" alt="{% translate 'QR code de configuration de l’application d’authentification' %}" width="200" height="200">
-<div class="pile-s"><span class="legende">{% translate "Clé à saisir manuellement" %}</span><code class="secret-mfa">{{ secret }}</code></div>
-<form method="post" class="liste-champs" novalidate>
+<div class="nw-gw__bloc"><span class="nv-petit">{% translate "Clé à saisir manuellement" %}</span><code class="secret-mfa">{{ secret }}</code></div>
+<form method="post" class="nw-gw__form" novalidate>
   {% csrf_token %}
   {% include "comptes/_champ.html" with champ=form.jeton %}
-  <button class="btn btn--bloc" type="submit">{% translate "Activer" %}</button>
+  <button class="nv-btn nv-btn--or nv-btn--large" type="submit">{% translate "Activer" %}</button>
 </form>
 {% endblock %}

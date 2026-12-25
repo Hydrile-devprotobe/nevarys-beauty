@@ -1,0 +1,4 @@
+/boutique/   quiet     témoin sans forçage      : police complète demandée  0/10
+/boutique/   quiet     mise en page forcée (10/10) : police complète demandée 10/10
+/boutique/   imperial  témoin sans forçage      : police complète demandée  0/10
+/boutique/   imperial  mise en page forcée (10/10) : police complète demandée 10/10

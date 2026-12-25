@@ -3,48 +3,119 @@
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
-from django.db.models import F, Q
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods
 
-from catalog.models import Variante
+from catalog.models import Categorie, Collection, Variante, marche_actif
+from catalog.vitrine import compositions_a_lire
 from inventory import services
 from inventory.models import LotFournisseur, MouvementStock, TypeMouvement
 from operations.models import AuditEvent, journaliser
 from orders.models import Reservation, StatutReservation
 
+from . import indicateurs
 from .catalogue import permission
 from .commandes import PAR_PAGE, _parametres_sans_page
 from .formulaires import AjustementForm, ReceptionForm
+from .indicateurs import Periode, voit_montants
+from .pilotage import ETATS_STOCK, STOCK, alertes_stock, inventaire_kpis, repartition_stock
+from .pilotage import filtre as filtre_de_liens
 
-FILTRES = {
-    "rupture": Q(stock_physique__lte=F("stock_reserve")),
-    "bas": Q(stock_physique__gt=F("stock_reserve"), stock_physique__lte=F("stock_reserve") + F("seuil_alerte")),
-}
+FILTRES = {**STOCK, "alerte": STOCK["rupture"] | STOCK["bas"]}
+FILTRES_STOCK = ("filtre", "categorie", "collection", "q")
+ARTICLES_PAR_PAGE = 20
 
 
 @require_GET
 @permission("accounts.voir_stock")
 def stock(request):
+    """W04 Inventory Control : niveaux, valeur, alertes et liste filtrée ; aucune écriture sur cet écran."""
+    peut_ajuster = request.user.has_perm("accounts.ajuster_stock")
+    reference = request.GET.get("reference", "").strip()[:64]
+    if reference and peut_ajuster:  # « Enregistrer un mouvement » : la saisie motivée reste sur la page de la référence
+        return redirect("workshop:stock_variante", sku=get_object_or_404(Variante, sku=reference.upper()).sku)
     filtre = request.GET.get("filtre", "")
+    categorie = request.GET.get("categorie", "")
+    collection = request.GET.get("collection", "")
     recherche = request.GET.get("q", "").strip()[:60]
     qs = Variante.objects.select_related("produit", "produit__categorie").order_by("produit__nom", "ordre", "sku")
     if filtre in FILTRES:
         # Coffrets et Box n'ont pas de stock propre (calculé d'après leurs composants) : jamais en alerte.
         qs = qs.filter(FILTRES[filtre], actif=True, produit__nature="simple")
+    if categorie:
+        qs = qs.filter(produit__categorie__slug=categorie)
+    if collection:
+        qs = qs.filter(produit__collections__slug=collection)
     if recherche:
         qs = qs.filter(Q(sku__icontains=recherche) | Q(produit__nom__icontains=recherche))
+    page = Paginator(qs.prefetch_related("produit__images__media", compositions_a_lire()), ARTICLES_PAR_PAGE).get_page(
+        request.GET.get("page")
+    )
+    periode = Periode("7j")
+    niveaux = indicateurs.stock(periode)
+    alertes = niveaux["ruptures"] + niveaux["bas"]
+    vue = reverse("workshop:stock")
     return render(
         request,
         "workshop/stock/liste.html",
         {
             "actif": "stock",
-            "variantes": qs,
-            "filtre": filtre,
+            "kpis": inventaire_kpis(niveaux, periode, marche_actif(), voit_montants(request.user)),
+            "page": page,
+            "lignes": [{"v": v, "etat": ETATS_STOCK[v.etat_stock]} for v in page.object_list],
+            "onglets": [
+                {"titre": _("Inventaire"), "url": vue, "actif": filtre != "alerte"},
+                {"titre": _("Mouvements"), "url": reverse("workshop:stock_mouvements")},
+                {"titre": _("Réservations"), "url": reverse("workshop:stock_reservations")},
+                {"titre": _("Lots"), "url": reverse("workshop:stock_lots")},
+                {
+                    "titre": _("Alertes"),
+                    "url": f"{vue}?filtre=alerte",
+                    "actif": filtre == "alerte",
+                    "nombre": alertes,
+                },
+            ],
+            "filtres": [
+                filtre_de_liens(
+                    request,
+                    FILTRES_STOCK,
+                    "collection",
+                    _("Collection"),
+                    "e-calque",
+                    Collection.objects.exclude(statut="archive").order_by("nom").values_list("slug", "nom"),
+                    _("Toutes"),
+                ),
+                filtre_de_liens(
+                    request,
+                    FILTRES_STOCK,
+                    "filtre",
+                    _("Statut"),
+                    "i-etiquette",
+                    [("rupture", _("Rupture")), ("bas", _("Stock faible")), ("alerte", _("Toutes les alertes"))],
+                    _("Tous"),
+                ),
+                filtre_de_liens(
+                    request,
+                    FILTRES_STOCK,
+                    "categorie",
+                    _("Catégorie"),
+                    "w-cube",
+                    Categorie.objects.order_by("ordre", "nom").values_list("slug", "nom"),
+                    _("Toutes"),
+                ),
+            ],
+            "conserves": [(c, request.GET[c]) for c in FILTRES_STOCK if c != "q" and request.GET.get(c)],
+            "parametres": _parametres_sans_page(request),
             "recherche": recherche,
-            "peut_ajuster": request.user.has_perm("accounts.ajuster_stock"),
+            "repartition": repartition_stock(),
+            "alertes": alertes_stock(niveaux),
+            "peut_ajuster": peut_ajuster,
+            # Suggestions de saisie : les références que les filtres montrent, jamais d'autres.
+            "references": qs.values_list("sku", "produit__nom") if peut_ajuster else [],
         },
     )
 

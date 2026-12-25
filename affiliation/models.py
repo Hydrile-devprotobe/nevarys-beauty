@@ -269,6 +269,34 @@ class AnomalieAffiliation(models.Model):
         return f"Anomalie {self.type}"
 
 
+class SecondFacteurAffilie(models.Model):
+    """E02 V02 : application d'authentification (TOTP, RFC 6238) d'un affilié. La clé doit rester lisible par le
+    serveur pour vérifier les codes (comme les appareils TOTP du personnel) : elle n'est jamais affichée après
+    l'enrôlement ni journalisée. `cle_en_attente` reçoit la clé proposée tant qu'aucun code ne l'a confirmée."""
+
+    affilie = models.OneToOneField(Affilie, on_delete=models.CASCADE, related_name="second_facteur")
+    cle = models.CharField(max_length=40, blank=True)
+    cle_en_attente = models.CharField(max_length=40, blank=True)
+    confirme_le = models.DateTimeField(null=True, blank=True)
+    dernier_pas = models.BigIntegerField(default=0)  # anti-rejeu : dernière période de 30 s acceptée
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Second facteur affilié {self.affilie_id}"
+
+
+class CodeSecoursAffilie(models.Model):
+    """Code de secours à usage unique ; seule une empreinte HMAC est conservée."""
+
+    affilie = models.ForeignKey(Affilie, on_delete=models.CASCADE, related_name="codes_secours")
+    empreinte = models.CharField(max_length=64, unique=True)
+    utilise_le = models.DateTimeField(null=True, blank=True)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Code de secours {self.pk}"
+
+
 class LimiteAffilie(models.Model):
     """Compteur à fenêtre fixe, persistant en base : clé hachée, aucune donnée personnelle."""
 

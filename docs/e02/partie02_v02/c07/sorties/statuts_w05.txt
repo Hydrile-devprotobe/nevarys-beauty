@@ -1,0 +1,10 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:21 UTC, Chromium sans affichage, serveur local, données fictives
+$ timeout 500 node scripts/e02/visuel/statuts_w05.js NV-5DCW3M NV-5ZMNRG NV-D6KQNG NV-D59AZ7 NV-3FPHMK NV-7Q9WDU
+ok NV-5DCW3M Ouvrir la fiche / Contacter / Rembourser
+ok NV-5ZMNRG Ouvrir la fiche / Préparer / Contacter / Rembourser
+ok NV-D6KQNG Ouvrir la fiche / Contacter
+ok NV-D59AZ7 Ouvrir la fiche / Marquer expédiée / Contacter / Rembourser
+ok NV-3FPHMK Ouvrir la fiche / Contacter / Rembourser
+ok NV-7Q9WDU Ouvrir la fiche / Contacter
+24 relevés, 0 à revoir
+rc=0

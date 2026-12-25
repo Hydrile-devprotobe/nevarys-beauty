@@ -3,6 +3,7 @@
 {% block fil %}<a href="{% url 'workshop:tableau' %}">{% translate "Tableau de bord" %}</a> › {% translate "Réglages" %}{% endblock %}
 {% block contenu %}
 <div class="w-titre"><div><h1>{% translate "Réglages" %}</h1><p class="petit texte-sourdine">{% translate "Profil du marché, zones livrables et textes légaux. Les modifications passent par l’administration (historique conservé)." %}</p></div></div>
+{% if niveau %}{% include "workshop/nw/niveau.html" with niveau=niveau only %}{% endif %}
 {% if not marche %}<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="alerte" %}<div>{% translate "Aucun marché actif : BEAUTY et l’application ne peuvent rien vendre." %}</div></div>{% else %}
 <div class="disposition-deux">
   <section class="panneau" aria-labelledby="t-marche"><header><h2 id="t-marche">{% translate "Marché actif" %}</h2>{% if peut_modifier %}<a href="{% url 'admin:catalog_marche_change' marche.pk %}">{% translate "Modifier" %}</a>{% endif %}</header>

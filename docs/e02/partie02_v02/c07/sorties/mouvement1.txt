@@ -1,0 +1,13 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:22 UTC, Chromium sans affichage, serveur local, données fictives
+$ timeout 600 node scripts/e02/visuel/mouvement.js /tmp/claude-0/s/297079707891/scratchpad/v02/c07/final/mouvement1.json
+ok  profondeur 
+ok  toucher 
+ok  onglet_masque 
+ok  contenu_toujours_visible 
+ok  mouvement_reduit 
+ok  niveaux 
+ok  fenetres 
+ok  demandes_inversees 
+ok  aucun_faux_succes 
+ok  navigation 
+rc=0

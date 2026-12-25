@@ -29,6 +29,10 @@ L’application est branchée sur le socle Django, hôte BEAUTY : `EXPO_PUBLIC_A
 | `POST /checkouts` | JSON `country`, `currency`, `zoneId`, `operator`, `customer` (`name`, `phone`, `area`, `landmark`, `email`), `lines` (`sku`, `quantity`, `expectedUnitAmount`), `expectedAmount` et `acceptedTerms: true`. <br>En-tête `Idempotency-Key` de 8 à 100 caractères : l’application envoie un UUID créé par tentative et mémorisé avant l’envoi. <br>Réponses : `201` à la création ; `200` au rejeu de la même clé et des mêmes données (même commande, même jeton, aucun second paiement) ; `409` si le prix ou le stock a changé ; `422` si les coordonnées ou le quartier ne conviennent pas, si les conditions ne sont pas acceptées, ou si la clé est réutilisée avec d’autres données. <br>Le corps d’erreur porte `error`, `message` et `fields`. |
 | `GET /checkouts/{id}` | `Authorization: Bearer <token>`. Le jeton ne donne accès qu’à cette commande ; un autre jeton répond `404`. <br>Statut `pending`, `paid`, `failed`, `expired` ou `review`, vérifié auprès du prestataire à chaque lecture en attente. `fulfillment` vaut `preparing`, `shipped` ou `delivered`. <br>`delivery` donne la zone, le quartier, les frais, le délai, le transporteur et le numéro de suivi, sans nom ni téléphone. `paymentUrl` n’est présent que tant que le paiement peut reprendre. |
 
+### Navigation
+
+Cinq onglets : Accueil, Boutique, Univers, Sac, Mon espace. Le concierge s’ouvre depuis chaque écran ; PRIVILÈGE est dans Mon espace. Couleurs, tailles et durées viennent de `src/jetons.ts`, généré par `scripts/jetons/generer.py` : ne pas modifier ce fichier à la main.
+
 ### Comportement de l’application
 
 - **Prix et stock.** Le serveur recalcule montants et stock. Sur un `409`, l’application revient au panier, recharge le catalogue et affiche le message du serveur, par exemple « Le prix de Sérum Éclat a changé : 15 000 FCFA ». Une variante en rupture est affichée « Indisponible » et ne peut pas être ajoutée.

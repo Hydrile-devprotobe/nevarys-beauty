@@ -1,0 +1,11 @@
+[Unit]
+Description=NÉVARYS — expédition des journaux de transactions hors VM
+Wants=network-online.target
+After=docker.service network-online.target
+OnFailure=nevarys-alerte@%n.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/nevarys/compose.env
+ExecStart=/opt/nevarys/deploy/scripts/expedier-wal.sh
+TimeoutStartSec=10min

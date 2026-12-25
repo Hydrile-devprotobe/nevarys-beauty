@@ -158,10 +158,10 @@ class ListesCompletesTests(TestCase):
             self.passer(self.marche)
         client = connecte(LOGISTIQUE, "l@nevarys.test")
         page1 = client.get("/commandes/?file=attente").content.decode()
-        self.assertIn("Page 1 sur 2", page1)
+        self.assertIn("Page 1 sur 3", page1)  # E02-I : vingt commandes par page
         self.assertIn("?file=attente&amp;page=2", page1)
-        page2 = client.get("/commandes/?file=attente&page=2").content.decode()
-        self.assertIn("Page 2 sur 2", page2)
+        page3 = client.get("/commandes/?file=attente&page=3").content.decode()
+        self.assertIn("Page 3 sur 3", page3)
 
     def test_rapprochement_totaux_et_export_sur_toute_la_periode(self):
         from payments.tests.outils import prestataire_repond

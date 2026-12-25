@@ -1,11 +1,12 @@
-{% extends "storefront/base.html" %}{% load i18n medias catalogue %}
+{% extends "storefront/base.html" %}{% load static i18n medias catalogue %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nb-catalogue.css' %}">{% endblock %}
 {% block titre %}{{ produit.nom }} — {{ produit.categorie.nom }}{% endblock %}
 {% block description %}{{ produit.accroche|truncatechars:158 }}{% endblock %}
 {% block contenu %}
+{% translate "Boutique" as t_boutique %}{% url 'boutique' as u_boutique %}{% with u_cat=u_boutique|add:"?cat="|add:produit.categorie.slug %}{% include "nb/fil.html" with lien=u_boutique lien_nom=t_boutique lien2=u_cat lien2_nom=produit.categorie.nom ici=produit.nom %}{% endwith %}
 {% include "storefront/_fiche.html" %}
-{% include "reviews/_section.html" %}
-{% if associes %}<section class="b-section" aria-labelledby="titre-associes">
-  <div class="titre-section"><div><p class="surtitre">{{ produit.categorie.nom }}</p><h2 id="titre-associes" class="titre-edito t-l titre-trait">{% translate "Complétez votre rituel" %}</h2></div><a class="btn--lien" href="{% url 'boutique' %}?cat={{ produit.categorie.slug }}">{% translate "Tout voir" %} {% include "includes/icone.html" with nom="fleche" taille="s" %}</a></div>
-  <ul class="grille-produits">{% for p, raisons in associes %}{% include "storefront/_carte.html" %}{% endfor %}</ul>
+{% if associes %}<section class="nb-associes" aria-labelledby="titre-associes">
+  <div class="nb-section__tete"><h2 id="titre-associes" class="nb-h2">{% translate "Vous aimerez aussi" %}</h2>{% if collection_produit %}<a class="nv-lien" href="{% url 'collection' collection_produit.slug %}">{% blocktranslate with c=collection_produit.nom %}Voir la collection {{ c }}{% endblocktranslate %} {% include "includes/icone.html" with nom="fleche" taille="s" %}</a>{% else %}<a class="nv-lien" href="{% url 'boutique' %}?cat={{ produit.categorie.slug }}">{% blocktranslate with c=produit.categorie.nom %}Voir {{ c }}{% endblocktranslate %} {% include "includes/icone.html" with nom="fleche" taille="s" %}</a>{% endif %}</div>
+  <ul class="nb-grille nb-grille--quatre">{% for p, raisons in associes %}{% include "storefront/_carte.html" %}{% endfor %}</ul>
 </section>{% endif %}
 {% endblock %}

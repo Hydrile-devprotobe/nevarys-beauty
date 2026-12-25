@@ -4,7 +4,9 @@ export type DeepLink =
   | { screen: 'Product'; slug: string } | { screen: 'Collection'; slug: string } | { screen: 'Order'; reference: string }
   | { screen: 'Subscription'; id: number } | { screen: 'Box'; slug: string } | { screen: 'Coffret'; slug: string }
   | { screen: 'Promotions' } | { screen: 'Referral'; code?: string } | { screen: 'Shop' } | { screen: 'Loyalty' }
-  | { screen: 'Messages' } | { screen: 'Notifications' } | { screen: 'GiftCards' };
+  | { screen: 'Messages' } | { screen: 'Notifications' } | { screen: 'GiftCards' }
+  | { screen: 'Universe' } | { screen: 'Cart' } | { screen: 'Concierge' } | { screen: 'Account' } | { screen: 'Orders' }
+  | { screen: 'Articles' } | { screen: 'Article'; slug: string };
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,139}$/;
 const REFERENCE = /^[A-Za-z0-9-]{4,16}$/;
@@ -17,7 +19,8 @@ export function parseDeepLink(url: string, allowedHosts: string[] = []): DeepLin
     else if (parsed.protocol === 'https:' && allowedHosts.includes(parsed.hostname.toLowerCase()) && !parsed.username && !parsed.port) path = parsed.pathname;
     else return null;
   } catch { return null; }
-  const parts = path.split('/').filter(Boolean).map(p => decodeURIComponent(p));
+  let parts: string[];
+  try { parts = path.split('/').filter(Boolean).map(p => decodeURIComponent(p)); } catch { return null; } // « %E0%A4%A » : adresse mal formée
   const [a, b, c] = parts;
   const slug = (v?: string) => (v && SLUG.test(v) ? v : null);
   if (a === 'produit' || a === 'product') { const s = slug(b); return s ? { screen: 'Product', slug: s } : null; }
@@ -36,6 +39,12 @@ export function parseDeepLink(url: string, allowedHosts: string[] = []): DeepLin
   if (a === 'compte' && (b === 'messagerie' || b === 'messages')) return { screen: 'Messages' };
   if (a === 'compte' && b === 'notifications') return { screen: 'Notifications' };
   if (a === 'compte' && (b === 'cartes-cadeaux' || b === 'cartes')) return { screen: 'GiftCards' };
+  if (a === 'univers') return { screen: 'Universe' };
+  if (a === 'panier') return { screen: 'Cart' };
+  if (a === 'assistant') return { screen: 'Concierge' };
+  if (a === 'suivi') return { screen: 'Orders' };
+  if (a === 'conseils') { if (!b) return { screen: 'Articles' }; const s = slug(b); return s ? { screen: 'Article', slug: s } : null; }
+  if (a === 'compte' && !b) return { screen: 'Account' };
   return null;
 }
 

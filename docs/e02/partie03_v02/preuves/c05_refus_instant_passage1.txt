@@ -1,0 +1,109 @@
+— Base neuve, données fictives
+ Container nevarys-e02m-db-1 Running 
+ Volume nevarys-e02m_medias_public Creating 
+ Network nevarys-e02m_sortie Creating 
+ Volume nevarys-e02m_medias Creating 
+ Network nevarys-e02m_bordure Creating 
+ Volume nevarys-e02m_medias_public Created 
+ Volume nevarys-e02m_medias Created 
+ Network nevarys-e02m_sortie Created 
+ Network nevarys-e02m_bordure Created 
+ Container nevarys-e02m-db-1 Waiting 
+ Container nevarys-e02m-db-1 Healthy 
+ Container nevarys-e02m-web-run-b6529a222d3e Creating 
+ Container nevarys-e02m-web-run-b6529a222d3e Created 
+ Container nevarys-e02m-db-1 Running 
+ Container nevarys-e02m-db-1 Waiting 
+ Container nevarys-e02m-db-1 Healthy 
+ Container nevarys-e02m-web-run-c192b23eae74 Creating 
+ Container nevarys-e02m-web-run-c192b23eae74 Created 
+données fictives créées : 40 commandes, 20 ventes commissionnées, 1 retrait simulé, 1 compte client
+OK    archivage des journaux désactivé par défaut (off)
+— Sauvegarde chiffrée puis restauration isolée
+OK    sauvegarder.sh (chiffrée) (oui)
+      durée de sauvegarde : 1101 ms
+OK    aucun export en clair hors de la VM (0)
+OK    aucune donnée lisible dans l'export (0)
+OK    contrôle d'âge accepte l'export chiffré (oui)
+OK    restaurer.sh (déchiffre, vérifie, restaure) (oui)
+      durée de restauration : 5672 ms
+OK    restaurer.sh ne laisse aucun export déchiffré (0)
+OK    empreinte : nombre de tables et séquences comparées (plus de 100)
+OK    base restaurée identique à la source (lignes et séquences) (0)
+      lignes commissions_ligneecriture|85
+      lignes operations_auditevent|53
+      lignes orders_commande|60
+      lignes retraits_demanderetrait|1
+OK    base restaurée : modifier un événement d'audit (refusé)
+OK    base restaurée : supprimer un événement d'audit (refusé)
+OK    base restaurée : modifier une écriture du grand livre (refusé)
+— Application sur la base restaurée (réseau isolé)
+      OK    localhost/healthz -> 200 (attendu 200)
+      OK    localhost/readyz -> 200 (attendu 200)
+      OK    boutique.e02.test/ -> 200 (attendu 200)
+      OK    boutique.e02.test/boutique/ -> 200 (attendu 200)
+      OK    boutique.e02.test/produit/serum-test/ -> 200 (attendu 200)
+      OK    boutique.e02.test/compte/connexion/ -> 200 (attendu 200)
+      OK    atelier.e02.test/comptes/connexion/ -> 200 (attendu 200)
+      OK    atelier.e02.test/ -> 302 (attendu 302)
+OK    parcours HTTP essentiels (oui)
+OK    nouvelle commande payée (simulé) sur la base restaurée (paye)
+OK    invariants financiers sur la base restaurée (écarts : 0)
+— Incident : secret applicatif compromis (rotation)
+OK    session cliente ouverte (200)
+OK    après rotation : l'ancienne session est refusée (302)
+OK    après rotation : application prête (200)
+      rotation appliquée en 8 s
+— Incident : base indisponible
+OK    /readyz signale la base absente (503)
+OK    etat-vm.sh écrit une alerte (oui)
+OK    reprise après redémarrage de la base (200)
+      reprise en 1 s
+— Incident : données altérées (compte compromis ou rançongiciel)
+OK    sauvegarde avant incident (oui)
+OK    altération détectée par le contrôle des invariants (écarts : 3)
+      détection en 8928 ms après lancement du contrôle
+      remise en état (procédure RUNBOOK) en 2447 ms
+OK    base remise à l'identique (0)
+— Alerte d'expédition des journaux
+OK    archivage-wal.sh activer (oui)
+OK    expedier-wal.sh (oui)
+OK    expédition récente : pas d'alerte (non)
+OK    aucune expédition depuis 40 min : alerte (oui)
+OK    archivage-wal.sh desactiver (oui)
+OK    archivage désactivé : plus d'alerte (non)
+— Alertes de sauvegarde
+OK    sauvegarde de plus de 26 h : contrôle en échec (non)
+OK    message d'échec explicite (oui)
+OK    clé de chiffrement illisible : la sauvegarde échoue (non)
+OK    aucun export en clair après cet échec (VM comprise) (0)
+— Restauration à un instant : archivage activé, destruction de la base après 860 s
+OK    archivage-wal.sh activer (oui)
+OK    archivage actif (on)
+OK    application prête avec l'archivage (200)
+OK    sauvegarder-base.sh (chiffrée) (oui)
+OK    commande payée à 41 s (commande payée)
+OK    commande payée à 256 s (commande payée)
+OK    expedier-wal.sh à 270 s (oui)
+      journaux expédiés : 4
+OK    commande payée à 553 s (commande payée)
+OK    expedier-wal.sh à 570 s (oui)
+      journaux expédiés : 1
+OK    commande payée à 809 s (commande payée)
+      base détruite après 84 marqueurs et 4 commandes
+OK    journaux expédiés chiffrés (oui)
+OK    aucun journal en clair hors de la VM (0)
+      restauration et contrôle des invariants en 5004 ms
+OK    restaurer-instant.sh ne laisse aucun fichier déchiffré (0)
+      marqueurs retrouvés : 30 / 84 ; perte mesurée : 561 s
+OK    perte de données ≤ 15 min (oui)
+OK    invariants financiers après sinistre (écarts : 0)
+      restauration et contrôle des invariants en 5093 ms
+OK    instant 1 : marqueurs et commandes d'alors (11|61)
+OK    instant 1 : aucun marqueur postérieur (0)
+OK    instant 1 : invariants financiers (écarts : 0)
+2026-12-25 15:08:47.158 UTC [1] LOG:  terminating any other active server processes
+2026-12-25 15:08:47.158 UTC [1] LOG:  shutting down due to startup process failure
+2026-12-25 15:08:47.160 UTC [1] LOG:  database system is shut down
+2026-12-25T15:08:48Z [nevarys] ÉCHEC : instant demandé postérieur au dernier journal disponible : restauration refusée (choisir un instant antérieur)
+2026-12-25T15:08:48Z [nevarys] environnement isolé « nevarys-instant-20261225150845 » effacé (restauration non aboutie).

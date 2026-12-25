@@ -1,0 +1,20 @@
+/* NÉVARYS — polices d'origine (OFL) : Manrope, NV Affiche (sous-ensemble renommé de Playfair Display, nom réservé par
+   sa licence), Cormorant Garamond. Pour la connexion et les pages autonomes (erreurs, paiement simulé, catalogue des
+   composants) ; les autres les reçoivent avec nv-espaces.css ou nb.css (R-157 : une famille arrive d'un seul bloc). */
+/* polices:debut — généré par scripts/e02/polices/generer.py */
+@font-face{font-family:"Manrope";src:url("../fonts/manrope-latin-wght.woff2");font-weight:200 800;font-display:swap;unicode-range:U+0-202E,U+2030-2317,U+2319-10FFFF}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght.woff2");font-weight:400;font-display:optional}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght.woff2");font-weight:500;font-display:optional}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght.woff2");font-weight:501 900;font-display:optional}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght-italic.woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght-italic.woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght-italic.woff2");font-weight:501 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-300-normal.woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-400-normal.woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-400-italic.woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-500-normal.woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-500-italic.woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-600-normal.woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-600-italic.woff2");font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-700-normal.woff2");font-weight:700;font-display:swap}
+/* polices:fin */

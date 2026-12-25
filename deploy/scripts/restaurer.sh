@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Restauration d'un export PostgreSQL dans un environnement ISOLÉ, chronométrée.
 #
-#   restaurer.sh <fichier .dump | gs://…/nevarys-AAAAMMJJTHHMMSSZ.dump> [--image IMAGE]
+#   restaurer.sh <fichier .dump[.gpg] | gs://…/nevarys-AAAAMMJJTHHMMSSZ.dump[.gpg]> [--image IMAGE]
 #
 # L'environnement isolé (projet Compose « nevarys-restauration ») comprend une
 # base neuve sur un réseau interne sans accès extérieur, puis une vérification
@@ -27,6 +27,18 @@ done
 # Environnement neuf à chaque essai (nom unique) : jamais de restauration dans une base existante.
 PROJET="nevarys-restauration-$(date -u +%Y%m%d%H%M%S)"
 TRAVAIL="$(mktemp -d)"
+# L'export est déchiffré dans TRAVAIL : jamais de copie en clair après le script. L'environnement isolé (qui contient
+# la base) n'est gardé qu'en cas de réussite ; « cree » évite d'effacer des ressources d'un autre essai.
+cree=non; reussite=non
+nettoyer() {
+  rm -rf "$TRAVAIL"
+  [[ "$cree" == oui && "$reussite" != oui ]] || return 0
+  docker rm -f "${PROJET}-db" >/dev/null 2>&1 || true
+  docker volume rm "${PROJET}_pgdata" >/dev/null 2>&1 || true
+  docker network rm "${PROJET}_isole" >/dev/null 2>&1 || true
+  journal "environnement isolé « ${PROJET} » effacé (restauration non aboutie)."
+}
+trap nettoyer EXIT
 debut=$(date +%s)
 etape() { journal "[$(( $(date +%s) - debut )) s] $*"; }
 
@@ -43,15 +55,20 @@ if [[ -f "$DUMP.json" ]]; then
 else
   etape "export récupéré (sans manifeste : empreinte non vérifiée)"
 fi
+if [[ "$DUMP" == *.gpg ]]; then
+  DUMP="$(dechiffrer "$DUMP")"
+  etape "export déchiffré"
+fi
 
 # 2. Base isolée.
-docker network create --internal "${PROJET}_isole" >/dev/null 2>&1 || true
 docker volume inspect "${PROJET}_pgdata" >/dev/null 2>&1 && echec "volume ${PROJET}_pgdata déjà présent"
+cree=oui
+docker network create --internal "${PROJET}_isole" >/dev/null 2>&1 || true
 docker volume create "${PROJET}_pgdata" >/dev/null
 MDP="$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
 docker run -d --name "${PROJET}-db" --network "${PROJET}_isole" -v "${PROJET}_pgdata:/var/lib/postgresql/data" \
   -e POSTGRES_DB=nevarys -e POSTGRES_USER=nevarys -e POSTGRES_PASSWORD="$MDP" \
-  "${POSTGRES_IMAGE:-postgres:17-alpine}" >/dev/null
+  "${POSTGRES_IMAGE:-postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325}" >/dev/null
 until docker exec "${PROJET}-db" pg_isready -U nevarys -d nevarys >/dev/null 2>&1; do sleep 1; done
 etape "base isolée prête"
 
@@ -63,6 +80,8 @@ etape "pg_restore terminé"
 cat > "$TRAVAIL/verif.env" <<ENV
 NEVARYS_ENV=recette
 DJANGO_SECRET_KEY=$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 60)
+NEVARYS_CLE_LIMITES=$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 60)
+NEVARYS_PROXIES_APPROUVES=127.0.0.1
 NEVARYS_BEAUTY_HOST=boutique.restauration.nevarys.cm
 NEVARYS_WORKSHOP_HOST=atelier.restauration.nevarys.cm
 DATABASE_URL=postgres://nevarys:${MDP}@${PROJET}-db:5432/nevarys
@@ -83,6 +102,7 @@ print(\"stock réservé total :\", sum(Variante.objects.values_list(\"stock_rese
 print(\"journal d’audit :\", AuditEvent.objects.count(), \"événements\")
 "'
 etape "vérification applicative terminée"
+reussite=oui
 duree=$(( $(date +%s) - debut ))
 journal "RESTAURATION ISOLÉE RÉUSSIE en ${duree} s (environnement « ${PROJET} » conservé pour inspection)."
 journal "Arrêt et effacement de l'environnement isolé, après inspection :"

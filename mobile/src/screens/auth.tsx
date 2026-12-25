@@ -1,7 +1,8 @@
 // Authentification : connexion, inscription, code à 6 chiffres (OTP e-mail), mot de passe oublié et réinitialisation.
 import { useEffect, useRef, useState } from 'react';
-import { Linking, Switch, View } from 'react-native';
+import { Linking } from 'react-native';
 import { errorMessage, fieldErrors } from '../errors';
+import { delais } from '../delais';
 import { emailValide, MOT_DE_PASSE_MIN, motDePasseAcceptable, phoneE164 } from '../format';
 import { ApiError } from '../http';
 import { useCompleteAuth } from '../navigation/auth';
@@ -10,7 +11,7 @@ import { deviceLabel, useSession } from '../state/session';
 import { termsUrl } from '../config';
 import { Action, colors } from '../theme';
 import { useToast } from '../ui/feedback';
-import { Card, Field, Screen, T } from '../ui/kit';
+import { Bascule, Card, Field, Screen, T } from '../ui/kit';
 
 function Notice({ text }: { text: string }) {
   return <Card style={{ borderColor: colors.error }}><T color={colors.error} accessibilityLiveRegion="polite">{text}</T></Card>;
@@ -94,16 +95,8 @@ export function RegisterScreen({ navigation, route }: Props<'Register'>) {
     <Field label="Mot de passe" value={form.password} onChangeText={set('password')} secret textContentType="newPassword" autoComplete="new-password"
       hint={`Au moins ${MOT_DE_PASSE_MIN} caractères.`} error={errors.password} />
     <Card>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Switch accessibilityLabel="Recevoir les actualités et offres par e-mail" value={newsletter} onValueChange={setNewsletter}
-          trackColor={{ true: colors.gold, false: colors.surface3 }} thumbColor={colors.text} />
-        <T style={{ flex: 1 }}>Recevoir les actualités et offres par e-mail (facultatif).</T>
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Switch accessibilityLabel="Accepter les conditions de vente" value={terms} onValueChange={setTerms}
-          trackColor={{ true: colors.gold, false: colors.surface3 }} thumbColor={colors.text} />
-        <T style={{ flex: 1 }}>J’accepte les conditions de vente et la politique de confidentialité.</T>
-      </View>
+      <Bascule label="Recevoir les actualités et offres par e-mail (facultatif)." value={newsletter} onChange={setNewsletter} />
+      <Bascule label="J’accepte les conditions de vente et la politique de confidentialité." value={terms} onChange={setTerms} />
       {errors.terms ? <T v="small" color={colors.error}>{errors.terms}</T> : null}
       {termsUrl ? <Action quiet onPress={() => void Linking.openURL(termsUrl as string)}>Lire les conditions</Action> : null}
     </Card>
@@ -123,7 +116,7 @@ export function VerifyScreen({ route }: Props<'Verify'>) {
 
   useEffect(() => {
     if (wait <= 0) return;
-    const t = setTimeout(() => setWait(w => w - 1), 1000);
+    const t = setTimeout(() => setWait(w => w - 1), delais.seconde);
     return () => clearTimeout(t);
   }, [wait]);
 
@@ -145,7 +138,7 @@ export function VerifyScreen({ route }: Props<'Verify'>) {
     <T>Nous avons envoyé un code à 6 chiffres à {email}. Il reste valable quelques minutes.</T>
     {error ? <Notice text={error} /> : null}
     <Field label="Code de vérification" value={code} onChangeText={t => { const c = t.replace(/\D/g, '').slice(0, 6); setCode(c); if (c.length === 6) void verify(c); }}
-      keyboardType="number-pad" inputMode="numeric" autoComplete="sms-otp" textContentType="oneTimeCode" maxLength={6} autoFocus />
+      keyboardType="number-pad" inputMode="numeric" autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={6} autoFocus />
     <Action quiet disabled={wait > 0} onPress={() => void resend()}>{wait > 0 ? `Renvoyer le code (${wait} s)` : 'Renvoyer le code'}</Action>
   </Screen>;
 }
@@ -190,7 +183,7 @@ export function ResetScreen({ navigation, route }: Props<'Reset'>) {
     <T v="h1" header>Nouveau mot de passe</T>
     <T>Saisissez le code reçu à {route.params.email} puis votre nouveau mot de passe.</T>
     {error ? <Notice text={error} /> : null}
-    <Field label="Code de vérification" value={code} onChangeText={t => setCode(t.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" inputMode="numeric" autoComplete="sms-otp" textContentType="oneTimeCode" maxLength={6} />
+    <Field label="Code de vérification" value={code} onChangeText={t => setCode(t.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" inputMode="numeric" autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={6} />
     <Field label="Nouveau mot de passe" value={password} onChangeText={setPassword} secret textContentType="newPassword" autoComplete="new-password" hint={`Au moins ${MOT_DE_PASSE_MIN} caractères.`} />
   </Screen>;
 }

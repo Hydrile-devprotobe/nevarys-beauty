@@ -5,6 +5,9 @@
 @media (max-width: 899px) {
   .w-lateral .w-menu[data-replie="true"] { display: block; }
 }
+@media (max-width: 1100px) {
+  .nv-lat .nv-menu[data-replie="true"] { display: grid; }
+}
 [data-menu-bascule] { display: none !important; }
 /* Sans JavaScript : filtres toujours visibles, aucun bouton de panneau inopérant. */
 .panneau-mobile { display: grid !important; position: static !important; }

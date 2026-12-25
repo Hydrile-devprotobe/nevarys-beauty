@@ -1,6 +1,10 @@
 Polices embarquées (toutes SIL Open Font License 1.1, auto-hébergées, aucun CDN) :
 - Manrope (interface) : voir LICENCE-manrope.txt — paquet @fontsource-variable/manrope.
 - Playfair Display (titres) : voir LICENCE-playfair-display.txt — paquet @fontsource-variable/playfair-display.
+- Fichiers nv-*.woff2 : versions modifiées (sous-ensembles) de Manrope, Playfair Display et Cormorant Garamond,
+  sous la même licence OFL 1.1 et les mêmes mentions de copyright (conservées dans chaque fichier). « Playfair
+  Display » étant un nom réservé, ses sous-ensembles portent un autre nom (interne NVA ou NVT). Construction :
+  scripts/e02/polices/generer.py ; empreintes : EMPREINTES_POLICES.csv. Les originaux ne sont pas modifiés.
 - Inter (variable, sous-ensemble latin) : utilisée uniquement pour dessiner les visuels de démonstration
   (nevarys_seed_demo) ; fichier issu des paquets Fontsource 5.3.0. Licence ci-dessous.
 

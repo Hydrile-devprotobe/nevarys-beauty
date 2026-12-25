@@ -1,0 +1,40 @@
+combinaisons 10 ; écrans-combinaisons 240 ; passages 720
+non conformes 0 ; bloqués 0
+
+## Poids : pire passage (Kio) et marge sous le budget
+polices  defaut pire 59.916015625 (B01, poids) seuil 60 marge 0.08
+polices  quiet  pire 59.87890625 (B01, severe) seuil 60 marge 0.12
+css      defaut pire 34.568359375 (W08, poids) seuil 35 marge 0.43
+css      quiet  pire 34.5791015625 (W08, poids) seuil 35 marge 0.42
+js       defaut pire 19.0546875 (B01, poids) seuil 40 marge 20.95
+js       quiet  pire 19.0546875 (B01, poids) seuil 40 marge 20.95
+total    defaut pire 177.634765625 (W03, sanscache) seuil 300 marge 122.37
+total    quiet  pire 177.634765625 (W03, sanscache) seuil 300 marge 122.37
+
+## Écrans les plus proches des budgets (poids, pire de chaque thème)
+polices defaut B01 59.916015625 ; A02 48.208984375 ; W06 48.203125 ; A04 48.1982421875
+polices quiet B01 59.7802734375 ; W04 48.1865234375 ; A01 48.185546875 ; W02 48.1806640625
+css defaut W08 34.568359375 ; W05 34.4091796875 ; W03 34.3056640625 ; W07 34.1630859375
+css quiet W08 34.5791015625 ; W05 34.419921875 ; W03 34.31640625 ; W07 34.173828125
+
+## Transfert total après défilement et chargements tardifs (mode poids)
+defaut écrans > 300 Kio : 9 ; maximum 642.7294921875 B09 ; tardives max 239.708984375 Kio
+   écart de transfert avec la V01 : min (-0.4, 'B05') max (0.7, 'W01')
+quiet écrans > 300 Kio : 9 ; maximum 654.3447265625 B09 ; tardives max 239.7080078125 Kio
+   écart de transfert avec la V01 : min (-0.3, 'B05') max (0.6, 'W01')
+
+## Temps (ms) par mode : médiane des médianes, pire médiane, pire passage ; V01 entre crochets
+defaut severe lcp med 2620.0 pire-med 3464 (A01) pire 3524 (A01) [V01 2640.0 / 3524 / 3580] | cls med 0.008239730394848599 pire-med 0.02275591615932542 (A05) pire 0.03089338974568829 (A05) [V01 0.0066500000000000005 / 0.0228 / 0.0309] | tbt med 0.0 pire-med 5 (B10) pire 8 (B10) [V01 0.0 / 4 / 4]
+defaut chaud lcp med 620.0 pire-med 828 (B03) pire 856 (B03) [V01 600.0 / 796 / 896] | cls med 0.008655858312902179 pire-med 0.019922797164576324 (A06) pire 0.019922797164576324 (A06) [V01 0.00865 / 0.0199 / 0.0199] | tbt med 0.0 pire-med 13 (W03) pire 74 (W08) [V01 0.0 / 16 / 54]
+defaut sanscache lcp med 2576.0 pire-med 3492 (A01) pire 3500 (A01) [V01 2550.0 / 3536 / 3576] | cls med 0.007945475586346389 pire-med 0.02275591615932542 (A05) pire 0.03089338974568829 (A05) [V01 0.0027 / 0.0309 / 0.0309] | tbt med 0.0 pire-med 0 (W08) pire 0 (W08) [V01 0.0 / 0 / 0]
+defaut tbt lcp med 400.0 pire-med 600 (B07) pire 620 (B07) [V01 406.0 / 564 / 584] | cls med 0.0007973416220443679 pire-med 0.01922911312526242 (B03) pire 0.019883319986018503 (B03) [V01 0.0005499999999999999 / 0.0192 / 0.0192] | tbt med 0.0 pire-med 0 (W08) pire 15 (W08) [V01 0.0 / 0 / 15]
+quiet severe lcp med 2630.0 pire-med 3460 (A01) pire 3516 (A01) [V01 2640.0 / 3580 / 3668] | cls med 0.008355539974221327 pire-med 0.03089338974568829 (A05) pire 0.03089338974568829 (A05) [V01 0.0066500000000000005 / 0.0309 / 0.0309] | tbt med 0.0 pire-med 0 (W08) pire 0 (W08) [V01 0.0 / 7 / 9]
+quiet chaud lcp med 592.0 pire-med 728 (B03) pire 732 (B03) [V01 608.0 / 724 / 2564] | cls med 0.009164578196748407 pire-med 0.019922797164576324 (A06) pire 0.019922797164576324 (A06) [V01 0.00865 / 0.0199 / 0.0199] | tbt med 0.0 pire-med 27 (W08) pire 29 (W08) [V01 0.0 / 15 / 33]
+quiet sanscache lcp med 2574.0 pire-med 3492 (A01) pire 3496 (A01) [V01 2576.0 / 3524 / 3664] | cls med 0.008239730394848599 pire-med 0.02275591615932542 (A05) pire 0.03089338974568829 (A05) [V01 0.0019000000000000002 / 0.0309 / 0.0309] | tbt med 0.0 pire-med 0 (W08) pire 0 (W08) [V01 0.0 / 0 / 0]
+quiet tbt lcp med 366.0 pire-med 516 (B03) pire 560 (B07) [V01 390.0 / 556 / 604] | cls med 0.0005264975852244978 pire-med 0.01877100255435235 (B03) pire 0.01877100255435235 (B03) [V01 0.0005 / 0.0188 / 0.0188] | tbt med 0.0 pire-med 0 (W08) pire 50 (B10) [V01 0.0 / 0 / 69]
+
+## Passages lents et dépassements stricts
+defaut passages LCP > 2,5 s : 88 sur 360 [(3524, 'A01', 'severe'), (3500, 'A01', 'sanscache'), (3492, 'A01', 'sanscache'), (3464, 'A01', 'severe'), (3436, 'A01', 'severe'), (3348, 'W01', 'severe')]
+defaut LCP max (3524, 'A01') severe ; CLS max (0.03089338974568829, 'A05') ; TBT max (74, 'W08')
+quiet passages LCP > 2,5 s : 94 sur 360 [(3516, 'A01', 'severe'), (3496, 'A01', 'sanscache'), (3492, 'A01', 'sanscache'), (3460, 'A01', 'severe'), (3460, 'A01', 'sanscache'), (3432, 'A01', 'severe')]
+quiet LCP max (3516, 'A01') severe ; CLS max (0.03089338974568829, 'A05') ; TBT max (50, 'B10')

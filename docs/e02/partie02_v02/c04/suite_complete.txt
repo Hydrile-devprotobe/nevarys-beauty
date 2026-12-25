@@ -1,0 +1,32 @@
+suite complète locale sur e55f3ee (PostgreSQL 17, 7 lots)
+Found 113 test(s).
+Ran 113 tests in 597.224s
+OK (skipped=1)
+rc=0
+Found 167 test(s).
+Ran 167 tests in 421.780s
+OK
+rc=0
+Found 219 test(s).
+Ran 219 tests in 140.269s
+OK
+rc=0
+Found 317 test(s).
+Ran 317 tests in 541.925s
+OK
+rc=0
+Found 327 test(s).
+Ran 327 tests in 541.710s
+OK
+rc=0
+Found 281 test(s).
+Ran 281 tests in 133.432s
+OK
+rc=0
+Found 557 test(s).
+Ran 557 tests in 527.141s
+OK
+rc=0
+TOTAL                                                             23719   1576    93%
+cov rc=0
+FIN

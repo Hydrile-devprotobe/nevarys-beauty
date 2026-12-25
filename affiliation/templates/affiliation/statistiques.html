@@ -1,22 +1,18 @@
 {% extends "affiliation/_base_espace.html" %}{% load i18n %}
-{% block titre %}{% translate "Mes statistiques" %}{% endblock %}
+{% block titre %}{% translate "Mes performances" %}{% endblock %}
+{% block classe %}na-performances{% endblock %}
+{% block ouverture %}<header class="nv-ouverture na-ouverture"><div class="nv-bonjour na-bonjour"><p>{% translate "Performances" %}</p><p>{% translate "Vos ventes attribuées, sans aucune information sur les clients." %}</p></div><h1 class="nv-entete na-titre">{% translate "Mes statistiques" %}</h1></header>{% endblock %}
 {% block espace %}
-<h1 class="titre-edito t-xl marge-haut">{% translate "Mes statistiques" %}</h1>
-<p class="petit">{% translate "Chiffres agrégés de vos propres ventes attribuées. Aucune information sur les clients n’est jamais affichée." %}</p>
 {% if vide %}
-<div class="carte pile"><p>{% translate "Aucune vente attribuée pour le moment." %}</p>{% if not capture_active %}<p class="petit">{% translate "Le suivi des liens n’est pas encore activé pendant le pilote : ce compteur reste à zéro." %}</p>{% endif %}<p><a class="btn" href="{% url 'affilie_liens' %}">{% translate "Voir mes liens" %}</a></p></div>
+<section class="nv-panneau na-etroit" aria-labelledby="t-vide"><div class="nv-etat"><svg class="ico-nv" aria-hidden="true"><use href="#e-courbe"/></svg><strong id="t-vide">{% translate "Aucune vente attribuée pour le moment." %}</strong><span>{% if not capture_active %}{% translate "Le suivi des liens n’est pas encore activé pendant le pilote : ce compteur reste à zéro." %}{% else %}{% translate "Une réservation ou une commande passée depuis l’un de vos liens apparaîtra ici." %}{% endif %}</span><a class="nv-btn" href="{% url 'affilie_liens' %}">{% translate "Voir mes liens" %}</a></div></section>
 {% else %}
-<dl class="carte pile">
-  <div><dt>{% translate "Réservations reçues (demandes de réservation attribuées à vos liens)" %}</dt><dd class="num">{{ stats.demandes }}</dd></div>
-  <div><dt>{% translate "Commandes liées (réservations transformées en commande, ou commandes directes)" %}</dt><dd class="num">{{ stats.commandes }}</dd></div>
-  {% if detail %}
-  <div><dt>{% translate "Réservations en cours" %}</dt><dd class="num">{{ stats.actives }}</dd></div>
-  <div><dt>{% translate "Réservations converties en commande" %}</dt><dd class="num">{{ stats.converties }}</dd></div>
-  <div><dt>{% translate "Réservations terminées sans commande (annulées ou expirées)" %}</dt><dd class="num">{{ stats.terminees }}</dd></div>
-  <div><dt>{% translate "Commandes livrées (« livrée » ne signifie pas « payée »)" %}</dt><dd class="num">{{ stats.livrees }}</dd></div>
-  {% endif %}
-</dl>
-{% if not detail %}<p class="petit">{% blocktranslate with seuil=seuil %}Le détail par étape s’affiche à partir de {{ seuil }} ventes attribuées, pour ne pas révéler le sort d’une personne en particulier.{% endblocktranslate %}</p>{% endif %}
+<ul class="na-etats" aria-label="{% translate 'Vos chiffres' %}">
+  <li class="nv-tuile nv-tuile--phare"><svg class="ico-nv" aria-hidden="true"><use href="#i-calendrier"/></svg><span class="nv-tuile__nom">{% translate "Réservations reçues" %}</span><strong class="nv-tuile__valeur">{{ stats.demandes }}</strong><span class="nv-tuile__note">{% translate "demandes de réservation attribuées à vos liens" %}</span></li>
+  <li class="nv-tuile" data-ton="magenta"><svg class="ico-nv" aria-hidden="true"><use href="#i-panier"/></svg><span class="nv-tuile__nom">{% translate "Commandes liées" %}</span><strong class="nv-tuile__valeur">{{ stats.commandes }}</strong><span class="nv-tuile__note">{% translate "réservations transformées en commande, ou commandes directes" %}</span></li>
+  {% if detail %}<li class="nv-tuile" data-ton="bleu"><svg class="ico-nv" aria-hidden="true"><use href="#i-camion"/></svg><span class="nv-tuile__nom">{% translate "Commandes livrées" %}</span><strong class="nv-tuile__valeur">{{ stats.livrees }}</strong><span class="nv-tuile__note">{% translate "« livrée » ne signifie pas « payée »" %}</span></li>{% endif %}
+</ul>
+{% if detail %}<section class="nv-panneau na-repartition na-etroit" aria-labelledby="t-repartition"><h2 class="nv-titre" id="t-repartition">{% translate "Ventes attribuées par étape" %}</h2>{% include "nv/anneau.html" with anneau=repartition unite=_("Ventes") %}<p class="nv-petit nv-discret na-note">{% translate "En cours : réservations à traiter. Converties : réservations devenues des commandes. Directes : commandes passées sans réservation. Sans suite : réservations annulées ou expirées." %}</p></section>
+{% else %}<p class="nv-avis"><svg class="ico-nv" aria-hidden="true"><use href="#i-cadenas"/></svg><span>{% blocktranslate with seuil=seuil %}Le détail par étape s’affiche à partir de {{ seuil }} ventes attribuées, pour ne pas révéler le sort d’une personne en particulier.{% endblocktranslate %}</span></p>{% endif %}
 {% endif %}
-<div class="avis avis--info" role="note">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Aucune commission n’est calculée : les conditions de rémunération ne sont pas encore décidées." %}</div></div>
+<p class="nv-avis"><svg class="ico-nv" aria-hidden="true"><use href="#i-info"/></svg><span>{% if commissions.visible %}{% translate "Les commissions sont une simulation : les conditions de rémunération ne sont pas encore décidées." %} <a href="{% url 'affilie_commissions' %}">{% translate "Voir mes commissions" %}</a>{% else %}{% translate "Aucune commission n’est calculée : les conditions de rémunération ne sont pas encore décidées." %}{% endif %}</span></p>
 {% endblock %}

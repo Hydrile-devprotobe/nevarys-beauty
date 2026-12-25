@@ -1,0 +1,19 @@
+{% extends "storefront/base.html" %}{% load static i18n medias %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nb-parcours.css' %}">{% endblock %}
+{% block titre %}{% translate "Univers" %}{% endblock %}
+{% block description %}{% translate "Collections, coffrets, Box, cartes cadeaux, promotions et conseils NÉVARYS." %}{% endblock %}
+{% block contenu %}
+{% translate "Univers" as t_univers %}
+<div class="nb-ouverture nb-ouverture--simple">{% include "nb/fil.html" with ici=t_univers %}<h1 class="nb-titre">{% translate "Univers" %}</h1><p class="nb-sous"><span>{% translate "Collections" %}</span><span>{% translate "Coffrets" %}</span><span>{% translate "Box" %}</span><span>{% translate "Conseils" %}</span></p><div class="nb-ouverture__portrait" aria-hidden="true"></div></div>
+{% if collections %}<section aria-labelledby="t-coll"><div class="nb-section__tete"><h2 id="t-coll" class="nb-h2">{% translate "Collections" %}</h2><a class="nv-lien" href="{% url 'collections' %}">{% translate "Toutes les collections" %} <svg class="ico-nv" aria-hidden="true"><use href="#n-fleche"/></svg></a></div>
+  {% include "nb/collections.html" %}</section>{% endif %}
+<section aria-labelledby="t-offrir"><h2 id="t-offrir" class="nb-h2">{% translate "Offrir et découvrir" %}</h2>
+  <ul class="nb-univers__tuiles">
+    <li><a href="{% url 'coffrets' %}"><svg class="ico-nv" aria-hidden="true"><use href="#n-cadeau"/></svg><b>{% translate "Coffrets" %}</b><span>{% if nb_coffrets %}{% blocktranslate count n=nb_coffrets %}{{ n }} coffret en vente{% plural %}{{ n }} coffrets en vente{% endblocktranslate %}{% else %}{% translate "Aucun coffret en vente pour le moment" %}{% endif %}</span></a></li>
+    <li><a href="{% url 'box_liste' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-boite"/></svg><b>{% translate "Box et abonnement" %}</b><span>{% if nb_box %}{% blocktranslate count n=nb_box %}{{ n }} Box en vente{% plural %}{{ n }} Box en vente{% endblocktranslate %}{% else %}{% translate "Aucune Box en vente pour le moment" %}{% endif %}</span></a></li>
+    <li><a href="{% url 'cartes_cadeaux' %}"><svg class="ico-nv" aria-hidden="true"><use href="#n-couronne"/></svg><b>{% translate "Cartes cadeaux" %}</b><span>{% translate "À offrir par code, utilisable au panier" %}</span></a></li>
+    <li><a href="{% url 'promotions' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-etiquette"/></svg><b>{% translate "Promotions" %}</b><span>{% if nb_promotions %}{% blocktranslate count n=nb_promotions %}{{ n }} offre en cours{% plural %}{{ n }} offres en cours{% endblocktranslate %}{% else %}{% translate "Aucune offre en cours" %}{% endif %}</span></a></li>
+    <li><a href="{% url 'conseils' %}"><svg class="ico-nv" aria-hidden="true"><use href="#n-lotus"/></svg><b>{% translate "Conseils" %}</b><span>{% if nb_conseils %}{% blocktranslate count n=nb_conseils %}{{ n }} article à lire{% plural %}{{ n }} articles à lire{% endblocktranslate %}{% else %}{% translate "Articles à venir" %}{% endif %}</span></a></li>
+    <li><a href="{% url 'a_propos' %}"><svg class="ico-nv" aria-hidden="true"><use href="#n-diamant"/></svg><b>{% translate "À propos" %}</b><span>{% translate "La maison NÉVARYS" %}</span></a></li>
+  </ul></section>
+{% endblock %}

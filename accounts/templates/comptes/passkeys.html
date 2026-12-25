@@ -1,0 +1,12 @@
+{% extends "comptes/base.html" %}{% load i18n static %}
+{% block titre %}{% translate "Mes passkeys" %}{% endblock %}
+{% block entete %}<h1>{% if due %}{% translate "Enregistrez votre passkey" %}{% else %}{% translate "Mes passkeys" %}{% endif %}</h1><p>{% if exigee %}{% translate "Votre rôle exige une passkey : votre empreinte, votre visage, le code de votre appareil ou une clé de sécurité. Elle ne fonctionne que sur ce site." %}{% else %}{% translate "Une passkey remplace le code à 6 chiffres et ne fonctionne que sur ce site." %}{% endif %}</p>{% endblock %}
+{% block carte %}
+{% if passkeys %}<ul class="nw-gw__cles" aria-label="{% translate 'Passkeys enregistrées' %}">{% for p in passkeys %}<li class="nw-gw__cle"><span><strong>{{ p.name }}</strong><br><span class="nv-discret">{% blocktranslate with d=p.cree_le|date:"j M Y" %}ajoutée le {{ d }}{% endblocktranslate %}{% if p.dernier_usage_le %} · {% blocktranslate with d=p.dernier_usage_le|date:"j M Y, H:i" %}utilisée le {{ d }}{% endblocktranslate %}{% endif %}</span></span>
+{% if recente %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="revoquer"><input type="hidden" name="id" value="{{ p.pk }}"><button class="nv-btn" type="submit">{% translate "Révoquer" %}<span class="sr-only"> {{ p.name }}</span></button></form>{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if recente %}{% translate "Enregistrer une passkey" as libelle %}{% include "comptes/_passkey.html" with operation="enrolement" %}
+{% else %}<p class="nv-petit">{% translate "Pour ajouter ou révoquer une passkey, reconnectez-vous : la vérification doit dater de moins de 10 minutes." %}</p>{% endif %}
+{% if not due %}<a class="nv-btn nv-btn--large" href="{% url 'workshop:tableau' %}">{% translate "Aller au tableau de bord" %}</a>{% endif %}
+<form method="post" action="{% url 'comptes:deconnexion' %}">{% csrf_token %}<button class="nv-lien" type="submit">{% translate "Se déconnecter" %}</button></form>
+<script src="{% static 'js/passkeys.js' %}" defer></script>
+{% endblock %}

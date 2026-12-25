@@ -78,6 +78,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "core.middleware.IdentifiantRequeteMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "nevarys.hosts.HostRoutingMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -85,8 +86,10 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "core.middleware.OctetNulMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "customers.middleware.ClientMiddleware",
+    "customers.middleware.LimiteIndisponibleMiddleware",
     "affiliation.middleware.AffilieMiddleware",
     "django_otp.middleware.OTPMiddleware",
     "accounts.middleware.MfaFacultatifMiddleware",
@@ -143,6 +146,10 @@ NEVARYS_MFA_CODES_SECOURS = 10
 # Second facteur exigé sur WORKSHOP. Désactivable en recette seulement
 # (NEVARYS_MFA_OBLIGATOIRE=0) ; la production refuse de démarrer sans lui.
 NEVARYS_MFA_OBLIGATOIRE = env_bool("NEVARYS_MFA_OBLIGATOIRE", True)
+# E02-B : passkey exigée de la Direction et de la Finance (accounts/passkeys.py). La levée en production n'est possible
+# qu'avec une dérogation écrite (NEVARYS_PASSKEY_DEROGATION), signalée au démarrage et dans Équipe et sécurité.
+NEVARYS_PASSKEY_OBLIGATOIRE = env_bool("NEVARYS_PASSKEY_OBLIGATOIRE", True)
+NEVARYS_PASSKEY_DEROGATION = env("NEVARYS_PASSKEY_DEROGATION", "").strip()
 OTP_TOTP_ISSUER = "NÉVARYS WORKSHOP"
 OTP_TOTP_THROTTLE_FACTOR = 1  # 1 s, 2 s, 4 s… après chaque échec
 
@@ -155,9 +162,13 @@ AXES_USERNAME_FORM_FIELD = "username"
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_TEMPLATE = "comptes/verrouille.html"
 AXES_HTTP_RESPONSE_CODE = 429
-AXES_CLIENT_IP_CALLABLE = "core.reseau.ip_client"
+AXES_CLIENT_IP_CALLABLE = "core.reseau.ip_axes"
 AXES_SENSITIVE_PARAMETERS = ["password", "jeton"]
+AXES_CLIENT_STR_CALLABLE = "core.journal.client_axes"  # journaux : pseudonymes, jamais le courriel ni l'adresse
 NEVARYS_PROXY_COUNT = env_int("NEVARYS_PROXY_COUNT", 0)  # 1 derrière Caddy
+# E02-A A02 V02 (COR-02) : seules les sources listées (réseaux CIDR) peuvent porter un X-Forwarded-For de confiance.
+# Production : adresse fixe de Caddy ; obligatoire dès que NEVARYS_PROXY_COUNT ≥ 1 (contrôlé par production.py).
+NEVARYS_PROXIES_APPROUVES = env_list("NEVARYS_PROXIES_APPROUVES", [])
 
 # --- Sessions et cookies -------------------------------------------------
 # Cookies propres à l'hôte (pas d'attribut Domain) : une session WORKSHOP
@@ -222,6 +233,10 @@ NEVARYS_PAIEMENT_ADAPTATEUR = env("NEVARYS_PAIEMENT_ADAPTATEUR", "simule")
 NEVARYS_BEAUTY_URL = env("NEVARYS_BEAUTY_URL", f"http://{NEVARYS_BEAUTY_HOST}:8000").rstrip("/")
 NEVARYS_WORKSHOP_URL = env("NEVARYS_WORKSHOP_URL", f"http://{NEVARYS_WORKSHOP_HOST}:8000").rstrip("/")
 NEVARYS_RESERVATION_MINUTES = env_int("NEVARYS_RESERVATION_MINUTES", 15)
+# E02 V02 (R-114) : commandes impayées simultanées admises par contact. 0 = pas de plafond (valeur à arbitrer).
+NEVARYS_COMMANDES_IMPAYEES_MAX = env_int("NEVARYS_COMMANDES_IMPAYEES_MAX", 0)
+# Fonction qui construit l'en-tête commun des pages BEAUTY (voir core/pages.py).
+NEVARYS_CONTEXTE_PAGE = "storefront.views._contexte"
 NEVARYS_PAIEMENT_DELAI_VERIFICATION = env_int("NEVARYS_PAIEMENT_DELAI_VERIFICATION", 60)  # secondes
 # Demandes de réservation (LOT 02) : clé HMAC DÉDIÉE (jamais dérivée de SECRET_KEY) pour les jetons de suivi,
 # les empreintes de téléphone et les limiteurs. Vide : le parcours de réservation refuse toute création.
@@ -240,9 +255,19 @@ NEVARYS_RESA_EXPEDITION_SANS_PAIEMENT = env_bool("NEVARYS_RESA_EXPEDITION_SANS_P
 # LOT 03 (B-16) : paiement à la livraison SIMULÉ (déclaré, vérifié, rapproché). Démonstration uniquement :
 # jamais de paiement marqué réussi, aucun prestataire, aucune dette client. Refusé en production.
 NEVARYS_COD_SIMULATION = env_bool("NEVARYS_COD_SIMULATION", False)
+# E02-D : catalogue interne des composants (/composants/), sans donnée réelle. Activé seulement en local ; la production
+# ne lit aucune variable d'environnement pour ce réglage.
+NEVARYS_CATALOGUE_COMPOSANTS = False
+# E02-E : étude Quiet Luxury, au choix de la personne qui teste. Imperial Nocturne reste le thème par défaut.
+# La variante n'existe qu'en local et, sur demande explicite, en recette (voir production.py) — jamais en production.
+NEVARYS_THEMES_ETUDE = False
+# Plateformes (beauty, affilier, workshop) dont le thème cible est le défaut ; lu seulement si l'étude est active.
+NEVARYS_THEMES_CIBLE = []
 # LOT 03 (B-15) : alertes internes par e-mail professionnel (file locale ; vide = aucun envoi). Aucune adresse inventée.
 NEVARYS_ALERTES_EMAIL = env("NEVARYS_ALERTES_EMAIL", "")
 NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES = env_int("NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES", 60)
+# Taille technique d'un passage de rapprochement (E02-L) : le reste est traité au passage suivant.
+NEVARYS_RAPPROCHEMENT_LOT = env_int("NEVARYS_RAPPROCHEMENT_LOT", 500)
 NOTCHPAY_BASE_URL = env("NOTCHPAY_BASE_URL", "https://api.notchpay.co")
 NOTCHPAY_PUBLIC_KEY = env("NOTCHPAY_PUBLIC_KEY", "")
 NOTCHPAY_PRIVATE_KEY = env("NOTCHPAY_PRIVATE_KEY", "")
@@ -262,7 +287,12 @@ EMAIL_TIMEOUT = 10
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "formatters": {"ligne": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
+    "formatters": {
+        "ligne": {
+            "class": "core.journal.FormateurUTC",
+            "format": "%(asctime)s %(levelname)s [%(id_requete)s] %(name)s %(message)s",
+        }
+    },
     "filters": {"sans_secret": {"()": "core.journal.FiltreSansSecret"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "ligne", "filters": ["sans_secret"]}},
     "root": {"handlers": ["console"], "level": "INFO"},
@@ -270,6 +300,8 @@ LOGGING = {
         "django.request": {"handlers": ["console"], "level": "WARNING", "propagate": False},
         "django.security.DisallowedHost": {"handlers": ["console"], "level": "WARNING", "propagate": False},
         "axes": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+        # fido2 écrit l'identifiant brut des passkeys en INFO : jamais dans nos journaux.
+        "fido2": {"handlers": ["console"], "level": "WARNING", "propagate": False},
     },
 }
 
@@ -280,12 +312,48 @@ NEVARYS_CLIENT_OTP_ESSAIS = env_int("NEVARYS_CLIENT_OTP_ESSAIS", 5)
 NEVARYS_CLIENT_CONNEXION_ECHECS_MAX = env_int("NEVARYS_CLIENT_CONNEXION_ECHECS_MAX", 5)
 NEVARYS_CLIENT_CONNEXION_FENETRE_MIN = env_int("NEVARYS_CLIENT_CONNEXION_FENETRE_MIN", 15)
 NEVARYS_CLIENT_INACTIVITE_MINUTES = env_int("NEVARYS_CLIENT_INACTIVITE_MINUTES", 60)
+
+# --- Limitation de débit (E02-A A02) -------------------------------------------------------
+# Clé HMAC dédiée (≥ 32 octets en production, générée hors dépôt, jamais versionnée). Vide : repli dérivé de
+# SECRET_KEY avec un contexte propre (dev, test, recette). Rotation : NEVARYS_CLE_LIMITES devient la nouvelle clé,
+# l'ancienne passe dans NEVARYS_CLE_LIMITES_PRECEDENTE (lecture seule) pendant au moins la plus longue fenêtre.
+NEVARYS_CLE_LIMITES = env("NEVARYS_CLE_LIMITES", "")
+NEVARYS_CLE_LIMITES_PRECEDENTE = env("NEVARYS_CLE_LIMITES_PRECEDENTE", "")
+# Rotation de DJANGO_SECRET_KEY : anciennes clés (séparées par des virgules) utilisées UNIQUEMENT pour reconnaître les
+# codes de cartes cadeaux déjà distribués. Elles ne signent ni sessions ni jetons (≠ SECRET_KEY_FALLBACKS).
+NEVARYS_ANCIENNES_CLES_CARTES = [c for c in env("NEVARYS_ANCIENNES_CLES_CARTES", "").split(",") if c]
+# Compteurs à empreinte SHA-256 héritée : lecture seule jusqu'à cette date (ISO 8601 avec fuseau), puis ignorés.
+NEVARYS_LIMITES_HERITAGE_JUSQU = env("NEVARYS_LIMITES_HERITAGE_JUSQU", "")
+# Ne peut être désactivée en production (forcée à True dans production.py). Usage de test uniquement ailleurs.
+NEVARYS_LIMITES_ACTIVES = env_bool("NEVARYS_LIMITES_ACTIVES", True)
+# Seuils EXPÉRIMENTAUX (E01-H, approuvés « pour expérimentation » le 2026-12-19, A-F5) : fenêtre fixe en minutes.
+# Non approuvés pour la production ; à calibrer par mesure dans un environnement isolé (voir rapport A02).
+NEVARYS_DEBIT = {
+    "devis": {"fenetre_min": 10, "ip": 120, "jeton": 60},
+    "box_valider": {"fenetre_min": 10, "ip": 120, "jeton": 60},
+    "creer": {"fenetre_min": 10, "ip": 30, "jeton": 10, "contact": 10},
+    "commande": {"fenetre_min": 10, "ip": 30, "session": 10},
+}
+# V03 : politique de panne unique et fermée (503 sans effet), toutes opérations confondues. Aucun compartiment local.
+# Époque de configuration (V03-01) : incrémentée à chaque rotation de NEVARYS_CLE_LIMITES (voir la procédure).
+NEVARYS_EPOQUE_LIMITES = env_int("NEVARYS_EPOQUE_LIMITES", 1)
+# Barrière de configuration : vérifiée à chaque lot. Imposée en production (nevarys/settings/production.py).
+NEVARYS_VERIFIER_CONFIGURATION_LIMITES = env_bool("NEVARYS_VERIFIER_CONFIGURATION_LIMITES", False)
+# Budget global de lignes d'identités admises (V03-02). Au-delà : 503, sans nouvelle identité. 0 = sans plafond.
+NEVARYS_LIMITES_BUDGET_LIGNES = env_int("NEVARYS_LIMITES_BUDGET_LIGNES", 500000)
+
 # LOT 04 : espace affilié (identité distincte des clients et de WORKSHOP). Paramètres pilotes, non définitifs.
 NEVARYS_AFFILIE_ECHECS_MAX = env_int("NEVARYS_AFFILIE_ECHECS_MAX", 5)
 NEVARYS_AFFILIE_FENETRE_MIN = env_int("NEVARYS_AFFILIE_FENETRE_MIN", 15)
 NEVARYS_AFFILIE_INACTIVITE_MINUTES = env_int("NEVARYS_AFFILIE_INACTIVITE_MINUTES", 30)
 NEVARYS_AFFILIE_REAUTH_MINUTES = env_int("NEVARYS_AFFILIE_REAUTH_MINUTES", 10)
 NEVARYS_AFFILIE_CANDIDATURES_PAR_RESEAU = env_int("NEVARYS_AFFILIE_CANDIDATURES_PAR_RESEAU", 5)
+# E02 V02 : second facteur (TOTP) obligatoire pour les affiliés ACTIFS. La production refuse de démarrer sans lui.
+NEVARYS_AFFILIE_MFA_OBLIGATOIRE = env_bool("NEVARYS_AFFILIE_MFA_OBLIGATOIRE", True)
+# Durée de validité d'une demande de réinitialisation du second facteur, approuvée par une autre personne (R-123).
+NEVARYS_REINIT_2F_DELAI_H = env_int("NEVARYS_REINIT_2F_DELAI_H", 24)
+# PRÉPARÉ, inactif : code envoyé à l'adresse vérifiée avant la première association (exige un canal réel).
+NEVARYS_AFFILIE_ENROLEMENT_RENFORCE = env_bool("NEVARYS_AFFILIE_ENROLEMENT_RENFORCE", False)
 # LOT 05 (R-53) : canal des messages d'affiliés. « aucun » = rien n'est envoyé (aucun canal réel n'est branché) ;
 # « simule » = boîte locale en mémoire (développement, tests, démonstration isolée seulement).
 NEVARYS_AFFILIE_CANAL = env("NEVARYS_AFFILIE_CANAL", "aucun")
@@ -311,6 +379,8 @@ NEVARYS_PAYOUT_SECRET_SIMULE = env(
 NEVARYS_AFFILIE_SESSION_MAX_HEURES = env_int("NEVARYS_AFFILIE_SESSION_MAX_HEURES", 12)  # R-59 : durée absolue
 # Durées de conservation : 0 = non défini (rien n'est effacé). À fixer après validation juridique.
 NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS = env_int("NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS", 0)
+# Tables de blocage de connexion (identifiant, adresse IP) : 0 = conservées, tant que la durée n'est pas validée.
+NEVARYS_JOURNAUX_CONNEXION_JOURS = env_int("NEVARYS_JOURNAUX_CONNEXION_JOURS", 0)
 
 # --- Avis clients (D03) ------------------------------------------------------------------
 NEVARYS_AVIS_MINIMUM_MOYENNE = env_int(

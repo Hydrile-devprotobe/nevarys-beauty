@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { errorMessage } from '../errors';
-import { dateFr, fcfa } from '../format';
+import { dateFr, fcfa, pluriel } from '../format';
 import { haptic } from '../haptics';
 import { openPayment, safePaymentUrl } from '../payment';
 import { useNav } from '../navigation/auth';
@@ -10,10 +10,10 @@ import type { Props } from '../navigation/types';
 import { useCart } from '../state/cart';
 import { invalidate, useQuery } from '../state/query';
 import { useSession } from '../state/session';
-import { Action, colors } from '../theme';
+import { Action, colors, rayons } from '../theme';
 import type { BundleCard, Operator, Subscription } from '../types';
 import { EmptyState, Query, SkeletonList, useConfirm, useToast } from '../ui/feedback';
-import { Badge, Card, Chip, Field, Group, Photo, Row, Screen, Section, T } from '../ui/kit';
+import { Badge, Card, Chip, Choix, Field, Group, Photo, Row, Screen, Section, T } from '../ui/kit';
 
 function BundleList({ kind, q }: { kind: 'coffret' | 'box'; q: ReturnType<typeof useQuery<{ items: BundleCard[] }>> }) {
   const navigation = useNav();
@@ -44,13 +44,13 @@ export function CoffretScreen({ route, navigation }: Props<'Coffret'>) {
   useEffect(() => { if (q.data) navigation.setOptions({ title: q.data.name }); }, [q.data, navigation]);
   const ajouter = (b: BundleCard) => {
     cart.add({ sku: b.sku, productSlug: b.slug, name: b.name, label: 'Coffret', imageUrl: b.imageUrl, unitPrice: b.price ?? 0 });
-    haptic.success(); toast(`${b.name} ajouté au panier`);
+    haptic.success(); toast(`${b.name} ajouté au sac`);
   };
   return <Screen onRefresh={() => void q.refetch()} refreshing={q.refreshing} footer={q.data ? <Action disabled={!q.data.available || q.data.price === null} onPress={() => ajouter(q.data as BundleCard)}>
-    {q.data.available ? `Ajouter au panier · ${fcfa(q.data.price)}` : 'Indisponible'}</Action> : undefined}>
+    {q.data.available ? `Ajouter au sac · ${fcfa(q.data.price)}` : 'Indisponible'}</Action> : undefined}>
     <Query q={q}>
       {b => <>
-        <Photo uri={b.imageUrl} style={{ width: '100%', height: 240, borderRadius: 18 }} />
+        <Photo uri={b.imageUrl} style={{ width: '100%', height: 240, borderRadius: rayons.l }} />
         <T v="h1" header>{b.name}</T>{b.tagline ? <T>{b.tagline}</T> : null}{b.description ? <T>{b.description}</T> : null}
         <Section title="Contenu du coffret"><Group>{b.fixed.map((c, i) => <Row key={c.sku} icon="gift" title={c.name} subtitle={c.label} value={`× ${c.quantity}`} last={i === b.fixed.length - 1} />)}</Group></Section>
         {!b.available ? <T color={colors.error}>Un des articles du coffret est momentanément épuisé.</T> : null}
@@ -68,12 +68,12 @@ export function BoxScreen({ route, navigation }: Props<'Box'>) {
       {q.data.choose ? `Composer ma Box · ${fcfa(q.data.price)}` : `Choisir cette Box · ${fcfa(q.data.price)}`}</Action></> : undefined}>
     <Query q={q}>
       {b => <>
-        <Photo uri={b.imageUrl} style={{ width: '100%', height: 240, borderRadius: 18 }} />
+        <Photo uri={b.imageUrl} style={{ width: '100%', height: 240, borderRadius: rayons.l }} />
         <T v="h1" header>{b.name}</T>{b.tagline ? <T>{b.tagline}</T> : null}{b.description ? <T>{b.description}</T> : null}
         {b.fixed.length ? <Section title="Toujours inclus"><Group>{b.fixed.map((c, i) => <Row key={c.sku} icon="gift" title={c.name} subtitle={c.label} last={i === b.fixed.length - 1} />)}</Group></Section> : null}
         {b.choose ? <T>Vous choisissez {b.choose} article{b.choose > 1 ? 's' : ''} parmi {b.options.length} proposé{b.options.length > 1 ? 's' : ''}.</T> : null}
         <Section title="Abonnement (renouvellement manuel)"><Card>
-          {b.formulas.length ? b.formulas.map(f => <Row key={f.id} icon="refresh" title={f.label} subtitle={`Tous les ${f.months} mois · rappel ${f.reminderDays} jours avant`} last />) : <T>Cette Box s’achète à l’unité.</T>}
+          {b.formulas.length ? b.formulas.map(f => <Row key={f.id} icon="refresh" title={f.label} subtitle={`${f.months === 1 ? 'Tous les mois' : `Tous les ${f.months} mois`}, rappel ${pluriel(f.reminderDays, 'jour')} avant`} last />) : <T>Cette Box s’achète à l’unité.</T>}
           <T v="small">Aucun prélèvement automatique : vous réglez vous-même chaque échéance, et vous pouvez suspendre ou résilier à tout moment.</T>
         </Card></Section>
       </>}
@@ -107,17 +107,16 @@ export function BoxConfiguratorScreen({ route, navigation }: Props<'BoxConfigura
   const ajouter = () => {
     if (!b || !pret) return;
     cart.add({ sku: b.sku, productSlug: b.slug, name: b.name, label: 'Box', imageUrl: b.imageUrl, unitPrice: b.price ?? 0, selection, personalization: personnalisation });
-    haptic.success(); toast(`${b.name} ajoutée au panier`); navigation.popTo('Tabs');
+    haptic.success(); toast(`${b.name} ajoutée au sac`); navigation.popTo('Tabs', { screen: 'Cart' });
   };
   return <Screen footer={b ? <><T v="small" accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>{n ? `${selection.length} sur ${n} choisi${selection.length > 1 ? 's' : ''}` : 'Box prête'}{verdict && !verdict.valid ? ` — ${verdict.message}` : ''}</T>
-      <Action disabled={!pret} onPress={ajouter}>Ajouter au panier · {fcfa(b.price)}</Action>
+      <Action disabled={!pret} onPress={ajouter}>Ajouter au sac · {fcfa(b.price)}</Action>
       {b.formulas.length ? <Action quiet disabled={!pret} onPress={() => navigation.navigate('Subscribe', { slug, selection, message: personnalisation.message, recipient: personnalisation.destinataire })}>S’abonner (renouvellement manuel)</Action> : null}</> : undefined}>
     <T v="h1" header>Composez votre Box</T>
     <Query q={q}>
       {d => <>
         {d.choose ? <T>Choisissez exactement {d.choose} article{d.choose > 1 ? 's' : ''}.</T> : <T>Cette Box a une composition fixe.</T>}
-        {d.choose ? <View style={{ gap: 10 }}>{d.options.map(o => { const on = selection.includes(o.sku); return <Card key={o.sku} onPress={o.available ? () => bascule(o.sku) : undefined} label={`${o.name}${on ? ', sélectionné' : ''}`}
-          style={on ? { borderColor: colors.gold } : o.available ? undefined : { opacity: 0.5 }}>
+        {d.choose ? <View style={{ gap: 10 }}>{d.options.map(o => { const on = selection.includes(o.sku); return <Card key={o.sku} coche={on} inactive={!o.available} onPress={() => bascule(o.sku)} label={[o.name, o.label, o.available ? '' : 'épuisé'].filter(Boolean).join(', ')}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><View style={{ flex: 1 }}><T v="h3">{o.name}</T><T v="small">{o.label}{o.available ? '' : ' · épuisé'}</T></View>{on ? <Badge tone="ok">Choisi</Badge> : null}</View></Card>; })}</View> : null}
         <Field label="Message cadeau (facultatif)" value={message} onChangeText={setMessage} maxLength={200} multiline />
         <Field label="Destinataire (facultatif)" value={recipient} onChangeText={setRecipient} maxLength={60} />
@@ -157,15 +156,15 @@ export function SubscribeScreen({ route, navigation }: Props<'Subscribe'>) {
     <T v="h1" header>Votre abonnement</T>
     <Query q={box}>{b => <>
       <T>{b.name}{selection.length ? ` · ${selection.length} article${selection.length > 1 ? 's' : ''} choisi${selection.length > 1 ? 's' : ''}` : ''}</T>
-      <Section title="Formule"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{b.formulas.map(f => <Chip key={f.id} label={`${f.label} · ${fcfa(b.price)}`} selected={formulaId === f.id} onPress={() => setFormulaId(f.id)} />)}</View></Section>
+      <Section title="Formule"><Choix label="Formule">{b.formulas.map(f => <Chip key={f.id} label={`${f.label} · ${fcfa(b.price)}`} selected={formulaId === f.id} onPress={() => setFormulaId(f.id)} />)}</Choix></Section>
     </>}</Query>
     <Section title="Adresse de livraison">
       <Query q={addresses} empty={d => d.items.length === 0 && <EmptyState icon="pin" title="Aucune adresse enregistrée" action="Ajouter une adresse" onAction={() => navigation.navigate('AddressEdit')} />}>
-        {d => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{d.items.map(a => <Chip key={a.id} icon="pin" label={`${a.label} · ${a.area}`} selected={addressId === a.id} onPress={() => setAddressId(a.id)} />)}</View>}
+        {d => <Choix label="Adresse de livraison">{d.items.map(a => <Chip key={a.id} icon="pin" label={`${a.label} · ${a.area}`} selected={addressId === a.id} onPress={() => setAddressId(a.id)} />)}</Choix>}
       </Query>
     </Section>
-    <Section title="Mobile Money"><View style={{ flexDirection: 'row', gap: 8 }}>
-      <Chip label="MTN MoMo" selected={operator === 'mtn'} onPress={() => setOperator('mtn')} /><Chip label="Orange Money" selected={operator === 'orange'} onPress={() => setOperator('orange')} /></View></Section>
+    <Section title="Mobile Money"><Choix label="Opérateur Mobile Money">
+      <Chip label="MTN MoMo" selected={operator === 'mtn'} onPress={() => setOperator('mtn')} /><Chip label="Orange Money" selected={operator === 'orange'} onPress={() => setOperator('orange')} /></Choix></Section>
     {error ? <T color={colors.error} accessibilityLiveRegion="polite">{error}</T> : null}
     <Card><T v="h3">Renouvellement manuel</T><T>Rien n’est prélevé automatiquement. Avant chaque échéance, nous vous envoyons un rappel : vous réglez vous-même, quand vous le souhaitez.</T></Card>
   </Screen>;

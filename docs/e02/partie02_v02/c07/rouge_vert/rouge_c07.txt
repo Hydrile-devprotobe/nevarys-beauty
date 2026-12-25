@@ -1,0 +1,11 @@
+KO  thème : deux bascules puis départ, enregistré « quiet » (attendu « imperial »)
+KO  panier : avant 1,1, serveur 1,1 (attendu 2,2), envois partis 1
+2 perte(s) de geste
+rc=1
+KO  320 /cartes-cadeaux/5000/ fixe=true bouton recouvert à 0,100,200,300 ; pied masqué=true
+KO  390 /cartes-cadeaux/5000/ fixe=true bouton recouvert à 0,100,200,300,400 ; pied masqué=true
+KO  768 /cartes-cadeaux/5000/ fixe=true bouton recouvert à 0,100,200 ; pied masqué=true
+KO  1023 /cartes-cadeaux/5000/ fixe=true bouton recouvert à 0,100,200,300 ; pied masqué=true
+ok  1280 /cartes-cadeaux/5000/ fixe=false bouton recouvert à aucune position ; pied masqué=false
+4 page(s) avec recouvrement
+rc=1

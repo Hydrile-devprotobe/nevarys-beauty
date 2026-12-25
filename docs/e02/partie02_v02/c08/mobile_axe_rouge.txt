@@ -1,0 +1,5 @@
+Recette web mobile, ancien code (kit.tsx) avec audit bloquant — base de démonstration neuve
+39/39 étapes réussies ; erreurs de page : 0
+audit : 34 écrans, 333 éléments actifs ; sans nom 0, sans rôle 0, cibles < 44 px 0, axe 2, débordement 0, texte agrandi : débordement 0, coupé 0
+audit en défaut ✘ 2 écran(s) : a2-accueil, f6-hors-ligne
+code de sortie : 1

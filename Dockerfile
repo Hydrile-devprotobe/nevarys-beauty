@@ -2,7 +2,8 @@
 # Image NÉVARYS : construite et testée en CI, déployée par digest.
 # Cibles : « runtime » (production, recette) et « dev » (Compose local).
 
-ARG PYTHON_IMAGE=python:3.13-slim-bookworm
+# Debian 13, épinglée par empreinte (E02 partie 03 V02, A-M2). Retour arrière : release précédente par digest.
+ARG PYTHON_IMAGE=python:3.13-slim-trixie@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
 
 # --- Dépendances --------------------------------------------------------
 FROM ${PYTHON_IMAGE} AS deps

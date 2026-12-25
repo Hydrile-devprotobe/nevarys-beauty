@@ -62,6 +62,8 @@ La commande refuse de s’exécuter si un compte Direction actif existe. Les com
 docker compose exec web python manage.py nevarys_reinitialiser_mfa --email prenom.nom@domaine --motif "téléphone perdu" --operateur "Nom de l’exploitant"
 ```
 
+**Passkeys (E02-B)** : la Direction et la Finance présentent une passkey ; un code TOTP seul ne leur ouvre plus WORKSHOP et leur accès se rétablit à deux personnes. Facultatives pour les autres rôles. Voir [la procédure](docs/production/PROCEDURE_PASSKEYS.txt).
+
 La réinitialisation supprime les appareils, ferme les sessions, ouvre une nouvelle fenêtre de 24 h et trace l’événement. Un compte sans second facteur actif et hors fenêtre ne peut rien faire.
 
 ### Rôles
@@ -250,7 +252,7 @@ docker run -d --name nevarys-prod --network host --env-file prod.env nevarys:loc
 python3 scripts/verifier_http.py --production --beauty <hôte BEAUTY de prod.env> --workshop <hôte WORKSHOP de prod.env>
 ```
 
-`prod.env` contient `DJANGO_SECRET_KEY`, `NEVARYS_BEAUTY_HOST`, `NEVARYS_WORKSHOP_HOST` et `DATABASE_URL` ; il ne doit pas être commité. Le script contrôle les deux hôtes, le refus d’un hôte inattendu, les sondes, l’absence de routes staff sur BEAUTY, la protection de WORKSHOP, les cookies `__Host-` en `Secure`, HSTS et la redirection HTTPS.
+`prod.env` contient `DJANGO_SECRET_KEY`, `NEVARYS_CLE_LIMITES` (32 caractères au moins, différente de la précédente), `NEVARYS_BEAUTY_HOST`, `NEVARYS_WORKSHOP_HOST`, `DATABASE_URL` et, sans proxy devant Gunicorn, `NEVARYS_PROXY_COUNT=0` ; il ne doit pas être commité. Le script contrôle les deux hôtes, le refus d’un hôte inattendu, les sondes, l’absence de routes staff sur BEAUTY, la protection de WORKSHOP, les cookies `__Host-` en `Secure`, HSTS et la redirection HTTPS.
 
 La [CI](.github/workflows/ci.yml) exécute sur PostgreSQL 17 :
 

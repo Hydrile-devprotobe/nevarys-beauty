@@ -13,7 +13,22 @@ RELEASES="${NEVARYS_CONFIG}/releases"
 export NEVARYS_CONFIG NEVARYS_ETAT NEVARYS_PROJET
 
 journal() { printf '%s [nevarys] %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >&2; }
-alerte() { journal "ALERTE : $*"; command -v logger >/dev/null && logger -p user.crit -t nevarys-alerte "$*" || true; }
+# alerte CLE MESSAGE [info|elevee|critique] : journal système, puis distributeur (un envoi par alerte ouverte, reprise,
+# rappel, résolution). « resoudre CLE » quand la condition a disparu. Jamais bloquant pour le script appelant.
+distribuer() {
+  local v
+  for v in COMMANDE DESTINATAIRE ESCALADE RENOTIFIER_MIN; do
+    local "NEVARYS_ALERTE_$v=$(reglage "NEVARYS_ALERTE_$v")"
+    export "NEVARYS_ALERTE_$v"
+  done
+  python3 -I "$DEPLOY_DIR/scripts/alertes.py" "$@" >&2 || journal "distributeur d'alertes en échec"
+}
+alerte() {
+  journal "ALERTE : $2"
+  command -v logger >/dev/null && logger -p user.crit -t nevarys-alerte "$2" || true
+  distribuer signaler "$1" "${3:-elevee}" "$2"
+}
+resoudre() { distribuer resoudre "$1"; }
 echec() { journal "ÉCHEC : $*"; command -v logger >/dev/null && logger -p user.err -t nevarys "$*" || true; exit 1; }
 
 compose() {
@@ -69,4 +84,56 @@ controles_fonctionnels() {
     controle_https "$beauty" /metriques 404 &&
     controle_https "$workshop" /comptes/connexion/ 200 &&
     controle_https "$workshop" / 302
+}
+
+reglage() { # reglage VARIABLE : environnement, sinon compose.env (vide si absent)
+  local v="${!1:-}"
+  [[ -n "$v" ]] || v="$(valeur "$1" "$COMPOSE_ENV" 2>/dev/null || true)"
+  printf '%s' "$v"
+}
+
+destination() { # dossier local ou gs://… des sauvegardes hors VM
+  local d; d="$(reglage NEVARYS_SAUVEGARDE_DESTINATION)"
+  [[ -n "$d" ]] || echec "NEVARYS_SAUVEGARDE_DESTINATION non définie (compose.env)."
+  printf '%s' "$d"
+}
+
+# Chiffrement : NEVARYS_SAUVEGARDE_CLE_GPG désigne la clé PUBLIQUE ; la clé privée reste hors de la VM.
+# Affiche le nom du fichier à transmettre. Sans clé : fichier rendu tel quel, sauf si NEVARYS_CHIFFREMENT_REQUIS=1
+# (alors l'export est effacé et le script échoue : rien ne part en clair).
+chiffrer() {
+  local cle gpg_tmp
+  cle="$(reglage NEVARYS_SAUVEGARDE_CLE_GPG)"
+  if [[ -z "$cle" ]]; then
+    [[ "$(reglage NEVARYS_CHIFFREMENT_REQUIS)" != 1 ]] ||
+      { rm -f "$1"; echec "chiffrement exigé mais NEVARYS_SAUVEGARDE_CLE_GPG non définie : rien n'est transmis"; }
+    printf '%s\n' "$1"
+    return 0
+  fi
+  # En cas d'échec, l'export en clair tout juste produit est effacé : on le refait, on ne le laisse pas traîner.
+  [[ -r "$cle" ]] || { rm -f "$1"; echec "clé publique de chiffrement illisible : $cle"; }
+  gpg_tmp="$(mktemp -d)"
+  gpg --homedir "$gpg_tmp" --batch --yes --quiet --trust-model always --recipient-file "$cle" \
+    --output "$1.gpg" --encrypt "$1" || { rm -rf "$gpg_tmp"; rm -f "$1" "$1.gpg"; echec "chiffrement impossible : $1"; }
+  rm -rf "$gpg_tmp"
+  rm -f "$1"
+  printf '%s\n' "$1.gpg"
+}
+
+# Déchiffre « $1.gpg » vers « $1 » avec la clé privée présentée par l'opérateur (NEVARYS_SAUVEGARDE_GNUPGHOME,
+# sinon le trousseau courant). Affiche le nom du fichier en clair.
+dechiffrer() {
+  [[ "$1" == *.gpg ]] || { printf '%s\n' "$1"; return 0; }
+  local clair="${1%.gpg}" maison="${NEVARYS_SAUVEGARDE_GNUPGHOME:-}"
+  gpg ${maison:+--homedir "$maison"} --quiet --yes --output "$clair" --decrypt "$1" ||
+    echec "déchiffrement impossible (clé privée absente ?) : $(basename "$1")"
+  printf '%s\n' "$clair"
+}
+
+transmettre() { # transmettre FICHIER... : vers la destination des sauvegardes (rétention gérée par l'appelant)
+  local d; d="$(destination)${SOUS_DOSSIER:-}"
+  case "$d" in
+    gs://*) gcloud storage cp --quiet "$@" "$d/" ;;
+    *) mkdir -p "$d"; cp "$@" "$d/" ;;
+  esac
 }

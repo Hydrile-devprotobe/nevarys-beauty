@@ -11,8 +11,8 @@
   <a class="nv4-btn nv4-btn--or nv4-hero__cta1" href="{% if campagne %}{{ campagne.chemin_destination }}{% elif collection %}{% url 'collection' collection.slug %}{% else %}{% url 'boutique' %}{% endif %}" data-obj="B01-C022">{% translate "Découvrir la collection" %}<svg class="nv4-ico" aria-hidden="true" data-obj="B01-C023"><use href="#n-fleche"/></svg></a>
   <a class="nv4-btn nv4-hero__cta2" href="{% url 'boutique' %}" data-obj="B01-C024">{% translate "Explorer la boutique" %}<svg class="nv4-ico" aria-hidden="true" data-obj="B01-C025"><use href="#n-fleche"/></svg></a>
   <form class="nv4-recherche" method="get" action="{% url 'boutique' %}" role="search" data-obj="B01-C026"><svg class="nv4-ico" aria-hidden="true" data-obj="B01-C027"><use href="#i-recherche"/></svg><label class="sr-only" for="q-accueil">{% translate "Rechercher un produit" %}</label><input id="q-accueil" name="q" type="search" placeholder="{% translate 'Que recherchez-vous ?' %}" maxlength="80" enterkeyhint="search" autocomplete="off"></form>
-  {% if campagne %}<p class="nv4-hero__camp"><strong>{{ campagne.titre }}</strong>{% if campagne.accroche %} — {{ campagne.accroche }}{% endif %}</p>
-  {% elif collection %}<p class="nv4-hero__camp">{{ collection.surtitre }} {{ collection.nom }}{% if collection.accroche %} — {{ collection.accroche }}{% endif %}</p>{% endif %}
+  {% if campagne %}<p class="nv4-hero__camp">{{ campagne.titre }}</p>
+  {% elif collection %}<p class="nv4-hero__camp">{{ collection.surtitre }} {{ collection.nom }}</p>{% endif %}
   {% with vedette=selection.0 %}{% if campagne or collection %}{% include "storefront/_vedette.html" %}{% endif %}{% endwith %}
 </section>
 

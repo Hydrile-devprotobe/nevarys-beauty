@@ -1,0 +1,10 @@
+== retard de nv4 seul
+/            quiet     témoin=nv-affiche-500,nv-affiche-500i,nv-affiche-titres-400,nv-affiche-titres-400i,nv-cormorant-500,nv-cormorant-titres-400,nv-cormorant-titres-400i,nv-manrope-courant
+                       en plus avec mise en page forcée : aucune
+/            imperial  témoin=nv-affiche-500,nv-affiche-500i,nv-affiche-titres-400,nv-affiche-titres-400i,nv-cormorant-500,nv-cormorant-titres-400,nv-cormorant-titres-400i,nv-manrope-courant
+                       en plus avec mise en page forcée : aucune
+== retard de nv-composants seul
+/            quiet     témoin=nv-affiche-500,nv-affiche-500i,nv-affiche-titres-400,nv-affiche-titres-400i,nv-cormorant-500,nv-cormorant-titres-400,nv-cormorant-titres-400i,nv-manrope-courant
+                       en plus avec mise en page forcée : aucune
+/            imperial  témoin=nv-affiche-500,nv-affiche-500i,nv-affiche-titres-400,nv-affiche-titres-400i,nv-cormorant-500,nv-cormorant-titres-400,nv-cormorant-titres-400i,nv-manrope-courant
+                       en plus avec mise en page forcée : aucune

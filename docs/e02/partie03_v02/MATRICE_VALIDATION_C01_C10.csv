@@ -1,0 +1,11 @@
+bloc,critere_sortie,statut,preuve_commit
+C01,Baseline et 21 décisions tracées,VÉRIFIÉ,6d5add9
+C02,"Images et avis vérifiés, rollback",VÉRIFIÉ ; intervalles amont OpenSSL non établis (B-40),55f3739 7fdae20 570b2fd 2a6e384 164d3e0
+C03,Identités et droits testés,"VÉRIFIÉ ; domaine, rétention et cartes à arbitrer",e6e6a5c 348dc4a 5e921f3 466c23d
+C04,Invariants et API stables,VÉRIFIÉ ; prestataire réel non validé (R-153),14e706f 602c57c 78af653 08d681e
+C05,"PITR mesuré, limites immutabilité",VÉRIFIÉ en laboratoire ; aucune copie immuable réelle,b5bcbf2 f59db19
+C06,Workflow et alertes fictives,PARTIEL : workflow jamais exécuté chez GitHub ; canal et responsables à désigner,37a1ec8 429d700 b3eaa16
+C07,"Tous passages budgets, R157",VÉRIFIÉ en laboratoire ; terrain non mesuré,94ac504 d86b33b 52bc0c2
+C08,323 zones et A03,VÉRIFIÉ ; aucun essai humain ni appareil réel,7085080 ee40077
+C09,Recette exacte commit final,CONSIGNÉ HORS DÉPÔT : résultats établis après ce commit (archive : 04_MATRICE_CONFORMITE.csv),
+C10,Notation et archives restaurables,CONSIGNÉ HORS DÉPÔT : livraison assemblée après ce commit (archive : MANIFESTE),

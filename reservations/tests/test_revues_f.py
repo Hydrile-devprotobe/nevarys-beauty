@@ -32,7 +32,7 @@ class LimiteurReseau(TestCase):
         catalogue(stock=10)
         activer(demandes_par_heure_reseau=1)
 
-    @override_settings(NEVARYS_PROXY_COUNT=1)
+    @override_settings(NEVARYS_PROXY_COUNT=1, NEVARYS_PROXIES_APPROUVES=["10.0.0.2"])
     def test_limite_par_adresse_client_vue_par_le_proxy(self):
         def envoyer(ip, n):
             donnees = {**FORMULAIRE, "telephone": f"69900{n:04d}", "cle": f"cle-proxy-test-{n:010d}"}
@@ -41,6 +41,17 @@ class LimiteurReseau(TestCase):
         self.assertEqual(envoyer("198.51.100.1", 1).status_code, 303)
         self.assertEqual(envoyer("198.51.100.2", 2).status_code, 303)  # autre client, même proxy : accepté
         self.assertEqual(envoyer("198.51.100.1", 3).status_code, 429)  # même client : limité
+
+    @override_settings(NEVARYS_PROXY_COUNT=1, NEVARYS_PROXIES_APPROUVES=["10.0.0.2"])
+    def test_acces_direct_la_limite_ne_suit_pas_l_en_tete(self):
+        def envoyer(ip, n):
+            donnees = {**FORMULAIRE, "telephone": f"69900{n:04d}", "cle": f"cle-direct-test-{n:010d}"}
+            return client_beauty(REMOTE_ADDR="203.0.113.9", HTTP_X_FORWARDED_FOR=ip).post(
+                "/reserver/SERUM-30/", donnees
+            )
+
+        self.assertEqual(envoyer("198.51.100.1", 1).status_code, 303)
+        self.assertEqual(envoyer("198.51.100.2", 2).status_code, 429)  # en-tête ignoré : même client
 
     def test_ipv6_regroupee_par_64(self):
         self.assertEqual(securite.reseau_de("2001:db8:1:2::5"), securite.reseau_de("2001:db8:1:2:ffff::9"))

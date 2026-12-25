@@ -33,12 +33,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     if (!zone) return;
     const frais = Number(zone.dataset.frais);
-    formulaire.querySelector("[data-frais]").textContent = format(frais);
+    formulaire.querySelector("dd[data-frais]").textContent = format(frais);
     formulaire.querySelectorAll("[data-total]").forEach((el) => { el.textContent = format(Math.max(0, sousTotal + frais - carte)); });
     formulaire.querySelector("[data-total-attendu]").value = String(Math.max(0, sousTotal + frais - carte));
   };
   formulaire.addEventListener("change", (evenement) => {
     if (evenement.target.name === "zone") { quartier.value = ""; appliquer(); }
+    if (evenement.target === quartier) { // un quartier choisi en premier désigne sa zone
+      const groupe = quartier.selectedOptions[0]?.closest("optgroup");
+      const zone = groupe && formulaire.querySelector(`input[name="zone"][value="${CSS.escape(groupe.dataset.zone)}"]`);
+      if (zone && !zone.checked) { zone.checked = true; appliquer(); }
+    }
   });
   appliquer();
   document.getElementById("resume-erreurs")?.focus();
@@ -62,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
 (() => {
   const galerie = document.querySelector(".galerie");
   if (!galerie || typeof HTMLDialogElement === "undefined") return;
-  const images = [...galerie.querySelectorAll("img")];
+  const images = [...galerie.querySelectorAll(".visuel img")];
   if (!images.length) return;
   const grande = (img) => {
     const candidats = (img.getAttribute("srcset") || "").split(",").map((c) => c.trim().split(/\s+/)).filter((c) => c[0]);
@@ -135,6 +140,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
   const fermerBouton = (d) => d.querySelector(".visionneuse-barre button:last-child");
+  // Bouton d'agrandissement de la maquette B03 : ouvre la visionneuse sur l'image affichée.
+  const plein = galerie.querySelector("[data-nb-plein]");
+  if (plein) {
+    plein.hidden = false;
+    plein.addEventListener("click", () => {
+      const vues = [...galerie.querySelectorAll(".nb-galerie__rail li a")];
+      const i = Math.max(0, vues.findIndex((a) => a.getAttribute("aria-current") === "true"));
+      galerie.querySelectorAll(".visuel-bouton")[i]?.click();
+    });
+  }
 })();
 
 // Configurateur de Box (D05) : compteur et blocage au-delà du nombre d'articles à choisir.

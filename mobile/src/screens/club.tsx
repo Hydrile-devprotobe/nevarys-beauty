@@ -1,6 +1,7 @@
 // NÉVARYS PRIVILÈGE : points, niveaux VIP, récompenses, historique, parrainage, cartes cadeaux.
 import * as Clipboard from 'expo-clipboard';
-import { useState } from 'react';
+import { randomUUID } from 'expo-crypto';
+import { useRef, useState } from 'react';
 import { Share, View } from 'react-native';
 import { errorMessage } from '../errors';
 import { dateFr, fcfa, pluriel } from '../format';
@@ -11,7 +12,7 @@ import { useSession } from '../state/session';
 import { useNav } from '../navigation/auth';
 import { Action, Appear, colors } from '../theme';
 import { EmptyState, Query, SkeletonList, useToast } from '../ui/feedback';
-import { Badge, Card, Chip, Field, Group, Row, Screen, Section, T } from '../ui/kit';
+import { Badge, Card, Chip, Choix, Field, Group, Row, Screen, Section, T } from '../ui/kit';
 
 function Guest({ icon, title, text }: { icon: 'crown' | 'gift' | 'user'; title: string; text: string }) {
   const nav = useNav();
@@ -19,7 +20,7 @@ function Guest({ icon, title, text }: { icon: 'crown' | 'gift' | 'user'; title: 
 }
 
 function Progress({ value, label }: { value: number; label: string }) {
-  return <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(value) }}
+  return <View accessible accessibilityRole="progressbar" accessibilityLabel={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}
     style={{ height: 10, borderRadius: 5, backgroundColor: colors.surface3, overflow: 'hidden' }}>
     <View style={{ width: `${Math.max(2, Math.min(100, value))}%`, height: '100%', backgroundColor: colors.gold }} /></View>;
 }
@@ -68,7 +69,7 @@ export function RewardsScreen() {
   };
   return <Screen onRefresh={() => void q.refetch()} refreshing={q.refreshing}>
     <T v="h1" header>Récompenses</T>
-    {bon ? <Card style={{ borderColor: colors.gold }}><T v="label">Votre bon d’achat</T><T v="display" selectable>{bon.code}</T><T>Valeur {fcfa(bon.value)} — saisissez ce code dans votre panier.</T>
+    {bon ? <Card style={{ borderColor: colors.gold }}><T v="label">Votre bon d’achat</T><T v="display" selectable>{bon.code}</T><T>Valeur {fcfa(bon.value)} — saisissez ce code dans votre sac.</T>
       <Action quiet onPress={() => void Clipboard.setStringAsync(bon.code).then(() => toast('Code copié', 'info'))}>Copier le code</Action></Card> : null}
     <Query q={q} empty={d => d.rewards.length === 0 && <EmptyState icon="gift" title="Aucune récompense disponible" />}>
       {l => <View style={{ gap: 12 }}>{l.rewards.map(r => { const assez = l.balance >= r.cost; return <Card key={r.id}>
@@ -149,7 +150,7 @@ export function GiftCardScreen({ route, navigation }: Props<'GiftCard'>) {
         <T v="h1" header>{c.reference}</T><T v="display">{fcfa(c.balance)}</T>
         <T>Montant initial {fcfa(c.initial)} · code se terminant par {c.codeEnd}{c.expiresAt ? ` · valable jusqu’au ${dateFr(c.expiresAt)}` : ''}</T>
         {!c.usable && c.unusableReason ? <T color={colors.gold}>{c.unusableReason}</T> : null}
-        {c.usable ? <Action onPress={() => navigation.navigate('Tabs', { screen: 'Cart' })}>Utiliser dans mon panier</Action> : null}
+        {c.usable ? <Action onPress={() => navigation.navigate('Tabs', { screen: 'Cart' })}>Utiliser dans mon sac</Action> : null}
         <Section title="Mouvements">{c.movements.length ? <Group>{c.movements.map((m, i) => <Row key={i} title={m.type} subtitle={dateFr(m.date)} value={fcfa(m.amount)} last={i === c.movements.length - 1} />)}</Group> : <T>Aucun mouvement.</T>}</Section>
       </>}
     </Query>
@@ -183,25 +184,31 @@ export function GiftCardBuyScreen({ navigation }: Props<'GiftCardBuy'>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (k: keyof typeof form) => (v: string) => setForm(f => ({ ...f, [k]: v }));
+  // Même demande renvoyée (réseau, 503) = même clé : le serveur rend la commande déjà créée.
+  const envoi = useRef({ demande: '', cle: '' });
   if (status !== 'member') return <Guest icon="gift" title="Offrir une carte cadeau" text="Connectez-vous pour offrir une carte : elle sera rattachée à votre compte et vous pourrez suivre son utilisation." />;
   const acheter = async () => {
     if (!amount) { setError('Choisissez un montant.'); return; }
     setBusy(true); setError('');
     try {
-      const order = await api.buyGiftCard({ amount, operator, phone: form.phone, recipientName: form.recipientName, recipientEmail: form.recipientEmail, message: form.message });
+      const input = { amount, operator, phone: form.phone, recipientName: form.recipientName, recipientEmail: form.recipientEmail, message: form.message };
+      const demande = JSON.stringify(input);
+      if (envoi.current.demande !== demande) envoi.current = { demande, cle: randomUUID() };
+      const order = await api.buyGiftCard(input, envoi.current.cle);
+      envoi.current = { demande: '', cle: '' };
       invalidate('giftcards'); navigation.replace('Payment', { order, kind: 'giftcard' });
     } catch (e) { setError(errorMessage(e)); haptic.error(); } finally { setBusy(false); }
   };
   return <Screen footer={<Action busy={busy} onPress={() => void acheter()}>Payer par Mobile Money{amount ? ` · ${fcfa(amount)}` : ''}</Action>}>
     <T v="h1" header>Offrir une carte cadeau</T>
     <Query q={offers}>{o => <>
-      <Section title="Montant"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{o.amounts.map(a => <Chip key={a} label={fcfa(a)} selected={amount === a} onPress={() => setAmount(a)} />)}</View></Section>
+      <Section title="Montant"><Choix label="Montant">{o.amounts.map(a => <Chip key={a} label={fcfa(a)} selected={amount === a} onPress={() => setAmount(a)} />)}</Choix></Section>
       <T v="small">Valable {o.validityMonths} mois après activation. Une carte cadeau ne donne ni points ni parrainage.</T></>}</Query>
     <Field label="Prénom du destinataire (facultatif)" value={form.recipientName} onChangeText={set('recipientName')} />
     <Field label="E-mail du destinataire (facultatif)" value={form.recipientEmail} onChangeText={set('recipientEmail')} autoCapitalize="none" keyboardType="email-address" />
     <Field label="Message personnel (facultatif)" value={form.message} onChangeText={set('message')} multiline maxLength={300} />
     <Field label="Votre téléphone Mobile Money" value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" />
-    <View style={{ flexDirection: 'row', gap: 8 }}><Chip label="MTN MoMo" selected={operator === 'mtn'} onPress={() => setOperator('mtn')} /><Chip label="Orange Money" selected={operator === 'orange'} onPress={() => setOperator('orange')} /></View>
+    <Choix label="Opérateur Mobile Money"><Chip label="MTN MoMo" selected={operator === 'mtn'} onPress={() => setOperator('mtn')} /><Chip label="Orange Money" selected={operator === 'orange'} onPress={() => setOperator('orange')} /></Choix>
     {error ? <T color={colors.error} accessibilityLiveRegion="polite">{error}</T> : null}
   </Screen>;
 }

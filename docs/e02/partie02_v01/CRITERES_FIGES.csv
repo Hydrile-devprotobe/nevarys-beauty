@@ -1,0 +1,182 @@
+unite;id;critere;sous_critere;poids;seuil_coefficient_1;seuil_coefficient_05;preuve
+E02-D;D-FC1;Fidélité contractuelle;Introduction des jetons sans changement visuel sur les 24 écrans;8;part de pixels modifiés ≤ 0,1 % par écran (hors horodatages masqués et listés);≤ 1 %;comparer avant / après D
+E02-D;D-FC2;Fidélité contractuelle;172 feuilles design et 61 jetons motion reprises à l'identique, deux espaces séparés;6;comptages 172 et 61, 0 valeur différente des références;—;tests design
+E02-D;D-FC3;Fidélité contractuelle;24 PNG conformes au registre et matrice maquette / route / rôle / état / format complète;6;24/24;≥ 20/24;MATRICE_24.csv, test
+E02-D;D-UX1;Ergonomie UX;Catalogue des 33 composants de référence avec leurs états applicables, en HTML réel;8;33/33 et états présents;≥ 28/33;page catalogue, test
+E02-D;D-UX2;Ergonomie UX;Fiche par composant : usage, clavier, rôle, plateformes, correspondance mobile;6;33/33;≥ 28/33;COMPOSANTS.csv, test
+E02-D;D-UX3;Ergonomie UX;États vide, chargement, erreur, succès, désactivé, focus communs à BEAUTY, AFFILIER et WORKSHOP;6;6/6 dans la même feuille, vérifiés dans le navigateur;≥ 4/6;recette navigateur
+E02-D;D-DS1;Direction artistique et DS;Génération CSS et TypeScript déterministe et idempotente depuis une source par espace;5;deux générations identiques à l'octet;—;tests design
+E02-D;D-DS2;Direction artistique et DS;Thèmes imperial (défaut) et quiet, quatre plateformes;4;"défaut inchangé sans attribut ; quiet activable";—;tests design
+E02-D;D-DS3;Direction artistique et DS;Déclarations de polices dédoublonnées sans changement de rendu;3;0 @font-face en double;≤ 2;test
+E02-D;D-DS4;Direction artistique et DS;Dérive détectée : un fichier généré modifié à la main fait échouer les tests;3;échec prouvé par mutation;—;test + mutation
+E02-D;D-MO1;Motion 2D/3D;61 jetons motion générés pour le web et le mobile;5;web et mobile lisent la même source;web seul;tests
+E02-D;D-MO2;Motion 2D/3D;Aucune durée littérale dans la feuille de composants;5;0;≤ 3;test
+E02-D;D-RA1;Responsive accessibilité;Contrastes calculés pour toutes les paires texte / fond des deux thèmes;4;4,5:1 texte, 3:1 composants : 100 %;≥ 95 %;test contrastes
+E02-D;D-RA2;Responsive accessibilité;Cibles : actions principales ≥ 44 px, toutes ≥ 24 px dans le catalogue;3;100 %;≥ 95 %;recette navigateur
+E02-D;D-RA3;Responsive accessibilité;axe-core sur le catalogue à 320 et 1280 px, deux thèmes;3;0 violation;0 grave;recette navigateur
+E02-D;D-PE1;Performance;CSS bloquant par page après ajout des jetons;6;≤ 35 Ko gzip sur les 24 écrans;≤ 38 Ko;mesure_budgets
+E02-D;D-PE2;Performance;Polices téléchargées par page;4;≤ 60 Ko sur ≥ 80 % des écrans web;≤ 90 Ko;mesure_budgets
+E02-D;D-FN1;Fonctions interconnexions;Jetons consommés par le web et par Expo;5;CSS servi et TypeScript importé, tests verts des deux côtés;un seul côté;tests
+E02-D;D-FN2;Fonctions interconnexions;Suites Django et mobile complètes sur le commit de phase;4;0 échec;—;suite, jest
+E02-D;D-FN3;Fonctions interconnexions;CI GitHub verte sur le commit de phase;1;verte;—;CI
+E02-D;D-SE1;Sécurité code;CSP inchangée, aucun style ni script en ligne, catalogue inaccessible en production;3;prouvé;—;tests
+E02-D;D-SE2;Sécurité code;ruff, bandit, secrets : aucune nouvelle alerte;2;0;—;contrôles
+E02-E;E-FC1;Fidélité contractuelle;Imperial Nocturne reste le défaut : aucun écran ne change sans attribut de thème;8;part de pixels modifiés ≤ 0,1 %;≤ 1 %;comparer
+E02-E;E-FC2;Fidélité contractuelle;Valeurs quiet conformes à l'étude E01-D (6 couleurs du mandat, élévation, verre);6;6/6 exactes;—;test
+E02-E;E-FC3;Fidélité contractuelle;Aucune substitution silencieuse : écarts proposés et décision demandée;6;registre complet, bascule réservée à la recette;—;ECARTS_ET_ARBITRAGES.csv
+E02-E;E-UX1;Ergonomie UX;Hiérarchie : un seul élément d'action principal par vue de référence;7;4 plateformes sur 4;3;recette + captures
+E02-E;E-UX2;Ergonomie UX;Quiet n'altère ni ordre, ni libellés, ni actions (même DOM);7;DOM identique hors attribut;—;test
+E02-E;E-UX3;Ergonomie UX;Bascule réversible sans rechargement de données ni perte de saisie;6;prouvé au navigateur;rechargement requis;recette navigateur
+E02-E;E-DS1;Direction artistique et DS;Quatre variantes : BEAUTY éditorial, AFFILIER banque privée, WORKSHOP exécutif, MOBILE natif;5;4 thèmes générés et capturés;3;captures
+E02-E;E-DS2;Direction artistique et DS;Matières métal brossé, verre fumé, satin, pierre, obsidienne en CSS/SVG;5;5/5 au catalogue;≥ 3;catalogue
+E02-E;E-DS3;Direction artistique et DS;Lotus conservé et logo inchangé dans les deux thèmes;5;0 altération;—;test
+E02-E;E-MO1;Motion 2D/3D;"Reflets et matières immobiles par défaut ; aucun mouvement permanent";5;0 boucle;—;test
+E02-E;E-MO2;Motion 2D/3D;Matières neutres en mouvement réduit et en contraste forcé;5;prouvé;un des deux;recette navigateur
+E02-E;E-RA1;Responsive accessibilité;Contraste AA mesuré par état et par plateforme, texte sur verre compris (fond le plus défavorable);5;100 % ≥ 4,5:1;≥ 95 %;test contrastes
+E02-E;E-RA2;Responsive accessibilité;Repli opaque sans backdrop-filter et en transparence réduite;3;prouvé;—;recette navigateur
+E02-E;E-RA3;Responsive accessibilité;axe-core sur 8 écrans en thème quiet;2;0 violation;0 grave;recette navigateur
+E02-E;E-PE1;Performance;Surcoût du thème quiet;5;≤ 3 Ko gzip;≤ 5 Ko;mesure_budgets
+E02-E;E-PE2;Performance;Surfaces avec flou visibles simultanément;5;≤ 2 par écran;≤ 3;recette navigateur
+E02-E;E-FN1;Fonctions interconnexions;Thème sans effet sur sessions, panier, permissions ni données;5;tests identiques sous les deux thèmes;—;tests
+E02-E;E-FN2;Fonctions interconnexions;Suites complètes sur le commit de phase;4;0 échec;—;suite, jest
+E02-E;E-FN3;Fonctions interconnexions;CI GitHub verte;1;verte;—;CI
+E02-E;E-SE1;Sécurité code;Choix du thème validé côté serveur (liste fermée), non injectable;3;prouvé par test négatif;—;tests
+E02-E;E-SE2;Sécurité code;Contrôles statiques sans nouvelle alerte;2;0;—;contrôles
+E02-F;F-FC1;Fidélité contractuelle;Aucun état final modifié : page au repos identique avec et sans animations;8;≤ 0,1 % de pixels (hors zones de la phase);≤ 1 %;comparer
+E02-F;F-FC2;Fidélité contractuelle;Dix durées et quatre courbes de E01-E utilisées telles quelles;6;100 % des transitions sur jetons;≥ 90 %;inventaire motion
+E02-F;F-FC3;Fidélité contractuelle;Aucune 3D WebGL ni média imposé sans accord;6;0;—;test
+E02-F;F-UX1;Ergonomie UX;Navigation jamais retardée par une animation;7;délai ajouté ≤ 20 ms;≤ 100 ms;recette navigateur
+E02-F;F-UX2;Ergonomie UX;Tiroirs et fenêtres : ouverture, fermeture, inversion en cours, Échap, focus rendu;7;4 superpositions sur 4;3;recette navigateur
+E02-F;F-UX3;Ergonomie UX;Aucun succès affiché avant réponse du serveur, y compris erreur et réseau lent;6;prouvé sur ajout au panier et favoris;un des deux;recette navigateur
+E02-F;F-DS1;Direction artistique et DS;"Trois niveaux essentiel, standard, immersif ; plafond standard pour AFFILIER et WORKSHOP";8;prouvé;—;tests, recette
+E02-F;F-DS2;Direction artistique et DS;Inventaire des animations à jour, chacune avec but, durée et repli;7;100 %;≥ 90 %;INVENTAIRE_MOTION.csv
+E02-F;F-MO1;Motion 2D/3D;Mouvement réduit : toute animation neutralisée, y compris nv3-w et nv4-b02;4;0 durée > 1 ms au navigateur;—;recette navigateur
+E02-F;F-MO2;Motion 2D/3D;Animations limitées à transform et opacity;3;100 %;≥ 90 %;inventaire
+E02-F;F-MO3;Motion 2D/3D;Mobile : mêmes durées générées, mouvement réduit respecté;3;prouvé par test;—;jest
+E02-F;F-RA1;Responsive accessibilité;Clavier, tactile, onglet masqué et interruption;5;4/4;3/4;recette navigateur
+E02-F;F-RA2;Responsive accessibilité;Aucun contenu invisible si une animation échoue ou sans JavaScript;5;prouvé;—;recette navigateur
+E02-F;F-PE1;Performance;Processeur ralenti ×4 : TBT;5;≤ 200 ms;≤ 300 ms;mesure
+E02-F;F-PE2;Performance;CLS laboratoire sur les écrans animés;5;≤ 0,1;≤ 0,15;mesure
+E02-F;F-FN1;Fonctions interconnexions;Parcours panier, recherche, filtres et aperçu inchangés;5;suite et recette vertes;—;tests
+E02-F;F-FN2;Fonctions interconnexions;Suites complètes sur le commit de phase;4;0 échec;—;suite, jest
+E02-F;F-FN3;Fonctions interconnexions;CI GitHub verte;1;verte;—;CI
+E02-F;F-SE1;Sécurité code;CSP inchangée, aucune bibliothèque ajoutée;3;prouvé;—;tests
+E02-F;F-SE2;Sécurité code;Préférence de mouvement stockée localement, sans donnée personnelle;2;prouvé;—;test
+E02-G;G-FC1;Fidélité contractuelle;24 PNG conformes au registre (SHA-256, dimensions) et chaque maquette de la phase capturée au format natif sur sa route réelle;3;100 % des écrans, statut 200, 0 erreur console;tous sauf un;captures.js, mesurer.py
+E02-G;G-FC2;Fidélité contractuelle;Zones contractuelles relevées sur le PNG avant code (zones de ecrans.json) retrouvées à l'écran;6;≥ 80 % des zones de la phase avec IoU ≥ 0,5;≥ 60 %;mesurer.py --detail
+E02-G;G-FC3;Fidélité contractuelle;"Composition (blocs de 16 px) rapprochée de la maquette ; ancre : B01 validée par le propriétaire (0,47 / 13,3)";5;"médiane phase : SSIM composition ≥ 0,30 ET ΔE00 composition ≤ 14,6 ; aucun écran moins bon qu'avant";médiane SSIM ≥ 0,20 ET ΔE00 ≤ 16,8;mesurer.py avant/après
+E02-G;G-FC4;Fidélité contractuelle;"Éléments reconstruits en HTML, CSS, SVG ou visuels décoratifs sans texte ; aucune capture intégrale, aucun texte aplati, aucun faux bouton";3;contrôle automatique : 0 lien vide, 0 bouton inerte non déclaré;1 à 3 cas documentés;controle_boutons (tests)
+E02-G;G-FC5;Fidélité contractuelle;Tout écart de contenu (donnée absente, règle métier, sécurité) inscrit au registre avec option et arbitrage;3;100 % des zones absentes ou IoU < 0,5 expliquées;≥ 80 %;ECARTS_ET_ARBITRAGES.csv
+E02-G;G-UX1;Ergonomie UX;Cinq entrées Accueil, Boutique, Univers, Concierge, Mon espace + Sac sur ordinateur et mobile web;6;exactement 5 + Sac, page active annoncée;—;tests
+E02-G;G-UX2;Ergonomie UX;Recherche, filtres, aperçu et sac : ouvrables, fermables et utilisables au clavier, historique cohérent;5;4/4;3/4;recette navigateur
+E02-G;G-UX3;Ergonomie UX;Parcours invité complet sans compte, avec et sans JavaScript;5;achat simulé mené au bout;avec JS seulement;recette navigateur
+E02-G;G-UX4;Ergonomie UX;États vide, erreur, 403, 429, 503 habillés avec une sortie;4;5/5;≥ 3/5;tests
+E02-G;G-DS1;Direction artistique et DS;Dix écrans sur les composants et jetons communs;8;aucune couleur littérale nouvelle hors jetons;≤ 5;test
+E02-G;G-DS2;Direction artistique et DS;Typographies, or, verre et lotus conformes aux références;7;0 police distante, polices autorisées;—;tests
+E02-G;G-MO1;Motion 2D/3D;Gestes B03, B07 à B10 : durées des jetons, mouvement réduit;5;prouvé;—;recette
+E02-G;G-MO2;Motion 2D/3D;Galerie B03 : vues réelles seulement, repli statique, aucun faux 360;5;prouvé;—;tests
+E02-G;G-RA1;Responsive accessibilité;axe-core WCAG 2.2 AA sur chaque écran et état de la phase, 390 et natif;3;0 violation;0 grave ou critique;a11y.js
+E02-G;G-RA2;Responsive accessibilité;Aucun débordement à 320, 390, 768, 1024, 1280, 1440 px et espacement 1.4.12 à 320 px;3;0;≤ 1 écran;captures.js, espacement
+E02-G;G-RA3;Responsive accessibilité;Clavier : ordre logique, focus visible, piège et retour dans les superpositions;2;prouvé;—;recette navigateur
+E02-G;G-RA4;Responsive accessibilité;Lecteur d'écran et appareils réels, par une personne;2;fait;—;E03
+E02-G;G-PE1;Performance;CSS bloquant ≤ 35 Ko, JS ≤ 40 Ko, polices ≤ 60 Ko (gzip) et premier rendu ≤ 300 Ko hors images différées;4;tous les écrans de la phase;≥ 80 %;mesure_budgets
+E02-G;G-PE2;Performance;TBT ≤ 200 ms et CLS ≤ 0,1 en laboratoire (3 passages, médiane);3;tous;≥ 80 %;mesure
+E02-G;G-PE3;Performance;LCP laboratoire réseau et processeur sévères;3;≤ 4 s partout;≤ 4 s sur ≥ 70 %;mesure
+E02-G;G-FN1;Fonctions interconnexions;"Filtres, recherche et stock calculés par le serveur ; prix en FCFA entiers";3;prouvé;—;tests
+E02-G;G-FN2;Fonctions interconnexions;Aucun produit, avis, paiement ni réponse d'IA inventés;3;prouvé;—;tests
+E02-G;G-FN3;Fonctions interconnexions;Suites complètes sur le commit de phase;3;0 échec;—;suite
+E02-G;G-FN4;Fonctions interconnexions;CI GitHub verte;1;verte;—;CI
+E02-G;G-SE1;Sécurité code;CSRF, CSP, limites de débit et accès aux objets inchangés;3;tests négatifs verts;—;tests
+E02-G;G-SE2;Sécurité code;Contrôles statiques sans nouvelle alerte;2;0;—;contrôles
+E02-H;H-FC1;Fidélité contractuelle;24 PNG conformes au registre (SHA-256, dimensions) et chaque maquette de la phase capturée au format natif sur sa route réelle;3;100 % des écrans, statut 200, 0 erreur console;tous sauf un;captures.js, mesurer.py
+E02-H;H-FC2;Fidélité contractuelle;Zones contractuelles relevées sur le PNG avant code (zones de ecrans.json) retrouvées à l'écran;6;≥ 80 % des zones de la phase avec IoU ≥ 0,5;≥ 60 %;mesurer.py --detail
+E02-H;H-FC3;Fidélité contractuelle;"Composition (blocs de 16 px) rapprochée de la maquette ; ancre : B01 validée par le propriétaire (0,47 / 13,3)";5;"médiane phase : SSIM composition ≥ 0,30 ET ΔE00 composition ≤ 14,6 ; aucun écran moins bon qu'avant";médiane SSIM ≥ 0,20 ET ΔE00 ≤ 16,8;mesurer.py avant/après
+E02-H;H-FC4;Fidélité contractuelle;"Éléments reconstruits en HTML, CSS, SVG ou visuels décoratifs sans texte ; aucune capture intégrale, aucun texte aplati, aucun faux bouton";3;contrôle automatique : 0 lien vide, 0 bouton inerte non déclaré;1 à 3 cas documentés;controle_boutons (tests)
+E02-H;H-FC5;Fidélité contractuelle;Tout écart de contenu (donnée absente, règle métier, sécurité) inscrit au registre avec option et arbitrage;3;100 % des zones absentes ou IoU < 0,5 expliquées;≥ 80 %;ECARTS_ET_ARBITRAGES.csv
+E02-H;H-UX1;Ergonomie UX;Six entrées Pilotage, Promotion, Performances, Finance, Mon compte, Assistance;7;exactement 6, page active annoncée, adresses historiques valides;—;tests
+E02-H;H-UX2;Ergonomie UX;Commissions et retraits séparés, états financiers explicites (en attente, disponible, réservé, versé);7;prouvé;—;tests
+E02-H;H-UX3;Ergonomie UX;États vide, seuil de confidentialité, non activé, erreur : texte clair et action;6;4/4;3/4;tests
+E02-H;H-DS1;Direction artistique et DS;Six écrans sur les composants et jetons communs;8;aucune couleur littérale nouvelle hors jetons;≤ 5;test
+E02-H;H-DS2;Direction artistique et DS;Graphiques sobres avec tableau équivalent;7;tous;≥ 1;recette
+E02-H;H-MO1;Motion 2D/3D;Plafond standard, aucune boucle;5;prouvé;—;tests
+E02-H;H-MO2;Motion 2D/3D;Mouvement réduit;5;prouvé;—;recette
+E02-H;H-RA1;Responsive accessibilité;axe-core WCAG 2.2 AA sur chaque écran et état de la phase, 390 et natif;3;0 violation;0 grave ou critique;a11y.js
+E02-H;H-RA2;Responsive accessibilité;Aucun débordement à 320, 390, 768, 1024, 1280, 1440 px et espacement 1.4.12 à 320 px;3;0;≤ 1 écran;captures.js, espacement
+E02-H;H-RA3;Responsive accessibilité;Clavier : ordre logique, focus visible, piège et retour dans les superpositions;2;prouvé;—;recette navigateur
+E02-H;H-RA4;Responsive accessibilité;Lecteur d'écran et appareils réels, par une personne;2;fait;—;E03
+E02-H;H-PE1;Performance;CSS bloquant ≤ 35 Ko, JS ≤ 40 Ko, polices ≤ 60 Ko (gzip) et premier rendu ≤ 300 Ko hors images différées;4;tous les écrans de la phase;≥ 80 %;mesure_budgets
+E02-H;H-PE2;Performance;TBT ≤ 200 ms et CLS ≤ 0,1 en laboratoire (3 passages, médiane);3;tous;≥ 80 %;mesure
+E02-H;H-PE3;Performance;LCP laboratoire réseau et processeur sévères;3;≤ 4 s partout;≤ 4 s sur ≥ 70 %;mesure
+E02-H;H-FN1;Fonctions interconnexions;"Chiffres issus du ledger et des attributions réelles ; aucun montant inventé";3;prouvé;—;tests
+E02-H;H-FN2;Fonctions interconnexions;Liens, candidatures, sécurité et retraits simulés inchangés;3;tests existants verts;—;tests
+E02-H;H-FN3;Fonctions interconnexions;Suites complètes sur le commit de phase;3;0 échec;—;suite
+E02-H;H-FN4;Fonctions interconnexions;CI GitHub verte;1;verte;—;CI
+E02-H;H-SE1;Sécurité code;"Second facteur, droits et cloisonnement entre affiliés inchangés ; A06 réservé à l'équipe";3;tests négatifs verts;—;tests
+E02-H;H-SE2;Sécurité code;Contrôles statiques sans nouvelle alerte;2;0;—;contrôles
+E02-I;I-FC1;Fidélité contractuelle;24 PNG conformes au registre (SHA-256, dimensions) et chaque maquette de la phase capturée au format natif sur sa route réelle;3;100 % des écrans, statut 200, 0 erreur console;tous sauf un;captures.js, mesurer.py
+E02-I;I-FC2;Fidélité contractuelle;Zones contractuelles relevées sur le PNG avant code (zones de ecrans.json) retrouvées à l'écran;6;≥ 80 % des zones de la phase avec IoU ≥ 0,5;≥ 60 %;mesurer.py --detail
+E02-I;I-FC3;Fidélité contractuelle;"Composition (blocs de 16 px) rapprochée de la maquette ; ancre : B01 validée par le propriétaire (0,47 / 13,3)";5;"médiane phase : SSIM composition ≥ 0,30 ET ΔE00 composition ≤ 14,6 ; aucun écran moins bon qu'avant";médiane SSIM ≥ 0,20 ET ΔE00 ≤ 16,8;mesurer.py avant/après
+E02-I;I-FC4;Fidélité contractuelle;"Éléments reconstruits en HTML, CSS, SVG ou visuels décoratifs sans texte ; aucune capture intégrale, aucun texte aplati, aucun faux bouton";3;contrôle automatique : 0 lien vide, 0 bouton inerte non déclaré;1 à 3 cas documentés;controle_boutons (tests)
+E02-I;I-FC5;Fidélité contractuelle;Tout écart de contenu (donnée absente, règle métier, sécurité) inscrit au registre avec option et arbitrage;3;100 % des zones absentes ou IoU < 0,5 expliquées;≥ 80 %;ECARTS_ET_ARBITRAGES.csv
+E02-I;I-UX1;Ergonomie UX;Sept rubriques exactement, filtrées par permission;6;7 et tests négatifs par rôle;—;tests
+E02-I;I-UX2;Ergonomie UX;Niveaux quotidien, pro, expert : lignes 56, 44, 32 px, sans effet sur les droits;6;prouvé;—;tests, recette
+E02-I;I-UX3;Ergonomie UX;Recherche globale, actions sensibles confirmées;4;prouvé;—;recette
+E02-I;I-UX4;Ergonomie UX;"Tableaux denses lisibles à 320 px ; R-118 et R-122 corrigés";4;0 débordement, espacement 1.4.12 compris;un des deux;recette
+E02-I;I-DS1;Direction artistique et DS;Huit écrans sur les composants et jetons communs;8;aucune couleur littérale nouvelle hors jetons;≤ 5;test
+E02-I;I-DS2;Direction artistique et DS;Indicateurs et graphiques avec équivalent textuel;7;tous;≥ 80 %;recette
+E02-I;I-MO1;Motion 2D/3D;Plafond standard, aucune décoration permanente;5;prouvé;—;tests
+E02-I;I-MO2;Motion 2D/3D;Mouvement réduit (nv3-w compris);5;prouvé;—;recette
+E02-I;I-RA1;Responsive accessibilité;axe-core WCAG 2.2 AA sur chaque écran et état de la phase, 390 et natif;3;0 violation;0 grave ou critique;a11y.js
+E02-I;I-RA2;Responsive accessibilité;Aucun débordement à 320, 390, 768, 1024, 1280, 1440 px et espacement 1.4.12 à 320 px;3;0;≤ 1 écran;captures.js, espacement
+E02-I;I-RA3;Responsive accessibilité;Clavier : ordre logique, focus visible, piège et retour dans les superpositions;2;prouvé;—;recette navigateur
+E02-I;I-RA4;Responsive accessibilité;Lecteur d'écran et appareils réels, par une personne;2;fait;—;E03
+E02-I;I-PE1;Performance;CSS bloquant ≤ 35 Ko, JS ≤ 40 Ko, polices ≤ 60 Ko (gzip) et premier rendu ≤ 300 Ko hors images différées;4;tous les écrans de la phase;≥ 80 %;mesure_budgets
+E02-I;I-PE2;Performance;TBT ≤ 200 ms et CLS ≤ 0,1 en laboratoire (3 passages, médiane);3;tous;≥ 80 %;mesure
+E02-I;I-PE3;Performance;LCP laboratoire réseau et processeur sévères;3;≤ 4 s partout;≤ 4 s sur ≥ 70 %;mesure
+E02-I;I-FN1;Fonctions interconnexions;Indicateurs lus en base, aucune valeur inventée;3;prouvé;—;tests
+E02-I;I-FN2;Fonctions interconnexions;Routes, passkeys, double authentification, audit et droits par objet inchangés;3;matrice avant / après identique;—;matrice_permissions, tests
+E02-I;I-FN3;Fonctions interconnexions;Suites complètes sur le commit de phase;3;0 échec;—;suite
+E02-I;I-FN4;Fonctions interconnexions;CI GitHub verte;1;verte;—;CI
+E02-I;I-SE1;Sécurité code;"Panneau FORTRESS visible seulement avec permission ; aucun droit donné par l'interface";3;tests négatifs verts;—;tests
+E02-I;I-SE2;Sécurité code;Contrôles statiques sans nouvelle alerte;2;0;—;contrôles
+E02-J;J-FC1;Fidélité contractuelle;Cinq onglets Accueil, Boutique, Univers, Sac, Mon espace, dans cet ordre;6;exact;—;jest
+E02-J;J-FC2;Fidélité contractuelle;Écrans mobiles dérivés des références, présentés comme dérivés;5;captures de l'export web de recette, 0 maquette inventée;—;captures
+E02-J;J-FC3;Fidélité contractuelle;Concierge contextuel et PRIVILÈGE dans Mon espace;5;prouvé;un des deux;jest
+E02-J;J-FC4;Fidélité contractuelle;Composants natifs, aucune WebView de substitution;4;0;—;test
+E02-J;J-UX1;Ergonomie UX;États vide, chargement, erreur, hors ligne et reprise;7;5/5;≥ 3/5;jest
+E02-J;J-UX2;Ergonomie UX;Parcours Sac, commande, suivi conservés;7;tests verts;—;jest
+E02-J;J-UX3;Ergonomie UX;Clavier, zones sûres et retour Android;6;prouvé en test;—;jest
+E02-J;J-DS1;Direction artistique et DS;Thème mobile alimenté par les jetons générés;8;0 couleur littérale hors thème;≤ 5;test
+E02-J;J-DS2;Direction artistique et DS;Typographies et composants communs;7;prouvé;—;jest
+E02-J;J-MO1;Motion 2D/3D;Durées générées;5;0 durée littérale;≤ 3;test
+E02-J;J-MO2;Motion 2D/3D;Réduire les animations respecté;5;prouvé;—;jest
+E02-J;J-RA1;Responsive accessibilité;Rôle, nom et état accessibles sur les éléments interactifs;4;100 %;≥ 95 %;jest
+E02-J;J-RA2;Responsive accessibilité;Cibles ≥ 44 px, texte agrandi;3;prouvé;—;jest
+E02-J;J-RA3;Responsive accessibilité;Essai sur appareils réels;3;fait;—;E03-D
+E02-J;J-PE1;Performance;Export web et Android assemblés, taille du bundle;5;≤ base V02 + 5 %;≤ + 10 %;expo export
+E02-J;J-PE2;Performance;Démarrage, listes longues et mémoire mesurés sur appareil;5;mesuré;—;E03-D
+E02-J;J-FN1;Fonctions interconnexions;73 appels d'API réconciliés avec les routes Django;4;73/73 résolus;≥ 70;contrats.py
+E02-J;J-FN2;Fonctions interconnexions;401, 403, 429, 503 et réseau coupé traités;3;5/5;≥ 3/5;jest
+E02-J;J-FN3;Fonctions interconnexions;Types, lint et tests mobiles;2;0 échec;—;tsc, jest
+E02-J;J-FN4;Fonctions interconnexions;CI GitHub verte;1;verte;—;CI
+E02-J;J-SE1;Sécurité code;Jetons en stockage sécurisé, liens profonds validés, aucun secret dans le bundle;3;prouvé;—;jest, recherche
+E02-J;J-SE2;Sécurité code;Audit npm sans nouvelle vulnérabilité élevée;2;0 nouvelle;—;npm audit
+PARTIE_02;P2-FC1;Fidélité contractuelle;Moyenne des critères de fidélité des sept phases;10;≥ 85 %;≥ 70 %;notation
+PARTIE_02;P2-FC2;Fidélité contractuelle;Matrice des 24 maquettes complète : route, rôle, état, captures, diff, arbitrage;5;24/24;≥ 20/24;MATRICE_24.csv
+PARTIE_02;P2-FC3;Fidélité contractuelle;Statuts B01 et B02 réconciliés, aucune validation inventée;5;prouvé;—;MATRICE_24.csv
+PARTIE_02;P2-UX1;Ergonomie UX;Parcours transversaux : invité, client, affilié, équipe;10;4/4;3/4;recette navigateur
+PARTIE_02;P2-UX2;Ergonomie UX;Aucune route supprimée;5;0;—;liste des routes
+PARTIE_02;P2-UX3;Ergonomie UX;Validation humaine de l'ergonomie;5;faite par le propriétaire;—;porte de partie
+PARTIE_02;P2-DS1;Direction artistique et DS;Une source de jetons, dérive nulle, catalogue à jour;10;prouvé;—;tests
+PARTIE_02;P2-DS2;Direction artistique et DS;Dossier d'arbitrage Quiet Luxury prêt;5;4 plateformes;—;captures
+PARTIE_02;P2-MO1;Motion 2D/3D;Mouvement réduit et trois niveaux sur les quatre plateformes;10;prouvé;web seul;recette
+PARTIE_02;P2-RA1;Responsive accessibilité;axe et débordements sur les 24 écrans, commit final;6;0;0 grave;a11y.js, captures.js
+PARTIE_02;P2-RA2;Responsive accessibilité;Zoom 200 % et espacement de texte;2;prouvé;—;recette
+PARTIE_02;P2-RA3;Responsive accessibilité;Technologies d'assistance réelles;2;fait;—;E03
+PARTIE_02;P2-PE1;Performance;Budgets de transfert sur les 24 écrans;6;100 %;≥ 80 %;mesure_budgets
+PARTIE_02;P2-PE2;Performance;LCP, CLS, TBT de laboratoire avec dispersion;4;tous dans les seuils;≥ 80 %;mesure
+PARTIE_02;P2-FN1;Fonctions interconnexions;Suite Django sur PostgreSQL 17, couverture ≥ 85 % sans baisse injustifiée (93 % en V02);5;0 échec, ≥ 92 %;≥ 85 %;suite
+PARTIE_02;P2-FN2;Fonctions interconnexions;29 applications, migrations, concurrence de stock et retour arrière vérifiés;3;prouvé;—;tests
+PARTIE_02;P2-FN3;Fonctions interconnexions;CI GitHub verte sur le commit final;2;verte;—;CI
+PARTIE_02;P2-SE1;Sécurité code;RBAC, CSRF, CSP, limites, passkeys : aucune régression;3;tests verts;—;tests
+PARTIE_02;P2-SE2;Sécurité code;Sauvegarde restaurée depuis le bundle, fsck strict;2;prouvé;—;restauration

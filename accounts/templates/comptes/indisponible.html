@@ -1,0 +1,6 @@
+{% extends "comptes/base.html" %}{% load i18n %}
+{% block titre %}{% translate "Service momentanément indisponible" %}{% endblock %}
+{% block entete %}<h1>{% translate "Service momentanément indisponible" %}</h1>{% endblock %}
+{% block carte %}
+<div class="nv-avis" data-etat="attente" role="alert"><svg class="ico-nv" aria-hidden="true"><use href="#i-horloge"/></svg><div>{% translate "Votre demande n’a pas été traitée. Réessayez dans quelques instants." %}</div></div>
+{% endblock %}

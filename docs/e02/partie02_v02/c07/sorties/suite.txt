@@ -1,0 +1,32 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:08 UTC, local, données fictives
+Found 113 test(s).
+Ran 113 tests in 561.045s
+OK (skipped=1)
+rc=0
+Found 167 test(s).
+Ran 167 tests in 393.284s
+OK
+rc=0
+Found 219 test(s).
+Ran 219 tests in 123.638s
+OK
+rc=0
+Found 317 test(s).
+Ran 317 tests in 514.879s
+OK
+rc=0
+Found 327 test(s).
+Ran 327 tests in 500.839s
+OK
+rc=0
+Found 284 test(s).
+Ran 284 tests in 137.463s
+OK
+rc=0
+Found 557 test(s).
+Ran 557 tests in 505.781s
+OK
+rc=0
+TOTAL                                                             23719   1579    93%
+cov rc=0
+FIN

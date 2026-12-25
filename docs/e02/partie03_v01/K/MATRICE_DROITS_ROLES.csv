@@ -1,0 +1,488 @@
+surface;route;vue;controle;permissions;Direction;Catalogue et Communication;Logistique;Administration;Ventes et centre d'appels;Catalogue et stock;Finance;Lecture seule
+beauty;/;storefront.views.accueil;public ou espace client et affilié;;;;;;;;;
+beauty;/boutique/;storefront.views.boutique;public ou espace client et affilié;;;;;;;;;
+beauty;/collections/;storefront.views.collections;public ou espace client et affilié;;;;;;;;;
+beauty;/collection/<slug:slug>/;storefront.views.collection;public ou espace client et affilié;;;;;;;;;
+beauty;/produit/<slug:slug>/;storefront.views.produit;public ou espace client et affilié;;;;;;;;;
+beauty;/produit/<slug:slug>/apercu/;storefront.decouverte.apercu;public ou espace client et affilié;;;;;;;;;
+beauty;/univers/;storefront.decouverte.univers;public ou espace client et affilié;;;;;;;;;
+beauty;/recherche/;storefront.decouverte.recherche;public ou espace client et affilié;;;;;;;;;
+beauty;/recherche/resultats/;storefront.decouverte.recherche_resultats;public ou espace client et affilié;;;;;;;;;
+beauty;/recherche/oublier/;storefront.decouverte.recherche_oublier;public ou espace client et affilié;;;;;;;;;
+beauty;/composants/;core.views.catalogue_composants;public ou espace client et affilié;;;;;;;;;
+beauty;/medias/<uuid:cle>/<slug:empreinte>/<int:largeur>.webp;media.views.derive;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/;customers.views.tableau;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/inscription/;customers.views.inscription;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/verification/;customers.views.verification;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/bienvenue/;customers.views.bienvenue;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/connexion/;customers.views.connexion;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/deconnexion/;customers.views.deconnexion;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/mot-de-passe-oublie/;customers.views.mot_de_passe_oublie;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/mot-de-passe-oublie/code/;customers.views.reinitialisation_code;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/mot-de-passe-oublie/nouveau/;customers.views.reinitialisation;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/profil/;customers.views.profil;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/adresses/;customers.views.adresses;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/adresses/nouvelle/;customers.views.adresse_modifier;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/adresses/<int:pk>/;customers.views.adresse_modifier;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/adresses/<int:pk>/supprimer/;customers.views.adresse_supprimer;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/adresses/<int:pk>/defaut/;customers.views.adresse_defaut;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/preferences/;customers.views.preferences;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/securite/;customers.views.securite;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/securite/deconnecter-partout/;customers.views.deconnecter_partout;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/securite/mot-de-passe/;customers.views.mot_de_passe;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/confidentialite/;customers.views.confidentialite;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/confidentialite/export/;customers.views.export;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/confidentialite/suppression/;customers.views.suppression;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/confidentialite/suppression/code/;customers.views.suppression_code;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/commandes/;customers.views.commandes;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/favoris/;customers.views.favoris;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/favoris/basculer/;customers.views.favori_basculer;public ou espace client et affilié;;;;;;;;;
+beauty;/assistant/;assistant.views.page;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/retraits/;retraits.views_affilie.retraits_affilie;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/;affiliation.views.presentation;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/charte/;affiliation.views.charte;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/candidater/;affiliation.views.candidature;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/connexion/;affiliation.views.connexion;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/connexion/code/;affiliation.views.connexion_code;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/mot-de-passe-oublie/;affiliation.views.mot_de_passe_oublie;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/reinitialiser/<str:jeton>/;affiliation.views.reinitialiser;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/verifier-email/<str:jeton>/;affiliation.views.verifier_email;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/deconnexion/;affiliation.views.deconnexion;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/espace/;affiliation.views.espace;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/liens/;affiliation.views.liste_liens;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/liens/<int:pk>/revoquer/;affiliation.views.revoquer;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/statistiques/;affiliation.views.statistiques;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/commissions/;affiliation.views.commissions_affilie;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/securite/;affiliation.views.securite_compte;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/securite/double-authentification/;affiliation.views.double_authentification;public ou espace client et affilié;;;;;;;;;
+beauty;/affilies/aide/;affiliation.views.aide;public ou espace client et affilié;;;;;;;;;
+beauty;/promotions/;promotions.views.liste;public ou espace client et affilié;;;;;;;;;
+beauty;/promotions/<slug:slug>/;promotions.views.detail;public ou espace client et affilié;;;;;;;;;
+beauty;/panier/code/;promotions.views.code;public ou espace client et affilié;;;;;;;;;
+beauty;/coffrets/;boxes.views.coffrets;public ou espace client et affilié;;;;;;;;;
+beauty;/coffrets/<slug:slug>/;boxes.views.coffret;public ou espace client et affilié;;;;;;;;;
+beauty;/box/;boxes.views.liste_box;public ou espace client et affilié;;;;;;;;;
+beauty;/box/<slug:slug>/;boxes.views.box;public ou espace client et affilié;;;;;;;;;
+beauty;/box/<slug:slug>/configurer/;boxes.views.configurer;public ou espace client et affilié;;;;;;;;;
+beauty;/box/<slug:slug>/abonner/;boxes.views.abonner;public ou espace client et affilié;;;;;;;;;
+beauty;/abonnement/recapitulatif/;boxes.views.recapitulatif;public ou espace client et affilié;;;;;;;;;
+beauty;/conseils/;contents.views.liste;public ou espace client et affilié;;;;;;;;;
+beauty;/conseils/<slug:slug>/;contents.views.detail;public ou espace client et affilié;;;;;;;;;
+beauty;/conseils/<slug:slug>/video/;contents.views.video;public ou espace client et affilié;;;;;;;;;
+beauty;/faq/;contents.views.faq;public ou espace client et affilié;;;;;;;;;
+beauty;/a-propos/;contents.views.a_propos;public ou espace client et affilié;;;;;;;;;
+beauty;/contact/;messaging.views.contact;public ou espace client et affilié;;;;;;;;;
+beauty;/contact/<str:jeton>/;messaging.views.contact_suivi;public ou espace client et affilié;;;;;;;;;
+beauty;/contact/<str:jeton>/piece/<int:pk>/;messaging.views.contact_piece;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/messagerie/;messaging.views.messagerie;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/messagerie/nouvelle/;messaging.views.nouvelle;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/messagerie/piece/<int:pk>/;messaging.views.piece;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/messagerie/<int:pk>/;messaging.views.conversation;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/notifications/;messaging.views.notifications;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/notifications/<int:pk>/;messaging.views.notification;public ou espace client et affilié;;;;;;;;;
+beauty;/cartes-cadeaux/;giftcards.views.catalogue;public ou espace client et affilié;;;;;;;;;
+beauty;/cartes-cadeaux/<int:montant>/;giftcards.views.personnaliser;public ou espace client et affilié;;;;;;;;;
+beauty;/panier/carte/;giftcards.views.panier_carte;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/cartes-cadeaux/;giftcards.views.mes_cartes;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/cartes-cadeaux/<str:reference>/;giftcards.views.carte;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/fidelite/;loyalty.views.club;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/fidelite/historique/;loyalty.views.historique;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/fidelite/niveaux/;loyalty.views.niveaux;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/fidelite/recompenses/;loyalty.views.recompenses;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/fidelite/recompenses/<int:pk>/;loyalty.views.recompense;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/parrainage/;loyalty.views.parrainage;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/parrainage/historique/;loyalty.views.parrainage_historique;public ou espace client et affilié;;;;;;;;;
+beauty;/parrainage/<str:code>/;loyalty.views.invitation;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/fidelite/utiliser/;loyalty.views.utiliser;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/abonnements/;boxes.views.liste_compte;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/abonnements/<int:pk>/;boxes.views.detail_compte;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/abonnements/<int:pk>/confirmation/;boxes.views.confirmation;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/abonnements/<int:pk>/payer/;boxes.views.payer;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/abonnements/<int:pk>/suspendre/;boxes.views.suspendre;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/abonnements/<int:pk>/reprendre/;boxes.views.reprendre;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/abonnements/<int:pk>/resilier/;boxes.views.resilier;public ou espace client et affilié;;;;;;;;;
+beauty;/compte/abonnements/<int:pk>/modifier/;boxes.views.modifier;public ou espace client et affilié;;;;;;;;;
+beauty;/panier/;storefront.achat.panier;public ou espace client et affilié;;;;;;;;;
+beauty;/panier/ajouter/;storefront.achat.panier_ajouter;public ou espace client et affilié;;;;;;;;;
+beauty;/panier/modifier/;storefront.achat.panier_modifier;public ou espace client et affilié;;;;;;;;;
+beauty;/commande/;storefront.achat.commande;public ou espace client et affilié;;;;;;;;;
+beauty;/commande/retour/;storefront.achat.retour_paiement;public ou espace client et affilié;;;;;;;;;
+beauty;/suivi/;storefront.achat.retrouver;public ou espace client et affilié;;;;;;;;;
+beauty;/suivi/<str:jeton>/;storefront.achat.suivi;public ou espace client et affilié;;;;;;;;;
+beauty;/suivi/<str:jeton>/statut/;storefront.achat.suivi_statut;public ou espace client et affilié;;;;;;;;;
+beauty;/suivi/<str:jeton>/sav/;storefront.achat.sav;public ou espace client et affilié;;;;;;;;;
+beauty;/suivi/<str:jeton>/avis/<int:ligne_id>/;reviews.views.deposer;public ou espace client et affilié;;;;;;;;;
+beauty;/suivi/<str:jeton>/annuler/;storefront.apres_vente.annuler;public ou espace client et affilié;;;;;;;;;
+beauty;/suivi/<str:jeton>/retour/<str:type_demande>/;storefront.apres_vente.retour;public ou espace client et affilié;;;;;;;;;
+beauty;/suivi/<str:jeton>/remboursement/;storefront.apres_vente.remboursement;public ou espace client et affilié;;;;;;;;;
+beauty;/suivi/<str:jeton>/recu/;storefront.apres_vente.recu_paiement;public ou espace client et affilié;;;;;;;;;
+beauty;/suivi/<str:jeton>/justificatif.pdf;storefront.apres_vente.justificatif;public ou espace client et affilié;;;;;;;;;
+beauty;/aide/;storefront.achat.aide;public ou espace client et affilié;;;;;;;;;
+beauty;/reserver/<str:sku>/;reservations.vues_client.reserver;public ou espace client et affilié;;;;;;;;;
+beauty;/reservation/confirmee/;reservations.vues_client.confirmee;public ou espace client et affilié;;;;;;;;;
+beauty;/reservation/suivi/;reservations.vues_client.suivi;public ou espace client et affilié;;;;;;;;;
+beauty;/reservation/suivi/annuler/;reservations.vues_client.annuler;public ou espace client et affilié;;;;;;;;;
+beauty;/reservation/suivi/<str:jeton>/;reservations.vues_client.suivi_entree;public ou espace client et affilié;;;;;;;;;
+beauty;/affichage/;core.views.affichage;public ou espace client et affilié;;;;;;;;;
+beauty;/affichage/theme/;core.views.theme_etude;public ou espace client et affilié;;;;;;;;;
+beauty;/legal/;storefront.legal.hub;public ou espace client et affilié;;;;;;;;;
+beauty;/legal/<slug:cle>/;storefront.legal.espace;public ou espace client et affilié;;;;;;;;;
+beauty;/paiement-simule/<str:reference>/;storefront.achat.paiement_simule;public ou espace client et affilié;;;;;;;;;
+beauty;/paiements/notifications/<slug:fournisseur>/;storefront.achat.notification;public ou espace client et affilié;;;;;;;;;
+beauty;/api/catalog;storefront.views.api_catalogue;public ou espace client et affilié;;;;;;;;;
+beauty;/api/app/config;storefront.api_compte.configuration;public ou espace client et affilié;;;;;;;;;
+beauty;/api/cart/quote;storefront.api_commandes.devis;public ou espace client et affilié;;;;;;;;;
+beauty;/api/orders;storefront.api_commandes.liste;public ou espace client et affilié;;;;;;;;;
+beauty;/api/orders/<str:reference>;storefront.api_commandes.detail;public ou espace client et affilié;;;;;;;;;
+beauty;/api/orders/<str:reference>/cancel;storefront.api_commandes.annuler;public ou espace client et affilié;;;;;;;;;
+beauty;/api/orders/<str:reference>/return;storefront.api_commandes.retour;public ou espace client et affilié;;;;;;;;;
+beauty;/api/orders/<str:reference>/refund-request;storefront.api_commandes.demande_remboursement;public ou espace client et affilié;;;;;;;;;
+beauty;/api/orders/<str:reference>/reviews;storefront.api_commandes.avis;public ou espace client et affilié;;;;;;;;;
+beauty;/api/orders/<str:reference>/receipt;storefront.api_commandes.justificatif;public ou espace client et affilié;;;;;;;;;
+beauty;/api/coffrets;storefront.api_box.coffrets;public ou espace client et affilié;;;;;;;;;
+beauty;/api/coffrets/<slug:slug>;storefront.api_box.coffret;public ou espace client et affilié;;;;;;;;;
+beauty;/api/boxes;storefront.api_box.boxes;public ou espace client et affilié;;;;;;;;;
+beauty;/api/boxes/<slug:slug>;storefront.api_box.box;public ou espace client et affilié;;;;;;;;;
+beauty;/api/boxes/<slug:slug>/validate;storefront.api_box.box_valider;public ou espace client et affilié;;;;;;;;;
+beauty;/api/subscriptions;storefront.api_box.abonnements;public ou espace client et affilié;;;;;;;;;
+beauty;/api/subscriptions/<int:pk>;storefront.api_box.abonnement;public ou espace client et affilié;;;;;;;;;
+beauty;/api/subscriptions/<int:pk>/suspend;storefront.api_box.suspendre;public ou espace client et affilié;;;;;;;;;
+beauty;/api/subscriptions/<int:pk>/resume;storefront.api_box.reprendre;public ou espace client et affilié;;;;;;;;;
+beauty;/api/subscriptions/<int:pk>/cancel;storefront.api_box.resilier;public ou espace client et affilié;;;;;;;;;
+beauty;/api/subscriptions/<int:pk>/pay;storefront.api_box.payer;public ou espace client et affilié;;;;;;;;;
+beauty;/api/gift-cards/offers;storefront.api_services.cartes_offres;public ou espace client et affilié;;;;;;;;;
+beauty;/api/gift-cards/purchase;storefront.api_services.carte_acheter;public ou espace client et affilié;;;;;;;;;
+beauty;/api/orders/<str:reference>/support;storefront.api_services.assistance_commande;public ou espace client et affilié;;;;;;;;;
+beauty;/api/devices;storefront.api_services.appareils;public ou espace client et affilié;;;;;;;;;
+beauty;/api/devices/<path:jeton>;storefront.api_services.appareil;public ou espace client et affilié;;;;;;;;;
+beauty;/api/home;storefront.api_catalogue.accueil;public ou espace client et affilié;;;;;;;;;
+beauty;/api/filters;storefront.api_catalogue.filtres;public ou espace client et affilié;;;;;;;;;
+beauty;/api/products;storefront.api_catalogue.produits;public ou espace client et affilié;;;;;;;;;
+beauty;/api/products/<slug:slug>;storefront.api_catalogue.produit;public ou espace client et affilié;;;;;;;;;
+beauty;/api/collections;storefront.api_catalogue.collections;public ou espace client et affilié;;;;;;;;;
+beauty;/api/collections/<slug:slug>;storefront.api_catalogue.collection;public ou espace client et affilié;;;;;;;;;
+beauty;/api/recommendations;storefront.api_catalogue.recommandations_client;public ou espace client et affilié;;;;;;;;;
+beauty;/api/account/register;storefront.api_compte.inscription;public ou espace client et affilié;;;;;;;;;
+beauty;/api/account/verify;storefront.api_compte.verification;public ou espace client et affilié;;;;;;;;;
+beauty;/api/account/resend;storefront.api_compte.renvoyer_code;public ou espace client et affilié;;;;;;;;;
+beauty;/api/account/password/forgot;storefront.api_compte.mot_de_passe_oublie;public ou espace client et affilié;;;;;;;;;
+beauty;/api/account/password/reset;storefront.api_compte.mot_de_passe_reinitialiser;public ou espace client et affilié;;;;;;;;;
+beauty;/api/account/password;storefront.api_compte.mot_de_passe_changer;public ou espace client et affilié;;;;;;;;;
+beauty;/api/account/profile;storefront.api_compte.profil;public ou espace client et affilié;;;;;;;;;
+beauty;/api/account/addresses;storefront.api_compte.adresses;public ou espace client et affilié;;;;;;;;;
+beauty;/api/account/addresses/<int:pk>;storefront.api_compte.adresse;public ou espace client et affilié;;;;;;;;;
+beauty;/api/account/export;storefront.api_compte.export_donnees;public ou espace client et affilié;;;;;;;;;
+beauty;/api/account/delete/request;storefront.api_compte.suppression_demander;public ou espace client et affilié;;;;;;;;;
+beauty;/api/account/delete;storefront.api_compte.suppression_confirmer;public ou espace client et affilié;;;;;;;;;
+beauty;/api/account/token;customers.api.jeton;public ou espace client et affilié;;;;;;;;;
+beauty;/api/favorites;customers.api.favoris;public ou espace client et affilié;;;;;;;;;
+beauty;/api/favorites/<slug:slug>;customers.api.favori;public ou espace client et affilié;;;;;;;;;
+beauty;/api/loyalty;storefront.api_mobile.fidelite_resume;public ou espace client et affilié;;;;;;;;;
+beauty;/api/loyalty/redeem;storefront.api_mobile.fidelite_echange;public ou espace client et affilié;;;;;;;;;
+beauty;/api/referral;storefront.api_mobile.parrainage_resume;public ou espace client et affilié;;;;;;;;;
+beauty;/api/gift-cards;storefront.api_mobile.cartes_liste;public ou espace client et affilié;;;;;;;;;
+beauty;/api/gift-cards/add;storefront.api_mobile.cartes_ajouter;public ou espace client et affilié;;;;;;;;;
+beauty;/api/gift-cards/<str:reference>;storefront.api_services.carte_detail;public ou espace client et affilié;;;;;;;;;
+beauty;/api/notifications;storefront.api_mobile.notifications;public ou espace client et affilié;;;;;;;;;
+beauty;/api/messages;storefront.api_mobile.messages_liste;public ou espace client et affilié;;;;;;;;;
+beauty;/api/messages/<int:pk>;storefront.api_mobile.message_detail;public ou espace client et affilié;;;;;;;;;
+beauty;/api/promotions;storefront.api_mobile.promotions_publiques;public ou espace client et affilié;;;;;;;;;
+beauty;/api/content/faq;storefront.api_mobile.faq_publique;public ou espace client et affilié;;;;;;;;;
+beauty;/api/content/articles;storefront.api_mobile.articles_publics;public ou espace client et affilié;;;;;;;;;
+beauty;/api/content/articles/<slug:slug>;storefront.api_mobile.article_detail;public ou espace client et affilié;;;;;;;;;
+beauty;/api/checkouts;storefront.api.creer;public ou espace client et affilié;;;;;;;;;
+beauty;/api/checkouts/<uuid:identifiant>;storefront.api.lire;public ou espace client et affilié;;;;;;;;;
+beauty;/robots.txt;storefront.views.robots;public ou espace client et affilié;;;;;;;;;
+beauty;/version.json;core.views.version;public ou espace client et affilié;;;;;;;;;
+beauty;/healthz;core.views.healthz;public ou espace client et affilié;;;;;;;;;
+beauty;/readyz;core.views.readyz;public ou espace client et affilié;;;;;;;;;
+workshop;/affichage/theme/;core.views.theme_etude;contrôle interne;;;;;;;;;
+workshop;/healthz;core.views.healthz;contrôle interne;;;;;;;;;
+workshop;/readyz;core.views.readyz;contrôle interne;;;;;;;;;
+workshop;/comptes/connexion/;accounts.views.connexion;contrôle interne;;;;;;;;;
+workshop;/comptes/verification/;accounts.views.verification;contrôle interne;;;;;;;;;
+workshop;/comptes/enrolement/;accounts.views.enrolement;contrôle interne;;;;;;;;;
+workshop;/comptes/mfa/;accounts.views.gestion_mfa;contrôle interne;;;;;;;;;
+workshop;/comptes/passkeys/;accounts.views.passkeys;contrôle interne;;;;;;;;;
+workshop;/comptes/deconnexion/;accounts.views.deconnexion;contrôle interne;;;;;;;;;
+workshop;/comptes/invitation/<str:jeton>/;accounts.views.invitation;contrôle interne;;;;;;;;;
+workshop;/admin/;django.contrib.admin.sites.index;administration Django;;;;;;;;;
+workshop;/admin/login/;accounts.admin_site.login;administration Django;;;;;;;;;
+workshop;/admin/logout/;django.contrib.admin.sites.logout;administration Django;;;;;;;;;
+workshop;/admin/password_change/;django.contrib.admin.sites.password_change;administration Django;;;;;;;;;
+workshop;/admin/password_change/done/;django.contrib.admin.sites.password_change_done;administration Django;;;;;;;;;
+workshop;/admin/autocomplete/;django.contrib.admin.sites.autocomplete_view;administration Django;;;;;;;;;
+workshop;/admin/jsi18n/;django.contrib.admin.sites.i18n_javascript;administration Django;;;;;;;;;
+workshop;/admin/r/<path:content_type_id>/<path:object_id>/;django.contrib.contenttypes.views.shortcut;administration Django;;;;;;;;;
+workshop;/admin/auth/group/;django.contrib.admin.options.changelist_view;administration Django;;;;;;;;;
+workshop;/admin/auth/group/add/;django.contrib.admin.options.add_view;administration Django;;;;;;;;;
+workshop;/admin/auth/group/<path:object_id>/history/;django.contrib.admin.options.history_view;administration Django;;;;;;;;;
+workshop;/admin/auth/group/<path:object_id>/delete/;django.contrib.admin.options.delete_view;administration Django;;;;;;;;;
+workshop;/admin/auth/group/<path:object_id>/change/;django.contrib.admin.options.change_view;administration Django;;;;;;;;;
+workshop;/admin/auth/group/<path:object_id>/;django.views.generic.base.view;administration Django;;;;;;;;;
+workshop;/admin/otp_totp/totpdevice/<int:pk>/config/;django_otp.plugins.otp_totp.admin.config_view;administration Django;;;;;;;;;
+workshop;/admin/otp_totp/totpdevice/<int:pk>/qrcode/;django_otp.plugins.otp_totp.admin.qrcode_view;administration Django;;;;;;;;;
+workshop;/admin/otp_totp/totpdevice/;django.contrib.admin.options.changelist_view;administration Django;;;;;;;;;
+workshop;/admin/otp_totp/totpdevice/add/;django.contrib.admin.options.add_view;administration Django;;;;;;;;;
+workshop;/admin/otp_totp/totpdevice/<path:object_id>/history/;django.contrib.admin.options.history_view;administration Django;;;;;;;;;
+workshop;/admin/otp_totp/totpdevice/<path:object_id>/delete/;django.contrib.admin.options.delete_view;administration Django;;;;;;;;;
+workshop;/admin/otp_totp/totpdevice/<path:object_id>/change/;django.contrib.admin.options.change_view;administration Django;;;;;;;;;
+workshop;/admin/otp_totp/totpdevice/<path:object_id>/;django.views.generic.base.view;administration Django;;;;;;;;;
+workshop;/admin/otp_static/staticdevice/;django.contrib.admin.options.changelist_view;administration Django;;;;;;;;;
+workshop;/admin/otp_static/staticdevice/add/;django.contrib.admin.options.add_view;administration Django;;;;;;;;;
+workshop;/admin/otp_static/staticdevice/<path:object_id>/history/;django.contrib.admin.options.history_view;administration Django;;;;;;;;;
+workshop;/admin/otp_static/staticdevice/<path:object_id>/delete/;django.contrib.admin.options.delete_view;administration Django;;;;;;;;;
+workshop;/admin/otp_static/staticdevice/<path:object_id>/change/;django.contrib.admin.options.change_view;administration Django;;;;;;;;;
+workshop;/admin/otp_static/staticdevice/<path:object_id>/;django.views.generic.base.view;administration Django;;;;;;;;;
+workshop;/admin/axes/accessattempt/;django.contrib.admin.options.changelist_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accessattempt/add/;django.contrib.admin.options.add_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accessattempt/<path:object_id>/history/;django.contrib.admin.options.history_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accessattempt/<path:object_id>/delete/;django.contrib.admin.options.delete_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accessattempt/<path:object_id>/change/;django.contrib.admin.options.change_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accessattempt/<path:object_id>/;django.views.generic.base.view;administration Django;;;;;;;;;
+workshop;/admin/axes/accesslog/;django.contrib.admin.options.changelist_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accesslog/add/;django.contrib.admin.options.add_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accesslog/<path:object_id>/history/;django.contrib.admin.options.history_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accesslog/<path:object_id>/delete/;django.contrib.admin.options.delete_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accesslog/<path:object_id>/change/;django.contrib.admin.options.change_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accesslog/<path:object_id>/;django.views.generic.base.view;administration Django;;;;;;;;;
+workshop;/admin/axes/accessfailurelog/;django.contrib.admin.options.changelist_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accessfailurelog/add/;django.contrib.admin.options.add_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accessfailurelog/<path:object_id>/history/;django.contrib.admin.options.history_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accessfailurelog/<path:object_id>/delete/;django.contrib.admin.options.delete_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accessfailurelog/<path:object_id>/change/;django.contrib.admin.options.change_view;administration Django;;;;;;;;;
+workshop;/admin/axes/accessfailurelog/<path:object_id>/;django.views.generic.base.view;administration Django;;;;;;;;;
+workshop;/admin/accounts/user/<id>/password/;django.contrib.auth.admin.user_change_password;administration Django;;;;;;;;;
+workshop;/admin/accounts/user/;django.contrib.admin.options.changelist_view;administration Django;;;;;;;;;
+workshop;/admin/accounts/user/add/;django.contrib.auth.admin.add_view;administration Django;;;;;;;;;
+workshop;/admin/accounts/user/<path:object_id>/history/;django.contrib.admin.options.history_view;administration Django;;;;;;;;;
+workshop;/admin/accounts/user/<path:object_id>/delete/;django.contrib.admin.options.delete_view;administration Django;;;;;;;;;
+workshop;/admin/accounts/user/<path:object_id>/change/;django.contrib.admin.options.change_view;administration Django;;;;;;;;;
+workshop;/admin/accounts/user/<path:object_id>/;django.views.generic.base.view;administration Django;;;;;;;;;
+workshop;/admin/operations/auditevent/;django.contrib.admin.options.changelist_view;administration Django;;;;;;;;;
+workshop;/admin/operations/auditevent/add/;django.contrib.admin.options.add_view;administration Django;;;;;;;;;
+workshop;/admin/operations/auditevent/<path:object_id>/history/;django.contrib.admin.options.history_view;administration Django;;;;;;;;;
+workshop;/admin/operations/auditevent/<path:object_id>/delete/;django.contrib.admin.options.delete_view;administration Django;;;;;;;;;
+workshop;/admin/operations/auditevent/<path:object_id>/change/;django.contrib.admin.options.change_view;administration Django;;;;;;;;;
+workshop;/admin/operations/auditevent/<path:object_id>/;django.views.generic.base.view;administration Django;;;;;;;;;
+workshop;/admin/catalog/marche/;django.contrib.admin.options.changelist_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/marche/add/;django.contrib.admin.options.add_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/marche/<path:object_id>/history/;django.contrib.admin.options.history_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/marche/<path:object_id>/delete/;django.contrib.admin.options.delete_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/marche/<path:object_id>/change/;django.contrib.admin.options.change_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/marche/<path:object_id>/;django.views.generic.base.view;administration Django;;;;;;;;;
+workshop;/admin/catalog/zonelivraison/;django.contrib.admin.options.changelist_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/zonelivraison/add/;django.contrib.admin.options.add_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/zonelivraison/<path:object_id>/history/;django.contrib.admin.options.history_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/zonelivraison/<path:object_id>/delete/;django.contrib.admin.options.delete_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/zonelivraison/<path:object_id>/change/;django.contrib.admin.options.change_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/zonelivraison/<path:object_id>/;django.views.generic.base.view;administration Django;;;;;;;;;
+workshop;/admin/catalog/categorie/;django.contrib.admin.options.changelist_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/categorie/add/;django.contrib.admin.options.add_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/categorie/<path:object_id>/history/;django.contrib.admin.options.history_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/categorie/<path:object_id>/delete/;django.contrib.admin.options.delete_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/categorie/<path:object_id>/change/;django.contrib.admin.options.change_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/categorie/<path:object_id>/;django.views.generic.base.view;administration Django;;;;;;;;;
+workshop;/admin/catalog/classefiscale/;django.contrib.admin.options.changelist_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/classefiscale/add/;django.contrib.admin.options.add_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/classefiscale/<path:object_id>/history/;django.contrib.admin.options.history_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/classefiscale/<path:object_id>/delete/;django.contrib.admin.options.delete_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/classefiscale/<path:object_id>/change/;django.contrib.admin.options.change_view;administration Django;;;;;;;;;
+workshop;/admin/catalog/classefiscale/<path:object_id>/;django.views.generic.base.view;administration Django;;;;;;;;;
+workshop;/admin/orders/politique/;django.contrib.admin.options.changelist_view;administration Django;;;;;;;;;
+workshop;/admin/orders/politique/add/;django.contrib.admin.options.add_view;administration Django;;;;;;;;;
+workshop;/admin/orders/politique/<path:object_id>/history/;django.contrib.admin.options.history_view;administration Django;;;;;;;;;
+workshop;/admin/orders/politique/<path:object_id>/delete/;django.contrib.admin.options.delete_view;administration Django;;;;;;;;;
+workshop;/admin/orders/politique/<path:object_id>/change/;django.contrib.admin.options.change_view;administration Django;;;;;;;;;
+workshop;/admin/orders/politique/<path:object_id>/;django.views.generic.base.view;administration Django;;;;;;;;;
+workshop;/admin/^(?P<app_label>auth|otp_totp|otp_static|axes|accounts|operations|catalog|orders)/$;django.contrib.admin.sites.app_index;administration Django;;;;;;;;;
+workshop;/admin/(?P<url>.*)$;django.contrib.admin.sites.catch_all_view;administration Django;;;;;;;;;
+workshop;/medias/<uuid:cle>/<slug:empreinte>/<int:largeur>.webp;media.views.derive;contrôle interne;;;;;;;;;
+workshop;/;workshop.views.tableau;contrôle interne;;;;;;;;;
+workshop;/catalogue/;workshop.catalogue.produits;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/catalogue/nouveau/;workshop.catalogue.nouveau;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/catalogue/export/;workshop.catalogue.exporter;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/catalogue/<int:pk>/;workshop.catalogue.produit;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/catalogue/<int:pk>/apercu/;workshop.catalogue.apercu;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/catalogue/<int:pk>/publier/;workshop.catalogue.publier;permission;accounts.gerer_catalogue accounts.publier_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/catalogue/<int:pk>/statut/;workshop.catalogue.changer_statut;permission;accounts.gerer_catalogue accounts.publier_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/catalogue/<int:pk>/visuels/;workshop.catalogue.ajouter_visuel;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/catalogue/<int:pk>/visuels/<int:image_pk>/;workshop.catalogue.modifier_visuel;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/clients/;workshop.crm.liste;permission;accounts.voir_crm;oui;403;403;403;oui;403;403;403
+workshop;/clients/vip/;workshop.crm.vip;permission;accounts.voir_crm;oui;403;403;403;oui;403;403;403
+workshop;/clients/segments/;workshop.crm.segments;permission;accounts.voir_agregats_crm;oui;oui;403;403;403;403;403;403
+workshop;/clients/preferences/;workshop.crm.preferences;permission;accounts.voir_agregats_crm;oui;oui;403;403;403;403;403;403
+workshop;/clients/<int:pk>/;workshop.crm.fiche;permission;accounts.voir_crm;oui;403;403;403;oui;403;403;403
+workshop;/clients/<int:pk>/commandes/;workshop.crm.historique;permission;accounts.voir_crm;oui;403;403;403;oui;403;403;403
+workshop;/clients/<int:pk>/notes/;workshop.crm.note_ajouter;permission;accounts.voir_crm;oui;403;403;403;oui;403;403;403
+workshop;/clients/<int:pk>/notes/<int:note_pk>/supprimer/;workshop.crm.note_supprimer;permission;accounts.voir_crm;oui;403;403;403;oui;403;403;403
+workshop;/reglages/entreprise/;workshop.entreprise.entreprise;permission;accounts.gerer_reglages;oui;403;403;oui;403;403;403;403
+workshop;/reglages/branding/;workshop.entreprise.branding;permission;accounts.gerer_reglages;oui;403;403;oui;403;403;403;403
+workshop;/reglages/emails/;workshop.entreprise.emails;permission;accounts.gerer_reglages;oui;403;403;oui;403;403;403;403
+workshop;/reglages/integrations/;workshop.entreprise.integrations;permission;accounts.gerer_reglages;oui;403;403;oui;403;403;403;403
+workshop;/reglages/paiement/;workshop.entreprise.paiement;permission;accounts.gerer_reglages;oui;403;403;oui;403;403;403;403
+workshop;/reglages/affichage/;workshop.entreprise.affichage;permission;accounts.acces_workshop;oui;oui;oui;oui;oui;oui;oui;oui
+workshop;/box/;workshop.boxes.liste;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/box/nouvelle/;workshop.boxes.nouvelle;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/box/tableau/;workshop.boxes.tableau;permission;accounts.voir_agregats_crm;oui;oui;403;403;403;403;403;403
+workshop;/box/statistiques/;workshop.boxes.statistiques;permission;accounts.voir_agregats_crm;oui;oui;403;403;403;403;403;403
+workshop;/box/formules/;workshop.boxes.formules;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/box/formules/<int:pk>/basculer/;workshop.boxes.formule_basculer;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/box/abonnes/;workshop.boxes.abonnes;permission;accounts.voir_abonnes;oui;403;oui;403;403;403;403;403
+workshop;/box/abonnes/<int:pk>/;workshop.boxes.abonne;permission;accounts.voir_abonnes;oui;403;oui;403;403;403;403;403
+workshop;/box/renouvellements/;workshop.boxes.renouvellements;permission;accounts.voir_abonnes;oui;403;oui;403;403;403;403;403
+workshop;/box/renouvellements/<int:pk>/relancer/;workshop.boxes.relancer;permission;accounts.gerer_abonnes;oui;403;403;403;403;403;403;403
+workshop;/box/fins/;workshop.boxes.fins;permission;accounts.voir_abonnes;oui;403;oui;403;403;403;403;403
+workshop;/box/preparation/;workshop.boxes.preparation;permission;accounts.voir_commandes;oui;403;oui;oui;oui;403;oui;oui
+workshop;/box/expedition/;workshop.boxes.expedition;permission;accounts.voir_commandes;oui;403;oui;oui;oui;403;oui;oui
+workshop;/box/<int:pk>/;workshop.boxes.modifier;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/promotions/;workshop.promotions.liste;permission;accounts.gerer_promotions;oui;oui;403;403;403;403;403;403
+workshop;/promotions/nouvelle/;workshop.promotions.edition;permission;accounts.gerer_promotions;oui;oui;403;403;403;403;403;403
+workshop;/promotions/codes/;workshop.promotions.codes;permission;accounts.gerer_promotions;oui;oui;403;403;403;403;403;403
+workshop;/promotions/flash/;workshop.promotions.flash;permission;accounts.gerer_promotions;oui;oui;403;403;403;403;403;403
+workshop;/promotions/bannieres/;workshop.promotions.bannieres;permission;accounts.gerer_promotions;oui;oui;403;403;403;403;403;403
+workshop;/promotions/bannieres/nouvelle/;workshop.promotions.banniere;permission;accounts.gerer_promotions;oui;oui;403;403;403;403;403;403
+workshop;/promotions/bannieres/<int:pk>/;workshop.promotions.banniere;permission;accounts.gerer_promotions;oui;oui;403;403;403;403;403;403
+workshop;/promotions/bannieres/<int:pk>/basculer/;workshop.promotions.banniere_basculer;permission;accounts.gerer_promotions;oui;oui;403;403;403;403;403;403
+workshop;/promotions/<int:pk>/;workshop.promotions.edition;permission;accounts.gerer_promotions;oui;oui;403;403;403;403;403;403
+workshop;/promotions/<int:pk>/action/;workshop.promotions.action;permission;accounts.gerer_promotions;oui;oui;403;403;403;403;403;403
+workshop;/fidelite/;workshop.fidelite.tableau;permission;accounts.gerer_fidelite;oui;403;403;403;403;403;403;403
+workshop;/fidelite/regles/;workshop.fidelite.regles;permission;accounts.gerer_fidelite;oui;403;403;403;403;403;403;403
+workshop;/fidelite/regles/activation/;workshop.fidelite.activation;permission;accounts.gerer_fidelite;oui;403;403;403;403;403;403;403
+workshop;/fidelite/points/;workshop.fidelite.points;permission;accounts.gerer_fidelite;oui;403;403;403;403;403;403;403
+workshop;/fidelite/niveaux/;workshop.fidelite.niveaux;permission;accounts.gerer_fidelite;oui;403;403;403;403;403;403;403
+workshop;/fidelite/recompenses/;workshop.fidelite.recompenses;permission;accounts.gerer_fidelite;oui;403;403;403;403;403;403;403
+workshop;/fidelite/recompenses/nouvelle/;workshop.fidelite.recompense;permission;accounts.gerer_fidelite;oui;403;403;403;403;403;403;403
+workshop;/fidelite/recompenses/<int:pk>/;workshop.fidelite.recompense;permission;accounts.gerer_fidelite;oui;403;403;403;403;403;403;403
+workshop;/fidelite/historique/;workshop.fidelite.historique;permission;accounts.gerer_fidelite;oui;403;403;403;403;403;403;403
+workshop;/fidelite/parrainage/;workshop.fidelite.parrainage;permission;accounts.gerer_fidelite;oui;403;403;403;403;403;403;403
+workshop;/fidelite/parrainage/conversions/;workshop.fidelite.conversions;permission;accounts.gerer_fidelite;oui;403;403;403;403;403;403;403
+workshop;/fidelite/offres-vip/;workshop.fidelite.offres_vip;permission;accounts.gerer_promotions;oui;oui;403;403;403;403;403;403
+workshop;/cartes-cadeaux/;workshop.cartes_cadeaux.liste;permission;accounts.gerer_cartes_cadeaux;oui;403;403;403;403;403;403;403
+workshop;/cartes-cadeaux/nouvelle/;workshop.cartes_cadeaux.creer;permission;accounts.gerer_cartes_cadeaux;oui;403;403;403;403;403;403;403
+workshop;/cartes-cadeaux/utilisations/;workshop.cartes_cadeaux.utilisations;permission;accounts.gerer_cartes_cadeaux;oui;403;403;403;403;403;403;403
+workshop;/cartes-cadeaux/<str:reference>/;workshop.cartes_cadeaux.detail;permission;accounts.gerer_cartes_cadeaux;oui;403;403;403;403;403;403;403
+workshop;/tickets/;workshop.messagerie.tickets;permission;accounts.gerer_messagerie;oui;403;oui;403;oui;403;403;403
+workshop;/messagerie/;workshop.messagerie.messagerie;permission;accounts.gerer_messagerie;oui;403;oui;403;oui;403;403;403
+workshop;/messagerie/piece/<int:pk>/;workshop.messagerie.piece;permission;accounts.gerer_messagerie;oui;403;oui;403;oui;403;403;403
+workshop;/messagerie/<int:pk>/;workshop.messagerie.conversation;permission;accounts.gerer_messagerie;oui;403;oui;403;oui;403;403;403
+workshop;/satisfaction/;workshop.messagerie.satisfaction;permission;accounts.gerer_messagerie;oui;403;oui;403;oui;403;403;403
+workshop;/notifications/marketing/;workshop.messagerie.notifications_marketing;permission;accounts.gerer_campagnes;oui;oui;403;403;403;403;403;403
+workshop;/notifications/parametres/;workshop.messagerie.parametres;permission;accounts.gerer_notifications;oui;403;403;403;403;403;403;403
+workshop;/contenus/;workshop.contenus.articles;permission;accounts.gerer_contenus;oui;oui;403;403;403;403;403;403
+workshop;/contenus/nouveau/;workshop.contenus.edition;permission;accounts.gerer_contenus;oui;oui;403;403;403;403;403;403
+workshop;/contenus/videos/;workshop.contenus.videos;permission;accounts.gerer_contenus;oui;oui;403;403;403;403;403;403
+workshop;/contenus/publies/;workshop.contenus.publies;permission;accounts.gerer_contenus;oui;oui;403;403;403;403;403;403
+workshop;/contenus/planification/;workshop.contenus.planification;permission;accounts.gerer_contenus;oui;oui;403;403;403;403;403;403
+workshop;/contenus/statistiques/;workshop.contenus.statistiques;permission;accounts.gerer_contenus;oui;oui;403;403;403;403;403;403
+workshop;/contenus/<int:pk>/;workshop.contenus.edition;permission;accounts.gerer_contenus;oui;oui;403;403;403;403;403;403
+workshop;/faq-interne/;workshop.contenus.faq;permission;accounts.gerer_faq;oui;oui;oui;403;oui;403;403;403
+workshop;/faq-interne/<int:pk>/;workshop.contenus.faq;permission;accounts.gerer_faq;oui;oui;oui;403;oui;403;403;403
+workshop;/analytics/;workshop.analytics.analyse_apercu;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/analytics/ventes/;workshop.analytics.analyse_ventes;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/analytics/commandes/;workshop.analytics.analyse_commandes;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/analytics/produits/;workshop.analytics.analyse_produits;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/analytics/clients/;workshop.analytics.analyse_clients;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/analytics/geographie/;workshop.analytics.analyse_geographie;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/analytics/stocks/;workshop.analytics.analyse_stocks;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/analytics/paiements/;workshop.analytics.analyse_paiements;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/analytics/fidelite/;workshop.analytics.analyse_fidelite;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/analytics/conversions/;workshop.analytics.analyse_conversions;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/analytics/campagnes/;workshop.analytics.campagnes;permission;accounts.gerer_campagnes;oui;oui;403;403;403;403;403;403
+workshop;/rapports/;workshop.analytics.centre;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/rapports/generer/;workshop.analytics.generer;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/rapports/planifies/;workshop.analytics.planifier;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/rapports/historique/;workshop.analytics.historique;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/rapports/export/<int:pk>/;workshop.analytics.export;permission;accounts.voir_analytics;oui;403;403;403;403;403;403;403
+workshop;/supervision/;workshop.supervision.etat;permission;accounts.voir_supervision;oui;403;403;oui;403;403;403;403
+workshop;/supervision/taches/;workshop.supervision.taches;permission;accounts.voir_supervision;oui;403;403;oui;403;403;403;403
+workshop;/supervision/messages/;workshop.supervision.sortants;permission;accounts.voir_supervision;oui;403;403;oui;403;403;403;403
+workshop;/supervision/sauvegardes/;workshop.supervision.sauvegardes;permission;accounts.voir_supervision;oui;403;403;oui;403;403;403;403
+workshop;/supervision/incidents/;workshop.supervision.incidents;permission;accounts.voir_supervision;oui;403;403;oui;403;403;403;403
+workshop;/supervision/incidents/<int:pk>/;workshop.supervision.incident;permission;accounts.voir_supervision;oui;403;403;oui;403;403;403;403
+workshop;/preparation/;workshop.logistique.preparations;permission;accounts.gerer_inventaire;oui;403;oui;403;403;oui;403;403
+workshop;/preparation/<str:reference>/;workshop.logistique.checklist;permission;accounts.gerer_inventaire;oui;403;oui;403;403;oui;403;403
+workshop;/inventaire/;workshop.logistique.inventaires;permission;accounts.gerer_inventaire;oui;403;oui;403;403;oui;403;403
+workshop;/inventaire/<int:pk>/;workshop.logistique.inventaire;permission;accounts.gerer_inventaire;oui;403;oui;403;403;oui;403;403
+workshop;/reapprovisionnement/;workshop.logistique.reappro;permission;accounts.gerer_inventaire;oui;403;oui;403;403;oui;403;403
+workshop;/reapprovisionnement/export/;workshop.logistique.reappro_csv;permission;accounts.gerer_inventaire;oui;403;oui;403;403;oui;403;403
+workshop;/import-produits/;workshop.logistique.import_produits;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/import-produits/<int:pk>/;workshop.logistique.import_apercu;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/logistique/parametres/;workshop.logistique.parametres;permission;accounts.valider_inventaire;oui;403;403;403;403;403;403;403
+workshop;/finance/;workshop.finance.tableau;permission;accounts.rapprocher_paiements;oui;403;403;403;403;403;oui;403
+workshop;/finance/transactions/;workshop.finance.transactions;permission;accounts.rapprocher_paiements;oui;403;403;403;403;403;oui;403
+workshop;/finance/transactions/<int:pk>/;workshop.finance.transaction;permission;accounts.rapprocher_paiements;oui;403;403;403;403;403;oui;403
+workshop;/finance/remboursements/;workshop.finance.remboursements;permission;accounts.rapprocher_paiements;oui;403;403;403;403;403;oui;403
+workshop;/finance/versements/;workshop.finance.versements;permission;accounts.rapprocher_paiements;oui;403;403;403;403;403;oui;403
+workshop;/finance/versements/<int:pk>/;workshop.finance.versement;permission;accounts.rapprocher_paiements;oui;403;403;403;403;403;oui;403
+workshop;/finance/historique/;workshop.finance.historique;permission;accounts.rapprocher_paiements;oui;403;403;403;403;403;oui;403
+workshop;/sav/tableau/;workshop.finance.tableau_sav;permission;accounts.voir_commandes;oui;403;oui;oui;oui;403;oui;oui
+workshop;/avis/;workshop.avis.liste;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/avis/<int:pk>/;workshop.avis.detail;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/referentiels/;workshop.referentiels.liste;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/referentiels/<str:genre>/nouveau/;workshop.referentiels.edition;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/referentiels/<str:genre>/<int:pk>/;workshop.referentiels.edition;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/collections/;workshop.catalogue.collections;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/collections/nouvelle/;workshop.catalogue.nouvelle_collection;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/collections/<int:pk>/;workshop.catalogue.collection;permission;accounts.gerer_catalogue;oui;oui;403;403;403;oui;403;403
+workshop;/medias/;workshop.medias.medias;permission;accounts.gerer_medias;oui;oui;403;403;403;oui;403;403
+workshop;/medias/<uuid:cle>/;workshop.medias.media;permission;accounts.gerer_medias;oui;oui;403;403;403;oui;403;403
+workshop;/medias/<uuid:cle>/publier/;workshop.medias.publier;permission;accounts.gerer_medias;oui;oui;403;403;403;oui;403;403
+workshop;/medias/<uuid:cle>/retirer/;workshop.medias.retirer;permission;accounts.gerer_medias;oui;oui;403;403;403;oui;403;403
+workshop;/campagnes/;workshop.campagnes.liste;permission;accounts.gerer_campagnes;oui;oui;403;403;403;403;403;403
+workshop;/campagnes/nouvelle/;workshop.campagnes.nouvelle;permission;accounts.gerer_campagnes;oui;oui;403;403;403;403;403;403
+workshop;/campagnes/<int:pk>/;workshop.campagnes.detail;permission;accounts.gerer_campagnes;oui;oui;403;403;403;403;403;403
+workshop;/campagnes/<int:pk>/apercu/;workshop.campagnes.apercu;permission;accounts.gerer_campagnes;oui;oui;403;403;403;403;403;403
+workshop;/campagnes/<int:pk>/action/;workshop.campagnes.action;permission;accounts.gerer_campagnes;oui;oui;403;403;403;403;403;403
+workshop;/stock/;workshop.stock.stock;permission;accounts.voir_stock;oui;403;oui;oui;oui;oui;403;oui
+workshop;/stock/mouvements/;workshop.stock.mouvements;permission;accounts.voir_stock;oui;403;oui;oui;oui;oui;403;oui
+workshop;/stock/reservations/;workshop.stock.reservations;permission;accounts.voir_stock;oui;403;oui;oui;oui;oui;403;oui
+workshop;/stock/lots/;workshop.stock.lots;permission;accounts.voir_stock;oui;403;oui;oui;oui;oui;403;oui
+workshop;/stock/<str:sku>/;workshop.stock.variante;permission;accounts.voir_stock;oui;403;oui;oui;oui;oui;403;oui
+workshop;/commandes/;workshop.commandes.liste;permission;accounts.voir_commandes;oui;403;oui;oui;oui;403;oui;oui
+workshop;/commandes/<str:reference>/justificatif.pdf;workshop.commandes.justificatif;permission;accounts.voir_commandes;oui;403;oui;oui;oui;403;oui;oui
+workshop;/commandes/<str:reference>/;workshop.commandes.detail;permission;accounts.voir_commandes;oui;403;oui;oui;oui;403;oui;oui
+workshop;/reservations/;workshop.reservations.liste;permission;demandes_resa.traiter_demandes;oui;403;oui;403;oui;403;403;403
+workshop;/reservations/nouvelle/;workshop.reservations.nouvelle;permission;demandes_resa.traiter_demandes;oui;403;oui;403;oui;403;403;403
+workshop;/reservations/alertes/;workshop.reservations.alertes;permission;demandes_resa.traiter_demandes;oui;403;oui;403;oui;403;403;403
+workshop;/reservations/reglages/;workshop.reservations.reglages;permission;demandes_resa.regler_reservations;oui;403;403;403;403;403;403;403
+workshop;/reservations/<uuid:pk>/;workshop.reservations.detail;permission;demandes_resa.traiter_demandes;oui;403;oui;403;oui;403;403;403
+workshop;/reservations/<uuid:pk>/action/;workshop.reservations.action;permission;demandes_resa.traiter_demandes;oui;403;oui;403;oui;403;403;403
+workshop;/rapprochement/;workshop.commandes.rapprochement;permission;accounts.rapprocher_paiements;oui;403;403;403;403;403;oui;403
+workshop;/sav/;workshop.commandes.sav_liste;permission;accounts.voir_commandes;oui;403;oui;oui;oui;403;oui;oui
+workshop;/sav/<str:numero>/;workshop.commandes.sav_detail;permission;accounts.voir_commandes;oui;403;oui;oui;oui;403;oui;oui
+workshop;/reglages/;workshop.reglages.reglages;permission;accounts.gerer_reglages;oui;403;403;oui;403;403;403;403
+workshop;/recherche/;workshop.recherche.recherche;permission;accounts.acces_workshop;oui;oui;oui;oui;oui;oui;oui;oui
+workshop;/centre-appels/;workshop.centre_appels.file;permission;demandes_resa.traiter_demandes;oui;403;oui;403;oui;403;403;403
+workshop;/centre-appels/agir/;workshop.centre_appels.agir;permission;demandes_resa.traiter_demandes;oui;403;oui;403;oui;403;403;403
+workshop;/centre-appels/fiche/;workshop.centre_appels.fiche;permission;demandes_resa.traiter_demandes accounts.voir_coordonnees_clients;oui;403;oui;403;oui;403;403;403
+workshop;/livraisons/;workshop.livraisons.liste;permission;accounts.voir_commandes;oui;403;oui;oui;oui;403;oui;oui
+workshop;/livraisons/livreurs/;workshop.livraisons.coursier;permission;accounts.livrer_commandes;oui;403;oui;403;403;403;403;403
+workshop;/livraisons/<str:reference>/;workshop.livraisons.detail;permission;accounts.voir_commandes;oui;403;oui;oui;oui;403;oui;oui
+workshop;/finance/encaissements/;workshop.livraisons.encaissements;permission;accounts.voir_finance;oui;403;403;oui;403;403;oui;oui
+workshop;/finance/commissions/;workshop.commissions.liste;permission;commissions.voir_commissions;oui;403;403;403;403;403;oui;403
+workshop;/finance/commissions/<int:pk>/;workshop.commissions.detail;permission;commissions.voir_commissions;oui;403;403;403;403;403;oui;403
+workshop;/finance/commissions/regles/;workshop.commissions.regles;permission;commissions.voir_commissions;oui;403;403;403;403;403;oui;403
+workshop;/finance/commissions/rapprochement/;workshop.commissions.rapprochement_vue;permission;commissions.voir_commissions;oui;403;403;403;403;403;oui;403
+workshop;/finance/apres-vente/;workshop.commissions.apres_vente_vue;permission;commissions.gerer_dossiers_apres_vente;oui;403;403;403;403;403;oui;403
+workshop;/affilies/corrections/;workshop.commissions.corrections;contrôle interne;;;;;;;;;
+workshop;/finance/retraits/;workshop.retraits.liste;permission;retraits.voir_retraits;oui;403;403;403;403;403;oui;403
+workshop;/finance/retraits/<int:pk>/;workshop.retraits.detail;permission;retraits.voir_retraits;oui;403;403;403;403;403;oui;403
+workshop;/finance/retraits/incidents/;workshop.retraits.incidents;permission;retraits.voir_retraits;oui;403;403;403;403;403;oui;403
+workshop;/finance/retraits/parametres/;workshop.retraits.parametres;permission;retraits.voir_retraits;oui;403;403;403;403;403;oui;403
+workshop;/affilies/;workshop.affiliation.candidatures;permission;affiliation.voir_affiliation;oui;403;403;403;oui;403;403;403
+workshop;/affilies/liste/;workshop.affiliation.liste;permission;affiliation.voir_affiliation;oui;403;403;403;oui;403;403;403
+workshop;/affilies/liste/<str:code>/;workshop.affiliation.detail;permission;affiliation.voir_affiliation;oui;403;403;403;oui;403;403;403
+workshop;/affilies/liens/;workshop.affiliation.liens_liste;permission;affiliation.voir_affiliation;oui;403;403;403;oui;403;403;403
+workshop;/affilies/attributions/;workshop.affiliation.attributions;permission;affiliation.voir_affiliation;oui;403;403;403;oui;403;403;403
+workshop;/affilies/anomalies/;workshop.affiliation.anomalies;permission;affiliation.voir_affiliation;oui;403;403;403;oui;403;403;403
+workshop;/affilies/journal/;workshop.affiliation.journal;permission;affiliation.voir_affiliation;oui;403;403;403;oui;403;403;403
+workshop;/affilies/reglages/;workshop.affiliation.reglages;permission;affiliation.gerer_affiliation;oui;403;403;403;403;403;403;403
+workshop;/securite/;workshop.equipe.securite;permission;accounts.gerer_equipe;oui;403;403;oui;403;403;403;403
+workshop;/securite/<int:pk>/mfa/;workshop.equipe.reinitialiser_mfa;permission;accounts.gerer_equipe;oui;403;403;oui;403;403;403;403
+workshop;/securite/inviter/;workshop.equipe.inviter;permission;accounts.gerer_equipe;oui;403;403;oui;403;403;403;403
+workshop;/securite/invitations/<int:pk>/revoquer/;workshop.equipe.revoquer_invitation;permission;accounts.gerer_equipe;oui;403;403;oui;403;403;403;403
+workshop;/securite/<int:pk>/membre/;workshop.equipe.membre;permission;accounts.gerer_equipe;oui;403;403;oui;403;403;403;403
+workshop;/profil/;workshop.equipe.profil;permission;accounts.acces_workshop;oui;oui;oui;oui;oui;oui;oui;oui
+workshop;/categories/;workshop.equipe.categories;permission;catalog.view_categorie;oui;403;403;403;403;403;403;403
+workshop;/<slug:cle>/;workshop.views.section;contrôle interne;;;;;;;;;

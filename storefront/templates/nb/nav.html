@@ -1,0 +1,7 @@
+{% load i18n %}<nav class="nb-nav" aria-label="{% translate 'Navigation rapide' %}">
+    <a href="{% url 'accueil' %}"{% if rubrique == 'accueil' %} aria-current="page"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#i-accueil"/></svg>{% translate "Accueil" %}</a>
+    <a href="{% url 'boutique' %}"{% if rubrique == 'boutique' %} aria-current="{% if nom_vue == 'boutique' %}page{% else %}true{% endif %}"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#n-grille"/></svg>{% translate "Boutique" %}</a>
+    <a href="{% url 'univers' %}"{% if rubrique == 'univers' %} aria-current="{% if nom_vue == 'univers' %}page{% else %}true{% endif %}"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#n-lotus"/></svg>{% translate "Univers" %}</a>
+    <a href="{% url 'assistant' %}"{% if rubrique == 'concierge' %} aria-current="{% if nom_vue == 'assistant' %}page{% else %}true{% endif %}"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#n-etincelle"/></svg>{% translate "Concierge" %}</a>
+    <a href="{% if request.client %}{% url 'compte' %}{% else %}{% url 'compte_connexion' %}{% endif %}"{% if rubrique == 'compte' %} aria-current="{% if nom_vue == 'compte' %}page{% else %}true{% endif %}"{% endif %}><svg class="ico-nv" aria-hidden="true"><use href="#i-utilisateur"/></svg>{% translate "Mon espace" %}</a>
+  </nav>

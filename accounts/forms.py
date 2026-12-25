@@ -9,12 +9,12 @@ class ConnexionForm(AuthenticationForm):
 
     username = forms.EmailField(
         label=_("E-mail professionnel"),
-        widget=forms.EmailInput(attrs={"autocomplete": "username", "autofocus": True, "class": "saisie"}),
+        widget=forms.EmailInput(attrs={"autocomplete": "username", "autofocus": True, "class": "nv-saisie"}),
     )
     password = forms.CharField(
         label=_("Mot de passe"),
         strip=False,
-        widget=forms.PasswordInput(attrs={"autocomplete": "current-password", "class": "saisie"}),
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password", "class": "nv-saisie"}),
     )
     error_messages = {
         "invalid_login": _("E-mail ou mot de passe incorrect."),
@@ -35,7 +35,7 @@ class CodeForm(forms.Form):
             attrs={
                 "autocomplete": "one-time-code",
                 "inputmode": "numeric",
-                "class": "saisie code-mfa",
+                "class": "nv-saisie code-mfa",
                 "autocapitalize": "none",
                 "spellcheck": "false",
             }
@@ -56,7 +56,7 @@ class CodeTotpForm(CodeForm):
             attrs={
                 "autocomplete": "one-time-code",
                 "inputmode": "numeric",
-                "class": "saisie code-mfa",
+                "class": "nv-saisie code-mfa",
                 "pattern": r"\d{3}\s?\d{3}",
                 "maxlength": "7",
             }
@@ -68,24 +68,24 @@ class InvitationForm(forms.Form):
     prenom = forms.CharField(
         label=_("Prénom"),
         max_length=150,
-        widget=forms.TextInput(attrs={"class": "saisie", "autocomplete": "given-name"}),
+        widget=forms.TextInput(attrs={"class": "nv-saisie", "autocomplete": "given-name"}),
     )
     nom = forms.CharField(
         label=_("Nom"),
         max_length=150,
         required=False,
-        widget=forms.TextInput(attrs={"class": "saisie", "autocomplete": "family-name"}),
+        widget=forms.TextInput(attrs={"class": "nv-saisie", "autocomplete": "family-name"}),
     )
     mot_de_passe = forms.CharField(
         label=_("Mot de passe"),
         strip=False,
         help_text=_("12 caractères minimum, propre à NÉVARYS."),
-        widget=forms.PasswordInput(attrs={"class": "saisie", "autocomplete": "new-password"}),
+        widget=forms.PasswordInput(attrs={"class": "nv-saisie", "autocomplete": "new-password"}),
     )
     confirmation = forms.CharField(
         label=_("Confirmation du mot de passe"),
         strip=False,
-        widget=forms.PasswordInput(attrs={"class": "saisie", "autocomplete": "new-password"}),
+        widget=forms.PasswordInput(attrs={"class": "nv-saisie", "autocomplete": "new-password"}),
     )
 
     def clean(self):

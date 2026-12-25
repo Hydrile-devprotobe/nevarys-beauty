@@ -68,7 +68,7 @@ class ServicesTests(Base):
 
     def test_la_boucle_de_taches_enregistre_chaque_passage(self):
         # la boucle ferme les connexions périmées : inoffensif en production, mais on ne ferme pas celle du test
-        with mock.patch("payments.management.commands.nevarys_taches.close_old_connections"):
+        with mock.patch("storefront.management.commands.nevarys_taches.close_old_connections"):
             call_command("nevarys_taches", "--une-fois", stdout=StringIO())
         passage = PassageTache.objects.get()
         self.assertTrue(passage.ok)

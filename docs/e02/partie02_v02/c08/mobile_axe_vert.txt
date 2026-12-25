@@ -1,0 +1,4 @@
+Même recette, même base neuve, code corrigé
+39/39 étapes réussies ; erreurs de page : 0
+audit : 34 écrans, 333 éléments actifs ; sans nom 0, sans rôle 0, cibles < 44 px 0, axe 0, débordement 0, texte agrandi : débordement 0, coupé 0
+code de sortie : 0

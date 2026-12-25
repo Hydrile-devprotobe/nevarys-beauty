@@ -1,0 +1,27 @@
+B01 html=9.3 css=33.4 js=18.2 polices=170.8 images=31.8 total=263.5 DÉPASSE polices
+B02 html=10.1 css=33.4 js=18.2 polices=63.2 images=24 total=148.9 DÉPASSE polices
+B03 html=9.6 css=33.4 js=18.2 polices=63.2 images=29.2 total=153.6 DÉPASSE polices
+B04 html=8.9 css=32.8 js=18.2 polices=63.2 images=22.8 total=145.9 DÉPASSE polices
+B05 html=8.8 css=32.8 js=18.2 polices=63.2 images=21.1 total=144.1 DÉPASSE polices
+B06 html=7.6 css=32.8 js=18.2 polices=63.2 images=19.3 total=141.1 DÉPASSE polices
+B07 html=10.2 css=33.4 js=18.2 polices=63.2 images=24.1 total=149.1 DÉPASSE polices
+B08 html=10.1 css=33.4 js=18.2 polices=63.2 images=24 total=148.9 DÉPASSE polices
+B09 html=10.1 css=33.4 js=18.2 polices=63.2 images=24 total=148.9 DÉPASSE polices
+B10 html=10.2 css=33.4 js=18.2 polices=63.2 images=24.1 total=149.1 DÉPASSE polices
+A01 html=6.9 css=28.4 js=7.8 polices=48.1 images=50.4 total=141.6 ok
+A02 html=7.5 css=29.3 js=7.8 polices=48.1 images=29.1 total=121.8 ok
+A03 html=13.9 css=29.3 js=9.2 polices=48.1 images=46.9 total=147.4 ok
+A04 html=7.6 css=29.3 js=7.8 polices=48.1 images=33.5 total=126.3 ok
+A05 html=7.6 css=29.3 js=7.8 polices=48.1 images=37.1 total=129.9 ok
+A06 html=11 css=34.2 js=10.1 polices=48.2 images=36.8 total=140.3 ok
+W01 html=6.7 css=23.2 js=7.8 polices=48.2 images=41.6 total=127.5 ok
+W02 html=12.7 css=33.7 js=10.1 polices=48.1 images=34.8 total=139.4 ok
+W03 html=12.8 css=34.7 js=10.1 polices=48.2 images=31.5 total=137.3 ok
+W04 html=12.7 css=33.4 js=10.1 polices=48.1 images=30.3 total=134.6 ok
+W05 html=10.9 css=34.7 js=10.1 polices=48.1 images=28.8 total=132.6 ok
+W06 html=11.3 css=34.4 js=10.1 polices=48.1 images=29.1 total=133 ok
+W07 html=11.5 css=34.5 js=10.1 polices=48.1 images=36 total=140.2 ok
+W08 html=12.6 css=34.9 js=10.1 polices=48.1 images=26 total=131.7 ok
+bilan poids : 14/24 écrans dans tous les budgets
+HORS BUDGET : B01 polices ; B02 polices ; B03 polices ; B04 polices ; B05 polices ; B06 polices ; B07 polices ; B08 polices ; B09 polices ; B10 polices
+rc=1 (1 attendu : écrans hors budget)

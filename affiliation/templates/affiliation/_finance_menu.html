@@ -1,0 +1,1 @@
+{% load i18n %}<nav class="nv-segments na-finance" aria-label="{% translate 'Finance' %}"><a href="{% url 'affilie_retraits' %}"{% if onglet == "retraits" %} aria-current="page"{% endif %}>{% translate "Solde et retraits" %}</a><a href="{% url 'affilie_commissions' %}"{% if onglet == "commissions" %} aria-current="page"{% endif %}>{% translate "Commissions" %}</a></nav>

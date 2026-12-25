@@ -7,23 +7,25 @@ from functools import wraps
 from urllib.parse import quote
 
 from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import prefetch_related_objects
 from django.http import Http404
 from django.shortcuts import redirect, render
-from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_POST
 
+from accounts.mfa import qr_code_data_uri
 from catalog.models import Produit
+from core.pages import contexte_page
 from core.reseau import ip_client
-from reservations import securite
-from storefront.views import _contexte
 
-from . import attribution, comptes, liens, recuperation
+from . import attribution, canaux, comptes, liens, recuperation, second_facteur, tableau
 from .forms import (
     CandidatureForm,
     CodeForm,
+    CodeSecondFacteurForm,
     ConnexionForm,
     EmailRecuperationForm,
     LienForm,
@@ -35,14 +37,14 @@ from .models import LienAffilie, ParametresAffiliation, StatutAffilie, UsageDefi
 
 
 def _reseau(request):
-    return securite.reseau_de(ip_client(request)) or ip_client(request)
+    return ip_client(request)
 
 
 def _page(request, gabarit, contexte=None, statut=200):
     reponse = render(
         request,
         gabarit,
-        {**_contexte(request), "noindex": True, "actif": "affilies", **(contexte or {})},
+        {**contexte_page(request), "noindex": True, "actif": "affilies", **(contexte or {})},
         status=statut,
     )
     reponse["Referrer-Policy"] = (
@@ -51,13 +53,31 @@ def _page(request, gabarit, contexte=None, statut=200):
     return reponse
 
 
-def affilie_requis(vue):
+def connecte_requis(vue):
+    """Session d'affilié ouverte (mot de passe), que le second facteur soit présenté ou non."""
+
     @wraps(vue)
     @never_cache
     def enveloppe(request, *args, **kwargs):
         if request.affilie is None:
             if request.affilie_session_expiree:
                 messages.info(request, _("Votre session a expiré par sécurité. Reconnectez-vous."))
+            return redirect("affilie_connexion")
+        return vue(request, *args, **kwargs)
+
+    return enveloppe
+
+
+def affilie_requis(vue):
+    """Session ouverte ET, pour un affilié actif, second facteur présenté (ou enrôlement à faire)."""
+
+    @wraps(vue)
+    @connecte_requis
+    def enveloppe(request, *args, **kwargs):
+        if second_facteur.requis(request.affilie) and not comptes.session_verifiee(request):
+            if second_facteur.facteur(request.affilie.pk) is None:
+                return redirect("affilie_double_authentification")
+            comptes.fermer_session(request)  # appareil associé depuis l'ouverture : reconnexion complète
             return redirect("affilie_connexion")
         return vue(request, *args, **kwargs)
 
@@ -85,7 +105,16 @@ def charte(request):
 
 @require_http_methods(["GET"])
 def presentation(request):
-    return _page(request, "affiliation/presentation.html", {"parametres": ParametresAffiliation.courants()})
+    return _page(
+        request,
+        "affiliation/presentation.html",
+        {
+            "parametres": ParametresAffiliation.courants(),
+            "form": ConnexionForm(),
+            "nb_produits": Produit.objects.filter(statut="publie").count(),
+            "fenetre": attribution.fenetre_effective_libelle(),
+        },
+    )
 
 
 @never_cache
@@ -146,6 +175,9 @@ def connexion(request):
                 ),
             )
             return _page(request, "affiliation/connexion.html", {"form": form}, 400)
+        if second_facteur.facteur(affilie.pk) is not None:
+            comptes.mettre_en_attente(request, affilie)
+            return redirect("affilie_connexion_code")
         comptes.ouvrir_session(request, affilie)
         return redirect("affilie_espace")
     return _page(
@@ -153,6 +185,105 @@ def connexion(request):
         "affiliation/connexion.html",
         {"form": form},
         200 if request.method == "GET" or form.is_valid() else 400,
+    )
+
+
+@never_cache
+@sensitive_post_parameters("code")
+@require_http_methods(["GET", "POST"])
+def connexion_code(request):
+    affilie = comptes.en_attente(request)
+    if affilie is None:
+        comptes.fermer_session(request)
+        return redirect("affilie_connexion")
+    form = CodeSecondFacteurForm(request.POST or None)
+    statut = 200
+    if request.method == "POST":
+        statut = 400
+        if form.is_valid():
+            try:
+                genre = second_facteur.verifier(affilie.pk, form.cleaned_data["code"])
+            except second_facteur.SecondFacteurRefuse as refus:
+                form.add_error(None, refus.message)
+                statut = 429
+            else:
+                if genre:
+                    comptes.ouvrir_session(request, affilie, facteur=genre)
+                    return redirect("affilie_espace")
+                form.add_error("code", _("Code invalide ou déjà utilisé."))
+    return _page(request, "affiliation/connexion_code.html", {"form": form}, statut)
+
+
+def _verifier_adresse(request, a):
+    """Enrôlement renforcé : la clé n'est montrée et associée qu'après saisie du code envoyé à l'adresse."""
+    statut, erreur, action = 200, "", request.POST.get("action", "") if request.method == "POST" else ""
+    try:
+        if action == "envoyer_code":
+            second_facteur.envoyer_code_enrolement(request, a)
+            messages.success(request, _("Code envoyé à votre adresse."))
+            return redirect("affilie_double_authentification")
+        if action == "verifier_code":
+            second_facteur.verifier_code_enrolement(request, a, request.POST.get("code_courriel", ""))
+            return redirect("affilie_double_authentification")
+    except second_facteur.SecondFacteurRefuse as refus:
+        statut, erreur = {"bride": 429, "canal": 503}.get(refus.code, 400), refus.message
+    return _page(
+        request,
+        "affiliation/double_authentification.html",
+        {"affilie": a, "rubrique": "compte", "verification": True, "erreur": erreur},
+        statut=statut,
+    )
+
+
+@connecte_requis
+@sensitive_post_parameters("code")
+@require_http_methods(["GET", "POST"])
+def double_authentification(request):
+    """Enrôlement (premier appareil) ou remplacement. Remplacer exige un code récent ou un code de secours."""
+    a = request.affilie
+    existant = second_facteur.facteur(a.pk)
+    if existant and not (comptes.facteur_recent(request) or request.session.get(comptes.CLE_2F_SECOURS)):
+        messages.info(request, _("Confirmez d'abord avec votre application d'authentification actuelle."))
+        return redirect("affilie_securite")
+    if not comptes.reauth_recente(request):
+        if existant:
+            messages.info(request, _("Confirmez d'abord votre mot de passe."))
+            return redirect("affilie_securite")
+        comptes.fermer_session(request)
+        messages.info(request, _("Reconnectez-vous pour associer votre application."))
+        return redirect("affilie_connexion")
+    if not second_facteur.adresse_verifiee(request, a):
+        return _verifier_adresse(request, a)
+    form = CodeSecondFacteurForm(request.POST or None)
+    form.fields["code"].help_text = _("Les 6 chiffres affichés par l'application que vous associez.")
+    statut = 200
+    if request.method == "POST":
+        statut = 400
+        if form.is_valid():
+            try:
+                codes = second_facteur.confirmer(a.pk, form.cleaned_data["code"])
+            except second_facteur.SecondFacteurRefuse as refus:
+                form.add_error(None, refus.message)
+                statut = 429 if refus.code == "bride" else 400
+            else:
+                a.refresh_from_db()
+                comptes.ouvrir_session(request, a, facteur="totp")
+                return _page(
+                    request, "affiliation/codes_secours.html", {"codes": codes, "affilie": a, "rubrique": "compte"}
+                )
+    appareil = second_facteur.preparer(a.pk)
+    return _page(
+        request,
+        "affiliation/double_authentification.html",
+        {
+            "form": form,
+            "affilie": a,
+            "rubrique": "compte",
+            "remplacement": existant is not None,
+            "secret": second_facteur.secret_lisible(appareil.cle_en_attente),
+            "qr": qr_code_data_uri(second_facteur.adresse_otpauth(a, appareil.cle_en_attente)),
+        },
+        statut,
     )
 
 
@@ -176,14 +307,31 @@ def espace(request):
         else:
             messages.success(request, _("Candidature soumise. L'équipe l'examine : aucune réponse automatique."))
         return redirect("affilie_espace")
-    return _page(request, "affiliation/espace.html", {"affilie": a, "statuts": StatutAffilie, "rubrique": "espace"})
+    contexte = {"affilie": a, "statuts": StatutAffilie, "rubrique": "pilotage"}
+    if a.statut != StatutAffilie.ACTIF:
+        return _page(request, "affiliation/statut.html", contexte)
+    contexte.update(
+        {
+            "ventes": tableau.ventes(a),
+            "commissions": tableau.commissions(a),
+            "dernieres": tableau.dernieres_commissions(a),
+            "quota": tableau.liens_actifs(a),
+            "a_promouvoir": Produit.objects.filter(statut="publie")
+            .prefetch_related("images__media")
+            .order_by("-modifie_le")
+            .first(),
+            "capture_active": attribution.capture_active(),
+        }
+    )
+    return _page(request, "affiliation/espace.html", contexte)
 
 
 @actif_requis
 @require_http_methods(["GET", "POST"])
 def liste_liens(request):
     a = request.affilie
-    form = LienForm(request.POST or None)
+    choisi = request.GET.get("produit", "")[:140]
+    form = LienForm(request.POST or None, initial={"produit": choisi, "canal": a.canal_principal})
     if request.method == "POST":
         if form.is_valid():
             try:
@@ -207,16 +355,42 @@ def liste_liens(request):
                 "whatsapp": "https://wa.me/?text=" + quote(texte, safe="") if texte else "",
             }
         )
-    produits = Produit.objects.filter(statut="publie").order_by("nom")[:60]
+    # Produits à promouvoir : une seule lecture du catalogue publié (nom, adresse, catégorie), puis filtre et page de
+    # quatre ; les photos ne sont lues que pour les cartes affichées. « Promouvoir » préremplit le formulaire.
+    publies = list(
+        Produit.objects.filter(statut="publie")
+        .select_related("categorie")
+        .only("nom", "slug", "categorie")
+        .order_by("nom")
+    )
+    recherche, categorie = request.GET.get("q", "").strip()[:60], request.GET.get("categorie", "")[:80]
+    page_produits = Paginator(
+        [
+            p
+            for p in publies
+            if recherche.casefold() in p.nom.casefold() and (not categorie or p.categorie.slug == categorie)
+        ],
+        4,
+    ).get_page(request.GET.get("p"))
+    choisi = next((p for p in publies if p.slug == form["produit"].value()), None)
+    prefetch_related_objects([*page_produits, *([choisi] if choisi else [])], "images__media")
+    dernier = next((i for i in items if i["url"]), None)
     return _page(
         request,
         "affiliation/liens.html",
         {
             "items": items,
+            "dernier": dernier,
+            "qr": qr_code_data_uri(dernier["url"]) if dernier else "",
             "form": form,
-            "produits": produits,
+            "produits": publies[:60],
+            "choisi": choisi,
+            "page_produits": page_produits,
+            "categories": sorted({p.categorie for p in publies}, key=lambda c: (c.ordre, c.nom)),
+            "categorie": categorie,
+            "recherche": recherche,
             "affilie": a,
-            "rubrique": "liens",
+            "rubrique": "promotion",
             "capture_active": attribution.capture_active(),
             "liens_max": ParametresAffiliation.courants().liens_max,
         },
@@ -231,7 +405,9 @@ def revoquer(request, pk):
         raise Http404  # même réponse qu'un lien inexistant (IDOR)
     if request.method == "GET":  # étape de confirmation : un lien déjà partagé ne se révoque pas d'un seul appui
         return _page(
-            request, "affiliation/lien_revoquer.html", {"lien": lien, "affilie": request.affilie, "rubrique": "liens"}
+            request,
+            "affiliation/lien_revoquer.html",
+            {"lien": lien, "affilie": request.affilie, "rubrique": "promotion"},
         )
     try:
         liens.revoquer_lien(pk, affilie_id=request.affilie.pk)
@@ -242,23 +418,21 @@ def revoquer(request, pk):
     return redirect("affilie_liens")
 
 
-SEUIL_DETAIL = 5  # pilote : en dessous, le détail par étape pourrait révéler le sort d'une personne identifiable
+SEUIL_DETAIL = tableau.SEUIL_DETAIL
 
 
 @actif_requis
 @require_http_methods(["GET"])
 def statistiques(request):
-    stats = attribution.statistiques(request.affilie)
+    ventes = tableau.ventes(request.affilie)
     return _page(
         request,
         "affiliation/statistiques.html",
         {
             "affilie": request.affilie,
-            "stats": stats,
-            "rubrique": "stats",
-            "vide": not (stats["demandes"] or stats["commandes"]),
-            "detail": max(stats["demandes"], stats["commandes"]) >= SEUIL_DETAIL,
-            "seuil": SEUIL_DETAIL,
+            "rubrique": "performances",
+            **ventes,
+            "commissions": tableau.commissions(request.affilie),
             "capture_active": attribution.capture_active(),
         },
     )
@@ -270,9 +444,24 @@ def statistiques(request):
 def securite_compte(request):
     a = request.affilie
     mdp_form, reauth_form, code_form = MotDePasseForm(), ReauthForm(), CodeForm()
+    facteur_form = CodeSecondFacteurForm(prefix=None)
+    facteur = second_facteur.facteur(a.pk)
     if request.method == "POST":
         action = request.POST.get("action")
-        if action == "reauth":
+        if action == "second_facteur":
+            facteur_form = CodeSecondFacteurForm(request.POST)
+            if facteur_form.is_valid():
+                try:
+                    genre = second_facteur.verifier(a.pk, facteur_form.cleaned_data["code"])
+                except second_facteur.SecondFacteurRefuse as refus:
+                    facteur_form.add_error(None, refus.message)
+                else:
+                    if genre:
+                        comptes.noter_facteur(request, genre)
+                        messages.success(request, _("Double authentification confirmée."))
+                        return redirect("affilie_securite")
+                    facteur_form.add_error("code", _("Code invalide ou déjà utilisé."))
+        elif action == "reauth":
             reauth_form = ReauthForm(request.POST)
             if reauth_form.is_valid():
                 if comptes.reauthentifier(request, a, reauth_form.cleaned_data["mot_de_passe"], _reseau(request)):
@@ -282,7 +471,9 @@ def securite_compte(request):
         elif action == "mot_de_passe":
             mdp_form = MotDePasseForm(request.POST)
             if mdp_form.is_valid():
-                if not comptes.reauth_recente(request):
+                if facteur and not (comptes.facteur_recent(request) or request.session.get(comptes.CLE_2F_SECOURS)):
+                    mdp_form.add_error(None, _("Confirmez d'abord avec votre application d'authentification."))
+                elif not comptes.reauth_recente(request):
                     mdp_form.add_error(None, _("Confirmez d'abord votre identité (formulaire ci-dessus)."))
                 elif not comptes.reauthentifier(request, a, mdp_form.cleaned_data["actuel"], _reseau(request)):
                     mdp_form.add_error("actuel", _("Mot de passe actuel incorrect ou trop de tentatives."))
@@ -337,50 +528,37 @@ def securite_compte(request):
             "reauth_form": reauth_form,
             "reauth_ok": comptes.reauth_recente(request),
             "code_form": code_form,
-            "rubrique": "securite",
+            "facteur_form": facteur_form,
+            "facteur": facteur,
+            "facteur_recent": comptes.facteur_recent(request),
+            "email_masque": canaux.masquer(a.email),
+            "telephone_masque": canaux.masquer(a.telephone),
+            "quota": tableau.liens_actifs(a),
+            "premier_lien": LienAffilie.objects.filter(affilie=a).exists(),
+            "commissions": tableau.regle_affichee(),
+            "rubrique": "compte",
         },
     )
 
 
-SEUIL_DETAIL_COMMISSIONS = 5  # comme les statistiques : pas de détail qui révélerait le sort d'une vente
-
-
-def _simulation_visible():
-    from django.conf import settings
-
-    from commissions.models import ParametresCommission
-
-    return bool(settings.NEVARYS_COMMISSIONS_AFFILIES_SIMULATION and ParametresCommission.courants().programme_actif)
+SEUIL_DETAIL_COMMISSIONS = SEUIL_DETAIL  # comme les statistiques : pas de détail qui révélerait le sort d'une vente
 
 
 @actif_requis
 @require_http_methods(["GET"])
 def commissions_affilie(request):
     """LOT 05 : SES commissions SIMULÉES seulement (soldes dérivés du ledger), aucun détail client, aucun retrait."""
-    from django.core.paginator import Paginator
-
-    from commissions import services as commissions
     from commissions.models import Commission
 
-    visible = _simulation_visible()
-    contexte = {"affilie": request.affilie, "rubrique": "commissions", "visible": visible}
-    if visible:
+    contexte = {"affilie": request.affilie, "rubrique": "finance", **tableau.commissions(request.affilie)}
+    if contexte["visible"]:
         qs = Commission.objects.filter(affilie=request.affilie).only(
             "statut", "montant_net", "eligible_le", "disponible_a_partir_du", "gelee_le", "validation_bloquee"
         )
-        nombre = qs.count()
-        contexte.update(
-            {
-                # revue UX/fraude : sous le seuil, aucun solde (il révélerait le sort d'une vente précise)
-                "soldes": commissions.soldes_affilie(request.affilie) if nombre >= SEUIL_DETAIL_COMMISSIONS else None,
-                "nombre": nombre,
-                "detail": nombre >= SEUIL_DETAIL_COMMISSIONS,
-                "seuil": SEUIL_DETAIL_COMMISSIONS,
-                "page": Paginator(qs.order_by("-eligible_le", "-id"), 20).get_page(request.GET.get("page"))
-                if nombre >= SEUIL_DETAIL_COMMISSIONS
-                else None,
-                "regle": commissions.regle_applicable(timezone.now()),
-            }
+        contexte["page"] = (
+            Paginator(qs.order_by("-eligible_le", "-id"), 20).get_page(request.GET.get("page"))
+            if contexte["detail"]
+            else None
         )
     return _page(request, "affiliation/commissions.html", contexte)
 
@@ -393,10 +571,10 @@ def aide(request):
         "affiliation/aide.html",
         {
             "affilie": request.affilie,
-            "rubrique": "aide",
+            "rubrique": "assistance",
             "capture_active": attribution.capture_active(),
             "fenetre": attribution.fenetre_effective_libelle(),
-            "simulation_visible": _simulation_visible(),
+            "simulation_visible": tableau.simulation_visible(),
         },
     )
 

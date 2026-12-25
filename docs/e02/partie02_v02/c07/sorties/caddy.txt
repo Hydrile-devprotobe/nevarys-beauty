@@ -1,0 +1,13 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 00:57 UTC, local, données fictives
+$ docker run --rm -v /home/user/nevarys-beauty/deploy/Caddyfile:/etc/caddy/Caddyfile:ro -e NEVARYS_BEAUTY_HOST=boutique.ci.nevarys.cm -e NEVARYS_WORKSHOP_HOST=atelier.ci.nevarys.cm -e NEVARYS_TLS_MODE=internal -e NEVARYS_JETON_CONTROLE=ci caddy:2.10-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+{"level":"info","ts":1798160271.8635547,"msg":"using config from file","file":"/etc/caddy/Caddyfile"}
+{"level":"warn","ts":1798160271.867153,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"warn","ts":1798160271.8685203,"logger":"caddyfile","msg":"Unnecessary header_up X-Forwarded-Proto: the reverse proxy's default behavior is to pass headers to the upstream"}
+{"level":"info","ts":1798160271.869907,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"info","ts":1798160271.8722095,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0xc0006b1b00"}
+{"level":"info","ts":1798160271.878562,"logger":"http.auto_https","msg":"server is listening only on the HTTPS port but has no TLS connection policies; adding one to enable TLS","server_name":"srv0","https_port":443}
+{"level":"info","ts":1798160271.8785923,"logger":"http.auto_https","msg":"enabling automatic HTTP->HTTPS redirects","server_name":"srv0"}
+{"level":"info","ts":1798160271.8873982,"logger":"http","msg":"servers shutting down with eternal grace period"}
+Valid configuration
+{"level":"info","ts":1798160271.8877597,"logger":"tls.cache.maintenance","msg":"stopped background certificate maintenance","cache":"0xc0006b1b00"}
+rc=0

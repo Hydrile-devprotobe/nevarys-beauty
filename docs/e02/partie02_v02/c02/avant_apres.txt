@@ -1,0 +1,25 @@
+B01 textes 134 | écarts 1 | lignes changées 0 | page 1055x2234 -> 1055x2234
+B02 textes 172 | écarts 0 | lignes changées 0 | page 1224x2004 -> 1224x2004
+B03 textes 141 | écarts 0 | lignes changées 0 | page 1224x1846 -> 1224x1846
+B04 textes 121 | écarts 0 | lignes changées 0 | page 1224x1901 -> 1224x1901
+B05 textes 136 | écarts 0 | lignes changées 0 | page 1224x1786 -> 1224x1786
+B06 textes 93 | écarts 0 | lignes changées 0 | page 1224x1766 -> 1224x1766
+B07 textes 173 | écarts 0 | lignes changées 0 | page 1122x2055 -> 1122x2055
+B08 textes 172 | écarts 0 | lignes changées 0 | page 1224x2004 -> 1224x2004
+B09 textes 172 | écarts 0 | lignes changées 0 | page 1224x2004 -> 1224x2004
+B10 textes 173 | écarts 0 | lignes changées 0 | page 1224x2004 -> 1224x2004
+A01 textes 88 | écarts 0 | lignes changées 0 | page 1448x1129 -> 1448x1129
+A02 textes 112 | écarts 0 | lignes changées 0 | page 1672x959 -> 1672x959
+A03 textes 86 | écarts 0 | lignes changées 0 | page 1672x1408 -> 1672x1408
+A04 textes 97 | écarts 0 | lignes changées 0 | page 1672x951 -> 1672x951
+A05 textes 98 | écarts 0 | lignes changées 0 | page 1672x1478 -> 1672x1478
+A06 textes 230 | écarts 0 | lignes changées 0 | page 1671x1276 -> 1671x1276
+W01 textes 35 | écarts 0 | lignes changées 0 | page 1586x992 -> 1586x992
+W02 textes 253 | écarts 0 | lignes changées 0 | page 1672x3692 -> 1672x3692
+W03 textes 320 | écarts 0 | lignes changées 0 | page 1672x995 -> 1672x995
+W04 textes 278 | écarts 0 | lignes changées 0 | page 1672x941 -> 1672x941
+W05 textes 343 | écarts 0 | lignes changées 0 | page 1672x993 -> 1672x993
+W06 textes 169 | écarts 0 | lignes changées 0 | page 1672x986 -> 1672x986
+W07 textes 240 | écarts 0 | lignes changées 0 | page 1672x1203 -> 1672x1203
+W08 textes 811 | écarts 0 | lignes changées 0 | page 1672x2624 -> 1672x2624
+total des écarts 1

@@ -1,47 +1,30 @@
-{% load i18n medias catalogue %}{% if not apercu %}<nav aria-label="{% translate 'Fil d’Ariane' %}" class="petit fil-ariane"><a href="{% url 'boutique' %}">{% translate "Boutique" %}</a> › <a href="{% url 'boutique' %}?cat={{ produit.categorie.slug }}">{{ produit.categorie.nom }}</a> › <span aria-current="page">{{ produit.nom }}</span></nav>{% endif %}
-<article class="fiche">
-  <div class="galerie">
-    {% with principale=images.0 %}<div class="visuel">{% image_media principale tailles="(min-width: 1024px) 55vw, 100vw" prioritaire=True %}{% if principale.est_demo %}<span class="etiquette-demo">{% translate "Visuel de démonstration" %}</span>{% endif %}</div>{% endwith %}
-    {% if images|length > 1 %}<ul class="vignettes-liste">{% for m in images|slice:"1:" %}<li class="visuel">{% image_media m tailles="160px" %}</li>{% endfor %}</ul>{% endif %}
+{% load i18n medias catalogue %}<article class="nb-fiche fiche">
+  <div class="nb-fiche__media">{% include "nb/galerie.html" %}
+    {% if images|length > 1 and not apercu %}<div class="nb-galerie__vues" data-nb-vues hidden><button type="button" data-nb-vue="-1"><svg class="ico-nv nb-chevron--g" aria-hidden="true"><use href="#n-chevron"/></svg><span class="sr-only">{% translate "Image précédente" %}</span></button><p aria-live="polite"><svg class="ico-nv" aria-hidden="true"><use href="#n-calque"/></svg>{% translate "Photos" %} <b class="num"><span data-nb-rang>1</span> / {{ images|length }}</b></p><button type="button" data-nb-vue="1"><svg class="ico-nv nb-chevron--d" aria-hidden="true"><use href="#n-chevron"/></svg><span class="sr-only">{% translate "Image suivante" %}</span></button></div>{% endif %}
   </div>
-  <div class="pile fiche-infos">
-    <div><p class="surtitre">{{ produit.categorie.nom }}{% if produit.marque %} · <a href="{% url 'boutique' %}?marque={{ produit.marque.slug }}">{{ produit.marque.nom }}</a>{% endif %}</p><div class="ligne-entre"><h1 class="titre-edito t-xl">{{ produit.nom }}</h1>{% if not apercu %}<form class="favori-fiche" method="post" action="{% url 'favori_basculer' %}">{% csrf_token %}<input type="hidden" name="produit" value="{{ produit.slug }}"><button class="favori-bouton" type="submit" aria-pressed="{% if produit.pk in favoris_ids %}true{% else %}false{% endif %}">{% include "includes/icone.html" with nom="coeur" %}<span class="sr-only">{% if produit.pk in favoris_ids %}{% translate "Retirer des favoris" %}{% else %}{% translate "Ajouter aux favoris" %}{% endif %}</span></button></form>{% endif %}</div>{% if produit.est_demo %}<p class="statut statut--neutre">{% translate "Fiche de démonstration" %}</p>{% endif %}</div>
-    {% if promo_produit and prix_promo is not None %}<p class="prix-fiche num"><span class="sr-only">{% translate "Prix avec promotion" %} : </span><span class="prix-barre"><span class="sr-only">{% translate "au lieu de" %} </span>{{ choisie.montant|fcfa:marche.libelle_devise }}</span>{{ prix_promo|fcfa:marche.libelle_devise }}</p>
-    <p class="petit"><span class="badge-promo-ligne"><strong>{{ promo_produit.nom }}</strong> · {% translate "remise appliquée automatiquement au panier" %}</span></p>
-    {% if promo_produit.type == "flash" %}{% include "promotions/_compte_a_rebours.html" with fin=promo_produit.fin %}{% endif %}
-    {% else %}<p class="prix-fiche num"><span class="sr-only">{% translate "Prix" %} : </span>{% if choisie %}{{ choisie.montant|fcfa:marche.libelle_devise }}{% else %}{% translate "Prix à définir" %}{% endif %}</p>{% endif %}
-    <p>{{ produit.accroche }}</p>
-    <form method="get" action="{% if apercu %}{{ action_variante }}{% else %}{% url 'produit' produit.slug %}{% endif %}" class="pile-s">
-      <fieldset>
-        <legend class="legende">{% if produit.categorie.famille == "textile" %}{% translate "Taille" %}{% else %}{% translate "Contenance" %}{% endif %} : {{ choisie.libelle }}</legend>
-        <div class="options">{% for v in variantes %}<label class="option"><input type="radio" name="variante" value="{{ v.sku }}"{% if v == choisie %} checked{% endif %} data-envoi-auto><span>{{ v.libelle }}<small>{% if v.disponible %}{{ v.montant|fcfa:marche.libelle_devise }}{% else %}{% translate "Épuisé" %}{% endif %}</small></span></label>{% endfor %}</div>
-      </fieldset>
-      <noscript><button class="btn btn--discret btn--compact" type="submit">{% translate "Afficher cette variante" %}</button></noscript>
-    </form>
-    {% if choisie.disponible == 0 %}<p class="dispo-fiche rupture" role="status">{% include "includes/icone.html" with nom="refus" %}{% blocktranslate with v=choisie.libelle %}Rupture de stock pour {{ v }}{% endblocktranslate %}</p>
-    {% elif choisie.disponible <= choisie.seuil_alerte %}<p class="dispo-fiche bas">{% include "includes/icone.html" with nom="horloge" %}{% blocktranslate count n=choisie.disponible %}Plus que {{ n }} en stock{% plural %}Plus que {{ n }} en stock{% endblocktranslate %}</p>
-    {% else %}<p class="dispo-fiche ok">{% include "includes/icone.html" with nom="ok" %}{% translate "En stock" %}</p>{% endif %}
-    <div class="barre-achat">
-      <div class="resume"><strong class="num">{{ choisie.montant|fcfa:marche.libelle_devise }}</strong><span>{{ produit.nom }} · {{ choisie.libelle }}</span></div>
-      {% if choisie.disponible and not apercu %}<form method="post" action="{% url 'panier_ajouter' %}" class="form-achat">{% csrf_token %}<input type="hidden" name="sku" value="{{ choisie.sku }}"><button class="btn btn--bloc" type="submit">{% include "includes/icone.html" with nom="panier" %}{% translate "Ajouter au panier" %}<span class="prix-bouton num"> · {{ choisie.montant|fcfa:marche.libelle_devise }}</span></button></form>{% elif choisie.disponible %}<button class="btn" type="button" disabled>{% include "includes/icone.html" with nom="panier" %}{% translate "Ajouter au panier" %}</button>{% else %}<button class="btn" type="button" disabled>{% translate "Indisponible" %}</button>{% endif %}
+  <div class="nb-fiche__infos">
+    {% include "nb/entete_fiche.html" %}
+    <p class="nb-fiche__accroche">{{ produit.accroche }}</p>
+    {% include "nb/prix.html" %}
+    {% include "nb/notes.html" %}
+    {% if apercu %}{% include "nb/achat.html" %}{% else %}{% url 'produit' produit.slug as adresse_fiche %}{% include "nb/achat.html" with action_variante=adresse_fiche %}{% endif %}
+    {% if resa_possible and not apercu %}<p class="nb-fiche__resa"><a class="nv-btn" href="{% url 'resa_reserver' choisie.sku %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-telephone"/></svg>{% translate "Réserver sans payer maintenant" %}</a><span>{% translate "Nous vous appelons pour confirmer, sans paiement en ligne." %}</span></p>{% endif %}
+    {% include "nb/assurances.html" %}
+  </div>
+  <div class="nb-onglets" data-nb-onglets>
+    <div class="nb-onglets__barre">
+      <a href="#o-description" aria-current="true">{% translate "Description" %}</a>
+      <a href="#o-composition">{% if produit.categorie.famille == "textile" %}{% translate "Composition" %}{% else %}{% translate "Ingrédients" %}{% endif %}</a>
+      <a href="#o-conseils">{% if produit.categorie.famille == "textile" %}{% translate "Mesures" %}{% else %}{% translate "Conseils" %}{% endif %}</a>
+      <a href="#o-livraison">{% translate "Livraison" %}</a>
+      {% if not apercu %}<a href="#avis">{% translate "Avis" %} ({{ nb_avis }})</a>{% endif %}
     </div>
-    {% if resa_possible and not apercu %}<p class="resa-fiche"><a class="btn btn--discret btn--bloc" href="{% url 'resa_reserver' choisie.sku %}">{% include "includes/icone.html" with nom="telephone" %}{% translate "Réserver sans payer maintenant" %}</a><span class="tres-petit texte-sourdine">{% translate "Nous vous appelons pour confirmer, sans paiement en ligne." %}</span></p>{% endif %}
-    <div class="encart-livraison">
-      <div class="ligne">{% include "includes/icone.html" with nom="camion" %}<div><strong>{% translate "Livraison" %}</strong><ul class="liste-zones">{% for z in zones %}<li>{{ z.libelle }} : {{ z.frais|fcfa:marche.libelle_devise }} · {{ z.delai }}</li>{% empty %}<li>{% translate "Livraison non disponible pour cet article." %}</li>{% endfor %}</ul>{% if produit.zones_autorisees.exists %}<span class="tres-petit">{% translate "Zones autorisées pour le transport de cet article." %}</span>{% endif %}</div></div>
-      <div class="ligne">{% include "includes/icone.html" with nom="telephone" %}<div><strong>{% translate "Paiement Mobile Money" %}</strong><br><span class="petit">{% translate "MTN MoMo ou Orange Money. Le total est affiché avant paiement." %}</span></div></div>
-    </div>
-    <div>
-      {% if produit.description and produit.description != produit.accroche %}<details class="accordeon" open><summary>{% translate "Description" %}</summary><div>{{ produit.description|linebreaksbr }}</div></details>{% endif %}
-      {% if produit.usage %}<details class="accordeon" open><summary>{% translate "Usage" %}</summary><div>{{ produit.usage|linebreaksbr }}</div></details>{% endif %}
-      {% if produit.categorie.famille == "parfum" %}<details class="accordeon"><summary>{% translate "Format et notes" %}</summary><div>{% if produit.famille_olfactive %}<p><strong>{% translate "Famille olfactive" %} :</strong> <a href="{% url 'boutique' %}?famille={{ produit.famille_olfactive.slug }}">{{ produit.famille_olfactive.nom }}</a></p>{% endif %}<p>{{ produit.concentration }}</p><p>{{ produit.notes|linebreaksbr }}</p></div></details>{% endif %}
-      {% if produit.categorie.famille != "textile" %}
-      {% if produit.fonction %}<details class="accordeon"><summary>{% translate "Fonction" %}</summary><div>{{ produit.fonction }}</div></details>{% endif %}
-      <details class="accordeon"><summary>{% translate "Ingrédients (liste INCI)" %}</summary><div>{{ produit.inci|linebreaksbr }}</div></details>
-      <details class="accordeon"><summary>{% translate "Quantité et précautions" %}</summary><div><p>{{ choisie.contenance }}</p><p>{{ produit.precautions|linebreaksbr }}</p></div></details>
-      {% else %}
-      <details class="accordeon"><summary>{% translate "Composition" %}</summary><div>{{ produit.composition }}</div></details>
-      <details class="accordeon"><summary>{% translate "Guide des mesures" %}</summary><div>{{ produit.guide_mesures|linebreaksbr }}</div></details>
-      {% endif %}
-    </div>
+    <section class="nb-onglets__volet" id="o-description"><h2>{% blocktranslate with n=produit.nom %}{{ n }} en détail{% endblocktranslate %}</h2>{{ produit.description|default:produit.accroche|linebreaks }}
+      {% if produit.fonction and produit.categorie.famille != "textile" %}<p><strong>{% translate "Fonction" %} :</strong> {{ produit.fonction }}</p>{% endif %}
+      {% if produit.categorie.famille == "parfum" %}{% if produit.famille_olfactive %}<p><strong>{% translate "Famille olfactive" %} :</strong> <a href="{% url 'boutique' %}?famille={{ produit.famille_olfactive.slug }}">{{ produit.famille_olfactive.nom }}</a></p>{% endif %}{% endif %}</section>
+    <section class="nb-onglets__volet" id="o-composition">{% if produit.categorie.famille == "textile" %}<h2>{% translate "Composition" %}</h2><p>{{ produit.composition }}</p>{% else %}<h2>{% translate "Ingrédients (liste INCI)" %}</h2><p>{{ produit.inci|linebreaksbr }}</p>{% endif %}</section>
+    <section class="nb-onglets__volet" id="o-conseils">{% if produit.categorie.famille == "textile" %}<h2>{% translate "Guide des mesures" %}</h2><p>{{ produit.guide_mesures|linebreaksbr }}</p>{% else %}{% if produit.usage %}<h2>{% translate "Conseils d’utilisation" %}</h2><p>{{ produit.usage|linebreaksbr }}</p>{% endif %}<h2>{% translate "Quantité et précautions" %}</h2><p>{{ choisie.contenance }}</p><p>{{ produit.precautions|linebreaksbr }}</p>{% endif %}</section>
+    <section class="nb-onglets__volet" id="o-livraison"><h2>{% translate "Livraison et paiement" %}</h2><ul class="liste-zones">{% for z in zones %}<li>{{ z.libelle }} : {{ z.frais|fcfa:marche.libelle_devise }} · {{ z.delai }}</li>{% empty %}<li>{% translate "Livraison non disponible pour cet article." %}</li>{% endfor %}</ul>{% if produit.zones_autorisees.exists %}<p class="nv-petit">{% translate "Zones autorisées pour le transport de cet article." %}</p>{% endif %}<p>{% translate "MTN MoMo ou Orange Money. Le total est affiché avant paiement." %}</p></section>
+    {% if not apercu %}{% include "reviews/_section.html" %}{% endif %}
   </div>
 </article>

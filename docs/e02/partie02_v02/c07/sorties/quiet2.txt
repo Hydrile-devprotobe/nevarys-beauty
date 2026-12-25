@@ -1,0 +1,26 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:21 UTC, Chromium sans affichage, serveur local, données fictives
+$ timeout 500 node scripts/e02/visuel/quiet.js
+{
+ "depart": "imperial rgba(0, 0, 0, 0) #29151B",
+ "quiet": "quiet rgb(26, 19, 23) #1A1317",
+ "annonce": "true",
+ "retour": "imperial rgba(0, 0, 0, 0) #29151B",
+ "saisie": "saisie en cours",
+ "rechargements": 0,
+ "dernier_choix": "imperial rgba(0, 0, 0, 0) #29151B",
+ "apres_rechargement": "quiet rgb(26, 19, 23) #1A1317",
+ "identique": true,
+ "verre": "rgba(36, 35, 38, 0.9) flou=blur(14px)",
+ "transparence_reduite": "rgb(56, 48, 59) flou=none",
+ "contraste_force": true,
+ "animations": 0,
+ "sans_flou": "rgb(56, 48, 59) flou=none",
+ "panier_lignes": 2,
+ "panier_depart": "#1A1317",
+ "panier_imperial": "#29151B",
+ "panier_retour": "#1A1317",
+ "panier_conserve": true,
+ "panier_rechargements": 0
+}
+conforme
+rc=0

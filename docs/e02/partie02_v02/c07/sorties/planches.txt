@@ -1,0 +1,4 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:28 UTC, Chromium sans affichage, serveur local, données fictives
+$ python3 -W ignore scripts/e02/visuel/planches.py /tmp/claude-0/s/297079707891/scratchpad/p02/refs/MAQUETTES_CONTRACTUELLES_24_ARCHIVE_PRIVEE /tmp/claude-0/s/297079707891/scratchpad/v02/base/captures /tmp/claude-0/s/297079707891/scratchpad/v02/c07/final/captures /tmp/claude-0/s/297079707891/scratchpad/v02/c07/final/planches
+24 planches
+rc=0

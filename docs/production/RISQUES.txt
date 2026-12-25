@@ -329,3 +329,126 @@ R-79  MIS À JOUR  LCP labo V03 : B01 9,6 s, B02 7,1 s, B03 5,8 s, A01 5,2 s, W0
 R-88  NOUVEAU  B01 : ancres ±2 px 17/86, ΔE00 moyen 16,9 ; polices et pictogrammes estimés ; visuels décoratifs sans droits confirmés ; LCP labo +7,5 % vs R2 (7,7 s) malgré correction.
 R-89  NOUVEAU  V04 B01 : un fichier statique supprimé restait référencé par nv3.css ; seule la CI (stockage à manifeste) l'a révélé. Mesure : test RessourcesCssPresentes ; rejouer collectstatic avec nevarys.settings.build avant chaque livraison.
 R-90  NOUVEAU  B02 : ancres ±2 px 6/70, ΔE00 moyen 23,0 ; barre basse flottante recouvre temporairement des actions (axe) ; tiroir B08 V03 : bouton « Réinitialiser » en double à corriger au tour de B08.
+R-91  NOUVEAU  E02-A : LimiteClient (customers/services._cle_limite) stocke l'IP sous un SHA-256 non salé tronqué ; une IPv4 est énumérable, donc réversible. Correction prévue en A02 : HMAC-SHA-256 à clé dédiée dérivée de SECRET_KEY, sans nouveau secret. Les lignes existantes sont purgées après 2 jours (nevarys_purge_clients) ; transition documentée en A02.
+R-92  NOUVEAU  E02-A : aucune limitation de débit par IP constatée sur devis (core/api_commandes.py), box_valider (core/api_box.py), creer (storefront/api.py) et commande web (storefront/achat.py). LimiteAbus (R-45) à vérifier pour creer avant toute nouvelle protection. Confirme R-06.
+R-93  NOUVEAU  E02-A : NEVARYS_MFA_OBLIGATOIRE vaut 0 par défaut dans deploiement-vm.yml (décision propriétaire du 2026-12-14, conservée). Risque : une configuration de recette appliquée par erreur en production. Contrôle de garde à implémenter en A07.
+
+R-91  MIS À JOUR A02  Traité : empreinte HMAC-SHA-256 à clé dédiée (customers/services.py), empreintes SHA-256 non salées lues jusqu'à échéance d'héritage puis ignorées. Reste la mise en place de NEVARYS_CLE_LIMITES dans l'environnement de production (hors dépôt).
+R-92  MIS À JOUR A02  Traité : limitation par adresse et par identité sur devis, box_valider, creer et commande web (core/limitation.py). Limites à calibrer (R-98).
+R-93  MIS À JOUR A02  Garde production vérifiée (NEVARYS_MFA_OBLIGATOIRE=0 refusé au démarrage). Le workflow deploiement-vm.yml garde sa valeur par défaut 0 : à traiter avant toute mise en production (B-30).
+R-94  NOUVEAU A02  Routes d'authentification (core/api_compte.py, _anonyme_limite) : en cas de panne du stockage de limitation, réponse 429 au lieu de 503. Politique de panne à harmoniser. Aucun test dédié à ce cas.
+R-95  NOUVEAU A02  core/reseau.ip_client conservé inchangé pour une dizaine d'appelants hors A02 (fallback REMOTE_ADDR). Ces routes ne bénéficient pas de la politique de confiance X-Forwarded-For. Migration à planifier.
+R-96  NOUVEAU A02  Rotation de NEVARYS_CLE_LIMITES sans NEVARYS_CLE_LIMITES_PRECEDENTE : compteurs réinitialisés (fenêtres ≤ 10 min). Procédure : renseigner la variable précédente avant de changer la courante ; durée de lecture ≥ 60 min.
+R-97  NOUVEAU A02  Comportement réel de Caddy sur X-Forwarded-For NON TESTÉ sur instance réelle (Caddy non installé ; non autorisé en A02). La confiance repose sur NEVARYS_PROXY_COUNT=1 en production et sur le fait que Caddy ajoute l'adresse du client. Voir B-31.
+R-98  NOUVEAU A02  Seuils NEVARYS_DEBIT expérimentaux, non calibrés sur trafic réel. Risques : faux positifs (NAT, réseaux mobiles partagés), blocage d'un client légitime qui retente une commande (10/10 min).
+
+R-91  MIS À JOUR V02  Empreintes HMAC-SHA-256 à clé dédiée : en place. Reste : NEVARYS_CLE_LIMITES à créer dans l'environnement de déploiement (hors dépôt, B-33).
+R-92  MIS À JOUR V02  Limitation des quatre routes : en place. Quotas métier désormais consommés après succès (R-99) ; seuils expérimentaux (R-98).
+R-94  MIS À JOUR V02  Routes d'authentification : 503 distinct en cas de panne ou d'adresse indéterminable, 429 pour quota dépassé (corrigé, testé).
+R-95  MIS À JOUR V02  ip_client : inventaire fait (dix appelants hors périmètre A02 : clients, messagerie, promotions, cartes cadeaux, achats, affiliés). Aucun changement hors périmètre, conformément au mandat. Migration à planifier.
+R-96  MIS À JOUR V02  Rotation : maintien des deux clés et procédure d'arrêt complet ; une rotation mixte est un dépassement documenté (R-102). Préalable d'une précédente rendu obligatoire dans la procédure.
+R-97  MIS À JOUR V02  Caddy 2.10.2 : comportement vérifié localement (en-tête X-Forwarded-For remplacé par l'adresse du client, pas ajouté ; accès direct ignoré). Reste à vérifier sur l'instance de recette et à chaque mise à jour de Caddy (B-31).
+R-98  MIS À JOUR V02  Seuils expérimentaux : non calibrés sur trafic réel ; réseaux partagés (NAT, opérateurs mobiles) : risque de faux positifs.
+R-99  NOUVEAU V02  Quotas métier (contact, session) consommés après création : sous forte concurrence, quelques commandes au-delà du plafond peuvent être acceptées (borné par les requêtes en vol).
+R-100 NOUVEAU V02  Compartiment de secours (panne du stockage, opérations « ouvert ») : borne = plafond × processus ; une entrée évincée peut être rouverte. Coût borné, lié à la durée de la panne.
+R-101 NOUVEAU V02  Mauvaise configuration des proxys (Caddy absent de NEVARYS_PROXIES_APPROUVES) : tous les clients sont ramenés à l'adresse de Caddy, un seul compartiment partagé (preuve M1). Détection : hausse brutale des 429 ; à surveiller en recette. Atténuation : B-33.
+R-102 NOUVEAU V02  Rotation mixte (processus avec et sans NEVARYS_CLE_LIMITES_PRECEDENTE pendant la même fenêtre) : dépassement possible (test documentaire). Procédure : arrêt complet, puis démarrage homogène.
+R-103 NOUVEAU V02  PostgreSQL 17 (version cible de la production) non testé : seul PostgreSQL 16 local (B-32).
+R-104 NOUVEAU V02  Non fait : revue indépendante du code sensible (exigée avant exposition publique), captures navigateur des pages 429/503, CI distante (B-30).
+
+--- REC-02 (2026-12-23) ---
+R-105  NOUVEAU  REC-02 : les commits A01/A02/V02/V03 originaux ne sont pas récupérés ; les SHA sont nouveaux (correspondance dans le rapport REC-02). Risque : confusion entre reconstruction et historique, et preuves historiques non recréées à l'identique.
+R-106  NOUVEAU  REC-02 : le budget global sérialise la création d'identités (verrou de la ligne cfg-budget). Débit réel sous charge NON MESURÉ dans ce conteneur.
+R-107  NOUVEAU  REC-02 : sans compartiment local, toute panne de stockage, de configuration ou de budget répond 503. Disponibilité réduite pendant la panne ; choix V03-03 assumé.
+R-108  NOUVEAU  REC-02 : la rotation de NEVARYS_CLE_LIMITES impose un arrêt contrôlé. Durée d'indisponibilité dépendant de l'exploitation (docs/production/PROCEDURE_LIMITES_V03.txt).
+R-109  NOUVEAU  REC-02 : ci.yml se déclenche à chaque push ; le coût CI doit être approuvé (AR-2). Les actions GitHub utilisées sont référencées par étiquette de version, non par empreinte de commit.
+R-110  NOUVEAU  REC-02 : détection de secrets réalisée avec detect-secrets 1.5.0 (gitleaks indisponible : releases GitHub refusées). Un faux négatif reste possible.
+
+--- LOT E02, PARTIE 01 (2026-12-23) ---
+R-101  RÉDUIT  Adresse de Caddy fixée et approuvée dans compose.prod.yml ; topologie réelle répétée en local (scripts/e02/topologie.sh).
+R-102  RÉDUIT  Rotation mixte détectée et refusée (DEC-402).
+R-106  MESURÉ  8 processus, 25 000 identités, PostgreSQL 17.12 local : identités connues 326 → 1 793 op/s (p95 29 → 6 ms) ; créations 257 → 284 op/s (p95 53 → 51 ms), toujours sérialisées par le budget. Mesure de conteneur, pas de la VM cible.
+R-109  RÉDUIT  Actions épinglées par SHA (DEC-405). Le coût CI reste à la charge du propriétaire.
+R-111  NOUVEAU  Recette déployée AVANT DEC-400 en mode restreint : elle était en réalité accessible à tous. L'état de la VM n'a pas été vérifié (aucun accès). À corriger par le prochain déploiement autorisé.
+R-112  CLOS  Alertes npm « élevées » (plist, domutils et dépendants) : corrigées par overrides autorisés (DEC-409), npm audit à zéro.
+R-113  NOUVEAU  Pillow 13.0.0, CVE-2026-137940 (ImageMath) : fonction non utilisée ; aucune version corrigée publiée au 2026-12-23. À surveiller.
+R-114  NOUVEAU  Aucun plafond de commandes impayées simultanées par contact : du stock peut être retenu jusqu'à l'expiration. Valeur non inventée (B-21, A-F5).
+R-115  NOUVEAU  Cycles d'import entre applications (13 applications autour de storefront et core ; catalog-inventory-media ; affiliation-retraits) : dette d'architecture, sans défaut fonctionnel constaté.
+R-116  NOUVEAU  Passkeys non essayées sur appareils réels (Windows Hello, Touch ID, Android, clé USB) : essai humain requis avant exposition.
+R-117  NOUVEAU  Passkeys liées à NEVARYS_WORKSHOP_HOST : un changement de nom d'hôte les invalide toutes (PROCEDURE_PASSKEYS, point 6). Fixer le nom définitif avant l'enrôlement réel.
+R-118  NOUVEAU  Passerelle WORKSHOP vers 1280 px : textes superposés et carte débordante, défaut antérieur à E02 constaté sur la page TOTP existante. Visuel contractuel non modifié ; à traiter en partie 02.
+R-119  NOUVEAU  parcours.json, à la racine : résultat de test généré, versionné depuis le LOT V7 et utilisé par aucun script en lecture. Non supprimé : toute suppression demande l'accord du propriétaire.
+R-95  TRAITÉ V02  Les dix anciens appelants suivent la politique de confiance d'A02 (core.reseau.ip_client et ip_axes) ; en accès direct, les en-têtes X-Forwarded-For sont ignorés (core/tests/test_adresses.py). Reste l'instance réelle (B-31).
+R-110 MIS À JOUR V02  Seconde méthode ajoutée (gitleaks 8.28.0, image épinglée, sans réseau) sur fichiers et 275 commits : aucun secret réel (docs/e02/partie01_v02/DETECTION_SECRETS.md). Faux négatif toujours possible.
+R-111 CORRIGÉ V02  L'énoncé précédent était erroné : l'historique des déploiements montre que la version 0cff9b1 a été déployée volontairement ouverte (acces_ouvert, décision du propriétaire, 2026-12-14). L'état actuel de la VM n'a pas été vérifié.
+R-114 MIS À JOUR V02  Protection codée et testée, INACTIVE par défaut (NEVARYS_COMMANDES_IMPAYEES_MAX=0). La valeur du plafond est un arbitrage commercial.
+R-115 MIS À JOUR V02  Plus aucun cycle d'import au chargement ; 20 paires d'imports différés réciproques restent, figées par un test (core/tests/test_architecture.py).
+R-119 CLOS V02  parcours.json retiré du versionnement (autorisé) après preuve de sa génération et des parcours ; historique intact.
+R-120 NOUVEAU V02  Images : 120 failles Debian 12 retenues sans correctif (5 critiques, 27 élevées) ; atteignabilité non exclue pour CVE-2026-95619 et CVE-2026-102010. Debian 13 : 83 (2 critiques, 22 élevées). Aucune n'est résolue ; changement d'image à arbitrer (docs/e02/partie01_v02/VULNERABILITES_IMAGES.md).
+R-121 NOUVEAU V02  caddy:2.10-alpine, seul service exposé : correctifs publiés non appliqués (8 paquets Alpine, 150 avis Go, applicabilité des avis TLS/HTTP non déterminée). 2.11-alpine essayée en local ; bascule à autoriser.
+R-122 NOUVEAU V02  Page d'accueil : débordement de 63 px à 320 px avec l'espacement de texte WCAG 1.4.12. Non corrigé (visuel contractuel) ; à traiter en partie 02.
+R-123 NOUVEAU V02  Second facteur affilié : premier enrôlement protégé par le seul mot de passe ; clé TOTP lisible par le serveur en base ; réinitialisation par une seule personne de l'équipe (double validation à arbitrer).
+R-124 NOUVEAU V02  Compteurs d'échecs de connexion et de mot de passe : contrôle puis comptage non atomiques ; dépassement possible, borné par le nombre de requêtes simultanées.
+R-125 NOUVEAU V02  Interpréteur CPython de l'image et bibliothèques embarquées des roues (psycopg_binary, pillow) : suivis par aucun des contrôles actuels.
+R-113 MIS À JOUR V02  Garde automatique ajoutée : core/tests/test_dependances.py échoue si ImageMath est utilisé.
+R-120 MIS À JOUR V02  120 failles avec verdict (docs/e02/partie01_v02/FAILLES_DEBIAN12.csv) : 3 non exclues (CVE-2026-95619 et -102010 élevées, -114691 moyenne), ouvertes aussi en Debian 13. Aucune mise à jour disponible ne les retire.
+R-118 CORRIGÉ P02  Passerelle WORKSHOP recomposée d'après W01 : aucun texte superposé ni débordement de 320 à 1440 px (docs/e02/partie02_v01, phase I).
+R-122 CORRIGÉ P02  Accueil WORKSHOP : aucun débordement à 320 px avec l'espacement de texte WCAG 1.4.12.
+R-126 NOUVEAU P02  Polices de BEAUTY : 63 Ko sur B02 à B10 et 171 Ko sur B01, pour un budget de 60 Ko. Allègement possible seulement avec un outil à installer : décision P2-02.
+R-127 NOUVEAU P02  Fidélité aux maquettes mesurée, non parfaite : mise en page conforme (120 zones sur 120 dans BEAUTY, une zone sous le seuil dans WORKSHOP), rendu au pixel différent là où les données réelles remplacent les données dessinées. Seule la validation du propriétaire vaut acceptation d'un écran.
+R-128 NOUVEAU P02  Application mobile vérifiée sur export web dans Chromium et par assemblage du bundle Android : ni appareil réel, ni simulateur, ni lecteur d'écran réel (suite de R-116, B-37 ; phase E03-D).
+R-129 NOUVEAU P02  Aucune CI distante sur les commits de la partie 02 (B-39) : contrôles équivalents exécutés localement seulement, par le coordinateur.
+R-130 NOUVEAU P02  Relectures de la partie 02 faites par le coordinateur : elles ne sont pas indépendantes. Revue indépendante et test d'intrusion restent dus en E03.
+R-131 TRAITÉ V02-C02  Playfair : sous-ensembles renommés (NVA, NVT), copyright et licence conservés (DEC-431). Relecture juridique de la licence non faite.
+R-132 TRAITÉ V02-C02  B01 : 170,8 Ko → 59,9 Ko de polices en laboratoire, sans retirer de face.
+R-133 NOUVEAU V02-C02  Marges étroites : B01 polices (environ 0,1 Ko sous 60) et W08 CSS (quelques octets sous 35). Toute modification de ces écrans doit rejouer les budgets.
+R-134 NOUVEAU V02-C02  Rendu des polices réduites vérifié seulement dans Chromium sous Linux : ni Windows, ni macOS, ni iOS, ni Android, ni appareil réel.
+R-135 NOUVEAU V02-C02  Un caractère rare dans un nom ou un texte saisi fait charger la police d'origine : rendu correct, budget de polices dépassé pour cette page.
+R-136 NOUVEAU V02-C03  Thème cible non vérifié sur appareil réel ni hors Chromium sous Linux ; contrastes sur dégradés et images non jugés par l'outil ; états survol, erreur, vide et chargement non capturés écran par écran (C04). — Partiellement traité en V02-C04 : douze états (vides, erreurs, ajout, chargement) capturés dans les deux thèmes à 390 et 1280 px ; survol et appareils réels toujours non vérifiés.
+R-137 NOUVEAU V02-C03  La feuille du thème ne contient que les jetons lus : après ajout d'un jeton dans une page, régénérer (generer.py) ; un test signale la variable manquante.
+R-138 NOUVEAU V02-C03  Anneau W02 en thème cible : segments de teintes proches, valeurs écrites à côté (à revoir en C04). — TRAITÉ en V02-C04 (DEC-437, test core/tests/test_jetons.py).
+R-139 NOUVEAU V02-C04  Les contrôles navigateur mesurent l'état courant des données : un libellé propre à un statut non affiché peut déborder sans être vu (cas W05, corrigé). Seule la fiche W05 est mesurée statut par statut (scripts/e02/visuel/statuts_w05.js).
+R-140  Mouvement et fluidité mesurés en laboratoire seulement (processeur ralenti) : une tâche longue de 59 à 150 ms à l'ouverture d'une fenêtre ; ni appareil réel ni INP réel. À vérifier avec le protocole appareils avant toute mise en production.
+R-141 NOUVEAU V02-C06  Polices de B01 : 59,9 Ko pour 60 (41 octets de marge sur le serveur de laboratoire) ; W08 : CSS 34,5 Ko pour 35. Le garde-fou échoue au moindre dépassement.
+R-142 NOUVEAU V02-C06  Neuf écrans transfèrent plus de 300 Ko (jusqu'à 653 Ko) quand on fait défiler : la définition figée du budget ne compte pas les images différées. À trancher avant toute mise en production.
+R-143 NOUVEAU V02-C06  Boutique : mise en page au chargement plus lente de 15 à 45 ms que la V01 à processeur ×4, coût des polices réduites. Passages lents isolés en laboratoire (jusqu'à 5,4 s avant correctif, 3,99 s après) non reproduits en 54 rejeux, cause non établie.
+R-144 NOUVEAU V02-C07  B01 à la première visite : depuis C02, Playfair s'affiche dès le premier chargement (V01 : repli Cormorant). Rendu à valider par le propriétaire (P2-01) ; retour possible par font-display: optional.
+R-145 NOUVEAU V02-C07  gestes.js, barres.js et tables.js ne sont pas dans la CI : ces défauts ne sont gardés que par la recette rejouée à la main.
+R-146 NOUVEAU V02-C08  Thème Quiet en BEAUTY : titres en Cormorant, environ 11,6 Ko de polices de plus par écran (budget tenu). La mesure V01 du surcoût omettait les polices. À arbitrer : garder, ou revenir à Playfair.
+R-147 NOUVEAU V02-C08  La recette mobile web (natif.js, avec son audit d’accessibilité) n’est pas dans la CI ; seul le défaut corrigé y est gardé par un test statique. Aucun lecteur d’écran réel essayé.
+R-117 SUIVI P03-K  Inchangé : décision du nom d'hôte définitif attendue avant tout enrôlement réel (docs/e02/partie03_v01/K/RAPPORT_K.md §4).
+R-123 SUIVI P03-K  État revérifié, rien modifié ; trois options proposées à l'arbitrage (même dossier §4).
+R-124 CORRIGÉ P03-K  Essais comptés avant vérification, sous verrou ; rouge avant correction puis vert en concurrence PostgreSQL (core/tests/test_e02_k_essais.py). Local seulement.
+R-148 NOUVEAU P03-K  Envois simultanés créant commandes, abonnements, échéances, retours et cartes cadeaux en double : CORRIGÉ (storefront/tests/test_e02_k_concurrence.py). Reste : sans Idempotency-Key, deux achats de carte identiques restent deux commandes.
+R-149 NOUVEAU P03-K  Courriel et adresse IP en clair dans les journaux de blocage : CORRIGÉ (core/tests/test_e02_k_journaux.py). Les tables django-axes conservent ces valeurs ; durée de conservation à fixer.
+R-150 NOUVEAU P03-K  GET /api/subscriptions : requêtes SQL proportionnelles au nombre d'abonnements du client (synchronisation sous verrou). Sans défaut fonctionnel ; pagination à arbitrer.
+R-114 SUIVI P03-L  Inchangé (inactif). Impact et proposition chiffrée à arbitrer : docs/e02/partie03_v01/L/RAPPORT_L.md §7.
+R-151 NOUVEAU P03-L  Une commande jamais payée ou au montant incohérent pouvait être marquée payée par une requête directe « réaffecter le stock » (compte habilité) : CORRIGÉ (payments/tests/test_e02_l_integrite.py). Aucune occurrence connue ; sur une base réelle, lancer nevarys_controle_invariants.
+R-152 NOUVEAU P03-L  Confirmation de paiement écrasable (réponse d'initiation, refus tardif, clôture manuelle), notification perdue après panne, remboursement manuel enregistrable deux fois : CORRIGÉ (mêmes essais).
+R-153 NOUVEAU P03-L  Comportement d'un prestataire réel (signature, statuts, remboursement, débit autorisé) non vérifié : aucun contrat. Bloquant avant toute activation.
+R-120 MIS À JOUR P03-M  Debian 12 : 139 avis retenus sans correctif (5 critiques, 27 élevés), 0 correctif publié non appliqué ; Debian 13 : 102 (2 C, 22 É). OUVERT, bascule à arbitrer (docs/e02/partie03_v01/M/REGISTRE_VULNERABILITES.md).
+R-121 MIS À JOUR P03-M  Caddy 2.10 : 150 avis Go, 8 paquets Alpine ; 2.11 : 18 et 3 ; les deux piles passent la topologie 44/44. OUVERT, bascule à arbitrer.
+R-125 MIS À JOUR P03-M  Inventaire fait : OpenSSL 3.5.9 embarqué par psycopg_binary, 13 failles corrigées en 3.5.10 (9 élevées), non engagé tant que la base est sans TLS. Aucun suivi automatique. OUVERT.
+R-38 SUIVI P03-M  Rotation de la clé applicative : liens de suivi réémissibles, codes cadeaux reconnaissables par ancienne clé dédiée. Expiration et révocation des jetons toujours absentes.
+R-154 NOUVEAU P03-M  Export déchiffré ou en clair laissé sur la VM (restauration, échec de chiffrement) : CORRIGÉ (scripts/e02/exercice_restauration.sh). Aucune occurrence connue (chiffrement jamais utilisé en service).
+R-155 NOUVEAU P03-M  Archivage des journaux désactivé par défaut : perte possible de 24 h, cible RPO 15 min non tenue sans activation ni stockage immuable. OUVERT, arbitrage.
+R-156 NOUVEAU P03-M  Alertes écrites dans le journal système sans collecte ni destinataire configurés : détection non démontrée. OUVERT.
+R-106 MESURÉ P03-N  8 processus, 25 000 identités : connues 1 958 op/s (p95 6 ms), créations 284 op/s (p95 58 ms), budget exact, aucune indisponibilité. Sérialisation des créations inchangée.
+R-115 MIS À JOUR P03-N  File de messages découplée : 14 paires réciproques tardives restent, figées par test.
+R-145 / R-147 PARTIEL P03-N  scripts/e02/controles_navigateur.sh --mobile rejoue les quatre contrôles en local ; toujours absents de la CI (accord à donner).
+R-157 NOUVEAU P03-O  Thème Quiet (étude, hors production) : police Manrope complète parfois chargée en plus du sous-ensemble, 62 Ko pour 60 sur /boutique/ (2 à 10 chargements sur 100 à processeur ×4 ; 0/60 au thème par défaut). Présent dans les mesures de la partie 02 ; cause non établie ; budgets.js retient le premier passage pour le poids et ne le signale pas. OUVERT.
+R-120 MIS À JOUR P03V2-C02  Image applicative passée à Debian 13 : aucun correctif publié manquant, 102 avis ouverts motivés un par un (docs/e02/partie03_v02/C02_REGISTRE_VULNERABILITES.csv). Dépôt et recette seulement. OUVERT.
+R-121 MIS À JOUR P03V2-C02  Caddy recompilé (go1.27.5, modules corrigés) : 4 avis govulncheck restants, tous go-jose v3 sans correctif, serveur ACME non configuré et interdit par test. OUVERT.
+R-125 MIS À JOUR P03V2-C02  psycopg 3.3.11 : sa roue embarque encore des bibliothèques de CentOS 7 ; libpq sans GSSAPI ; passage à la libpq de Debian proposé, non fait. OUVERT, arbitrage.
+R-145 / R-147 MIS À JOUR P03V2-C06  Contrôles d'interface ajoutés au workflow et rejoués en local, jamais exécutés chez GitHub (B-39). OUVERT jusqu'à une exécution réelle.
+R-155 MIS À JOUR P03V2-C05  Archivage des journaux préparé et exercé en recette, toujours désactivé par défaut, aucune activation réelle, aucune copie immuable. ATTÉNUÉ, OUVERT.
+R-156 MIS À JOUR P03V2-C06  Alertes : procédures et exercice à destinataires fictifs ; canal d'envoi réel et responsables à désigner. OUVERT.
+R-157 MIS À JOUR P03V2-C07  Cause établie (mise en page calculée avant l'arrivée de toutes les feuilles) et CORRIGÉE (docs/e02/partie03_v02/C07_PERFORMANCE.md). Même course encore possible sur les deux aperçus internes WORKSHOP. Laboratoire seulement.
+R-158 NOUVEAU P03V2-C05  Une restauration en échec laissait sur la machine un volume contenant la base déchiffrée, son conteneur et son réseau : CORRIGÉ (deploy/scripts/restaurer.sh, restaurer-instant.sh). Aucune occurrence connue en service.
+R-159 NOUVEAU P03V2-C08  AFFILIER A03, texte à 200 % : l'image décorative passait sous les libellés de partage (contraste jusqu'à 1,02:1) : CORRIGÉ (static/css/na.css). Le rognage signalé en V01 était un faux positif du détecteur.
+R-141 MIS À JOUR P03V2-C07  Le budget des polices de B01 était en fait dépassé sur certains passages, masqué par un arrondi du garde-fou : arrondi supprimé, instances nommées de Manrope retirées. Pire passage 59,92 Kio pour 60 (84 octets), W08 CSS 34,58 pour 35. Marges faibles. Ouvert.
+R-142 MIS À JOUR P03V2-C07  Re-mesuré : neuf écrans au-delà de 300 Kio après défilement (maximum 654 Kio), écart avec la V01 inférieur à 0,8 Kio. Ouvert, à trancher avant toute mise en production.
+R-143 MIS À JOUR P03V2-C07  Pire LCP 3,52 s (seuil sévère 4 s) ; plus de 2,5 s dans la majorité des passages en réseau ralenti, comme en V01. Terrain non mesuré. Ouvert.
+R-120 MIS À JOUR P03V2-C09  CVE-2026-95619 et -102010 (libstdc++) reclassées NON ATTEIGNABLES après contrôle des 791 binaires de l'image (scripts/e02/vulnerabilites/atteignabilite_libstdcxx.py) ; reconstruire quand Debian publie le correctif. Les 100 autres avis restent ouverts et motivés. OUVERT.
+R-121 MIS À JOUR P03V2-C09  Image postgres:17-alpine : les 64 avis Go de gosu 1.20 sont inscrits un par un au registre, NON ATTEIGNABLES au niveau des symboles (govulncheck en mode binaire) ; image à remplacer dès qu'une reconstruction paraît. OUVERT.
+R-123 COMPLÉTÉ P03V2-C10  La séparation des deux personnes comparait des comptes et des courriels : elle compare désormais les personnes (R-63), test rouge puis vert. Corrigé, dépôt seulement.

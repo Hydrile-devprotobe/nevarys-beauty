@@ -3,6 +3,6 @@ Description=NÉVARYS — alerte d'échec de %i
 
 [Service]
 Type=oneshot
-# Ligne d'erreur reprise par l'agent Ops : métrique basée sur les journaux
-# « nevarys-alerte » et règle d'alerte Cloud Monitoring (RUNBOOK.md § Supervision).
-ExecStart=/usr/bin/logger -p user.crit -t nevarys-alerte "Échec du service %i sur %H"
+# Ligne « nevarys-alerte » reprise par l'agent Ops (règle Cloud Monitoring, RUNBOOK.md § Supervision) et envoi par le
+# distributeur d'alertes (RUNBOOK.md § 11).
+ExecStart=/opt/nevarys/deploy/scripts/alerte-service.sh %i

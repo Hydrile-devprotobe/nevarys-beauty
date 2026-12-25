@@ -131,3 +131,38 @@ B-26  OUVERT  Fichier PROMPT_MASTER_LOT_R2_FINAL_REFINEMENT_VISUAL_EXCELLENCE_NE
 B-27  OUVERT  Validation comparative des 24 interfaces par le propriétaire ; arbitrage des écarts (ECARTS_ET_ARBITRAGES_V03.md) ; médias sources et droits des découpes ; autorisation de recomposer les 16 interfaces restantes. B-25 inchangé.
 B-28  OUVERT  Validation explicite de B01 et réponses aux arbitrages A1–A14 avant B02 ; médias sources du hero, du portrait et des visuels décoratifs.
 B-29  OUVERT  Validation explicite de B02 et réponses aux arbitrages B2-1 à B2-10 avant B03 ; autorisation éventuelle d'une pagination serveur et d'une lecture agrégée des avis.
+B-30  OUVERT  E02-A : CI distante finale de la branche de travail non exécutée (aucun push autorisé) ; retrait des défauts VM (deploiement-vm.yml:104-105) bloqué tant que VM_HOTE et VM_UTILISATEUR ne sont pas confirmés comme variables de configuration.
+
+--- E02-A A02 (2026-12-19) ---
+B-31  OUVERT  Validation du proxy réel (Caddy, X-Forwarded-For, accès direct au service web) sur une instance de recette : non réalisée en A02 (R-97). Requiert une instance autorisée.
+B-30  OUVERT  Inchangé en A02 : CI distante non exécutée (aucun push autorisé) ; défauts VM de deploiement-vm.yml.
+
+--- E02-A A02 V02 (2026-12-19) ---
+B-31  OUVERT (périmètre réduit)  Caddy : preuve locale isolée faite avec Caddy 2.10.2 (SHA-512 vérifié) ; validation sur l'instance de recette réelle (TLS, réseau bordure, adresse fixe) non faite.
+B-32  OUVERT  PostgreSQL 17 indisponible dans l'environnement (aucun paquet apt, démon Docker arrêté, pas de source autorisée). COR-08 non rejoué sur la version cible : arbitrage requis (installation isolée autorisée ou autre source).
+B-33  OUVERT  Déploiement : créer hors dépôt NEVARYS_CLE_LIMITES (≥ 32 caractères, ≠ SECRET_KEY) et NEVARYS_PROXIES_APPROUVES (adresse fixe du Caddy sur le réseau bordure). La production refuse le démarrage sans elles.
+B-30  OUVERT  Inchangé : CI distante non exécutée ; défauts VM de deploiement-vm.yml.
+
+--- REC-02 (2026-12-23) ---
+B-30  OUVERT  REC-02 : CI distante de la branche de sauvegarde : déclenchée par le push autorisé ; résultat à consigner dans le rapport REC-02 (voir état réel). Les défauts VM de deploiement-vm.yml restent ouverts.
+B-31  OUVERT (périmètre réduit)  REC-02 : Caddy réel en topologie Docker NON REFAIT (Caddy non disponible dans ce conteneur). La preuve A02 V02 n'est pas reproduite ici.
+B-32  OUVERT (condition partiellement levée)  REC-02 : PostgreSQL 17.12 officiel PGDG (dépôt signé, empreinte de clé vérifiée) installé isolément ; cluster local sur le port 5517. Image de production NON confirmée.
+B-33  OUVERT  REC-02 : valeurs de déploiement hors dépôt (NEVARYS_CLE_LIMITES, NEVARYS_PROXIES_APPROUVES, adresse fixe Caddy) NON fournies. Modèle : deploy/limites.env.example.
+
+--- LOT E02, PARTIE 01 (2026-12-23) ---
+B-30  PARTIEL  CI distante exécutée et verte sur 760fc9a (REC-02). Reste ouvert : défauts VM_HOTE et VM_UTILISATEUR des workflows ; la présence des variables GitHub n'est pas lisible depuis cet environnement (API refusée).
+B-31  PARTIEL  Topologie de production répétée en local avec le vrai Caddy, Docker et PostgreSQL 17 (42 contrôles sur 42) : falsification de X-Forwarded-For, contournement de Caddy, accès restreint, retour arrière. Reste ouvert : instance réelle, certificat public, IPv6.
+B-32  LEVÉ POUR LES TESTS  PostgreSQL 17 : suite sur 17.12 (PGDG) et topologie sur l'image postgres:17-alpine de production.
+B-33  PARTIEL  Valeurs produites par initialiser-recette.sh et compose.prod.yml en recette ; en production, NEVARYS_CLE_LIMITES reste à créer hors dépôt.
+B-34  LEVÉ  Passkeys (E02-B) : autorisées et réalisées (DEC-410 à DEC-412). Reste l'essai sur appareils réels (R-116).
+B-35  OUVERT  Protection de branche et revue CODEOWNERS obligatoire : indisponibles sur l'offre GitHub actuelle pour un dépôt privé.
+B-36  OUVERT  Second facteur des affiliés actifs : aucun n’existe aujourd’hui et aucune politique n’a été validée. Décision du propriétaire requise (facteur, seuil, récupération).
+B-21  MIS À JOUR V02  S'y ajoute la valeur du plafond de commandes impayées (R-114).
+B-30  MIS À JOUR V02  Valeurs par défaut de la VM retirées des trois workflows : un déploiement, une restauration ou une publication Android refuse de démarrer sans VM_HOTE et VM_UTILISATEUR. Leur présence sur GitHub n'est pas vérifiable d'ici (API 403) : à contrôler par le propriétaire avant tout usage.
+B-35  INCHANGÉ V02  Protection de branche : dépôt privé sur l'offre actuelle ; aucun abonnement souscrit.
+B-36  LEVÉ V02  Second facteur obligatoire pour les affiliés actifs (DEC-414).
+B-37  NOUVEAU V02  Essais sur appareils physiques impossibles ici (R-116) : protocole prêt, docs/e02/partie01_v02/PROTOCOLE_PASSKEYS_APPAREILS.md.
+B-38  NOUVEAU V02  Migration affiliation/0004 (additive) appliquée aux seules bases de test : autorisation requise avant toute autre application.
+B-39  NOUVEAU V02  CI GitHub Actions : depuis le 2026-12-23 les tâches ne démarrent plus (paiement échoué ou plafond de dépenses du compte). Aucune CI sur les commits V02 ; contrôles rejoués en local seulement. Décision et action du propriétaire.
+B-40  NOUVEAU P03  Intervalles amont des versions OpenSSL touchées non établis (R-125) : l'ajout à la session du dépôt public d'avis a été refusé par le contrôle des permissions, et n'a pas été contourné.
+B-17, B-21, B-25 à B-31, B-33, B-35, B-37 à B-40  INCHANGÉS P03V2 : aucune preuve nouvelle ne permet de les lever. CI distante non exécutée (B-39), appareils physiques (B-37), protection de branche (B-35).

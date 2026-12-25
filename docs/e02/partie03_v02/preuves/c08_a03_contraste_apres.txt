@@ -1,0 +1,37 @@
+390px texte 200 %      Copier le lien   contraste le plus faible 15.98:1 ok
+390px texte 200 %      WhatsApp         contraste le plus faible 16.08:1 ok
+390px texte 200 %      Code QR          contraste le plus faible 16.33:1 ok
+1280px texte 200 %     Copier le lien   contraste le plus faible 16.00:1 ok
+1280px texte 200 %     WhatsApp         contraste le plus faible 16.21:1 ok
+1280px texte 200 %     Code QR          contraste le plus faible 16.49:1 ok
+640px texte 100 %      Copier le lien   contraste le plus faible 16.24:1 ok
+640px texte 100 %      WhatsApp         contraste le plus faible 16.45:1 ok
+640px texte 100 %      Code QR          contraste le plus faible 16.64:1 ok
+320px texte 200 %      Copier le lien   contraste le plus faible 16.03:1 ok
+320px texte 200 %      WhatsApp         contraste le plus faible 16.32:1 ok
+320px texte 200 %      Code QR          contraste le plus faible 16.53:1 ok
+1920px texte 200 %     Copier le lien   contraste le plus faible 15.85:1 ok
+1920px texte 200 %     WhatsApp         contraste le plus faible 16.04:1 ok
+1920px texte 200 %     Code QR          contraste le plus faible 16.20:1 ok
+1224px texte 200 %     Copier le lien   contraste le plus faible 16.00:1 ok
+1224px texte 200 %     WhatsApp         contraste le plus faible 16.21:1 ok
+1224px texte 200 %     Code QR          contraste le plus faible 16.49:1 ok
+1440px texte 200 %     Copier le lien   contraste le plus faible 16.00:1 ok
+1440px texte 200 %     WhatsApp         contraste le plus faible 16.17:1 ok
+1440px texte 200 %     Code QR          contraste le plus faible 16.33:1 ok
+390px texte 100 %      Copier le lien   contraste le plus faible 16.33:1 ok
+390px texte 100 %      WhatsApp         contraste le plus faible 16.49:1 ok
+390px texte 100 %      Code QR          contraste le plus faible 16.64:1 ok
+1224px texte 100 %     Copier le lien   contraste le plus faible 16.39:1 ok
+1224px texte 100 %     WhatsApp         contraste le plus faible 16.46:1 ok
+1224px texte 100 %     Code QR          contraste le plus faible  4.67:1 ok
+1920px texte 100 %     Copier le lien   contraste le plus faible 16.19:1 ok
+1920px texte 100 %     WhatsApp         contraste le plus faible 16.33:1 ok
+1920px texte 100 %     Code QR          contraste le plus faible 16.49:1 ok
+768px texte 200 %      Copier le lien   contraste le plus faible 15.85:1 ok
+768px texte 200 %      WhatsApp         contraste le plus faible 16.03:1 ok
+768px texte 200 %      Code QR          contraste le plus faible 16.20:1 ok
+1024px texte 200 %     Copier le lien   contraste le plus faible 15.87:1 ok
+1024px texte 200 %     WhatsApp         contraste le plus faible 16.04:1 ok
+1024px texte 200 %     Code QR          contraste le plus faible 16.21:1 ok
+libellés sous 4,5:1 : 0

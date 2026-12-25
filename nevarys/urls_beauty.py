@@ -4,7 +4,6 @@ from django.urls import include, path
 
 from boxes import views as box_views
 from contents import views as contents_views
-from core import api_box, api_catalogue, api_commandes, api_compte, api_mobile, api_services
 from core import views as core_views
 from customers import api as api_client
 from giftcards import views as cartes_views
@@ -12,8 +11,22 @@ from loyalty import views as fidelite_views
 from messaging import views as messaging_views
 from promotions import views as promo_views
 from reservations import vues_client as resa
+from retraits.views_affilie import retraits_affilie
 from reviews import views as avis
-from storefront import achat, api, apres_vente, legal, views
+from storefront import (
+    achat,
+    api,
+    api_box,
+    api_catalogue,
+    api_commandes,
+    api_compte,
+    api_mobile,
+    api_services,
+    apres_vente,
+    decouverte,
+    legal,
+    views,
+)
 
 urlpatterns = [
     path("", views.accueil, name="accueil"),
@@ -21,9 +34,16 @@ urlpatterns = [
     path("collections/", views.collections, name="collections"),
     path("collection/<slug:slug>/", views.collection, name="collection"),
     path("produit/<slug:slug>/", views.produit, name="produit"),
+    path("produit/<slug:slug>/apercu/", decouverte.apercu, name="produit_apercu"),
+    path("univers/", decouverte.univers, name="univers"),
+    path("recherche/", decouverte.recherche, name="recherche"),
+    path("recherche/resultats/", decouverte.recherche_resultats, name="recherche_resultats"),
+    path("recherche/oublier/", decouverte.recherche_oublier, name="recherche_oublier"),
+    path("composants/", core_views.catalogue_composants, name="catalogue_composants"),
     path("medias/", include("media.urls")),
     path("compte/", include("customers.urls")),
     path("assistant/", include("assistant.urls")),
+    path("affilies/retraits/", retraits_affilie, name="affilie_retraits"),
     path("affilies/", include("affiliation.urls")),
     path("promotions/", promo_views.liste, name="promotions"),
     path("promotions/<slug:slug>/", promo_views.detail, name="promotion"),
@@ -92,6 +112,8 @@ urlpatterns = [
     path("reservation/suivi/", resa.suivi, name="resa_suivi_page"),
     path("reservation/suivi/annuler/", resa.annuler, name="resa_annuler"),
     path("reservation/suivi/<str:jeton>/", resa.suivi_entree, name="resa_suivi"),
+    path("affichage/", core_views.affichage, name="affichage"),
+    path("affichage/theme/", core_views.theme_etude, name="theme_etude"),
     path("legal/", legal.hub, name="legal"),
     path("legal/<slug:cle>/", legal.espace, name="legal_espace"),
     path("paiement-simule/<str:reference>/", achat.paiement_simule, name="paiement_simule"),

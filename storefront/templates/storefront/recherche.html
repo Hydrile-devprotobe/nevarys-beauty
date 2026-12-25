@@ -1,0 +1,3 @@
+{% extends "storefront/base.html" %}{% load i18n %}
+{% block titre %}{% if recherche %}{{ recherche }} — {% endif %}{% translate "Recherche" %}{% endblock %}
+{% block contenu %}<div class="nb-spot nb-spot--page">{% include "nb/spotlight.html" %}</div>{% endblock %}

@@ -66,6 +66,15 @@ for fichier in "$CONFIG/compose.env" "$CONFIG/web.env"; do
   fixer "$fichier" NEVARYS_WORKSHOP_HOST "$WORKSHOP"
 done
 fixer "$CONFIG/web.env" NEVARYS_MFA_OBLIGATOIRE "$MFA"
+# P03 V02 D1 : plafond de commandes impayées, recette seulement (production : 0, valeur commerciale non arbitrée).
+fixer "$CONFIG/web.env" NEVARYS_COMMANDES_IMPAYEES_MAX 3
+# E02-A A02 : clé HMAC de limitation, générée une seule fois sur la VM (y compris sur une installation antérieure) et jamais
+# remplacée ici : sa rotation suit docs/production/PROCEDURE_LIMITES_V03.txt. Sans elle, Django refuse de démarrer.
+if ! grep -q '^NEVARYS_CLE_LIMITES=.' "$CONFIG/web.env"; then
+  fixer "$CONFIG/web.env" NEVARYS_CLE_LIMITES "$(aleatoire 64)"
+  fixer "$CONFIG/web.env" NEVARYS_EPOQUE_LIMITES 1
+  echo "clé de limitation générée (valeur non affichée)."
+fi
 # Recette PRIVÉE (LOT 08) : accès restreint aux adresses de /etc/nevarys/acces-ips (écrit par le workflow depuis la variable
 # NEVARYS_ACCES_IPS) ; sans ce fichier, tout accès est refusé (défaut fermé de Caddy).
 MODE_ACCES="$(cat "$CONFIG/acces-mode" 2>/dev/null || echo restreint)"

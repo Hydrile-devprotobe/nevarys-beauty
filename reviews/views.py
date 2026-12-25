@@ -6,8 +6,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from core.pages import contexte_page
 from orders.services import commande_par_jeton
-from storefront.views import _contexte
 
 from . import services
 from .forms import AvisForm
@@ -46,5 +46,5 @@ def deposer(request, jeton, ligne_id):
     return render(
         request,
         "reviews/deposer.html",
-        {**_contexte(request), "form": form, "ligne": ligne, "jeton": jeton, "noindex": True, "actif": "suivi"},
+        {**contexte_page(request), "form": form, "ligne": ligne, "jeton": jeton, "noindex": True, "actif": "suivi"},
     )

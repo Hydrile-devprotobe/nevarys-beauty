@@ -10,7 +10,7 @@ from django.db import connection
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseNotFound, HttpResponseServerError
 from django.template import loader
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 journal = logging.getLogger("nevarys.sondes")
 
@@ -31,6 +31,97 @@ def version(request):
     reponse = JsonResponse({"version": settings.NEVARYS_VERSION, "commit": settings.NEVARYS_COMMIT})
     reponse["Cache-Control"] = "no-store"
     return reponse
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def affichage(request):
+    """Niveau de mouvement choisi par la personne, gardé dans son navigateur. Aucune donnée personnelle, aucun droit."""
+    from django.conf import settings
+    from django.contrib import messages
+    from django.shortcuts import redirect, render
+    from django.utils.translation import gettext as _
+
+    from core.context_processors import NIVEAUX_MOUVEMENT, mouvement_choisi
+
+    if request.method == "POST":
+        choix = request.POST.get("mouvement")
+        if choix not in (*NIVEAUX_MOUVEMENT, "auto"):
+            return HttpResponseBadRequest(_("Choix inconnu."), content_type="text/plain; charset=utf-8")
+        messages.success(request, _("Affichage enregistré."))
+        reponse = redirect("affichage")
+        if choix == "auto":
+            reponse.delete_cookie("nv_mouvement", samesite="Lax")
+        else:
+            reponse.set_cookie(
+                "nv_mouvement",
+                choix,
+                max_age=31_536_000,
+                samesite="Lax",
+                httponly=True,
+                secure=settings.SESSION_COOKIE_SECURE,
+            )
+        return reponse
+    niveaux = (
+        ("auto", _("Automatique"), _("Selon votre appareil et votre connexion.")),
+        ("essentiel", _("Essentiel"), _("Aucune animation.")),
+        ("standard", _("Standard"), _("Ouvertures de fenêtres et retours aux actions.")),
+        ("immersif", _("Immersif"), _("Profondeur et entrées en scène, dans la boutique seulement.")),
+    )
+    contexte = {"niveaux": niveaux, "choix": mouvement_choisi(request) or "auto"}
+    return render(request, "storefront/affichage.html", contexte)
+
+
+@never_cache
+@require_POST
+def theme_etude(request):
+    """Thème d'étude (E02-E) : témoin posé par le serveur, valeur en liste fermée. Introuvable en production."""
+    from django.conf import settings
+    from django.http import Http404
+
+    from core.context_processors import THEMES
+
+    if not settings.NEVARYS_THEMES_ETUDE:
+        raise Http404
+    theme = request.POST.get("theme")
+    if theme not in THEMES:
+        return HttpResponseBadRequest("Choix inconnu.", content_type="text/plain; charset=utf-8")
+    reponse = HttpResponse(status=204)
+    reponse.set_cookie(
+        "nv_theme",
+        theme,
+        max_age=2_592_000,
+        samesite="Lax",
+        httponly=True,
+        secure=settings.SESSION_COOKIE_SECURE,
+    )
+    return reponse
+
+
+@never_cache
+@require_GET
+def catalogue_composants(request):
+    """Catalogue interne des composants (E02-D). Introuvable (404) tant que le réglage n'est pas activé : production."""
+    from django.conf import settings
+    from django.http import Http404
+    from django.shortcuts import render
+
+    from core.composants import MATIERES, REGISTRE
+
+    if not settings.NEVARYS_CATALOGUE_COMPOSANTS:
+        raise Http404
+    plateformes, themes = ("beauty", "affilier", "workshop", "mobile"), ("imperial", "quiet")
+    plateforme, theme = request.GET.get("plateforme"), request.GET.get("theme")
+    contexte = {
+        "registre": REGISTRE,
+        "composants": {c.cle.replace("-", "_"): c for c in REGISTRE},
+        "matieres": MATIERES,
+        "plateformes": plateformes,
+        "themes": themes,
+        "plateforme": plateforme if plateforme in plateformes else "beauty",
+        "theme": theme if theme in themes else "imperial",
+    }
+    return render(request, "nv/catalogue.html", contexte)
 
 
 @never_cache

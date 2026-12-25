@@ -1,0 +1,5 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:27 UTC, Chromium sans affichage, serveur local, données fictives
+$ timeout 600 node scripts/e02/visuel/tables.js
+
+160 pages, 112 tableaux empilés, 0 constat(s)
+rc=0

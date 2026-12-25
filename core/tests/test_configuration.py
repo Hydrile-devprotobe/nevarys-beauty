@@ -8,6 +8,7 @@ from pathlib import Path
 
 from django.test import RequestFactory, SimpleTestCase, override_settings
 
+from core.checks import passkeys_exigees
 from core.reseau import ip_client
 
 RACINE = Path(__file__).resolve().parents[2]
@@ -30,6 +31,9 @@ PROD_VALIDE = {
     "NEVARYS_GCS_BUCKET_PRIVE": "nevarys-fictif-medias-prives",
     "NEVARYS_GCS_BUCKET_PUBLIC": "nevarys-fictif-medias-publies",
     "NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE": "1",  # LOT 07 (R-63) : imposé en production
+    # E02-A A02 V02 : clé HMAC dédiée et proxy approuvé (valeurs fictives de contrôle, jamais de secret réel).
+    "NEVARYS_CLE_LIMITES": "fictif-limites-recette-REC02-0a1b2c3d4e5f6g7h8i9j",
+    "NEVARYS_PROXIES_APPROUVES": "172.20.0.10",
 }
 
 
@@ -71,6 +75,18 @@ class ProductionTests(SimpleTestCase):
             "médias locaux en production": {"NEVARYS_MEDIA_STOCKAGE": "media.stockage.StockageLocal"},
             "bucket public absent": {"NEVARYS_GCS_BUCKET_PUBLIC": ""},
             "bucket unique": {"NEVARYS_GCS_BUCKET_PUBLIC": "nevarys-fictif-medias-prives"},
+            "limitation désactivée en production": {"NEVARYS_LIMITES_ACTIVES": "0"},
+            "clé de limitation absente": {"NEVARYS_CLE_LIMITES": ""},
+            "clé de limitation égale à SECRET_KEY": {"NEVARYS_CLE_LIMITES": CLE},
+            "clé de limitation trop courte": {"NEVARYS_CLE_LIMITES": "courte"},
+            "proxy non approuvé absent": {"NEVARYS_PROXIES_APPROUVES": ""},
+            "passkeys levées sans dérogation (E02-B)": {"NEVARYS_PASSKEY_OBLIGATOIRE": "0"},
+            "passkeys levées, motif trop court (E02-B)": {
+                "NEVARYS_PASSKEY_OBLIGATOIRE": "0",
+                "NEVARYS_PASSKEY_DEROGATION": "panne",
+            },
+            "époque de limitation invalide (V03)": {"NEVARYS_EPOQUE_LIMITES": "0"},
+            "budget d'identités nul en production (V03)": {"NEVARYS_LIMITES_BUDGET_LIGNES": "0"},
         }
         for nom, surcharge in cas.items():
             with self.subTest(nom):
@@ -80,6 +96,15 @@ class ProductionTests(SimpleTestCase):
                 for valeur in surcharge.values():  # aucune valeur recopiée dans l'erreur
                     if "mot-de-passe" in valeur or "insecure" in valeur:
                         self.assertNotIn(valeur, resultat.stderr)
+
+    def test_derogation_passkey_motivee_admise_et_signalee(self):
+        motif = {"NEVARYS_PASSKEY_OBLIGATOIRE": "0", "NEVARYS_PASSKEY_DEROGATION": "changement de nom d'hôte, 24 h"}
+        resultat = lancer("nevarys.settings.production", {**PROD_VALIDE, **motif})
+        self.assertEqual(resultat.returncode, 0, resultat.stderr)
+        with override_settings(NEVARYS_ENV="production", NEVARYS_PASSKEY_OBLIGATOIRE=False):
+            self.assertEqual([a.id for a in passkeys_exigees(None)], ["nevarys.W010"])
+        with override_settings(NEVARYS_ENV="production", NEVARYS_PASSKEY_OBLIGATOIRE=True):
+            self.assertEqual(passkeys_exigees(None), [])
 
     def test_production_valide_https_et_cookies_par_hote(self):
         resultat = lancer("nevarys.settings.production", PROD_VALIDE)
@@ -147,12 +172,12 @@ class IpClientTests(SimpleTestCase):
         requete = RequestFactory().get("/", REMOTE_ADDR="203.0.113.9", HTTP_X_FORWARDED_FOR="1.2.3.4")
         self.assertEqual(ip_client(requete), "203.0.113.9")
 
-    @override_settings(NEVARYS_PROXY_COUNT=1)
+    @override_settings(NEVARYS_PROXY_COUNT=1, NEVARYS_PROXIES_APPROUVES=["172.18.0.3"])
     def test_derriere_caddy_derniere_entree(self):
         requete = RequestFactory().get("/", REMOTE_ADDR="172.18.0.3", HTTP_X_FORWARDED_FOR="6.6.6.6, 198.51.100.7")
         self.assertEqual(ip_client(requete), "198.51.100.7")
 
-    @override_settings(NEVARYS_PROXY_COUNT=1)
+    @override_settings(NEVARYS_PROXY_COUNT=1, NEVARYS_PROXIES_APPROUVES=["172.18.0.3"])
     def test_valeur_invalide_neutralisee(self):
         requete = RequestFactory().get("/", REMOTE_ADDR="172.18.0.3", HTTP_X_FORWARDED_FOR="pas-une-ip")
         self.assertEqual(ip_client(requete), "0.0.0.0")

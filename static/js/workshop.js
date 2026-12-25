@@ -1,7 +1,7 @@
 // WORKSHOP : un tableau plus large que l'écran devient une zone défilable
 // atteignable au clavier et nommée pour les lecteurs d'écran.
 const rendreDefilablesAccessibles = () => {
-  document.querySelectorAll(".tableau-cadre").forEach((zone) => {
+  document.querySelectorAll(".tableau-cadre, .nw .nv-defile").forEach((zone) => {
     if (zone.scrollWidth > zone.clientWidth + 1) {
       const titre = zone.closest("section, .panneau")?.querySelector("h2")?.textContent?.trim() || "Tableau";
       zone.setAttribute("tabindex", "0");
@@ -89,3 +89,11 @@ document.addEventListener("DOMContentLoaded", conserverSemantiqueTableaux);
 
 // Sélection du texte d'un champ en lecture seule (liens à copier), sans gestionnaire en ligne (CSP).
 document.addEventListener("focusin", (e) => { if (e.target.matches && e.target.matches("[data-selectionner]")) e.target.select(); });
+
+// Recherche au clavier (Ctrl ou ⌘ + K).
+document.addEventListener("keydown", (e) => {
+  if (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) {
+    const champ = document.getElementById("q-global");
+    if (champ) { e.preventDefault(); champ.focus(); champ.select(); }
+  }
+});

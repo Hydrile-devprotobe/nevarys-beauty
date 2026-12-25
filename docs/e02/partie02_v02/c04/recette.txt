@@ -1,0 +1,22 @@
+== recette BEAUTY (après le correctif de la galerie)
+UX1 42/42
+UX2 59/59
+UX3 31/31
+UX4 10/10
+== parcours à quatre plateformes
+ok  affilié · son lien personnel est affiché
+ok  invité · le lien mène à la boutique
+ok  invité · achat payé (simulé), référence et suivi affichés
+ok  invité · aucun compte demandé
+ok  client · achat payé (simulé), référence et suivi affichés
+ok  client · la commande figure dans son espace
+ok  équipe · les deux commandes sont arrivées
+ok  équipe · la commande passe en préparation
+ok  client · il voit la préparation dans le suivi
+ok  équipe · l’attribution de la commande invitée est enregistrée
+ok  équipe · la commande sans lien n’est pas attribuée
+ok  affilié · /affilies/statistiques/ lisible, aucune donnée de l’acheteur
+ok  affilié · /affilies/commissions/ lisible, aucune donnée de l’acheteur
+ok  affilié · /affilies/retraits/ lisible, aucune donnée de l’acheteur
+ok  tous · aucune erreur JavaScript
+15/15

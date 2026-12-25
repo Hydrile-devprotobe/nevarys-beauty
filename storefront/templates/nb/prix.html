@@ -1,0 +1,4 @@
+{% load i18n catalogue %}{% if promo_produit and prix_promo is not None %}<p class="nb-prix num"><span class="sr-only">{% translate "Prix avec promotion" %} : </span><span class="prix-barre"><span class="sr-only">{% translate "au lieu de" %} </span>{{ choisie.montant|fcfa:marche.libelle_devise }}</span> {{ prix_promo|fcfa:marche.libelle_devise }}</p>
+    <p class="nv-petit"><span class="badge-promo-ligne"><strong>{{ promo_produit.nom }}</strong> · {% translate "remise appliquée automatiquement au panier" %}</span></p>
+    {% if promo_produit.type == "flash" %}{% include "promotions/_compte_a_rebours.html" with fin=promo_produit.fin %}{% endif %}
+    {% elif not choisie %}<p class="nb-prix">{% translate "Prix à définir" %}</p>{% elif not choisie.disponible %}<p class="nb-prix num">{{ choisie.montant|fcfa:marche.libelle_devise }}</p>{% endif %}

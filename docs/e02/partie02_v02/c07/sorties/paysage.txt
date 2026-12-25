@@ -1,0 +1,27 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:19 UTC, Chromium sans affichage, serveur local, données fictives
+$ env HAUTEUR=390 WIDTHS=844 timeout 700 node scripts/e02/visuel/controle_page.js /tmp/claude-0/s/297079707891/scratchpad/v02/c07/final/paysage.json
+ok A01 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=7/16 focus=0 
+ok A02 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=6/15 focus=0 
+ok A03 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=15/38 focus=0 
+ok A04 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=6/19 focus=0 
+ok A05 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=6/29 focus=0 
+ok A06 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=11/47 focus=0 
+ok B01 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=34/58 focus=0 
+ok B02 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=29/89 focus=0 
+ok B03 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=33/76 focus=0 
+ok B04 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=17/46 focus=0 
+ok B05 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=23/68 focus=0 
+ok B06 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=16/55 focus=0 
+ok B07 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=29/97 focus=0 
+ok B08 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=44/113 focus=0 
+ok B09 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=35/104 focus=0 
+ok B10 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=36/106 focus=0 
+ok W01 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=1/8 focus=0 
+ok W02 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=16/79 focus=0 
+ok W03 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=49/101 focus=0 
+ok W04 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=39/87 focus=0 
+ok W05 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=61/109 focus=0 
+ok W06 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=21/61 focus=0 
+ok W07 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=42/68 focus=0 
+ok W08 844 http=200 axe=0 déb=0 déb1412=0 <24=0 <44=33/69 focus=0 
+rc=0

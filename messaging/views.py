@@ -12,11 +12,11 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from core.pages import contexte_page
 from core.reseau import ip_client
 from customers import services as comptes
 from customers.views import _page, connexion_requise
 from orders.models import Commande
-from storefront.views import _contexte
 
 from . import services
 from .models import Categorie, Conversation, Notification, PieceJointe, StatutConversation
@@ -28,10 +28,7 @@ def _fichiers(request):
 
 def _limite(request):
     ip, fenetre = ip_client(request), timedelta(hours=1)
-    if comptes.limite_atteinte("msg-ouvrir", ip, settings.NEVARYS_MESSAGES_PAR_HEURE, fenetre):
-        return True
-    comptes.compter("msg-ouvrir", ip, fenetre)
-    return False
+    return not comptes.consommer("msg-ouvrir", ip, settings.NEVARYS_MESSAGES_PAR_HEURE, fenetre).autorise
 
 
 def _fil(conversation):
@@ -71,7 +68,7 @@ def contact(request):
     return render(
         request,
         "messaging/contact.html",
-        {**_contexte(request), "erreur": erreur, "champs": champs, "titre_page": _("Nous contacter")},
+        {**contexte_page(request), "erreur": erreur, "champs": champs, "titre_page": _("Nous contacter")},
         status=422 if erreur else 200,
     )
 
@@ -97,7 +94,7 @@ def contact_suivi(request, jeton):
         request,
         "messaging/conversation.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             "conversation": conversation,
             "fil": _fil(conversation),
             "erreur": erreur,

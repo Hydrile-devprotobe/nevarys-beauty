@@ -1,0 +1,28 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:35 UTC, Chromium sans affichage, serveur local, données fictives
+$ env THEME=quiet MODE=poids timeout 900 node scripts/e02/visuel/budgets.js /tmp/claude-0/s/297079707891/scratchpad/v02/c07/final/poids_quiet.json
+B01 html=9.3 css=33.3 js=19 polices=59.8 images=31.8 total=153.2 requêtes=30 après=0/0 transfert=459.7 ok
+B02 html=10 css=33.3 js=19 polices=37.3 images=24.1 total=123.7 requêtes=24 après=0/0 transfert=414.1 ok
+B03 html=9.7 css=33.3 js=19 polices=37.3 images=29.2 total=128.5 requêtes=26 après=0/0 transfert=381.9 ok
+B04 html=8.9 css=32.7 js=19 polices=37.3 images=22.8 total=120.7 requêtes=21 après=0/0 transfert=158.7 ok
+B05 html=8.8 css=32.7 js=19 polices=40.5 images=21.2 total=122.2 requêtes=24 après=0/0 transfert=184.6 ok
+B06 html=7.6 css=32.7 js=19 polices=37.2 images=19.3 total=115.8 requêtes=18 après=0/0 transfert=125.6 ok
+B07 html=10.2 css=33.3 js=19 polices=37.3 images=24.1 total=123.9 requêtes=21 après=6/98.7 transfert=512.9 surcouche css=33.3 js=19 polices=37.3 total=127.6 ok
+B08 html=10 css=33.3 js=19 polices=37.3 images=24.1 total=123.7 requêtes=26 après=0/0 transfert=414.1 surcouche css=33.3 js=19 polices=37.3 total=123.7 ok
+B09 html=10.1 css=33.3 js=19 polices=37.3 images=24.1 total=123.8 requêtes=30 après=8/239.3 transfert=653.5 surcouche css=33.3 js=19 polices=37.3 total=168.2 ok
+B10 html=10.3 css=33.3 js=19 polices=37.3 images=24.1 total=124 requêtes=22 après=3/30.7 transfert=445 surcouche css=33.3 js=19 polices=37.3 total=126.4 ok
+A01 html=6.9 css=28 js=8.1 polices=48.1 images=50.5 total=141.6 requêtes=21 après=0/0 transfert=145 ok
+A02 html=7.5 css=29 js=8.1 polices=48.1 images=29 total=121.7 requêtes=18 après=0/0 transfert=125.1 ok
+A03 html=13.9 css=29 js=9.4 polices=48.1 images=47 total=147.4 requêtes=26 après=0/0 transfert=223.9 ok
+A04 html=7.6 css=29 js=8.1 polices=48.2 images=33.5 total=126.4 requêtes=19 après=0/0 transfert=129.8 ok
+A05 html=7.6 css=29 js=8.1 polices=48.1 images=40.6 total=133.4 requêtes=20 après=0/0 transfert=136.8 ok
+A06 html=11 css=33.9 js=10.3 polices=48.1 images=37 total=140.3 requêtes=21 après=0/0 transfert=143.8 ok
+W01 html=6.7 css=22.8 js=8.1 polices=48.1 images=32.5 total=118.2 requêtes=13 après=0/0 transfert=121.6 ok
+W02 html=12.6 css=33.4 js=10.3 polices=48.1 images=31.4 total=135.8 requêtes=19 après=0/0 transfert=163.4 ok
+W03 html=12.9 css=34.3 js=10.3 polices=48.1 images=31.5 total=137.1 requêtes=22 après=1/24.5 transfert=591 ok
+W04 html=12.7 css=33 js=10.3 polices=48.2 images=30.3 total=134.5 requêtes=19 après=0/0 transfert=297.9 ok
+W05 html=10.6 css=34.4 js=10.3 polices=48.2 images=28.8 total=132.3 requêtes=20 après=0/0 transfert=156.5 ok
+W06 html=11.4 css=34 js=10.3 polices=48.2 images=29.1 total=133 requêtes=20 après=0/0 transfert=371.4 ok
+W07 html=11.5 css=34.2 js=10.3 polices=48.1 images=36 total=140.1 requêtes=20 après=0/0 transfert=143.6 ok
+W08 html=12.5 css=34.6 js=10.3 polices=48.2 images=25.9 total=131.5 requêtes=19 après=0/0 transfert=135 ok
+bilan poids : 24/24 écrans dans tous les budgets
+rc=0

@@ -8,7 +8,7 @@ la commande ; les utilisations d'une commande échouée, expirée ou annulée ne
 import secrets
 from dataclasses import dataclass, field
 
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -39,10 +39,15 @@ def generer_code(longueur=8):
     raise RuntimeError("Impossible de générer un code unique")
 
 
-def utilisations(promotion, email=None):
-    qs = UtilisationPromotion.objects.filter(promotion=promotion).exclude(
+def _comptees(utilisations_):
+    """Seules comptent les commandes non échouées, non expirées et non annulées."""
+    return utilisations_.exclude(
         Q(commande__statut_paiement__in=["echoue", "expire"]) | Q(commande__annulee_le__isnull=False)
     )
+
+
+def utilisations(promotion, email=None):
+    qs = _comptees(UtilisationPromotion.objects.filter(promotion=promotion))
     if email:
         qs = qs.filter(commande__email__iexact=email)
     return qs.count() + _retenues_par_demandes(promotion, email)
@@ -57,6 +62,20 @@ def _retenues_par_demandes(promotion, email=None):
     if email:
         qs = qs.filter(demande__email__iexact=email)
     return qs.count()
+
+
+def utilisations_par_promotion(promotions):
+    """Mêmes comptes que `utilisations`, lus en deux requêtes pour une liste (affichage seulement)."""
+    from reservations.models import ETATS_ACTIFS, RemiseDemande
+
+    totaux = dict.fromkeys((p.pk for p in promotions), 0)
+    for qs in (
+        _comptees(UtilisationPromotion.objects.filter(promotion_id__in=totaux)),
+        RemiseDemande.objects.filter(promotion_id__in=totaux, demande__etat__in=ETATS_ACTIFS),
+    ):
+        for ligne in qs.values("promotion_id").annotate(n=Count("pk")):
+            totaux[ligne["promotion_id"]] += ligne["n"]
+    return totaux
 
 
 def epuisee(promotion, email=None):
@@ -216,9 +235,10 @@ def publiques(maintenant=None):
     )
 
 
-def promotion_de_produit(produit, maintenant=None):
-    """Promotion automatique ou flash en pourcentage, sans plancher, qui vise ce produit (affichage du prix)."""
-    for promo in (
+def affichables(maintenant=None):
+    """Promotions qui changent un prix affiché (automatique ou flash, en pourcentage, sans plancher), de la plus
+    forte à la plus faible, avec leurs cibles. Chargées une seule fois pour toute une liste de produits."""
+    liste = list(
         en_vigueur(maintenant)
         .filter(
             type__in=[TypePromotion.AUTOMATIQUE, TypePromotion.FLASH],
@@ -226,12 +246,22 @@ def promotion_de_produit(produit, maintenant=None):
             minimum_panier=0,
         )
         .order_by("-valeur")
+    )
+    categories, produits = {}, {}
+    for cibles, lien, champ in (
+        (categories, Promotion.categories.through, "categorie_id"),
+        (produits, Promotion.produits.through, "produit_id"),
     ):
-        categories = set(promo.categories.values_list("pk", flat=True))
-        produits = set(promo.produits.values_list("pk", flat=True))
+        for promo_id, cible in lien.objects.filter(promotion__in=liste).values_list("promotion_id", champ):
+            cibles.setdefault(promo_id, set()).add(cible)
+    return [(p, categories.get(p.pk, set()), produits.get(p.pk, set())) for p in liste if not epuisee(p)]
+
+
+def promotion_de_produit(produit, maintenant=None, chargees=None):
+    """Promotion affichée sur ce produit. `chargees` : résultat d'affichables(), pour une liste de produits."""
+    for promo, categories, produits in affichables(maintenant) if chargees is None else chargees:
         if (not categories and not produits) or produit.pk in produits or produit.categorie_id in categories:
-            if not epuisee(promo):
-                return promo
+            return promo
     return None
 
 

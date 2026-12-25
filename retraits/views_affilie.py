@@ -8,12 +8,13 @@ import secrets
 from django.conf import settings
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db.models import Sum
 from django.shortcuts import redirect
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods
 
-from affiliation import comptes
+from affiliation import comptes, second_facteur, tableau
 from affiliation.views import _page, actif_requis
 from commissions.services import CommissionRefusee
 
@@ -35,6 +36,15 @@ ETAT_AFFILIE = {
 }
 
 
+ACTIONS_SENSIBLES = ("beneficiaire", "code", "demander", "annuler")
+
+
+def _total_verse(affilie):
+    """Somme nette des retraits SIMULÉS menés à terme."""
+    reussis = DemandeRetrait.objects.filter(affilie=affilie, statut=StatutRetrait.REUSSI)
+    return reussis.aggregate(t=Sum("montant_net"))["t"] or 0
+
+
 def _visible():
     return bool(settings.NEVARYS_RETRAITS_SIMULATION and ParametresRetrait.courants().actif)
 
@@ -50,6 +60,12 @@ def retraits_affilie(request):
             messages.info(request, _("Les retraits ne sont pas activés."))
             return redirect("affilie_retraits")
         action = request.POST.get("action", "")
+        # E02 V02 : bénéficiaire, demande et annulation exigent un code récent de l'application d'authentification.
+        if action in ACTIONS_SENSIBLES and second_facteur.requis(a) and not comptes.facteur_recent(request):
+            messages.error(
+                request, _("Confirmez avec votre application d'authentification, puis recommencez l'opération.")
+            )
+            return redirect("affilie_securite")
         try:
             if action == "beneficiaire":
                 services.ajouter_beneficiaire(
@@ -99,7 +115,13 @@ def retraits_affilie(request):
             messages.error(request, _("Demande introuvable."))
         if apercu is None:
             return redirect("affilie_retraits")
-    contexte = {"affilie": a, "rubrique": "retraits", "visible": visible, "apercu": apercu}
+    contexte = {
+        "affilie": a,
+        "rubrique": "finance",
+        "visible": visible,
+        "apercu": apercu,
+        "commissions": tableau.commissions(a),
+    }
     if visible:
         p = ParametresRetrait.courants()
         b = services.beneficiaire_courant(a)
@@ -110,6 +132,7 @@ def retraits_affilie(request):
         contexte.update(
             {
                 "soldes": services.soldes(a),
+                "verse": _total_verse(a),
                 "beneficiaire": b,
                 "beneficiaire_en_attente": en_attente,
                 "reauth": comptes.reauth_recente(request),

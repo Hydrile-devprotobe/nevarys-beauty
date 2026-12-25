@@ -1,0 +1,5 @@
+390px texte 200 % : Copier le lien 44x44 libellé->bouton ; WhatsApp 44x44 libellé->bouton ; Code QR 44x44 libellé->bouton | focus : Copier le lien > WhatsApp (s’ou > Code QR
+1280px texte 200 % : Copier le lien 44x44 libellé->bouton ; WhatsApp 44x44 libellé->bouton ; Code QR 44x44 libellé->bouton | focus : Copier le lien > WhatsApp (s’ou > Code QR
+640px texte 100 % : Copier le lien 44x44 libellé->bouton ; WhatsApp 44x44 libellé->bouton ; Code QR 44x44 libellé->bouton | focus : Copier le lien > WhatsApp (s’ou > Code QR
+320px texte 100 % : Copier le lien 44x44 libellé->bouton ; WhatsApp 44x44 libellé->bouton ; Code QR 44x44 libellé->bouton | focus : Copier le lien > WhatsApp (s’ou > Code QR
+1672px texte 100 % : Copier le lien 44x44 libellé->bouton ; WhatsApp 44x44 libellé->bouton ; Code QR 44x44 libellé->bouton | focus : Copier le lien > WhatsApp (s’ou > Code QR

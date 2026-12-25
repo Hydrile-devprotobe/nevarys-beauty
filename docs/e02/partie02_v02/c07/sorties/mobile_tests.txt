@@ -1,0 +1,448 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:38 UTC, local, données fictives
+$ timeout 600 npm test
+
+> nevarys-beauty-mobile@1.0.0 test
+> node --experimental-strip-types --test tests/hosts.unit.test.ts tests/layout.unit.test.ts tests/client.unit.test.ts tests/logique.unit.test.ts tests/version.unit.test.ts tests/jetons.unit.test.ts tests/navigation.unit.test.ts tests/etats.unit.test.ts tests/statique.unit.test.ts tests/message.unit.test.ts
+
+TAP version 13
+# (node:32261) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/nevarys-beauty/mobile/tests/client.unit.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/nevarys-beauty/mobile/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: le jeton part en Bearer, jamais dans l’URL, avec la version de l’application
+ok 1 - le jeton part en Bearer, jamais dans l’URL, avec la version de l’application
+  ---
+  duration_ms: 1.512233
+  type: 'test'
+  ...
+# Subtest: une route publique n’envoie pas le jeton du compte
+ok 2 - une route publique n’envoie pas le jeton du compte
+  ---
+  duration_ms: 0.235077
+  type: 'test'
+  ...
+# Subtest: suivi d’une commande : le jeton de commande remplace celui du compte
+ok 3 - suivi d’une commande : le jeton de commande remplace celui du compte
+  ---
+  duration_ms: 0.166958
+  type: 'test'
+  ...
+# Subtest: 401 : erreur reconnaissable et rappel de déconnexion seulement si un jeton était envoyé
+ok 4 - 401 : erreur reconnaissable et rappel de déconnexion seulement si un jeton était envoyé
+  ---
+  duration_ms: 0.630737
+  type: 'test'
+  ...
+# Subtest: refus métier : code, message, champs et détails du serveur conservés
+ok 5 - refus métier : code, message, champs et détails du serveur conservés
+  ---
+  duration_ms: 0.326525
+  type: 'test'
+  ...
+# Subtest: coupure réseau : erreur hors connexion distincte d’une erreur serveur
+ok 6 - coupure réseau : erreur hors connexion distincte d’une erreur serveur
+  ---
+  duration_ms: 0.217371
+  type: 'test'
+  ...
+# Subtest: 204 sans corps et corps illisible
+ok 7 - 204 sans corps et corps illisible
+  ---
+  duration_ms: 0.425202
+  type: 'test'
+  ...
+# Subtest: une racine non sécurisée est refusée sans appel réseau
+ok 8 - une racine non sécurisée est refusée sans appel réseau
+  ---
+  duration_ms: 0.187145
+  type: 'test'
+  ...
+# Subtest: la racine accepte une adresse terminée par /api et reconstruit les routes
+ok 9 - la racine accepte une adresse terminée par /api et reconstruit les routes
+  ---
+  duration_ms: 0.427582
+  type: 'test'
+  ...
+# Subtest: withQuery ignore les valeurs vides et encode
+ok 10 - withQuery ignore les valeurs vides et encode
+  ---
+  duration_ms: 0.524732
+  type: 'test'
+  ...
+# Subtest: paiement : clé d’idempotence en en-tête et corps typé
+ok 11 - paiement : clé d’idempotence en en-tête et corps typé
+  ---
+  duration_ms: 0.34562
+  type: 'test'
+  ...
+# Subtest: les actions de compte sérialisent exactement ce que le serveur attend
+ok 12 - les actions de compte sérialisent exactement ce que le serveur attend
+  ---
+  duration_ms: 0.767268
+  type: 'test'
+  ...
+# Subtest: 429 et 503 de la limitation : code et message du serveur, jamais « hors ligne » (E02-A V02, COR-11)
+ok 13 - 429 et 503 de la limitation : code et message du serveur, jamais « hors ligne » (E02-A V02, COR-11)
+  ---
+  duration_ms: 0.326077
+  type: 'test'
+  ...
+# (node:32262) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/nevarys-beauty/mobile/tests/etats.unit.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/nevarys-beauty/mobile/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 401 : session signalée une fois, écran « Session expirée » avec reconnexion
+ok 14 - 401 : session signalée une fois, écran « Session expirée » avec reconnexion
+  ---
+  duration_ms: 17.893818
+  type: 'test'
+  ...
+# Subtest: 401 sur le justificatif PDF : la session est signalée comme partout ailleurs
+ok 15 - 401 sur le justificatif PDF : la session est signalée comme partout ailleurs
+  ---
+  duration_ms: 0.491435
+  type: 'test'
+  ...
+# Subtest: 403 : accès refusé, sans bouton qui ne servirait à rien
+ok 16 - 403 : accès refusé, sans bouton qui ne servirait à rien
+  ---
+  duration_ms: 0.57453
+  type: 'test'
+  ...
+# Subtest: 429 : le délai annoncé est celui du serveur, borné
+ok 17 - 429 : le délai annoncé est celui du serveur, borné
+  ---
+  duration_ms: 1.746888
+  type: 'test'
+  ...
+# Subtest: 503 : service indisponible, réessai proposé, jamais présenté comme une coupure réseau
+ok 18 - 503 : service indisponible, réessai proposé, jamais présenté comme une coupure réseau
+  ---
+  duration_ms: 0.820042
+  type: 'test'
+  ...
+# Subtest: réseau coupé : hors ligne, sac conservé, réessai
+ok 19 - réseau coupé : hors ligne, sac conservé, réessai
+  ---
+  duration_ms: 0.319764
+  type: 'test'
+  ...
+# Subtest: aucun code technique dans les textes d’erreur
+ok 20 - aucun code technique dans les textes d’erreur
+  ---
+  duration_ms: 0.320433
+  type: 'test'
+  ...
+# Subtest: clavier : seule la partie réellement recouverte est libérée, le champ remonte juste ce qu’il faut
+ok 21 - clavier : seule la partie réellement recouverte est libérée, le champ remonte juste ce qu’il faut
+  ---
+  duration_ms: 0.151681
+  type: 'test'
+  ...
+# (node:32268) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/nevarys-beauty/mobile/tests/hosts.unit.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/nevarys-beauty/mobile/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: seules les pages HTTPS des hôtes approuvés s’ouvrent
+ok 22 - seules les pages HTTPS des hôtes approuvés s’ouvrent
+  ---
+  duration_ms: 0.654869
+  type: 'test'
+  ...
+# Subtest: la liste d’hôtes est normalisée
+ok 23 - la liste d’hôtes est normalisée
+  ---
+  duration_ms: 0.589746
+  type: 'test'
+  ...
+# (node:32282) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/nevarys-beauty/mobile/tests/jetons.unit.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/nevarys-beauty/mobile/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: couleurs du mobile identiques à la source partagée avec le web
+ok 24 - couleurs du mobile identiques à la source partagée avec le web
+  ---
+  duration_ms: 1.508131
+  type: 'test'
+  ...
+# Subtest: durées du mobile issues des jetons de mouvement, « chart » compris
+ok 25 - durées du mobile issues des jetons de mouvement, « chart » compris
+  ---
+  duration_ms: 0.311704
+  type: 'test'
+  ...
+# Subtest: chaque animation du mobile suit les jetons et le réglage « réduire les animations »
+ok 26 - chaque animation du mobile suit les jetons et le réglage « réduire les animations »
+  ---
+  duration_ms: 4.050727
+  type: 'test'
+  ...
+# Subtest: mouvement : trois niveaux, réglage du téléphone prioritaire, « immersif » dans la boutique seulement
+ok 27 - mouvement : trois niveaux, réglage du téléphone prioritaire, « immersif » dans la boutique seulement
+  ---
+  duration_ms: 0.286177
+  type: 'test'
+  ...
+# Subtest: mouvement : le choix est suivi en direct, puis l’abonnement s’arrête
+ok 28 - mouvement : le choix est suivi en direct, puis l’abonnement s’arrête
+  ---
+  duration_ms: 0.134761
+  type: 'test'
+  ...
+# Subtest: mouvement : « immersif » absent du sac, du paiement et de l’espace personnel
+ok 29 - mouvement : « immersif » absent du sac, du paiement et de l’espace personnel
+  ---
+  duration_ms: 1.915694
+  type: 'test'
+  ...
+# (node:32289) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/nevarys-beauty/mobile/tests/layout.unit.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/nevarys-beauty/mobile/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: petit smartphone : deux colonnes qui tiennent dans la largeur
+ok 30 - petit smartphone : deux colonnes qui tiennent dans la largeur
+  ---
+  duration_ms: 0.826721
+  type: 'test'
+  ...
+# Subtest: tablette et grand écran : plus de colonnes, coquille bornée
+ok 31 - tablette et grand écran : plus de colonnes, coquille bornée
+  ---
+  duration_ms: 0.212021
+  type: 'test'
+  ...
+# Subtest: paysage smartphone : chrome compact et hauteurs bornées par la fenêtre
+ok 32 - paysage smartphone : chrome compact et hauteurs bornées par la fenêtre
+  ---
+  duration_ms: 0.087471
+  type: 'test'
+  ...
+# Subtest: texte système agrandi : colonnes réduites, jamais zéro
+ok 33 - texte système agrandi : colonnes réduites, jamais zéro
+  ---
+  duration_ms: 0.08079
+  type: 'test'
+  ...
+# (node:32295) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/nevarys-beauty/mobile/tests/logique.unit.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/nevarys-beauty/mobile/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: panier : ajout, cumul plafonné, suppression et quantité nulle
+ok 34 - panier : ajout, cumul plafonné, suppression et quantité nulle
+  ---
+  duration_ms: 0.962447
+  type: 'test'
+  ...
+# Subtest: Box configurée : une seule unité, clé dépendante de la sélection, ordre indifférent
+ok 35 - Box configurée : une seule unité, clé dépendante de la sélection, ordre indifférent
+  ---
+  duration_ms: 0.694375
+  type: 'test'
+  ...
+# Subtest: panier relu depuis le stockage : le contenu invalide est ignoré et la carte cadeau jamais conservée
+ok 36 - panier relu depuis le stockage : le contenu invalide est ignoré et la carte cadeau jamais conservée
+  ---
+  duration_ms: 0.202484
+  type: 'test'
+  ...
+# Subtest: liens profonds : schéma nevarys et pages de la boutique reconnus
+ok 37 - liens profonds : schéma nevarys et pages de la boutique reconnus
+  ---
+  duration_ms: 0.496716
+  type: 'test'
+  ...
+# Subtest: liens profonds : hôtes étrangers, ports, identifiants et adresses mal formées sont ignorés
+ok 38 - liens profonds : hôtes étrangers, ports, identifiants et adresses mal formées sont ignorés
+  ---
+  duration_ms: 0.2169
+  type: 'test'
+  ...
+# Subtest: une tentative de remontée de répertoire est normalisée en simple identifiant, jamais en chemin
+ok 39 - une tentative de remontée de répertoire est normalisée en simple identifiant, jamais en chemin
+  ---
+  duration_ms: 0.125671
+  type: 'test'
+  ...
+# Subtest: un lien ouvre l’écran cible précédé de l’accueil ; une URL inconnue est ignorée
+ok 40 - un lien ouvre l’écran cible précédé de l’accueil ; une URL inconnue est ignorée
+  ---
+  duration_ms: 0.345606
+  type: 'test'
+  ...
+# Subtest: messages d’erreur lisibles, sans code technique
+ok 41 - messages d’erreur lisibles, sans code technique
+  ---
+  duration_ms: 0.31411
+  type: 'test'
+  ...
+# Subtest: formats : FCFA entier, dates, téléphone, e-mail, mot de passe
+ok 42 - formats : FCFA entier, dates, téléphone, e-mail, mot de passe
+  ---
+  duration_ms: 1.059159
+  type: 'test'
+  ...
+# Subtest: prix alignés sur le devis serveur après un refus « prix modifié »
+ok 43 - prix alignés sur le devis serveur après un refus « prix modifié »
+  ---
+  duration_ms: 0.384759
+  type: 'test'
+  ...
+# (node:32303) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/nevarys-beauty/mobile/tests/message.unit.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/nevarys-beauty/mobile/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:32303) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# Subtest: un message disparaît après sa durée puis la fin de sa sortie
+ok 44 - un message disparaît après sa durée puis la fin de sa sortie
+  ---
+  duration_ms: 1.54246
+  type: 'test'
+  ...
+# Subtest: le rappel en retard du premier message n’efface pas le second
+ok 45 - le rappel en retard du premier message n’efface pas le second
+  ---
+  duration_ms: 0.201186
+  type: 'test'
+  ...
+# Subtest: une sortie interrompue ne retire rien
+ok 46 - une sortie interrompue ne retire rien
+  ---
+  duration_ms: 0.177367
+  type: 'test'
+  ...
+# Subtest: le second message dispose de sa durée entière et disparaît à son tour
+ok 47 - le second message dispose de sa durée entière et disparaît à son tour
+  ---
+  duration_ms: 0.242812
+  type: 'test'
+  ...
+# Subtest: après l’arrêt, aucune sortie ni aucun effacement
+ok 48 - après l’arrêt, aucune sortie ni aucun effacement
+  ---
+  duration_ms: 0.216847
+  type: 'test'
+  ...
+# (node:32310) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/nevarys-beauty/mobile/tests/navigation.unit.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/nevarys-beauty/mobile/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cinq onglets, exactement et dans cet ordre : Accueil, Boutique, Univers, Sac, Mon espace
+ok 49 - cinq onglets, exactement et dans cet ordre : Accueil, Boutique, Univers, Sac, Mon espace
+  ---
+  duration_ms: 2.963602
+  type: 'test'
+  ...
+# Subtest: le nombre d’articles du sac est lu avec l’onglet
+ok 50 - le nombre d’articles du sac est lu avec l’onglet
+  ---
+  duration_ms: 0.285096
+  type: 'test'
+  ...
+# Subtest: Concierge : l’aide dépend de l’écran d’origine et ne propose que des services réels
+ok 51 - Concierge : l’aide dépend de l’écran d’origine et ne propose que des services réels
+  ---
+  duration_ms: 0.530882
+  type: 'test'
+  ...
+# Subtest: liens profonds : nouvelles entrées, pile de retour cohérente
+ok 52 - liens profonds : nouvelles entrées, pile de retour cohérente
+  ---
+  duration_ms: 0.707415
+  type: 'test'
+  ...
+# Subtest: liens profonds hostiles ou mal formés : jamais d’exception, retour à l’accueil
+ok 53 - liens profonds hostiles ou mal formés : jamais d’exception, retour à l’accueil
+  ---
+  duration_ms: 0.623682
+  type: 'test'
+  ...
+# Subtest: reprise : on retrouve l’onglet et les écrans publics ouverts
+ok 54 - reprise : on retrouve l’onglet et les écrans publics ouverts
+  ---
+  duration_ms: 0.40614
+  type: 'test'
+  ...
+# Subtest: reprise : rien de privé n’est mémorisé, une place ancienne ou altérée est ignorée
+ok 55 - reprise : rien de privé n’est mémorisé, une place ancienne ou altérée est ignorée
+  ---
+  duration_ms: 0.393288
+  type: 'test'
+  ...
+# (node:32317) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/nevarys-beauty/mobile/tests/statique.unit.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/nevarys-beauty/mobile/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: aucune couleur écrite hors du thème
+ok 56 - aucune couleur écrite hors du thème
+  ---
+  duration_ms: 2.864995
+  type: 'test'
+  ...
+# Subtest: aucune taille de police écrite hors de l’échelle
+ok 57 - aucune taille de police écrite hors de l’échelle
+  ---
+  duration_ms: 1.403973
+  type: 'test'
+  ...
+# Subtest: aucune durée littérale hors de delais.ts et des jetons
+ok 58 - aucune durée littérale hors de delais.ts et des jetons
+  ---
+  duration_ms: 6.541112
+  type: 'test'
+  ...
+# Subtest: aucune WebView de substitution
+ok 59 - aucune WebView de substitution
+  ---
+  duration_ms: 1.093339
+  type: 'test'
+  ...
+# Subtest: chaque zone tactile a un rôle
+ok 60 - chaque zone tactile a un rôle
+  ---
+  duration_ms: 1.174463
+  type: 'test'
+  ...
+# Subtest: les états sont donnés en aria-* : seule forme lue à la fois par Android, iOS et l’export web
+ok 61 - les états sont donnés en aria-* : seule forme lue à la fois par Android, iOS et l’export web
+  ---
+  duration_ms: 0.717197
+  type: 'test'
+  ...
+# Subtest: chaque animation native respecte « réduire les animations »
+ok 62 - chaque animation native respecte « réduire les animations »
+  ---
+  duration_ms: 0.4102
+  type: 'test'
+  ...
+# Subtest: le vocabulaire affiché est « sac », jamais « panier »
+ok 63 - le vocabulaire affiché est « sac », jamais « panier »
+  ---
+  duration_ms: 2.672001
+  type: 'test'
+  ...
+# (node:32324) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/nevarys-beauty/mobile/tests/version.unit.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/user/nevarys-beauty/mobile/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: comparaison numérique des versions
+ok 64 - comparaison numérique des versions
+  ---
+  duration_ms: 0.733325
+  type: 'test'
+  ...
+# Subtest: invitation non bloquante seulement si une version plus récente existe et n’a pas été écartée
+ok 65 - invitation non bloquante seulement si une version plus récente existe et n’a pas été écartée
+  ---
+  duration_ms: 0.217998
+  type: 'test'
+  ...
+1..65
+# tests 65
+# suites 0
+# pass 65
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 418.135242
+rc=0

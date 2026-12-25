@@ -1,0 +1,24 @@
+B01 59.7 nv-affiche-titres-400:2.9 nv-manrope-courant:13.4 nv-affiche-titres-400i:2.4 nv-cormorant-titres-400:4.6 nv-cormorant-titres-400i:1.7 nv-affiche-500:11.4 nv-cormorant-500:10.9 nv-affiche-500i:12.3
+B02 25.7 nv-manrope-courant:13.4 nv-affiche-500i:12.3
+B03 25.7 nv-manrope-courant:13.4 nv-affiche-500i:12.3
+B04 25.7 nv-manrope-courant:13.3 nv-affiche-500i:12.4
+B05 29.0 nv-manrope-courant:13.4 nv-affiche-500i:12.4 nv-manrope-courant-signes:3.3
+B06 25.7 nv-manrope-courant:13.4 nv-affiche-500i:12.3
+B07 25.7 nv-manrope-courant:13.4 nv-affiche-500i:12.3
+B08 25.7 nv-manrope-courant:13.4 nv-affiche-500i:12.4
+B09 25.6 nv-manrope-courant:13.3 nv-affiche-500i:12.3
+B10 25.7 nv-manrope-courant:13.4 nv-affiche-500i:12.3
+A01 36.7 nv-manrope-courant:13.4 cormorant-garamond-latin-600-normal:23.3
+A02 36.8 nv-manrope-courant:13.4 cormorant-garamond-latin-600-normal:23.4
+A03 36.8 nv-manrope-courant:13.4 cormorant-garamond-latin-600-normal:23.3
+A04 40.0 nv-manrope-courant:13.4 nv-manrope-courant-signes:3.3 cormorant-garamond-latin-600-normal:23.3
+A05 40.0 nv-manrope-courant:13.4 cormorant-garamond-latin-600-normal:23.4 nv-manrope-courant-signes:3.2
+A06 40.0 nv-manrope-courant:13.4 cormorant-garamond-latin-600-normal:23.3 nv-manrope-courant-signes:3.3
+W01 36.8 nv-manrope-courant:13.4 cormorant-garamond-latin-600-normal:23.4
+W02 40.0 nv-manrope-courant:13.4 nv-manrope-courant-signes:3.2 cormorant-garamond-latin-600-normal:23.4
+W03 36.8 nv-manrope-courant:13.4 cormorant-garamond-latin-600-normal:23.4
+W04 39.9 nv-manrope-courant:13.3 cormorant-garamond-latin-600-normal:23.4 nv-manrope-courant-signes:3.2
+W05 39.9 nv-manrope-courant:13.4 nv-manrope-courant-signes:3.2 cormorant-garamond-latin-600-normal:23.3
+W06 36.8 nv-manrope-courant:13.4 cormorant-garamond-latin-600-normal:23.4
+W07 36.8 nv-manrope-courant:13.4 cormorant-garamond-latin-600-normal:23.4
+W08 39.9 nv-manrope-courant:13.4 nv-manrope-courant-signes:3.2 cormorant-garamond-latin-600-normal:23.3

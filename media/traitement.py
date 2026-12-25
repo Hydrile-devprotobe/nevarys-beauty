@@ -24,6 +24,7 @@ from .models import Media
 from .stockage import stockage
 
 FORMATS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
+AUTRES_IMAGES = (b"GIF8", b"BM", b"II*\x00", b"MM\x00*")  # reconnues à leur signature, jamais décodées
 RATIO = (4, 5)
 LARGEURS = (320, 640, 1200)
 QUALITE = 80
@@ -52,13 +53,16 @@ def _verrouiller_conversion():
 def _ouvrir(contenu):
     if len(contenu) > settings.NEVARYS_MEDIA_POIDS_MAX:
         raise ValidationError(_("Image trop lourde (10 Mo maximum)."))
+    # Seuls les décodeurs autorisés sont sollicités : les autres bibliothèques embarquées restent hors d'atteinte.
     try:
-        with Image.open(io.BytesIO(contenu)) as sonde:
+        with Image.open(io.BytesIO(contenu), formats=list(FORMATS)) as sonde:
             fmt = sonde.format
             sonde.verify()
-        image = Image.open(io.BytesIO(contenu))
+        image = Image.open(io.BytesIO(contenu), formats=list(FORMATS))
         image.load()
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError, SyntaxError) as exc:
+        if contenu.startswith(AUTRES_IMAGES):
+            raise ValidationError(_("Format refusé : JPEG, PNG ou WebP uniquement.")) from exc
         raise ValidationError(_("Fichier illisible : utilisez une image JPEG, PNG ou WebP.")) from exc
     if fmt not in FORMATS:
         raise ValidationError(_("Format refusé : JPEG, PNG ou WebP uniquement."))

@@ -1,15 +1,39 @@
-{% extends "storefront/base.html" %}{% load i18n %}
-{% block titre %}{% translate "Assistant parfum" %}{% endblock %}
+{% extends "storefront/base.html" %}{% load static i18n catalogue nevarys_nb %}
+{% block feuilles %}<link rel="stylesheet" href="{% static 'css/nb-parcours.css' %}">{% endblock %}
+{% block titre %}{% translate "Concierge" %}{% endblock %}
+{% block description %}{% translate "Trouver un produit, suivre une commande, joindre le service client NÉVARYS." %}{% endblock %}
 {% block contenu %}
-<div class="pile colonne-etroite">
-  <h1 class="titre-edito t-xl marge-haut">{% translate "Assistant parfum" %}</h1>
-  <div class="avis avis--attente" role="status">{% include "includes/icone.html" with nom="info" %}<div><strong>{% translate "Fonction non activée." %}</strong> {% translate "L’assistant conversationnel n’est pas encore disponible. Aucune réponse n’est simulée et aucune question n’est conservée." %}</div></div>
-  <form method="post" class="carte pile" aria-describedby="aide-assistant">
-    {% csrf_token %}
-    <div class="champ"><label for="question">{% translate "Votre question" %}</label><textarea id="question" class="saisie" rows="3" disabled aria-disabled="true"></textarea></div>
-    <button class="btn" type="submit" disabled aria-disabled="true">{% translate "Poser la question" %}</button>
-    <p id="aide-assistant" class="petit texte-sourdine">{% translate "En attendant, utilisez les filtres de la boutique (marque, famille olfactive, prix) ou nos recommandations sur chaque fiche." %}</p>
-  </form>
-  <a class="btn btn--or" href="{% url 'boutique' %}">{% translate "Explorer la boutique" %}</a>
+{% translate "Concierge" as t_concierge %}{% include "nb/fil.html" with ici=t_concierge %}
+<div class="nb-concierge">
+  <div class="nb-concierge__gauche">
+    <div class="nb-ouverture nb-ouverture--concierge"><div class="nb-ouverture__portrait" aria-hidden="true"></div>
+      <h1 class="nb-titre">{% translate "Concierge" %}</h1><p>{% translate "Trouver, suivre, demander." %}</p>
+      <div class="nb-concierge__bulle" role="status"><svg class="ico-nv" aria-hidden="true"><use href="#i-info"/></svg><p><strong>{% translate "Fonction non activée." %}</strong> {% translate "L’assistant conversationnel n’est pas encore disponible. Aucune réponse n’est simulée et aucune question n’est conservée. La recherche guidée et l’équipe NÉVARYS, elles, sont là." %}</p></div></div>
+    <ul class="nb-concierge__services">
+      <li><a href="{% url 'recherche' %}" data-nb="recherche"><svg class="ico-nv" aria-hidden="true"><use href="#i-recherche"/></svg><span>{% translate "Rechercher" %}</span></a></li>
+      <li><a href="{% url 'conseils' %}"><svg class="ico-nv" aria-hidden="true"><use href="#n-lotus"/></svg><span>{% translate "Conseils" %}</span></a></li>
+      <li><a href="{% url 'retrouver' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-suivi"/></svg><span>{% translate "Suivre une commande" %}</span></a></li>
+      <li><a href="{% url 'aide' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-camion"/></svg><span>{% translate "Livraison et retours" %}</span></a></li>
+      <li><a href="{% url 'faq' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-info"/></svg><span>{% translate "Questions fréquentes" %}</span></a></li>
+      <li><a href="{% url 'contact' %}"><svg class="ico-nv" aria-hidden="true"><use href="#n-bulle"/></svg><span>{% translate "Nous écrire" %}</span></a></li>
+    </ul>
+    <section class="nb-panneau nb-concierge__echange" aria-labelledby="t-guide"><h2 id="t-guide">{% translate "Recherche guidée" %}</h2><p>{% translate "Choisissez un point de départ, vous affinerez dans la boutique." %}</p>
+      {% if categories_nav %}<div><h3>{% translate "Que cherchez-vous ?" %}</h3><ul class="nb-raccourcis">{% for c in categories_nav %}<li><a class="nb-pilule" href="{% url 'boutique' %}?cat={{ c.slug }}"><svg class="ico-nv" aria-hidden="true"><use href="#{{ c|icone_univers }}"/></svg>{{ c.nom }}</a></li>{% endfor %}</ul></div>{% endif %}
+      {% if concentrations %}<div><h3>{% translate "Quelle concentration ?" %}</h3><ul class="nb-raccourcis">{% for c in concentrations %}<li><a class="nb-pilule" href="{% url 'boutique' %}?concentration={{ c|urlencode }}">{{ c }}</a></li>{% endfor %}</ul></div>{% endif %}
+      {% if budgets %}<div><h3>{% translate "Quel budget ?" %}</h3><ul class="nb-raccourcis">{% for libelle, parametres in budgets %}<li><a class="nb-pilule num" href="{% url 'boutique' %}?{{ parametres }}">{{ libelle }}</a></li>{% endfor %}</ul></div>{% endif %}
+      <form class="nb-concierge__saisie" method="get" action="{% url 'recherche' %}" role="search"><svg class="ico-nv" aria-hidden="true"><use href="#i-recherche"/></svg><label class="sr-only" for="concierge-q">{% translate "Rechercher un produit" %}</label><input id="concierge-q" name="q" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="{% translate 'Un nom, une marque, une collection…' %}"><button class="nb-rond nb-rond--or" type="submit"><svg class="ico-nv" aria-hidden="true"><use href="#n-fleche"/></svg><span class="sr-only">{% translate "Rechercher" %}</span></button></form>
+    </section>
+  </div>
+  <aside class="nb-concierge__droite" aria-label="{% translate 'Aide et suggestions' %}">
+    <section aria-labelledby="t-sugg"><h2 id="t-sugg">{% translate "Suggestions" %}</h2><ul class="nb-concierge__suggestions">
+      <li><a href="{% url 'boutique' %}?tri=nouveautes"><svg class="ico-nv" aria-hidden="true"><use href="#n-etincelle"/></svg><span><b>{% translate "Les nouveautés" %}</b><small>{% translate "Dernières mises en vente" %}</small></span><svg class="ico-nv nb-chevron--d" aria-hidden="true"><use href="#n-chevron"/></svg></a></li>
+      <li><a href="{% url 'collections' %}"><svg class="ico-nv" aria-hidden="true"><use href="#n-lotus"/></svg><span><b>{% translate "Les collections" %}</b><small>{% translate "Des sélections par univers" %}</small></span><svg class="ico-nv nb-chevron--d" aria-hidden="true"><use href="#n-chevron"/></svg></a></li>
+      <li><a href="{% url 'boutique' %}?dispo=1"><svg class="ico-nv" aria-hidden="true"><use href="#i-panier"/></svg><span><b>{% translate "Disponible maintenant" %}</b><small>{% translate "Articles en stock" %}</small></span><svg class="ico-nv nb-chevron--d" aria-hidden="true"><use href="#n-chevron"/></svg></a></li></ul></section>
+    <section aria-labelledby="t-aide"><h2 id="t-aide">{% translate "Besoin d’aide" %}</h2><ul class="nb-concierge__aide">
+      <li><a href="{% url 'contact' %}"><svg class="ico-nv" aria-hidden="true"><use href="#n-bulle"/></svg><span><b>{% translate "Écrire à l’équipe" %}</b></span><svg class="ico-nv nb-chevron--d" aria-hidden="true"><use href="#n-chevron"/></svg></a></li>
+      <li><a href="{% url 'retrouver' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-suivi"/></svg><span><b>{% translate "Retrouver une commande" %}</b></span><svg class="ico-nv nb-chevron--d" aria-hidden="true"><use href="#n-chevron"/></svg></a></li>
+      <li><a href="{% url 'aide' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-horloge"/></svg><span><b>{% translate "Délais et retours" %}</b></span><svg class="ico-nv nb-chevron--d" aria-hidden="true"><use href="#n-chevron"/></svg></a></li></ul></section>
+    <section class="nb-panneau nb-concierge__info" aria-labelledby="t-savoir"><h2 id="t-savoir">{% translate "Bon à savoir" %}</h2><p>{% translate "Vous pouvez commander sans compte. Un lien privé, envoyé avec le reçu, vous permet de suivre la commande." %}</p><a class="nb-pilule" href="{% url 'aide' %}">{% translate "Comment ça marche" %}<svg class="ico-nv" aria-hidden="true"><use href="#n-fleche"/></svg></a></section>
+  </aside>
 </div>
 {% endblock %}

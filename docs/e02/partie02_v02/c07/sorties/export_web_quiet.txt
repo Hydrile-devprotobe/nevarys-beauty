@@ -1,0 +1,34 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:38 UTC, local, données fictives
+$ export_mobile web /tmp/claude-0/s/297079707891/scratchpad/v02/c07/mob/web_quiet EXPO_PUBLIC_RECETTE_WEB=1 EXPO_PUBLIC_THEME_CIBLE=1
+Starting Metro Bundler
+
+warning: Bundler cache is empty, rebuilding (this may take a minute)
+Web Bundled 9330ms index.ts (749 modules)
+
+› Assets (20):
+assets/brand.091794e152e621f6a4b40a8e3e966b37.png (18KB)
+assets/portrait.47850f493bd832548b2c32e272efed12.webp (18KB)
+node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.bd3f6311d61e60094df4c83d68779675.ttf (98KB)
+node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.d7c844e508c4dbacda2468f820e0b4b4.ttf (98KB)
+node_modules/@expo-google-fonts/manrope/700Bold/Manrope_700Bold.33e6a451fdf22e8244d143288b957ba0.ttf (98KB)
+node_modules/@expo-google-fonts/manrope/800ExtraBold/Manrope_800ExtraBold.bf7f0a128c232a15714167173b998717.ttf (99KB)
+node_modules/@expo-google-fonts/playfair-display/500Medium_Italic/PlayfairDisplay_500Medium_Italic.0f0ebaf4ff823ba29d76974788e1ec76.ttf (178KB)
+node_modules/@expo-google-fonts/playfair-display/600SemiBold/PlayfairDisplay_600SemiBold.f0713720c230460d5430d96d46f5cd28.ttf (194KB)
+node_modules/@expo-google-fonts/playfair-display/700Bold/PlayfairDisplay_700Bold.f083d3d233c60977fde5d857afec24e8.ttf (194KB)
+node_modules/@react-navigation/elements/lib/module/assets/back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653B)
+node_modules/@react-navigation/elements/lib/module/assets/back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207B)
+node_modules/@react-navigation/elements/lib/module/assets/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425B)
+node_modules/@react-navigation/elements/lib/module/assets/close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235B)
+node_modules/@react-navigation/elements/lib/module/assets/search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928B)
+
+› web bundles (2):
+_expo/static/js/web/index-07c2c22a7feb6d6fc15672f2d85f9a79.js (1.2MB)
+_expo/static/js/web/index-be1d9f637731f834a4a970fe40e0f844.js (59KB)
+
+› Files (3):
+favicon.ico (15KB)
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: /tmp/claude-0/s/297079707891/scratchpad/v02/c07/mob/web_quiet
+rc=0

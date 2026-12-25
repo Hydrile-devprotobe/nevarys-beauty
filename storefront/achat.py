@@ -18,15 +18,20 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from catalog.models import Variante, ZoneLivraison, marche_actif
+from core import verrous
+from core.pages import retour_panier
 from core.reseau import ip_client
+from customers import limitation
 from giftcards import services as cartes
 from operations.outbox import mettre_en_file
 from orders import apres_vente
 from orders import services as commandes
 from orders.models import Commande, DemandeSAV, Politique, StatutPaiement, TypeSAV
+from orders.session import memoriser_commande
 from payments import services as paiements
 from payments.fournisseurs import simule
 from payments.models import PaiementSimule, StatutTentative, TentativePaiement
+from payments.reprise import cle_formulaire, reprendre_commande
 from promotions import services as promos
 from reviews import services as avis_services
 
@@ -47,12 +52,6 @@ LIVRAISON_PUBLIQUE = {
     "livree": "delivered",
     "retournee": "returned",  # LOT 04 (R-49) : colis revenu au dépôt ; ni remboursement ni paiement
 }
-
-
-def _memoriser(request, commande):
-    """Mémorise la commande dans la session (reprise après départ vers le prestataire)."""
-    ids = [i for i in request.session.get("commandes", []) if i != str(commande.pk)]
-    request.session["commandes"] = [str(commande.pk), *ids][:5]
 
 
 def _evaluer_promotions(request, lignes, email=""):
@@ -88,9 +87,10 @@ def panier(request):
     bloquant = any(not lg["vendable"] or lg["disponible"] < lg["quantite"] for lg in lignes)
     evaluation = _evaluer_promotions(request, lignes)
     carte_panier, carte_montant, carte_erreur = _evaluer_carte(request, sous_total - evaluation.remise)
+    fenetre = request.GET.get("fenetre") == "1"  # même contenu, sans la page autour (tiroir du panier)
     return render(
         request,
-        "storefront/achat/panier.html",
+        "storefront/achat/_sac.html" if fenetre else "storefront/achat/panier.html",
         {
             **_contexte(request),
             "lignes": lignes,
@@ -122,6 +122,15 @@ def _page_produit(produit):
     return reverse("produit", args=[produit.slug])
 
 
+def _quantite_demandee(request, variante):
+    """Quantité saisie, ramenée entre 1 et le stock disponible (le panier et la commande revérifient)."""
+    try:
+        voulue = int(request.POST.get("quantite", 1))
+    except ValueError:
+        voulue = 1
+    return max(1, min(voulue, commandes.QUANTITE_MAX, variante.disponible))
+
+
 @require_POST
 def panier_ajouter(request):
     marche = marche_actif()
@@ -132,6 +141,8 @@ def panier_ajouter(request):
         raise Http404
     if variante.disponible < 1:
         messages.error(request, _("Cet article est en rupture de stock."))
+        if request.POST.get("fenetre") == "1":
+            return retour_panier(request)
         return redirect("produit", slug=variante.produit.slug)
     selection = [x for x in request.POST.getlist("selection") if x][:20]
     personnalisation = {
@@ -147,11 +158,12 @@ def panier_ajouter(request):
     commandes.ajouter_au_panier(
         commandes.panier_de_session(request.session, creer=True),
         variante,
+        quantite=_quantite_demandee(request, variante),
         selection=selection,
         personnalisation=personnalisation,
     )
     messages.success(request, _("%(p)s ajouté au panier.") % {"p": variante.produit.nom})
-    return redirect("panier")
+    return redirect("commande") if request.POST.get("suite") == "commande" else retour_panier(request)
 
 
 @require_POST
@@ -166,7 +178,7 @@ def panier_modifier(request):
             else:
                 ligne.quantite = max(1, min(commandes.QUANTITE_MAX, ligne.quantite + (1 if action == "plus" else -1)))
                 ligne.save(update_fields=["quantite"])
-    return redirect("panier")
+    return retour_panier(request)
 
 
 # --- Livraison et paiement --------------------------------------------------------
@@ -242,6 +254,48 @@ def _valeurs_initiales(client, adresses_client, adresse_id):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def commande(request):
+    # V03-04 : toute réservation métier non validée (erreur, refus, exception) est libérée à la sortie.
+    try:
+        reponse = _commande(request)
+    except Exception:
+        limitation.liberer(request)
+        raise
+    limitation.liberer(request)
+    return reponse
+
+
+def _commande(request):
+    cle = cle_formulaire(request, "web")
+    if cle is None:
+        return _passer_commande(request, None)
+    # E02-K K05 : double clic ou renvoi ; le second envoi attend la fin du premier et mène à la même commande.
+    try:
+        with verrous.une_demande_a_la_fois("commande-web", cle):
+            deja = Commande.objects.filter(cle_idempotence=cle).first()
+            if deja is not None:
+                request.session.pop("code_promo", None)
+                request.session.pop("carte_cadeau", None)
+                return reprendre_commande(request, deja)
+            return _passer_commande(request, cle)
+    except verrous.DemandeEnCours:
+        return limitation.reponse_indisponible(request, html=True)
+
+
+def _passer_commande(request, cle):
+    if request.method == "POST":  # E02-A A02 : seule la soumission de commande est comptée (affichage libre)
+        # Tentative : adresse (toute soumission). Métier : session, vérifiée ici et consommée après création seulement.
+        metier = []
+        if request.session.session_key:
+            metier = [
+                (
+                    "session",
+                    limitation.pseudonyme(request.session.session_key),
+                    settings.NEVARYS_DEBIT["commande"]["session"],
+                )
+            ]
+        refus = limitation.verifier(request, "commande", metier=metier, html=True)
+        if refus is not None:
+            return refus
     marche = marche_actif()
     panier_obj = commandes.panier_de_session(request.session)
     lignes = commandes.lignes_du_panier(panier_obj, marche)
@@ -289,7 +343,9 @@ def commande(request):
                 code_promo=request.session.get("code_promo", ""),
                 code_carte=request.session.get("carte_cadeau", ""),
                 cgv=d["cgv"],
+                cle_idempotence=cle,
             )
+            limitation.valider(request)  # quota métier définitif : la commande vient d'être créée
         except commandes.CommandeRefusee as refus:
             if refus.code == "stock":
                 messages.error(request, refus.message)
@@ -315,7 +371,7 @@ def commande(request):
             panier_obj.lignes.all().delete()
             request.session.pop("code_promo", None)
             request.session.pop("carte_cadeau", None)
-            _memoriser(request, nouvelle)
+            memoriser_commande(request, nouvelle)
             from affiliation import attribution
 
             attribution.attribuer_depuis_session(request, commande=nouvelle)  # LOT 04 : ne lève jamais
@@ -332,6 +388,7 @@ def commande(request):
         "storefront/achat/commande.html",
         {
             **_contexte(request),
+            "cle_envoi": secrets.token_urlsafe(18),
             "form": form,
             "lignes": lignes,
             "zones": zones,
@@ -399,7 +456,7 @@ def _peut_verifier(commande_obj, secondes):
 @require_http_methods(["GET", "POST"])
 def suivi(request, jeton):
     commande_obj = _commande_ou_404(jeton)
-    _memoriser(request, commande_obj)
+    memoriser_commande(request, commande_obj)
     if request.method == "POST":
         action = request.POST.get("action")
         if action == "actualiser" and _peut_verifier(commande_obj, 5):

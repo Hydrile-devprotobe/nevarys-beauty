@@ -32,12 +32,13 @@ class RechercheGlobaleTests(TestCase):
         logistique = self._nav(LOGISTIQUE, "l@nevarys.test")
         self.assertNotContains(logistique.get("/recherche/?q=client"), "Clients (CRM)")
 
-    def test_requete_trop_courte_et_panneau_dans_l_entete(self):
+    def test_requete_trop_courte_et_recherche_dans_l_entete(self):
         nav = self._nav(DIRECTION, "d2@nevarys.test")
         self.assertContains(nav.get("/recherche/?q=a"), "au moins 2 caractères")
         tableau = nav.get("/")
-        self.assertContains(tableau, 'data-panneau="panneau-recherche"')
-        self.assertContains(tableau, 'class="panneau-lateral panneau-mobile"')
+        # E02-I : la recherche est un vrai formulaire toujours visible, sans panneau ni JavaScript nécessaires
+        self.assertContains(tableau, '<form class="nw-recherche" method="get" action="/recherche/" role="search">')
+        self.assertContains(tableau, 'id="q-global" name="q" type="search"')
         self.assertEqual(client_workshop().get("/recherche/?q=NV").status_code, 302)  # connexion exigée
 
 
@@ -63,6 +64,6 @@ class FeuilleDuBasBeautyTests(TestCase):
     def test_filtres_du_catalogue_en_feuille_du_bas_et_composants_charges(self):
         catalogue(stock=2)
         page = client_beauty().get("/boutique/")
-        self.assertContains(page, 'data-nv3="filtres"')  # V03 : déclencheur de la superposition de filtres
-        self.assertContains(page, 'id="filtres-catalogue"')
+        self.assertContains(page, 'data-nb="filtres"')  # E02-G : déclencheur de Crystal Filters
+        self.assertContains(page, 'id="nb-filtres"')
         self.assertContains(page, "js/composants.js")

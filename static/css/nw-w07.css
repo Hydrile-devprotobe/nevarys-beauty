@@ -1,0 +1,73 @@
+/* NÉVARYS WORKSHOP (E02-I) — W07 Financial Intelligence : règles propres à cet écran. Suit nw-ecrans.css, qui porte le commun. */
+
+/* W07 Financial Intelligence */
+/* infobulles : hors du flux tant qu'elles sont fermées */
+.nw .infobulle>[role="tooltip"]{display:none}
+.nw .infobulle:is(:hover,:focus,:focus-visible)>[role="tooltip"]{display:block}
+.infobulle{position:relative;display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid var(--nv-border-strong);border-radius:50%;font-size:.75rem;cursor:help}
+.infobulle>[role="tooltip"]{position:absolute;z-index:5;bottom:calc(100% + 8px);inset-inline-start:-60px;width:max-content;max-width:220px;padding:8px 12px;border:1px solid var(--nv-border-default);border-radius:10px;background:var(--nv-surface-overlay);color:var(--nv-text-primary);line-height:1.4}
+.nw-scene--finance{top:-35px;right:-4px;width:800px;height:181px;background-image:url("../v3/w07-carte.webp"),url("../v3/w07-coffre.webp");background-position:0 0,100% 100%;background-size:484px auto,332px auto;mask-image:linear-gradient(90deg,transparent,currentColor 7%,currentColor 97%,transparent),linear-gradient(transparent,currentColor 20%);mask-composite:intersect}
+.nw .nw-w07 .nw-soustitre{margin-top:4px;font-size:1.0625rem;line-height:1.3;letter-spacing:0;text-transform:none}
+.nw-w07 .nw-grille{grid-template-columns:602fr 354fr 351fr;gap:var(--e) 14px;align-items:start}
+.nw-w07 .nw-kpis{grid-column:1/-1}
+.nw-w07 :is(.nw-evolution,.nw-repartition){height:212px;--nv-courbe-h:112px}
+.nw .nw-w07 .nw-grille>.nv-panneau,.nw .nw-w07 .nw-droite>.nv-panneau{padding:4px 14px 8px}
+.nw .nw-w07 .nv-panneau__tete{margin-bottom:4px}
+.nw .nw-w07 .nv-titre{font-size:1.125rem}
+.nw-w07 .nw-evolution{position:relative}
+.nw-w07 .nw-evolution .nw-donnees:not([open]){position:absolute;inset:auto auto 2px 14px}
+.nw-w07 .nw-evolution:has([open]){height:auto}
+.nw-w07 .nv-panneau__tete .nw-choix{margin-inline-start:auto}
+.nw-w07 .nw-liste{grid-column:1/3;min-height:337px}
+.nw .nw-w07 .nw-table .nv-table{--ligne:var(--rang,36px);font-size:.8125rem}
+.nw-w07 .nw-pages{margin-top:auto}
+.nw-w07 .nw-droite{grid-row:2/4;grid-column:3;gap:9px}
+.nw-w07 .nw-rapprochements{min-height:67px}
+.nw-w07 .nw-remboursements{min-height:128px}
+.nw-w07 .nw-anomalies{min-height:182px}
+.nw-w07 .nw-actions{min-height:158px}
+.nw .nw-w07 .nw-droite .nv-panneau__tete{min-height:28px;margin-bottom:2px}
+.nw .nw-w07 .nw-droite .nv-titre{font-size:1.0625rem}
+.nw-ligne{display:flex;align-items:center;gap:10px;min-height:27px;padding:0 12px;border:1px solid var(--nv-border-subtle);border-radius:9px;background:color-mix(in srgb,var(--nv-tone-or) 9%,transparent);color:var(--nv-text-primary);font-size:.8125rem;text-decoration:none}
+.nw-ligne:hover{border-color:var(--nv-action-shine-from)}
+.nw-ligne b{color:var(--nv-text-accent);font-size:.9375rem}
+.nw-ligne>span:nth-of-type(2){margin-inline-start:auto}
+.nw .nw-ligne .ico-nv{width:14px;height:14px;color:var(--nv-text-accent)}
+.nw-rapprochements .nw-ligne .ico-nv{margin-inline-start:auto}
+.nw-ligne[data-etat]{background:color-mix(in srgb,var(--nv-status-success) 10%,transparent)}
+.nw-rendus{display:grid;gap:3px;margin:0;padding:0;list-style:none}
+.nw-rendus .nw-ligne{background:none}
+.nw-w07 .nw-anomalies .nw-lignes{gap:4px}
+.nw-w07 .nw-anomalies .nw-lignes li>*{min-height:44px;gap:10px;padding:2px 10px 2px 8px}
+.nw .nw-w07 .nw-anomalies .nw-lignes b{font-weight:500;font-size:.8125rem}
+.nw .nw-w07 .nw-anomalies .nw-lignes small{font-size:.75rem}
+.nw-w07 .nw-anomalies .nw-medaille{width:28px;height:28px}
+.nw-w07 .nw-actions nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nw-w07 .nw-action{flex-direction:column;justify-content:center;gap:8px;min-height:96px;padding:6px 1px;font-size:.75rem;line-height:1.3;text-align:center;hyphens:auto}
+.nw-w07 .nw-action>span{flex:none;max-width:100%}
+.nw .nw-w07 .nw-action .ico-nv{width:28px;height:28px}
+.nw .nw-w07 .nw-action .ico-nv:last-child{display:none}
+.nw .nw-w07 .nw-compte{margin-top:var(--e);padding:10px 18px 14px}
+.nw-compte .nv-panneau__tete p{margin:0 0 0 auto;font-size:.8125rem}
+.nw-definitions{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 12px}
+.nw-definitions div{padding:10px 12px;border:1px solid var(--nv-border-subtle);border-radius:11px}
+.nw-definitions .nw-total{border-color:var(--nv-action-shine-from)}
+.nw-definitions dt{display:flex;align-items:center;gap:8px;color:var(--nv-text-secondary);font-size:.8125rem}
+.nw-definitions dd{margin:4px 0 0;font-weight:600;font-size:1.125rem;font-variant-numeric:tabular-nums}
+
+/* W02 Command Center */
+@media (max-width:1650px){
+.nw-w07 .nw-actions nav{grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr))}
+.nw-w07 .nw-action{min-height:76px}
+}
+@media (max-width:1400px){
+.nw-w07 .nw-evolution .nw-donnees:not([open]){position:static}
+.nw-w07 .nw-grille{grid-template-columns:3fr 2fr}
+.nw-w07 .nw-droite{grid-row:auto;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.nw-w07 :is(.nw-evolution,.nw-repartition){height:auto;min-height:212px}
+.nw-w07 .nw-droite>*{min-height:0}
+}
+@media (max-width:900px){
+.nw-w07 .nw-grille{grid-template-columns:minmax(0,1fr)}
+.nw-w07 .nw-liste{grid-column:auto}
+}

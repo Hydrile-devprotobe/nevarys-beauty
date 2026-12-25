@@ -1,0 +1,43 @@
+Docker 29.10.1 prêt
+— Archivage activé, sauvegarde de base chiffrée, quatre journaux
+OK    archivage-wal.sh activer (oui)
+OK    sauvegarder-base.sh (oui)
+OK    expedier-wal.sh (oui)
+OK    restauration complète : marqueurs (4)
+— Journal manquant, journal corrompu
+ÉCHEC journal manquant au milieu : restauration refusée : obtenu « 2 », attendu « refusé »
+ÉCHEC … avec un motif explicite : obtenu «  », attendu « manquant »
+OK    journal corrompu : restauration refusée (refusé)
+ÉCHEC journal en clair corrompu : restauration refusée : obtenu « 2 », attendu « refusé »
+— Mauvaise clé, rotation de clé
+OK    sans la clé privée : restauration refusée (non)
+OK    nouvelle clé publique : sauvegarde de base (oui)
+OK    l'ancienne clé seule ne lit pas la nouvelle sauvegarde (non)
+OK    expedier-wal.sh (nouvelle clé) (oui)
+OK    trousseau avec les deux clés : ancienne base et tous les journaux (5)
+— Reprise après plantage : un journal déjà copié est présenté de nouveau à l'archivage
+ÉCHEC l'archivage continue : obtenu « non », attendu « oui »
+ÉCHEC aucun échec d'archivage : obtenu « 6 », attendu « 0 »
+— Panne de la destination puis reprise
+OK    expedier-wal.sh (oui)
+OK    destination inaccessible : l'expédition échoue (non)
+OK    … et les journaux restent sur la machine (oui)
+OK    écriture interrompue (simulée) : l'expédition échoue (non)
+OK    reprise : expédition (oui)
+OK    après reprise : aucun marqueur perdu (9)
+— Volume des journaux non inscriptible puis reprise
+OK    l'archivage signale l'échec (t)
+OK    expedier-wal.sh alerte (1)
+OK    droits rétablis : l'archivage rattrape (oui)
+OK    expedier-wal.sh (oui)
+OK    après reprise : aucun marqueur perdu (11)
+— Archivage exigé (NEVARYS_ARCHIVAGE_REQUIS=1) mais désactivé
+OK    archivage-wal.sh desactiver (oui)
+ÉCHEC expedier-wal.sh échoue au lieu de se taire : obtenu « oui », attendu « non »
+ÉCHEC etat-vm.sh alerte : obtenu « 0 », attendu « 1 »
+— Médias (adaptateur local)
+ÉCHEC sauvegarder.sh : obtenu « non », attendu « oui »
+ÉCHEC médias exportés chiffrés : obtenu « non », attendu « oui »
+ÉCHEC médias restaurés identiques (fichiers) : obtenu « 2 », attendu « 0 »
+OK    aucun export en clair (0)
+BILAN : 23 OK, 10 échec(s)

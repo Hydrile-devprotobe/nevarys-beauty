@@ -91,8 +91,8 @@ export function createApi(http: Http) {
     giftCard: (reference: string) => http.get<GiftCardDetail>(`/gift-cards/${encodeURIComponent(reference)}`),
     addGiftCard: (code: string) => http.post<GiftCard>('/gift-cards/add', { code }),
     giftCardOffers: () => http.get<{ amounts: number[]; validityMonths: number }>('/gift-cards/offers', undefined, { anonymous: true }),
-    buyGiftCard: (input: { amount: number; operator: string; phone: string; recipientName?: string; recipientEmail?: string; message?: string }) =>
-      http.post<OrderRef>('/gift-cards/purchase', { ...input, acceptedTerms: true }),
+    buyGiftCard: (input: { amount: number; operator: string; phone: string; recipientName?: string; recipientEmail?: string; message?: string }, key: string) =>
+      http.post<OrderRef>('/gift-cards/purchase', { ...input, acceptedTerms: true }, { headers: { 'Idempotency-Key': key } }),
     promotions: () => http.get<{ promotions: Promotion[] }>('/promotions', undefined, { anonymous: true }),
 
     // --- Assistance, contenus, notifications ---

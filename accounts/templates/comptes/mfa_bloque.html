@@ -1,7 +1,7 @@
 {% extends "comptes/base.html" %}{% load i18n %}
 {% block titre %}{% translate "Second facteur requis" %}{% endblock %}
+{% block entete %}<h1>{% translate "Second facteur requis" %}</h1>{% endblock %}
 {% block carte %}
-<h1>{% translate "Second facteur requis" %}</h1>
-<div class="avis avis--erreur" role="alert">{% include "includes/icone.html" with nom="cadenas" %}<div>{% translate "Votre compte n’a pas de second facteur actif et la période d’activation est close. Demandez à la Direction une réinitialisation contrôlée." %}</div></div>
-<a class="btn btn--bloc btn--discret" href="{% url 'comptes:connexion' %}">{% translate "Revenir à la connexion" %}</a>
+<div class="nv-avis" data-etat="erreur" role="alert"><svg class="ico-nv" aria-hidden="true"><use href="#i-cadenas"/></svg><div>{% translate "Votre compte n’a pas de second facteur actif et la période d’activation est close. Demandez à la Direction une réinitialisation contrôlée." %}</div></div>
+<a class="nv-btn nv-btn--large" href="{% url 'comptes:connexion' %}">{% translate "Revenir à la connexion" %}</a>
 {% endblock %}

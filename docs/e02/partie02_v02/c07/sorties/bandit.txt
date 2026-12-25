@@ -1,0 +1,154 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 00:58 UTC, local, données fictives
+$ /tmp/claude-0/s/297079707891/scratchpad/e02/outils/bin/bandit -q -r accounts affiliation analytics assistant boxes campaigns catalog commissions contents core customers entreprise giftcards inventory livraisons logistics loyalty media messaging nevarys operations orders payments promotions reservations retraits reviews storefront supervision workshop -x */tests/*,*/migrations/* -f txt
+[manager]	WARNING	Test in comment: valeur is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: de is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: compteur is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: partag is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: e is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: jamais is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: une is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: coute is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: r is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: seau is not a test name or id, ignoring
+Run started:2026-12-25 00:58:04.927629+00:00
+
+Test results:
+>> Issue: [B703:django_mark_safe] Potential XSS on mark_safe function.
+   Severity: Medium   Confidence: High
+   CWE: CWE-80 (https://cwe.mitre.org/data/definitions/80.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b703_django_mark_safe.html
+   Location: contents/templatetags/contenus.py:29:11
+28	            sortie.append("<p>" + "<br>".join(escape(ligne.strip()) for ligne in lignes) + "</p>")
+29	    return mark_safe("".join(sortie))  # noqa: S308 — chaque fragment est construit ici à partir de texte échappé
+
+--------------------------------------------------
+>> Issue: [B308:blacklist] Use of mark_safe() may expose cross-site scripting vulnerabilities and should be reviewed.
+   Severity: Medium   Confidence: High
+   CWE: CWE-79 (https://cwe.mitre.org/data/definitions/79.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b308-mark-safe
+   Location: contents/templatetags/contenus.py:29:11
+28	            sortie.append("<p>" + "<br>".join(escape(ligne.strip()) for ligne in lignes) + "</p>")
+29	    return mark_safe("".join(sortie))  # noqa: S308 — chaque fragment est construit ici à partir de texte échappé
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: giftcards/services.py:300:4
+299	    commandes.evenement(commande, "commande_creee", _("Carte cadeau %(r)s commandée") % {"r": carte.reference})
+300	    assert commande.statut_paiement == StatutPaiement.EN_ATTENTE
+301	    return commande, carte
+
+--------------------------------------------------
+>> Issue: [B310:blacklist] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.
+   Severity: Medium   Confidence: High
+   CWE: CWE-22 (https://cwe.mitre.org/data/definitions/22.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen
+   Location: media/stockage.py:101:13
+100	        requete = urllib.request.Request(self.METADONNEES, headers={"Metadata-Flavor": "Google"})  # noqa: S310
+101	        with urllib.request.urlopen(requete, timeout=5) as reponse:  # noqa: S310 — hôte fixe interne GCP
+102	            donnees = json.load(reponse)
+
+--------------------------------------------------
+>> Issue: [B310:blacklist] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.
+   Severity: Medium   Confidence: High
+   CWE: CWE-22 (https://cwe.mitre.org/data/definitions/22.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen
+   Location: media/stockage.py:115:17
+114	        try:
+115	            with urllib.request.urlopen(requete, timeout=settings.NEVARYS_GCS_DELAI_SECONDES) as reponse:  # noqa: S310
+116	                return reponse.read()
+
+--------------------------------------------------
+>> Issue: [B703:django_mark_safe] Potential XSS on mark_safe function.
+   Severity: Medium   Confidence: High
+   CWE: CWE-80 (https://cwe.mitre.org/data/definitions/80.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b703_django_mark_safe.html
+   Location: media/templatetags/medias.py:34:17
+33	    info = media.derives[str(defaut)]
+34	    chargement = mark_safe('fetchpriority="high"' if prioritaire else 'loading="lazy"')  # noqa: S308 — constante
+35	    return format_html(
+
+--------------------------------------------------
+>> Issue: [B308:blacklist] Use of mark_safe() may expose cross-site scripting vulnerabilities and should be reviewed.
+   Severity: Medium   Confidence: High
+   CWE: CWE-79 (https://cwe.mitre.org/data/definitions/79.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b308-mark-safe
+   Location: media/templatetags/medias.py:34:17
+33	    info = media.derives[str(defaut)]
+34	    chargement = mark_safe('fetchpriority="high"' if prioritaire else 'loading="lazy"')  # noqa: S308 — constante
+35	    return format_html(
+
+--------------------------------------------------
+>> Issue: [B310:blacklist] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.
+   Severity: Medium   Confidence: High
+   CWE: CWE-22 (https://cwe.mitre.org/data/definitions/22.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen
+   Location: payments/fournisseurs/notchpay.py:92:17
+91	        try:
+92	            with urllib.request.urlopen(requete, timeout=self.delai) as reponse:  # noqa: S310 — HTTPS vérifié
+93	                return reponse.status, json.loads(reponse.read() or b"{}")
+
+--------------------------------------------------
+>> Issue: [B108:hardcoded_tmp_directory] Probable insecure usage of temp file/directory.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-377 (https://cwe.mitre.org/data/definitions/377.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b108_hardcoded_tmp_directory.html
+   Location: storefront/management/commands/nevarys_taches.py:28:60
+27	# Battement lu par le healthcheck Compose : fichier touché à chaque passage.
+28	BATTEMENT = Path(os.environ.get("NEVARYS_TACHES_BATTEMENT", "/tmp/nevarys-taches.battement"))  # noqa: S108
+29	
+
+--------------------------------------------------
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html
+   Location: supervision/services.py:187:4
+186	            PassageTache.objects.filter(pk__lte=ancien[0]).delete()
+187	    except Exception:  # noqa: BLE001, S110
+188	        pass
+
+--------------------------------------------------
+>> Issue: [B703:django_mark_safe] Potential XSS on mark_safe function.
+   Severity: Medium   Confidence: High
+   CWE: CWE-80 (https://cwe.mitre.org/data/definitions/80.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b703_django_mark_safe.html
+   Location: workshop/apercu.py:15:11
+14	    base = settings.NEVARYS_BEAUTY_URL
+15	    return mark_safe(  # noqa: S308 — HTML rendu par nos gabarits, seules des URL internes sont préfixées
+16	        _LIEN_INTERNE.sub(lambda m: f'{m.group(1)}{base}{m.group(2)}" target="_blank" rel="noopener{m.group(3)}', html)
+17	    )
+
+--------------------------------------------------
+>> Issue: [B308:blacklist] Use of mark_safe() may expose cross-site scripting vulnerabilities and should be reviewed.
+   Severity: Medium   Confidence: High
+   CWE: CWE-79 (https://cwe.mitre.org/data/definitions/79.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b308-mark-safe
+   Location: workshop/apercu.py:15:11
+14	    base = settings.NEVARYS_BEAUTY_URL
+15	    return mark_safe(  # noqa: S308 — HTML rendu par nos gabarits, seules des URL internes sont préfixées
+16	        _LIEN_INTERNE.sub(lambda m: f'{m.group(1)}{base}{m.group(2)}" target="_blank" rel="noopener{m.group(3)}', html)
+17	    )
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 40065
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 1
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 2
+		Medium: 10
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 1
+		High: 11
+Files skipped (0):
+rc=1

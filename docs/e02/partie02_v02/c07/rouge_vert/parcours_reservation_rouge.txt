@@ -1,0 +1,6 @@
+Commit 8dbb49eac0ad8fc150bdef0bb3af71961f7236a0, 2026-12-25 00:30 UTC, Chromium sans affichage, serveur local, données fictives
+formulaire@320 : débordement 0px, violations axe 1
+[2m      - <svg class="ico-nv" aria-hidden="true">…</svg> from <nav class="nb-nav" aria-label="Navigation rapide">…</nav> subtree intercepts pointer events[22m
+[2m      - <svg class="ico-nv" aria-hidden="true">…</svg> from <nav class="nb-nav" aria-label="Navigation rapide">…</nav> subtree intercepts pointer events[22m
+[2m       - <svg class="ico-nv" aria-hidden="true">…</svg> from <nav class="nb-nav" aria-label="Navigation rapide">…</nav> subtree intercepts pointer events[22m
+    '      - <svg class="ico-nv" aria-hidden="true">…</svg> from <nav class="nb-nav" aria-label="Navigation rapide">…</nav> subtree intercepts pointer events',

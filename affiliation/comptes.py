@@ -6,6 +6,7 @@ ni e-mail, ni nom, ni téléphone, ni secret.
 """
 
 import hashlib
+import logging
 from datetime import timedelta
 
 from django.conf import settings
@@ -17,6 +18,7 @@ from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from core.journal import empreinte
 from operations.models import AuditEvent, journaliser
 from orders.services import telephone_e164
 
@@ -30,11 +32,18 @@ from .models import (
     normaliser_email,
 )
 
+journal = logging.getLogger("nevarys.affiliation")
+
 CLE_SESSION = "affilie_id"
 CLE_VERSION = "affilie_version"
 CLE_ACTIVITE = "affilie_activite"
 CLE_REAUTH = "affilie_reauth"
 CLE_DEBUT = "affilie_debut"  # R-59 : début de session, pour une durée ABSOLUE maximale
+CLE_2F = "affilie_2f"  # dernière vérification par l'application d'authentification (E02 V02)
+CLE_2F_SECOURS = "affilie_2f_secours"  # session ouverte par un code de secours : aucune opération financière
+CLE_ENROLEMENT = "affilie_2f_verif"  # enrôlement renforcé (préparé, inactif par défaut)
+CLE_ATTENTE = "affilie_2f_attente"  # mot de passe accepté, second facteur attendu : AUCUNE session ouverte
+ATTENTE_SECONDES = 300
 VERSION_CHARTE = "pilote-2026-12"  # texte de la charte non publié : à valider (P-01, P-03) avant toute ouverture
 _FAUX_HACHAGE = make_password("nevarys-affilie-hachage-factice")
 
@@ -52,22 +61,16 @@ def _cle(portee, valeur):
     return hashlib.sha256(f"aff:{portee}:{valeur}".encode()).hexdigest()[:48]
 
 
-def limite_atteinte(portee, valeur, maximum, fenetre):
-    ligne = LimiteAffilie.objects.filter(cle=_cle(portee, valeur)).first()
-    if ligne is None or timezone.now() - ligne.debut > fenetre:
-        return False
-    return ligne.compteur >= maximum
-
-
 def compter(portee, valeur, fenetre):
     """Incrémente (verrou de ligne) en rouvrant la fenêtre si elle est échue ; retourne la nouvelle valeur."""
     cle = _cle(portee, valeur)
     maintenant = timezone.now()
     with transaction.atomic():
-        try:
-            ligne, _c = LimiteAffilie.objects.select_for_update().get_or_create(cle=cle, defaults={"debut": maintenant})
-        except IntegrityError:
-            ligne = LimiteAffilie.objects.select_for_update().get(cle=cle)
+        while True:  # un essai réussi peut supprimer la ligne entre son insertion et son verrouillage
+            LimiteAffilie.objects.bulk_create([LimiteAffilie(cle=cle, debut=maintenant)], ignore_conflicts=True)
+            ligne = LimiteAffilie.objects.select_for_update().filter(cle=cle).first()
+            if ligne is not None:
+                break
         if maintenant - ligne.debut > fenetre:
             ligne.compteur, ligne.debut = 0, maintenant
         ligne.compteur += 1
@@ -78,7 +81,10 @@ def compter(portee, valeur, fenetre):
 def reserver(portee, valeur, maximum, fenetre):
     """Incrément ATOMIQUE d'abord, contrôle ensuite : des requêtes parallèles ne peuvent pas dépasser le maximum.
     Retourne vrai si la tentative est admise."""
-    return compter(portee, valeur, fenetre) <= maximum
+    admis = compter(portee, valeur, fenetre) <= maximum
+    if not admis:
+        journal.warning("essais épuisés ; portée=%s", portee)
+    return admis
 
 
 def rendre(portee, valeur):
@@ -208,6 +214,7 @@ def authentifier(email, mot_de_passe, reseau):
     else:
         valide = affilie.verifier_mot_de_passe(mot_de_passe)
     if not valide:
+        journal.warning("connexion affilié refusée ; compte=%s origine=%s", empreinte(email), empreinte(reseau))
         return None, "invalide"
     reinitialiser_limite("connexion", cle_adresse)
     rendre("connexion-reseau", reseau)
@@ -215,7 +222,7 @@ def authentifier(email, mot_de_passe, reseau):
     return affilie, "ok"
 
 
-def ouvrir_session(request, affilie):
+def ouvrir_session(request, affilie, facteur=None):
     """Nouvelle session (anti-fixation) ; le panier et les commandes de l'appareil sont conservés."""
     conserve = {cle: request.session.get(cle) for cle in ("panier", "commandes") if request.session.get(cle)}
     request.session.cycle_key()
@@ -226,14 +233,67 @@ def ouvrir_session(request, affilie):
     request.session[CLE_ACTIVITE] = maintenant
     request.session[CLE_REAUTH] = maintenant  # le mot de passe vient d'être saisi
     request.session[CLE_DEBUT] = maintenant
+    for cle in (CLE_2F, CLE_2F_SECOURS, CLE_ATTENTE, CLE_ENROLEMENT):
+        request.session.pop(cle, None)
+    if facteur:
+        noter_facteur(request, facteur)
     Affilie.objects.filter(pk=affilie.pk).update(derniere_connexion=timezone.now())
     request.affilie = affilie
 
 
 def fermer_session(request):
-    for cle in (CLE_SESSION, CLE_VERSION, CLE_ACTIVITE, CLE_REAUTH, CLE_DEBUT):
+    for cle in (
+        CLE_SESSION,
+        CLE_VERSION,
+        CLE_ACTIVITE,
+        CLE_REAUTH,
+        CLE_DEBUT,
+        CLE_2F,
+        CLE_2F_SECOURS,
+        CLE_ATTENTE,
+        CLE_ENROLEMENT,
+    ):
         request.session.pop(cle, None)
     request.affilie = None
+
+
+def noter_facteur(request, genre):
+    if genre == "totp":
+        request.session[CLE_2F] = int(timezone.now().timestamp())
+    elif genre == "secours":
+        request.session[CLE_2F_SECOURS] = True
+
+
+def session_verifiee(request):
+    """Le second facteur a été présenté dans cette session."""
+    return bool(request.session.get(CLE_2F) or request.session.get(CLE_2F_SECOURS))
+
+
+def facteur_recent(request):
+    """Exigé avant toute opération financière : code de l'application présenté il y a moins de N minutes."""
+    dernier = request.session.get(CLE_2F, 0)
+    return timezone.now().timestamp() - dernier <= settings.NEVARYS_AFFILIE_REAUTH_MINUTES * 60
+
+
+def mettre_en_attente(request, affilie):
+    """Mot de passe accepté : on retient QUI attend son code, sans ouvrir de session."""
+    fermer_session(request)
+    request.session.cycle_key()
+    request.session[CLE_ATTENTE] = {
+        "id": affilie.pk,
+        "version": affilie.version_session,
+        "t": int(timezone.now().timestamp()),
+    }
+
+
+def en_attente(request):
+    attente = request.session.get(CLE_ATTENTE)
+    if not attente or timezone.now().timestamp() - attente.get("t", 0) > ATTENTE_SECONDES:
+        return None
+    affilie = Affilie.objects.filter(pk=attente.get("id"), version_session=attente.get("version")).first()
+    if affilie is None or affilie.statut in (StatutAffilie.REFUSE, StatutAffilie.REVOQUE):
+        return None
+    return affilie
 
 
 def invalider_defis(affilie_id):

@@ -1,6 +1,7 @@
 """WORKSHOP — commandes, logistique, rapprochement, remboursements et SAV."""
 
 import csv
+from datetime import timedelta
 
 from django import forms
 from django.conf import settings
@@ -8,9 +9,10 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods
@@ -27,12 +29,16 @@ from operations.outbox import mettre_en_file
 from orders import apres_vente as av
 from orders import pdf
 from orders import services as commandes
-from orders.models import Canal, Commande, DemandeSAV, StatutLogistique, StatutPaiement, StatutSAV, TypeSAV
+from orders.models import Canal, Commande, DemandeSAV, Operateur, StatutLogistique, StatutPaiement, StatutSAV, TypeSAV
 from payments import services as paiements
 from payments.fournisseurs.base import ErreurDefinitive, ErreurIncertaine, NonSupporte, fournisseur
 from payments.models import ModeRemboursement, Remboursement, StatutTentative, TentativePaiement
 
+from . import pilotage_commandes as ecran
 from .catalogue import permission
+from .indicateurs import Periode, voit_montants
+from .pilotage import adresse, filtre
+from .views import premier_visuel, statut_commande
 
 FILES_SAV = {
     "retours": (_("Retours"), (TypeSAV.RETOUR, TypeSAV.RETRACTATION)),
@@ -70,30 +76,123 @@ LIBELLES_FILES = {
 }
 
 
+CONSERVES = ("file", "canal", "periode", "operateur", "q")
+PERIODES_LISTE = (("jour", _("Aujourd’hui"), 1), ("7j", _("7 derniers jours"), 7), ("30j", _("30 derniers jours"), 30))
+COMMANDES_PAR_PAGE = 20
+
+
+def _onglets(user, file):
+    """Onglets de W05 : des adresses existantes, chacune affichée seulement si son droit est accordé."""
+    liste_ = reverse("workshop:commandes")
+    onglets = [
+        {"titre": _("Commandes"), "url": f"{liste_}?file=toutes", "actif": file != "apreparer"},
+        {"titre": _("Préparation"), "url": f"{liste_}?file=apreparer", "actif": file == "apreparer"},
+    ]
+    if user.has_perm("accounts.livrer_commandes"):
+        onglets.append({"titre": _("Livraisons"), "url": reverse("workshop:livraisons")})
+    onglets.append({"titre": _("SAV"), "url": reverse("workshop:sav_liste")})
+    if user.has_perm("accounts.rapprocher_paiements"):
+        onglets.append({"titre": _("Remboursements"), "url": reverse("workshop:finance_remboursements")})
+    return onglets
+
+
+def _commande_ouverte(user, c):
+    """Panneau « Commande » : lecture, et les seules actions que la fiche accepterait dans l'état actuel."""
+    if c is None:
+        return None
+    expedier = user.has_perm("accounts.traiter_expeditions")
+    active = not c.annulee_le
+    payee = c.statut_paiement == StatutPaiement.PAYE
+    lignes = list(c.lignes.all())
+    return {
+        "commande": c,
+        "statut": statut_commande(c),
+        "lignes": [(x, premier_visuel([x])) for x in lignes[:3]],
+        "nombre": len(lignes),
+        "etapes": ecran.suivi(c),
+        "preparer": expedier
+        and active
+        and c.statut_logistique == StatutLogistique.A_PREPARER
+        and (payee or resa_expediable(c, "preparer")),
+        "expedier": expedier and active and c.statut_logistique == StatutLogistique.EN_PREPARATION,
+        "contacter": user.has_perm("accounts.voir_coordonnees_clients"),
+        "rembourser": user.has_perm("accounts.rembourser") and payee,
+    }
+
+
 @require_GET
 @permission("accounts.voir_commandes")
 def liste(request):
-    file = request.GET.get("file", "apreparer")
+    """W05 Order & Care Center : liste filtrée, commande ouverte, suivi, SAV et priorités (aucune écriture ici)."""
+    user = request.user
+    file = request.GET.get("file", "toutes")
     if file not in FILES:
-        file = "apreparer"
+        file = "toutes"
     qs = Commande.objects.filter(FILES[file]).order_by("-cree_le")
     if recherche := request.GET.get("q", "").strip()[:20]:
         qs = qs.filter(reference__icontains=recherche)
-    page = Paginator(qs, PAR_PAGE).get_page(request.GET.get("page"))
+    if (canal := request.GET.get("canal")) in Canal.values:
+        qs = qs.filter(canal=canal)
+    if (operateur := request.GET.get("operateur")) in Operateur.values:
+        qs = qs.filter(operateur=operateur)
+    duree = next((n for cle, _t, n in PERIODES_LISTE if cle == request.GET.get("periode")), None)
+    if duree:
+        qs = qs.filter(cree_le__date__gt=timezone.localdate() - timedelta(days=duree))
+    visuels = "lignes__variante__produit__images__media"
+    page = Paginator(qs, COMMANDES_PAR_PAGE).get_page(request.GET.get("page"))
+    commandes_ = list(page.object_list)
+    choisie = request.GET.get("commande", "")[:20]
+    ouverte = next((c for c in commandes_ if c.reference == choisie), None)
+    if ouverte is None and choisie:
+        ouverte = Commande.objects.filter(reference=choisie).first()
+    ouverte = ouverte or next(iter(commandes_), None)
+    if ouverte:
+        ouverte = Commande.objects.prefetch_related(visuels, "evenements").get(pk=ouverte.pk)
+    nombres = Commande.objects.aggregate(**{k: Count("pk", filter=q) if q else Count("pk") for k, q in FILES.items()})
+    sav = ecran.sav_par_file(FILES_SAV)
     return render(
         request,
         "workshop/commandes/liste.html",
         {
             "actif": "commandes",
-            "commandes": page.object_list,
+            "kpis": ecran.commandes_kpis(Periode("jour"), voit_montants(user), nombres, sum(x["nombre"] for x in sav)),
+            "lignes": [
+                {"c": c, "ouvrir": adresse(request, CONSERVES, commande=c.reference, page=page.number) + "#t-commande"}
+                | statut_commande(c)
+                for c in commandes_
+            ],
             "page": page,
-            "parametres": _parametres_sans_page(request),
+            "parametres": adresse(request, CONSERVES)[1:],
             "file": file,
+            "onglets": _onglets(user, file),
+            "filtres": [
+                filtre(
+                    request,
+                    CONSERVES,
+                    "file",
+                    _("Statut"),
+                    "i-etiquette",
+                    [(k, f"{LIBELLES_FILES[k]} ({nombres[k]})") for k in FILES if k != "toutes"],
+                    _("Tous"),
+                ),
+                filtre(request, CONSERVES, "canal", _("Canal"), "e-calque", Canal.choices, _("Tous")),
+                filtre(
+                    request,
+                    CONSERVES,
+                    "periode",
+                    _("Période"),
+                    "i-calendrier",
+                    [(cle, titre) for cle, titre, _n in PERIODES_LISTE],
+                    _("Toutes"),
+                ),
+                filtre(request, CONSERVES, "operateur", _("Paiement"), "w-carte", Operateur.choices, _("Tous")),
+            ],
+            "conserves": [(c, request.GET[c]) for c in CONSERVES if c != "q" and request.GET.get(c)],
             "recherche": recherche,
-            "suivi": file in ("enroute", "livrees"),
-            "maintenant": timezone.now(),
-            "files": [(k, LIBELLES_FILES[k], Commande.objects.filter(q).count()) for k, q in FILES.items()],
-            "voir_coordonnees": request.user.has_perm("accounts.voir_coordonnees_clients"),
+            "ouverte": _commande_ouverte(user, ouverte),
+            "sav": sav,
+            "priorites": ecran.priorites(nombres, sav),
+            "voir_coordonnees": user.has_perm("accounts.voir_coordonnees_clients"),
         },
     )
 

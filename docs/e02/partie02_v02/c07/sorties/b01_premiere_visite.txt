@@ -1,0 +1,13 @@
+Commits comparés : V01 551197c et candidat 17bca2f ; même base, 2026-12-25 02:09 UTC, local, données fictives.
+Police réellement dessinée pour le titre de B01 (CDP CSS.getPlatformFontsForNode), 8 chargements par cas. « NVT » est le sous-ensemble renommé de Playfair.
+== V01 551197c ; serveur servi depuis src1
+réseau local : à froid Cormorant Garamond Light ×8 ; cache chaud Playfair Display ×8
+police retardée de 400 ms : à froid Cormorant Garamond Light ×8 ; cache chaud Cormorant Garamond Light ×8
+== candidat 17bca2f ; serveur servi depuis src7
+réseau local : à froid NVT ×8 ; cache chaud NVT ×8
+police retardée de 400 ms : à froid NVT ×8 ; cache chaud NVT ×8
+
+Écart au pixel de B01 (première et deuxième visite) :
+V01 visite2 / candidat visite1 : B01 0.0849 % zone x=35-1020 y=537-1185
+V01 visite2 / candidat visite2 : B01 0.0723 % zone x=58-965 y=537-1185
+V01 visite1 / candidat visite1 : B01 1.3708 % > seuil zone x=51-965 y=18-1187

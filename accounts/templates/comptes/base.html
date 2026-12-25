@@ -2,29 +2,32 @@
 <html lang="{{ LANGUAGE_CODE|default:'fr' }}">
 <head>
   {% include "includes/tete.html" %}
-  <link rel="stylesheet" href="{% static 'css/nv3-w.css' %}">
+  <link rel="stylesheet" href="{% static 'css/nv-composants.css' %}">
+  <link rel="stylesheet" href="{% static 'css/nv-polices.css' %}"><link rel="stylesheet" href="{% static 'css/nw-acces.css' %}">
   <meta name="robots" content="noindex, nofollow">
   <title>{% block titre %}{% translate "Connexion" %}{% endblock %} · NÉVARYS WORKSHOP</title>
 </head>
-<body class="workshop nw nw-gw" data-nv3-vue="passerelle">
-  {% include "includes/icones.html" %}
-  {% if bandeau_environnement %}<header><p class="bandeau-env nw-env nw-env--haut">{{ bandeau_environnement }} · {% translate "données fictives" %}</p></header>{% endif %}
-  <main id="contenu" class="nw-gw__cadre w-connexion" tabindex="-1">
+<body class="nw-gw" data-nv-plateforme="workshop"{% if theme_nv == "quiet" %} data-nv-theme="quiet"{% endif %}{% if mouvement_nv %} data-nv-mouvement="{{ mouvement_nv }}"{% endif %}>
+  {% include "includes/icones.html" %}{% include "nv/symboles_espace.html" %}{% include "workshop/_symboles.html" %}
+  <header class="nw-gw__barre"><span aria-hidden="true">N</span><p>NÉVARYS WORKSHOP, Secure Gateway</p>{% if bandeau_environnement %}<p class="nw-gw__env">{{ bandeau_environnement }}, {% translate "données fictives" %} {% include "includes/etude.html" %}</p>{% endif %}</header>
+  <main id="contenu" class="nw-gw__cadre" tabindex="-1">
     <section class="nw-gw__scene" aria-label="{% translate 'Présentation' %}">
-      <p class="nw-gw__logo"><span class="nw-gw__n" aria-hidden="true">N</span><b>NÉVARYS</b><i>WORKSHOP</i></p>
-      <p class="nw-gw__pastille">{% translate "Luxury Command Center" %}</p>
+      <div class="nw-gw__visuel" aria-hidden="true"></div>
+      <p class="nw-gw__marque"><span aria-hidden="true">N</span><b>NÉVARYS</b><i>WORKSHOP</i></p>
+      <p class="nw-gw__badge">Luxury Command Center</p>
       <p class="nw-gw__titre">Secure Gateway</p>
-      <p class="nw-gw__sous">{% translate "Portail interne — accès réservé aux équipes autorisées" %}</p>
-      <div class="nw-gw__cadenas" aria-hidden="true"></div>
-      <p class="nw-gw__equipes-titre">{% translate "Équipes internes" %}</p>
-      <ul class="nw-gw__equipes"><li>{% translate "Direction" %}</li><li>{% translate "Catalogue & Communication" %}</li><li>{% translate "Logistique" %}</li></ul>
+      <p class="nw-gw__soustitre">{% translate "Portail interne, accès réservé aux équipes autorisées" %}</p>
+      <p class="nw-gw__legende" id="t-equipes">{% translate "Équipes internes" %}</p>
+      <ul class="nw-gw__equipes" aria-labelledby="t-equipes"><li><svg class="ico-nv" aria-hidden="true"><use href="#e-couronne"/></svg>{% translate "Direction" %}</li><li><svg class="ico-nv" aria-hidden="true"><use href="#e-calque"/></svg>{% translate "Catalogue et Communication" %}</li><li><svg class="ico-nv" aria-hidden="true"><use href="#w-cube"/></svg>{% translate "Logistique" %}</li></ul>
     </section>
-    <div class="boite nw-gw__carte">
-      <header class="nw-gw__tete"><span class="nw-gw__cadenas-ico" aria-hidden="true"><svg viewBox="0 0 24 24" class="nw-ico"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div><p class="nw-gw__h">{% translate "Authentification" %}</p><p class="nw-gw__hs">{% translate "Accédez au Workshop Névarys" %}</p></div></header>
-      {% include "includes/messages.html" %}
+    <div class="nw-gw__carte">
+      <header class="nw-gw__tete"><span aria-hidden="true"><svg class="ico-nv"><use href="#i-cadenas"/></svg></span><div>{% block entete %}{% endblock %}</div></header>
+      {% if messages %}<div role="status" class="nw-gw__messages">{% for m in messages %}<p class="nv-avis" data-etat="{% if m.level_tag == 'error' %}erreur{% elif m.level_tag == 'warning' %}attente{% elif m.level_tag == 'success' %}ok{% else %}info{% endif %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-info"/></svg><span>{{ m }}</span></p>{% endfor %}</div>{% endif %}
       {% block carte %}{% endblock %}
-      <ul class="nw-gw__garanties"><li>{% translate "Double authentification" %}</li><li>{% translate "Journalisation" %}</li><li>{% translate "Session sécurisée" %}</li><li>{% translate "Hôte isolé" %}</li></ul>
+      <ul class="nw-gw__gages" aria-label="{% translate 'Protections de cet accès' %}"><li><svg class="ico-nv" aria-hidden="true"><use href="#e-ecu"/></svg>{% translate "Second facteur" %}</li><li><svg class="ico-nv" aria-hidden="true"><use href="#e-calque"/></svg>{% translate "Accès journalisés" %}</li><li><svg class="ico-nv" aria-hidden="true"><use href="#i-cadenas"/></svg>{% translate "Session limitée" %}</li><li><svg class="ico-nv" aria-hidden="true"><use href="#w-serveur"/></svg>{% translate "Hôte isolé" %}</li></ul>
     </div>
+    <ul class="nw-gw__etat" aria-label="{% translate 'État du service' %}"><li data-etat="ok">{% translate "Service en ligne" %}</li><li><svg class="ico-nv" aria-hidden="true"><use href="#i-cadenas"/></svg>{% if request.is_secure %}{% translate "Accès chiffré" %}{% else %}{% translate "Accès local" %}{% endif %}</li><li><svg class="ico-nv" aria-hidden="true"><use href="#i-horloge"/></svg>{% now "H:i" as heure %}{% blocktranslate %}Heure de Douala : {{ heure }}{% endblocktranslate %}</li></ul>
+    <ul class="nw-gw__protections" aria-label="{% translate 'Connexion en deux étapes' %}"><li><svg class="ico-nv" aria-hidden="true"><use href="#e-ecu"/></svg>{% translate "Double authentification" %}</li><li><svg class="ico-nv" aria-hidden="true"><use href="#e-calque"/></svg>{% translate "Codes de secours" %}</li><li><svg class="ico-nv" aria-hidden="true"><use href="#e-courbe"/></svg>{% translate "Surveillance des connexions" %}</li></ul>
   </main>
 </body>
 </html>

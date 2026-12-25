@@ -1,0 +1,30 @@
+imperial dans les budgets 24 / 24
+  css max 34.5 (W08)
+  js max 18.7 (B10)
+  polices max 59.9 (B01)
+  total max 153.1 (B01)
+  requetes max 32 (B01)
+  transfert max 641.5 (B09)
+  severe lcp médiane max 3524 (A01) · pire passage 3528 (A01)
+  severe cls médiane max 0.0309 (A05) · pire passage 0.0309 (A05)
+  tbt tbt médiane max 55 (W08) · pire passage 112 (B10)
+  tbt cls médiane max 0.0187 (B03) · pire passage 0.0192 (B03)
+  chaud lcp médiane max 852 (B03) · pire passage 896 (B03)
+  sanscache lcp médiane max 3580 (A01) · pire passage 3992 (B09)
+  surcouches {'B07': 115.7, 'B08': 112, 'B09': 156.1, 'B10': 114.5}
+  transfert > 300 Ko [('B01', 459.3), ('B02', 402.2), ('B03', 369.9), ('B07', 500.9), ('B08', 402.3), ('B09', 641.5), ('B10', 433.1), ('W03', 590.8), ('W06', 371.1)]
+quiet dans les budgets 24 / 24
+  css max 34.5 (W08)
+  js max 18.7 (B10)
+  polices max 59.9 (B01)
+  total max 153.1 (B01)
+  requetes max 31 (B01)
+  transfert max 653 (B09)
+  severe lcp médiane max 3584 (A01) · pire passage 3604 (A01)
+  severe cls médiane max 0.0309 (A05) · pire passage 0.0309 (A05)
+  tbt tbt médiane max 0 (W08) · pire passage 113 (A06)
+  tbt cls médiane max 0.0188 (B03) · pire passage 0.0188 (B03)
+  chaud lcp médiane max 840 (W06) · pire passage 1120 (W05)
+  sanscache lcp médiane max 3376 (A01) · pire passage 3952 (B09)
+  surcouches {'B07': 127.2, 'B08': 123.4, 'B09': 167.7, 'B10': 126}
+  transfert > 300 Ko [('B01', 459.4), ('B02', 413.7), ('B03', 381.4), ('B07', 512.5), ('B08', 413.8), ('B09', 653), ('B10', 444.6), ('W03', 590.7), ('W06', 371)]

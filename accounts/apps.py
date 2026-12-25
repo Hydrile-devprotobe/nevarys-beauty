@@ -14,5 +14,11 @@ class AccountsConfig(AppConfig):
     verbose_name = _("Comptes et rôles")
 
     def ready(self):
+        from operations import outbox
+
+        from .messages import contexte_message
+
+        outbox.inscrire_contexte("invitation", contexte_message)
+
         # Après chaque migrate : groupes et permissions alignés sur roles.py.
         post_migrate.connect(_synchroniser, dispatch_uid="nevarys.synchroniser_roles")

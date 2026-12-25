@@ -5,15 +5,30 @@ le marché actif sont exposés. Brouillons, archives, variantes inactives et
 prix d'autres marchés n'apparaissent jamais.
 """
 
+import re
 from datetime import timedelta
 
-from django.db.models import F, IntegerField, Min, OuterRef, Prefetch, Q, Subquery, Sum, Value
+from django.db.models import (
+    Count,
+    F,
+    IntegerField,
+    Max,
+    Min,
+    OuterRef,
+    Prefetch,
+    Q,
+    Subquery,
+    Sum,
+    Value,
+    prefetch_related_objects,
+)
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from .models import (
     Categorie,
     Collection,
+    ComposantVariante,
     FamilleOlfactive,
     ImageProduit,
     Marque,
@@ -57,6 +72,8 @@ def produits(
     famille_olfactive=None,
     prix_min=None,
     prix_max=None,
+    concentrations=(),
+    formats=(),
     natures=(Nature.SIMPLE,),
 ):
     """Produits vendus. Par défaut seuls les produits simples : coffrets et Box ont leurs propres pages."""
@@ -84,6 +101,10 @@ def produits(
         qs = qs.filter(marque=marque)
     if famille_olfactive is not None:
         qs = qs.filter(famille_olfactive=famille_olfactive)
+    if concentrations:
+        qs = qs.filter(concentration__in=concentrations)
+    if formats:  # sous-requête : filtrer la jointure changerait le prix minimum et le stock annotés
+        qs = qs.filter(pk__in=variantes_vendues_qs(marche).filter(contenance__in=formats).values("produit_id"))
     if prix_min is not None:
         qs = qs.filter(prix_min__gte=prix_min)
     if prix_max is not None:
@@ -108,6 +129,26 @@ def variantes_vendues_qs(marche):
     )
 
 
+def compositions_a_lire():
+    """Lecture groupée d'une composition (composants et leurs composants), pour les pages d'affichage seulement."""
+    elementaires = Prefetch(
+        "composant__composants",
+        queryset=ComposantVariante.objects.select_related("composant"),
+        to_attr="composants_lus",
+    )
+    return Prefetch(
+        "composants",
+        queryset=ComposantVariante.objects.select_related("composant__produit").prefetch_related(elementaires),
+        to_attr="composants_lus",
+    )
+
+
+def lire_compositions(produits):
+    """Compositions des variantes vendues, lues en bloc pour l'affichage (la vente les relit toujours en base)."""
+    prefetch_related_objects([v for p in produits for v in p.variantes_vendues], compositions_a_lire())
+    return produits
+
+
 def produit(marche, slug):
     return produits(marche).filter(slug=slug).first()
 
@@ -125,6 +166,34 @@ def marques(marche):
 
 def familles_olfactives(marche):
     return FamilleOlfactive.objects.filter(actif=True, produits__in=Produit.objects.vendus(marche)).distinct()
+
+
+def concentrations(marche):
+    """Concentrations renseignées sur au moins un produit vendu."""
+    vendus = Produit.objects.vendus(marche).filter(nature=Nature.SIMPLE).exclude(concentration="")
+    return list(vendus.order_by("concentration").values_list("concentration", flat=True).distinct())
+
+
+def formats(marche, limite=6):
+    """Contenances les plus courantes parmi les variantes en vente (telles que saisies au catalogue)."""
+    vendus = Produit.objects.vendus(marche).filter(nature=Nature.SIMPLE)
+    lignes = (
+        Variante.objects.filter(actif=True, prix__marche=marche, produit__in=vendus)
+        .exclude(contenance="")
+        .values("contenance")
+        .annotate(nb=Count("pk", distinct=True))
+        .order_by("-nb", "contenance")[:limite]
+    )
+    volume = re.compile(r"\d+")
+    return sorted(
+        (ligne["contenance"] for ligne in lignes), key=lambda c: (int(m[0]) if (m := volume.match(c)) else 0, c)
+    )
+
+
+def bornes_prix(marche):
+    """Prix le plus bas et le plus haut des produits simples en vente ; (0, 0) si la vitrine est vide."""
+    bornes = produits(marche).aggregate(bas=Min("prix_min"), haut=Max("prix_min"))
+    return bornes["bas"] or 0, bornes["haut"] or 0
 
 
 def collections_publiees():

@@ -1,0 +1,40 @@
+/* NÉVARYS WORKSHOP (E02-I) — W02 Command Center : règles propres à cet écran. Suit nw-ecrans.css, qui porte le commun. */
+
+/* Listes déroulantes de lien (période, mesure) */
+.nw-periode{position:absolute;top:69px;inset-inline-end:33px;width:221px}
+.nw-periode summary{min-height:45px;padding:0 18px;font-size:.875rem;font-weight:600}
+
+/* Panneaux d'écran */
+.nw-autres{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.nw .nw-autres .nw-action{min-height:44px}
+.nw-lignes--colonnes{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.nw-ecran .nw-a-traiter{margin-top:22px}
+
+/* W02 Command Center */
+.nw-scene--globe{top:-22px;right:226px;width:578px;height:189px;background-image:url("../v3/w02-globe.webp");mask-image:linear-gradient(90deg,transparent,currentColor 22%,currentColor 84%,transparent)}
+.nw-w02 .nw-grille{grid-template-columns:660fr 358fr 285fr}
+.nw-w02 .nw-kpis{grid-column:1/-1}
+.nw-w02 :is(.nw-performance,.nw-repartition,.nw-actions){height:267px}
+.nw-w02 :is(.nw-recentes,.nw-tendances){min-height:253px}
+.nw-w02 .nw-performance{--nv-courbe-h:138px}
+.nw-w02 .nw-bas{grid-column:1/-1;display:grid;grid-template-columns:780fr 534fr;gap:14px}
+.nw-w02 .nw-tendances{padding-inline-end:118px;background:url("../v3/w02-cristal.webp") 100% 100%/122px auto no-repeat padding-box,linear-gradient(165deg,var(--nv-panel-from),var(--nv-panel-to)) padding-box,linear-gradient(180deg,var(--nv-panel-line-from),var(--nv-panel-line-to)) border-box}
+.nw-w02 .nw-recentes .nv-table{--ligne:var(--rang,40px)}
+@media (max-width:1280px){
+.nw-w02 .nw-grille{grid-template-columns:3fr 2fr}
+.nw-w02 :is(.nw-recentes,.nw-tendances){grid-column:1/-1}
+.nw-w02 .nw-actions{grid-column:1/-1;height:auto}
+.nw-w02 .nw-actions nav{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.nw-w02 :is(.nw-performance,.nw-repartition){height:auto;min-height:267px}
+}
+@media (max-width:1100px){
+.nw-periode{position:relative;inset:auto;width:fit-content;min-width:200px;margin:0 0 16px}
+.nw-w02 .nw-bas{grid-template:none/minmax(0,1fr)}
+}
+@media (max-width:760px){
+.nw-w02 .nw-grille{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+.nw-w02 .nw-tendances{padding-inline-end:18px;background-size:0,auto,auto}
+}
+.nw-ecran .liste-courte{overflow-wrap:anywhere}

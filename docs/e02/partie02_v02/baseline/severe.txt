@@ -1,0 +1,26 @@
+B01 lcp=3028 [2896,3100] cls=0.0037 tbt=0 [0,0] fcp=2172 total=263.6 nv4-hero__portrait
+B02 lcp=2948 [2892,3016] cls=0.0003 tbt=13 [9,50] fcp=2176 total=144.6 nb-ouverture__portrait
+B03 lcp=3220 [3196,3292] cls=0.0106 tbt=0 [0,0] fcp=2144 total=149.3 IMG
+B04 lcp=2120 [2092,2188] cls=0.001 tbt=0 [0,0] fcp=2120 total=126.6 aide
+B05 lcp=2324 [2304,2388] cls=0.0133 tbt=0 [0,0] fcp=2148 total=139.8 nb-ouverture__portrait
+B06 lcp=2140 [2096,2172] cls=0.0021 tbt=0 [0,0] fcp=2140 total=129.5 P
+B07 lcp=2904 [2892,2940] cls=0.0018 tbt=58 [44,64] fcp=2316 total=144.6 nb-ouverture__portrait
+B08 lcp=2948 [2892,3016] cls=0.0003 tbt=13 [9,50] fcp=2176 total=144.6 nb-ouverture__portrait
+B09 lcp=2948 [2892,3016] cls=0.0003 tbt=13 [9,50] fcp=2176 total=144.6 nb-ouverture__portrait
+B10 lcp=2904 [2892,2940] cls=0.0018 tbt=58 [44,64] fcp=2316 total=144.6 nb-ouverture__portrait
+A01 lcp=3524 [3432,3612] cls=0 tbt=0 [0,0] fcp=2096 total=141.7 na-pub__visuel
+A02 lcp=2088 [2016,2104] cls=0.0008 tbt=0 [0,0] fcp=2088 total=104.4 nv-ouverture na-ouverture
+A03 lcp=2024 [1980,2116] cls=0.0082 tbt=0 [0,0] fcp=2024 total=109.7 nv-chapo na-chapo
+A04 lcp=2016 [2000,2020] cls=0.0092 tbt=0 [0,0] fcp=2016 total=108.6 nv-ouverture na-ouverture
+A05 lcp=2000 [1960,2112] cls=0.0309 tbt=0 [0,0] fcp=2000 total=102.5 nv-ouverture na-ouverture
+A06 lcp=2336 [2200,2424] cls=0.0086 tbt=0 [0,0] fcp=2236 total=129.4 nw-scene nw-scene--a06
+W01 lcp=3392 [3276,3396] cls=0.0051 tbt=0 [0,0] fcp=1940 total=118.3 nw-gw__visuel
+W02 lcp=2832 [2804,2860] cls=0.0085 tbt=0 [0,0] fcp=2040 total=128 nw-scene nw-scene--globe
+W03 lcp=2832 [2812,2836] cls=0.0216 tbt=0 [0,0] fcp=2252 total=126.1 nw-scene nw-scene--atelier
+W04 lcp=2716 [2712,2728] cls=0.0088 tbt=0 [0,0] fcp=1996 total=123.4 nw-scene nw-scene--entrepot
+W05 lcp=2588 [2588,2604] cls=0.0085 tbt=0 [0,0] fcp=2088 total=121.6 nw-scene nw-scene--quai
+W06 lcp=3264 [3212,3296] cls=0.0085 tbt=0 [0,0] fcp=1980 total=122 nw-scene nw-scene--studio
+W07 lcp=2600 [2580,2716] cls=0.0097 tbt=0 [0,0] fcp=2028 total=129.1 nw-scene nw-scene--finance
+W08 lcp=2428 [2416,2440] cls=0.0082 tbt=0 [0,0] fcp=2160 total=120.4 nw-scene nw-scene--bouclier
+bilan severe : 14/24 écrans dans tous les budgets
+rc=0

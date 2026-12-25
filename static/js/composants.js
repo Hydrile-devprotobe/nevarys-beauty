@@ -4,8 +4,6 @@
 //   T008/T009 panneau : [data-panneau="id"] ouvre l'élément #id en panneau latéral (large) ou feuille du bas (étroit) ;
 //   T019 infobulles : purement CSS (.infobulle), accessibles au clavier (focus) et aux lecteurs d'écran (role=tooltip).
 (() => {
-  const reduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.body.dataset.animations === "reduites";
-
   // --- Toasts ---------------------------------------------------------------------------------------------
   const toasts = () => {
     const liste = document.querySelector("ul.messages");
@@ -20,7 +18,17 @@
       fermer.addEventListener("click", () => li.remove());
       li.append(fermer);
       if (!li.classList.contains("avis--erreur")) {
-        setTimeout(() => { li.classList.add("toast-sortie"); setTimeout(() => li.remove(), reduit() ? 0 : 220); }, 6000 + i * 800);
+        // Le délai ne court que si la notification est réellement lisible : onglet visible, ni survol ni focus.
+        let reste = 6000 + i * 800;
+        const horloge = setInterval(() => {
+          if (!li.isConnected) { clearInterval(horloge); return; }
+          if (document.hidden || li.matches(":hover, :focus-within")) return;
+          reste -= 200;
+          if (reste > 0) return;
+          clearInterval(horloge);
+          li.classList.add("toast-sortie");
+          if (li.getAnimations().length) li.addEventListener("animationend", () => li.remove(), { once: true }); else li.remove();
+        }, 200);
       }
     });
   };
@@ -65,6 +73,40 @@
     });
   };
 
-  const demarrer = () => { toasts(); squelettes(); panneaux(); };
+  /* Mot de passe : bouton « afficher », ajouté seulement si le script tourne ; le champ reste masqué par défaut. */
+  const secrets = () => {
+    document.querySelectorAll("[data-nv-voir]").forEach((bloc) => {
+      const champ = bloc.querySelector("input");
+      const bouton = document.createElement("button");
+      const ns = document.querySelector("svg").namespaceURI;
+      const icone = document.createElementNS(ns, "svg"), trace = document.createElementNS(ns, "use");
+      icone.setAttribute("class", "ico-nv"); icone.setAttribute("aria-hidden", "true"); trace.setAttribute("href", "#i-oeil");
+      icone.append(trace);
+      bouton.type = "button"; bouton.className = "nv-secret__voir";
+      bouton.setAttribute("aria-label", bloc.dataset.nvVoir); bouton.setAttribute("aria-pressed", "false");
+      bouton.append(icone); bloc.append(bouton);
+      bouton.addEventListener("click", () => {
+        const visible = champ.type === "password";
+        champ.type = visible ? "text" : "password";
+        bouton.setAttribute("aria-pressed", String(visible));
+      });
+    });
+  };
+
+  /* Listes et aides repliables [data-fermeture] : Échap ou un clic ailleurs les referme. */
+  const fermetures = () => {
+    const ouverts = () => document.querySelectorAll("details[data-fermeture][open]");
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      ouverts().forEach((d) => {
+        const dedans = d.contains(document.activeElement);
+        d.open = false;
+        if (dedans) d.querySelector("summary").focus();
+      });
+    });
+    document.addEventListener("click", (e) => ouverts().forEach((d) => { if (!d.contains(e.target)) d.open = false; }));
+  };
+
+  const demarrer = () => { toasts(); squelettes(); panneaux(); secrets(); fermetures(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();
 })();

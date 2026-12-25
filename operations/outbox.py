@@ -14,6 +14,23 @@ from .models import OutboxMessage, StatutMessage
 journal = logging.getLogger("nevarys.outbox")
 ESSAIS_MAX = 5
 
+# E02-N (R-115) : la file ne connaît aucune application. Chacune inscrit, dans son AppConfig.ready(), la fabrique de
+# contexte de ses messages ; l'ordre ci-dessous départage un message qui porterait plusieurs clés.
+CLES_CONTEXTE = ("invitation", "alerte", "abonnement", "client", "demande")
+_fabriques = {}
+_suites = []
+
+
+def inscrire_contexte(cle, fabrique):
+    """`cle` : clé du contexte qui désigne l'application ; None : fabrique par défaut (commandes)."""
+    _fabriques[cle] = fabrique
+
+
+def apres_mise_en_file(traitement):
+    """Traitement facultatif appelé après chaque nouvelle intention (notification dans le compte)."""
+    if traitement not in _suites:
+        _suites.append(traitement)
+
 
 def mettre_en_file(type_message, cle_dedup, destinataire, **contexte):
     """Crée l'intention une seule fois (clé unique). Retourne True si créée.
@@ -32,28 +49,16 @@ def mettre_en_file(type_message, cle_dedup, destinataire, **contexte):
             )
     except IntegrityError:
         return False  # intention déjà enregistrée
-    try:  # notification dans le compte du client : un échec ne doit jamais bloquer l'événement métier
-        from messaging.services import notifier_depuis_outbox
-
-        notifier_depuis_outbox(type_message, destinataire, cle_dedup)
-    except Exception:  # noqa: BLE001
-        journal.exception("notification interne non créée pour %s", cle_dedup)
+    for traitement in _suites:
+        try:  # notification dans le compte du client : un échec ne doit jamais bloquer l'événement métier
+            traitement(type_message, destinataire, cle_dedup)
+        except Exception:  # noqa: BLE001
+            journal.exception("notification interne non créée pour %s", cle_dedup)
     return True
 
 
 def _rendre(message):
-    if "invitation" in message.contexte:
-        from accounts.messages import contexte_message
-    elif "alerte" in message.contexte:
-        from reservations.canal_alertes import contexte_message
-    elif "abonnement" in message.contexte:
-        from boxes.messages import contexte_message
-    elif "client" in message.contexte:
-        from customers.messages import contexte_message
-    elif "demande" in message.contexte:
-        from reservations.messages import contexte_message
-    else:
-        from orders.messages import contexte_message  # import tardif : évite une dépendance circulaire
+    contexte_message = _fabriques[next((c for c in CLES_CONTEXTE if c in message.contexte), None)]
 
     contexte = contexte_message(message)
     sujet = render_to_string(f"emails/{message.type}_sujet.txt", contexte).strip()

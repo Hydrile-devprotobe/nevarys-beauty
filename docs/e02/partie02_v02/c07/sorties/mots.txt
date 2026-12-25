@@ -1,0 +1,9 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:15 UTC, Chromium sans affichage, serveur local, données fictives
+$ timeout 900 node scripts/e02/visuel/mots.js 320,360,390,768,1024,1280,1440,1536,1650,1672 A01 A02 A03 A04 A05 A06 B01 B02 B03 B04 B05 B06 B07 B08 B09 B10 W01 W02 W03 W04 W05 W06 W07 W08
+A06 320 2 example (TD), 237699200013 (TD)
+A06 360 1 com (TD)
+A06 390 1 com (TD)
+W08 320 6 nevarys (SMALL), nevarys (TD)
+W08 390 3 test (TD)
+mots coupés : 13
+rc=0

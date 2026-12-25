@@ -1,0 +1,790 @@
+﻿ecosysteme;paquet;version;licence;source
+mobile;2g;1.0.1;MIT;
+mobile;@babel/code-frame;7.29.7;MIT;
+mobile;@babel/compat-data;7.29.7;MIT;
+mobile;@babel/core;7.29.13;MIT;
+mobile;@babel/generator;7.29.15;MIT;
+mobile;@babel/helper-annotate-as-pure;7.29.7;MIT;
+mobile;@babel/helper-compilation-targets;7.29.13;MIT;
+mobile;@babel/helper-create-class-features-plugin;7.29.13;MIT;
+mobile;@babel/helper-create-regexp-features-plugin;7.29.14;MIT;
+mobile;@babel/helper-define-polyfill-provider;0.6.8;MIT;
+mobile;@babel/helper-globals;7.29.7;MIT;
+mobile;@babel/helper-member-expression-to-functions;7.29.14;MIT;
+mobile;@babel/helper-module-imports;7.29.7;MIT;
+mobile;@babel/helper-module-transforms;7.29.14;MIT;
+mobile;@babel/helper-optimise-call-expression;7.29.7;MIT;
+mobile;@babel/helper-plugin-utils;7.29.7;MIT;
+mobile;@babel/helper-remap-async-to-generator;7.29.7;MIT;
+mobile;@babel/helper-replace-supers;7.29.7;MIT;
+mobile;@babel/helper-skip-transparent-expression-wrappers;7.29.13;MIT;
+mobile;@babel/helper-string-parser;7.29.15;MIT;
+mobile;@babel/helper-validator-identifier;7.29.7;MIT;
+mobile;@babel/helper-validator-option;7.29.7;MIT;
+mobile;@babel/helper-wrap-function;7.29.15;MIT;
+mobile;@babel/helpers;7.29.15;MIT;
+mobile;@babel/parser;7.29.15;MIT;
+mobile;@babel/plugin-proposal-decorators;7.29.7;MIT;
+mobile;@babel/plugin-proposal-export-default-from;7.29.15;MIT;
+mobile;@babel/plugin-syntax-decorators;7.29.7;MIT;
+mobile;@babel/plugin-syntax-dynamic-import;7.8.3;MIT;
+mobile;@babel/plugin-syntax-export-default-from;7.29.7;MIT;
+mobile;@babel/plugin-syntax-flow;7.29.7;MIT;
+mobile;@babel/plugin-syntax-jsx;7.29.7;MIT;
+mobile;@babel/plugin-syntax-nullish-coalescing-operator;7.8.3;MIT;
+mobile;@babel/plugin-syntax-optional-chaining;7.8.3;MIT;
+mobile;@babel/plugin-syntax-typescript;7.29.7;MIT;
+mobile;@babel/plugin-transform-async-generator-functions;7.29.7;MIT;
+mobile;@babel/plugin-transform-async-to-generator;7.29.7;MIT;
+mobile;@babel/plugin-transform-block-scoping;7.29.15;MIT;
+mobile;@babel/plugin-transform-class-properties;7.29.7;MIT;
+mobile;@babel/plugin-transform-class-static-block;7.29.14;MIT;
+mobile;@babel/plugin-transform-classes;7.29.11;MIT;
+mobile;@babel/plugin-transform-destructuring;7.29.13;MIT;
+mobile;@babel/plugin-transform-export-namespace-from;7.29.15;MIT;
+mobile;@babel/plugin-transform-flow-strip-types;7.29.7;MIT;
+mobile;@babel/plugin-transform-for-of;7.29.15;MIT;
+mobile;@babel/plugin-transform-logical-assignment-operators;7.29.7;MIT;
+mobile;@babel/plugin-transform-modules-commonjs;7.29.14;MIT;
+mobile;@babel/plugin-transform-named-capturing-groups-regex;7.29.7;MIT;
+mobile;@babel/plugin-transform-nullish-coalescing-operator;7.29.7;MIT;
+mobile;@babel/plugin-transform-object-rest-spread;7.29.7;MIT;
+mobile;@babel/plugin-transform-optional-catch-binding;7.29.7;MIT;
+mobile;@babel/plugin-transform-optional-chaining;7.29.7;MIT;
+mobile;@babel/plugin-transform-parameters;7.29.7;MIT;
+mobile;@babel/plugin-transform-private-methods;7.29.7;MIT;
+mobile;@babel/plugin-transform-private-property-in-object;7.29.7;MIT;
+mobile;@babel/plugin-transform-react-display-name;7.29.7;MIT;
+mobile;@babel/plugin-transform-react-jsx;7.29.7;MIT;
+mobile;@babel/plugin-transform-react-jsx-development;7.29.7;MIT;
+mobile;@babel/plugin-transform-react-pure-annotations;7.29.7;MIT;
+mobile;@babel/plugin-transform-runtime;7.29.7;MIT;
+mobile;@babel/plugin-transform-typescript;7.29.15;MIT;
+mobile;@babel/plugin-transform-unicode-regex;7.29.7;MIT;
+mobile;@babel/preset-typescript;7.29.7;MIT;
+mobile;@babel/runtime;7.29.15;MIT;
+mobile;@babel/template;7.29.7;MIT;
+mobile;@babel/traverse;7.29.15;MIT;
+mobile;@babel/types;7.29.15;MIT;
+mobile;@expo-google-fonts/manrope;0.4.3;MIT AND OFL-1.1;
+mobile;@expo-google-fonts/playfair-display;0.4.2;MIT AND OFL-1.1;
+mobile;@expo/cli;57.0.35;MIT;
+mobile;@expo/code-signing-certificates;0.0.6;MIT;
+mobile;@expo/config;57.0.12;MIT;
+mobile;@expo/config-plugins;57.0.13;MIT;
+mobile;@expo/config-types;57.0.2;MIT;
+mobile;@expo/devcert;1.2.2;MIT;
+mobile;@expo/devtools;57.0.1;MIT;
+mobile;@expo/dom-webview;57.0.1;MIT;
+mobile;@expo/env;2.4.4;MIT;
+mobile;@expo/env;2.6.0;MIT;
+mobile;@expo/expo-modules-macros-plugin;0.6.1;MIT;
+mobile;@expo/fingerprint;0.20.17;MIT;
+mobile;@expo/image-utils;0.11.7;MIT;
+mobile;@expo/inline-modules;0.1.10;MIT;
+mobile;@expo/json-file;11.0.1;MIT;
+mobile;@expo/json-file;11.2.1;MIT;
+mobile;@expo/local-build-cache-provider;57.0.10;MIT;
+mobile;@expo/log-box;57.0.5;MIT;
+mobile;@expo/metro;56.0.2;MIT;
+mobile;@expo/metro-config;57.0.14;MIT;
+mobile;@expo/metro-file-map;57.0.5;MIT;
+mobile;@expo/metro-runtime;57.0.18;MIT;
+mobile;@expo/metro-runtime;57.0.19;MIT;
+mobile;@expo/osascript;2.8.1;MIT;
+mobile;@expo/package-manager;1.14.2;MIT;
+mobile;@expo/plist;0.8.2;MIT;
+mobile;@expo/prebuild-config;57.0.21;MIT;
+mobile;@expo/require-utils;57.0.7;MIT;
+mobile;@expo/router-server;57.0.16;MIT;
+mobile;@expo/schema-utils;57.0.3;MIT;
+mobile;@expo/sdk-runtime-versions;1.0.1;MIT;
+mobile;@expo/spawn-async;1.8.0;MIT;
+mobile;@expo/sudo-prompt;9.3.2;MIT;
+mobile;@expo/ws-tunnel;2.1.2;MIT;
+mobile;@expo/xcpretty;4.4.7;MIT;
+mobile;@isaacs/nonrecursive-glob-match;1.1.0;BlueOak-1.0.0;
+mobile;@isaacs/ttlcache;1.4.1;ISC;
+mobile;@jest/schemas;29.6.3;MIT;
+mobile;@jest/types;29.6.3;MIT;
+mobile;@jridgewell/gen-mapping;0.3.13;MIT;
+mobile;@jridgewell/remapping;2.3.5;MIT;
+mobile;@jridgewell/resolve-uri;3.1.3;MIT;
+mobile;@jridgewell/source-map;0.3.11;MIT;
+mobile;@jridgewell/sourcemap-codec;1.6.0;MIT;
+mobile;@jridgewell/trace-mapping;0.3.31;MIT;
+mobile;@react-native-async-storage/async-storage;2.2.0;MIT;
+mobile;@react-native/assets-registry;0.86.3;MIT;
+mobile;@react-native/babel-plugin-codegen;0.86.3;MIT;
+mobile;@react-native/codegen;0.86.3;MIT;
+mobile;@react-native/community-cli-plugin;0.86.3;MIT;
+mobile;@react-native/debugger-frontend;0.86.3;BSD-3-Clause;
+mobile;@react-native/debugger-shell;0.86.3;MIT;
+mobile;@react-native/dev-middleware;0.86.3;MIT;
+mobile;@react-native/gradle-plugin;0.86.3;MIT;
+mobile;@react-native/js-polyfills;0.86.3;MIT;
+mobile;@react-native/normalize-colors;0.74.89;MIT;
+mobile;@react-native/normalize-colors;0.86.3;MIT;
+mobile;@react-native/virtualized-lists;0.86.3;MIT;
+mobile;@react-navigation/bottom-tabs;7.22.0;MIT;
+mobile;@react-navigation/core;7.25.0;MIT;
+mobile;@react-navigation/elements;2.9.46;MIT;
+mobile;@react-navigation/native;7.5.2;MIT;
+mobile;@react-navigation/native-stack;7.21.1;MIT;
+mobile;@react-navigation/routers;7.6.6;MIT;
+mobile;@sinclair/typebox;0.27.12;MIT;
+mobile;@types/istanbul-lib-coverage;2.0.6;MIT;
+mobile;@types/istanbul-lib-report;3.0.3;MIT;
+mobile;@types/istanbul-reports;3.0.4;MIT;
+mobile;@types/node;22.20.5;MIT;
+mobile;@types/react;19.2.18;MIT;
+mobile;@types/yargs;17.0.35;MIT;
+mobile;@types/yargs-parser;21.0.3;MIT;
+mobile;@ungap/structured-clone;1.4.0;ISC;
+mobile;@xmldom/xmldom;0.8.15;MIT;
+mobile;@xmldom/xmldom;0.9.12;MIT;
+mobile;abort-controller;3.0.0;MIT;
+mobile;accepts;1.3.9;MIT;
+mobile;accepts;2.0.0;MIT;
+mobile;acorn;8.19.0;MIT;
+mobile;agent-base;7.1.4;MIT;
+mobile;agent-cli-detector;0.1.8;MIT;
+mobile;anser;1.4.10;MIT;
+mobile;ansi-escapes;4.3.2;MIT;
+mobile;ansi-regex;4.1.1;MIT;
+mobile;ansi-regex;5.0.1;MIT;
+mobile;ansi-styles;3.2.1;MIT;
+mobile;ansi-styles;4.3.0;MIT;
+mobile;ansi-styles;5.2.0;MIT;
+mobile;arg;5.0.2;MIT;
+mobile;argparse;2.0.1;Python-2.0;
+mobile;asap;2.0.6;MIT;
+mobile;babel-plugin-polyfill-corejs2;0.4.17;MIT;
+mobile;babel-plugin-polyfill-corejs3;0.13.0;MIT;
+mobile;babel-plugin-polyfill-regenerator;0.6.8;MIT;
+mobile;babel-plugin-react-compiler;1.0.0;MIT;
+mobile;babel-plugin-react-native-web;0.21.4;MIT;
+mobile;babel-plugin-syntax-hermes-parser;0.36.0;MIT;
+mobile;babel-plugin-transform-flow-enums;0.0.2;MIT;
+mobile;babel-preset-expo;57.0.17;MIT;
+mobile;badgin;1.2.3;MIT;
+mobile;balanced-match;4.0.4;MIT;
+mobile;base64-js;1.5.1;MIT;
+mobile;baseline-browser-mapping;2.11.39;Apache-2.0;
+mobile;big-integer;1.6.52;Unlicense;
+mobile;boolbase;1.0.0;ISC;
+mobile;bplist-creator;0.1.0;MIT;
+mobile;bplist-parser;0.3.1;MIT;
+mobile;brace-expansion;5.0.13;MIT;
+mobile;braces;3.0.3;MIT;
+mobile;browserslist;4.29.6;MIT;
+mobile;bser;2.1.2;MIT;
+mobile;buffer-from;1.1.2;MIT;
+mobile;bytes;3.1.2;MIT;
+mobile;camelcase;6.3.0;MIT;
+mobile;caniuse-lite;1.0.30001826;CC-BY-4.0;
+mobile;chalk;2.4.2;MIT;
+mobile;chalk;4.1.2;MIT;
+mobile;chrome-launcher;0.15.2;Apache-2.0;
+mobile;chromium-edge-launcher;0.3.0;Apache-2.0;
+mobile;ci-info;2.0.0;MIT;
+mobile;ci-info;3.9.0;MIT;
+mobile;cli-cursor;2.1.0;MIT;
+mobile;cli-spinners;2.9.2;MIT;
+mobile;cliui;8.0.1;ISC;
+mobile;clone;1.0.4;MIT;
+mobile;color;4.2.3;MIT;
+mobile;color-convert;1.9.3;MIT;
+mobile;color-convert;2.0.1;MIT;
+mobile;color-name;1.1.3;MIT;
+mobile;color-name;1.1.4;MIT;
+mobile;color-string;1.9.1;MIT;
+mobile;commander;12.1.0;MIT;
+mobile;commander;2.20.3;MIT;
+mobile;commander;7.2.0;MIT;
+mobile;compressible;2.0.18;MIT;
+mobile;compression;1.8.2;MIT;
+mobile;connect;3.7.0;MIT;
+mobile;content-type;2.1.0;MIT;
+mobile;convert-source-map;2.0.0;MIT;
+mobile;core-js-compat;3.51.0;MIT;
+mobile;cross-fetch;3.2.0;MIT;
+mobile;cross-spawn;7.1.2;MIT;
+mobile;css-in-js-utils;3.1.0;MIT;
+mobile;css-select;5.2.2;BSD-2-Clause;
+mobile;css-tree;1.1.3;MIT;
+mobile;css-what;8.1.0;BSD-2-Clause;
+mobile;csstype;3.2.4;MIT;
+mobile;debug;2.6.9;MIT;
+mobile;debug;3.2.7;MIT;
+mobile;debug;4.4.3;MIT;
+mobile;defaults;1.0.4;MIT;
+mobile;depd;2.0.0;MIT;
+mobile;destroy;1.2.0;MIT;
+mobile;detect-libc;2.1.2;Apache-2.0;
+mobile;dnssd-advertise;1.1.6;MIT;
+mobile;dom-serializer;3.2.0;MIT;
+mobile;domelementtype;2.3.0;BSD-2-Clause;
+mobile;domelementtype;3.0.0;BSD-2-Clause;
+mobile;domhandler;5.0.3;BSD-2-Clause;
+mobile;domhandler;6.0.1;BSD-2-Clause;
+mobile;domutils;4.1.2;BSD-2-Clause;
+mobile;ee-first;1.1.1;MIT;
+mobile;electron-to-chromium;1.5.492;ISC;
+mobile;emoji-regex;8.0.0;MIT;
+mobile;encodeurl;1.0.4;MIT;
+mobile;encodeurl;2.0.3;MIT;
+mobile;entities;9.0.0;BSD-2-Clause;
+mobile;error-stack-parser;2.1.4;MIT;
+mobile;es-errors;1.3.0;MIT;
+mobile;escalade;3.2.0;MIT;
+mobile;escape-html;1.0.3;MIT;
+mobile;escape-string-regexp;1.0.5;MIT;
+mobile;escape-string-regexp;4.0.0;MIT;
+mobile;etag;1.8.1;MIT;
+mobile;event-target-shim;5.0.1;MIT;
+mobile;expo;57.0.34;MIT;
+mobile;expo-application;57.0.3;MIT;
+mobile;expo-asset;57.0.22;MIT;
+mobile;expo-clipboard;57.0.2;MIT;
+mobile;expo-constants;57.0.25;MIT;
+mobile;expo-crypto;57.0.4;MIT;
+mobile;expo-file-system;57.0.7;MIT;
+mobile;expo-font;57.0.4;MIT;
+mobile;expo-haptics;57.0.3;MIT;
+mobile;expo-keep-awake;57.0.2;MIT;
+mobile;expo-linking;57.0.14;MIT;
+mobile;expo-modules-autolinking;57.0.18;MIT;
+mobile;expo-modules-core;57.0.26;MIT;
+mobile;expo-modules-jsi;57.1.3;MIT;
+mobile;expo-network;57.0.3;MIT;
+mobile;expo-notifications;57.0.26;MIT;
+mobile;expo-secure-store;57.0.4;MIT;
+mobile;expo-server;57.0.3;MIT;
+mobile;expo-sharing;57.0.27;MIT;
+mobile;expo-splash-screen;57.0.11;MIT;
+mobile;expo-status-bar;57.0.1;MIT;
+mobile;expo-web-browser;57.0.3;MIT;
+mobile;exponential-backoff;3.1.3;Apache-2.0;
+mobile;fast-deep-equal;3.1.3;MIT;
+mobile;fb-dotslash;0.5.8;(MIT OR Apache-2.0);
+mobile;fb-watchman;2.0.4;MIT;
+mobile;fbjs;3.0.5;MIT;
+mobile;fbjs-css-vars;1.0.2;MIT;
+mobile;fdir;6.5.0;MIT;
+mobile;fetch-nodeshim;0.4.12;MIT;
+mobile;fill-range;7.1.1;MIT;
+mobile;finalhandler;1.1.2;MIT;
+mobile;flow-enums-runtime;0.0.6;MIT;
+mobile;fontfaceobserver;2.3.0;BSD-2-Clause;
+mobile;fresh;0.5.2;MIT;
+mobile;function-bind;1.1.2;MIT;
+mobile;gensync;1.0.0-beta.2;MIT;
+mobile;get-caller-file;2.0.5;ISC;
+mobile;getenv;2.0.0;MIT;
+mobile;glob;14.0.6;BlueOak-1.0.0;
+mobile;graceful-fs;4.2.12;BlueOak-1.0.0;
+mobile;has-flag;3.0.0;MIT;
+mobile;has-flag;4.0.0;MIT;
+mobile;hasown;2.0.4;MIT;
+mobile;hermes-compiler;250829098.0.17;MIT;
+mobile;hermes-estree;0.35.0;MIT;
+mobile;hermes-estree;0.36.0;MIT;
+mobile;hermes-estree;0.36.1;MIT;
+mobile;hermes-parser;0.35.0;MIT;
+mobile;hermes-parser;0.36.0;MIT;
+mobile;hermes-parser;0.36.1;MIT;
+mobile;hosted-git-info;7.0.2;ISC;
+mobile;http-errors;2.0.1;MIT;
+mobile;https-proxy-agent;7.0.6;MIT;
+mobile;hyphenate-style-name;1.1.0;BSD-3-Clause;
+mobile;ignore;5.3.2;MIT;
+mobile;inherits;2.0.4;ISC;
+mobile;inline-style-prefixer;7.0.1;MIT;
+mobile;invariant;2.2.4;MIT;
+mobile;is-arrayish;0.3.4;MIT;
+mobile;is-core-module;2.18.0;MIT;
+mobile;is-docker;2.2.1;MIT;
+mobile;is-fullwidth-code-point;3.0.0;MIT;
+mobile;is-number;7.0.0;MIT;
+mobile;is-plain-obj;2.1.0;MIT;
+mobile;is-wsl;2.2.0;MIT;
+mobile;isexe;2.0.0;ISC;
+mobile;jest-get-type;29.6.3;MIT;
+mobile;jest-util;29.7.0;MIT;
+mobile;jest-validate;29.7.0;MIT;
+mobile;jest-worker;29.7.0;MIT;
+mobile;jimp-compact;0.16.1;MIT;
+mobile;js-tokens;4.0.0;MIT;
+mobile;js-yaml;4.3.3;MIT;
+mobile;jsc-safe-url;0.2.4;0BSD;
+mobile;jsesc;3.1.0;MIT;
+mobile;json5;2.2.3;MIT;
+mobile;kleur;3.0.3;MIT;
+mobile;lan-network;0.2.1;MIT;
+mobile;leven;3.1.0;MIT;
+mobile;lighthouse-logger;1.4.2;Apache-2.0;
+mobile;lightningcss;1.33.0;MPL-2.0;
+mobile;lightningcss-android-arm64;1.33.0;MPL-2.0;
+mobile;lightningcss-darwin-arm64;1.33.0;MPL-2.0;
+mobile;lightningcss-darwin-x64;1.33.0;MPL-2.0;
+mobile;lightningcss-freebsd-x64;1.33.0;MPL-2.0;
+mobile;lightningcss-linux-arm-gnueabihf;1.33.0;MPL-2.0;
+mobile;lightningcss-linux-arm64-gnu;1.33.0;MPL-2.0;
+mobile;lightningcss-linux-arm64-musl;1.33.0;MPL-2.0;
+mobile;lightningcss-linux-x64-gnu;1.33.0;MPL-2.0;
+mobile;lightningcss-linux-x64-musl;1.33.0;MPL-2.0;
+mobile;lightningcss-win32-arm64-msvc;1.33.0;MPL-2.0;
+mobile;lightningcss-win32-x64-msvc;1.33.0;MPL-2.0;
+mobile;lodash.debounce;4.0.8;MIT;
+mobile;lodash.throttle;4.1.1;MIT;
+mobile;log-symbols;2.2.0;MIT;
+mobile;loose-envify;1.4.0;MIT;
+mobile;lru-cache;10.4.3;ISC;
+mobile;lru-cache;11.5.3;BlueOak-1.0.0;
+mobile;lru-cache;5.1.1;ISC;
+mobile;makeerror;1.0.12;BSD-3-Clause;
+mobile;marky;1.3.0;Apache-2.0;
+mobile;mdn-data;2.0.14;CC0-1.0;
+mobile;memoize-one;5.2.1;MIT;
+mobile;memoize-one;6.0.0;MIT;
+mobile;merge-options;3.0.4;MIT;
+mobile;merge-stream;2.0.0;MIT;
+mobile;metro;0.84.5;MIT;
+mobile;metro-babel-transformer;0.84.5;MIT;
+mobile;metro-cache;0.84.5;MIT;
+mobile;metro-cache-key;0.84.5;MIT;
+mobile;metro-config;0.84.5;MIT;
+mobile;metro-core;0.84.5;MIT;
+mobile;metro-file-map;0.84.5;MIT;
+mobile;metro-minify-terser;0.84.5;MIT;
+mobile;metro-resolver;0.84.5;MIT;
+mobile;metro-runtime;0.84.5;MIT;
+mobile;metro-source-map;0.84.5;MIT;
+mobile;metro-symbolicate;0.84.5;MIT;
+mobile;metro-transform-plugins;0.84.5;MIT;
+mobile;metro-transform-worker;0.84.5;MIT;
+mobile;micromatch;4.0.8;MIT;
+mobile;mime;1.6.0;MIT;
+mobile;mime-db;1.52.0;MIT;
+mobile;mime-db;1.54.0;MIT;
+mobile;mime-types;2.1.35;MIT;
+mobile;mime-types;3.0.2;MIT;
+mobile;mimic-fn;1.2.0;MIT;
+mobile;minimatch;11.0.13;BlueOak-1.0.0;
+mobile;minipass;7.1.3;BlueOak-1.0.0;
+mobile;mkdirp;1.0.4;MIT;
+mobile;ms;2.0.0;MIT;
+mobile;ms;2.1.3;MIT;
+mobile;multitars;1.0.6;MIT;
+mobile;nanoid;3.3.20;MIT;
+mobile;negotiator;0.6.5;MIT;
+mobile;negotiator;1.1.0;MIT;
+mobile;node-fetch;2.7.0;MIT;
+mobile;node-forge;1.4.5;(BSD-3-Clause OR GPL-2.0);
+mobile;node-int64;0.4.0;MIT;
+mobile;node-releases;2.0.65;MIT;
+mobile;npm-package-arg;11.0.3;ISC;
+mobile;nth-check;2.1.1;BSD-2-Clause;
+mobile;nullthrows;1.1.1;MIT;
+mobile;ob1;0.84.5;MIT;
+mobile;object-assign;4.1.1;MIT;
+mobile;on-finished;2.3.0;MIT;
+mobile;on-finished;2.4.2;MIT;
+mobile;on-headers;1.1.0;MIT;
+mobile;onetime;2.0.1;MIT;
+mobile;open;7.4.2;MIT;
+mobile;ora;3.4.0;MIT;
+mobile;parse-png;2.1.0;MIT;
+mobile;parseurl;1.3.3;MIT;
+mobile;path-key;3.1.1;MIT;
+mobile;path-parse;1.0.7;MIT;
+mobile;path-scurry;3.0.0;BlueOak-1.0.0;
+mobile;picocolors;1.1.1;ISC;
+mobile;picomatch;2.3.2;MIT;
+mobile;picomatch;4.0.7;MIT;
+mobile;plist;5.2.2;MIT;
+mobile;pngjs;3.4.0;MIT;
+mobile;postcss;8.5.35;MIT;
+mobile;postcss-value-parser;4.2.0;MIT;
+mobile;pretty-format;29.7.0;MIT;
+mobile;proc-log;4.2.0;ISC;
+mobile;progress;2.0.3;MIT;
+mobile;promise;7.3.1;MIT;
+mobile;promise;8.3.0;MIT;
+mobile;prompts;2.4.2;MIT;
+mobile;range-parser;1.2.1;MIT;
+mobile;react;19.2.3;MIT;
+mobile;react-devtools-core;6.1.5;MIT;
+mobile;react-dom;19.2.3;MIT;
+mobile;react-freeze;1.0.4;MIT;
+mobile;react-is;18.3.1;MIT;
+mobile;react-is;19.3.1;MIT;
+mobile;react-native;0.86.3;MIT;
+mobile;react-native-safe-area-context;5.7.0;MIT;
+mobile;react-native-screens;4.26.2;MIT;
+mobile;react-native-svg;15.15.4;MIT;
+mobile;react-native-web;0.21.4;MIT;
+mobile;react-refresh;0.14.2;MIT;
+mobile;regenerate;1.5.0;MIT;
+mobile;regenerate-unicode-properties;10.3.0;MIT;
+mobile;regenerator-runtime;0.13.11;MIT;
+mobile;regexpu-core;6.5.4;MIT;
+mobile;regjsgen;0.8.0;MIT;
+mobile;regjsparser;0.14.1;BSD-2-Clause;
+mobile;require-directory;2.1.1;MIT;
+mobile;resolve;1.22.14;MIT;
+mobile;resolve-from;5.0.0;MIT;
+mobile;resolve-workspace-root;2.0.1;MIT;
+mobile;restore-cursor;2.0.0;MIT;
+mobile;safe-buffer;5.2.1;MIT;
+mobile;sandbox-cli-detector;0.2.0;MIT;
+mobile;sax;1.6.1;BlueOak-1.0.0;
+mobile;scheduler;0.27.0;MIT;
+mobile;semver;6.3.2;ISC;
+mobile;semver;7.8.6;ISC;
+mobile;send;0.19.2;MIT;
+mobile;serialize-error;2.1.0;MIT;
+mobile;serve-static;1.16.3;MIT;
+mobile;setimmediate;1.0.5;MIT;
+mobile;setprototypeof;1.2.0;ISC;
+mobile;sf-symbols-typescript;2.2.0;MIT;
+mobile;shebang-command;2.0.0;MIT;
+mobile;shebang-regex;3.0.0;MIT;
+mobile;shell-quote;1.12.0;MIT;
+mobile;signal-exit;3.0.7;ISC;
+mobile;simple-plist;1.3.1;MIT;
+mobile;simple-swizzle;0.2.4;MIT;
+mobile;sisteransi;1.0.5;MIT;
+mobile;slugify;1.6.9;MIT;
+mobile;source-map;0.5.7;BSD-3-Clause;
+mobile;source-map;0.6.1;BSD-3-Clause;
+mobile;source-map-js;1.3.0;BSD-3-Clause;
+mobile;source-map-support;0.5.21;MIT;
+mobile;stackframe;1.3.4;MIT;
+mobile;stacktrace-parser;0.1.11;MIT;
+mobile;standard-navigation;0.0.9;MIT;
+mobile;statuses;1.5.0;MIT;
+mobile;statuses;2.0.2;MIT;
+mobile;stream-buffers;2.2.0;Unlicense;
+mobile;string-width;4.2.3;MIT;
+mobile;strip-ansi;5.2.0;MIT;
+mobile;strip-ansi;6.0.1;MIT;
+mobile;structured-headers;0.4.1;MIT;
+mobile;styleq;0.1.3;MIT;
+mobile;supports-color;5.5.0;MIT;
+mobile;supports-color;7.2.0;MIT;
+mobile;supports-color;8.1.1;MIT;
+mobile;supports-hyperlinks;2.3.0;MIT;
+mobile;supports-preserve-symlinks-flag;1.0.0;MIT;
+mobile;terminal-link;2.1.1;MIT;
+mobile;terser;5.51.4;BSD-2-Clause;
+mobile;throat;5.0.0;MIT;
+mobile;tinyglobby;0.2.17;MIT;
+mobile;tmpl;1.0.5;BSD-3-Clause;
+mobile;to-regex-range;5.0.1;MIT;
+mobile;toidentifier;1.0.1;MIT;
+mobile;toqr;0.1.1;MIT;
+mobile;tr46;0.0.3;MIT;
+mobile;type-fest;0.21.3;(MIT OR CC0-1.0);
+mobile;type-fest;0.7.1;(MIT OR CC0-1.0);
+mobile;typescript;6.0.3;Apache-2.0;
+mobile;ua-parser-js;1.0.41;MIT;
+mobile;undici-types;6.21.0;MIT;
+mobile;unicode-canonical-property-names-ecmascript;2.0.1;MIT;
+mobile;unicode-match-property-ecmascript;2.0.0;MIT;
+mobile;unicode-match-property-value-ecmascript;2.2.1;MIT;
+mobile;unicode-property-aliases-ecmascript;2.2.0;MIT;
+mobile;unpipe;1.0.0;MIT;
+mobile;update-browserslist-db;1.4.0;MIT;
+mobile;use-latest-callback;0.2.6;MIT;
+mobile;use-sync-external-store;1.7.0;MIT;
+mobile;utils-merge;1.0.1;MIT;
+mobile;validate-npm-package-name;5.0.1;ISC;
+mobile;vary;1.1.2;MIT;
+mobile;vlq;1.0.1;MIT;
+mobile;walker;1.0.8;Apache-2.0;
+mobile;warn-once;0.1.1;MIT;
+mobile;wcwidth;1.0.1;MIT;
+mobile;webidl-conversions;3.0.1;BSD-2-Clause;
+mobile;whatwg-fetch;3.6.20;MIT;
+mobile;whatwg-url;5.0.0;MIT;
+mobile;whatwg-url-minimum;0.1.2;MIT;
+mobile;which;2.0.2;ISC;
+mobile;wrap-ansi;7.0.0;MIT;
+mobile;ws;7.5.14;MIT;
+mobile;ws;8.23.2;MIT;
+mobile;xcode;4.0.0;Apache-2.0;
+mobile;xml2js;0.6.0;MIT;
+mobile;xmlbuilder;11.0.1;MIT;
+mobile;xmlbuilder;15.1.1;MIT;
+mobile;y18n;5.0.8;ISC;
+mobile;yallist;3.1.1;ISC;
+mobile;yaml;2.9.1;ISC;
+mobile;yargs;17.7.3;MIT;
+mobile;yargs-parser;21.1.1;ISC;
+python;asgiref;3.13.0;BSD-3-Clause;
+python;cffi;2.1.1;MIT-0;
+python;colorama;0.4.6;non relevée (paquet non installé sur cette plateforme);
+python;cryptography;51.0.1;Apache-2.0 OR BSD-3-Clause;
+python;django;5.2.20;BSD-3-Clause;
+python;django-axes;9.0.0;MIT License;
+python;django-otp;1.7.5;Unlicense;
+python;fido2;2.3.0;"BSD License; Apache Software License; Mozilla Public License 2.0 (MPL 2.0)";
+python;gunicorn;27.0.1;MIT;
+python;phonenumbers;9.0.44;Apache-2.0;
+python;pillow;13.0.0;MIT-CMU;
+python;psycopg;3.3.11;LGPL-3.0-only;
+python;psycopg-binary;3.3.11;LGPL-3.0-only;
+python;pycparser;3.12;BSD-3-Clause;
+python;qrcode;8.2;"BSD License; Other/Proprietary License";
+python;sqlparse;0.6.1;BSD License;
+python;tzdata;2026.6;non relevée (paquet non installé sur cette plateforme);
+python;whitenoise;6.12.0;MIT;
+go (serveur web Caddy);cel.dev/cel-go;v0.32.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);cel.dev/expr;v0.25.3;Apache-2.0;LICENSE
+go (serveur web Caddy);cloud.google.com/go/auth/oauth2adapt;v0.2.8;Apache-2.0;LICENSE
+go (serveur web Caddy);cloud.google.com/go/auth;v0.23.3;Apache-2.0;LICENSE
+go (serveur web Caddy);cloud.google.com/go/compute/metadata;v0.9.1;Apache-2.0;LICENSE
+go (serveur web Caddy);dario.cat/mergo;v1.0.2;BSD-3-Clause;LICENSE
+go (serveur web Caddy);filippo.io/bigmod;v0.1.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);filippo.io/edwards25519;v1.2.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/AndreasBriese/bbloom;v0.0.0-20190825152654-46b345b51c96;MIT;LICENSE
+go (serveur web Caddy);github.com/BurntSushi/toml;v1.6.0;MIT;COPYING
+go (serveur web Caddy);github.com/DeRuina/timberjack;v1.4.8;MIT;LICENSE
+go (serveur web Caddy);github.com/KimMachineGun/automemlimit;v1.0.0;MIT;LICENSE
+go (serveur web Caddy);github.com/Masterminds/goutils;v1.1.1;Apache-2.0;LICENSE.txt
+go (serveur web Caddy);github.com/Masterminds/semver/v3;v3.5.0;MIT;LICENSE.txt
+go (serveur web Caddy);github.com/Masterminds/sprig/v3;v3.3.0;MIT;LICENSE.txt
+go (serveur web Caddy);github.com/alecthomas/chroma/v2;v2.27.0;MIT;COPYING
+go (serveur web Caddy);github.com/antlr4-go/antlr/v4;v4.13.1;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/aryann/difflib;v0.0.0-20210328193216-ff5ff6dc229b;MIT;LICENSE
+go (serveur web Caddy);github.com/beorn7/perks;v1.0.1;MIT;LICENSE
+go (serveur web Caddy);github.com/bits-and-blooms/bitset;v1.25.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/caddyserver/caddy/v2;v2.11.9;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/caddyserver/certmagic;v0.25.6;Apache-2.0;LICENSE.txt
+go (serveur web Caddy);github.com/caddyserver/zerossl;v0.1.6;MIT;LICENSE
+go (serveur web Caddy);github.com/ccoveille/go-safecast/v2;v2.0.1;MIT;LICENSE
+go (serveur web Caddy);github.com/cenkalti/backoff/v5;v5.0.3;MIT;LICENSE
+go (serveur web Caddy);github.com/cespare/xxhash/v2;v2.3.0;MIT;LICENSE.txt
+go (serveur web Caddy);github.com/cespare/xxhash;v1.1.0;MIT;LICENSE.txt
+go (serveur web Caddy);github.com/chzyer/readline;v1.5.1;MIT;LICENSE
+go (serveur web Caddy);github.com/cloudflare/circl;v1.6.5;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/coreos/go-oidc/v3;v3.21.0;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/cpuguy83/go-md2man/v2;v2.0.7;MIT;LICENSE.md
+go (serveur web Caddy);github.com/dgraph-io/badger/v2;v2.2007.4;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/dgraph-io/badger;v1.6.2;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/dgraph-io/ristretto;v0.2.0;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/dgryski/go-farm;v0.0.0-20240924180020-3414d57e47da;MIT;LICENSE
+go (serveur web Caddy);github.com/dlclark/regexp2/v2;v2.8.0;MIT;LICENSE
+go (serveur web Caddy);github.com/dunglas/go-urlpattern;v1.0.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/dunglas/httpsfv;v1.1.1;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/dustin/go-humanize;v1.1.0;MIT;LICENSE
+go (serveur web Caddy);github.com/felixge/httpsnoop;v1.1.0;MIT;LICENSE.txt
+go (serveur web Caddy);github.com/fxamacker/cbor/v2;v2.9.4;MIT;LICENSE
+go (serveur web Caddy);github.com/go-chi/chi/v5;v5.5.0;MIT;LICENSE
+go (serveur web Caddy);github.com/go-jose/go-jose/v3;v3.0.5;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/go-jose/go-jose/v4;v4.1.6;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/go-logr/logr;v1.4.4;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/go-logr/stdr;v1.2.2;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/go-sql-driver/mysql;v1.10.1;MPL-2.0;LICENSE
+go (serveur web Caddy);github.com/golang/protobuf;v1.5.4;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/golang/snappy;v1.0.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/google/certificate-transparency-go;v1.3.3;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/google/go-tpm;v0.9.8;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/google/go-tspi;v0.3.0;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/google/s2a-go;v0.1.10;Apache-2.0;LICENSE.md
+go (serveur web Caddy);github.com/google/uuid;v1.6.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/googleapis/enterprise-certificate-proxy;v0.3.22;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/googleapis/gax-go/v2;v2.25.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/grpc-ecosystem/grpc-gateway/v2;v2.30.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/huandu/xstrings;v1.6.1;MIT;LICENSE
+go (serveur web Caddy);github.com/jackc/pgpassfile;v1.0.0;MIT;LICENSE
+go (serveur web Caddy);github.com/jackc/pgservicefile;v0.0.0-20240606120523-5a60cdf6a761;MIT;LICENSE
+go (serveur web Caddy);github.com/jackc/pgx/v5;v5.11.0;MIT;LICENSE
+go (serveur web Caddy);github.com/jackc/puddle/v2;v2.2.2;MIT;LICENSE
+go (serveur web Caddy);github.com/klauspost/compress;v1.20.2;"Apache-2.0 ; MIT ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);github.com/klauspost/cpuid/v2;v2.4.0;MIT;LICENSE
+go (serveur web Caddy);github.com/libdns/libdns;v1.1.1;MIT;LICENSE
+go (serveur web Caddy);github.com/manifoldco/promptui;v0.9.0;BSD-3-Clause;LICENSE.md
+go (serveur web Caddy);github.com/mattn/go-colorable;v0.1.15;MIT;LICENSE
+go (serveur web Caddy);github.com/mattn/go-isatty;v0.0.24;MIT;LICENSE
+go (serveur web Caddy);github.com/mgutz/ansi;v0.0.0-20200706080929-d51e80ef957d;MIT;LICENSE
+go (serveur web Caddy);github.com/mholt/acmez/v3;v3.1.7;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/miekg/dns;v1.1.73;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/mitchellh/copystructure;v1.2.0;MIT;LICENSE
+go (serveur web Caddy);github.com/mitchellh/go-ps;v1.0.0;MIT;LICENSE.md
+go (serveur web Caddy);github.com/mitchellh/reflectwalk;v1.0.2;MIT;LICENSE
+go (serveur web Caddy);github.com/munnerz/goautoneg;v0.0.0-20191010083416-a7dc8b61c822;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/nlnwa/whatwg-url;v0.6.2;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/pbnjay/memory;v0.0.0-20210728143218-7b4eea64cf58;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/pires/go-proxyproto;v0.15.0;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/pkg/errors;v0.9.1;BSD-2-Clause;LICENSE
+go (serveur web Caddy);github.com/prometheus/client_golang;v1.24.1;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/prometheus/client_model;v0.6.3;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/prometheus/common;v0.71.0;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/prometheus/otlptranslator;v1.0.0;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/prometheus/procfs;v0.22.0;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/quic-go/qpack;v0.6.0;MIT;LICENSE.md
+go (serveur web Caddy);github.com/quic-go/quic-go;v0.63.0;MIT;LICENSE
+go (serveur web Caddy);github.com/rs/xid;v1.6.0;MIT;LICENSE
+go (serveur web Caddy);github.com/russross/blackfriday/v2;v2.1.0;BSD-2-Clause;LICENSE.txt
+go (serveur web Caddy);github.com/shopspring/decimal;v1.4.0;MIT;LICENSE
+go (serveur web Caddy);github.com/shurcooL/sanitized_anchor_name;v1.0.0;MIT;LICENSE
+go (serveur web Caddy);github.com/sirupsen/logrus;v1.10.2;MIT;LICENSE
+go (serveur web Caddy);github.com/slackhq/nebula;v1.11.2;MIT;LICENSE
+go (serveur web Caddy);github.com/smallstep/certificates;v0.30.2;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/smallstep/cli-utils;v0.12.2;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/smallstep/go-attestation;v0.4.4-0.20260814222900-a849f4e2cd68;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/smallstep/linkedca;v0.26.0;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/smallstep/nosql;v0.8.0;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/smallstep/pkcs7;v0.2.3;MIT;LICENSE
+go (serveur web Caddy);github.com/smallstep/scep;v0.0.0-20260331191114-261f960a40d1;MIT;LICENSE
+go (serveur web Caddy);github.com/smallstep/truststore;v0.13.0;Apache-2.0;LICENSE
+go (serveur web Caddy);github.com/spf13/cast;v1.10.0;MIT;LICENSE
+go (serveur web Caddy);github.com/spf13/cobra;v1.10.2;Apache-2.0;LICENSE.txt
+go (serveur web Caddy);github.com/spf13/pflag;v1.0.10;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/tailscale/tscert;v0.0.0-20251216020129-aea342f6d747;BSD-3-Clause;LICENSE
+go (serveur web Caddy);github.com/urfave/cli;v1.22.17;MIT;LICENSE
+go (serveur web Caddy);github.com/x448/float16;v0.8.4;MIT;LICENSE
+go (serveur web Caddy);github.com/yuin/goldmark-highlighting/v2;v2.0.0-20230729083705-37449abec8cc;MIT;LICENSE
+go (serveur web Caddy);github.com/yuin/goldmark;v1.8.6;MIT;LICENSE
+go (serveur web Caddy);github.com/zeebo/blake3;v0.2.4;CC0-1.0;LICENSE
+go (serveur web Caddy);go.etcd.io/bbolt;v1.5.0;MIT;LICENSE
+go (serveur web Caddy);go.opentelemetry.io/auto/sdk;v1.2.1;Apache-2.0;LICENSE
+go (serveur web Caddy);go.opentelemetry.io/contrib/bridges/prometheus;v0.71.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/contrib/exporters/autoexport;v0.71.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp;v0.71.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/contrib/propagators/autoprop;v0.71.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/contrib/propagators/aws;v1.46.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/contrib/propagators/b3;v1.46.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/contrib/propagators/jaeger;v1.46.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/contrib/propagators/ot;v1.46.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc;v0.22.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp;v0.22.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc;v1.46.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp;v1.46.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc;v1.46.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp;v1.46.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/exporters/otlp/otlptrace;v1.46.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/exporters/prometheus;v0.68.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/exporters/stdout/stdoutlog;v0.22.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/exporters/stdout/stdoutmetric;v1.46.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/exporters/stdout/stdouttrace;v1.46.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/log;v1.47.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/metric;v1.47.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/sdk/log;v1.47.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/sdk/metric;v1.47.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/sdk;v1.47.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel/trace;v1.47.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/otel;v1.47.0;"Apache-2.0 ; BSD-3-Clause";LICENSE
+go (serveur web Caddy);go.opentelemetry.io/proto/otlp;v1.11.0;Apache-2.0;LICENSE
+go (serveur web Caddy);go.step.sm/crypto;v0.91.0;Apache-2.0;LICENSE
+go (serveur web Caddy);go.uber.org/automaxprocs;v1.6.0;MIT;LICENSE
+go (serveur web Caddy);go.uber.org/multierr;v1.11.0;MIT;LICENSE.txt
+go (serveur web Caddy);go.uber.org/zap/exp;v0.3.0;MIT;LICENSE
+go (serveur web Caddy);go.uber.org/zap;v1.28.0;MIT;LICENSE
+go (serveur web Caddy);go.yaml.in/yaml/v3;v3.0.5;"Apache-2.0 ; MIT";LICENSE
+go (serveur web Caddy);golang.org/x/crypto/x509roots/fallback;v0.0.0-20261030153154-30a33513ff6d;BSD-3-Clause;LICENSE
+go (serveur web Caddy);golang.org/x/crypto;v0.60.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);golang.org/x/exp;v0.0.0-20260908205506-85c1c2202aba;BSD-3-Clause;LICENSE
+go (serveur web Caddy);golang.org/x/net;v0.64.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);golang.org/x/oauth2;v0.37.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);golang.org/x/sync;v0.25.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);golang.org/x/sys;v0.50.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);golang.org/x/term;v0.48.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);golang.org/x/text;v0.44.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);golang.org/x/time;v0.16.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);google.golang.org/api;v0.298.0;BSD-3-Clause;LICENSE
+go (serveur web Caddy);google.golang.org/genproto/googleapis/api;v0.0.0-20260921155816-b14227669459;Apache-2.0;LICENSE
+go (serveur web Caddy);google.golang.org/genproto/googleapis/rpc;v0.0.0-20260921155816-b14227669459;Apache-2.0;LICENSE
+go (serveur web Caddy);google.golang.org/grpc;v1.83.2;Apache-2.0;LICENSE
+go (serveur web Caddy);google.golang.org/protobuf;v1.36.12;BSD-3-Clause;LICENSE
+go (serveur web Caddy);gopkg.in/yaml.v3;v3.0.1;"Apache-2.0 ; MIT";LICENSE
+debian (image applicative);adduser;3.152;GPL-2+;usr/share/doc/adduser/copyright
+debian (image applicative);apt;3.0.4;GPL-2+ | GPL-2+ and curl | BSD-3-clause | Expat | GPL-2 | curl;usr/share/doc/apt/copyright
+debian (image applicative);base-files;13.8+deb13u8;GPL-2+ | verbatim;usr/share/doc/base-files/copyright
+debian (image applicative);base-passwd;3.6.7;GPL-2 | public-domain;usr/share/doc/base-passwd/copyright
+debian (image applicative);bash;5.2.37-2+b10;GPL-3+ | GPL-3+ with Bison exception | GPL-2+ | GFDL-NIV-1.3 | Latex2e | BSD-4-clause-UC and MIT-like | BSD-4-clause-UC | MIT-like | permissive;usr/share/doc/bash/copyright
+debian (image applicative);bsdutils;1:2.41.5-0+deb13u1;GPL-2+ | GPL-2 | GPL-3+ | LGPL-2.1+ | public-domain | BSD-4-clause | Expat | ISC | BSD-3-clause | BSLA | LGPL-2+ | LGPL | BSD-2-clause | LGPL-3+;usr/share/doc/bsdutils/copyright
+debian (image applicative);ca-certificates;20250419+deb13u1;GPL-2+ | MPL-2.0;usr/share/doc/ca-certificates/copyright
+debian (image applicative);coreutils;9.7-3;GPL-3+ | GPL-3+ and BSD-4-clause-UC | BSD-4-clause-UC | GPL-3+ and ISC | ISC | FSFULLR | GFDL-NIV-1.3;usr/share/doc/coreutils/copyright
+debian (image applicative);dash;0.5.12-12;BSD-3-Clause | public-domain | GPL-2+ | BSD-3-clause;usr/share/doc/dash/copyright
+debian (image applicative);debconf;1.5.91;BSD-2-clause;usr/share/doc/debconf/copyright
+debian (image applicative);debian-archive-keyring;2025.1;texte libre;usr/share/doc/debian-archive-keyring/copyright
+debian (image applicative);debianutils;5.23.2;GPL-2+ | public-domain | SMAIL-GPL;usr/share/doc/debianutils/copyright
+debian (image applicative);diffutils;1:3.10-4;GPL-3+ | FSFULLR | GPL-3+ and FSFULLR | LGPL-2.1+ | GPL-3+ with autoconf exception | GPL-3+ with texinfo exception | LGPL-2.0+ | GPL-2+ | X11 | FSFAP | GFDL-NIV-1.3 | LGPL-3.0+ | LGPL-3.0+ or GPL-2+ | public-domain;usr/share/doc/diffutils/copyright
+debian (image applicative);dpkg;1.22.22;GPL-2+ | public-domain-s-s-d;usr/share/doc/dpkg/copyright
+debian (image applicative);findutils;4.10.0-3;GFDL-NIV-1.3+ or GFDL-NIV-1.3+ | GPL-3+ | FSFAP | GFDL-NIV-1.3+ | GPL-2+ with Autoconf-data exception | GPL-3+ with Autoconf-data exception | FSFULLR | GPL-2+ | X11 | public-domain | LGPL-2.1+ | GPL with automake exception | LGPL-2+ | LGPL-3+ | BSD-3-clause or GPL-3+ | GPL-3+ with Bison-2.2 exception | LGPL-3 | FSFULLR or GPL or LGPL | ISC or LGPL-2.1+ | BSD-3-clause or LGPL-3+ | BSD-3-clause or LGPL-2.1+ | BSD-3-clause | GPL | ISC | LGPL;usr/share/doc/findutils/copyright
+debian (image applicative);gcc-14-base;14.2.0-19;texte libre;usr/share/doc/gcc-14-base/copyright
+debian (image applicative);grep;3.11-4;GPL-3+;usr/share/doc/grep/copyright
+debian (image applicative);gzip;1.13-1+deb13u1;GPL-3+ | GFDL-1.3+-no-invariant | FSF-manpages;usr/share/doc/gzip/copyright
+debian (image applicative);hostname;3.25;GPL-2;usr/share/doc/hostname/copyright
+debian (image applicative);init-system-helpers;1.69~deb13u1;BSD-3-clause | GPL-2+;usr/share/doc/init-system-helpers/copyright
+debian (image applicative);libacl1;2.3.2-2+b1;GPL-2+ | LGPL-2+;usr/share/doc/libacl1/copyright
+debian (image applicative);libapt-pkg7.0;3.0.4;GPL-2+ | GPL-2+ and curl | BSD-3-clause | Expat | GPL-2 | curl;usr/share/doc/libapt-pkg7.0/copyright
+debian (image applicative);libattr1;1:2.5.2-3;GPL-2+ | LGPL-2+;usr/share/doc/libattr1/copyright
+debian (image applicative);libaudit-common;1:4.0.2-2+deb13u1;GPL-2 | LGPL-2.1;usr/share/doc/libaudit-common/copyright
+debian (image applicative);libaudit1;1:4.0.2-2+deb13u1;GPL-2 | LGPL-2.1;usr/share/doc/libaudit1/copyright
+debian (image applicative);libblkid1;2.41.5-0+deb13u1;GPL-2+ | GPL-2 | GPL-3+ | LGPL-2.1+ | public-domain | BSD-4-clause | Expat | ISC | BSD-3-clause | BSLA | LGPL-2+ | LGPL | BSD-2-clause | LGPL-3+;usr/share/doc/libblkid1/copyright
+debian (image applicative);libbsd0;0.12.2-2;BSD-3-clause | BSD-3-clause-Regents | BSD-3-clause-Regents and BSD-2-clause-NetBSD | BSD-3-clause-author | BSD-3-clause-John-Birrell | BSD-5-clause-Peter-Wemm | BSD-2-clause-NetBSD | BSD-2-clause | BSD-2-clause-verbatim | BSD-2-clause-author | ISC | ISC-Original | Expat | public-domain | Beerware;usr/share/doc/libbsd0/copyright
+debian (image applicative);libbz2-1.0;1.0.8-6;BSD-variant | GPL-2;usr/share/doc/libbz2-1.0/copyright
+debian (image applicative);libc-bin;2.41-12+deb13u6;LGPL-2.1+ | LGPL-2+ | LGPL-2.1+-with-link-exception | LGPL-3+ | GPL-2+ | GPL-2+-with-link-exception | LGPL-2.1+ and GPL-2 | GPL-3+ | FSFAP | Carnegie | Carnegie and LGPL-2.1+ | Inner-Net and LGPL-2.1+ | MIT-like-Lord | BSD-like-Spencer | PCRE | BSD-3-clause-Carnegie | Unicode-DFS-2016 | BSL-1.0 | SunPro | LGPL-2.1+ and SunPro | CORE-MATH | BSD-3-clause-Berkeley | BSD-3-clause-Berkeley and BSD-3-clause-WIDE | BSD-3-clause-Berkeley and LGPL-2.1+ | BSD-2-clause or GPL-2 | BSD-3-clause-Oracle | BSD-3-clause-Berkeley and DEC | BSD-3-clause-Berkeley and DEC and IBM and ISC | BSD-3-clause-Berkeley and DEC and ISC | BSD-3-clause-Berkeley and DEC and ISC and LGPL-2.1+ | BSD-3-clause-Berkeley and DEC and LGPL-2.1+ | BSD-3-clause-Berkeley and ISC | BSD-3-clause-Berkeley and LGPL-2.1+ and Univ-Coimbra | IBM and ISC | ISC | ISC and LGPL-2.1+ | public-domain | BSD-2-clause | BSD-3-clause-WIDE | Univ-Coimbra | DEC | GPL-2 | IBM | Inner-Net;usr/share/doc/libc-bin/copyright
+debian (image applicative);libc6;2.41-12+deb13u6;LGPL-2.1+ | LGPL-2+ | LGPL-2.1+-with-link-exception | LGPL-3+ | GPL-2+ | GPL-2+-with-link-exception | LGPL-2.1+ and GPL-2 | GPL-3+ | FSFAP | Carnegie | Carnegie and LGPL-2.1+ | Inner-Net and LGPL-2.1+ | MIT-like-Lord | BSD-like-Spencer | PCRE | BSD-3-clause-Carnegie | Unicode-DFS-2016 | BSL-1.0 | SunPro | LGPL-2.1+ and SunPro | CORE-MATH | BSD-3-clause-Berkeley | BSD-3-clause-Berkeley and BSD-3-clause-WIDE | BSD-3-clause-Berkeley and LGPL-2.1+ | BSD-2-clause or GPL-2 | BSD-3-clause-Oracle | BSD-3-clause-Berkeley and DEC | BSD-3-clause-Berkeley and DEC and IBM and ISC | BSD-3-clause-Berkeley and DEC and ISC | BSD-3-clause-Berkeley and DEC and ISC and LGPL-2.1+ | BSD-3-clause-Berkeley and DEC and LGPL-2.1+ | BSD-3-clause-Berkeley and ISC | BSD-3-clause-Berkeley and LGPL-2.1+ and Univ-Coimbra | IBM and ISC | ISC | ISC and LGPL-2.1+ | public-domain | BSD-2-clause | BSD-3-clause-WIDE | Univ-Coimbra | DEC | GPL-2 | IBM | Inner-Net;usr/share/doc/libc6/copyright
+debian (image applicative);libcap-ng0;0.8.5-4+b1;LGPL-2.1+ | GPL-2+ | GPL-3;usr/share/doc/libcap-ng0/copyright
+debian (image applicative);libcap2;1:2.75-10+deb13u1+b3;BSD-3-clause or GPL-2 | BSD-3-clause or GPL-2+ | BSD-3-clause | GPL-2 | GPL-2+;usr/share/doc/libcap2/copyright
+debian (image applicative);libcrypt1;1:4.4.38-1;texte libre;usr/share/doc/libcrypt1/copyright
+debian (image applicative);libdb5.3t64;5.3.28+dfsg2-9;Sleepycat and BSD-3-clause | Sleepycat | BSD-3-clause | Ms-PL | GPL or Artistic | X11 | MIT-old | TCL-like | BSD-3-clause-fjord | GPL-3 | zlib | Artistic or BSD-3-clause | GPL;usr/share/doc/libdb5.3t64/copyright
+debian (image applicative);libdebconfclient0;0.280;BSD-2-Clause | GPL-2+ | BSD-2-clause;usr/share/doc/libdebconfclient0/copyright
+debian (image applicative);libffi8;3.4.8-2;Expat | X11 | GPL-2+ | GPL-3+ | MPL-1.1 or GPL-2+ or LGPL-2.1+ | public-domain | GPL;usr/share/doc/libffi8/copyright
+debian (image applicative);libgcc-s1;14.2.0-19;texte libre;usr/share/doc/libgcc-s1/copyright
+debian (image applicative);libgdbm6t64;1.24-2;GPL-3+ | GPL-2+ | GFDL-NIV-1.3+;usr/share/doc/libgdbm6t64/copyright
+debian (image applicative);libgmp10;2:6.3.0+dfsg-3;GPL-2+ or LGPL-3+ | GPL-3+ | GPL-3+ with Bison exception | GPL-2+ | LGPL-3+;usr/share/doc/libgmp10/copyright
+debian (image applicative);libhogweed6t64;3.10.1-1;LGPL-3+ or GPL-2+ | LGPL-2+ | Expat | GPL-2+ | GPL-3+ with Autoconf exception | public-domain | GPL-2 | GAP | LGPL-3+;usr/share/doc/libhogweed6t64/copyright
+debian (image applicative);liblastlog2-2;2.41.5-0+deb13u1;GPL-2+ | GPL-2 | GPL-3+ | LGPL-2.1+ | public-domain | BSD-4-clause | Expat | ISC | BSD-3-clause | BSLA | LGPL-2+ | LGPL | BSD-2-clause | LGPL-3+;usr/share/doc/liblastlog2-2/copyright
+debian (image applicative);liblz4-1;1.10.0-4;GPL-2+ | BSD-2-clause | BSD-2-clause or GPL-2+;usr/share/doc/liblz4-1/copyright
+debian (image applicative);liblzma5;5.8.1-1+deb13u2;0BSD | GPL-2+ | LGPL-2.1+ | FSFULLR | GPL-3.0-or-later-WITH-Autoconf-exception-macro | none | PD | permissive-nowarranty | FSFUL | noderivs | PD-debian;usr/share/doc/liblzma5/copyright
+debian (image applicative);libmd0;1.1.0-2+b1;BSD-3-clause | BSD-3-clause-Aaron-D-Gifford | BSD-2-clause | BSD-2-clause-NetBSD | ISC | Beerware | public-domain-md4 | public-domain-md5 | public-domain-sha1;usr/share/doc/libmd0/copyright
+debian (image applicative);libmount1;2.41.5-0+deb13u1;GPL-2+ | GPL-2 | GPL-3+ | LGPL-2.1+ | public-domain | BSD-4-clause | Expat | ISC | BSD-3-clause | BSLA | LGPL-2+ | LGPL | BSD-2-clause | LGPL-3+;usr/share/doc/libmount1/copyright
+debian (image applicative);libncursesw6;6.5+20250216-2;MIT/X11 | X11 | BSD-3-clause;usr/share/doc/libncursesw6/copyright
+debian (image applicative);libnettle8t64;3.10.1-1;LGPL-3+ or GPL-2+ | LGPL-2+ | Expat | GPL-2+ | GPL-3+ with Autoconf exception | public-domain | GPL-2 | GAP | LGPL-3+;usr/share/doc/libnettle8t64/copyright
+debian (image applicative);libpam-modules;1.7.0-5;BSD-3-clause or GPL | GPL-2 | GPL-2+ | GPL-3 | GPL-3+ with Bison exception | BSD-tcp_wrappers | LGPL-2+ | public-domain | Beerware;usr/share/doc/libpam-modules/copyright
+debian (image applicative);libpam-modules-bin;1.7.0-5;BSD-3-clause or GPL | GPL-2 | GPL-2+ | GPL-3 | GPL-3+ with Bison exception | BSD-tcp_wrappers | LGPL-2+ | public-domain | Beerware;usr/share/doc/libpam-modules-bin/copyright
+debian (image applicative);libpam-runtime;1.7.0-5;BSD-3-clause or GPL | GPL-2 | GPL-2+ | GPL-3 | GPL-3+ with Bison exception | BSD-tcp_wrappers | LGPL-2+ | public-domain | Beerware;usr/share/doc/libpam-runtime/copyright
+debian (image applicative);libpam0g;1.7.0-5;BSD-3-clause or GPL | GPL-2 | GPL-2+ | GPL-3 | GPL-3+ with Bison exception | BSD-tcp_wrappers | LGPL-2+ | public-domain | Beerware;usr/share/doc/libpam0g/copyright
+debian (image applicative);libpcre2-8-0;10.46-1~deb13u3;BSD-3-clause-Cambridge with BINARY LIBRARY-LIKE PACKAGES exception | BSD-3-clause | X11 | BSD-2-clause | public-domain;usr/share/doc/libpcre2-8-0/copyright
+debian (image applicative);libreadline8t64;8.2-6;GPL-3+ | GPL-2+ | GFDL-NIV-1.3+ | ISC-no-attribution | GPL-3;usr/share/doc/libreadline8t64/copyright
+debian (image applicative);libseccomp2;2.6.0-2;LGPL-2.1;usr/share/doc/libseccomp2/copyright
+debian (image applicative);libselinux1;3.8.1-1;public-domain | GPL-2;usr/share/doc/libselinux1/copyright
+debian (image applicative);libsemanage-common;3.8.1-1;LGPL-2.1+ | GPL-2;usr/share/doc/libsemanage-common/copyright
+debian (image applicative);libsemanage2;3.8.1-1;LGPL-2.1+ | GPL-2;usr/share/doc/libsemanage2/copyright
+debian (image applicative);libsepol2;3.8.1-1;LGPL-2.1+ | Zlib | GPL-2 | GPL-2+;usr/share/doc/libsepol2/copyright
+debian (image applicative);libsmartcols1;2.41.5-0+deb13u1;GPL-2+ | GPL-2 | GPL-3+ | LGPL-2.1+ | public-domain | BSD-4-clause | Expat | ISC | BSD-3-clause | BSLA | LGPL-2+ | LGPL | BSD-2-clause | LGPL-3+;usr/share/doc/libsmartcols1/copyright
+debian (image applicative);libsqlite3-0;3.46.1-7+deb13u2;public-domain | GPL-2+;usr/share/doc/libsqlite3-0/copyright
+debian (image applicative);libssl3t64;3.5.10-1~deb13u1;Apache-2.0 | Artistic or GPL-1+ | Artistic | GPL-1+;usr/share/doc/libssl3t64/copyright
+debian (image applicative);libstdc++6;14.2.0-19;texte libre;usr/share/doc/libstdc++6/copyright
+debian (image applicative);libsystemd0;257.13-1~deb13u1;LGPL-2.1+ | CC0-1.0 | GPL-2 with Linux-syscall-note exception | Expat | public-domain | GPL-2+;usr/share/doc/libsystemd0/copyright
+debian (image applicative);libtinfo6;6.5+20250216-2;MIT/X11 | X11 | BSD-3-clause;usr/share/doc/libtinfo6/copyright
+debian (image applicative);libudev1;257.13-1~deb13u1;LGPL-2.1+ | CC0-1.0 | GPL-2 with Linux-syscall-note exception | Expat | public-domain | GPL-2+;usr/share/doc/libudev1/copyright
+debian (image applicative);libuuid1;2.41.5-0+deb13u1;GPL-2+ | GPL-2 | GPL-3+ | LGPL-2.1+ | public-domain | BSD-4-clause | Expat | ISC | BSD-3-clause | BSLA | LGPL-2+ | LGPL | BSD-2-clause | LGPL-3+;usr/share/doc/libuuid1/copyright
+debian (image applicative);libxxhash0;0.8.3-2;BSD-2-clause | GPL-2+ | BSD-2-clause or GPL-2+;usr/share/doc/libxxhash0/copyright
+debian (image applicative);libzstd1;1.5.7+dfsg-1+deb13u1;BSD-3-clause or GPL-2 | zlib | Expat | GPL-2 | BSD-3-clause;usr/share/doc/libzstd1/copyright
+debian (image applicative);login;1:4.16.0-2+really2.41.5-0+deb13u1;GPL-2+ | GPL-2 | GPL-3+ | LGPL-2.1+ | public-domain | BSD-4-clause | Expat | ISC | BSD-3-clause | BSLA | LGPL-2+ | LGPL | BSD-2-clause | LGPL-3+;usr/share/doc/login/copyright
+debian (image applicative);login.defs;1:4.17.5-0+deb13u1;BSD-3-clause | GPL-1 | GPL-2+;usr/share/doc/login.defs/copyright
+debian (image applicative);mawk;1.3.4.20250131-1;GPL-2.0-only | X11 | CC-BY-3.0;usr/share/doc/mawk/copyright
+debian (image applicative);mount;2.41.5-0+deb13u1;GPL-2+ | GPL-2 | GPL-3+ | LGPL-2.1+ | public-domain | BSD-4-clause | Expat | ISC | BSD-3-clause | BSLA | LGPL-2+ | LGPL | BSD-2-clause | LGPL-3+;usr/share/doc/mount/copyright
+debian (image applicative);ncurses-base;6.5+20250216-2;MIT/X11 | X11 | BSD-3-clause;usr/share/doc/ncurses-base/copyright
+debian (image applicative);ncurses-bin;6.5+20250216-2;MIT/X11 | X11 | BSD-3-clause;usr/share/doc/ncurses-bin/copyright
+debian (image applicative);netbase;6.5;GPL-2;usr/share/doc/netbase/copyright
+debian (image applicative);openssl;3.5.10-1~deb13u1;Apache-2.0 | Artistic or GPL-1+ | Artistic | GPL-1+;usr/share/doc/openssl/copyright
+debian (image applicative);openssl-provider-legacy;3.5.10-1~deb13u1;Apache-2.0 | Artistic or GPL-1+ | Artistic | GPL-1+;usr/share/doc/openssl-provider-legacy/copyright
+debian (image applicative);passwd;1:4.17.5-0+deb13u1;BSD-3-clause | GPL-1 | GPL-2+;usr/share/doc/passwd/copyright
+debian (image applicative);perl-base;5.40.1-6+deb13u1;GPL-1+ or Artistic | Expat | REGCOMP, and GPL-1+ or Artistic | GPL-3+-WITH-BISON-EXCEPTION | Unicode | GPL-1+ or Artistic, and Unicode | BZIP | ZLIB | Artistic | GPL-2+ or Artistic | Expat or GPL-1+ or Artistic | FSFAP | BSD-3-clause-with-weird-numbering | CC0-1.0 | Artistic or GPL-1+ | TEXT-TABS | GPL-1+ or Artistic, and BSD-4-clause-POWERDOG | GPL-1+ or Artistic, and BSD-3-clause-GENERIC | BSD-3-clause | SDBM-PUBLIC-DOMAIN | DONT-CHANGE-THE-GPL | GPL-1+ or Artistic or Artistic-dist | Artistic-dist | Artistic or GPL-1+ or Artistic-dist | GPL-1+ or Artistic, and Expat | LGPL-2.1 | GPL-1+ | GPL-2+ | Artistic-2 | BSD-4-clause-POWERDOG | BSD-3-clause-GENERIC | REGCOMP;usr/share/doc/perl-base/copyright
+debian (image applicative);readline-common;8.2-6;GPL-3+ | GPL-2+ | GFDL-NIV-1.3+ | ISC-no-attribution | GPL-3;usr/share/doc/readline-common/copyright
+debian (image applicative);sed;4.9-2+deb13u1;GPL-3+ | X11 | GFDL-NIV-1.3+ | GPL-3+ and ISC | ISC | BSD-4-clause-UC | BSL-1 | pcre;usr/share/doc/sed/copyright
+debian (image applicative);sqv;1.3.0-3+b2;LGPL-2.0-or-later;usr/share/doc/sqv/copyright
+debian (image applicative);sysvinit-utils;3.14-4;GPL-2.0+ | LGPL-2.1+ | GPL-3.0 | GPL-2.0;usr/share/doc/sysvinit-utils/copyright
+debian (image applicative);tar;1.35+dfsg-3.1;GPL-3+ | GPL-3+ with Bison exception | LGPL-2.1+ | LGPL-3+ | GPL-2+;usr/share/doc/tar/copyright
+debian (image applicative);tzdata;2026f-0+deb13u1;public-domain;usr/share/doc/tzdata/copyright
+debian (image applicative);util-linux;2.41.5-0+deb13u1;GPL-2+ | GPL-2 | GPL-3+ | LGPL-2.1+ | public-domain | BSD-4-clause | Expat | ISC | BSD-3-clause | BSLA | LGPL-2+ | LGPL | BSD-2-clause | LGPL-3+;usr/share/doc/util-linux/copyright
+debian (image applicative);zlib1g;1:1.3.dfsg+really1.3.1-1+deb13u1;Zlib;usr/share/doc/zlib1g/copyright

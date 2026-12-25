@@ -31,6 +31,9 @@ class Groupe:
     cle: str
     titre: str
     entrees: tuple = field(default_factory=tuple)
+    symbole: str = (
+        "i-reglages"  # icône de la rubrique (sprites includes/icones, nv/symboles_espace, workshop/_symboles)
+    )
 
 
 MENU = (
@@ -67,6 +70,7 @@ MENU = (
                 ),
             ),
         ),
+        "w-maison",
     ),
     Groupe(
         "produits_stocks",
@@ -136,6 +140,7 @@ MENU = (
                 ),
             ),
         ),
+        "w-cube",
     ),
     Groupe(
         "commandes_clients",
@@ -200,6 +205,7 @@ MENU = (
                 (("notifications_marketing", _("Notifications")),),
             ),
         ),
+        "e-sac",
     ),
     Groupe(
         "finance",
@@ -260,6 +266,7 @@ MENU = (
                 ),
             ),
         ),
+        "e-portefeuille",
     ),
     Groupe(
         "affilies",
@@ -282,11 +289,13 @@ MENU = (
                 "affilies",
             ),
         ),
+        "e-groupe",
     ),
     Groupe(
         "equipe",
         _("Équipe"),
         (Entree("securite", _("Équipe et sécurité"), "cadenas", (("securite", _("Équipe et sécurité")),)),),
+        "i-bouclier",
     ),
     Groupe(
         "parametres",
@@ -315,6 +324,7 @@ MENU = (
                 ),
             ),
         ),
+        "i-reglages",
     ),
 )
 
@@ -355,7 +365,7 @@ def a_traiter(user):
             "commandes",
             n,
             _n("%(n)d commande à préparer", "%(n)d commandes à préparer", n) % {"n": n},
-            reverse("workshop:commandes"),
+            reverse("workshop:commandes") + "?file=apreparer",
         )
         n = DemandeSAV.objects.exclude(statut__in=[StatutSAV.CLOTUREE, StatutSAV.REFUSEE]).count()
         ajouter(
@@ -553,10 +563,22 @@ def menu_pour(user, actif, compteurs=None):
             entrees.append(item)
         if entrees:
             groupes.append(
-                {"cle": g.cle, "titre": g.titre, "entrees": entrees, "ouvert": any(x["actif"] for x in entrees)}
+                {
+                    "cle": g.cle,
+                    "titre": g.titre,
+                    "symbole": g.symbole,
+                    "entrees": entrees,
+                    "courant": any(x["actif"] for x in entrees) or (g.cle == "accueil" and actif in (None, ACCUEIL)),
+                    "compteur": sum(x["compteur"] for x in entrees),
+                }
             )
-    # Peu d'entrées (Logistique, Catalogue) : tout reste ouvert. Sinon seul le groupe courant (tout sur l'accueil).
+    if groupes and groupes[0]["cle"] != "accueil":  # le tableau de bord reste joignable sans droit d'analyse
+        g = MENU[0]
+        vide = {"cle": g.cle, "titre": g.titre, "symbole": g.symbole, "entrees": [], "compteur": 0}
+        groupes.insert(0, vide | {"courant": actif in (None, ACCUEIL)})
+    # Peu d'entrées (Logistique, Catalogue) : tout reste ouvert. Sinon les rubriques sont repliées, comme sur les
+    # maquettes W02 à W08 (E02-I) : la rubrique courante est signalée et ses sections restent en onglets dans la page.
     total = sum(len(g["entrees"]) for g in groupes)
     for g in groupes:
-        g["ouvert"] = g["ouvert"] or total <= 12 or actif in (None, ACCUEIL)
+        g["ouvert"] = total <= 12
     return groupes, courante

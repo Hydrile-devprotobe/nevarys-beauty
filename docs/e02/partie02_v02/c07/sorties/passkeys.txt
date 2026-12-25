@@ -1,0 +1,20 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:37 UTC, Chromium sans affichage, serveur local, données fictives
+$ env DATABASE_URL=postgres://nevarys:***@127.0.0.1:5517/nevarys_c07_pk SORTIE=/tmp/claude-0/s/297079707891/scratchpad/v02/c07/pk timeout 400 bash scripts/e02/passkeys_navigateur.sh
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+OK    premier accès : enrôlement TOTP
+OK    codes de secours remis
+OK    WORKSHOP fermé tant que la passkey manque
+OK    passkey enregistrée
+OK    WORKSHOP ouvert
+OK    reconnexion : passkey demandée
+OK    empreinte non reconnue : refus expliqué, page conservée
+OK    connexion par passkey
+OK    375 px : aucun débordement
+OK    code de secours : seulement l'enrôlement
+OK    nouvelle passkey : accès rétabli
+OK    passkey perdue révoquée
+OK    session de la passkey révoquée fermée
+OK    aucune erreur de console ni de CSP
+BILAN : 0 échec(s)
+rc=0

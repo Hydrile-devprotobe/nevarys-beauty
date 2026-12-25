@@ -1,0 +1,8 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:27 UTC, Chromium sans affichage, serveur local, données fictives
+$ timeout 300 node scripts/e02/visuel/gestes.js
+ok  thème : deux bascules puis départ, enregistré « imperial » (attendu « imperial »)
+ok  panier : avant 1,1, serveur 2,2 (attendu 2,2), envois partis 2
+ok  thème refusé par le serveur : affichage « imperial » (attendu « imperial »)
+ok  panier, envoi coupé : serveur 3,2 (attendu 3,2), tentatives 2, page /panier/
+0 perte(s) de geste
+rc=0

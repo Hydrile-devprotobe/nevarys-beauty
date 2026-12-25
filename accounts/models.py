@@ -4,6 +4,7 @@ from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, Permis
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django_otp.models import Device
 
 from .roles import PERMISSIONS
 
@@ -116,6 +117,28 @@ class Invitation(models.Model):
     @property
     def utilisable(self):
         return not self.acceptee_le and not self.revoquee_le and self.expire_le > timezone.now()
+
+
+class CredentialPasskey(Device):
+    """Passkey WebAuthn d'un compte WORKSHOP (E02-B). Clé PUBLIQUE seulement : rien ici ne permet de s'authentifier.
+
+    Appareil django-otp : la réinitialisation du MFA la supprime avec les autres, et une session vérifiée par une
+    passkey supprimée n'est plus vérifiée. Aucun code ne se saisit : `verify_token` (hérité) refuse toujours."""
+
+    empreinte = models.CharField(max_length=64, unique=True, editable=False)  # SHA-256 de l'identifiant WebAuthn
+    donnees = models.BinaryField(editable=False)  # identifiant, modèle d'authentificateur et clé publique (COSE)
+    compteur = models.PositiveBigIntegerField(default=0, editable=False)
+    synchronisable = models.BooleanField(_("synchronisable"), default=False, editable=False)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    dernier_usage_le = models.DateTimeField(null=True, blank=True, editable=False)
+
+    class Meta:
+        verbose_name = _("passkey")
+        verbose_name_plural = _("passkeys")
+        ordering = ["cree_le"]
+
+    def __str__(self):
+        return f"passkey {self.pk}"
 
 
 class PersonneEquipe(models.Model):

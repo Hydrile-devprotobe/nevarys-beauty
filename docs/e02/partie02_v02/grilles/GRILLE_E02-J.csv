@@ -1,0 +1,23 @@
+﻿unite;id;critere;sous_critere;poids;seuil_1;seuil_05;coefficient;points;preuve_ou_motif;commit
+E02-J;J-FC1;Fidélité contractuelle;Cinq onglets Accueil, Boutique, Univers, Sac, Mon espace, dans cet ordre;6;exact;—;1;6;"preuves/mobile/tests.txt (60 tests, 0 échec) (cinq onglets, dans l'ordre) ; preuves/mobile/recette_web.txt";551197c
+E02-J;J-FC2;Fidélité contractuelle;Écrans mobiles dérivés des références, présentés comme dérivés;5;captures de l'export web de recette, 0 maquette inventée;—;1;5;"captures/mobile/ ; docs/ECARTS_ET_ARBITRAGES.csv P2-59 (écrans présentés comme dérivés)";551197c
+E02-J;J-FC3;Fidélité contractuelle;Concierge contextuel et PRIVILÈGE dans Mon espace;5;prouvé;un des deux;1;5;"preuves/mobile/tests.txt (60 tests, 0 échec) ; preuves/mobile/recette_web.txt";551197c
+E02-J;J-FC4;Fidélité contractuelle;Composants natifs, aucune WebView de substitution;4;0;—;1;4;preuves/mobile/tests.txt (60 tests, 0 échec) (contrôle statique de tout le code);551197c
+E02-J;J-UX1;Ergonomie UX;États vide, chargement, erreur, hors ligne et reprise;7;5/5;≥ 3/5;1;7;"preuves/mobile/tests.txt (60 tests, 0 échec) ; preuves/mobile/recette_web.txt";551197c
+E02-J;J-UX2;Ergonomie UX;Parcours Sac, commande, suivi conservés;7;tests verts;—;1;7;preuves/mobile/recette_web.txt;551197c
+E02-J;J-UX3;Ergonomie UX;Clavier, zones sûres et retour Android;6;prouvé en test;—;1;6;"preuves/mobile/tests.txt (60 tests, 0 échec) ; preuves/mobile/recette_web.txt";551197c
+E02-J;J-DS1;Direction artistique et DS;Thème mobile alimenté par les jetons générés;8;0 couleur littérale hors thème;≤ 5;1;8;preuves/mobile/tests.txt (60 tests, 0 échec) (contrôle statique de tout le code);551197c
+E02-J;J-DS2;Direction artistique et DS;Typographies et composants communs;7;prouvé;—;1;7;preuves/mobile/tests.txt (60 tests, 0 échec) (contrôle statique de tout le code);551197c
+E02-J;J-MO1;Motion 2D/3D;Durées générées;5;0 durée littérale;≤ 3;1;5;preuves/mobile/tests.txt (60 tests, 0 échec) (contrôle statique de tout le code);551197c
+E02-J;J-MO2;Motion 2D/3D;Réduire les animations respecté;5;prouvé;—;1;5;preuves/mobile/tests.txt (60 tests, 0 échec) (contrôle statique de tout le code);551197c
+E02-J;J-RA1;Responsive accessibilité;Rôle, nom et état accessibles sur les éléments interactifs;4;100 %;≥ 95 %;1;4;preuves/mobile/tests.txt (60 tests, 0 échec) (contrôle statique de tout le code);551197c
+E02-J;J-RA2;Responsive accessibilité;Cibles ≥ 44 px, texte agrandi;3;prouvé;—;1;3;"preuves/mobile/recette_web.txt (cibles et texte agrandi mesurés sur chaque écran) ; preuves/mobile/tests.txt (60 tests, 0 échec)";551197c
+E02-J;J-RA3;Responsive accessibilité;Essai sur appareils réels;3;fait;—;0;0;non fait : aucun appareil réel ni lecteur d'écran utilisé par une personne (B-37, R-116, R-128);551197c
+E02-J;J-PE1;Performance;Export web et Android assemblés, taille du bundle;5;≤ base V02 + 5 %;≤ + 10 %;1;5;preuves/mobile/paquets.txt (web +2,4 %, Android +1,8 % face à la V02);551197c
+E02-J;J-PE2;Performance;Démarrage, listes longues et mémoire mesurés sur appareil;5;mesuré;—;0;0;non mesuré : aucun appareil réel (B-37);551197c
+E02-J;J-FN1;Fonctions interconnexions;73 appels d'API réconciliés avec les routes Django;4;73/73 résolus;≥ 70;1;4;core/tests/test_contrats_mobile.py (73 couples méthode et route sur 73, 74 appels);551197c
+E02-J;J-FN2;Fonctions interconnexions;401, 403, 429, 503 et réseau coupé traités;3;5/5;≥ 3/5;1;3;"preuves/mobile/tests.txt (60 tests, 0 échec) ; preuves/mobile/recette_web.txt";551197c
+E02-J;J-FN3;Fonctions interconnexions;Types, lint et tests mobiles;2;0 échec;—;1;2;"preuves/mobile/types.txt ; preuves/mobile/tests.txt (60 tests, 0 échec)";551197c
+E02-J;J-FN4;Fonctions interconnexions;CI GitHub verte;1;verte;—;0;0;GitHub n'a démarré aucune tâche (facturation, B-39) : preuves/ci/ci.txt;551197c
+E02-J;J-SE1;Sécurité code;Jetons en stockage sécurisé, liens profonds validés, aucun secret dans le bundle;3;prouvé;—;1;3;"preuves/mobile/paquets.txt (aucun secret) ; preuves/mobile/tests.txt (60 tests, 0 échec) (liens profonds)";551197c
+E02-J;J-SE2;Sécurité code;Audit npm sans nouvelle vulnérabilité élevée;2;0 nouvelle;—;1;2;preuves/mobile/audit_npm.txt (0 vulnérabilité);551197c

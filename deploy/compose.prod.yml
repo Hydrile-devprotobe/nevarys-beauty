@@ -35,7 +35,11 @@ x-django: &django
 
 services:
   caddy:
-    image: ${CADDY_IMAGE:-caddy:2.10-alpine}
+    # Construite depuis deploy/caddy-image : Caddy 2.11.9 recompilé, sans distribution. CADDY_IMAGE désigne une image
+    # publiée par digest issue de ce même dossier (la sonde « caddy sonde » n'existe pas dans l'image officielle).
+    # « localhost/ » interdit tout tirage depuis un registre public.
+    image: ${CADDY_IMAGE:-localhost/nevarys-caddy:2.11.9-n1}
+    build: {context: ./caddy-image}
     ports: ["80:80", "443:443", "443:443/udp"]
     environment:
       NEVARYS_BEAUTY_HOST: ${NEVARYS_BEAUTY_HOST:?}
@@ -57,11 +61,14 @@ services:
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     cap_add: [NET_BIND_SERVICE]
-    networks: [bordure]
+    networks:
+      bordure:
+        # Adresse FIXE : c'est elle que Django approuve pour lire X-Forwarded-For (E02-A A02, B-31).
+        ipv4_address: ${NEVARYS_ADRESSE_CADDY:-10.89.17.10}
     depends_on:
       web: {condition: service_healthy}
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      test: ["CMD", "caddy", "sonde", "http://127.0.0.1:2019/config/"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -75,6 +82,7 @@ services:
     command: ["gunicorn", "--config", "deploy/gunicorn.conf.py", "nevarys.wsgi"]
     environment:
       NEVARYS_PROXY_COUNT: "1"
+      NEVARYS_PROXIES_APPROUVES: ${NEVARYS_ADRESSE_CADDY:-10.89.17.10}
       NEVARYS_PROBE_HOSTS: localhost,127.0.0.1,web
       DB_CONNECT_TIMEOUT: "5"
       GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
@@ -95,6 +103,7 @@ services:
     # Un seul processus : rapprochement des paiements et file de messages.
     command: ["python", "manage.py", "nevarys_taches", "--intervalle", "30"]
     environment:
+      NEVARYS_PROXIES_APPROUVES: ${NEVARYS_ADRESSE_CADDY:-10.89.17.10}  # mêmes gardes de démarrage que web
       NEVARYS_PROBE_HOSTS: localhost,127.0.0.1,web
       DB_CONNECT_TIMEOUT: "5"
     networks: [sortie, donnees]
@@ -109,7 +118,7 @@ services:
     cpus: 0.5
 
   db:
-    image: ${POSTGRES_IMAGE:-postgres:17-alpine}
+    image: ${POSTGRES_IMAGE:-postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325}
     env_file: ["${NEVARYS_CONFIG:-/etc/nevarys}/db.env"]
     command:
       - postgres
@@ -129,6 +138,8 @@ services:
       - log_min_duration_statement=500ms
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Journaux de transactions archivés : vide tant que l'archivage n'est pas activé (scripts/archivage-wal.sh).
+      - wal:/var/lib/postgresql/wal
     read_only: true
     tmpfs: ["/var/run/postgresql:size=8m", "/tmp:size=64m"]
     shm_size: 128m
@@ -146,13 +157,18 @@ services:
     <<: *journaux
 
 networks:
-  bordure: {}
+  bordure:
+    # Sous-réseau hors des plages usuelles (Docker 172.16/12 et 192.168/16, GCP 10.128/9) ; modifiable en cas de collision.
+    ipam:
+      config:
+        - subnet: ${NEVARYS_RESEAU_BORDURE:-10.89.17.0/24}
   sortie: {}
   donnees:
     internal: true
 
 volumes:
   pgdata:        # base : sauvegardée chaque jour hors VM (deploy/scripts/sauvegarder.sh)
+  wal:           # journaux archivés (facultatif), expédiés hors VM par scripts/expedier-wal.sh
   caddy_data:    # certificats et clés ACME : à conserver
   caddy_config:
   medias:        # recette locale seulement

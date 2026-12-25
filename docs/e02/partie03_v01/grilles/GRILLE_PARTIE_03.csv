@@ -1,0 +1,9 @@
+unite,critere,poids,coefficient_0_05_1,points,preuve,statut,limite
+PARTIE_03,API interconnexions,20,,,,,
+PARTIE_03,Finance antifraude,20,,,,,
+PARTIE_03,Résilience restauration,15,,,,,
+PARTIE_03,Tests bout en bout,15,,,,,
+PARTIE_03,Sécurité,10,,,,,
+PARTIE_03,Performance,10,,,,,
+PARTIE_03,Supervision,5,,,,,
+PARTIE_03,Documentation,5,,,,,

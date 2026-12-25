@@ -276,6 +276,10 @@ class ReaffectationWeb(TestCase):
         )
         self.assertEqual(stock(variante), (10, 2))
         agent = creer_compte(email="dir@nevarys.test", role="Direction")
+        # Paiement vérifié mais commande bloquée, réservation restée active (E02-L : réaffecter exige ce paiement).
+        commande.tentatives.update(statut="reussie", active=False)
+        commande.paye_le, commande.statut_paiement = timezone_now(), StatutPaiement.A_VERIFIER
+        commande.save(update_fields=["paye_le", "statut_paiement", "maj_le"])
         cs.reaffecter_stock(commande, agent)
         self.assertEqual(stock(variante), (8, 0))  # avant correctif : (8, 2), stock réservé gonflé
         with self.assertRaises(cs.CommandeRefusee):

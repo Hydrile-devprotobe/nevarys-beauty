@@ -1,0 +1,23 @@
+/* NÉVARYS WORKSHOP (E02-I) — W04 Inventory Control : règles propres à cet écran. Suit nw-ecrans.css, qui porte le commun. */
+
+/* W04 Inventory Control */
+.nw-scene--entrepot{top:6px;right:0;width:804px;height:148px;background-image:url("../v3/w04-entrepot.webp");background-size:822px auto;background-position:0 100%;mask-image:linear-gradient(90deg,transparent,currentColor 16%,currentColor 93%,transparent)}
+.nw-w04 .nw-grille{grid-template-columns:938fr 391fr;align-items:start}
+.nw-w04 .nw-kpis{grid-column:1/-1}
+.nw-w04 .nw-liste{height:530px}
+.nw-w04 .nw-table{flex:1;min-height:0}
+.nw-w04 .nw-table .nv-table{--ligne:var(--rang,59px)}
+.nw-w04 .nw-table .nw-vignette{width:44px;height:44px}
+.nw-w04 .nw-filtres{margin-bottom:14px}
+.nw-w04 .nw-repartition{min-height:243px}
+.nw-w04 .nw-alertes{min-height:274px}
+.nw-w04 .nw-alertes .nw-lignes{gap:8px}
+.nw-w04 .nw-alertes .nw-lignes li>*{min-height:56px}
+
+/* W02 Command Center */
+@media (max-width:1650px){
+.nw-w04 .nw-grille{grid-template-columns:minmax(0,1fr)}
+.nw-w04 .nw-droite{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.nw-w04 .nw-liste{height:auto}
+.nw-w04 .nw-table{flex:none;max-height:430px}
+}

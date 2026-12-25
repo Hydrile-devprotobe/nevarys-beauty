@@ -103,8 +103,11 @@ class Menu(TestCase):
         bloc = page[page.index("w-sections") : page.index("</nav>", page.index("w-sections"))]
         self.assertIn("Rapprochement", bloc)
         self.assertRegex(bloc, r'href="/finance/versements/" aria-current="page"')
-        self.assertIn('data-groupe="finance" open', page)
-        self.assertNotIn('data-groupe="produits_stocks" open', page)  # Direction : seul le groupe courant ouvert
+        # E02-I : comme sur la maquette, la rubrique courante est signalée (doré, aria-current) sans être dépliée
+        self.assertRegex(
+            page, r'data-groupe="finance"[^>]* data-courant>\s*<summary class="nw-item" aria-current="true">'
+        )
+        self.assertEqual(page.count(" data-courant>"), 1)
 
     def test_a_traiter_avec_compteurs_selon_les_droits(self):
         marche, _z, _v = catalogue(stock=5)

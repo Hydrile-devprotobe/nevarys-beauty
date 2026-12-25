@@ -1,0 +1,19 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:10 UTC
+# six défauts historiques (V01)
+ok  jeton CSS modifié à la main : core.tests.test_jetons.SourcesTests échoue, fichier remis
+ok  jeton mobile modifié à la main : core.tests.test_jetons.SourcesTests échoue, fichier remis
+ok  couleur littérale dans la feuille commune : core.tests.test_jetons.FeuillesTests échoue, fichier remis
+ok  menu BEAUTY privé d'Univers : storefront.tests.test_e02_g.NavigationTests échoue, fichier remis
+ok  plafond de mouvement ouvert à WORKSHOP : core.tests.test_mouvement.ReglesMouvementTests échoue, fichier remis
+ok  thème accepté sans liste fermée : core.tests.test_quiet.ChoixTests échoue, fichier remis
+# quatre autres défauts de la phase G (V01) ; le cinquième reprend le menu Univers
+ok  frais lus sur tout élément data-frais : storefront.tests.test_e02_g.RenduTests échoue, fichier remis
+ok  variante indisponible annoncée disponible : storefront.tests.test_e02_g.FicheTests échoue, fichier remis
+ok  historique de recherche ouvert sans session : storefront.tests.test_e02_g.FenetresTests échoue, fichier remis
+ok  visuel de la boutique remplacé : storefront.tests.test_e02_g.RenduTests échoue, fichier remis
+# garde-fous ajoutés en V02
+ok  face réduite de Manrope remise dans la feuille partagée : core.tests.test_polices.PolicesTests échoue, fichier remis
+ok  police préchargée non déclarée (atelier) : core.tests.test_polices.PrechargementTests échoue, fichier remis
+ok  CSS d'un écran gonflée au-delà de 35 Ko : core.tests.test_budgets échoue, fichier remis
+13 défauts détectés, 0 non détectés
+rc=0

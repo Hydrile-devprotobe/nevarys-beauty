@@ -1,0 +1,38 @@
+PROCÉDURE — PASSKEYS WORKSHOP (E02-B)
+Code : accounts/passkeys.py. Bibliothèque : fido2 2.3.0 (Yubico). Table additive : accounts_credentialpasskey (clé
+PUBLIQUE seulement). Domaine de rattachement : NEVARYS_WORKSHOP_HOST.
+
+1. QUI
+   Direction, Finance et superutilisateur : passkey obligatoire. Autres rôles : facultative, le TOTP suffit.
+
+2. PREMIER ACCÈS (Direction, Finance)
+   Mot de passe, TOTP, codes de secours à conserver, puis enregistrement d'une passkey. WORKSHOP reste fermé jusque-là.
+   En enregistrer une SECONDE sur un autre appareil : c'est la meilleure protection contre un blocage.
+
+3. CONNEXION
+   Mot de passe puis passkey. Un code TOTP seul est refusé dès qu'une passkey existe.
+
+4. APPAREIL PERDU
+   a. Seconde passkey : se connecter avec elle, puis révoquer la passkey perdue (Mon profil, Mes passkeys).
+   b. Code de secours (usage unique) : il donne seulement accès à l'enregistrement d'une nouvelle passkey ; révoquer
+      ensuite l'ancienne.
+   c. Plus rien (Direction, Finance, ou compte ayant déjà eu une passkey, même si son rôle a changé) : une personne habilitée demande la récupération avec un motif (Équipe et sécurité), une AUTRE personne
+      la confirme sous 24 h, après vérification de l'identité par un canal connu. La demande tombe si le titulaire se
+      reconnecte. Le compte repart ensuite au point 2.
+   d. Moins de deux personnes habilitées disponibles : ligne de commande sur le serveur, deux personnes présentes :
+        python manage.py nevarys_reinitialiser_mfa --email … --motif … --operateur … --second-operateur …
+      Les noms sont déclarés, non vérifiés par le logiciel : le contrôle est l'accès au serveur.
+
+5. RETOUR ARRIÈRE
+   NEVARYS_PASSKEY_OBLIGATOIRE=0 lève l'exigence ; passkeys, TOTP et codes restent utilisables. En production, le
+   démarrage est refusé sans NEVARYS_PASSKEY_DEROGATION (motif de 20 caractères au moins) ; la levée est signalée par
+   l'avertissement nevarys.W010 et dans Équipe et sécurité. Autorisation du propriétaire requise.
+   L'image précédente ignore la table : aucune migration inverse n'est nécessaire.
+
+6. CHANGEMENT DE NOM D'HÔTE WORKSHOP
+   Une passkey est liée au nom d'hôte. Un changement rend TOUTES les passkeys inutilisables : prévoir la dérogation du
+   point 5, puis un nouvel enregistrement par chacun, avant de la retirer.
+
+7. LIMITES
+   Aucun essai sur appareil réel (Windows Hello, Touch ID, Android, clé USB) : seulement Chromium avec authentificateur
+   virtuel. Un code de secours volé avec le mot de passe permet d'enregistrer une passkey : l'événement est journalisé.

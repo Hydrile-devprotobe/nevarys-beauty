@@ -1,5 +1,5 @@
 {% load i18n %}<div class="champ">
-  {% if champ.field.widget.allow_multiple_selected %}
+  {% if champ.field.widget.allow_multiple_selected and champ.field.widget.input_type == "checkbox" %}
   <fieldset><legend class="legende">{{ champ.label }}{% if champ.field.exige_publication %} <span class="exige">{% translate "exigé pour publier" %}</span>{% endif %}</legend><div class="choix-multiples">{{ champ }}</div></fieldset>
   {% elif champ.field.widget.input_type == "checkbox" %}
   <label class="case">{{ champ }} <span>{{ champ.label }}</span></label>

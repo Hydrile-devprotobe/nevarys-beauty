@@ -1,0 +1,40 @@
+feuille;selecteur;type;proprietes;durees;courbes;nature;but;repli_mouvement_reduit
+nb-catalogue.css;.nb-crystal__dispo input::before;transition;transform;--nvm-dur-fast;--nvm-easing-standard;compositeur;Répondre au survol, à la pression ou au focus;aucun mouvement
+nb.css;.nb-carte;transition;border-color transform;--nvm-dur-fast;--nvm-easing-standard;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
+nb.css;.nb-oeil;transition;opacity;--nvm-dur-fast;--nvm-easing-standard;compositeur;Répondre au survol, à la pression ou au focus;aucun mouvement
+nb.css;.nb-fenetre[open];animation;opacity transform;--nvm-dur-panel;--nvm-easing-enter;compositeur;Répondre au survol, à la pression ou au focus;aucun mouvement
+nevarys-atelier.css;.puce;transition;background-color border-color color;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
+nevarys-atelier.css;.w-connexion .boite;animation;opacity transform;--d-modale;--e-entree;compositeur;Répondre au survol, à la pression ou au focus;aucun mouvement
+nevarys-atelier.css;".infobulle > [role=""tooltip""]";transition;opacity;--nvm-dur-micro;--nvm-easing-standard;compositeur;Révéler une aide ou une action au survol et au focus;aucun mouvement
+nevarys-atelier.css;.panneau-mobile.panneau--ouvert;animation;transform;--nvm-dur-modal;--nvm-easing-enter;compositeur;Montrer d'où vient un panneau;aucun mouvement
+nevarys-atelier.css;.panneau-lateral.panneau--ouvert;animation;transform;--nvm-dur-drawer;--nvm-easing-enter;compositeur;Montrer d'où vient un panneau;aucun mouvement
+nevarys.css;a;transition;color;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
+nevarys.css;.btn;transition;background-color border-color box-shadow color transform;--d-micro --d-retour;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
+nevarys.css;.saisie, select.saisie, textarea.saisie;transition;border-color box-shadow;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
+nevarys.css;.option > span;transition;background-color border-color box-shadow;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
+nevarys.css;details.accordeon summary::after;transition;transform;--d-menu;--e-layout;compositeur;Indiquer l'état plié ou déplié;aucun mouvement
+nevarys.css;.vedette;transition;border-color transform;--d-micro;--e-entree;changement d'état;Entrée en scène unique de l'accueil;aucun mouvement
+nevarys.css;.univers a;transition;border-color box-shadow;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
+nevarys.css;.univers .visuel img;transition;transform;--d-edito;--e-entree;compositeur;Répondre au survol d'un visuel;aucun mouvement
+nevarys.css;.carte-produit;transition;border-color box-shadow transform;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
+nevarys.css;.carte-produit .visuel img;transition;transform;--d-edito;--e-entree;compositeur;Répondre au survol d'un visuel;aucun mouvement
+nevarys.css;.carte-produit .nom;transition;color;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
+nevarys.css;.indicateur;transition;border-color box-shadow transform;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
+nevarys.css;.onglets a, .onglets button;transition;border-color color;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
+nevarys.css;.tableau tbody tr;transition;background-color;--d-retour;--e-entree;changement d'état;Suivre la ligne survolée;aucun mouvement
+nevarys.css;.media;transition;border-color transform;--d-micro;--e-entree;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement
+nevarys.css;.ouverture .copie > *;animation;transform;--d-edito;--e-entree;compositeur;Entrée en scène unique de l'accueil;aucun mouvement
+nevarys.css;.vedette;animation;opacity;--d-edito --nvm-dur-micro;--e-entree;compositeur;Entrée en scène unique de l'accueil;aucun mouvement
+nevarys.css;.messages > li:not(.avis--erreur), .avis:not(.avis--erreur);animation;opacity transform;--d-modale;--e-entree;compositeur;Faire remarquer un message ou une boîte de connexion;aucun mouvement
+nevarys.css;.grille-produits > li, .univers > li;animation;opacity transform;défilement;linear;compositeur;Accompagner le défilement, sous le premier écran;aucun mouvement
+nevarys.css;.barre;transition;fill opacity;--nvm-dur-hover;--nvm-easing-standard;changement d'état;Répondre au survol d'un graphique;aucun mouvement
+nevarys.css;.toasts > li;animation;opacity transform;--nvm-dur-menu;--nvm-easing-enter;compositeur;Annoncer un message, puis le retirer;aucun mouvement
+nevarys.css;.toasts > li.toast-sortie;animation;opacity transform;--nvm-dur-micro;--nvm-easing-exit;compositeur;Annoncer un message, puis le retirer;aucun mouvement
+nevarys.css;.squelette::after;animation;transform;--nvm-dur-editorial;linear;compositeur;Indiquer un chargement (4 passages au plus);aucun mouvement
+nevarys.css;dialog;transition;display opacity overlay transform;--nvm-dur-micro;--nvm-easing-exit;changement d'état;Ouvrir et fermer une fenêtre, réversible en cours de route;aucun mouvement
+nevarys.css;dialog::backdrop;transition;display opacity overlay;--nvm-dur-micro;--nvm-easing-exit;changement d'état;Ouvrir et fermer une fenêtre, réversible en cours de route;aucun mouvement
+nevarys.css;dialog[open], dialog[open]::backdrop;transition-duration;;--nvm-dur-modal;;compositeur;Ouvrir et fermer une fenêtre, réversible en cours de route;aucun mouvement
+nevarys.css;"[data-nv-mouvement=""immersif""] .nv-incline";transition;transform;--nvm-dur-micro;--nvm-easing-standard;compositeur;Donner de la profondeur au visuel principal (niveau immersif);aucun mouvement
+nevarys.css;::view-transition-old(root), ::view-transition-new(root);animation-duration;;--nvm-dur-menu;;compositeur;Relier deux pages sans retarder la navigation;aucun mouvement
+nv-composants.css;.nv-btn;transition;opacity transform;--nvm-dur-hover;--nvm-easing-standard;compositeur;Répondre au survol, à la pression ou au focus;aucun mouvement
+nv4.css;.nv4-btn, .nv4-puce, .nv4-pagi, .nv4-carte, .nv4-ccarte, .nv4-nav a, .nv4-outil;transition;border-color filter;--nvm-dur-micro;--nvm-easing-standard;changement d'état;Répondre au survol, à la pression ou au focus;aucun mouvement

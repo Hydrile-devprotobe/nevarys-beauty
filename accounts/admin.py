@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 from operations.models import AuditEvent, journaliser
 
-from . import mfa
+from . import mfa, passkeys
 from .models import User
 from .roles import DIRECTION, ROLES_SENSIBLES, combinaison_refusee, roles_de
 
@@ -146,6 +146,10 @@ class UserAdmin(BaseUserAdmin):
                     ),
                     messages.ERROR,
                 )
+                continue
+            if passkeys.recuperation_a_deux(user):  # E02-B : deux personnes, motif saisi
+                texte = _("%(u)s : la récupération exige deux personnes, depuis Équipe et sécurité.")
+                self.message_user(request, texte % {"u": user.email}, messages.ERROR)
                 continue
             mfa.reinitialiser_mfa(user, acteur=request.user, motif="administration")
             self.message_user(request, _("MFA réinitialisé pour %(u)s.") % {"u": user.email}, messages.SUCCESS)

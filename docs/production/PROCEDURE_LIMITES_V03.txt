@@ -1,0 +1,35 @@
+PROCÉDURE — CONFIGURATION DE LA LIMITATION (E02-A A02 V03, REC-02)
+Modèle de configuration : deploy/limites.env.example (aucune valeur réelle dans le dépôt).
+
+1. ÉTAT
+   Commande (exploitation, sans secret affiché) :
+     python manage.py nevarys_limites_configuration --etat
+   Affiche l'époque active et configurée, le nombre d'empreintes enregistrées, le compteur d'identités et le budget.
+
+2. CONTRÔLES AU DÉMARRAGE (production)
+   NEVARYS_CLE_LIMITES obligatoire (>= 32 caractères variés, différente de DJANGO_SECRET_KEY) ;
+   NEVARYS_PROXIES_APPROUVES obligatoire (adresse fixe du proxy) ; NEVARYS_EPOQUE_LIMITES >= 1 ;
+   NEVARYS_LIMITES_BUDGET_LIGNES >= 1 ; barrière de configuration imposée.
+   Une valeur absente ou non conforme interrompt le démarrage : aucune désactivation silencieuse.
+
+3. ROTATION DE NEVARYS_CLE_LIMITES (arrêt contrôlé, fenêtre de maintenance)
+   a. Arrêter les processus web (aucune requête de limitation ne doit être traitée pendant la rotation).
+   b. Régler NEVARYS_CLE_LIMITES = nouvelle clé ; NEVARYS_CLE_LIMITES_PRECEDENTE = ancienne clé ;
+      NEVARYS_EPOQUE_LIMITES = époque active + 1 (valeur affichée par --etat).
+   c. Lancer : python manage.py nevarys_limites_configuration --preparer
+      Refusé si la chaîne de clés ne concorde pas, si l'époque n'est pas l'époque active + 1, ou si une rotation
+      a eu lieu il y a moins d'une heure (fenêtre maximale de lecture).
+   d. Lancer : python manage.py nevarys_limites_configuration --activer
+   e. Redémarrer les processus avec la configuration nouvelle. Les anciens processus sont refusés (503).
+   f. Conserver NEVARYS_CLE_LIMITES_PRECEDENTE pendant au moins une heure, puis la retirer. Pendant cette heure, un
+      processus qui ne l'a pas (ou qui en a une autre) est refusé en 503 : il ignorerait les compteurs antérieurs.
+   Pendant la préparation, les deux empreintes coexistent : tous les processus répondent 503 jusqu'à l'activation.
+
+4. PANNE ET REFUS
+   Stockage, configuration ou budget indisponible : 503 avec Retry-After, aucune commande créée.
+   Budget d'identités atteint : 503 pour les nouvelles identités ; les identités existantes restent servies.
+   Erreur de configuration : message sans valeur de clé.
+
+5. INTERDITS
+   Jamais de clé réelle dans le dépôt, les journaux, les preuves ou les messages. Jamais de désactivation de la
+   limitation en production. Jamais de copie de la base de production dans un environnement de test.

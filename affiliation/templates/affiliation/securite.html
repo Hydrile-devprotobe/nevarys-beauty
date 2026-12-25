@@ -1,29 +1,66 @@
 {% extends "affiliation/_base_espace.html" %}{% load i18n %}
-{% block titre %}{% translate "Sécurité du compte" %}{% endblock %}
+{% block titre %}{% translate "Mon compte" %}{% endblock %}
+{% block classe %}na-compte{% endblock %}
+{% block ouverture %}<header class="nv-ouverture na-ouverture">
+  <div class="nv-bonjour na-bonjour"><p lang="en">Prestige Space</p><p>{% translate "Votre profil, votre statut, vos paramètres et votre sécurité." %}</p></div>
+  <h1 class="nv-entete na-titre">{% translate "Gérez votre espace Prestige" %}</h1>
+  <p class="nv-chapo na-chapo">{% translate "Vérifiez vos coordonnées, protégez votre compte et retrouvez les règles du programme." %}</p>
+</header>{% endblock %}
 {% block espace %}
-<h1 class="titre-edito t-xl marge-haut">{% translate "Sécurité" %}</h1>
-<section class="carte pile" aria-labelledby="t-reauth"><h2 id="t-reauth">{% translate "Confirmer mon identité" %}</h2>
-  <p class="petit">{% if reauth_ok %}{% translate "Identité confirmée récemment." %}{% else %}{% translate "Confirmez votre mot de passe avant une action sensible." %}{% endif %}</p>
-  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="reauth">{% include "customers/_erreurs.html" with form=reauth_form %}{% include "storefront/achat/_champ.html" with champ=reauth_form.mot_de_passe %}<button class="btn" type="submit">{% translate "Confirmer" %}</button></form>
-</section>
-<section class="carte pile" aria-labelledby="t-mdp"><h2 id="t-mdp">{% translate "Changer mon mot de passe" %}</h2>
-  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="mot_de_passe">{% include "customers/_erreurs.html" with form=mdp_form %}{% include "storefront/achat/_champ.html" with champ=mdp_form.actuel %}{% include "storefront/achat/_champ.html" with champ=mdp_form.nouveau %}<button class="btn btn--or" type="submit">{% translate "Modifier" %}</button></form>
-</section>
-<section class="carte pile" aria-labelledby="t-verif"><h2 id="t-verif">{% translate "Vérifier mes coordonnées" %}</h2>
-  <p class="petit">{% translate "Pilote : les messages sont SIMULÉS, aucune vérification réelle n’est faite." %}</p>
-  <p>{% translate "E-mail" %} : {% if affilie.email_verifie_le %}<strong>{% translate "confirmé" %}</strong> ({{ affilie.email_verifie_le|date:"d/m/Y" }}){% else %}{% translate "non confirmé" %}{% endif %}</p>
-  {% if not affilie.email_verifie_le %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="verifier_email"><button class="btn" type="submit">{% translate "Recevoir un lien de confirmation" %}</button></form>{% endif %}
-  <p>{% translate "Téléphone" %} : {% if affilie.telephone_verifie_le %}<strong>{% translate "confirmé" %}</strong> ({{ affilie.telephone_verifie_le|date:"d/m/Y" }}){% else %}{% translate "non confirmé" %}{% endif %}</p>
-  {% if not affilie.telephone_verifie_le %}
-  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="envoyer_code"><button class="btn" type="submit">{% translate "Recevoir un code par SMS" %}</button></form>
-  <form method="post" novalidate class="pile">{% csrf_token %}<input type="hidden" name="action" value="confirmer_code"><p class="petit">{% translate "Le code est valable 10 minutes ; 5 essais au plus, puis demandez-en un nouveau." %}</p>{% include "storefront/achat/_champ.html" with champ=code_form.code %}<button class="btn btn--or" type="submit">{% translate "Valider le code" %}</button></form>
+<section class="nv-panneau na-profil" aria-labelledby="t-profil"><div class="na-profil__tete"><span class="na-profil__initiale" aria-hidden="true">{{ affilie.nom_affiche|slice:":1"|upper }}</span><div><h2 id="t-profil">{{ affilie.nom_affiche }}</h2><p>{% translate "Affilié NÉVARYS" %}</p><p class="na-pastille">{% translate "Code" %} <span class="num">{{ affilie.code_public }}</span></p></div></div>
+  <ul><li><svg class="ico-nv" aria-hidden="true"><use href="#e-couvert"/></svg><span>{{ email_masque }}</span>{% if affilie.email_verifie_le %}<span class="nv-statut" data-etat="ok"><svg class="ico-nv" aria-hidden="true"><use href="#i-ok"/></svg>{% translate "confirmé" %}</span>{% else %}<a class="nv-lien" href="#t-verif">{% translate "Confirmer" %}<span class="sr-only"> {% translate "mon e-mail" %}</span></a>{% endif %}</li><li><svg class="ico-nv" aria-hidden="true"><use href="#i-telephone"/></svg><span>{{ telephone_masque }}</span>{% if affilie.telephone_verifie_le %}<span class="nv-statut" data-etat="ok"><svg class="ico-nv" aria-hidden="true"><use href="#i-ok"/></svg>{% translate "confirmé" %}</span>{% else %}<a class="nv-lien" href="#t-verif">{% translate "Confirmer" %}<span class="sr-only"> {% translate "mon téléphone" %}</span></a>{% endif %}</li><li><svg class="ico-nv" aria-hidden="true"><use href="#e-partage"/></svg><span>{{ affilie.get_canal_principal_display }}</span></li><li><svg class="ico-nv" aria-hidden="true"><use href="#i-calendrier"/></svg><span>{% translate "Membre depuis le" %} {{ affilie.cree_le|date:"j F Y" }}</span></li></ul>
+  <a class="nv-btn" href="#t-verif">{% translate "Vérifier mes coordonnées" %}</a></section>
+<section class="nv-panneau na-statut" aria-labelledby="t-statut"><svg class="na-laurier" aria-hidden="true"><use href="#e-laurier"/></svg><div><h2 id="t-statut">{% translate "Mon statut d’affilié" %}</h2><p class="na-statut__nom">{% if affilie.statut == "actif" %}{% translate "Affilié actif" %}{% else %}{{ affilie.get_statut_display }}{% endif %}</p></div>
+  <svg class="nv-jauge" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="{% blocktranslate with a=quota.actifs m=quota.maximum %}{{ a }} liens actifs sur {{ m }}{% endblocktranslate %}"><rect width="100" height="4" rx="2"/><rect width="{{ quota.part }}" height="4" rx="2"/></svg>
+  <p>{% blocktranslate count a=quota.actifs with m=quota.maximum %}<strong>{{ a }}</strong> lien actif sur {{ m }} possibles.{% plural %}<strong>{{ a }}</strong> liens actifs sur {{ m }} possibles.{% endblocktranslate %}{% if affilie.decidee_le %} {% translate "Décision du" %} {{ affilie.decidee_le|date:"j F Y" }}.{% endif %}</p></section>
+{% include "affiliation/_regles.html" %}
+<section class="nv-panneau na-parametres" aria-labelledby="t-parametres"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#i-reglages"/></svg><h2 class="nv-titre" id="t-parametres">{% translate "Paramètres rapides" %}</h2></div>
+  <ul class="nv-pile"><li><a class="nv-action" href="#t-reauth"><svg class="ico-nv" aria-hidden="true"><use href="#i-utilisateur"/></svg>{% translate "Confirmer mon identité" %}<svg class="ico-nv" aria-hidden="true"><use href="#e-chevron"/></svg></a></li><li><a class="nv-action" href="#t-verif"><svg class="ico-nv" aria-hidden="true"><use href="#e-couvert"/></svg>{% translate "E-mail et téléphone" %}<svg class="ico-nv" aria-hidden="true"><use href="#e-chevron"/></svg></a></li><li><a class="nv-action" href="{% if affilie.statut == 'actif' and commissions.visible %}{% url 'affilie_retraits' %}#t-b{% else %}#t-num{% endif %}"><svg class="ico-nv" aria-hidden="true"><use href="#e-portefeuille"/></svg>{% translate "Numéro de retrait" %}<svg class="ico-nv" aria-hidden="true"><use href="#e-chevron"/></svg></a></li><li><a class="nv-action" href="{% url 'affilie_charte' %}"><svg class="ico-nv" aria-hidden="true"><use href="#e-document"/></svg>{% translate "Charte acceptée" %}<svg class="ico-nv" aria-hidden="true"><use href="#e-chevron"/></svg></a></li><li><a class="nv-action" href="{% url 'legal_espace' 'cookies' %}"><svg class="ico-nv" aria-hidden="true"><use href="#i-bouclier"/></svg>{% translate "Cookies et données" %}<svg class="ico-nv" aria-hidden="true"><use href="#e-chevron"/></svg></a></li></ul></section>
+<section class="nv-panneau na-securite" aria-labelledby="t-securite"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#i-bouclier"/></svg><h2 class="nv-titre" id="t-securite">{% translate "Sécurité du compte" %}</h2></div>
+  <ul class="nv-pile"><li><a class="nv-action" href="#t-mdp"><svg class="ico-nv" aria-hidden="true"><use href="#i-cadenas"/></svg>{% translate "Mot de passe" %}<svg class="ico-nv" aria-hidden="true"><use href="#e-chevron"/></svg></a></li><li><a class="nv-action" href="#t-2f"><svg class="ico-nv" aria-hidden="true"><use href="#i-bouclier"/></svg><span>{% translate "Double authentification" %}<small{% if facteur %} data-etat="ok"{% endif %}>{% if facteur %}{% translate "Activée" %}{% else %}{% translate "À associer" %}{% endif %}</small></span><svg class="ico-nv" aria-hidden="true"><use href="#e-chevron"/></svg></a></li><li><a class="nv-action" href="#t-part"><svg class="ico-nv" aria-hidden="true"><use href="#i-telephone"/></svg>{% translate "Sessions ouvertes" %}<svg class="ico-nv" aria-hidden="true"><use href="#e-chevron"/></svg></a></li></ul></section>
+<section class="nv-panneau na-jalons" aria-labelledby="t-jalons"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#e-trophee"/></svg><h2 class="nv-titre" id="t-jalons">{% translate "Les étapes de votre compte" %}</h2></div>
+  <ul>
+    <li{% if affilie.email_verifie_le %} data-fait{% endif %}><span><svg aria-hidden="true"><use href="#e-ecu"/></svg><svg class="ico-nv" aria-hidden="true"><use href="#e-couvert"/></svg></span>{% translate "E-mail confirmé" %}<small>{% if affilie.email_verifie_le %}{% translate "fait" %}{% else %}{% translate "à faire" %}{% endif %}</small></li>
+    <li{% if affilie.telephone_verifie_le %} data-fait{% endif %}><span><svg aria-hidden="true"><use href="#e-ecu"/></svg><svg class="ico-nv" aria-hidden="true"><use href="#i-telephone"/></svg></span>{% translate "Téléphone confirmé" %}<small>{% if affilie.telephone_verifie_le %}{% translate "fait" %}{% else %}{% translate "à faire" %}{% endif %}</small></li>
+    <li{% if facteur %} data-fait{% endif %}><span><svg aria-hidden="true"><use href="#e-ecu"/></svg><svg class="ico-nv" aria-hidden="true"><use href="#i-cadenas"/></svg></span>{% translate "Application associée" %}<small>{% if facteur %}{% translate "fait" %}{% else %}{% translate "à faire" %}{% endif %}</small></li>
+    <li{% if premier_lien %} data-fait{% endif %}><span><svg aria-hidden="true"><use href="#e-ecu"/></svg><svg class="ico-nv" aria-hidden="true"><use href="#i-lien"/></svg></span>{% translate "Premier lien créé" %}<small>{% if premier_lien %}{% translate "fait" %}{% else %}{% translate "à faire" %}{% endif %}</small></li>
+  </ul></section>
+<section class="nv-panneau na-assistance" aria-labelledby="t-assistance"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#e-casque"/></svg><h2 class="nv-titre" id="t-assistance">{% translate "Assistance NÉVARYS" %}</h2></div><p>{% translate "Une question sur votre compte ? Écrivez à l’équipe." %}</p><a class="nv-btn nv-btn--or" href="{% url 'contact' %}">{% translate "Contacter l’équipe" %} <svg class="ico-nv" aria-hidden="true"><use href="#e-fleche"/></svg></a></section>
+<div class="na-formulaires">
+<section class="nv-panneau nv-pile" aria-labelledby="t-2f"><h2 class="nv-titre" id="t-2f">{% translate "Double authentification" %}</h2>
+  {% if facteur %}
+  <p class="nv-petit">{% if facteur_recent %}{% translate "Application confirmée récemment." %}{% else %}{% translate "Saisissez un code avant toute opération de retrait ou tout changement de bénéficiaire." %}{% endif %}</p>
+  <form method="post" action="#t-2f" class="nv-pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="second_facteur">{% include "customers/_erreurs.html" with form=facteur_form %}{% include "storefront/achat/_champ.html" with champ=facteur_form.code %}<button class="nv-btn nv-btn--or" type="submit">{% translate "Confirmer avec l’application" %}</button></form>
+  <p class="nv-petit"><a href="{% url 'affilie_double_authentification' %}">{% translate "Changer d’application ou de téléphone" %}</a></p>
+  {% else %}
+  <p class="nv-petit">{% translate "Aucune application associée. Elle est obligatoire pour un compte actif." %}</p>
+  <p><a class="nv-btn nv-btn--or" href="{% url 'affilie_double_authentification' %}">{% translate "Associer une application" %}</a></p>
   {% endif %}
 </section>
-<section class="carte pile" aria-labelledby="t-part"><h2 id="t-part">{% translate "Sessions" %}</h2>
-  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="deconnecter_partout"><button class="btn btn--discret" type="submit">{% translate "Fermer toutes mes sessions" %}</button></form>
+<section class="nv-panneau nv-pile" aria-labelledby="t-reauth"><h2 class="nv-titre" id="t-reauth">{% translate "Confirmer mon identité" %}</h2>
+  <p class="nv-petit">{% if reauth_ok %}{% translate "Identité confirmée récemment." %}{% else %}{% translate "Confirmez votre mot de passe avant une action sensible." %}{% endif %}</p>
+  <form method="post" action="#t-reauth" class="nv-pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="reauth">{% include "customers/_erreurs.html" with form=reauth_form %}{% include "storefront/achat/_champ.html" with champ=reauth_form.mot_de_passe %}<button class="nv-btn" type="submit">{% translate "Confirmer" %}</button></form>
 </section>
-<section class="carte pile" aria-labelledby="t-num"><h2 id="t-num">{% translate "Numéro de retrait et retraits" %}</h2>
-  <div class="avis avis--info" role="note">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Non activé. Quand les retraits existeront, tout changement de numéro exigera une confirmation de votre identité : cette étape est préparée, mais rien ne peut être demandé ni modifié aujourd’hui." %}</div></div>
-  <button class="btn" type="button" disabled>{% translate "Changer le numéro de retrait (non disponible)" %}</button>
+<section class="nv-panneau nv-pile" aria-labelledby="t-mdp"><h2 class="nv-titre" id="t-mdp">{% translate "Changer mon mot de passe" %}</h2>
+  <form method="post" action="#t-mdp" class="nv-pile" novalidate>{% csrf_token %}<input type="hidden" name="action" value="mot_de_passe">{% include "customers/_erreurs.html" with form=mdp_form %}{% include "storefront/achat/_champ.html" with champ=mdp_form.actuel %}{% include "storefront/achat/_champ.html" with champ=mdp_form.nouveau %}<button class="nv-btn nv-btn--or" type="submit">{% translate "Modifier" %}</button></form>
 </section>
+<section class="nv-panneau nv-pile" aria-labelledby="t-verif"><h2 class="nv-titre" id="t-verif">{% translate "Vérifier mes coordonnées" %}</h2>
+  <p class="nv-petit">{% translate "Pilote : les messages sont SIMULÉS, aucune vérification réelle n’est faite." %}</p>
+  <p>{% translate "E-mail" %} : {% if affilie.email_verifie_le %}<strong>{% translate "confirmé" %}</strong> ({{ affilie.email_verifie_le|date:"d/m/Y" }}){% else %}{% translate "non confirmé" %}{% endif %}</p>
+  {% if not affilie.email_verifie_le %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="verifier_email"><button class="nv-btn" type="submit">{% translate "Recevoir un lien de confirmation" %}</button></form>{% endif %}
+  <p>{% translate "Téléphone" %} : {% if affilie.telephone_verifie_le %}<strong>{% translate "confirmé" %}</strong> ({{ affilie.telephone_verifie_le|date:"d/m/Y" }}){% else %}{% translate "non confirmé" %}{% endif %}</p>
+  {% if not affilie.telephone_verifie_le %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="envoyer_code"><button class="nv-btn" type="submit">{% translate "Recevoir un code par SMS" %}</button></form>
+  <form method="post" action="#t-verif" novalidate class="nv-pile">{% csrf_token %}<input type="hidden" name="action" value="confirmer_code"><p class="nv-petit">{% translate "Le code est valable 10 minutes ; 5 essais au plus, puis demandez-en un nouveau." %}</p>{% include "storefront/achat/_champ.html" with champ=code_form.code %}<button class="nv-btn nv-btn--or" type="submit">{% translate "Valider le code" %}</button></form>
+  {% endif %}
+</section>
+<section class="nv-panneau nv-pile" aria-labelledby="t-part"><h2 class="nv-titre" id="t-part">{% translate "Sessions" %}</h2>
+  <p class="nv-petit">{% translate "Un téléphone perdu ou un appareil partagé ? Fermez toutes vos sessions, puis reconnectez-vous." %}</p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="deconnecter_partout"><button class="nv-btn" type="submit">{% translate "Fermer toutes mes sessions" %}</button></form>
+</section>
+<section class="nv-panneau nv-pile" aria-labelledby="t-num"><h2 class="nv-titre" id="t-num">{% translate "Numéro de retrait et retraits" %}</h2>
+  {% if affilie.statut == "actif" and commissions.visible %}<p class="nv-petit">{% translate "Le numéro qui reçoit vos retraits se gère dans Finance. Tout changement exige votre mot de passe et votre application, puis un délai de sécurité." %}</p><p><a class="nv-btn" href="{% url 'affilie_retraits' %}">{% translate "Ouvrir Finance" %}</a></p>
+  {% else %}<p class="nv-petit">{% translate "Les retraits ne sont pas activés : aucun numéro n’est demandé et aucun versement n’est possible." %}</p><button class="nv-btn" type="button" disabled>{% translate "Changer le numéro de retrait (non disponible)" %}</button>{% endif %}
+</section>
+</div>
 {% endblock %}

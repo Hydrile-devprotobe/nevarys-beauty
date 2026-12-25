@@ -72,7 +72,7 @@ TXT
 
 # 6. Vérification : restauration d'essai dans un PostgreSQL jetable (comptages), puis nettoyage
 TEST="nevarys-archive-test-$$"
-docker run -d --rm --name "$TEST" -e POSTGRES_PASSWORD=essai -e POSTGRES_DB=essai --network none postgres:17-alpine >/dev/null
+docker run -d --rm --name "$TEST" -e POSTGRES_PASSWORD=essai -e POSTGRES_DB=essai --network none postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325 >/dev/null
 for _ in $(seq 1 30); do docker exec "$TEST" pg_isready -U postgres -d essai >/dev/null 2>&1 && break; sleep 2; done
 docker cp "$ARCH/base.dump" "$TEST:/tmp/base.dump"
 docker exec "$TEST" pg_restore -U postgres -d essai --no-owner --exit-on-error /tmp/base.dump

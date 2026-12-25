@@ -18,10 +18,10 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from catalog import recommandations, vitrine
 from catalog.models import Produit, marche_actif
+from core.pages import contexte_page
 from core.reseau import ip_client
 from operations.models import AuditEvent, journaliser
-from orders.services import jeton_de
-from storefront.views import _contexte
+from orders.services import etapes_livraison, jeton_de
 
 from . import services
 from .forms import (
@@ -44,7 +44,10 @@ FENETRE_REINIT = timedelta(minutes=15)
 
 def _page(request, gabarit, contexte=None, statut=200):
     return render(
-        request, gabarit, {**_contexte(request), "noindex": True, "actif": "compte", **(contexte or {})}, status=statut
+        request,
+        gabarit,
+        {**contexte_page(request), "noindex": True, "actif": "compte", **(contexte or {})},
+        status=statut,
     )
 
 
@@ -89,10 +92,9 @@ def inscription(request):
     form = InscriptionForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
-        if services.limite_atteinte("inscription-ip", ip_client(request), 10, timedelta(hours=1)):
+        if not services.consommer("inscription-ip", ip_client(request), 10, timedelta(hours=1)).autorise:
             form.add_error(None, _("Trop de tentatives. Réessayez dans une heure."))
         else:
-            services.compter("inscription-ip", ip_client(request), timedelta(hours=1))
             try:
                 services.inscrire(d["email"], d["mot_de_passe"], d["prenom"], d["nom"], d["telephone"], d["actualites"])
             except services.InscriptionRefusee as refus:
@@ -236,8 +238,7 @@ def mot_de_passe_oublie(request):
     form = EmailSeulForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         email = form.cleaned_data["email"].strip().lower()
-        if not services.limite_atteinte("reinit-ip", ip_client(request), 10, timedelta(hours=1)):
-            services.compter("reinit-ip", ip_client(request), timedelta(hours=1))
+        if services.consommer("reinit-ip", ip_client(request), 10, timedelta(hours=1)).autorise:
             client = Client.objects.filter(email=email, supprime_le__isnull=True).first()
             if client is not None:
                 services.envoyer_code(client, ObjetCode.REINITIALISATION)
@@ -309,20 +310,38 @@ def reinitialisation(request):
 # --- Espace client ---------------------------------------------------------------------------------------
 
 
+def _fidelite(client):
+    """Points et niveau réels ; None tant que le programme n'est pas ouvert commercialement."""
+    from loyalty import services as fidelite
+    from loyalty.models import ParametresFidelite
+
+    if not ParametresFidelite.charger().actif:
+        return None
+    return {"points": fidelite.solde(client), **fidelite.progression(client)}
+
+
 @connexion_requise
 @require_http_methods(["GET"])
 def tableau(request):
     client = request.client
     commandes = client.commandes.order_by("-cree_le")
+    derniere = commandes.prefetch_related("lignes__variante__produit__images__media").first()
+    favoris = client.favoris.values_list("produit_id", flat=True)
+    abonnements = client.abonnements.filter(statut__in=["actif", "suspendu"]).select_related("formule__box")
     return _page(
         request,
         "customers/tableau.html",
         {
             "titre_page": _("Mon compte"),
-            "dernieres": list(commandes[:3]),
+            "derniere": derniere,
+            "derniere_jeton": jeton_de(derniere) if derniere else "",
+            "derniere_etapes": etapes_livraison(derniere) if derniere else [],
             "nb_commandes": commandes.count(),
-            "nb_adresses": client.adresses.count(),
-            "nb_favoris": client.favoris.count(),
+            "nb_favoris": len(favoris),
+            "nb_abonnements": abonnements.count(),
+            "abonnement": abonnements.order_by("prochaine_echeance", "pk").first(),
+            "favoris": list(vitrine.produits(marche_actif()).filter(pk__in=favoris)[:3]),
+            "fidelite": _fidelite(client),
             "section": "tableau",
         },
     )
@@ -454,10 +473,10 @@ def mot_de_passe(request):
     client = request.client
     form = ChangerMotDePasseForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        if services.limite_atteinte("mdp", client.pk, 5, timedelta(minutes=15)):
+        essai, _attente = services.essai_mot_de_passe(client, form.cleaned_data["actuel"])
+        if essai == "bride":
             form.add_error(None, _("Trop de tentatives. Patientez quelques minutes."))
-        elif not client.verifier_mot_de_passe(form.cleaned_data["actuel"]):
-            services.compter("mdp", client.pk, timedelta(minutes=15))
+        elif essai == "faux":
             form.add_error("actuel", _("Le mot de passe actuel est incorrect."))
         else:
             erreurs = services.valider_mot_de_passe(form.cleaned_data["mot_de_passe"], client)
@@ -511,10 +530,10 @@ def suppression(request):
     client = request.client
     form = MotDePasseSeulForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        if services.limite_atteinte("mdp", client.pk, 5, timedelta(minutes=15)):
+        essai, _attente = services.essai_mot_de_passe(client, form.cleaned_data["mot_de_passe"])
+        if essai == "bride":
             form.add_error(None, _("Trop de tentatives. Patientez quelques minutes."))
-        elif not client.verifier_mot_de_passe(form.cleaned_data["mot_de_passe"]):
-            services.compter("mdp", client.pk, timedelta(minutes=15))
+        elif essai == "faux":
             form.add_error("mot_de_passe", _("Le mot de passe est incorrect."))
         else:
             if services.envoyer_code(client, ObjetCode.SUPPRESSION):

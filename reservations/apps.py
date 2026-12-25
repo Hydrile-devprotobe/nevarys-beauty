@@ -12,3 +12,11 @@ class ReservationsConfig(AppConfig):
     name = "reservations"
     label = "demandes_resa"
     verbose_name = "Demandes de réservation"
+
+    def ready(self):
+        from operations import outbox
+
+        from . import canal_alertes, messages
+
+        outbox.inscrire_contexte("alerte", canal_alertes.contexte_message)
+        outbox.inscrire_contexte("demande", messages.contexte_message)

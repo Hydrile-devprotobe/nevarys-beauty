@@ -1,0 +1,7 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:14 UTC, Chromium sans affichage, serveur local, données fictives
+$ env K=12 timeout 900 node scripts/e02/visuel/zoom.js
+72 mesures, 3 à revoir
+A03 texte 200 % 390 déb=0 coupés=2 nv-rond « Copier le lien » +57 | nv-rond « WhatsApp » +42
+A03 texte 200 % 1280 déb=0 coupés=2 nv-rond « Copier le lien » +57 | nv-rond « WhatsApp » +42
+A03 zoom 200 % 1280 déb=0 coupés=2 nv-rond « Copier le lien » +17 | nv-rond « WhatsApp » +10
+rc=0

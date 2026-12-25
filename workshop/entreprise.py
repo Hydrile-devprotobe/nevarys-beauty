@@ -16,6 +16,7 @@ from media.services import publier_si_documente
 from operations.models import AuditEvent, journaliser
 from payments.models import TentativePaiement
 
+from . import niveaux
 from .catalogue import permission
 
 REGLAGES = "accounts.gerer_reglages"
@@ -97,7 +98,8 @@ def paiement(request):
 @permission("accounts.acces_workshop")
 def affichage(request):
     preference = preference_de(request.user)
-    form = AffichageForm(request.POST or None, instance=preference)
+    initial = {"densite": niveaux.QUOTIDIEN} if niveaux.niveau_de(request, preference) == niveaux.QUOTIDIEN else {}
+    form = AffichageForm(request.POST or None, instance=preference, initial=initial, niveaux=niveaux.CHOIX)
     if request.method == "POST" and form.is_valid():
         objet = form.save(commit=False)
         objet.user = request.user
@@ -110,5 +112,5 @@ def affichage(request):
             },
         )
         messages.success(request, _("Préférences d'affichage enregistrées."))
-        return redirect("workshop:affichage")
+        return niveaux.retenir(redirect("workshop:affichage"), request.user, form.choix)
     return render(request, "workshop/reglages/affichage.html", {"actif": "reglages", "form": form})

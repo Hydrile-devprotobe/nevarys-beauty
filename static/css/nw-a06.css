@@ -1,0 +1,72 @@
+/* NÉVARYS WORKSHOP (E02-I) — A06 Affiliate Governance : règles propres à cet écran. Suit nw-ecrans.css, qui porte le commun. */
+
+/* Onglets, pied de tableau, tuiles d'action, personnes */
+.nw .nv-table .nw-or{color:var(--nv-text-accent);font-weight:600}
+.nw-phrase{margin:11px 0 0;max-width:34rem;font-size:.9375rem;line-height:1.4}
+.nw-mesure{display:flex;justify-content:space-between;gap:12px;margin:0 0 6px;font-size:.9375rem}
+.nw-mesure small{display:block;color:var(--nv-text-secondary);font-size:.8125rem}
+.nw .nw-conformite .nv-jauge{height:12px}
+.nw-decision{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:6px 0}
+
+/* A06 Affiliate Governance : l'accroche prend la gauche de la barre, la recherche passe à droite */
+.nw-bonjour{flex:1;min-width:0;margin-inline-start:1px}
+.nw-bonjour p{margin:0;font-size:.9375rem;line-height:1.3}
+.nw-bonjour p:first-child{display:flex;align-items:center;gap:18px}
+.nw-bonjour b{font:600 1.9375rem/1.1 var(--nv-font-accent-serif)}
+.nw .nw-bonjour .ico-nv{width:28px;height:28px;color:var(--nv-text-accent)}
+.nw[data-vue="affilies"] .nw-recherche{flex:0 1 330px;height:38px}
+.nw[data-vue="affilies"] .nw-outils{margin-inline-start:0}
+.nw[data-vue="affilies"] .nw-qui{display:none}
+.nw-a06 .nw-ouverture{padding-inline-start:0}
+.nw .nw-a06 .nw-titre{margin:0;background-image:linear-gradient(96deg,var(--nv-tone-violet),var(--nv-text-primary) 30%,var(--nv-titre-from) 62%,var(--nv-action-shine-to))}
+.nw-scene--a06{top:-66px;left:554px;width:818px;height:205px;background:url("../v3/a06-portrait.webp") 0 0/338px auto no-repeat,url("../v3/a06-couronne.webp") 420px 58px/398px auto no-repeat;mix-blend-mode:normal}
+.nw-a06 .nw-grille{grid-template-columns:786fr 566fr}
+.nw-a06 .nw-kpis{grid-column:1/-1;gap:14px;margin:0}
+.nw-a06 .nw-kpi{grid-template-columns:78px minmax(0,1fr)}
+.nw-a06 .nw-kpi__icone{width:62px;height:62px}
+.nw-a06 .nw-kpi__valeur{font-size:1.5rem}
+.nw-a06 :is(.nw-kpi__ecart,.nw-kpi__note){margin-inline-start:76px;max-width:none}
+.nw-a06 .nv-legende li>:last-child{display:grid;justify-items:end}
+.nw-a06 :is(.nw-evolution,.nw-repartition){height:227px;padding-block:6px}
+.nw-a06 .nw-evolution{--nv-courbe-h:122px}
+.nw-a06 .nw-evolution .nv-courbe__cadre{padding-top:18px}
+.nw-a06 .nw-evolution .nw-donnees{position:absolute;inset:auto auto 6px 18px}
+.nw-a06 .nw-evolution .nw-donnees[open]{position:static}
+.nw-a06 .nw-evolution{position:relative}
+.nw .nw-a06 .nw-repartition{padding-inline-end:196px;background:url("../v3/a06-parfum.webp") 100% 100%/183px auto no-repeat padding-box,linear-gradient(165deg,var(--nv-panel-from),var(--nv-panel-to)) padding-box,linear-gradient(180deg,var(--nv-panel-line-from),var(--nv-panel-line-to)) border-box}
+.nw-a06 .nw-bas{grid-column:1/-1;display:grid;grid-template-columns:810fr 542fr;grid-template-rows:209px 1fr;gap:13px 14px}
+.nw-a06 .nw-derniers{grid-row:1/3;min-height:343px}
+.nw-a06 .nw-derniers .nv-table{--ligne:var(--rang,47px)}
+
+@media (max-width:1650px){
+.nw .nw-a06 .nw-repartition{padding-inline-end:18px;background-size:0,auto,auto}
+.nw[data-vue="affilies"] .nw-recherche{flex-basis:250px}
+.nw-bonjour p{font-size:.8125rem;line-height:1.2}
+.nw-bonjour b{font-size:1.625rem}
+.nw .nw-scene--a06{width:338px}
+.nw-a06 .nw-kpi{grid-template-columns:52px minmax(0,1fr)}
+.nw-a06 .nw-kpi__icone{width:44px;height:44px}
+.nw-a06 .nw-kpi__nom{font-size:.8125rem;letter-spacing:-.01em}
+.nw-a06 :is(.nw-kpi__ecart,.nw-kpi__note){margin-inline-start:52px}
+.nw-a06 .nw-bas{grid-template:none/repeat(2,minmax(0,1fr))}
+.nw-a06 .nw-derniers{grid-row:auto;grid-column:1/-1}
+.nw-a06 .nw-kpi:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (max-width:1279px){
+.nw-a06 :is(.nw-evolution,.nw-repartition){height:auto;min-height:227px}
+.nw-a06 .nw-evolution .nw-donnees{position:static}
+}
+@media (max-width:1100px){
+.nw-a06 .nw-bas{grid-template:none/minmax(0,1fr)}
+.nw-a06 .nw-derniers{grid-row:auto}
+}
+@media (max-width:640px){
+.nw-bonjour{order:3;flex:1 1 100%}
+.nw[data-vue="affilies"] .nw-recherche{flex:1 1 100%;height:44px}
+}
+@media (max-width:760px){
+.nw-a06 .nw-grille{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:360px){
+.nw-mesure b{white-space:nowrap}
+}

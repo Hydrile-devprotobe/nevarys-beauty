@@ -271,6 +271,9 @@ class FicheNotesEtJournalTests(BaseCrm):
         page = self.nav.get(f"/clients/{self.contact.pk}/commandes/").content.decode()
         self.assertIn(c.reference, page)
         self.assertIn("SERUM", page.upper())
+        lien = f"/commandes/{c.reference}/"  # l'identifiant interne menait à une page introuvable
+        self.assertIn(f'href="{lien}"', page)
+        self.assertEqual(self.nav.get(lien).status_code, 200)
 
     def test_chronologie_des_interactions(self):
         evenements = crm.interactions(self.contact)

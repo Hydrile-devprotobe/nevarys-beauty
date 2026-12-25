@@ -7,7 +7,6 @@
 Aucune donnée d'un autre client n'est jamais lue ni écrite : l'identité vient uniquement du jeton.
 """
 
-import json
 from functools import wraps
 
 from django.http import HttpResponse, JsonResponse
@@ -17,6 +16,7 @@ from django.views.decorators.http import require_http_methods
 
 from catalog import vitrine
 from catalog.models import Produit, marche_actif
+from core.pages import lire_json
 from core.reseau import ip_client
 
 from . import services
@@ -48,7 +48,7 @@ def jeton_requis(vue):
 
 def _corps(request):
     try:
-        donnees = json.loads(request.body or b"{}")
+        donnees = lire_json(request.body or b"{}")
     except (ValueError, UnicodeDecodeError):
         return None
     return donnees if isinstance(donnees, dict) else None

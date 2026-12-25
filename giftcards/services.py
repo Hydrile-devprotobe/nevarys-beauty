@@ -41,8 +41,8 @@ def normaliser(code):
     return "".join(c for c in (code or "").upper() if c.isalnum())
 
 
-def empreinte(code):
-    return hmac.new(settings.SECRET_KEY.encode(), normaliser(code).encode(), hashlib.sha256).hexdigest()
+def empreinte(code, cle=None):
+    return hmac.new((cle or settings.SECRET_KEY).encode(), normaliser(code).encode(), hashlib.sha256).hexdigest()
 
 
 def generer_code():
@@ -98,7 +98,8 @@ def trouver(code):
     normal = normaliser(code)
     if len(normal) != 16:
         return None
-    return CarteCadeau.objects.filter(empreinte=empreinte(code)).first()
+    cles = (None, *settings.NEVARYS_ANCIENNES_CLES_CARTES)  # None : la clé courante
+    return CarteCadeau.objects.filter(empreinte__in=[empreinte(code, cle) for cle in cles]).first()
 
 
 def utilisable(carte, maintenant=None):
@@ -228,7 +229,18 @@ def restituable(commande):
 
 
 @transaction.atomic
-def acheter(montant, coordonnees, operateur, *, client=None, destinataire_nom="", destinataire_email="", message=""):
+def acheter(
+    montant,
+    coordonnees,
+    operateur,
+    *,
+    client=None,
+    destinataire_nom="",
+    destinataire_email="",
+    message="",
+    cle_idempotence=None,
+    empreinte_requete="",
+):
     """Crée la carte (en attente) et la commande numérique payable. Retourne (commande, carte)."""
     from catalog.models import ZoneLivraison, marche_actif
     from orders import services as commandes
@@ -275,6 +287,8 @@ def acheter(montant, coordonnees, operateur, *, client=None, destinataire_nom=""
         politique_version=commandes.politique_version(marche),
         reservation_expire_le=timezone.now() + timedelta(minutes=settings.NEVARYS_RESERVATION_MINUTES),
         client=client,
+        cle_idempotence=cle_idempotence,
+        empreinte_requete=empreinte_requete,
     )
     commande.jeton_empreinte = commandes.empreinte_jeton(commandes.jeton_de(commande))
     commande.save()

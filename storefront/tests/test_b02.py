@@ -1,4 +1,6 @@
-"""LOT R2 V04 — contrat de la boutique B02 : filtres réels, composants indisponibles non cliquables."""
+"""E02-G — contrat de la boutique B02 et des filtres B08 : filtres réels, rien d'inerte, compteurs du serveur."""
+
+import re
 
 from django.test import TestCase
 
@@ -23,41 +25,41 @@ class BoutiqueB02Tests(TestCase):
     def test_composants_de_la_maquette_presents(self):
         page = self.page()
         for repere in (
-            "nv3-tete",
-            "nv3-cats",
-            "nv3-barre-filtres",
-            "nv3-ligne-compte",
-            "nv3-bascule",
-            "nv3-pagi2",
-            "nv3-bas",
+            "nb-entete",
+            "nb-cats",
+            "nb-barre",
+            "nb-tri",
+            "nb-compte-ligne",
+            "nb-vues",
+            "nb-grille",
+            "nb-nav",
         ):
-            self.assertIn(repere, page)
-        self.assertIn('class="nv3 beauty nv4-b02', page)
+            self.assertRegex(page, rf'class="[^"]*\b{repere}\b')
 
-    def test_menus_filtres_reels_ouvrent_le_tiroir_et_collection_mene_a_sa_page(self):
+    def test_menus_filtres_reels_ouvrent_les_filtres_et_collection_mene_a_sa_page(self):
         page = self.page()
-        self.assertIn('data-nv3="filtres"', page)
-        self.assertIn('data-champ="prix_min"', page)
-        self.assertIn('data-champ="dispo"', page)
+        # Chaque raccourci est un lien vers un vrai champ du formulaire : il fonctionne sans JavaScript.
+        raccourcis = re.findall(r'<a href="#([^"]+)" class="nb-pilule[^"]*" data-nb="filtres"', page)
+        self.assertLessEqual({"nb-filtres", "f-prix-min", "f-dispo"}, set(raccourcis))
+        for ancre in raccourcis:
+            self.assertIn(f'id="{ancre}"', page)
         self.assertIn('href="/collections/"', page)
-        self.assertIn('id="filtres-catalogue"', page)
 
-    def test_note_et_liste_sont_indisponibles_et_non_cliquables(self):
+    def test_note_absente_tant_qu_aucun_produit_n_est_note(self):
         page = self.page()
-        note = page.split("nv3-pilule--ferme", 1)[1].split("</span></span>", 1)[0]
-        self.assertNotIn("<a ", note)
-        self.assertIn("indisponible", note)
-        bascule = page.split('class="nv3-bascule"', 1)[1].split("</div>", 1)[0]
-        self.assertNotIn("<a ", bascule)
-        self.assertNotIn("<button", bascule)
+        self.assertNotIn("#f-note", page)
+        self.assertNotIn('id="f-note"', page)
 
-    def test_pagination_honnete_sans_faux_total(self):
+    def test_modes_grille_et_liste_reels(self):
         page = self.page()
-        bloc = page.split('class="nv3-pagi2"', 1)[1].split("</nav>", 1)[0]
-        self.assertNotIn("<a ", bloc)
-        self.assertNotIn("<button", bloc)
-        self.assertNotRegex(bloc, r"\b13\b")  # aucun « … 13 » inventé
-        self.assertIn("une seule page", bloc)
+        bascule = page.split('class="nb-vues"', 1)[1].split("</nav>", 1)[0]
+        self.assertEqual(len(re.findall(r'<a href="[^"#]+"', bascule)), 2)
+        self.assertEqual(bascule.count('aria-current="true"'), 1)
+        self.assertNotIn("nb-grille--liste", page)
+        self.assertIn("nb-grille--liste", self.page("/boutique/?vue=liste"))
+
+    def test_pagination_absente_sur_une_seule_page(self):
+        self.assertNotIn('class="nb-pages"', self.page())  # aucun « … 13 » inventé
 
     def test_prix_en_fcfa_et_filtre_prix_serveur(self):
         page = self.page("/boutique/?prix_min=20000")
@@ -67,5 +69,5 @@ class BoutiqueB02Tests(TestCase):
         self.assertNotRegex(page, r"€|\bEUR\b")
 
     def test_compteur_reel(self):
-        self.assertRegex(self.page(), r"2\s+articles")
-        self.assertRegex(self.page("/boutique/?cat=soins"), r"1\s+article")
+        self.assertRegex(self.page(), r"2\s+produits")
+        self.assertRegex(self.page("/boutique/?cat=soins"), r"1\s+produit<")

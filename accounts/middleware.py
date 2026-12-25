@@ -10,6 +10,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.functional import SimpleLazyObject
 
+from .passkeys import etape_requise
 from .roles import a_acces_workshop
 
 URLCONF = "nevarys.urls_workshop"
@@ -58,6 +59,11 @@ class StaffAccessMiddleware:
             return redirect(reverse("comptes:verification", urlconf=URLCONF))
         if not a_acces_workshop(user):
             return render(request, "workshop/sans_role.html", status=403)
+        etape = etape_requise(user)  # E02-B : passkey obligatoire pour la Direction et la Finance
+        if etape is not None and chemin != reverse(etape, urlconf=URLCONF):
+            if request.method == "GET" and chemin != reverse("comptes:passkeys", urlconf=URLCONF):
+                request.session["nevarys_suivant"] = request.get_full_path()
+            return redirect(reverse(etape, urlconf=URLCONF))
         return self.get_response(request)
 
 

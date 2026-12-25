@@ -1,0 +1,8 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:09 UTC, local, données fictives
+151 objects imported automatically (use -v 2 for details).
+
+base /affilies/liens/ 302
+base /affilies/espace/ 302
+base /affilies/retraits/ 302
+64 adresses d’API × 10 corps × 2 clients : {202: 4, 400: 116, 401: 660, 404: 40, 405: 304, 422: 156}
+2216 requêtes ; erreurs serveur 0 ; réflexions 0

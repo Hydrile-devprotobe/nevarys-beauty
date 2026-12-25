@@ -10,7 +10,8 @@ import { invalidate, useQuery } from '../state/query';
 import { useSession } from '../state/session';
 import { useNav } from '../navigation/auth';
 import { parseDeepLink } from '../deepLinks';
-import { Action, colors } from '../theme';
+import { routesForLink } from '../navigation/linking';
+import { Action, colors, rayons } from '../theme';
 import { EmptyState, Query, SkeletonList, useToast } from '../ui/feedback';
 import { Badge, Card, Chip, Field, Group, Photo, Row, Screen, T } from '../ui/kit';
 
@@ -54,7 +55,7 @@ export function ThreadScreen({ route }: Props<'Thread'>) {
     <Query q={q}>{c => <>
       <T v="h1" header>{c.subject}</T>
       {c.messages.map((m, i) => { const moi = m.from === 'client'; return <View key={i} style={{ alignSelf: moi ? 'flex-end' : 'flex-start', maxWidth: '88%', gap: 4 }}>
-        <View style={{ backgroundColor: moi ? colors.imperial : colors.card, borderColor: moi ? colors.borderStrong : colors.border, borderWidth: 1, borderRadius: 16, padding: 14 }}><T color={colors.text}>{m.text}</T></View>
+        <View style={{ backgroundColor: moi ? colors.imperial : colors.card, borderColor: moi ? colors.borderStrong : colors.border, borderWidth: 1, borderRadius: rayons.l, padding: 14 }}><T color={colors.text}>{m.text}</T></View>
         <T v="small" style={{ alignSelf: moi ? 'flex-end' : 'flex-start' }}>{moi ? 'Vous' : 'NÉVARYS'} · {dateFr(m.date, true)}</T></View>; })}
     </>}</Query>
   </Screen>;
@@ -88,15 +89,14 @@ export function NotificationsScreen() {
   const ouvrir = (lien: string) => {
     const link = parseDeepLink(lien.startsWith('http') ? lien : `${siteUrl}${lien}`, [new URL(siteUrl || 'https://x.invalid').hostname]);
     if (!link) return;
-    if (link.screen === 'Order') nav.navigate('Order', { reference: link.reference });
-    else if (link.screen === 'Messages') nav.navigate('Messages');
-    else if (link.screen === 'Product') nav.navigate('Product', { slug: link.slug });
+    const cible = routesForLink(link).at(-1);
+    if (cible) (nav.navigate as (n: string, p?: object) => void)(cible.name, cible.params);
   };
   return <Screen onRefresh={() => void q.refetch()} refreshing={q.refreshing}
     footer={q.data?.unread ? <Action quiet onPress={() => { void api.markNotificationsRead().then(() => { invalidate('notifications'); void q.refetch(); }); }}>Tout marquer comme lu</Action> : undefined}>
     <T v="h1" header>Notifications</T>
     <Query q={q} skeleton={<SkeletonList n={4} height={72} />} empty={d => d.items.length === 0 && <EmptyState icon="bell" title="Aucune notification" text="Les mises à jour de vos commandes et de vos messages apparaissent ici." />}>
-      {d => <Group>{d.items.map((n, i) => <Row key={n.id} icon="bell" title={n.title} subtitle={n.text} value={dateFr(n.date)} badge={n.read ? undefined : '•'} onPress={n.link ? () => ouvrir(n.link) : undefined} last={i === d.items.length - 1} />)}</Group>}
+      {d => <Group>{d.items.map((n, i) => <Row key={n.id} icon="bell" title={n.title} subtitle={n.text} value={dateFr(n.date)} label={`${n.read ? '' : 'Non lue, '}${n.title}, ${n.text}, ${dateFr(n.date)}`} badge={n.read ? undefined : '•'} onPress={n.link ? () => ouvrir(n.link) : undefined} last={i === d.items.length - 1} />)}</Group>}
     </Query>
   </Screen>;
 }
@@ -109,7 +109,7 @@ export function HelpScreen({ navigation }: Props<'Help'>) {
     <T v="h1" header>Aide</T>
     <Query q={q} empty={d => d.items.length === 0 && <EmptyState icon="help" title="Aucune question pour le moment" />}>
       {d => <Group>{d.items.map((f, i) => <View key={i}>
-        <Row title={f.question} subtitle={open === i ? undefined : f.category} onPress={() => setOpen(open === i ? null : i)} last={i === d.items.length - 1 && open !== i} />
+        <Row title={f.question} subtitle={open === i ? undefined : f.category} expanded={open === i} onPress={() => setOpen(open === i ? null : i)} last={i === d.items.length - 1 && open !== i} />
         {open === i ? <View style={{ paddingHorizontal: 16, paddingBottom: 14 }}><T>{f.answer}</T></View> : null}</View>)}</Group>}
     </Query>
     <Action quiet onPress={() => navigation.navigate('NewMessage', { subject: 'Question' })}>Écrire à notre équipe</Action>
@@ -135,7 +135,7 @@ export function ArticleScreen({ route }: Props<'Article'>) {
   const q = useQuery(`article:${slug}`, () => api.article(slug), { ttlMs: 300_000 });
   return <Screen onRefresh={() => void q.refetch()} refreshing={q.refreshing}>
     <Query q={q}>{a => <>
-      <Photo uri={a.imageUrl} style={{ width: '100%', height: 200, borderRadius: 16 }} />
+      <Photo uri={a.imageUrl} style={{ width: '100%', height: 200, borderRadius: rayons.l }} />
       <T v="h1" header>{a.title}</T>{a.summary ? <T v="body" color={colors.text}>{a.summary}</T> : null}
       {a.body.split(/\n{2,}/).map((p, i) => <T key={i}>{p.trim()}</T>)}
       {a.hasVideo ? <Chip icon="arrow" label="Voir la vidéo sur le site" onPress={() => void Linking.openURL(`${siteUrl}${a.webPath}`)} /> : null}

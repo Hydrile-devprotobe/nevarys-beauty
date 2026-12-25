@@ -8,11 +8,13 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Prefetch
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _l
 
 from catalog.models import Nature, marche_actif
+from core import verrous
 from operations.models import AuditEvent, journaliser
 from operations.outbox import mettre_en_file
 from orders import apres_vente
@@ -50,8 +52,12 @@ def _numero_suivant(abonnement):
     return (dernier.numero + 1) if dernier else 1
 
 
+@transaction.atomic
 def generer_commande(echeance, *, fournisseur=None):
     """Transforme l'échéance en commande payable (réserve le stock). Lève AbonnementRefuse en cas de refus."""
+    # La ligne de l'échéance est verrouillée : deux demandes simultanées obtiennent la même commande à payer.
+    # Lue après le verrou, sans jointure : PostgreSQL ne relirait pas la commande jointe écrite entre-temps.
+    echeance.commande = Echeance.objects.select_for_update().get(pk=echeance.pk).commande
     abonnement = echeance.abonnement
     if not abonnement.ouvert or abonnement.statut == StatutAbonnement.SUSPENDU:
         raise AbonnementRefuse(_l("Cet abonnement n'est pas actif."))
@@ -98,6 +104,8 @@ def souscrire(client, formule, selection, personnalisation, adresse, operateur):
     """Crée l'abonnement (en attente) et sa première échéance, immédiate.
 
     `adresse` : dict nom, telephone, zone, quartier, repere."""
+    # Deux souscriptions simultanées à la même Box ne passent jamais toutes les deux le contrôle de doublon.
+    verrous.verrouiller("abonnement", f"{client.pk}:{formule.box_id}")
     if not client.verifie:
         raise AbonnementRefuse(_l("Confirmez votre adresse e-mail avant de vous abonner."))
     verifier_formule(formule, selection)
@@ -127,12 +135,41 @@ def souscrire(client, formule, selection, personnalisation, adresse, operateur):
 # --- Synchronisation avec les paiements --------------------------------------------------------------------
 
 
+def _vient_d_etre_payee(echeance):
+    return echeance.payee_le is None and echeance.statut == "payee"
+
+
+def _premier_paiement_perdu(abonnement, echeance):
+    return (
+        echeance.numero == 1
+        and abonnement.statut == StatutAbonnement.EN_ATTENTE
+        and echeance.statut in ("impayee", "annulee")
+    )
+
+
+def liste_synchronisee(client):
+    """Les abonnements du client, à jour, en un nombre constant de requêtes (R-150).
+
+    `synchroniser` (verrous et écritures) n'est appelé que pour ceux dont un paiement a changé l'état."""
+    echeances = Prefetch("echeances", queryset=Echeance.objects.select_related("commande"))
+    requete = (
+        Abonnement.objects.filter(client=client).select_related("formule__box", "zone").prefetch_related(echeances)
+    )
+    liste = list(requete)
+    a_traiter = [
+        a for a in liste if any(_vient_d_etre_payee(e) or _premier_paiement_perdu(a, e) for e in a.echeances.all())
+    ]
+    for abonnement in a_traiter:
+        synchroniser(abonnement)
+    return list(requete.all()) if a_traiter else liste
+
+
 @transaction.atomic
 def synchroniser(abonnement):
     """Fait avancer l'abonnement d'après l'état réel des commandes. Idempotent."""
     abonnement = Abonnement.objects.select_for_update().get(pk=abonnement.pk)
     for echeance in abonnement.echeances.select_for_update(of=("self",)).select_related("commande").order_by("numero"):
-        if echeance.payee_le is None and echeance.statut == "payee":
+        if _vient_d_etre_payee(echeance):
             echeance.payee_le = timezone.now()
             echeance.save(update_fields=["payee_le"])
             if abonnement.statut == StatutAbonnement.EN_ATTENTE:
@@ -153,11 +190,7 @@ def synchroniser(abonnement):
                     abonnement=abonnement.pk,
                     echeance=echeance.pk,
                 )
-        elif (
-            echeance.numero == 1
-            and abonnement.statut == StatutAbonnement.EN_ATTENTE
-            and echeance.statut in ("impayee", "annulee")
-        ):
+        elif _premier_paiement_perdu(abonnement, echeance):
             abonnement.statut, abonnement.resilie_le = StatutAbonnement.RESILIE, timezone.now()
             abonnement.motif_fin = "Premier paiement non abouti"
     abonnement.save()

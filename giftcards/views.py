@@ -1,5 +1,6 @@
 """BEAUTY — cartes cadeaux : catalogue (B098), personnalisation et achat (B099), mes cartes (B100)."""
 
+import secrets
 from datetime import timedelta
 
 from django import forms
@@ -10,13 +11,17 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
+from core import verrous
+from core.pages import contexte_page, retour_panier
 from core.reseau import ip_client
+from customers import limitation
 from customers import services as comptes
 from customers.views import _page, connexion_requise
 from orders import services as commandes
+from orders.models import Commande
+from orders.session import memoriser_commande
 from payments import services as paiements
-from storefront.achat import _memoriser
-from storefront.views import _contexte
+from payments.reprise import cle_formulaire, reprendre_commande
 
 from . import services
 from .models import CarteCadeau, StatutCarte
@@ -55,7 +60,7 @@ def catalogue(request):
     return render(
         request,
         "giftcards/catalogue.html",
-        {**_contexte(request), "montants": montants, "validite": _validite(), "titre_page": _("Cartes cadeaux")},
+        {**contexte_page(request), "montants": montants, "validite": _validite(), "titre_page": _("Cartes cadeaux")},
     )
 
 
@@ -71,6 +76,21 @@ def personnaliser(request, montant):
         "telephone": client.telephone if client else "",
     }
     form = AchatForm(request.POST or None, initial=initial)
+    cle = cle_formulaire(request, "webcc")
+    if cle is None:
+        return _personnaliser(request, montant, form, client, None)
+    # E02-K K05 : double clic ou renvoi ; le second envoi mène à la commande déjà créée.
+    try:
+        with verrous.une_demande_a_la_fois("carte-web", cle):
+            deja = Commande.objects.filter(cle_idempotence=cle).first()
+            if deja is not None:
+                return reprendre_commande(request, deja)
+            return _personnaliser(request, montant, form, client, cle)
+    except verrous.DemandeEnCours:
+        return limitation.reponse_indisponible(request, html=True)
+
+
+def _personnaliser(request, montant, form, client, cle):
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         try:
@@ -82,6 +102,7 @@ def personnaliser(request, montant):
                 destinataire_nom=d["destinataire_nom"],
                 destinataire_email=d["destinataire_email"],
                 message=d["message"],
+                cle_idempotence=cle,
             )
         except services.CarteRefusee as refus:
             erreurs = refus.args[0]
@@ -91,7 +112,7 @@ def personnaliser(request, montant):
             else:
                 form.add_error(None, str(erreurs))
         else:
-            _memoriser(request, commande)  # le retour du paiement retrouve la commande de ce navigateur
+            memoriser_commande(request, commande)  # le retour du paiement retrouve la commande de ce navigateur
             tentative = paiements.initier(paiements.tentative_active(commande) or commande.tentatives.first())
             if tentative.url_paiement and tentative.statut == "en_attente":
                 return redirect(tentative.url_paiement)
@@ -100,10 +121,11 @@ def personnaliser(request, montant):
         request,
         "giftcards/personnaliser.html",
         {
-            **_contexte(request),
+            **contexte_page(request),
             "form": form,
             "montant": montant,
             "validite": _validite(),
+            "cle_envoi": secrets.token_urlsafe(18),
             "titre_page": _("Personnaliser ma carte"),
         },
     )
@@ -114,18 +136,17 @@ def panier_carte(request):
     """Ajoute ou retire la carte cadeau du panier. Les essais sont limités par adresse IP."""
     if request.POST.get("action") == "retirer":
         request.session.pop("carte_cadeau", None)
-        return redirect("panier")
+        return retour_panier(request)
     saisi = (request.POST.get("code") or "").strip().upper()[:24]
     ip, fenetre = ip_client(request), timedelta(hours=1)
-    if comptes.limite_atteinte("carte-code", ip, settings.NEVARYS_CARTE_ESSAIS_CODE, fenetre):
-        messages.error(request, _("Trop d'essais. Réessayez dans une heure."))
-        return redirect("panier")
     if not saisi:
         request.session.pop("carte_cadeau", None)
-        return redirect("panier")
-    comptes.compter("carte-code", ip, fenetre)
+        return retour_panier(request)
+    if not comptes.consommer("carte-code", ip, settings.NEVARYS_CARTE_ESSAIS_CODE, fenetre).autorise:
+        messages.error(request, _("Trop d'essais. Réessayez dans une heure."))
+        return retour_panier(request)
     request.session["carte_cadeau"] = saisi  # l'évaluation du panier dit si elle est utilisable
-    return redirect("panier")
+    return retour_panier(request)
 
 
 def _contexte_compte(request):
@@ -138,10 +159,9 @@ def mes_cartes(request):
     erreur = ""
     if request.method == "POST":
         ip, fenetre = ip_client(request), timedelta(hours=1)
-        if comptes.limite_atteinte("carte-code", ip, settings.NEVARYS_CARTE_ESSAIS_CODE, fenetre):
+        if not comptes.consommer("carte-code", ip, settings.NEVARYS_CARTE_ESSAIS_CODE, fenetre).autorise:
             erreur = _("Trop d'essais. Réessayez dans une heure.")
         else:
-            comptes.compter("carte-code", ip, fenetre)
             try:
                 carte = services.rattacher(request.client, request.POST.get("code", ""))
                 messages.success(request, _("La carte %(r)s est ajoutée à votre compte.") % {"r": carte.reference})

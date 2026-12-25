@@ -1,0 +1,4 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:59 UTC, local, données fictives
+$ docker inspect -f {{.State.Health.Status}} nevarys-c07-web
+healthy
+rc=0

@@ -1,0 +1,9 @@
+{% load i18n l10n catalogue %}{% comment %}Courbe mensuelle et tableau équivalent. Paramètre : trace (core.graphes.courbe).{% endcomment %}
+<figure class="nv-courbe" aria-labelledby="{{ ident }}">
+  <div class="nv-courbe__cadre">
+    <ol class="nv-courbe__y" aria-hidden="true">{% for g in trace.graduations %}<li>{{ g|milliers }}</li>{% endfor %}</ol>
+    <svg class="nv-courbe__trace" viewBox="0 0 {{ trace.largeur }} {{ trace.hauteur }}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="nv-aire" x1="0" y1="0" x2="0" y2="1"><stop class="nv-courbe__haut" offset="0"/><stop class="nv-courbe__bas" offset="1"/></linearGradient></defs>{% for y in trace.traits %}<path class="nv-courbe__trame" d="M0 {{ y|unlocalize }}H{{ trace.largeur }}"/>{% endfor %}<path fill="url(#nv-aire)" d="{{ trace.aire }}"/><path class="nv-courbe__ligne" d="{{ trace.ligne }}"/>{% for p in trace.points %}<path class="nv-courbe__point" d="M{{ p.x|unlocalize }} {{ p.y|unlocalize }}h0"/>{% endfor %}</svg>
+    <ol class="nv-courbe__x" aria-hidden="true">{% for p in trace.points %}<li{% if p.sommet %} data-sommet{% endif %}><span class="nv-courbe__bulle"><b>{{ p.valeur|fcfa }}</b>{{ p.libelle }}</span><span class="nv-courbe__nom">{{ p.libelle }}</span></li>{% endfor %}</ol>
+  </div>
+  <figcaption><details class="nv-courbe__donnees"><summary>{% translate "Voir les valeurs" %} <svg class="ico-nv" aria-hidden="true"><use href="#e-chevron"/></svg></summary><table class="nv-table"><caption class="sr-only">{{ legende }}</caption><thead><tr><th scope="col">{% translate "Mois" %}</th><th scope="col" class="nv-num">{% translate "Montant" %}</th></tr></thead><tbody>{% for p in trace.points %}<tr><th scope="row">{{ p.libelle }}</th><td class="nv-num">{{ p.valeur|fcfa }}</td></tr>{% endfor %}</tbody></table></details></figcaption>
+</figure>

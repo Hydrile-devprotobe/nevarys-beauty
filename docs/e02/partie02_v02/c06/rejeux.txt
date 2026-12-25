@@ -1,0 +1,16 @@
+Rejeux des passages lents (ms, LCP), réseau sévère simulé.
+W06 sans cache, imperial (avant le correctif de mise en page), 12 passages :
+[2924, 2992, 3012, 3028, 3036, 3076, 3080, 3088, 3088, 3160, 3160, 3628]
+B09 sans cache, imperial, 12 passages :
+[2536, 2548, 2552, 2552, 2560, 2608, 2620, 2620, 2660, 2724, 2760, 2772]
+B02 sans cache, imperial, 10 séries de 3 passages (le rang 3 est celui des passages lents observés) :
+série 1 [2544, 2556, 2600]
+série 2 [2568, 2564, 2516]
+série 3 [2516, 2584, 2552]
+série 4 [2548, 2616, 2544]
+série 5 [2528, 2724, 2704]
+série 6 [2628, 2544, 2692]
+série 7 [2608, 2524, 2504]
+série 8 [2544, 2540, 2632]
+série 9 [2636, 2548, 2692]
+série 10 [2572, 2648, 2524]

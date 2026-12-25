@@ -71,7 +71,12 @@ def database_from_env(default_url=None):
         **config,
         "CONN_MAX_AGE": env_int("DB_CONN_MAX_AGE", 60),
         "CONN_HEALTH_CHECKS": True,
-        "OPTIONS": {"connect_timeout": env_int("DB_CONNECT_TIMEOUT", 5)},
+        # La connexion s'authentifie par mot de passe (SCRAM) : libpq ne doit jamais appeler son code GSSAPI embarqué.
+        "OPTIONS": {
+            "connect_timeout": env_int("DB_CONNECT_TIMEOUT", 5),
+            "gssencmode": "disable",
+            "require_auth": "!gss,!sspi",
+        },
     }
 
 

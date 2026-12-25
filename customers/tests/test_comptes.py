@@ -10,7 +10,7 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 
 from accounts.tests.outils import client_beauty, client_workshop
-from customers import services
+from customers import limitation, services
 from customers.models import AdresseClient, Client, CodeVerification, ConsentementClient, LimiteClient, ObjetCode
 from operations.models import AuditEvent, OutboxMessage
 from operations.outbox import traiter_file
@@ -198,14 +198,12 @@ class ConnexionTests(TestCase):
 
     def test_connexion_et_cycle_de_cle_de_session(self):
         navigateur = client_beauty()
-        navigateur.get("/panier/")
-        avant = navigateur.cookies["nevarys_session"].value if "nevarys_session" in navigateur.cookies else None
+        navigateur.post("/panier/ajouter/", {"sku": "SERUM-30"})  # ouvre une session anonyme
+        avant = navigateur.cookies["sessionid"].value
         reponse = navigateur.post("/compte/connexion/", {"email": "AICHA@example.com", "mot_de_passe": MDP})
         self.assertRedirects(reponse, "/compte/", fetch_redirect_response=False)
-        apres = next(iter(navigateur.cookies.values())).value
+        self.assertNotEqual(avant, navigateur.cookies["sessionid"].value, "anti-fixation : nouvelle clé de session")
         self.assertContains(navigateur.get("/compte/"), "Mon compte")
-        if avant:
-            self.assertNotEqual(avant, apres)
 
     def test_panier_conserve_a_la_connexion(self):
         navigateur = client_beauty()
@@ -455,6 +453,10 @@ class CommandeEtRattachementTests(TestCase):
     def test_historique_filtre_et_pagination(self):
         nav, client = inscrit()
         for _ in range(12):
+            # COR-13 : ce test porte sur la pagination de l'historique, pas sur le quota métier de session
+            # (10 commandes / 10 min, testé dans core/tests/test_limitation_a02.py). Seul ce compteur est remis à zéro
+            # entre deux créations ; le seuil reste celui de NEVARYS_DEBIT, inchangé.
+            services.reinitialiser_limite("commande:session", limitation.pseudonyme(nav.session.session_key))
             self._commander(nav)
         page = nav.get("/compte/commandes/").content.decode()
         self.assertEqual(page.count("lien-carte"), 10)
@@ -662,7 +664,11 @@ class PurgeTests(TestCase):
         LimiteClient.objects.update(debut=timezone.now() - timedelta(days=5))
         call_command("nevarys_purge_clients", stdout=io.StringIO())
         self.assertEqual(CodeVerification.objects.count(), 0)
-        self.assertEqual(LimiteClient.objects.count(), 0)
+        # V03 : les lignes de configuration (cfg-) ne sont jamais purgées ; aucune identité périmée ne subsiste.
+        self.assertEqual(LimiteClient.objects.exclude(cle__startswith="cfg-").count(), 0)
+        budget = LimiteClient.objects.filter(cle="cfg-budget").first()
+        self.assertIsNotNone(budget)
+        self.assertEqual(budget.compteur, 0, "le budget suit exactement les identités purgées")
 
 
 class MigrationsReversiblesTests(TransactionTestCase):

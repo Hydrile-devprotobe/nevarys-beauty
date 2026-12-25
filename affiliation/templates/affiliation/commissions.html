@@ -1,28 +1,29 @@
 {% extends "affiliation/_base_espace.html" %}{% load i18n catalogue %}
 {% block titre %}{% translate "Mes commissions" %}{% endblock %}
+{% block classe %}na-commissions{% endblock %}
+{% block ouverture %}<header class="nv-ouverture na-ouverture"><div class="nv-bonjour na-bonjour"><p>{% translate "Finance" %}</p><p>{% translate "Vos commissions, séparées de vos retraits." %}</p></div><h1 class="nv-entete na-titre">{% translate "Mes commissions" %}</h1>{% include "affiliation/_finance_menu.html" with onglet="commissions" %}</header>{% endblock %}
 {% block espace %}
-<h1 class="titre-edito t-xl marge-haut">{% translate "Mes commissions" %}</h1>
 {% if not visible %}
-<div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Les commissions ne sont pas activées. Aucun montant n’est calculé ni dû, et aucun retrait n’est possible. Les conditions de rémunération seront présentées avant toute activation." %}</div></div>
+<section class="nv-panneau na-etroit" aria-labelledby="t-ferme"><div class="nv-etat" role="status"><svg class="ico-nv" aria-hidden="true"><use href="#e-pieces"/></svg><strong id="t-ferme">{% translate "Les commissions ne sont pas activées" %}</strong><span>{% translate "Aucun montant n’est calculé ni dû, et aucun retrait n’est possible. Les conditions de rémunération seront présentées avant toute activation." %}</span><button class="nv-btn" type="button" disabled>{% translate "Retirer (non disponible)" %}</button><a class="nv-lien" href="{% url 'affilie_statistiques' %}">{% translate "Voir mes performances" %}</a></div></section>
 {% else %}
-<div class="avis avis--attente" role="note">{% include "includes/icone.html" with nom="alerte" %}<div><strong>{% translate "SIMULATION" %}</strong> — {% translate "données fictives de démonstration : ces montants ne sont pas dus, ne sont pas de l’argent et ne peuvent pas être retirés. Aucune promesse de gain." %}</div></div>
-{% if soldes %}<dl class="carte pile">
-  <div><dt>{% translate "En attente de validation (simulé)" %}</dt><dd class="num">{{ soldes.attente|fcfa }}</dd></div>
-  <div><dt>{% translate "Validé, non retirable (simulé)" %}</dt><dd class="num">{{ soldes.disponible|fcfa }}</dd></div>
-  {% if soldes.creance %}<div><dt>{% translate "Montant à régulariser, en cours d’examen par l’équipe (simulé)" %}</dt><dd class="num">{{ soldes.creance|fcfa }}</dd></div>{% endif %}
-</dl>{% endif %}
-<section class="carte pile" aria-labelledby="t-regle"><h2 id="t-regle">{% translate "Comment c’est calculé (hypothèse de simulation)" %}</h2>
+{% translate "données fictives de démonstration : ces montants ne sont pas dus, ne sont pas de l’argent et ne peuvent pas être retirés. Aucune promesse de gain." as texte_simulation %}{% include "affiliation/_simulation.html" with texte=texte_simulation %}
+{% if soldes %}<ul class="na-etats" aria-label="{% translate 'États de vos commissions (simulés)' %}">
+  <li class="nv-tuile" data-ton="violet"><svg class="ico-nv" aria-hidden="true"><use href="#i-horloge"/></svg><span class="nv-tuile__nom">{% translate "En attente de validation (simulé)" %}</span><strong class="nv-tuile__valeur">{{ soldes.attente|fcfa }}</strong></li>
+  <li class="nv-tuile"><svg class="ico-nv" aria-hidden="true"><use href="#i-ok"/></svg><span class="nv-tuile__nom">{% translate "Validé (simulé)" %}</span><strong class="nv-tuile__valeur">{{ soldes.disponible|fcfa }}</strong></li>
+  {% if soldes.creance %}<li class="nv-tuile" data-ton="magenta"><svg class="ico-nv" aria-hidden="true"><use href="#i-alerte"/></svg><span class="nv-tuile__nom">{% translate "Montant à régulariser, en cours d’examen par l’équipe (simulé)" %}</span><strong class="nv-tuile__valeur">{{ soldes.creance|fcfa }}</strong></li>{% endif %}
+</ul>{% endif %}
+{% if evolution %}<section class="nv-panneau na-evolution" aria-labelledby="t-evolution"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#e-graphe"/></svg><h2 class="nv-titre" id="t-evolution">{% translate "Évolution de vos commissions" %} <small>{% translate "simulation, six derniers mois" %}</small></h2></div>{% translate "Commissions simulées par mois" as legende %}{% include "nv/evolution.html" with trace=evolution ident="t-evolution" legende=legende %}</section>{% endif %}
+<section class="nv-panneau na-calcul" aria-labelledby="t-regle"><h2 class="nv-titre" id="t-regle">{% translate "Comment c’est calculé (hypothèse de simulation)" %}</h2>
   {% if regle %}<p>{% blocktranslate with taux=regle.taux_affiche delai=regle.delai_validation_jours %}{{ taux }} de la vente nette (marchandises après remise, hors livraison et taxes selon la règle), seulement après livraison ET paiement vérifié ; validation après {{ delai }} jours si aucun retour ni remboursement. Un remboursement ou une annulation réduit ou annule la commission.{% endblocktranslate %}</p>{% else %}<p>{% translate "Aucune règle en vigueur : rien n’est calculé." %}</p>{% endif %}
-  <p class="petit">{% translate "Jamais de commission sur un clic, une réservation, une commande non livrée ou le recrutement d’autres affiliés." %}</p>
+  <p class="nv-petit nv-discret">{% translate "Jamais de commission sur un clic, une réservation, une commande non livrée ou le recrutement d’autres affiliés." %}</p>
 </section>
-<section class="carte pile" aria-labelledby="t-hist"><h2 id="t-hist">{% translate "Historique" %}</h2>
+<section class="nv-panneau na-historique" aria-labelledby="t-hist"><h2 class="nv-titre" id="t-hist">{% translate "Historique" %}</h2>
   {% if detail %}
-  <div class="tableau-cadre"><table class="tableau empilable"><caption class="sr-only">{% translate "Commissions simulées" %}</caption>
-  <thead><tr><th scope="col">{% translate "Mois d’éligibilité" %}</th><th scope="col">{% translate "État" %}</th><th scope="col" class="num">{% translate "Montant net (simulé)" %}</th></tr></thead>
-  <tbody>{% for c in page %}<tr><td data-libelle="{% translate 'Mois d’éligibilité' %}">{{ c.eligible_le|date:"F Y" }}</td><td data-libelle="{% translate 'État' %}">{{ c.get_statut_display }}{% if c.gelee_le or c.validation_bloquee %} · {% translate "validation suspendue, examen par l’équipe" %}{% endif %}</td><td data-libelle="{% translate 'Montant net (simulé)' %}" class="num">{{ c.montant_net|fcfa }}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="nv-defile"><table class="nv-table nv-table--cartes"><caption class="sr-only">{% translate "Commissions simulées" %}</caption>
+  <thead><tr><th scope="col">{% translate "Mois d’éligibilité" %}</th><th scope="col">{% translate "État" %}</th><th scope="col" class="nv-num">{% translate "Montant net (simulé)" %}</th></tr></thead>
+  <tbody>{% for c in page %}<tr><td data-nom="{% translate 'Mois d’éligibilité' %}">{{ c.eligible_le|date:"F Y" }}</td><td data-nom="{% translate 'État' %}">{% include "affiliation/_etat_commission.html" %}</td><td data-nom="{% translate 'Montant net (simulé)' %}" class="nv-num">{{ c.montant_net|fcfa }}</td></tr>{% endfor %}</tbody></table></div>
   {% include "workshop/_pagination.html" %}
-  {% else %}<p class="petit">{% blocktranslate with n=nombre s=seuil %}{{ n }} commission(s) simulée(s). Les soldes et le détail s’affichent à partir de {{ s }}, pour ne pas révéler le sort d’une vente en particulier.{% endblocktranslate %}</p>{% endif %}
+  {% else %}<div class="nv-etat"><svg class="ico-nv" aria-hidden="true"><use href="#i-cadenas"/></svg><strong>{% blocktranslate with s=seuil %}Le détail s’affiche à partir de {{ s }} commissions{% endblocktranslate %}</strong><span>{% blocktranslate with n=nombre s=seuil %}{{ n }} commission(s) simulée(s). Les soldes et le détail s’affichent à partir de {{ s }}, pour ne pas révéler le sort d’une vente en particulier.{% endblocktranslate %}</span><a class="nv-lien" href="{% url 'affilie_liens' %}">{% translate "Partager un lien" %}</a></div>{% endif %}
 </section>
 {% endif %}
-<button class="btn" type="button" disabled>{% translate "Retirer (non disponible)" %}</button>
 {% endblock %}

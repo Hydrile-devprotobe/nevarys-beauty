@@ -1,0 +1,7 @@
+Commit 429d700 + job interface non encore commité, 2026-12-25 14:19 UTC, Chromium sans affichage, données fictives
+OK    gestes : 0 perte(s) de geste
+OK    barres : 0 page(s) avec recouvrement
+OK    tables : 153 pages, 95 tableaux empilés, 0 constat(s)
+OK    natif : audit : 34 écrans, 333 éléments actifs ; sans nom 0, sans rôle 0, cibles < 44 px 0, axe 0, débordement 0, texte agrandi : débordement 0, coupé 0
+BILAN : 0 contrôle(s) en échec
+rc=0

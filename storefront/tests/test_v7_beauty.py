@@ -1,5 +1,6 @@
 """V7 L1/L2 — BEAUTY : nouveautés (B018) et bandeau de connexion perdue (B122)."""
 
+import re
 from datetime import timedelta
 
 from django.test import TestCase
@@ -58,9 +59,12 @@ class VisionneuseTests(TestCase):
         zone(marche_cm())
         publication.publier(produit_complet(slug="serum-eclat"), None)
         html = client_beauty().get("/produit/serum-eclat/").content.decode()
-        self.assertIn('class="galerie"', html)
+        galerie = html[html.index('class="galerie nb-galerie"') :]
         self.assertNotIn("visuel-bouton", html)  # les boutons sont ajoutés par JavaScript
-        self.assertIn("srcset=", html[html.index('class="galerie"') :])
+        self.assertIn("srcset=", galerie)
+        for bouton in re.findall(r"<button[^>]*>", galerie.split("nb-onglets", 1)[0]):
+            if "data-nb-" in bouton:
+                self.assertIn(" hidden", bouton)  # sans JavaScript, aucun bouton inerte n'est montré
 
     def test_script_de_la_visionneuse(self):
         with open("static/js/beauty.js", encoding="utf-8") as f:

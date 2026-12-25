@@ -1,0 +1,9 @@
+== recette BEAUTY
+UX1 42/42
+UX2 59/59
+UX3 31/31
+UX4 10/10
+== 24 écrans à 390 et 1280 px : axe, débordement, 1.4.12, cibles < 24 px, focus absent
+48
+== tests Django de l'application core
+260 tests, 0 échec

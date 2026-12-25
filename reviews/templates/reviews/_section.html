@@ -1,5 +1,5 @@
-{% load i18n %}<section class="b-section" id="avis" aria-labelledby="titre-avis">
-  <div class="titre-section"><div><p class="surtitre">{% translate "Avis vérifiés" %}</p><h2 id="titre-avis" class="titre-edito t-l titre-trait">{% translate "Avis des clients" %}</h2></div></div>
+{% load i18n %}<section class="nb-onglets__volet" id="avis" aria-labelledby="titre-avis">
+  <h2 id="titre-avis">{% translate "Avis vérifiés des clients" %}</h2>
   {% if moyenne %}<p class="resume-avis">{% include "reviews/_etoiles.html" with note=moyenne_arrondie %}<strong class="num">{{ moyenne }}</strong> / 5 <span class="texte-sourdine">{% blocktranslate count n=nb_avis %}sur {{ n }} avis{% plural %}sur {{ n }} avis{% endblocktranslate %}</span></p>
   {% elif nb_avis %}<p class="texte-sourdine petit">{% blocktranslate with min=minimum %}La moyenne s’affiche à partir de {{ min }} avis publiés.{% endblocktranslate %}</p>{% endif %}
   {% if avis %}<ul class="pile liste-avis">{% for a in avis %}<li class="carte pile-s">

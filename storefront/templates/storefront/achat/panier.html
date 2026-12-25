@@ -1,62 +1,6 @@
-{% extends "storefront/base.html" %}{% load i18n medias catalogue %}
+{% extends "storefront/base.html" %}{% load i18n %}
 {% block titre %}{% translate "Panier" %}{% endblock %}
 {% block contenu %}
-<ol class="etapes marge-haut" aria-label="{% translate 'Étapes' %}"><li aria-current="step">1. {% translate "Panier" %}</li><li>2. {% translate "Livraison et paiement" %}</li><li>3. {% translate "Suivi" %}</li></ol>
-{% if not lignes %}
-<div class="vide"><div class="rond">{% include "includes/icone.html" with nom="panier" taille="l" %}</div><h1 class="titre-edito t-l">{% translate "Le panier est vide" %}</h1><p class="texte-sourdine">{% translate "Retrouvez les soins et parfums dans la boutique." %}</p><a class="btn" href="{% url 'boutique' %}">{% translate "Parcourir la boutique" %}</a></div>
-{% else %}
-<div class="colonnes-achat">
-  <section aria-labelledby="titre-panier">
-    <h1 id="titre-panier" class="titre-edito t-xl">{% translate "Votre panier" %}</h1>
-    {% if en_cours %}<div class="avis avis--info marge-haut" role="status">{% include "includes/icone.html" with nom="horloge" %}<div><strong>{% blocktranslate with ref=en_cours.reference %}Commande {{ ref }} : paiement en cours.{% endblocktranslate %}</strong><p>{% translate "Vérifiez son statut avant de payer à nouveau." %}</p><div class="actions-avis"><a class="btn btn--compact" href="{% url 'retrouver' %}">{% translate "Suivre le paiement" %}</a></div></div></div>{% endif %}
-    <ul class="liste-panier">
-      {% for lg in lignes %}<li class="ligne-panier">
-        <a href="{% url_fiche lg.produit %}" tabindex="-1" aria-hidden="true"><div class="visuel">{% image_media lg.produit.images.all.0.media tailles="84px" alt="" %}</div></a>
-        <div>
-          <a class="nom lien-sobre" href="{% url_fiche lg.produit %}">{{ lg.produit.nom }}</a>{% if lg.selection %}<span class="tres-petit texte-sourdine">{% translate "Sélection :" %} {{ lg.selection|join:", " }}</span>{% endif %}{% if lg.personnalisation.message %}<span class="tres-petit texte-sourdine">{% translate "Carte cadeau :" %} « {{ lg.personnalisation.message }} »</span>{% endif %}
-          <p class="petit texte-sourdine">{{ lg.variante.libelle }}{% if lg.prix %} · {{ lg.prix|fcfa }} {% translate "l’unité" %}{% endif %}</p>
-          {% if not lg.vendable %}<p class="erreur-champ">{% include "includes/icone.html" with nom="refus" taille="s" %}{% translate "N’est plus en vente — retirez l’article pour continuer." %}</p>
-          {% elif lg.disponible < lg.quantite %}<p class="erreur-champ">{% include "includes/icone.html" with nom="alerte" taille="s" %}{% blocktranslate count n=lg.disponible %}Seulement {{ n }} disponible.{% plural %}Seulement {{ n }} disponibles.{% endblocktranslate %}</p>{% endif %}
-          <div class="actions-ligne">
-            <form method="post" action="{% url 'panier_modifier' %}" class="qte" aria-label="{% blocktranslate with p=lg.produit.nom %}Quantité de {{ p }}{% endblocktranslate %}">{% csrf_token %}<input type="hidden" name="sku" value="{{ lg.variante.sku }}">
-              <button name="action" value="moins" aria-label="{% blocktranslate with p=lg.produit.nom %}Retirer une unité de {{ p }}{% endblocktranslate %}">{% include "includes/icone.html" with nom="moins" %}</button>
-              <output class="num">{{ lg.quantite }}</output>
-              <button name="action" value="plus" {% if lg.quantite >= 10 or lg.quantite >= lg.disponible %}disabled{% endif %} aria-label="{% blocktranslate with p=lg.produit.nom %}Ajouter une unité de {{ p }}{% endblocktranslate %}">{% include "includes/icone.html" with nom="plus" %}</button>
-            </form>
-            <strong class="num">{{ lg.total|fcfa }}</strong>
-          </div>
-          <form method="post" action="{% url 'panier_modifier' %}">{% csrf_token %}<input type="hidden" name="sku" value="{{ lg.variante.sku }}"><button class="btn btn--lien tres-petit" name="action" value="retirer">{% translate "Retirer" %}</button></form>
-        </div>
-      </li>{% endfor %}
-    </ul>
-  </section>
-  <aside class="recap" aria-labelledby="titre-recap">
-    <h2 id="titre-recap" class="titre-edito t-m">{% translate "Récapitulatif" %}</h2>
-    <form method="post" action="{% url 'panier_code' %}" class="pile-s" aria-label="{% translate 'Code promotionnel' %}">{% csrf_token %}
-      {% if code_promo and evaluation.code_applique %}<p class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% blocktranslate with c=code_promo %}Code {{ c }} appliqué{% endblocktranslate %}</p><button class="btn btn--discret btn--compact" name="action" value="retirer" type="submit">{% translate "Retirer le code" %}</button>
-      {% else %}<div class="champ"><label for="code-promo">{% translate "Code promotionnel" %} <span class="facultatif">({% translate "facultatif" %})</span></label><input id="code-promo" name="code" class="saisie" maxlength="30" autocomplete="off" autocapitalize="characters" value="{{ code_promo }}"{% if evaluation.erreur_code %} aria-invalid="true" aria-describedby="erreur-code"{% endif %}></div>
-      {% if evaluation.erreur_code %}<p class="erreur-champ" id="erreur-code" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ evaluation.erreur_code }}</p>{% endif %}
-      <button class="btn btn--discret btn--compact" type="submit">{% translate "Appliquer" %}</button>{% endif %}
-    </form>
-    <form method="post" action="{% url 'panier_carte' %}" class="pile-s" aria-label="{% translate 'Carte cadeau' %}">{% csrf_token %}
-      {% if carte and not carte_erreur %}<p class="statut statut--ok">{% include "includes/icone.html" with nom="ok" %}{% blocktranslate with c=carte.code_masque %}Carte cadeau {{ c }} appliquée{% endblocktranslate %}</p><button class="btn btn--discret btn--compact" name="action" value="retirer" type="submit">{% translate "Retirer la carte" %}</button>
-      {% else %}<div class="champ"><label for="code-carte">{% translate "Carte cadeau" %} <span class="facultatif">({% translate "facultatif" %})</span></label><input id="code-carte" name="code" class="saisie" maxlength="24" autocomplete="off" autocapitalize="characters" value="{{ code_carte }}"{% if carte_erreur %} aria-invalid="true" aria-describedby="erreur-carte"{% endif %}></div>
-      {% if carte_erreur %}<p class="erreur-champ" id="erreur-carte" role="alert">{% include "includes/icone.html" with nom="alerte" taille="s" %}{{ carte_erreur }}</p>{% endif %}
-      <button class="btn btn--discret btn--compact" type="submit">{% translate "Utiliser la carte" %}</button>{% endif %}
-    </form>
-    <dl>
-      <div><dt>{% translate "Sous-total" %}</dt><dd class="num">{{ sous_total|fcfa }}</dd></div>
-      {% for promo, montant in evaluation.appliquees %}<div><dt>{{ promo.nom }}</dt><dd class="num remise">−{{ montant|fcfa }}</dd></div>{% endfor %}
-      {% if carte and not carte_erreur %}<div><dt>{% translate "Carte cadeau" %}</dt><dd class="num remise">{% translate "jusqu’à" %} −{{ carte_montant|fcfa }}</dd></div>{% endif %}
-      <div><dt>{% translate "Livraison" %}</dt><dd>{% if frais_min %}{% blocktranslate with f=frais_min|fcfa %}Selon la zone, dès {{ f }}{% endblocktranslate %}{% else %}—{% endif %}</dd></div>
-    </dl>
-    <div class="barre-achat">
-      <div class="resume"><strong class="num">{{ sous_total_net|fcfa }}</strong><span>{% translate "Sous-total, hors livraison" %}</span></div>
-      {% if bloquant %}<button class="btn" type="button" disabled aria-describedby="note-bloquant">{% translate "Continuer vers la livraison" %}</button>{% else %}<a class="btn" href="{% url 'commande' %}">{% translate "Continuer vers la livraison" %}</a>{% endif %}
-    </div>
-    {% if bloquant %}<p class="erreur-champ" id="note-bloquant">{% include "includes/icone.html" with nom="alerte" taille="s" %}{% translate "Retirez ou ajustez les articles indisponibles pour continuer." %}</p>{% endif %}
-    <p class="tres-petit texte-sourdine">{% translate "Le stock est réservé au lancement du paiement." %}</p>
-  </aside>
-</div>
-{% endif %}
+{% translate "Boutique" as t_boutique %}{% translate "Panier" as t_panier %}{% url 'boutique' as u_boutique %}{% include "nb/fil.html" with lien=u_boutique lien_nom=t_boutique ici=t_panier %}
+<div class="nb-sac nb-sac--page">{% include "nb/sac.html" with prefixe="" %}</div>
 {% endblock %}

@@ -1,0 +1,8 @@
+/boutique/   quiet     témoin=cormorant-garamond-latin-500-italic,nv-manrope-courant
+                       en plus avec mise en page forcée : manrope-latin-wght
+/boutique/   imperial  témoin=nv-affiche-500i,nv-manrope-courant
+                       en plus avec mise en page forcée : manrope-latin-wght, playfair-display-latin-wght-italic
+/            quiet     témoin=nv-affiche-500,nv-affiche-500i,nv-affiche-titres-400,nv-affiche-titres-400i,nv-cormorant-500,nv-cormorant-titres-400,nv-cormorant-titres-400i,nv-manrope-courant
+                       en plus avec mise en page forcée : cormorant-garamond-latin-500-normal, manrope-latin-wght, playfair-display-latin-wght, playfair-display-latin-wght-italic
+/            imperial  témoin=nv-affiche-500,nv-affiche-500i,nv-affiche-titres-400,nv-affiche-titres-400i,nv-cormorant-500,nv-cormorant-titres-400,nv-cormorant-titres-400i,nv-manrope-courant
+                       en plus avec mise en page forcée : cormorant-garamond-latin-500-normal, manrope-latin-wght, playfair-display-latin-wght, playfair-display-latin-wght-italic

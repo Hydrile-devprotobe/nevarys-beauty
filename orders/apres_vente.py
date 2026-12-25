@@ -210,8 +210,15 @@ def _numero():
     return "SAV-" + "".join(secrets.choice(ALPHABET) for _ in range(6))
 
 
+def _verrouiller(commande):
+    """Les demandes d'une même commande passent l'une après l'autre : ni double dossier, ni article compté deux fois."""
+    return Commande.objects.select_for_update(no_key=True).get(pk=commande.pk)
+
+
+@transaction.atomic
 def deposer_retour(commande, type_demande, choix, message="", client=None):
     """Crée une demande guidée. `choix` : {sku: {"quantite": int, "motif": code, "souhait": sku|""}}."""
+    commande = _verrouiller(commande)
     if type_demande not in TYPES_RETOUR:
         raise ApresVenteRefuse(_l("Type de demande inconnu."))
     ok, raison = retour_possible(commande)
@@ -241,9 +248,11 @@ def deposer_retour(commande, type_demande, choix, message="", client=None):
     return _creer(commande, type_demande, articles, (message or "").strip()[:1000], client)
 
 
+@transaction.atomic
 def deposer_remboursement(commande, message, client=None):
     from payments import services as paiements
 
+    commande = _verrouiller(commande)
     if commande.statut_paiement != StatutPaiement.PAYE:
         raise ApresVenteRefuse(_l("Aucun paiement confirmé : il n'y a rien à rembourser."))
     tentative = paiements.tentative_payee(commande)

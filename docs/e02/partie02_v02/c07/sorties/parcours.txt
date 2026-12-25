@@ -1,0 +1,19 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:27 UTC, Chromium sans affichage, serveur local, données fictives
+$ timeout 600 node scripts/e02/visuel/parcours.js /tmp/claude-0/s/297079707891/scratchpad/v02/c07/final/parcours.json
+ok  affilié · son lien personnel est affiché
+ok  invité · le lien mène à la boutique
+ok  invité · achat payé (simulé), référence et suivi affichés
+ok  invité · aucun compte demandé
+ok  client · achat payé (simulé), référence et suivi affichés
+ok  client · la commande figure dans son espace
+ok  équipe · les deux commandes sont arrivées
+ok  équipe · la commande passe en préparation
+ok  client · il voit la préparation dans le suivi
+ok  équipe · l’attribution de la commande invitée est enregistrée
+ok  équipe · la commande sans lien n’est pas attribuée
+ok  affilié · /affilies/statistiques/ lisible, aucune donnée de l’acheteur
+ok  affilié · /affilies/commissions/ lisible, aucune donnée de l’acheteur
+ok  affilié · /affilies/retraits/ lisible, aucune donnée de l’acheteur
+ok  tous · aucune erreur JavaScript
+15/15
+rc=0

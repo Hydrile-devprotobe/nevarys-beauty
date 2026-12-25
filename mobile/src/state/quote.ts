@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { toQuoteLines } from '../cartLogic';
 import { ApiError } from '../http';
 import type { Quote } from '../types';
+import { delais } from '../delais';
 import { useCart } from './cart';
+import { useReprise } from './reprise';
 import { useSession } from './session';
 
 export function useQuote(zoneId?: string, email?: string) {
@@ -26,11 +28,13 @@ export function useQuote(zoneId?: string, email?: string) {
         .then(q => { if (mine === id.current) { setQuote(q); setError(null); } })
         .catch(e => { if (mine === id.current) setError(e instanceof ApiError ? e : new ApiError(0, 'offline', '', { offline: true })); })
         .finally(() => { if (mine === id.current) setLoading(false); });
-    }, 250);
+    }, delais.devis);
     return () => clearTimeout(t);
     // La signature résume tout ce qui influence le devis.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature, tick, api]);
 
-  return { quote, loading, error, refresh: () => setTick(n => n + 1) };
+  const refresh = () => setTick(n => n + 1);
+  useReprise(() => { if (error || !quote) refresh(); });
+  return { quote, loading, error, refresh };
 }

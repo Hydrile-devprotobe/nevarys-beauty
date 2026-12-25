@@ -1,0 +1,12 @@
+[Unit]
+Description=NÉVARYS — sauvegarde physique de base (restauration à un instant)
+Wants=network-online.target
+After=docker.service network-online.target
+OnFailure=nevarys-alerte@%n.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/nevarys/compose.env
+ExecStart=/opt/nevarys/deploy/scripts/sauvegarder-base.sh
+Nice=10
+IOSchedulingClass=idle

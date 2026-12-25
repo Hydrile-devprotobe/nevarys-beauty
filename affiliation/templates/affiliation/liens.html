@@ -1,32 +1,61 @@
-{% extends "affiliation/_base_espace.html" %}{% load i18n static %}
-{% block titre %}{% translate "Mes liens" %}{% endblock %}
+{% extends "affiliation/_base_espace.html" %}{% load i18n static medias catalogue %}
+{% block titre %}{% translate "Promotion" %}{% endblock %}
+{% block classe %}na-studio{% endblock %}
+{% block ouverture %}<header class="nv-ouverture na-ouverture">
+  <div class="nv-bonjour na-bonjour"><p lang="en">Affiliate Studio</p><p>{% translate "Vos outils pour partager les produits NÉVARYS." %}</p></div>
+  <p class="nv-surtitre na-surtitre">{% translate "Studio d’affiliation" %}</p>
+  <h1 class="nv-entete na-titre">{% translate "Créez · Partagez · Suivez" %}</h1>
+  <p class="nv-chapo na-chapo">{% translate "Partagez vos liens vous-même, avec la mention de partenariat déjà incluse dans le message prérempli. Rien n’est envoyé automatiquement." %}</p>
+  <a class="nv-btn nv-btn--or na-lancer" href="#nouveau">{% translate "Créer un lien" %} <svg class="ico-nv" aria-hidden="true"><use href="#e-fleche"/></svg></a>
+</header>{% endblock %}
 {% block espace %}
-<h1 class="titre-edito t-xl marge-haut">{% translate "Mes liens" %}</h1>
-<p class="petit">{% translate "Partagez-les vous-même, avec la mention de partenariat déjà incluse dans le message prérempli. Rien n’est envoyé automatiquement. Commissions et retraits : non activés." %}</p>
-{% if not capture_active %}<div class="avis avis--info" role="note">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Le suivi des liens n’est pas encore activé pendant le pilote : vos liens ouvrent bien la boutique, mais aucune vente ne vous est encore attribuée." %}</div></div>{% endif %}
-<form method="post" class="carte pile" novalidate>
-  {% csrf_token %}{% include "customers/_erreurs.html" %}
-  <div class="champ"><label for="{{ form.produit.id_for_label }}">{{ form.produit.label }}</label><select name="produit" id="{{ form.produit.id_for_label }}" class="saisie"><option value="">{% translate "Toute la boutique" %}</option>{% for p in produits %}<option value="{{ p.slug }}">{{ p.nom }}</option>{% endfor %}</select>{% for e in form.produit.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</div>
-  {% include "storefront/achat/_champ.html" with champ=form.canal %}
-  <button class="btn btn--or btn--bloc" type="submit">{% translate "Créer un lien" %}</button>
-</form>
-<p class="petit">{% blocktranslate with max=liens_max %}Au plus {{ max }} liens actifs ; les 50 plus récents sont listés.{% endblocktranslate %}</p>
-{% for it in items %}<section class="carte pile" data-lien aria-label="{% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate 'Toute la boutique' %}{% endif %} · {{ it.lien.get_canal_display }}">
-  <p><strong>{% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "Toute la boutique" %}{% endif %}</strong> · {{ it.lien.get_canal_display }}{% if it.lien.revoque_le %} · <em>{% translate "révoqué" %}</em>{% elif not it.lien.valide %} · <em>{% translate "expiré" %}</em>{% endif %}</p>
-  {% if it.url %}
-  <label for="u-{{ it.lien.pk }}">{% translate "Adresse du lien (sélectionnable)" %}</label>
-  <input id="u-{{ it.lien.pk }}" class="saisie" data-url readonly value="{{ it.url }}">
-  <label for="m-{{ it.lien.pk }}">{% translate "Message de partage (avec la mention de partenariat)" %}</label>
-  <textarea id="m-{{ it.lien.pk }}" class="saisie" data-message readonly rows="3">{{ it.message }}</textarea>
-  <div class="ligne envelopper">
-    <button type="button" class="btn btn--or" data-copier-lien hidden>{% translate "Copier le lien" %}<span class="sr-only"> — {% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "boutique" %}{% endif %}</span></button>
-    <button type="button" class="btn" data-copier-message hidden>{% translate "Copier le message" %}<span class="sr-only"> — {% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "boutique" %}{% endif %}</span></button>
-    <button type="button" class="btn" data-partager hidden>{% translate "Partager" %}<span class="sr-only"> — {% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "boutique" %}{% endif %}</span></button>
-    <a class="btn" href="{{ it.whatsapp }}" target="_blank" rel="noopener noreferrer">{% translate "Ouvrir WhatsApp" %}<span class="sr-only"> ({% translate "s’ouvre dans un nouvel onglet" %})</span></a>
-  </div>
-  <p role="status" class="petit"></p>
-  <p><a class="btn btn--discret" href="{% url 'affilie_lien_revoquer' it.lien.pk %}">{% translate "Révoquer ce lien…" %}</a></p>
-  {% endif %}
-</section>{% empty %}<p class="petit">{% translate "Aucun lien pour le moment. Créez-en un ci-dessus." %}</p>{% endfor %}
+<nav class="na-raccourcis" aria-label="{% translate 'Dans cette page' %}">
+  <a class="nv-tuile nv-tuile--phare" href="#nouveau"><span class="nv-tuile__medaillon"><svg class="ico-nv" aria-hidden="true"><use href="#i-campagne"/></svg></span><span class="nv-tuile__nom">{% translate "Nouveau lien" %}</span><span class="nv-tuile__note">{% translate "Un produit ou toute la boutique" %}</span><svg class="ico-nv" aria-hidden="true"><use href="#e-chevron"/></svg></a>
+  <a class="nv-tuile" data-ton="magenta" href="#mes-liens"><span class="nv-tuile__medaillon"><svg class="ico-nv" aria-hidden="true"><use href="#i-lien"/></svg></span><span class="nv-tuile__nom">{% translate "Mes liens" %}</span><span class="nv-tuile__note">{% translate "Gérez et copiez vos liens" %}</span><svg class="ico-nv" aria-hidden="true"><use href="#e-chevron"/></svg></a>
+  <a class="nv-tuile" data-ton="violet" href="#produits"><span class="nv-tuile__medaillon"><svg class="ico-nv" aria-hidden="true"><use href="#i-etiquette"/></svg></span><span class="nv-tuile__nom">{% translate "Produits à promouvoir" %}</span><span class="nv-tuile__note">{% translate "Choisissez dans le catalogue" %}</span><svg class="ico-nv" aria-hidden="true"><use href="#e-chevron"/></svg></a>
+  <a class="nv-tuile" data-ton="magenta" href="{% url 'affilie_charte' %}"><span class="nv-tuile__medaillon"><svg class="ico-nv" aria-hidden="true"><use href="#e-calque"/></svg></span><span class="nv-tuile__nom">{% translate "Charte de partage" %}</span><span class="nv-tuile__note">{% translate "Ce que vous pouvez dire" %}</span><svg class="ico-nv" aria-hidden="true"><use href="#e-chevron"/></svg></a>
+</nav>
+{% if not capture_active %}<p class="nv-avis"><svg class="ico-nv" aria-hidden="true"><use href="#i-info"/></svg><span>{% translate "Le suivi des liens n’est pas encore activé pendant le pilote : vos liens ouvrent bien la boutique, mais aucune vente ne vous est encore attribuée." %}</span></p>{% endif %}
+<section class="nv-panneau na-creer" id="nouveau" aria-labelledby="t-creer"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#i-campagne"/></svg><h2 class="nv-titre" id="t-creer">{% translate "Nouveau lien" %}</h2><span class="nv-petit">{% blocktranslate with max=liens_max %}Au plus {{ max }} liens actifs{% endblocktranslate %}</span></div>
+  <form method="post" action="{% url 'affilie_liens' %}" class="na-creer__scene" novalidate>
+    {% csrf_token %}{% include "customers/_erreurs.html" %}
+    <p class="na-creer__quoi">{% if choisi %}{{ choisi.nom }}{% else %}{% translate "Toute la boutique" %}{% endif %}</p>
+    <div class="nv-champ"><label for="{{ form.produit.id_for_label }}">{{ form.produit.label }}</label><select name="produit" id="{{ form.produit.id_for_label }}" class="saisie"><option value="">{% translate "Toute la boutique" %}</option>{% for p in produits %}<option value="{{ p.slug }}"{% if p.slug == choisi.slug %} selected{% endif %}>{{ p.nom }}</option>{% endfor %}{% if choisi and choisi not in produits %}<option value="{{ choisi.slug }}" selected>{{ choisi.nom }}</option>{% endif %}</select>{% for e in form.produit.errors %}<p class="nv-champ__erreur" role="alert">{{ e }}</p>{% endfor %}</div>
+    <div class="nv-champ"><label for="{{ form.canal.id_for_label }}">{{ form.canal.label }}</label>{{ form.canal }}{% for e in form.canal.errors %}<p class="nv-champ__erreur" role="alert">{{ e }}</p>{% endfor %}</div>
+    <button class="nv-btn nv-btn--or" type="submit">{% translate "Créer un lien" %} <svg class="ico-nv" aria-hidden="true"><use href="#e-fleche"/></svg></button>
+    <div class="na-creer__visuel" aria-hidden="true">{% if choisi %}{% image_media choisi.images.all.0.media tailles="300px" alt="" %}{% endif %}</div>
+  </form></section>
+<section class="nv-panneau na-lien" aria-labelledby="t-lien"{% if dernier %} data-lien{% endif %}><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#i-lien"/></svg><h2 class="nv-titre" id="t-lien">{% translate "Mon dernier lien" %}</h2></div>
+  {% if dernier %}<label class="sr-only" for="u-dernier">{% translate "Adresse du lien (sélectionnable)" %}</label><input id="u-dernier" class="nv-saisie" data-url readonly value="{{ dernier.url }}">
+  <ul><li><button type="button" class="nv-rond" data-copier-lien hidden><svg class="ico-nv" aria-hidden="true"><use href="#i-copier"/></svg><span>{% translate "Copier le lien" %}</span></button></li><li><a class="nv-rond" href="{{ dernier.whatsapp }}" target="_blank" rel="noopener noreferrer"><svg class="ico-nv" aria-hidden="true"><use href="#e-partage"/></svg><span>{% translate "WhatsApp" %}</span><span class="sr-only"> ({% translate "s’ouvre dans un nouvel onglet" %})</span></a></li><li><details class="na-qr"><summary class="nv-rond"><svg class="ico-nv" aria-hidden="true"><use href="#e-qr"/></svg><span>{% translate "Code QR" %}</span></summary><img src="{{ qr }}" alt="{% translate 'Code QR qui ouvre votre dernier lien' %}" width="180" height="180"></details></li></ul>
+  <p role="status" class="nv-petit"></p>
+  {% else %}<p class="nv-discret">{% translate "Aucun lien pour le moment. Créez le premier : il apparaîtra ici, prêt à copier." %}</p>{% endif %}
+</section>
+<section class="nv-panneau na-message" aria-labelledby="t-message"{% if dernier %} data-lien{% endif %}><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#e-document"/></svg><h2 class="nv-titre" id="t-message">{% translate "Mon message de partage" %}</h2>{% if dernier %}<button type="button" class="nv-btn" data-copier-message hidden><svg class="ico-nv" aria-hidden="true"><use href="#i-copier"/></svg>{% translate "Copier" %}<span class="sr-only"> {% translate "le message" %}</span></button>{% endif %}</div>
+  {% if dernier %}<input type="hidden" data-url value="{{ dernier.url }}"><label class="sr-only" for="m-dernier">{% translate "Message de partage (avec la mention de partenariat)" %}</label><textarea id="m-dernier" class="nv-saisie" data-message readonly rows="2">{{ dernier.message }}</textarea><p role="status" class="sr-only"></p>
+  {% else %}<p class="nv-discret">{% translate "Il sera prérempli avec la mention de partenariat." %}</p>{% endif %}
+</section>
+<section class="nv-panneau na-produits" id="produits" aria-labelledby="t-produits"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#e-calque"/></svg><h2 class="nv-titre" id="t-produits">{% translate "Produits à promouvoir" %}</h2>
+    <nav class="na-filtres" aria-label="{% translate 'Catégories' %}"><a href="?{% if recherche %}q={{ recherche|urlencode }}{% endif %}#produits"{% if not categorie %} aria-current="true"{% endif %}>{% translate "Tous" %}</a>{% for c in categories %}<a href="?categorie={{ c.slug }}#produits"{% if categorie == c.slug %} aria-current="true"{% endif %}>{{ c.nom }}</a>{% endfor %}</nav>
+    <a class="nv-lien" href="{% url 'boutique' %}">{% translate "Voir le catalogue" %} <svg class="ico-nv" aria-hidden="true"><use href="#e-fleche"/></svg></a></div>
+  {% if recherche %}<p class="nv-petit">{% blocktranslate with q=recherche n=page_produits.paginator.count %}Recherche « {{ q }} » : {{ n }} produit(s).{% endblocktranslate %} <a href="{% url 'affilie_liens' %}#produits">{% translate "Effacer" %}</a></p>{% endif %}
+  {% if page_produits.object_list %}<ul class="na-produits__cartes">{% for p in page_produits %}<li>{% with media=p.images.all.0.media %}<span class="na-produits__visuel">{% image_media media tailles="150px" alt="" %}</span>{% endwith %}<div><h3>{{ p.nom }}</h3><p>{{ p.categorie.nom }}</p><a class="nv-btn nv-btn--or" href="?produit={{ p.slug }}#nouveau">{% translate "Promouvoir" %}<span class="sr-only"> {{ p.nom }}</span> <svg class="ico-nv" aria-hidden="true"><use href="#e-fleche"/></svg></a></div></li>{% endfor %}</ul>
+  {% if page_produits.paginator.num_pages > 1 %}<nav class="nv-pagination" aria-label="{% translate 'Produits à promouvoir' %}">{% if page_produits.has_previous %}<a href="?p={{ page_produits.previous_page_number }}{% if categorie %}&amp;categorie={{ categorie }}{% endif %}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}#produits">{% translate "Précédents" %}</a>{% endif %}<span aria-current="page">{{ page_produits.number }} / {{ page_produits.paginator.num_pages }}</span>{% if page_produits.has_next %}<a href="?p={{ page_produits.next_page_number }}{% if categorie %}&amp;categorie={{ categorie }}{% endif %}{% if recherche %}&amp;q={{ recherche|urlencode }}{% endif %}#produits">{% translate "Suivants" %}</a>{% endif %}</nav>{% endif %}
+  {% else %}<div class="nv-etat"><strong>{% translate "Aucun produit ne correspond" %}</strong><a class="nv-lien" href="{% url 'affilie_liens' %}#produits">{% translate "Afficher tous les produits" %}</a></div>{% endif %}
+</section>
+<section class="nv-panneau na-liens" id="mes-liens" aria-labelledby="t-liens"><div class="nv-panneau__tete"><svg class="ico-nv" aria-hidden="true"><use href="#i-lien"/></svg><h2 class="nv-titre" id="t-liens">{% translate "Mes liens" %}</h2><span class="nv-petit">{% translate "Les 50 plus récents" %}</span></div>
+  {% for it in items %}<article class="na-liens__un" data-lien aria-label="{% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate 'Toute la boutique' %}{% endif %} · {{ it.lien.get_canal_display }}">
+    <p><strong>{% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "Toute la boutique" %}{% endif %}</strong> · {{ it.lien.get_canal_display }} {% if it.lien.revoque_le %}<span class="nv-statut"><svg class="ico-nv" aria-hidden="true"><use href="#i-refus"/></svg>{% translate "révoqué" %}</span>{% elif not it.lien.valide %}<span class="nv-statut" data-etat="attente"><svg class="ico-nv" aria-hidden="true"><use href="#i-horloge"/></svg>{% translate "expiré" %}</span>{% else %}<span class="nv-statut" data-etat="ok"><svg class="ico-nv" aria-hidden="true"><use href="#i-ok"/></svg>{% translate "actif" %}</span>{% endif %}</p>
+    {% if it.url %}<div class="nv-champ"><label for="u-{{ it.lien.pk }}">{% translate "Adresse du lien (sélectionnable)" %}</label><input id="u-{{ it.lien.pk }}" class="nv-saisie" data-url readonly value="{{ it.url }}"></div>
+    <div class="nv-champ"><label for="m-{{ it.lien.pk }}">{% translate "Message de partage (avec la mention de partenariat)" %}</label><textarea id="m-{{ it.lien.pk }}" class="nv-saisie" data-message readonly rows="2">{{ it.message }}</textarea></div>
+    <div class="nv-rang">
+      <button type="button" class="nv-btn nv-btn--or" data-copier-lien hidden>{% translate "Copier le lien" %}<span class="sr-only"> — {% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "boutique" %}{% endif %}</span></button>
+      <button type="button" class="nv-btn" data-copier-message hidden>{% translate "Copier le message" %}<span class="sr-only"> — {% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "boutique" %}{% endif %}</span></button>
+      <button type="button" class="nv-btn" data-partager hidden>{% translate "Partager" %}<span class="sr-only"> — {% if it.lien.produit %}{{ it.lien.produit.nom }}{% else %}{% translate "boutique" %}{% endif %}</span></button>
+      <a class="nv-btn" href="{{ it.whatsapp }}" target="_blank" rel="noopener noreferrer">{% translate "Ouvrir WhatsApp" %}<span class="sr-only"> ({% translate "s’ouvre dans un nouvel onglet" %})</span></a>
+      <a class="nv-lien" href="{% url 'affilie_lien_revoquer' it.lien.pk %}">{% translate "Révoquer ce lien…" %}</a>
+    </div><p role="status" class="nv-petit"></p>{% endif %}
+  </article>{% empty %}<p class="nv-discret">{% translate "Aucun lien pour le moment. Créez-en un ci-dessus." %}</p>{% endfor %}
+</section>
 <script src="{% static 'js/affilie.js' %}" defer></script>
 {% endblock %}

@@ -1,0 +1,11 @@
+{% extends "affiliation/_base_public.html" %}{% load i18n %}
+{% block titre %}{% translate "Double authentification" %}{% endblock %}
+{% block page %}
+  <h1 class="nv-entete">{% translate "Double authentification" %}</h1>
+  <form method="post" class="nv-panneau pile" novalidate>
+    {% csrf_token %}{% include "customers/_erreurs.html" %}
+    {% include "storefront/achat/_champ.html" with champ=form.code %}
+    <button class="nv-btn nv-btn--or nv-btn--large" type="submit">{% translate "Valider" %}</button>
+  </form>
+  <p class="nv-petit">{% translate "Téléphone perdu : utilisez un code de secours, ou écrivez à l’équipe depuis la page" %} <a href="{% url 'contact' %}">{% translate "Contact" %}</a>.</p>
+{% endblock %}

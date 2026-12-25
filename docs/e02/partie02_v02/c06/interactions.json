@@ -1,0 +1,263 @@
+{
+ "profil": "processeur / 4, 390 x 844, tactile",
+ "gestes": {
+  "recherche": [
+   {
+    "interaction_ms": 168,
+    "tache_la_plus_longue_ms": 97,
+    "taches_longues": 1,
+    "pire_image_ms": 117,
+    "images_de_plus_de_50_ms": 2,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 112,
+    "tache_la_plus_longue_ms": 61,
+    "taches_longues": 1,
+    "pire_image_ms": 67,
+    "images_de_plus_de_50_ms": 1,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 128,
+    "tache_la_plus_longue_ms": 81,
+    "taches_longues": 1,
+    "pire_image_ms": 83,
+    "images_de_plus_de_50_ms": 1,
+    "decalage_non_sollicite": 0
+   }
+  ],
+  "filtres": [
+   {
+    "interaction_ms": 136,
+    "tache_la_plus_longue_ms": 81,
+    "taches_longues": 1,
+    "pire_image_ms": 83,
+    "images_de_plus_de_50_ms": 1,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 112,
+    "tache_la_plus_longue_ms": 65,
+    "taches_longues": 1,
+    "pire_image_ms": 67,
+    "images_de_plus_de_50_ms": 1,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 160,
+    "tache_la_plus_longue_ms": 117,
+    "taches_longues": 1,
+    "pire_image_ms": 117,
+    "images_de_plus_de_50_ms": 1,
+    "decalage_non_sollicite": 0
+   }
+  ],
+  "apercu": [
+   {
+    "interaction_ms": 16,
+    "tache_la_plus_longue_ms": 86,
+    "taches_longues": 1,
+    "pire_image_ms": 83,
+    "images_de_plus_de_50_ms": 1,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 16,
+    "tache_la_plus_longue_ms": 84,
+    "taches_longues": 1,
+    "pire_image_ms": 100,
+    "images_de_plus_de_50_ms": 1,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 24,
+    "tache_la_plus_longue_ms": 118,
+    "taches_longues": 1,
+    "pire_image_ms": 117,
+    "images_de_plus_de_50_ms": 1,
+    "decalage_non_sollicite": 0
+   }
+  ],
+  "sac": [
+   {
+    "interaction_ms": 88,
+    "tache_la_plus_longue_ms": 0,
+    "taches_longues": 0,
+    "pire_image_ms": 50,
+    "images_de_plus_de_50_ms": 0,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 88,
+    "tache_la_plus_longue_ms": 52,
+    "taches_longues": 1,
+    "pire_image_ms": 50,
+    "images_de_plus_de_50_ms": 0,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 96,
+    "tache_la_plus_longue_ms": 53,
+    "taches_longues": 1,
+    "pire_image_ms": 67,
+    "images_de_plus_de_50_ms": 1,
+    "decalage_non_sollicite": 0
+   }
+  ],
+  "galerie": [
+   {
+    "interaction_ms": 40,
+    "tache_la_plus_longue_ms": 0,
+    "taches_longues": 0,
+    "pire_image_ms": 50,
+    "images_de_plus_de_50_ms": 0,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 40,
+    "tache_la_plus_longue_ms": 0,
+    "taches_longues": 0,
+    "pire_image_ms": 67,
+    "images_de_plus_de_50_ms": 1,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 40,
+    "tache_la_plus_longue_ms": 0,
+    "taches_longues": 0,
+    "pire_image_ms": 50,
+    "images_de_plus_de_50_ms": 0,
+    "decalage_non_sollicite": 0
+   }
+  ],
+  "ajout au sac": [
+   {
+    "interaction_ms": 48,
+    "tache_la_plus_longue_ms": 120,
+    "taches_longues": 1,
+    "pire_image_ms": 150,
+    "images_de_plus_de_50_ms": 2,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 72,
+    "tache_la_plus_longue_ms": 91,
+    "taches_longues": 1,
+    "pire_image_ms": 117,
+    "images_de_plus_de_50_ms": 1,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 40,
+    "tache_la_plus_longue_ms": 113,
+    "taches_longues": 1,
+    "pire_image_ms": 150,
+    "images_de_plus_de_50_ms": 1,
+    "decalage_non_sollicite": 0
+   }
+  ],
+  "menu affilié": [
+   {
+    "interaction_ms": 48,
+    "tache_la_plus_longue_ms": 0,
+    "taches_longues": 0,
+    "pire_image_ms": 33,
+    "images_de_plus_de_50_ms": 0,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 48,
+    "tache_la_plus_longue_ms": 0,
+    "taches_longues": 0,
+    "pire_image_ms": 33,
+    "images_de_plus_de_50_ms": 0,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 40,
+    "tache_la_plus_longue_ms": 0,
+    "taches_longues": 0,
+    "pire_image_ms": 17,
+    "images_de_plus_de_50_ms": 0,
+    "decalage_non_sollicite": 0
+   }
+  ],
+  "menu atelier": [
+   {
+    "interaction_ms": 80,
+    "tache_la_plus_longue_ms": 0,
+    "taches_longues": 0,
+    "pire_image_ms": 50,
+    "images_de_plus_de_50_ms": 0,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 72,
+    "tache_la_plus_longue_ms": 0,
+    "taches_longues": 0,
+    "pire_image_ms": 83,
+    "images_de_plus_de_50_ms": 1,
+    "decalage_non_sollicite": 0
+   },
+   {
+    "interaction_ms": 48,
+    "tache_la_plus_longue_ms": 0,
+    "taches_longues": 0,
+    "pire_image_ms": 33,
+    "images_de_plus_de_50_ms": 0,
+    "decalage_non_sollicite": 0
+   }
+  ]
+ },
+ "fuite": {
+  "recherche": {
+   "apres_3": {
+    "ecouteurs": 58,
+    "noeuds": 1325,
+    "memoire_ko": 2016
+   },
+   "apres_23": {
+    "ecouteurs": 58,
+    "noeuds": 1325,
+    "memoire_ko": 2078
+   }
+  },
+  "filtres": {
+   "apres_3": {
+    "ecouteurs": 66,
+    "noeuds": 1772,
+    "memoire_ko": 2034
+   },
+   "apres_23": {
+    "ecouteurs": 66,
+    "noeuds": 1772,
+    "memoire_ko": 2091
+   }
+  },
+  "apercu": {
+   "apres_3": {
+    "ecouteurs": 73,
+    "noeuds": 2028,
+    "memoire_ko": 2049
+   },
+   "apres_23": {
+    "ecouteurs": 73,
+    "noeuds": 2028,
+    "memoire_ko": 2125
+   }
+  },
+  "sac": {
+   "apres_3": {
+    "ecouteurs": 66,
+    "noeuds": 1806,
+    "memoire_ko": 2050
+   },
+   "apres_23": {
+    "ecouteurs": 66,
+    "noeuds": 1806,
+    "memoire_ko": 2121
+   }
+  }
+ }
+}

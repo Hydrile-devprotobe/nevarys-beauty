@@ -1,22 +1,20 @@
-{% extends "storefront/base.html" %}{% load i18n %}
+{% extends "affiliation/_base_public.html" %}{% load i18n %}
 {% block titre %}{% translate "Candidature affilié" %}{% endblock %}
-{% block contenu %}
-<div class="pile colonne-etroite">
-  <h1 class="titre-edito t-xl marge-haut">{% translate "Candidater au programme" %}</h1>
+{% block page %}
+  <h1 class="nv-entete">{% translate "Candidater au programme" %}</h1>
   {% if not parametres.candidatures_ouvertes %}
   <div class="avis avis--info" role="status">{% include "includes/icone.html" with nom="info" %}<div>{% translate "Les candidatures ne sont pas ouvertes pour le moment. Aucun formulaire n’est proposé tant qu’elles sont fermées." %}</div></div>
-  <p><a class="btn" href="{% url 'affilies' %}">{% translate "Retour au programme" %}</a></p>
+  <p><a class="nv-btn" href="{% url 'affilies' %}">{% translate "Retour au programme" %}</a></p>
   {% else %}
   <div class="avis avis--info" role="note">{% include "includes/icone.html" with nom="info" %}<div>
     <p>{% translate "Étape 1 sur 2 : vous créez votre compte. Votre candidature n’est envoyée à l’équipe qu’à l’étape 2, quand vous cliquez sur « Soumettre ma candidature » après connexion." %}</p>
     <p>{% translate "Commissions et retraits : non activés. Vos données (nom, e-mail, téléphone, canal de partage) servent uniquement à examiner votre candidature et à vous joindre." %}</p>
   </div></div>
-  <form method="post" class="carte pile" novalidate>
+  <form method="post" class="nv-panneau pile" novalidate>
     {% csrf_token %}{% include "customers/_erreurs.html" %}
     {% for champ in form %}{% if champ.name != "charte" %}{% include "storefront/achat/_champ.html" with champ=champ %}{% endif %}{% endfor %}
-    <div class="champ champ--case"><label class="ligne"><span>{{ form.charte }}</span> <span>{{ form.charte.label }}</span></label> <a href="{% url 'affilie_charte' %}">{% translate "Lire la charte" %}</a>{% for e in form.charte.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</div>
-    <button class="btn btn--or btn--bloc" type="submit">{% translate "Créer mon compte (étape 1 sur 2)" %}</button>
+    <div class="champ champ--case"><label class="case">{{ form.charte }}<span>{{ form.charte.label }}</span></label> <a href="{% url 'affilie_charte' %}">{% translate "Lire la charte" %}</a>{% for e in form.charte.errors %}<p class="erreur-champ" role="alert">{{ e }}</p>{% endfor %}</div>
+    <button class="nv-btn nv-btn--or nv-btn--large" type="submit">{% translate "Créer mon compte (étape 1 sur 2)" %}</button>
   </form>
   {% endif %}
-</div>
 {% endblock %}

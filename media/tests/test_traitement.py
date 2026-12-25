@@ -1,6 +1,7 @@
 """Import des images : formats, limites, métadonnées et dérivés 4:5."""
 
 import io
+from unittest import mock
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
@@ -42,6 +43,15 @@ class TraitementTests(TestCase):
         ):
             with self.subTest(message=message), self.assertRaisesMessage(ValidationError, message):
                 importer(contenu, "x")
+
+    def test_les_autres_decodeurs_ne_sont_jamais_sollicites(self):
+        """E02-M : un format refusé n'atteint aucun décodeur (surface des bibliothèques embarquées de Pillow)."""
+        tiff = io.BytesIO()
+        Image.new("RGB", (400, 500)).save(tiff, "TIFF")
+        interdit = AssertionError("décodeur TIFF sollicité")
+        with mock.patch("PIL.TiffImagePlugin.TiffImageFile._open", side_effect=interdit):
+            with self.assertRaisesMessage(ValidationError, "Format refusé"):
+                importer(tiff.getvalue(), "x.tif")
 
     def test_visuel_sans_alt_ou_droits_non_publiable(self):
         self.assertFalse(importer(image_jpeg(), "a.jpg", droits="X").publiable)

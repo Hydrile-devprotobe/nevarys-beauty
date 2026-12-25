@@ -12,6 +12,9 @@ from .base import *  # noqa: F403
 from .env import ajouter_alias_proprietaire, database_from_env, env, env_bool, env_int, env_list
 
 NEVARYS_ENV = env("NEVARYS_ENV", "production")
+# E02-E : variante d'étude Quiet Luxury, possible en recette seulement ; en production la variable est sans effet.
+NEVARYS_THEMES_ETUDE = NEVARYS_ENV == "recette" and env_bool("NEVARYS_THEMES_ETUDE", False)
+NEVARYS_THEMES_CIBLE = env_list("NEVARYS_THEMES_CIBLE") if NEVARYS_THEMES_ETUDE else []
 DEBUG = False
 
 _erreurs = []
@@ -72,6 +75,8 @@ if NEVARYS_AFFILIE_CANAL not in ("aucun", "simule") or (  # noqa: F405
     NEVARYS_AFFILIE_CANAL == "simule" and NEVARYS_ENV != "demo"  # noqa: F405
 ):
     _erreurs.append("NEVARYS_AFFILIE_CANAL simulé n'est admis qu'en démonstration isolée (aucun canal réel au LOT 05).")
+if NEVARYS_AFFILIE_ENROLEMENT_RENFORCE and NEVARYS_ENV != "demo":  # noqa: F405
+    _erreurs.append("NEVARYS_AFFILIE_ENROLEMENT_RENFORCE exige un canal de vérification réel : aucun n'est branché.")
 if NEVARYS_COMMISSIONS_AFFILIES_SIMULATION and NEVARYS_ENV != "demo":  # noqa: F405
     _erreurs.append("L'affichage des commissions simulées n'est admis qu'en démonstration isolée.")
 if NEVARYS_ENV == "production" and not NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE:  # noqa: F405
@@ -88,6 +93,17 @@ if NEVARYS_COD_SIMULATION and NEVARYS_ENV != "demo":  # noqa: F405
 if NEVARYS_ENV == "production" and not NEVARYS_MFA_OBLIGATOIRE:  # noqa: F405
     _erreurs.append("Le second facteur WORKSHOP est obligatoire en production (NEVARYS_MFA_OBLIGATOIRE=1).")
 
+if NEVARYS_ENV == "production" and not NEVARYS_AFFILIE_MFA_OBLIGATOIRE:  # noqa: F405
+    _erreurs.append(
+        "Le second facteur des affiliés actifs est obligatoire en production (NEVARYS_AFFILIE_MFA_OBLIGATOIRE=1)."
+    )
+
+if NEVARYS_ENV == "production" and not NEVARYS_PASSKEY_OBLIGATOIRE and len(NEVARYS_PASSKEY_DEROGATION) < 20:  # noqa: F405
+    _erreurs.append(
+        "Les passkeys sont obligatoires en production pour la Direction et la Finance ; les lever exige un motif écrit "
+        "d'au moins 20 caractères (NEVARYS_PASSKEY_DEROGATION)."
+    )
+
 # Médias : Cloud Storage obligatoire en production (médias durables hors VM),
 # deux buckets distincts ; dossiers locaux admis en recette.
 if NEVARYS_MEDIA_STOCKAGE == "media.stockage.StockageGCS":  # noqa: F405
@@ -99,6 +115,35 @@ elif NEVARYS_ENV == "production":
     _erreurs.append("La production stocke les médias sur Cloud Storage (NEVARYS_MEDIA_STOCKAGE=…StockageGCS).")
 if NEVARYS_MEDIA_ROOT.resolve() == NEVARYS_MEDIA_PUBLIC_ROOT.resolve():  # noqa: F405
     _erreurs.append("NEVARYS_MEDIA_ROOT et NEVARYS_MEDIA_PUBLIC_ROOT doivent être distincts.")
+
+# E02-A A02 : la limitation de débit ne se désactive pas en production (aucun interrupteur effectif) ; la clé HMAC
+# dédiée, si elle est fournie, doit être assez longue ; une clé précédente exige une clé courante.
+if not NEVARYS_LIMITES_ACTIVES:  # noqa: F405
+    _erreurs.append("NEVARYS_LIMITES_ACTIVES=0 est refusé en production : la limitation de débit est obligatoire.")
+NEVARYS_LIMITES_ACTIVES = True
+if not NEVARYS_CLE_LIMITES:  # noqa: F405
+    _erreurs.append(
+        "NEVARYS_CLE_LIMITES est obligatoire en production (clé HMAC dédiée, variable d'environnement hors dépôt)."
+    )
+elif len(NEVARYS_CLE_LIMITES) < 32 or len(set(NEVARYS_CLE_LIMITES)) < 12:  # noqa: F405
+    # 32 caractères au moins, dont 12 distincts au minimum : contrôle de forme, pas une preuve d'entropie.
+    _erreurs.append("NEVARYS_CLE_LIMITES doit contenir au moins 32 caractères variés (clé HMAC dédiée).")
+elif NEVARYS_CLE_LIMITES == SECRET_KEY:  # noqa: F405
+    _erreurs.append("NEVARYS_CLE_LIMITES doit différer de SECRET_KEY (séparation des usages).")
+if NEVARYS_CLE_LIMITES_PRECEDENTE and not NEVARYS_CLE_LIMITES:  # noqa: F405
+    _erreurs.append("NEVARYS_CLE_LIMITES_PRECEDENTE n'a de sens qu'avec NEVARYS_CLE_LIMITES.")
+
+if env_int("NEVARYS_PROXY_COUNT", 1) >= 1 and not NEVARYS_PROXIES_APPROUVES:  # noqa: F405
+    _erreurs.append(
+        "NEVARYS_PROXIES_APPROUVES est obligatoire lorsque NEVARYS_PROXY_COUNT ≥ 1 (adresse fixe du proxy Caddy)."
+    )
+
+# V03-01 / V03-02 : époque explicite, barrière de configuration imposée, budget d'identités strictement positif.
+if NEVARYS_EPOQUE_LIMITES < 1:  # noqa: F405
+    _erreurs.append("NEVARYS_EPOQUE_LIMITES doit être un entier ≥ 1 (époque de configuration de la limitation).")
+NEVARYS_VERIFIER_CONFIGURATION_LIMITES = True  # imposé : aucun processus ne décide hors de la configuration admise
+if NEVARYS_LIMITES_BUDGET_LIGNES < 1:  # noqa: F405
+    _erreurs.append("NEVARYS_LIMITES_BUDGET_LIGNES doit être un entier ≥ 1 en production (budget global d'identités).")
 
 if _erreurs:
     raise ImproperlyConfigured("Configuration de production invalide :\n- " + "\n- ".join(_erreurs))
@@ -123,7 +168,7 @@ NEVARYS_PROXY_COUNT = env_int("NEVARYS_PROXY_COUNT", 1)
 # --- Statiques -----------------------------------------------------------
 STORAGES = {
     **STORAGES,  # noqa: F405
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    "staticfiles": {"BACKEND": "core.stockage.StatiquesAllegees"},
 }
 WHITENOISE_MAX_AGE = 31536000
 
