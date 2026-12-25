@@ -18,9 +18,10 @@ from django_otp import login as otp_login
 from django_otp import match_token
 from django_otp.plugins.otp_static.models import StaticDevice
 
+from core.reseau import ip_axes
 from operations.models import AuditEvent, journaliser
 
-from . import mfa
+from . import essais, mfa
 from . import passkeys as pk
 from .forms import CodeForm, CodeTotpForm, ConnexionForm
 
@@ -56,7 +57,15 @@ def connexion(request):
         return redirect(pk.etape_requise(request.user) or _destination(request))
     suivant = _suivant_sur(request, request.POST.get("next") or request.GET.get("next"))
     form = ConnexionForm(request, data=request.POST or None)
-    if request.method == "POST" and form.is_valid():
+    valide = False
+    if request.method == "POST":
+        try:
+            valide = essais.un_essai_a_la_fois(request.POST.get("username", ""), ip_axes(request), form.is_valid)
+        except essais.EssaiEnCours:
+            reponse = render(request, "comptes/indisponible.html", status=503)
+            reponse["Retry-After"] = "30"
+            return reponse
+    if valide:
         auth_login(request, form.get_user())  # nouvelle clé de session
         if suivant:
             request.session[CLE_SUIVANT] = suivant

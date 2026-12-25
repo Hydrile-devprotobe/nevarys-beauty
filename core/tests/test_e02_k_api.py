@@ -18,7 +18,6 @@ from customers.tests.test_comptes import inscrit
 from giftcards import services as cartes
 from messaging import services as messagerie
 from messaging.models import AppareilPush, Conversation
-from payments.tests.outils import prestataire_repond
 
 METHODES = ("get", "post", "put", "patch", "delete")
 FAUX = {"pk": "999999", "slug": "inexistant", "reference": "NV-INEXISTANT", "identifiant": str(uuid.UUID(int=0))}
@@ -30,7 +29,9 @@ HOSTILES = [
     b'"texte"',
     b"1e400",
     b"{" + b'"a":' * 200 + b"1" + b"}" * 200,
-    json.dumps({"lines": "x", "customer": [], "email": 1, "password": None, "code": {}, "quantity": "9" * 400}).encode(),
+    json.dumps(
+        {"lines": "x", "customer": [], "email": 1, "password": None, "code": {}, "quantity": "9" * 400}
+    ).encode(),
     json.dumps({"lines": [None, 1, {"sku": [], "quantity": -1}], "formulaId": "x", "selection": 3}).encode(),
     json.dumps({"email": "\u0000@x", "password": "x" * 5000, "amount": 10**40, "zoneId": ["a"]}).encode(),
     b"\xff\xfe\x00",
@@ -139,7 +140,8 @@ def _photo():
 
 
 class ObjetsDAutruiTests(Appels):
-    """A possède une commande payée et livrée, une adresse, une carte, une conversation, un abonnement et un appareil.
+    """A possède une commande payée et livrée, une adresse, une carte, une conversation,
+    un abonnement et un appareil.
     B, authentifié par son propre jeton, vise chacun d'eux avec toutes les méthodes permises."""
 
     def setUp(self):

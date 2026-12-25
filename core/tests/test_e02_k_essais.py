@@ -156,7 +156,10 @@ class LimiteurIndisponibleTests(TestCase):
         entete = {"HTTP_AUTHORIZATION": f"Bearer {self.jeton}"}
         anonyme = client_beauty()
         appels = [
-            ("connexion web", lambda: anonyme.post("/compte/connexion/", {"email": "a@example.com", "mot_de_passe": "x"})),
+            (
+                "connexion web",
+                lambda: anonyme.post("/compte/connexion/", {"email": "a@example.com", "mot_de_passe": "x"}),
+            ),
             (
                 "connexion api",
                 lambda: anonyme.post(

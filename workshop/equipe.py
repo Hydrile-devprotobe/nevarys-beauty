@@ -4,6 +4,8 @@ Lecture des rôles et permissions : la source unique reste accounts/roles.py (re
 modifiable depuis l'interface. La récupération d'accès (réinitialisation du MFA) est réservée à la Direction, motivée,
 tracée et ferme les sessions du compte. Aucun secret (mot de passe, code, clé TOTP) n'est affiché ni journalisé."""
 
+from datetime import timedelta
+
 from django import forms
 from django.conf import settings
 from django.contrib import messages
@@ -22,6 +24,7 @@ from accounts import mfa, passkeys
 from accounts.models import Invitation
 from accounts.roles import NOMS, PERMISSIONS, ROLES, ROLES_SANS_WORKSHOP, ROLES_SENSIBLES, roles_de
 from catalog.models import Categorie
+from customers import services as comptes
 from operations.models import AuditEvent, journaliser
 
 from . import pilotage_equipe as ecran
@@ -293,7 +296,18 @@ def profil(request):
         request.POST if request.POST.get("action") == "profil" else None,
         initial={"first_name": user.first_name, "last_name": user.last_name},
     )
-    mdp = PasswordChangeForm(user, request.POST if request.POST.get("action") == "mot_de_passe" else None)
+    donnees_mdp, essai = None, None
+    if request.method == "POST" and request.POST.get("action") == "mot_de_passe":
+        # Le mot de passe actuel ne se devine pas depuis une session ouverte : essai compté avant la vérification,
+        # aux seuils de la connexion (django-axes).
+        essai = comptes.consommer(
+            "mdp-equipe", user.pk, settings.AXES_FAILURE_LIMIT, timedelta(hours=settings.AXES_COOLOFF_TIME)
+        )
+        if essai.autorise:
+            donnees_mdp = request.POST
+        else:
+            messages.error(request, _("Trop de tentatives. Patientez quelques minutes."))
+    mdp = PasswordChangeForm(user, donnees_mdp)
     for champ in mdp.fields.values():
         champ.widget.attrs["class"] = "saisie"
     if request.method == "POST":
@@ -302,7 +316,9 @@ def profil(request):
             user.save(update_fields=["first_name", "last_name"])
             messages.success(request, _("Profil enregistré."))
             return redirect("workshop:profil")
-        if request.POST.get("action") == "mot_de_passe" and mdp.is_valid():
+        if donnees_mdp is not None and "old_password" not in mdp.errors:
+            comptes.liberer_reservation(essai.reservation)  # mot de passe actuel correct : l'essai est rendu
+        if donnees_mdp is not None and mdp.is_valid():
             mdp.save()
             update_session_auth_hash(request, user)  # cette session reste ouverte, les autres sont invalidées
             journaliser(AuditEvent.Action.MOT_DE_PASSE_MODIFIE, acteur=user, cible=user)
