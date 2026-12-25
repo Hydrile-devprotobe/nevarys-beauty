@@ -1,0 +1,42 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:59 UTC, local, données fictives
+$ timeout 600 python3 scripts/verifier_http.py --production --catalogue --achat --campagnes --beauty boutique.ci.nevarys.cm --workshop atelier.ci.nevarys.cm
+OK   200  localhost/healthz  — sonde de processus
+OK   200  localhost/readyz  — sonde de base de données
+OK   404  localhost/  — hôte de sonde : aucune page
+OK   200  boutique.ci.nevarys.cm/  — BEAUTY répond
+OK   404  boutique.ci.nevarys.cm/admin/  — BEAUTY : aucune administration
+OK   404  boutique.ci.nevarys.cm/comptes/connexion/  — BEAUTY : aucune connexion staff
+OK   200  atelier.ci.nevarys.cm/comptes/connexion/  — WORKSHOP : connexion
+OK   302  atelier.ci.nevarys.cm/  — WORKSHOP : anonyme renvoyé à la connexion
+OK   302  atelier.ci.nevarys.cm/admin/  — WORKSHOP : administration protégée
+OK   400  inattendu.invalid/  — hôte inattendu refusé
+OK   400  inattendu.invalid/healthz  — hôte inattendu refusé (sonde)
+OK   200  boutique.ci.nevarys.cm/static/css/nevarys.css  — statiques servis
+OK   200  boutique.ci.nevarys.cm/  — politique de sécurité du contenu
+OK   200  boutique.ci.nevarys.cm/api/catalog  — GET /catalog (contrat mobile, XAF)
+OK   200  boutique.ci.nevarys.cm/collection/rituel-eclat/  — collection publiée
+OK   200  boutique.ci.nevarys.cm/produit/ambre-de-nuit/  — fiche publiée
+OK   404  boutique.ci.nevarys.cm/produit/foulard-signature/  — brouillon invisible
+OK   404  boutique.ci.nevarys.cm/boutique/?cat=vestiaire  — famille sans produit publié masquée
+OK   200  boutique.ci.nevarys.cm/robots.txt  — robots.txt
+OK   200  boutique.ci.nevarys.cm/panier/  — panier invité
+OK   200  boutique.ci.nevarys.cm/suivi/  — retrouver une commande
+OK   404  boutique.ci.nevarys.cm/suivi/jeton-invente/  — jeton de suivi inconnu
+OK   422  boutique.ci.nevarys.cm/api/checkouts  — POST /checkouts sans Idempotency-Key refusé
+OK   404  boutique.ci.nevarys.cm/api/checkouts/00000000-0000-4000-8000-000000000000  — GET /checkouts/{id} sans jeton
+OK   403  boutique.ci.nevarys.cm/paiements/notifications/notchpay/  — notification non signée refusée
+OK   302  atelier.ci.nevarys.cm/commandes/  — WORKSHOP : commandes protégées
+OK   200  boutique.ci.nevarys.cm/  — accueil piloté par la campagne en cours
+OK   200  boutique.ci.nevarys.cm/medias/b92367aa-029a-4176-b551-b3916a2ecdbf/d995cf423d20/640.webp  — visuel de campagne publié, URL versionnée cacheable
+OK   404  boutique.ci.nevarys.cm/medias/b92367aa-029a-4176-b551-b3916a2ecdbf/version-inconnue/640.webp  — ancienne version d'un visuel refusée
+OK   404  boutique.ci.nevarys.cm/campagnes/  — aucune route campagne sur BEAUTY
+OK   302  atelier.ci.nevarys.cm/campagnes/  — WORKSHOP : campagnes protégées
+OK   302  atelier.ci.nevarys.cm/medias/  — WORKSHOP : médiathèque protégée
+OK   200  atelier.ci.nevarys.cm/comptes/connexion/  — cookie CSRF __Host- et Secure
+OK   200  boutique.ci.nevarys.cm/  — HSTS
+OK   301  boutique.ci.nevarys.cm/  — HTTP redirigé vers HTTPS
+OK   200  localhost/healthz  — sonde accessible en HTTP interne
+OK   200  localhost/metriques  — métriques en HTTP interne
+
+Recette HTTP réussie.
+rc=0

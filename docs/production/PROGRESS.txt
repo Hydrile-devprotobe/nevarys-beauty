@@ -240,3 +240,5 @@ LOT E02 PARTIE 02 V02 C04 (2026-12-24) : 323/323 zones, 0 action tactile sous 44
 LOT E02 PARTIE 02 V02 C05 (2026-12-24) : transitions limitées à transform et opacity (28/30), 10/10 contrôles de mouvement sur trois passes, trois défauts de réponses inversées et un défaut de message bref mobile corrigés après reproduction, 65 tests mobiles, recettes BEAUTY 142/142 et mobile 39/39. Rendu sans fondu à valider ; appareils réels non testés. Preuves : docs/e02/partie02_v02/c05/.
 
 LOT E02 PARTIE 02 V02 C06 (2026-12-24) : 24/24 écrans dans tous les budgets sans tolérance, deux thèmes, cinq modes (V01 : 14/24) ; garde-fou permanent vérifié par un dépassement volontaire ; régression de mise en page introduite par C02 sur WORKSHOP corrigée (DEC-441). Laboratoire seulement : ni appareil réel ni terrain. Recette globale (C07) à faire.
+
+LOT E02 PARTIE 02 V02 C07 (2026-12-25) : recette locale complète sur 17bca2f (1 984 tests, 0 échec, 1 ignoré, couverture 93 % ; contrats et droits identiques à V01 ; 24/24 budgets ; mobile 39/39 ×4), quatre défauts corrigés, CI GitHub bloquée (facturation), B01 première visite à valider.

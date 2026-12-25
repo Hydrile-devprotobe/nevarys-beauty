@@ -551,3 +551,6 @@ DEC-439  C05 : couleur, bordure, ombre et filtre changent sans fondu ; les trans
 DEC-440  C05 : seule la réponse à la dernière demande est affichée (aperçu rapide, variante, compteur des filtres) ; dans l'application, seul le message qui s'efface peut disparaître (mobile/src/messageBref.ts).
 DEC-441  E02 P02 V02 C06 : les faces réduites de Manrope sont déclarées par la boutique seule ; WORKSHOP et AFFILIER préchargent et utilisent l'original (mise en page revenue au niveau V01). Contrepartie : le LCP d'A01 en réseau lent simulé revient à la valeur V01 (3,52 s).
 DEC-442  C06 : le poids garde la définition figée (images différées non comptées) ; le total réellement transféré, les surcouches et les chargements tardifs sont relevés à part et publiés. Garde-fou permanent : core/tests/test_budgets.py et scripts/e02/visuel/budgets.js.
+DEC-443  E02 P02 V02 C07 : un lien suivi pendant qu'un envoi du panier attend ne part qu'après la réponse (8 s au plus) ; après un échec, il n'est pas suivi. Aucune règle métier modifiée.
+DEC-444  C07 : sur la réservation et la carte cadeau jusqu'à 1 023 px, la navigation basse reste dans la page au lieu de rester collée sous la barre d'achat.
+DEC-445  C07 : dans les tableaux empilés du WORKSHOP jusqu'à 719 px, 44 px est une hauteur minimale de cellule et non plus une hauteur fixe.

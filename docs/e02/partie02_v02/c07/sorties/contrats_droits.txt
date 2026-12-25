@@ -1,0 +1,12 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:09 UTC, local, données fictives
+$ python3 /tmp/claude-0/s/297079707891/scratchpad/v02/c07/cmp.py /tmp/claude-0/s/297079707891/scratchpad/v02/c07
+routes_beauty : V01 197, candidat 197, supprimés 0, ajoutés 0, modifiés 0
+routes_workshop : V01 290, candidat 290, supprimés 0, ajoutés 0, modifiés 0
+applications : V01 39, candidat 39, supprimés 0, ajoutés 0, modifiés 0
+modeles : V01 151, candidat 151, supprimés 0, ajoutés 0, modifiés 0
+permissions : V01 56, candidat 56, supprimés 0, ajoutés 0, modifiés 0
+migrations : V01 131, candidat 131, supprimés 0, ajoutés 0, modifiés 0
+commandes : V01 27, candidat 27, supprimés 0, ajoutés 0, modifiés 0
+droits workshop : 4345 réponses V01, 4345 candidat, absentes 0, ajoutées 0, différentes 0
+droits beauty : 780 réponses V01, 780 candidat, absentes 0, ajoutées 0, différentes 0
+rc=0

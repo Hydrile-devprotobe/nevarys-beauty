@@ -1,0 +1,13 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:30 UTC, Chromium sans affichage, serveur local, données fictives
+$ env N=600 timeout 3000 node /tmp/claude-0/s/297079707891/scratchpad/v02/c07/w02.js
+100 chargements, signatures distinctes : 1
+200 chargements, signatures distinctes : 1
+300 chargements, signatures distinctes : 1
+400 chargements, signatures distinctes : 1
+500 chargements, signatures distinctes : 1
+600 chargements, signatures distinctes : 1
+{
+ "CormorantGaramondLight-SemiBold* Manrope-ExtraLight*": 600
+}
+600 chargements, 1 signature(s), 0 erreur(s) JavaScript
+rc=0

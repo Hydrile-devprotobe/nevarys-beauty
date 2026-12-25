@@ -1,0 +1,6 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:43 UTC, local, données fictives
+$ bash /tmp/claude-0/s/297079707891/scratchpad/v02/natif.sh /tmp/claude-0/s/297079707891/scratchpad/v02/c07/natif_quiet
+sortie 0
+39/39 étapes réussies ; erreurs de page : 0
+audit : 34 écrans, 333 éléments actifs ; sans nom 0, sans rôle 0, cibles < 44 px 0, axe 2, débordement 0, texte agrandi : débordement 0, coupé 0
+rc=0

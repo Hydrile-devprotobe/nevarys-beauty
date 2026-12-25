@@ -1,0 +1,6 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:58 UTC, local, données fictives
+$ bash -c o=$(docker run --rm --network none nevarys:c07 python manage.py check 2>&1); c=$?; printf "%s\n" "$o" | tail -3; [ $c -ne 0 ] && printf "%s" "$o" | grep -qE "ImproperlyConfigured|DJANGO_SECRET_KEY|NEVARYS_"
+- La production stocke les médias sur Cloud Storage (NEVARYS_MEDIA_STOCKAGE=…StockageGCS).
+- NEVARYS_CLE_LIMITES est obligatoire en production (clé HMAC dédiée, variable d'environnement hors dépôt).
+- NEVARYS_PROXIES_APPROUVES est obligatoire lorsque NEVARYS_PROXY_COUNT ≥ 1 (adresse fixe du proxy Caddy).
+rc=0

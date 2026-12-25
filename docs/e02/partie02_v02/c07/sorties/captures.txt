@@ -1,0 +1,27 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:28 UTC, Chromium sans affichage, serveur local, données fictives
+$ timeout 600 node scripts/e02/visuel/captures.js /tmp/claude-0/s/297079707891/scratchpad/v02/c07/final/captures
+A01@1448 200 déb=0 h=1120 err=0
+A02@1672 200 déb=0 h=959 err=0
+A03@1672 200 déb=0 h=1408 err=0
+A04@1672 200 déb=0 h=951 err=0
+A05@1672 200 déb=0 h=1478 err=0
+A06@1671 200 déb=0 h=1276 err=0
+B01@1055 200 déb=0 h=2200 err=0
+B02@1224 200 déb=0 h=1970 err=0
+B03@1224 200 déb=0 h=1812 err=0
+B04@1224 200 déb=0 h=1867 err=0
+B05@1224 200 déb=0 h=1752 err=0
+B06@1224 200 déb=0 h=1732 err=0
+B07@1122 200 déb=0 h=2021 err=0
+B08@1224 200 déb=0 h=1766 err=0
+B09@1224 200 déb=0 h=1970 err=0
+B10@1224 200 déb=0 h=2075 err=0
+W01@1586 200 déb=0 h=992 err=0
+W02@1672 200 déb=0 h=3692 err=0
+W03@1672 200 déb=0 h=995 err=0
+W04@1672 200 déb=0 h=941 err=0
+W05@1672 200 déb=0 h=993 err=0
+W06@1672 200 déb=0 h=986 err=0
+W07@1672 200 déb=0 h=1203 err=0
+W08@1672 200 déb=0 h=2624 err=0
+rc=0

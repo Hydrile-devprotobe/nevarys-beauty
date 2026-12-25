@@ -1,0 +1,7 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:59 UTC, local, données fictives
+Relu le même jour sur une seconde exécution du même conteneur : les deux lignes sont les traces « DisallowedHost » que la recette HTTP provoque avec l'hôte « inattendu.invalid » (réponses 400 attendues) ; aucune réponse 500.
+29:django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: 'inattendu.invalid'. You may need to add 'inattendu.invalid' to ALLOWED_HOSTS.
+30:127.0.0.1 "GET / HTTP/1.1" 400 19 1ms host=inattendu.invalid
+40:django.core.exceptions.DisallowedHost: Invalid HTTP_HOST header: 'inattendu.invalid'. You may need to add 'inattendu.invalid' to ALLOWED_HOSTS.
+41:127.0.0.1 "GET /healthz HTTP/1.1" 400 19 0ms host=inattendu.invalid
+réponses 500 dans le journal : 0

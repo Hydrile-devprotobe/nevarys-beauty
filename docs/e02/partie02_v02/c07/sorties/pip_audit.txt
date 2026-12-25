@@ -1,0 +1,7 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 00:57 UTC, local, données fictives
+$ /tmp/claude-0/s/297079707891/scratchpad/e02/outils/bin/pip-audit -r /tmp/claude-0/s/297079707891/scratchpad/v02/c07/compose/req.txt --disable-pip --require-hashes
+Found 1 known vulnerability in 1 package
+Name   Version ID              Fix Versions
+------ ------- --------------- ------------
+pillow 13.0.0  CVE-2026-137940
+rc=1

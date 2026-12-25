@@ -1,0 +1,8 @@
+WORKSHOP alertes@1920 : débordement 0px, violations axe 0
+WORKSHOP saisie@1920 : débordement 0px, violations axe 0
+WORKSHOP reglages@1920 : débordement 0px, violations axe 0
+Exception de transition tolérée : 0 occurrence(s) ; témoin sans transition : 0 erreur(s)
+WORKSHOP réservations : OK à 1440, 320 et 1920 px
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Invariants de stock : OK
+rc=0

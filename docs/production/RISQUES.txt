@@ -412,3 +412,5 @@ R-140  Mouvement et fluidité mesurés en laboratoire seulement (processeur rale
 R-141 NOUVEAU V02-C06  Polices de B01 : 59,9 Ko pour 60 (41 octets de marge sur le serveur de laboratoire) ; W08 : CSS 34,5 Ko pour 35. Le garde-fou échoue au moindre dépassement.
 R-142 NOUVEAU V02-C06  Neuf écrans transfèrent plus de 300 Ko (jusqu'à 653 Ko) quand on fait défiler : la définition figée du budget ne compte pas les images différées. À trancher avant toute mise en production.
 R-143 NOUVEAU V02-C06  Boutique : mise en page au chargement plus lente de 15 à 45 ms que la V01 à processeur ×4, coût des polices réduites. Passages lents isolés en laboratoire (jusqu'à 5,4 s avant correctif, 3,99 s après) non reproduits en 54 rejeux, cause non établie.
+R-144 NOUVEAU V02-C07  B01 à la première visite : depuis C02, Playfair s'affiche dès le premier chargement (V01 : repli Cormorant). Rendu à valider par le propriétaire (P2-01) ; retour possible par font-display: optional.
+R-145 NOUVEAU V02-C07  gestes.js, barres.js et tables.js ne sont pas dans la CI : ces défauts ne sont gardés que par la recette rejouée à la main.

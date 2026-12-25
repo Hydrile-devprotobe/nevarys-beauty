@@ -1,0 +1,17 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 00:57 UTC, local, données fictives
+$ scripts/e02/verifier_acces_caddy.sh
+OK    source étrangère b.test/ : 403
+OK    source étrangère w.test/ : 403
+OK    source étrangère b.test/api/catalog : 403
+OK    source étrangère b.test/static/css/nevarys.css : 403
+OK    source étrangère b.test/application/ : 403
+OK    source étrangère w.test/comptes/connexion/ : 403
+OK    source étrangère b.test/healthz : 403
+OK    source étrangère, X-Forwarded-For falsifié : 403
+OK    source étrangère, jeton faux : 403
+OK    source autorisée 1 : 200
+OK    source autorisée 2 : 200
+OK    source autorisée : sonde toujours cachée : 404
+OK    contrôle de l'exploitant (jeton juste) : 200
+Accès restreint : conforme
+rc=0

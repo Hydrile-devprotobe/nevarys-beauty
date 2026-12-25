@@ -195,3 +195,5 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   + outils scripts/e02/visuel/fluidite.js et peinture.js, test mobile/tests/message.unit.test.ts
   ~ C06 : faces réduites de Manrope réservées à la boutique ; WORKSHOP et AFFILIER sur l'original ; budgets.js étendu (sans cache, surcouches, chargements tardifs, transfert total) ; aucune dépendance, aucune migration
   + core/tests/test_budgets.py (garde-fou), scripts/e02/visuel/mise_en_page.js, docs/e02/partie02_v02/c06/
+  ~ C07 : gestes du panier conservés sur réseau lent ; thème d'étude fidèle au dernier choix ; bouton principal dégagé (réservation, carte cadeau) ; tableaux WORKSHOP étroits non rognés.
+  + scripts/e02/visuel/gestes.js, barres.js, tables.js ; docs/e02/partie02_v02/c07/

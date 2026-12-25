@@ -1,0 +1,27 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:21 UTC, Chromium sans affichage, serveur local, données fictives
+$ timeout 900 node scripts/e02/visuel/themes.js /tmp/claude-0/s/297079707891/scratchpad/v02/c07/final/themes
+B01 contrastes 0 -> 0 | hauteur 2234 -> 2234 | erreurs 0
+B02 contrastes 0 -> 0 | hauteur 2004 -> 2004 | erreurs 0
+B03 contrastes 0 -> 0 | hauteur 1846 -> 1846 | erreurs 0
+B04 contrastes 0 -> 0 | hauteur 1901 -> 1901 | erreurs 0
+B05 contrastes 0 -> 0 | hauteur 1786 -> 1785 | erreurs 0
+B06 contrastes 0 -> 0 | hauteur 1766 -> 1766 | erreurs 0
+B07 contrastes 0 -> 0 | hauteur 2055 -> 2055 | erreurs 0
+B08 contrastes 0 -> 0 | hauteur 2004 -> 2004 | erreurs 0
+B09 contrastes 0 -> 0 | hauteur 2004 -> 2004 | erreurs 0
+B10 contrastes 0 -> 0 | hauteur 2004 -> 2004 | erreurs 0
+A01 contrastes 0 -> 0 | hauteur 1129 -> 1129 | erreurs 0
+A02 contrastes 0 -> 0 | hauteur 959 -> 959 | erreurs 0
+A03 contrastes 0 -> 0 | hauteur 1408 -> 1408 | erreurs 0
+A04 contrastes 0 -> 0 | hauteur 951 -> 951 | erreurs 0
+A05 contrastes 0 -> 0 | hauteur 1471 -> 1471 | erreurs 0
+A06 contrastes 0 -> 0 | hauteur 1276 -> 1276 | erreurs 0
+W01 contrastes 0 -> 0 | hauteur 992 -> 992 | erreurs 0
+W02 contrastes 0 -> 0 | hauteur 3692 -> 3692 | erreurs 0
+W03 contrastes 0 -> 0 | hauteur 995 -> 995 | erreurs 0
+W04 contrastes 0 -> 0 | hauteur 941 -> 941 | erreurs 0
+W05 contrastes 0 -> 0 | hauteur 993 -> 993 | erreurs 0
+W06 contrastes 0 -> 0 | hauteur 986 -> 986 | erreurs 0
+W07 contrastes 0 -> 0 | hauteur 1203 -> 1203 | erreurs 0
+W08 contrastes 0 -> 0 | hauteur 2624 -> 2624 | erreurs 0
+rc=0

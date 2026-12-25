@@ -1,0 +1,15 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:16 UTC, Chromium sans affichage, serveur local, données fictives
+$ recouvre
+320,360,390 : pages : 18 ; recouvrements : 0 
+320,360,390 : pages : 30 ; recouvrements : 0 
+320,360,390 : pages : 24 ; recouvrements : 0 
+480,640,768 : pages : 18 ; recouvrements : 0 
+480,640,768 : pages : 30 ; recouvrements : 0 
+480,640,768 : pages : 24 ; recouvrements : 0 
+1024,1101,1280 : pages : 18 ; recouvrements : 0 
+1024,1101,1280 : pages : 30 ; recouvrements : 0 
+1024,1101,1280 : pages : 24 ; recouvrements : 0 
+1440,1650,1672 : pages : 18 ; recouvrements : 0 
+1440,1650,1672 : pages : 30 ; recouvrements : 0 
+1440,1650,1672 : pages : 24 ; recouvrements : 0 
+rc=0

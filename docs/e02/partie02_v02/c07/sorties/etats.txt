@@ -1,0 +1,52 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:20 UTC, Chromium sans affichage, serveur local, données fictives
+$ timeout 700 node scripts/e02/visuel/etats.js /tmp/claude-0/s/297079707891/scratchpad/v02/c07/final/etats
+ok recherche-vide imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok recherche-vide imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok recherche-vide quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok recherche-vide quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok sac-vide imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok sac-vide imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok sac-vide quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok sac-vide quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok commande-vide imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok commande-vide imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok commande-vide quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok commande-vide quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok page-absente imperial 390 http=404 actif=imperial axe=0 déb=0 erreurs=0 
+ok page-absente imperial 1280 http=404 actif=imperial axe=0 déb=0 erreurs=0 
+ok page-absente quiet 390 http=404 actif=quiet axe=0 déb=0 erreurs=0 
+ok page-absente quiet 1280 http=404 actif=quiet axe=0 déb=0 erreurs=0 
+ok connexion-client-erreur imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok connexion-client-erreur imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok connexion-client-erreur quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok connexion-client-erreur quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok connexion-affilie-erreur imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok connexion-affilie-erreur imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok connexion-affilie-erreur quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok connexion-affilie-erreur quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok connexion-equipe-erreur imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok connexion-equipe-erreur imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok connexion-equipe-erreur quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok connexion-equipe-erreur quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok ajout-au-sac imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok ajout-au-sac imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok ajout-au-sac quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok ajout-au-sac quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok chargement-boutique imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok chargement-boutique imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok chargement-boutique quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok chargement-boutique quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok catalogue-filtre-vide imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok catalogue-filtre-vide imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok catalogue-filtre-vide quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok catalogue-filtre-vide quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok commandes-filtre-vide imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok commandes-filtre-vide imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok commandes-filtre-vide quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok commandes-filtre-vide quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok stock-filtre-vide imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok stock-filtre-vide imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok stock-filtre-vide quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok stock-filtre-vide quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+48 relevés, 0 à revoir
+rc=0

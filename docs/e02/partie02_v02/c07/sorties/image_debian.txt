@@ -1,0 +1,43 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 02:00 UTC, local, données fictives
+Suivi Debian et flux NVD téléchargés le 2026-12-23
+bookworm : 69 paquets sources ; correctifs publiés manquants : 0
+ouvertes retenues : 120 {'HIGH': 27, 'MEDIUM': 66, 'LOW': 12, 'CRITICAL': 5, 'NON NOTÉE': 10}
+dont paquet source d'une bibliothèque chargée : 0 {}
+ 9.8 CRITICAL  zlib           CVE-2023-45853         non chargé
+ 9.8 CRITICAL  perl           CVE-2026-151128        non chargé
+ 9.8 CRITICAL  glibc          CVE-2026-5450          non chargé
+ 9.1 CRITICAL  sqlite3        CVE-2025-7458          non chargé
+ 9.1 CRITICAL  perl           CVE-2026-151129        non chargé
+ 8.5 HIGH      sqlite3        CVE-2026-154740        non chargé
+ 8.5 HIGH      sqlite3        CVE-2026-154739        non chargé
+ 8.5 HIGH      sqlite3        CVE-2026-119586        non chargé
+ 8.5 HIGH      sqlite3        CVE-2026-119379        non chargé
+ 8.5 HIGH      sqlite3        CVE-2026-119373        non chargé
+ 8.5 HIGH      sqlite3        CVE-2026-11824         non chargé
+ 8.4 HIGH      attr           CVE-2026-54371         non chargé
+ 8.4 HIGH      acl            CVE-2026-54369         non chargé
+ 7.8 HIGH      ncurses        CVE-2025-69720         non chargé
+ 7.7 HIGH      openssl        CVE-2026-107493        non chargé
+ 7.7 HIGH      glibc          CVE-2026-19499         non chargé
+ 7.7 HIGH      gcc-12         CVE-2026-95619         non chargé
+ 7.5 HIGH      perl           CVE-2026-9538          non chargé
+ 7.5 HIGH      perl           CVE-2026-82560         non chargé
+ 7.5 HIGH      perl           CVE-2026-148636        non chargé
+ 7.5 HIGH      openssl        CVE-2026-84786         non chargé
+ 7.5 HIGH      openssl        CVE-2026-120664        non chargé
+ 7.5 HIGH      openssl        CVE-2026-107496        non chargé
+ 7.5 HIGH      libtasn1-6     CVE-2025-13151         non chargé
+ 7.5 HIGH      gzip           CVE-2026-41992         non chargé
+ 7.5 HIGH      glibc          CVE-2026-5928          non chargé
+ 7.4 HIGH      glibc          CVE-2026-146838        non chargé
+ 7.3 HIGH      glibc          CVE-2026-5435          non chargé
+ 7.2 HIGH      acl            CVE-2026-54370         non chargé
+ 7.0 HIGH      glibc          CVE-2026-84243         non chargé
+ 7.0 HIGH      glibc          CVE-2026-146837        non chargé
+ 7.0 HIGH      gcc-12         CVE-2026-102010        non chargé
+ 6.9 MEDIUM    sqlite3        CVE-2026-156335        non chargé
+ 6.9 MEDIUM    sqlite3        CVE-2026-156332        non chargé
+ 6.9 MEDIUM    pam            CVE-2026-54411         non chargé
+ 6.8 MEDIUM    sqlite3        CVE-2026-156334        non chargé
+ 6.8 MEDIUM    sqlite3        CVE-2026-156329        non chargé
+résultat identique à celui de l'image de la partie 01

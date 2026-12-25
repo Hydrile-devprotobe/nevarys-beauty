@@ -1,0 +1,9 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:27 UTC, Chromium sans affichage, serveur local, données fictives
+$ timeout 300 node scripts/e02/visuel/barres.js
+ok  320 /cartes-cadeaux/5000/ fixe=true bouton recouvert à aucune position ; pied masqué=false
+ok  390 /cartes-cadeaux/5000/ fixe=true bouton recouvert à aucune position ; pied masqué=false
+ok  768 /cartes-cadeaux/5000/ fixe=true bouton recouvert à aucune position ; pied masqué=false
+ok  1023 /cartes-cadeaux/5000/ fixe=true bouton recouvert à aucune position ; pied masqué=false
+ok  1280 /cartes-cadeaux/5000/ fixe=false bouton recouvert à aucune position ; pied masqué=false
+0 page(s) avec recouvrement
+rc=0

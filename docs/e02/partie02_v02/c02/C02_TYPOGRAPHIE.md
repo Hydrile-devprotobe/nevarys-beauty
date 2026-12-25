@@ -17,6 +17,9 @@ Mesures de laboratoire en local, base et comptes fictifs, Chromium sous Linux. R
 - Fidélité (`fidelite.csv`) : 322 zones sur 323, comme avant ; B01 à B10 : 120/120. La zone W01 « aides » relève de C04.
 - Mise en texte (`avant_apres.txt`) : aucune coupure de ligne ni page modifiée. Un seul écart, voulu : le titre réservé aux
   lecteurs d'écran de B01, invisible, passe en police système.
+- **Correction (C07, 2026-12-25)** : « aucune page modifiée » est inexact pour la première visite de B01. La face droite de
+  Playfair, en `optional` en V01, n'y arrivait pas à temps (repli Cormorant) ; depuis C02 elle s'affiche dès la première
+  visite. Rendu à valider par le propriétaire : voir `../c07/C07_RECETTE_FORTRESS.md`.
 
 ## Ce qui a été fait
 

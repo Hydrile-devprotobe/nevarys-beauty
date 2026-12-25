@@ -1,0 +1,102 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:57 UTC, local, données fictives
+$ bash -c set -o pipefail; git archive HEAD | docker build --secret id=ca_bundle,src=/root/.ccr/ca-bundle.crt --target runtime --tag nevarys:c07 -
+#0 building with "default" instance using docker driver
+
+#1 [internal] load remote build context
+#1 DONE 1.1s
+
+#1 [internal] load remote build context
+#1 CACHED
+
+#2 copy /context /
+#2 CACHED
+
+#3 resolve image config for docker-image://docker.io/docker/dockerfile:1.7
+#3 DONE 0.8s
+
+#4 docker-image://docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
+#4 resolve docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e done
+#4 CACHED
+
+#5 [internal] load metadata for docker.io/library/python:3.13-slim-bookworm
+#5 DONE 0.5s
+
+#6 [runtime 1/5] FROM docker.io/library/python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7
+#6 resolve docker.io/library/python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7 0.0s done
+#6 DONE 0.0s
+
+#7 [runtime 2/5] RUN groupadd --system --gid 10001 nevarys && useradd --system --uid 10001 --gid nevarys --home-dir /app nevarys     && mkdir -p /data/medias /data/medias-public && chown nevarys:nevarys /data/medias /data/medias-public
+#7 CACHED
+
+#8 [deps 2/5] WORKDIR /app
+#8 CACHED
+
+#9 [runtime 3/5] WORKDIR /app
+#9 CACHED
+
+#10 [deps 3/5] RUN --mount=type=secret,id=ca_bundle,required=false     if [ -f /run/secrets/ca_bundle ]; then export PIP_CERT=/run/secrets/ca_bundle; fi;     pip install --no-cache-dir uv==0.11.32
+#10 2.663 Collecting uv==0.11.32
+#10 2.780   Downloading uv-0.11.32-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (11 kB)
+#10 2.811 Downloading uv-0.11.32-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (27.0 MB)
+#10 3.032    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.0/27.0 MB 140.7 MB/s  0:00:00
+#10 3.175 Installing collected packages: uv
+#10 3.568 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#10 3.568 
+#10 3.568 [notice] A new release of pip is available: 26.2.2 -> 26.3.1
+#10 3.568 [notice] To update, run: pip install --upgrade pip
+#10 3.568 Successfully installed uv-0.11.32
+#10 DONE 3.7s
+
+#11 [deps 4/5] COPY pyproject.toml uv.lock ./
+#11 DONE 0.0s
+
+#12 [deps 5/5] RUN --mount=type=secret,id=ca_bundle,required=false --mount=type=cache,target=/root/.cache/uv     if [ -f /run/secrets/ca_bundle ]; then export SSL_CERT_FILE=/run/secrets/ca_bundle; fi;     uv sync --frozen --no-dev --no-install-project
+#12 0.529 Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+#12 0.529 Creating virtual environment at: /opt/venv
+#12 5.518 Installed 16 packages in 4.78s
+#12 7.618 Bytecode compiled 2048 files in 2.09s
+#12 7.618  + asgiref==3.13.0
+#12 7.618  + cffi==2.1.1
+#12 7.618  + cryptography==51.0.1
+#12 7.618  + django==5.2.20
+#12 7.618  + django-axes==9.0.0
+#12 7.618  + django-otp==1.7.5
+#12 7.618  + fido2==2.3.0
+#12 7.618  + gunicorn==27.0.1
+#12 7.618  + phonenumbers==9.0.44
+#12 7.618  + pillow==13.0.0
+#12 7.618  + psycopg==3.3.9
+#12 7.618  + psycopg-binary==3.3.9
+#12 7.618  + pycparser==3.12
+#12 7.618  + qrcode==8.2
+#12 7.618  + sqlparse==0.6.1
+#12 7.618  + whitenoise==6.12.0
+#12 DONE 7.7s
+
+#13 [build 1/2] COPY . .
+#13 DONE 0.9s
+
+#14 [runtime 4/5] COPY --from=deps /opt/venv /opt/venv
+#14 DONE 0.7s
+
+#15 [build 2/2] RUN DJANGO_SETTINGS_MODULE=nevarys.settings.build /opt/venv/bin/python manage.py collectstatic --noinput     && /opt/venv/bin/python -m compileall -q accounts campaigns catalog core inventory media nevarys operations orders payments storefront workshop     && chmod -R a+rX,go-w /app
+#15 1.962 
+#15 1.962 244 static files copied to '/app/staticfiles', 604 post-processed.
+#15 DONE 3.7s
+
+#16 [runtime 5/5] COPY --from=build --chown=root:root /app /app
+#16 DONE 0.6s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 6.0s done
+#17 exporting manifest sha256:c7a871fb03fe1a86743f3e6572cfb3dfcd2f9f2113e1e1ebd4070c36d27c6fc5
+#17 exporting manifest sha256:c7a871fb03fe1a86743f3e6572cfb3dfcd2f9f2113e1e1ebd4070c36d27c6fc5 done
+#17 exporting config sha256:171386cb6371e7fec7341cdb93d6a9170c6307a27cc3e09104066e035aae2b03 done
+#17 exporting attestation manifest sha256:6c8a8bbca5e5e175de53e7acf22969ef30faaff902f088acce0f9df3cbdef6e6 done
+#17 exporting manifest list sha256:447c91cf0257d90b331da183610dcd07a48ee156660a46d507f03a6c16d3838d done
+#17 naming to docker.io/library/nevarys:c07 done
+#17 unpacking to docker.io/library/nevarys:c07
+#17 unpacking to docker.io/library/nevarys:c07 2.8s done
+#17 DONE 8.9s
+rc=0

@@ -1,0 +1,7 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:27 UTC, Chromium sans affichage, serveur local, données fictives
+$ timeout 900 node scripts/e02/visuel/recette_beauty.js /tmp/claude-0/s/297079707891/scratchpad/v02/c07/final/recette_beauty.json
+UX1 42/42
+UX2 59/59
+UX3 31/31
+UX4 10/10
+rc=0

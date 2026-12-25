@@ -1,0 +1,31 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:38 UTC, local, données fictives
+$ export_mobile android /tmp/claude-0/s/297079707891/scratchpad/v02/c07/mob/android
+Starting Metro Bundler
+
+warning: Bundler cache is empty, rebuilding (this may take a minute)
+Android Bundled 13876ms index.ts (1140 modules)
+
+› Assets (26):
+assets/brand.png (18KB)
+assets/portrait.webp (18KB)
+node_modules/@expo-google-fonts/manrope/400Regular/Manrope_400Regular.ttf (98KB)
+node_modules/@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.ttf (98KB)
+node_modules/@expo-google-fonts/manrope/700Bold/Manrope_700Bold.ttf (98KB)
+node_modules/@expo-google-fonts/manrope/800ExtraBold/Manrope_800ExtraBold.ttf (99KB)
+node_modules/@expo-google-fonts/playfair-display/500Medium_Italic/PlayfairDisplay_500Medium_Italic.ttf (178KB)
+node_modules/@expo-google-fonts/playfair-display/600SemiBold/PlayfairDisplay_600SemiBold.ttf (194KB)
+node_modules/@expo-google-fonts/playfair-display/700Bold/PlayfairDisplay_700Bold.ttf (194KB)
+node_modules/@react-navigation/elements/lib/module/assets/back-icon-mask.png (653B)
+node_modules/@react-navigation/elements/lib/module/assets/back-icon.png (4 variations | 152B)
+node_modules/@react-navigation/elements/lib/module/assets/clear-icon.png (4 variations | 425B)
+node_modules/@react-navigation/elements/lib/module/assets/close-icon.png (4 variations | 235B)
+node_modules/@react-navigation/elements/lib/module/assets/search-icon.png (4 variations | 599B)
+
+› android bundles (1):
+_expo/static/js/android/index-6cac680b94c9a685840d4e6123d8866e.hbc (2.7MB)
+
+› Files (1):
+metadata.json (1.8KB)
+
+Exported: /tmp/claude-0/s/297079707891/scratchpad/v02/c07/mob/android
+rc=0

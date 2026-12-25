@@ -1,0 +1,11 @@
+ok  thème : deux bascules puis départ, enregistré « imperial » (attendu « imperial »)
+ok  panier : avant 1,1, serveur 2,2 (attendu 2,2), envois partis 2
+0 perte(s) de geste
+rc=0
+ok  320 /cartes-cadeaux/5000/ fixe=true bouton recouvert à aucune position ; pied masqué=false
+ok  390 /cartes-cadeaux/5000/ fixe=true bouton recouvert à aucune position ; pied masqué=false
+ok  768 /cartes-cadeaux/5000/ fixe=true bouton recouvert à aucune position ; pied masqué=false
+ok  1023 /cartes-cadeaux/5000/ fixe=true bouton recouvert à aucune position ; pied masqué=false
+ok  1280 /cartes-cadeaux/5000/ fixe=false bouton recouvert à aucune position ; pied masqué=false
+0 page(s) avec recouvrement
+rc=0

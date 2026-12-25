@@ -1,0 +1,59 @@
+Commit 17bca2f95992e4c69ed3b051a455538935c985f3, 2026-12-25 01:35 UTC, Chromium sans affichage, serveur local, données fictives
+$ env DATABASE_URL=postgres://nevarys:***@127.0.0.1:5517/nevarys_c07_resa SORTIE=/tmp/claude-0/s/297079707891/scratchpad/v02/c07/resa timeout 900 bash scripts/lot02/parcours.sh
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-25 02:36:10,073 INFO nevarys.reservations paramètres de réservation modifiés : ['mode_actif']
+Article de recette : serum-eclat (ECLAT-30)
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+curl: (7) Failed to connect to 127.0.0.1 port 8765 after 0 ms: Couldn't connect to server
+curl: (7) Failed to connect to 127.0.0.1 port 8765 after 0 ms: Couldn't connect to server
+formulaire@320 : débordement 0px, violations axe 0
+erreurs@320 : débordement 0px, violations axe 0
+confirmation@320 : débordement 0px, violations axe 0
+suivi@320 : débordement 0px, violations axe 0
+annulee@320 : débordement 0px, violations axe 0
+formulaire@375 : débordement 0px, violations axe 0
+confirmation@375 : débordement 0px, violations axe 0
+suivi@375 : débordement 0px, violations axe 0
+annulee@375 : débordement 0px, violations axe 0
+formulaire@768 : débordement 0px, violations axe 0
+confirmation@768 : débordement 0px, violations axe 0
+suivi@768 : débordement 0px, violations axe 0
+annulee@768 : débordement 0px, violations axe 0
+formulaire@1024 : débordement 0px, violations axe 0
+confirmation@1024 : débordement 0px, violations axe 0
+suivi@1024 : débordement 0px, violations axe 0
+annulee@1024 : débordement 0px, violations axe 0
+formulaire@1440 : débordement 0px, violations axe 0
+confirmation@1440 : débordement 0px, violations axe 0
+suivi@1440 : débordement 0px, violations axe 0
+annulee@1440 : débordement 0px, violations axe 0
+formulaire@1920 : débordement 0px, violations axe 0
+confirmation@1920 : débordement 0px, violations axe 0
+suivi@1920 : débordement 0px, violations axe 0
+annulee@1920 : débordement 0px, violations axe 0
+Parcours de réservation : OK à 320, 375, 768, 1024, 1440, 1920 px
+WORKSHOP file@1440 : débordement 0px, violations axe 0
+WORKSHOP fiche@1440 : débordement 0px, violations axe 0
+WORKSHOP fiche-lien@1440 : débordement 0px, violations axe 0
+WORKSHOP commande-resa@1440 : débordement 0px, violations axe 0
+WORKSHOP fiche-convertie@1440 : débordement 0px, violations axe 0
+WORKSHOP alertes@1440 : débordement 0px, violations axe 0
+WORKSHOP saisie@1440 : débordement 0px, violations axe 0
+WORKSHOP reglages@1440 : débordement 0px, violations axe 0
+WORKSHOP file@320 : débordement 0px, violations axe 0
+WORKSHOP fiche@320 : débordement 0px, violations axe 0
+WORKSHOP alertes@320 : débordement 0px, violations axe 0
+WORKSHOP saisie@320 : débordement 0px, violations axe 0
+WORKSHOP reglages@320 : débordement 0px, violations axe 0
+WORKSHOP file@1920 : débordement 0px, violations axe 0
+WORKSHOP fiche@1920 : débordement 0px, violations axe 0
+WORKSHOP alertes@1920 : débordement 0px, violations axe 0
+WORKSHOP saisie@1920 : débordement 0px, violations axe 0
+WORKSHOP reglages@1920 : débordement 0px, violations axe 0
+Exception de transition tolérée : 0 occurrence(s) ; témoin sans transition : 0 erreur(s)
+WORKSHOP réservations : OK à 1440, 320 et 1920 px
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Invariants de stock : OK
+rc=0
