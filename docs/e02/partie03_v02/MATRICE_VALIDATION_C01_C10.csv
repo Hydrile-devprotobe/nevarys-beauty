@@ -1,0 +1,11 @@
+bloc,critere_sortie,statut,preuve_commit
+C01,Baseline et 21 décisions tracées,A_VERIFIER,
+C02,"Images et avis vérifiés, rollback",A_VERIFIER,
+C03,Identités et droits testés,A_VERIFIER,
+C04,Invariants et API stables,A_VERIFIER,
+C05,"PITR mesuré, limites immutabilité",A_VERIFIER,
+C06,Workflow et alertes fictives,A_VERIFIER,
+C07,"Tous passages budgets, R157",A_VERIFIER,
+C08,323 zones et A03,A_VERIFIER,
+C09,Recette exacte commit final,A_VERIFIER,
+C10,Notation et archives restaurables,A_VERIFIER,
