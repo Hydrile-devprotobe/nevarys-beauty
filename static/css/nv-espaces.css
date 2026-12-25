@@ -1,5 +1,22 @@
 /* NÉVARYS — coque, ouverture, indicateurs et graphiques communs aux espaces AFFILIER et WORKSHOP (E02-H). Préfixe nv-, jetons
    seulement. Proportions relevées sur les maquettes 1672 × 941 (scripts/e02/visuel/ecrans.json). Suit nv-composants.css. */
+/* polices:debut — généré par scripts/e02/polices/generer.py */
+@font-face{font-family:"Manrope";src:url("../fonts/manrope-latin-wght.woff2");font-weight:200 800;font-display:swap;unicode-range:U+0-202E,U+2030-2317,U+2319-10FFFF}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght.woff2");font-weight:400;font-display:optional}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght.woff2");font-weight:500;font-display:optional}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght.woff2");font-weight:501 900;font-display:optional}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght-italic.woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght-italic.woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght-italic.woff2");font-weight:501 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-300-normal.woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-400-normal.woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-400-italic.woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-500-normal.woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-500-italic.woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-600-normal.woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-600-italic.woff2");font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-700-normal.woff2");font-weight:700;font-display:swap}
+/* polices:fin */
 .nv-espace{--nv-font-display:var(--nv-font-accent-serif);--nv-lat:248px;--nv-button-radius:var(--nv-radius-pill);--b:var(--nv-filet);
 --or:linear-gradient(180deg,var(--nv-action-shine-from),var(--nv-action-shine-to));
 --phare:linear-gradient(118deg,var(--nv-capsule-from),color-mix(in srgb,var(--nv-capsule-mid) 78%,var(--nv-surface-page)) 48%,color-mix(in srgb,var(--nv-capsule-to) 88%,var(--nv-surface-page)));

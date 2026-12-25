@@ -1,0 +1,17 @@
+## témoin, script intact (8bb6a06acdaefa81)
+B02 html=10.12 css=33.22 js=19.05 polices=25.65 images=24.17 total=112.17 requêtes=30 après=0/0 transfert=403.05 ok
+bilan poids thème defaut : 1/1 écrans conformes à chacun des 3 passages
+rc=0
+## injection : +400 Ko sur polices au passage 2 seulement
+1
+B02 html=10.14 css=33.22 js=19.05 polices=425.68 images=24.11 total=112.14 requêtes=24 après=0/0 transfert=402.92 DÉPASSE polices
+bilan poids thème defaut : 0/1 écrans conformes à chacun des 3 passages
+HORS BUDGET : B02 polices
+rc=1
+## injection : +400 Ko sur total au passage 3 seulement
+1
+B02 html=10.15 css=33.22 js=19.05 polices=25.68 images=24.12 total=512.05 requêtes=30 après=0/0 transfert=403.06 DÉPASSE total
+bilan poids thème defaut : 0/1 écrans conformes à chacun des 3 passages
+HORS BUDGET : B02 total
+rc=1
+script restauré à l'identique (8bb6a06acdaefa81)

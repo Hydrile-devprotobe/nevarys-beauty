@@ -74,6 +74,11 @@ verif "CSP présente sur les deux hôtes" "$(a_entete "$E1" '^content-security-p
 verif "nosniff, referrer, cadre refusé" "$(a_entete "$E1" '^x-content-type-options: nosniff')$(a_entete "$E1" '^referrer-policy: same-origin')$(a_entete "$E1" "^x-frame-options: DENY|frame-ancestors 'none'")" ouiouioui
 verif "WORKSHOP : jamais en cache ni indexé" "$(a_entete "$E2" '^cache-control:.*no-store')$(a_entete "$E2" '^x-robots-tag: noindex')" ouioui
 verif "cookies __Host-, Secure, HttpOnly, SameSite, sans domaine" "$(grep -i '^set-cookie:' <<<"$E2" | grep -viE '__Host-.*' | wc -l)/$(grep -i '^set-cookie:' <<<"$E2" | grep -iE 'Secure' | grep -iE 'HttpOnly' | grep -icE 'SameSite=(Lax|Strict)')/$(grep -i '^set-cookie:' <<<"$E2" | grep -ic 'domain=')" 0/1/0
+# Les budgets de polices comptent des octets de WOFF2 : en production, Caddy compresse les pages, pas les polices.
+U=$(curl --noproxy '*' -sk --max-time 15 --resolve "$B:18443:127.0.0.1" "https://$B:18443/" | grep -oE '/static/fonts/nv-[a-z0-9.-]+\.woff2' | head -1)
+z() { curl --noproxy '*' -sk -D - -o /dev/null --max-time 15 -H 'Accept-Encoding: gzip, zstd' --resolve "$B:18443:127.0.0.1" "https://$B:18443$1" | tr -d '\r'; }
+Z1="$(z /)"; Z2="$(z "$U")"
+verif "page compressée, police WOFF2 servie telle quelle" "$(a_entete "$Z1" '^content-encoding: (gzip|zstd)')$(a_entete "$Z2" '^content-type: font/woff2')$(a_entete "$Z2" '^content-encoding:')" ouiouinon
 echo "— Durcissement des conteneurs"
 for s in web taches caddy db; do
   verif "$s : racine en lecture seule, no-new-privileges" "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.SecurityOpt}}' ${PROJET}-$s-1)" "true [no-new-privileges:true]"

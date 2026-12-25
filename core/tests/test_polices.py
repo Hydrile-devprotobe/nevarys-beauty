@@ -5,21 +5,28 @@ et ses empreintes sont recalculées sur les fichiers réels."""
 
 import csv
 import hashlib
+import math
 import re
 import string
 from pathlib import Path
 
 from django.conf import settings
+from django.middleware.gzip import GZipMiddleware
 from django.test import SimpleTestCase, TestCase
+from django.utils.text import compress_string
 
 from accounts.tests.outils import client_beauty, client_workshop
 
 RACINE = Path(settings.BASE_DIR)
 POLICES = RACINE / "static" / "fonts"
 MANIFESTE = POLICES / "EMPREINTES_POLICES.csv"
-# Ordre de la cascade : feuille partagée, puis boutique BEAUTY, puis accueil. La dernière déclaration est essayée
-# la première ; l'original, déclaré avant, ne sert qu'aux caractères que le sous-ensemble n'a pas.
-FEUILLES = [RACINE / "static" / "css" / n for n in ("nevarys.css", "nb.css", "nv4.css")]
+# Ordre de la cascade de la boutique BEAUTY : ses originaux puis ses sous-ensembles (nb.css), puis l'accueil. La
+# dernière déclaration est essayée la première ; l'original, déclaré avant, ne sert qu'aux caractères que le
+# sous-ensemble n'a pas.
+FEUILLES = [RACINE / "static" / "css" / n for n in ("nb.css", "nv4.css")]
+# Feuilles des pages hors boutique : la partagée (sans police) et celles qui déclarent les seuls originaux.
+ORIGINAUX_SEULS = ("nv-espaces", "nv-polices")
+PARTAGEES = [RACINE / "static" / "css" / f"{n}.css" for n in ("nevarys", *ORIGINAUX_SEULS)]
 # Exigence : lettres, chiffres, français, ponctuation d'interface, monnaie (FCFA, €) — écrite ici indépendamment du
 # corpus du générateur.
 PONCTUATION = " .,;:!?'’\"«»()-–—…·/%+&@_°€\u00a0\u202f"
@@ -98,6 +105,18 @@ class PolicesTests(SimpleTestCase):
         total = sum(fichiers[c].stat().st_size + 512 for c in b01)
         self.assertLessEqual(total, 60 * 1024, f"{total / 1024:.1f} Ko")
 
+    def test_b01_garde_une_marge_face_au_remplissage_du_laboratoire(self):
+        """Le profil de mesure compresse aussi les polices (GZipMiddleware) et ajoute à chaque réponse 1 à
+        max_random_bytes octets tirés au hasard. La somme des huit polices de l'accueil, en-têtes compris (450 octets
+        au plus), reste sous 60 Kio jusqu'à trois écarts-types au-dessus du remplissage moyen."""
+        noms = ["manrope-courant", "affiche-500", "affiche-500i", "affiche-titres-400", "affiche-titres-400i"]
+        noms += ["cormorant-500", "cormorant-titres-400", "cormorant-titres-400i"]
+        fichiers = [(RACINE / "static" / "fonts" / f"nv-{n}.woff2").read_bytes() for n in noms]
+        n, m = len(fichiers), GZipMiddleware.max_random_bytes
+        fixe = sum(len(compress_string(f)) + 450 for f in fichiers)
+        remplissage = n * (m + 1) / 2 + 3 * math.sqrt(n * (m * m - 1) / 12)
+        self.assertLessEqual(fixe + remplissage, 60 * 1024)
+
     def test_chaque_face_reduite_a_son_repli_complet(self):
         """Un caractère de l'original absent d'un sous-ensemble est servi par l'original, de même graisse et style,
         déclaré avant le sous-ensemble (celui-ci est essayé le premier)."""
@@ -134,8 +153,9 @@ class PolicesTests(SimpleTestCase):
 
         Les seuls originaux tenaient leur budget ; une face réduite arrivée tard leur faisait refaire la mise en page de
         tout le texte (W08, processeur ×4 : 218 à 251 ms de mise en page, 105 à 146 ms avec l'original seul)."""
-        partagee = FEUILLES[0].read_text(encoding="utf-8")
-        self.assertNotIn("fonts/nv-", partagee)
+        for partagee in PARTAGEES:
+            self.assertNotIn("fonts/nv-", partagee.read_text(encoding="utf-8"), partagee.name)
+        self.assertNotIn("@font-face", PARTAGEES[0].read_text(encoding="utf-8"))
 
     def test_caracteres_des_gabarits_couverts(self):
         """Les titres fixes servis par les familles « titres » sont entièrement couverts par leur sous-ensemble."""
@@ -168,6 +188,75 @@ class PolicesTests(SimpleTestCase):
         for r in lignes():
             if r["variante"] in ("500", "500i"):
                 self.assertEqual(noms - set(r["texte"]) - set(r["absents_source"]), set(), r["sortie"])
+
+
+def feuilles_liees(html):
+    """Feuilles de style du projet liées par la page (hors <noscript>), sans l'empreinte de collecte."""
+    html = re.sub(r"<noscript>.*?</noscript>", "", html, flags=re.S)
+    motif = r'<link rel="stylesheet" href="[^"]*/css/([a-z0-9-]+)(?:\.[0-9a-f]{12})?\.css"'
+    return re.findall(motif, html)
+
+
+def faces_de(feuille):
+    """(famille, fichier) de chaque @font-face d'une feuille."""
+    texte = (RACINE / "static" / "css" / f"{feuille}.css").read_text(encoding="utf-8")
+    for bloc in re.findall(r"@font-face\s*\{([^}]*)\}", texte):
+        yield champ(bloc, "font-family").strip("\"'"), re.search(r"url\([\"']?\.\./fonts/([\w.-]+)", bloc)[1]
+
+
+class ArriveeDesPolicesTests(TestCase):
+    """R-157 : le navigateur peut mettre la page en page avant que toutes ses feuilles soient arrivées (évènement de
+    saisie ou de focus pendant le chargement). Il demande alors la police complète d'une famille dont la face réduite
+    est déclarée dans une feuille pas encore là. Une famille réduite doit donc arriver d'un bloc, avec ses replis."""
+
+    PAGES = (
+        (client_beauty, "/"),
+        (client_beauty, "/boutique/"),
+        (client_beauty, "/affilies/"),
+        (client_workshop, "/comptes/connexion/"),
+    )
+
+    def test_une_famille_reduite_arrive_d_une_seule_feuille(self):
+        for client, adresse in self.PAGES:
+            with self.subTest(adresse=adresse):
+                feuilles = feuilles_liees(client().get(adresse).content.decode("utf-8"))
+                lieux, reduites = {}, set()
+                for feuille in feuilles:
+                    for famille, fichier in faces_de(feuille):
+                        lieux.setdefault(famille, set()).add(feuille)
+                        if fichier.startswith("nv-"):
+                            reduites.add(famille)
+                self.assertIn("Manrope", lieux, feuilles)
+                for famille in sorted(reduites):
+                    self.assertEqual(len(lieux[famille]), 1, f"{famille} répartie sur {sorted(lieux[famille])}")
+
+    def test_une_page_recoit_un_seul_exemplaire_de_chaque_original(self):
+        for client, adresse in self.PAGES:
+            with self.subTest(adresse=adresse):
+                feuilles = feuilles_liees(client().get(adresse).content.decode("utf-8"))
+                declares = [x for x in feuilles if any(not n.startswith("nv-") for _, n in faces_de(x))]
+                self.assertEqual(len(declares), 1, f"originaux déclarés par {declares}")
+
+    def test_chaque_page_garde_les_memes_replis_complets(self):
+        """Boutique ou non, les originaux déclarés sont les mêmes (aucun caractère rare ne perd son repli)."""
+        originaux = {}
+        for client, adresse in self.PAGES:
+            feuilles = feuilles_liees(client().get(adresse).content.decode("utf-8"))
+            originaux[adresse] = {(f, n) for x in feuilles for f, n in faces_de(x) if not n.startswith("nv-")}
+        self.assertEqual(len({frozenset(v) for v in originaux.values()}), 1, originaux)
+        self.assertIn(("Manrope", "manrope-latin-wght.woff2"), originaux["/boutique/"])
+
+    def test_tout_gabarit_hors_boutique_lie_une_feuille_d_originaux(self):
+        """Gabarits de base (dont erreurs et paiement simulé, hors tête commune) : aucun ne reste sans police."""
+        liens = tuple(f"'css/{n}.css'" for n in ORIGINAUX_SEULS)
+        bases = []
+        for gabarit in RACINE.glob("**/templates/**/*.html"):
+            source = gabarit.read_text(encoding="utf-8")
+            commun = '{% include "includes/tete.html" %}' in source
+            if commun or "'css/nevarys.css'" in source and "includes/tete.html" not in str(gabarit):
+                bases.append(gabarit)
+                self.assertTrue(any(x in source for x in liens), f"{gabarit.relative_to(RACINE)} : aucune police")
+        self.assertGreaterEqual(len(bases), 7, bases)
 
 
 class PrechargementTests(TestCase):

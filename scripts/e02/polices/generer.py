@@ -23,10 +23,16 @@ import corpus  # noqa: E402
 
 RACINE = Path(__file__).resolve().parents[3]
 POLICES = RACINE / "static" / "fonts"
-# Feuille partagée (originaux et replis seuls) ; faces réduites de la boutique BEAUTY, Manrope compris ; titres fixes
-# de l'accueil. WORKSHOP et AFFILIER tiennent leur budget avec les originaux : une face réduite de plus, demandée en
-# cours de rendu, leur faisait refaire la mise en page de tout le texte.
-FEUILLES = {n: RACINE / "static" / "css" / f"{n}.css" for n in ("nevarys", "nb", "nv4")}
+# Boutique BEAUTY : les originaux puis les faces réduites, Manrope compris ; titres fixes de l'accueil. Hors boutique,
+# originaux seuls : WORKSHOP et AFFILIER tiennent leur budget ainsi (une face réduite de plus, demandée en cours de
+# rendu, leur faisait refaire la mise en page de tout le texte).
+# R-157 : une famille arrive d'un seul bloc, jamais répartie entre deux feuilles. Le navigateur peut mettre la page en
+# page avant que toutes soient là (saisie ou focus pendant le chargement) ; avec les originaux dans la feuille partagée
+# (nevarys.css), la boutique les demandait en plus de ses faces réduites. Les originaux vont donc dans une feuille que
+# les espaces chargent déjà (WORKSHOP et AFFILIER : nv-espaces), sans requête de plus : W08 n'avait pas la marge d'un
+# fichier séparé. Connexion et pages autonomes (erreurs, paiement simulé, catalogue des composants) : nv-polices.
+ORIGINAUX_SEULS = ("nv-espaces", "nv-polices")
+FEUILLES = {n: RACINE / "static" / "css" / f"{n}.css" for n in (*ORIGINAUX_SEULS, "nb", "nv4")}
 DEBUT, FIN = "/* polices:debut — généré par scripts/e02/polices/generer.py */\n", "/* polices:fin */\n"
 MANROPE = "manrope-latin-wght.woff2"
 PF, PFI = "playfair-display-latin-wght.woff2", "playfair-display-latin-wght-italic.woff2"
@@ -56,7 +62,7 @@ SORTIES = [
     ("cormorant", "titres-400", CG.format("400-normal"), None, "NV Titres CG", "400", "normal", "NVT", "nv4"),
     ("cormorant", "titres-400i", CG.format("400-italic"), None, "NV Titres CG", "400", "italic", "NVT", "nv4"),
 ]
-# Fichiers d'origine déclarés par la feuille partagée. Les graisses du Playfair sont disjointes pour que la face
+# Fichiers d'origine, déclarés en repli. Les graisses du Playfair sont disjointes pour que la face
 # réduite de 500 s'ajoute à son original (mêmes descripteurs, déclarée après : essayée la première).
 ORIGINAUX = [
     ("NV Affiche", source, graisse, style)
@@ -126,6 +132,10 @@ def fabriquer(source, axe, texte, famille_interne, style, graisse, tabulaires=Fa
         police.save(tampon)
         tampon.seek(0)
         police = TTFont(tampon, recalcTimestamp=False)
+    # Les instances nommées d'une police variable ne servent qu'aux menus des logiciels de mise en page : le CSS
+    # choisit la graisse sur l'axe. Sans elles (et leurs noms), l'accueil garde une marge sous 60 Kio (R-141).
+    if "fvar" in police:
+        police["fvar"].instances = []
     options = subset.Options()
     options.layout_features = FONCTIONS + (["tnum"] if tabulaires else [])
     options.hinting = True  # aucun glyphe instruit dans les sources : ne garde que « prep »
@@ -184,10 +194,11 @@ def face(famille, fichier, graisse, style, unicodes=""):
 def produire():
     fichiers, rangs, css = {}, [], {nom: [] for nom in FEUILLES}
     # Repli de Manrope, déclaré avant ses sous-ensembles : demandé seulement pour un caractère qu'ils n'ont pas.
-    css["nevarys"] += [
-        face("Manrope", MANROPE, "200 800", "normal", plage_sauf(corpus.ABSENTS_CONNUS)),
-    ]
-    css["nevarys"] += [face(famille, source, graisse, style) for famille, source, graisse, style in ORIGINAUX]
+    replis = [face("Manrope", MANROPE, "200 800", "normal", plage_sauf(corpus.ABSENTS_CONNUS))]
+    replis += [face(famille, source, graisse, style) for famille, source, graisse, style in ORIGINAUX]
+    for feuille in ORIGINAUX_SEULS:
+        css[feuille] += replis
+    css["nb"] += replis  # avant les faces réduites : celles-ci, déclarées après, sont essayées les premières
     for groupe, variante, source, axe, famille, graisse, style, interne, feuille in SORTIES:
         voulu = corpus.texte(groupe, variante)
         octets, presents = fabriquer(source, axe, voulu, interne, style, graisse, (groupe, variante) in AVEC_TABULAIRES)

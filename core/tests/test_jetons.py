@@ -193,20 +193,23 @@ class FeuillesTests(SimpleTestCase):
         self.assertEqual(re.findall(r"\b\d*\.?\d+m?s\b", css), [])
 
     def test_police_declaree_une_seule_fois(self):
-        """Une même face (famille, graisse, style, fichier) n'est déclarée qu'une fois (C02 : un fichier d'origine
-        sert de repli à plusieurs graisses) ; les déclarations restent dans la feuille partagée, celle de la boutique et
-        celle de l'accueil."""
-        faces, feuilles = [], set()
+        """Une même face (famille, graisse, style, fichier) n'est déclarée qu'une fois par feuille (C02 : un fichier
+        d'origine sert de repli à plusieurs graisses), et seules les feuilles prévues en déclarent. Depuis R-157, les
+        originaux sont recopiés par le générateur dans la feuille que chaque famille de pages charge déjà ; qu'une page
+        n'en reçoive qu'un exemplaire est vérifié par test_polices."""
+        feuilles = {}
         for f in CSS.glob("*.css"):
             for bloc in re.findall(r"@font-face\s*\{([^}]*)\}", f.read_text(encoding="utf-8")):
                 champs = dict(
                     (c.split(":", 1)[0].strip(), c.split(":", 1)[1].strip()) for c in bloc.split(";") if ":" in c
                 )
-                faces.append(tuple(champs.get(n, "") for n in ("font-family", "font-weight", "font-style", "src")))
-                feuilles.add(f.name)
-        self.assertTrue(faces)
-        self.assertEqual(len(faces), len(set(faces)))
-        self.assertEqual(feuilles, {"nevarys.css", "nb.css", "nv4.css"})
+                face = tuple(champs.get(n, "") for n in ("font-family", "font-weight", "font-style", "src"))
+                feuilles.setdefault(f.name, []).append(face)
+        self.assertEqual(set(feuilles), {"nb.css", "nv4.css", "nv-espaces.css", "nv-polices.css"})
+        for nom, faces in feuilles.items():
+            self.assertEqual(len(faces), len(set(faces)), nom)
+        self.assertEqual(feuilles["nv-espaces.css"], feuilles["nv-polices.css"])
+        self.assertLessEqual(set(feuilles["nv-polices.css"]), set(feuilles["nb.css"]))
 
     def test_allegement_conserve_chaines_et_calculs(self):
         source = (
@@ -248,12 +251,13 @@ class FeuillesTests(SimpleTestCase):
                 manifeste = json.loads((Path(dossier) / "staticfiles.json").read_text(encoding="utf-8"))["paths"]
                 livree = (Path(dossier) / manifeste["css/nevarys.css"]).read_text(encoding="utf-8")
                 self.assertTrue((Path(dossier) / (manifeste["css/nevarys.css"] + ".gz")).exists())
+                polices = (Path(dossier) / manifeste["css/nv-polices.css"]).read_text(encoding="utf-8")
                 manifestes.append(manifeste)
         self.assertEqual(*manifestes)
         source = (CSS / "nevarys.css").read_text(encoding="utf-8")
         self.assertNotIn("/*", livree)
         self.assertLess(len(livree), 0.85 * len(source))
-        self.assertRegex(livree, r'url\("\.\./fonts/manrope-latin-wght\.[0-9a-f]{12}\.woff2"\)')
+        self.assertRegex(polices, r'url\("\.\./fonts/manrope-latin-wght\.[0-9a-f]{12}\.woff2"\)')
         self.assertEqual(livree.count("{"), re.sub(r"/\*.*?\*/", "", source, flags=re.S).count("{"))
 
 

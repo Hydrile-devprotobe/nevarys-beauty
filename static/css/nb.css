@@ -1,6 +1,21 @@
 /* NÉVARYS BEAUTY — présentation des écrans B02 à B10 et de toutes les pages intérieures (E02-G). Préfixe nb-.
    Proportions relevées sur les maquettes 1224 × 1285 (scripts/e02/visuel/ecrans.json) ; couleurs : jetons seulement. */
 /* polices:debut — généré par scripts/e02/polices/generer.py */
+@font-face{font-family:"Manrope";src:url("../fonts/manrope-latin-wght.woff2");font-weight:200 800;font-display:swap;unicode-range:U+0-202E,U+2030-2317,U+2319-10FFFF}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght.woff2");font-weight:400;font-display:optional}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght.woff2");font-weight:500;font-display:optional}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght.woff2");font-weight:501 900;font-display:optional}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght-italic.woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght-italic.woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"NV Affiche";src:url("../fonts/playfair-display-latin-wght-italic.woff2");font-weight:501 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-300-normal.woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-400-normal.woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-400-italic.woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-500-normal.woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-500-italic.woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-600-normal.woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-600-italic.woff2");font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-700-normal.woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Manrope";src:url("../fonts/nv-manrope-courant.woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:"Manrope";src:url("../fonts/nv-manrope-courant-signes.woff2");font-weight:200 800;font-display:swap;unicode-range:U+23,U+2A,U+40,U+5F,U+C2,U+C7-C8,U+CA-CB,U+CE,U+D4,U+152,U+2018,U+201C-201D,U+2212}
 @font-face{font-family:"NV Affiche";src:url("../fonts/nv-affiche-500.woff2");font-weight:500;font-display:swap}
@@ -38,7 +53,7 @@ html:has(body.nb){scroll-padding-block:16px 130px}
 .nb-chevron--h{transform:rotate(180deg)}
 .nb-principal{position:relative;box-sizing:border-box;width:100%;max-width:1224px;margin:0 auto;padding:10px 30px 41px}
 .nb-accueil .nb-principal{padding:0}
-.nb-principal>:where(.pile,section,article,.b-section,form,.espace-compte,.vide){margin-top:14px}
+.nb-principal>:where(.pile,section,article,.b-section,form,.vide){margin-top:14px}
 /* Titres : italique Playfair, dégradé rosé */
 .nb :is(.nb-titre,.nb-h2,.nb-fiche__titre,.titre-edito){margin:0;font-family:var(--nv-font-display);font-style:italic;font-weight:500;line-height:1.15;letter-spacing:-.01em;color:var(--nv-titre-from);text-wrap:balance}
 @supports (background-clip:text){
@@ -80,7 +95,7 @@ html:has(body.nb){scroll-padding-block:16px 130px}
 .nb .etoiles{font-size:.9375rem;gap:1px}
 /* En-tête */
 .nb-entete{position:relative;z-index:5}
-.nb-env{min-height:34px}/* place du bouton d'étude, posé par script : la page ne bouge pas (local et recette) */
+.nb-env{min-height:34px}/* place du bouton d'étude */
 .nb-env,.nb-annonce{margin:0;padding:5px 16px;text-align:center;font-size:.8125rem;background:color-mix(in srgb,var(--nv-nuit) 80%,transparent);color:var(--doux)}
 .nb-tete{box-sizing:border-box;display:grid;grid-template-columns:172px minmax(0,505px) auto;align-items:center;gap:0 88px;max-width:1224px;height:97px;margin:0 auto;padding:0 31px 0 58px}
 .nb-entete:not(:has(.nv4-pill)){background:linear-gradient(180deg,color-mix(in srgb,var(--nv-surface-page) 92%,transparent),color-mix(in srgb,var(--nv-nuit) 72%,transparent));border-bottom:1px solid color-mix(in srgb,var(--nv-filet) 26%,transparent)}
@@ -177,7 +192,7 @@ html:has(body.nb){scroll-padding-block:16px 130px}
 .nb-assurances li{display:grid;justify-items:center;gap:4px;padding:0 6px;font-size:.8125rem;line-height:1.25;text-align:center}
 .nb-assurances li+li{border-inline-start:1px solid var(--nv-border-subtle)}
 .nb-assurances .ico-nv{width:29px;height:29px}
-/* Fenêtres : recherche (B07), filtres (B08), aperçu (B09), panier (B10) */
+/* Fenêtres (B07 à B10) */
 .nb-fenetre{box-sizing:border-box;max-width:none;max-height:none;margin:0;padding:0;border:1px solid var(--b);border-radius:32px;background:linear-gradient(168deg,color-mix(in srgb,var(--nv-surface-overlay) 96%,transparent),color-mix(in srgb,var(--nv-surface-page) 97%,transparent) 42%,color-mix(in srgb,var(--nv-surface-raised) 96%,transparent));box-shadow:inset 0 0 26px -4px var(--nv-halo-or),inset 0 1px 0 var(--nv-capsule-line),inset 0 -1px 0 var(--nv-capsule-line),0 0 46px -4px var(--nv-halo-or),0 0 12px -2px var(--nv-halo-rose),0 40px 90px -30px var(--nv-nuit);color:var(--ivoire);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .nb-fenetre::backdrop{background:color-mix(in srgb,var(--nv-nuit) 62%,transparent)}
 .nb-fenetre[open]{animation:nb-entrer var(--nvm-dur-panel) var(--nvm-easing-enter) both}
@@ -271,7 +286,7 @@ html:has(body.nb){scroll-padding-block:16px 130px}
 .nb-sac__info{display:flex;align-items:center;gap:14px;margin:0;padding:11px 16px;border:1px solid color-mix(in srgb,var(--nv-filet) 40%,transparent);border-radius:18px;background:var(--voile);color:var(--doux);font-size:.8125rem;line-height:1.4}
 .nb-sac__info .ico-nv{color:var(--accent);flex:none}
 .nb-sac__valider{align-self:stretch;margin:0 16px 11px 19px}.nb.nb .nb-sac__valider{min-height:64px;font-size:1.125rem}
-/* Boutique décalée pendant que le panneau de filtres ou le panier est ouvert (maquettes B08 et B10) */
+/* Panneau ouvert (B08, B10) */
 @media (min-width:1101px){
 :is(.nb-ouvre-filtres,.nb-ouvre-sac) .nb-grille>:nth-child(n+7){display:none}
 .nb-ouvre-sac :is(.nb-banniere,.nb-ouverture__portrait){display:none}
@@ -293,7 +308,7 @@ html:has(body.nb){scroll-padding-block:16px 130px}
 .nb-pied .bas-pied{box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;max-width:1224px;margin:24px auto 0;padding:16px 30px 0;border-top:1px solid var(--nv-border-subtle);color:var(--doux);font-size:.8125rem}
 .nb-pied .bas-pied p{margin:0}
 .nb .paiements-agrees{display:flex;flex-wrap:wrap;gap:8px}
-/* Pages intérieures : formulaires à largeur de lecture, cartes et avis en verre, onglets sur une ligne */
+/* Pages intérieures */
 .nb-principal>form.pile{max-width:660px}
 .nb .carte-recompense{border-color:var(--bord);border-radius:20px;background:var(--voile);box-shadow:var(--lueur)}
 .nb .carte-recompense :is(h2,h3) a{color:inherit;text-decoration:none}
@@ -394,7 +409,7 @@ body.nb{background:radial-gradient(300px 220px at 100% 150px,var(--nv-halo-rose)
 @media (prefers-reduced-transparency:reduce),(forced-colors:active){
 .nb :is(.nb-panneau,.nb-pilule,.nb-carte,.nb-nav,.nb-fenetre,.carte,.recap){background:var(--nv-surface-raised)}
 }
-/* Barre d'achat fixe (demande de réservation, carte cadeau) : la navigation reste dans la page au lieu de la recouvrir. */
+/* Barre d'achat fixe : la navigation reste dans la page. */
 @media (max-width:1023px){.nb:has(.barre-achat) .nb-nav{position:static}.nb:has(.barre-achat) .nb-pied{padding-bottom:112px}}
 @media print{
 .nb-nav,.nb-entete,.nb-pied{display:none}

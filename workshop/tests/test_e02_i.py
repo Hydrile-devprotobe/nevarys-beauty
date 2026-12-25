@@ -221,7 +221,7 @@ class FeuillesBornees(SimpleTestCase):
         for propre in (
             *(("nv-espaces.css", "nw.css", "nw-ecrans.css", propre) for propre in self.ECRANS),
             ("nevarys-atelier.css", "nv-espaces.css", "nw.css"),
-            ("nw-acces.css",),
+            ("nv-polices.css", "nw-acces.css"),
         ):
             poids = sum(
                 480 + len(gzip.compress(alleger((CSS / n).read_text("utf-8")).encode(), 9)) for n in (*commun, *propre)

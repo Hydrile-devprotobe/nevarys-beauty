@@ -1,0 +1,6 @@
+Chromium 159.0.8154.112, /boutique/ thème quiet
+processeur x4, 1224x1285                   0/150 fautifs ; taux < 2.0 % (95 %)
+bureau sans ralenti, 1224x1285             0/60 fautifs ; taux < 5.0 % (95 %)
+severe 390x844 (50 Ko/s, 400 ms, x4)       1/27 fautifs, 33 chargements en erreur (non comptés) : manrope-latin-wght
+severe, 2e visite (cache)                  0/60 fautifs ; taux < 5.0 % (95 %)
+severe, 2e visite (cache désactivé)        0/60 fautifs ; taux < 5.0 % (95 %)

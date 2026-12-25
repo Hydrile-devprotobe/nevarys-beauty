@@ -1,0 +1,10 @@
+defaut poids rc=0 16:34:31 : bilan poids thème defaut : 24/24 écrans conformes à chacun des 3 passages
+defaut severe rc=0 16:36:34 : bilan severe thème defaut : 24/24 écrans conformes à chacun des 3 passages
+defaut chaud rc=0 16:37:32 : bilan chaud thème defaut : 24/24 écrans conformes à chacun des 3 passages
+defaut sanscache rc=0 16:39:51 : bilan sanscache thème defaut : 24/24 écrans conformes à chacun des 3 passages
+defaut tbt rc=0 16:41:13 : bilan tbt thème defaut : 24/24 écrans conformes à chacun des 3 passages
+quiet poids rc=0 16:41:45 : bilan poids thème quiet : 24/24 écrans conformes à chacun des 3 passages
+quiet severe rc=0 16:43:49 : bilan severe thème quiet : 24/24 écrans conformes à chacun des 3 passages
+quiet chaud rc=0 16:44:44 : bilan chaud thème quiet : 24/24 écrans conformes à chacun des 3 passages
+quiet sanscache rc=0 16:47:06 : bilan sanscache thème quiet : 24/24 écrans conformes à chacun des 3 passages
+quiet tbt rc=0 16:48:26 : bilan tbt thème quiet : 24/24 écrans conformes à chacun des 3 passages

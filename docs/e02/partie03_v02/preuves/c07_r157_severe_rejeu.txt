@@ -1,0 +1,2 @@
+Chromium 159.0.8154.112, /boutique/ thème quiet
+severe 390x844 (50 Ko/s, 400 ms, x4)       0/60 fautifs ; taux < 5.0 % (95 %)
