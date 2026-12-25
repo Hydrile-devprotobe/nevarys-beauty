@@ -387,7 +387,7 @@ def api_catalogue(request):
         return JsonResponse({"currency": None, "products": [], "zones": []}, status=503)
     zones = list(vitrine.zones(marche))
     produits = []
-    for p in vitrine.produits(marche):
+    for p in vitrine.lire_compositions(list(vitrine.produits(marche))):
         media = vitrine.image_principale(p)
         entree = {
             "id": p.slug,
@@ -401,7 +401,7 @@ def api_catalogue(request):
             ],
             "demo": p.est_demo,
         }
-        autorisees = list(p.zones_autorisees.values_list("slug", flat=True))
+        autorisees = [z.slug for z in p.zones_autorisees.all()]
         if autorisees:
             entree["zoneIds"] = [z.slug for z in zones if z.slug in autorisees]
         produits.append(entree)

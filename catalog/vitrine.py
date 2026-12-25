@@ -8,13 +8,27 @@ prix d'autres marchés n'apparaissent jamais.
 import re
 from datetime import timedelta
 
-from django.db.models import Count, F, IntegerField, Max, Min, OuterRef, Prefetch, Q, Subquery, Sum, Value
+from django.db.models import (
+    Count,
+    F,
+    IntegerField,
+    Max,
+    Min,
+    OuterRef,
+    Prefetch,
+    Q,
+    Subquery,
+    Sum,
+    Value,
+    prefetch_related_objects,
+)
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from .models import (
     Categorie,
     Collection,
+    ComposantVariante,
     FamilleOlfactive,
     ImageProduit,
     Marque,
@@ -113,6 +127,24 @@ def variantes_vendues_qs(marche):
         .annotate(montant=Min("prix__montant", filter=Q(prix__marche=marche)))
         .order_by("ordre", "sku")
     )
+
+
+def lire_compositions(produits):
+    """Compositions des variantes vendues, lues en bloc pour l'affichage (la vente les relit toujours en base)."""
+    elementaires = Prefetch(
+        "composant__composants",
+        queryset=ComposantVariante.objects.select_related("composant"),
+        to_attr="composants_lus",
+    )
+    prefetch_related_objects(
+        [v for p in produits for v in p.variantes_vendues],
+        Prefetch(
+            "composants",
+            queryset=ComposantVariante.objects.select_related("composant__produit").prefetch_related(elementaires),
+            to_attr="composants_lus",
+        ),
+    )
+    return produits
 
 
 def produit(marche, slug):

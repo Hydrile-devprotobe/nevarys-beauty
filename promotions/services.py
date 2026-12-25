@@ -216,9 +216,10 @@ def publiques(maintenant=None):
     )
 
 
-def promotion_de_produit(produit, maintenant=None):
-    """Promotion automatique ou flash en pourcentage, sans plancher, qui vise ce produit (affichage du prix)."""
-    for promo in (
+def affichables(maintenant=None):
+    """Promotions qui changent un prix affiché (automatique ou flash, en pourcentage, sans plancher), de la plus
+    forte à la plus faible, avec leurs cibles. Chargées une seule fois pour toute une liste de produits."""
+    liste = list(
         en_vigueur(maintenant)
         .filter(
             type__in=[TypePromotion.AUTOMATIQUE, TypePromotion.FLASH],
@@ -226,12 +227,22 @@ def promotion_de_produit(produit, maintenant=None):
             minimum_panier=0,
         )
         .order_by("-valeur")
+    )
+    categories, produits = {}, {}
+    for cibles, lien, champ in (
+        (categories, Promotion.categories.through, "categorie_id"),
+        (produits, Promotion.produits.through, "produit_id"),
     ):
-        categories = set(promo.categories.values_list("pk", flat=True))
-        produits = set(promo.produits.values_list("pk", flat=True))
+        for promo_id, cible in lien.objects.filter(promotion__in=liste).values_list("promotion_id", champ):
+            cibles.setdefault(promo_id, set()).add(cible)
+    return [(p, categories.get(p.pk, set()), produits.get(p.pk, set())) for p in liste if not epuisee(p)]
+
+
+def promotion_de_produit(produit, maintenant=None, chargees=None):
+    """Promotion affichée sur ce produit. `chargees` : résultat d'affichables(), pour une liste de produits."""
+    for promo, categories, produits in affichables(maintenant) if chargees is None else chargees:
         if (not categories and not produits) or produit.pk in produits or produit.categorie_id in categories:
-            if not epuisee(promo):
-                return promo
+            return promo
     return None
 
 

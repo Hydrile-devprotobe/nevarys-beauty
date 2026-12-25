@@ -25,11 +25,11 @@ from storefront.api_compte import _valider_adresse
 
 
 def _fiche(request, produit, marche):
-    variante = produit.variantes.filter(actif=True, prix__marche=marche).order_by("ordre", "id").first()
+    """`produit` vient de vitrine.produits, ses compositions de vitrine.lire_compositions."""
+    variante = min(produit.variantes_vendues, key=lambda v: (v.ordre, v.pk), default=None)
     if variante is None:
         return None
-    liens = list(variante.composants.select_related("composant__produit"))
-    prix = variante.prix.filter(marche=marche).first()
+    liens = variante.composants_lus
 
     def composant(lien):
         return {
@@ -47,7 +47,7 @@ def _fiche(request, produit, marche):
         "description": produit.description,
         "imageUrl": _image(request, vitrine.image_principale(produit)),
         "sku": variante.sku,
-        "price": prix.montant if prix else None,
+        "price": variante.montant,
         "currency": marche.devise,
         "available": variante.disponible > 0,
         "fixed": [composant(x) for x in liens if not x.optionnel],
@@ -58,13 +58,16 @@ def _fiche(request, produit, marche):
 
 def _liste(request, nature):
     marche = marche_actif()
-    fiches = [_fiche(request, p, marche) for p in vitrine.produits(marche, natures=(nature,))]
+    produits = vitrine.lire_compositions(list(vitrine.produits(marche, natures=(nature,))))
+    fiches = [_fiche(request, p, marche) for p in produits]
     return JsonResponse({"items": [f for f in fiches if f]})
 
 
 def _detail(request, slug, nature):
     marche = marche_actif()
-    produit = Produit.objects.vendus(marche).filter(slug=slug, nature=nature).first()
+    produit = vitrine.produits(marche, natures=(nature,)).filter(slug=slug).first()
+    if produit:
+        vitrine.lire_compositions([produit])
     fiche = _fiche(request, produit, marche) if produit else None
     if fiche is None:
         return None

@@ -34,12 +34,20 @@ def _entier(valeur, defaut=None, minimum=0, maximum=10**9):
         return defaut
 
 
-def _resume(request, p, marche):
+def _resumes(request, produits, marche):
+    """Plusieurs cartes : promotions et avis lus une seule fois pour toute la liste."""
+    produits = avis_services.noter(produits)
+    promotions = promos.affichables()
+    return [_resume(request, p, marche, promotions) for p in produits]
+
+
+def _resume(request, p, marche, promotions=None):
     """Carte produit : identique partout (accueil, liste, collections, favoris, recommandations)."""
-    promo = promos.promotion_de_produit(p)
+    promo = promos.promotion_de_produit(p, chargees=promotions)
     prix = p.prix_min
     prix_promo = promos.prix_remise(prix, promo) if promo and prix else None
-    moyenne, nb = avis_services.resume(p)
+    if not hasattr(p, "nb_avis"):
+        avis_services.noter([p])
     return {
         "slug": p.slug,
         "name": p.nom,
@@ -52,8 +60,8 @@ def _resume(request, p, marche):
         "promoPrice": prix_promo if prix_promo is not None and prix and prix_promo < prix else None,
         "currency": marche.devise,
         "available": bool(p.disponible_total),
-        "rating": moyenne,
-        "reviewCount": nb,
+        "rating": p.note_moyenne,
+        "reviewCount": p.nb_avis,
         "nature": p.nature,
         "demo": p.est_demo,
     }
@@ -87,11 +95,12 @@ def accueil(request):
         }
     nouveautes = list(vitrine.produits(marche, tri="nouveautes")[:8])
     ventes = list(vitrine.produits(marche, tri="meilleures-ventes")[:8])
+    cartes = _resumes(request, nouveautes + ventes, marche)
     return JsonResponse(
         {
             "opening": ouverture,
-            "newArrivals": [_resume(request, p, marche) for p in nouveautes],
-            "bestSellers": [_resume(request, p, marche) for p in ventes],
+            "newArrivals": cartes[: len(nouveautes)],
+            "bestSellers": cartes[len(nouveautes) :],
             "collections": [_collection_json(request, c) for c in vitrine.collections_publiees()[:8]],
             "categories": [{"slug": c.slug, "name": c.nom} for c in vitrine.categories(marche)],
             "brands": [{"slug": m.slug, "name": m.nom} for m in vitrine.marques(marche)],
@@ -165,7 +174,7 @@ def produits(request):
     morceau = list(liste[(page - 1) * par_page : page * par_page])
     return JsonResponse(
         {
-            "items": [_resume(request, p, marche) for p in morceau],
+            "items": _resumes(request, morceau, marche),
             "page": page,
             "pages": pages,
             "total": total,
@@ -202,6 +211,8 @@ def produit(request, slug):
         entree["promoAmount"] = remise if remise is not None and remise < v.montant else None
         variantes.append(entree)
     base = _resume(request, p, marche)
+    proches = recommandations.recommander(marche, produit=p, limite=4)
+    cartes = _resumes(request, [r for r, _raisons in proches], marche)
     return JsonResponse(
         {
             **base,
@@ -231,8 +242,8 @@ def produit(request, slug):
                 ],
             },
             "related": [
-                {**_resume(request, r, marche), "reasons": [str(x) for x in raisons]}
-                for r, raisons in recommandations.recommander(marche, produit=p, limite=4)
+                {**carte, "reasons": [str(x) for x in raisons]}
+                for carte, (_r, raisons) in zip(cartes, proches, strict=True)
             ],
             "isBundle": p.nature in (Nature.COFFRET, Nature.BOX),
         }
@@ -254,7 +265,7 @@ def collection(request, slug):
     objet, liste = vitrine.collection(marche, slug)
     if objet is None:
         return _erreur(404, "not_found")
-    return JsonResponse({**_collection_json(request, objet), "items": [_resume(request, p, marche) for p in liste]})
+    return JsonResponse({**_collection_json(request, objet), "items": _resumes(request, liste, marche)})
 
 
 @require_GET
@@ -264,4 +275,7 @@ def recommandations_client(request):
     if erreur:
         return erreur
     liste = recommandations.recommander(marche, client=request.client_api, limite=8)
-    return JsonResponse({"items": [{**_resume(request, p, marche), "reasons": [str(x) for x in r]} for p, r in liste]})
+    cartes = _resumes(request, [p for p, _raisons in liste], marche)
+    return JsonResponse(
+        {"items": [{**carte, "reasons": [str(x) for x in r]} for carte, (_p, r) in zip(cartes, liste, strict=True)]}
+    )
