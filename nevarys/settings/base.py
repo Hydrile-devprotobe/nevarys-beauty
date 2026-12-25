@@ -314,6 +314,9 @@ NEVARYS_CLIENT_INACTIVITE_MINUTES = env_int("NEVARYS_CLIENT_INACTIVITE_MINUTES",
 # l'ancienne passe dans NEVARYS_CLE_LIMITES_PRECEDENTE (lecture seule) pendant au moins la plus longue fenêtre.
 NEVARYS_CLE_LIMITES = env("NEVARYS_CLE_LIMITES", "")
 NEVARYS_CLE_LIMITES_PRECEDENTE = env("NEVARYS_CLE_LIMITES_PRECEDENTE", "")
+# Rotation de DJANGO_SECRET_KEY : anciennes clés (séparées par des virgules) utilisées UNIQUEMENT pour reconnaître les
+# codes de cartes cadeaux déjà distribués. Elles ne signent ni sessions ni jetons (≠ SECRET_KEY_FALLBACKS).
+NEVARYS_ANCIENNES_CLES_CARTES = [c for c in env("NEVARYS_ANCIENNES_CLES_CARTES", "").split(",") if c]
 # Compteurs à empreinte SHA-256 héritée : lecture seule jusqu'à cette date (ISO 8601 avec fuseau), puis ignorés.
 NEVARYS_LIMITES_HERITAGE_JUSQU = env("NEVARYS_LIMITES_HERITAGE_JUSQU", "")
 # Ne peut être désactivée en production (forcée à True dans production.py). Usage de test uniquement ailleurs.
