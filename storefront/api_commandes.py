@@ -110,7 +110,7 @@ def devis(request):
             except commandes.CommandeRefusee as refus:
                 erreur = refus.champs.get("lignes") or refus.code
             if not 1 <= d["quantite"] <= commandes.QUANTITE_MAX:
-                erreur = "invalid_quantity"
+                erreur, total = "invalid_quantity", 0  # jamais un montant négatif ou démesuré
             entree.update(
                 productSlug=v.produit.slug,
                 name=v.produit.nom,

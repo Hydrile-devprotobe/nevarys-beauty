@@ -8,16 +8,19 @@ import re
 import uuid
 
 from django.apps import apps
+from django.test import TestCase
 
-from accounts.tests.outils import WORKSHOP
+from accounts.tests.outils import WORKSHOP, client_beauty
 from boxes.tests.test_abonnements import BaseBox
 from core.tests.test_inventaire_api import inventaire_api
 from customers import services as comptes
-from customers.models import AdresseClient
+from customers.models import AdresseClient, Client
 from customers.tests.test_comptes import inscrit
 from giftcards import services as cartes
 from messaging import services as messagerie
 from messaging.models import AppareilPush, Conversation
+from payments.models import TentativePaiement
+from payments.tests.outils import catalogue, corps_api, prestataire_repond
 
 METHODES = ("get", "post", "put", "patch", "delete")
 FAUX = {"pk": "999999", "slug": "inexistant", "reference": "NV-INEXISTANT", "identifiant": str(uuid.UUID(int=0))}
@@ -268,3 +271,34 @@ class ObjetsDAutruiTests(Appels):
         for jeton in (None, "faux", self.jeton_b, self.jeton):
             with self.subTest(jeton=jeton and jeton[:4]):
                 self.assertEqual(self.appel("get", url, jeton=jeton).status_code, 404)
+
+
+class ParcoursInviteApiTests(TestCase):
+    """Sans compte : vitrine, fiche, devis, commande, paiement simulé et suivi par le seul jeton de commande."""
+
+    def setUp(self):
+        _marche, _zone, self.variante = catalogue(stock=3)
+
+    def test_parcours_complet_sans_compte(self):
+        nav = client_beauty()
+        produits = nav.get("/api/products")
+        self.assertEqual(produits.status_code, 200)
+        slug = self.variante.produit.slug
+        self.assertIn(slug, produits.content.decode())
+        self.assertEqual(nav.get(f"/api/products/{slug}").status_code, 200)
+        lignes = [{"sku": self.variante.sku, "quantity": 1}]
+        devis = nav.post(
+            "/api/cart/quote", json.dumps({"lines": lignes, "zoneId": "douala-pilote"}), content_type="application/json"
+        ).json()
+        self.assertEqual((devis["subtotal"], devis["total"]), (14500, 16000))
+        commande = nav.post(
+            "/api/checkouts", corps_api(), content_type="application/json", HTTP_IDEMPOTENCY_KEY="parcours-invite-01"
+        )
+        self.assertEqual(commande.status_code, 201, commande.content)
+        donnees = commande.json()
+        self.assertEqual(donnees["amount"], devis["total"])
+        tentative = TentativePaiement.objects.get(commande_id=donnees["id"])
+        prestataire_repond(tentative, "complete")
+        suivi = nav.get(f"/api/checkouts/{donnees['id']}", HTTP_AUTHORIZATION=f"Bearer {donnees['token']}").json()
+        self.assertEqual(suivi["status"], "paid")
+        self.assertFalse(Client.objects.exists())
