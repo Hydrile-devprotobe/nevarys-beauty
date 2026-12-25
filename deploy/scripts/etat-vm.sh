@@ -15,6 +15,10 @@ docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}'
 echo "== Image"; image_courante
 echo "== Dernière sauvegarde"; cat "$NEVARYS_ETAT/derniere-sauvegarde" 2>/dev/null || echo "aucune"
 echo "== Archivage des journaux (restauration à un instant)"
+if [[ "$(reglage NEVARYS_ARCHIVAGE_REQUIS)" == 1 ]]; then
+  mode="$(compose exec -T db sh -c 'psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SHOW archive_mode"' || true)"
+  [[ "$mode" == on ]] || alerte "archivage des journaux requis mais désactivé ou base injoignable"
+fi
 if [[ -f "$NEVARYS_ETAT/dernier-wal" ]]; then
   age_wal=$(( $(date +%s) - $(stat -c %Y "$NEVARYS_ETAT/dernier-wal") ))
   echo "dernière expédition : $(cat "$NEVARYS_ETAT/dernier-wal")"

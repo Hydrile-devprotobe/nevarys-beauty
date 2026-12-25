@@ -9,7 +9,11 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 sql() { compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -At -U "$POSTGRES_USER" -d "$POSTGRES_DB"'; }
 
-[[ "$(sql <<<"SHOW archive_mode")" == on ]] || { journal "archivage désactivé : rien à expédier"; exit 0; }
+if [[ "$(sql <<<"SHOW archive_mode")" != on ]]; then
+  [[ "$(reglage NEVARYS_ARCHIVAGE_REQUIS)" != 1 ]] || echec "archivage des journaux requis mais désactivé (archivage-wal.sh activer)"
+  journal "archivage désactivé : rien à expédier"
+  exit 0
+fi
 if [[ "$(sql <<<"SELECT last_failed_time IS NOT NULL AND (last_archived_time IS NULL OR last_failed_time > last_archived_time) FROM pg_stat_archiver")" == t ]]; then
   alerte "archivage des journaux PostgreSQL en échec (pg_stat_archiver)"
 fi

@@ -148,8 +148,9 @@ Le script compare les migrations appliquées en base à celles connues de l'imag
 - **Quoi** : `pg_dump` au format personnalisé, compressé et cohérent (instantané MVCC, sans arrêt), accompagné d'un manifeste JSON : taille, SHA-256, image, dernière migration, durée.
 - **Où** : `NEVARYS_SAUVEGARDE_DESTINATION`, bucket distinct. Rétention de 14 jours (cycle de vie) ; le compte de la VM ne peut pas supprimer. Copie locale de 2 jours au plus.
 - **Alerte** : `nevarys-verif-sauvegarde` vérifie chaque heure l'âge de la dernière sauvegarde dans le bucket. Au-delà de 26 h, le service échoue, `nevarys-alerte@` écrit une ligne `user.crit` « nevarys-alerte », et la règle de journaux Cloud Monitoring prévient l'astreinte.
-- **Chiffrement (facultatif, recommandé)** : `NEVARYS_SAUVEGARDE_CLE_GPG=<chemin d'une clé PUBLIQUE>` dans `compose.env`. Les exports et les journaux quittent la VM chiffrés (`.gpg`). La clé **privée** ne va jamais sur la VM ni dans le dépôt ; sa garde (deux personnes, hors ligne) reste à désigner. Sans clé privée, une sauvegarde chiffrée est perdue : tester le déchiffrement à chaque exercice.
-- **Hors périmètre** : médias (déjà dans Cloud Storage, avec versions) ; secrets (Secret Manager) ; certificats (réémis automatiquement si le volume est perdu).
+- **Chiffrement (facultatif en recette)** : `NEVARYS_SAUVEGARDE_CLE_GPG=<chemin d'une clé PUBLIQUE>` dans `compose.env`. Les exports et les journaux quittent la VM chiffrés (`.gpg`). Avec `NEVARYS_CHIFFREMENT_REQUIS=1`, rien ne part en clair : sans clé, le script échoue et efface son export. La clé **privée** ne va jamais sur la VM ni dans le dépôt ; garde, rotation et destruction : `docs/e02/partie03_v02/C05_REPRISE.md` (proposition à valider). Sans clé privée, une sauvegarde chiffrée est perdue : tester le déchiffrement à chaque exercice.
+- **Médias** : avec l'adaptateur local (recette), `sauvegarder.sh` exporte aussi les volumes `medias` et `medias_public` (`nevarys-medias-*`, chiffrés comme le reste, avec manifeste). En production ils sont dans Cloud Storage (versions) : non couverts par ces scripts.
+- **Hors périmètre** : secrets (Secret Manager) ; certificats (réémis automatiquement si le volume est perdu).
 
 ### Archivage des journaux PostgreSQL (restauration à un instant) — désactivé par défaut
 
@@ -167,7 +168,9 @@ sudo /opt/nevarys/deploy/scripts/sauvegarder-base.sh
 sudo systemctl enable --now nevarys-wal.timer nevarys-base.timer
 ```
 
-Contrôle : `archivage-wal.sh etat`. Retour arrière : `systemctl disable --now nevarys-wal.timer nevarys-base.timer` puis `archivage-wal.sh desactiver`. Les journaux copiés (`<destination>/wal`) et les sauvegardes de base (`nevarys-base-*`) suivent la règle de cycle de vie du bucket : **durée à arbitrer**, au moins 28 jours pour les bases et les journaux qui les suivent.
+Ensuite, ajouter `NEVARYS_ARCHIVAGE_REQUIS=1` dans `compose.env` : un archivage désactivé par la suite devient un échec (`expedier-wal.sh`) et une alerte (`etat-vm.sh`), au lieu d'un silence.
+
+Contrôle : `archivage-wal.sh etat`. La restauration refuse un journal corrompu ou un trou dans la suite des journaux, que PostgreSQL prendrait sinon pour la fin des archives. Exercice des pannes : `scripts/e02/exercice_journaux.sh <image>`. Retour arrière : `systemctl disable --now nevarys-wal.timer nevarys-base.timer` puis `archivage-wal.sh desactiver`. Les journaux copiés (`<destination>/wal`) et les sauvegardes de base (`nevarys-base-*`) suivent la règle de cycle de vie du bucket : **durée à arbitrer**, au moins 28 jours pour les bases et les journaux qui les suivent.
 
 **Non fait** : la copie isolée et immuable (verrou de rétention, projet et identités séparés) demande l'infrastructure réelle.
 
@@ -211,6 +214,16 @@ sudo -E /opt/nevarys/deploy/scripts/restaurer-instant.sh ./nevarys-base-….tar.
 ```
 
 Sans instant, tous les journaux disponibles sont rejoués. La base obtenue est isolée (`nevarys-instant-<horodatage>`) : la contrôler (`manage.py nevarys_controle_invariants` depuis un conteneur sur son réseau), l'exporter (`docker exec nevarys-instant-…-db pg_dump -U nevarys -Fc nevarys`), puis l'appliquer comme à l'étape 4. Ensuite, refaire une sauvegarde de base.
+
+### Médias (adaptateur local seulement)
+
+Depuis l'export de la même nuit (`nevarys-medias-…`), après contrôle de l'empreinte avec son manifeste :
+
+```bash
+gpg --decrypt nevarys-medias-….tar.gz.gpg | docker compose -p nevarys -f /opt/nevarys/deploy/compose.prod.yml --env-file /etc/nevarys/compose.env run --rm --no-deps -T web tar -C /data -xzf -
+```
+
+Les fichiers ajoutés après l'export sont perdus (jusqu'à 24 h) : la restauration à un instant ne couvre que la base.
 
 ## 10. Reprise des événements et rapprochement avant réouverture
 

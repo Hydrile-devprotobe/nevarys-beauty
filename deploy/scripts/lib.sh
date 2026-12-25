@@ -83,12 +83,18 @@ destination() { # dossier local ou gs://… des sauvegardes hors VM
   printf '%s' "$d"
 }
 
-# Chiffrement facultatif : NEVARYS_SAUVEGARDE_CLE_GPG désigne la clé PUBLIQUE ; la clé privée reste hors de la VM.
-# Affiche le nom du fichier à transmettre ; sans clé configurée, le fichier est rendu tel quel.
+# Chiffrement : NEVARYS_SAUVEGARDE_CLE_GPG désigne la clé PUBLIQUE ; la clé privée reste hors de la VM.
+# Affiche le nom du fichier à transmettre. Sans clé : fichier rendu tel quel, sauf si NEVARYS_CHIFFREMENT_REQUIS=1
+# (alors l'export est effacé et le script échoue : rien ne part en clair).
 chiffrer() {
   local cle gpg_tmp
   cle="$(reglage NEVARYS_SAUVEGARDE_CLE_GPG)"
-  [[ -n "$cle" ]] || { printf '%s\n' "$1"; return 0; }
+  if [[ -z "$cle" ]]; then
+    [[ "$(reglage NEVARYS_CHIFFREMENT_REQUIS)" != 1 ]] ||
+      { rm -f "$1"; echec "chiffrement exigé mais NEVARYS_SAUVEGARDE_CLE_GPG non définie : rien n'est transmis"; }
+    printf '%s\n' "$1"
+    return 0
+  fi
   # En cas d'échec, l'export en clair tout juste produit est effacé : on le refait, on ne le laisse pas traîner.
   [[ -r "$cle" ]] || { rm -f "$1"; echec "clé publique de chiffrement illisible : $cle"; }
   gpg_tmp="$(mktemp -d)"

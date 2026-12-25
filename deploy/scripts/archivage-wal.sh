@@ -25,7 +25,7 @@ case "${1:-etat}" in
     compose exec -T -u root db chown postgres:postgres "$WAL"
     sql <<SQL
 ALTER SYSTEM SET archive_mode = on;
-ALTER SYSTEM SET archive_command = 'test ! -f $WAL/%f.gz && gzip -c %p > $WAL/%f.gz.partiel && mv $WAL/%f.gz.partiel $WAL/%f.gz';
+ALTER SYSTEM SET archive_command = 'if [ -f $WAL/%f.gz ]; then gunzip -c $WAL/%f.gz | cmp -s - %p; else gzip -c %p > $WAL/%f.gz.partiel && mv $WAL/%f.gz.partiel $WAL/%f.gz; fi';
 ALTER SYSTEM SET archive_timeout = '${DELAI}s';
 SQL
     redemarrer

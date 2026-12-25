@@ -30,8 +30,36 @@ for f in "$JOURNAUX"/*.gz "$JOURNAUX"/*.gz.gpg; do
   cp "$f" "$TRAVAIL/wal/"
   dechiffrer "$TRAVAIL/wal/$(basename "$f")" >/dev/null
 done
+# PostgreSQL prend un journal illisible ou absent pour la fin des archives et démarre quand même : données perdues
+# sans erreur. On refuse avant : intégrité de chaque journal, puis suite sans trou depuis le début de la base.
+for f in "$TRAVAIL"/wal/*.gz; do
+  [[ -e "$f" ]] || continue
+  gzip -t "$f" 2>/dev/null || echec "journal corrompu : $(basename "$f")"
+done
+python3 -I - "$BASE" "$TRAVAIL/wal" <<'PY' || echec "journaux incomplets : restauration refusée"
+import re
+import sys
+import tarfile
+from pathlib import Path
+
+with tarfile.open(sys.argv[1]) as archive:
+    dans_la_base = [Path(n).name for n in archive.getnames()]
+    etiquette = archive.extractfile("backup_label").read().decode()
+debut = re.search(r"\(file ([0-9A-F]{24})\)", etiquette).group(1)
+journaux = [p.name.removesuffix(".gz") for p in Path(sys.argv[2]).glob("*.gz")]
+# Segments de 16 Mio (défaut) de la chronologie de la base : 256 par unité de poids fort.
+presents = {
+    int(n[8:16], 16) * 256 + int(n[16:], 16)
+    for n in dans_la_base + journaux
+    if re.fullmatch(r"[0-9A-F]{24}", n) and n[:8] == debut[:8]
+}
+depart = int(debut[8:16], 16) * 256 + int(debut[16:], 16)
+trous = [r for r in range(depart, max(presents, default=depart) + 1) if r not in presents]
+if trous:
+    sys.exit(f"{len(trous)} journal(aux) manquant(s) après le début de la base, à partir du segment n° {trous[0]}")
+PY
 chmod -R a+rX "$TRAVAIL/wal"
-etape "base et journaux récupérés"
+etape "base et journaux récupérés, journaux complets"
 
 # 2. Base isolée : extraction puis consigne de récupération.
 docker network create --internal "${PROJET}_isole" >/dev/null

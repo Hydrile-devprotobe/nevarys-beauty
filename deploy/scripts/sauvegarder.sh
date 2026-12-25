@@ -32,11 +32,28 @@ cat > "$fichier.json" <<JSON
 JSON
 
 transmettre "$fichier" "$fichier.json"
+
+# Médias : seulement avec l'adaptateur local (recette). En production, Cloud Storage et ses versions.
+# Exportés après la base : tout fichier qu'elle référence existe déjà, sauf suppression entre les deux.
+stockage="$(valeur NEVARYS_MEDIA_STOCKAGE "$NEVARYS_CONFIG/web.env" || true)"
+if [[ "${stockage:-media.stockage.StockageLocal}" == media.stockage.StockageLocal ]]; then
+  medias="$NEVARYS_SAUVEGARDES/nevarys-medias-${horodatage}.tar.gz"
+  compose run --rm --no-deps -T web tar -C /data -czf - medias medias-public > "$medias.partiel"
+  mv "$medias.partiel" "$medias"
+  nombre="$(tar -tzf "$medias" | grep -vc '/$' || true)"
+  medias="$(chiffrer "$medias")"
+  printf '{"fichier": "%s", "horodatage": "%s", "octets": %s, "sha256": "%s", "fichiers": %s}\n' \
+    "$(basename "$medias")" "$horodatage" "$(stat -c %s "$medias")" "$(sha256sum "$medias" | cut -d' ' -f1)" \
+    "$nombre" > "$medias.json"
+  transmettre "$medias" "$medias.json"
+  journal "médias $(basename "$medias") : $nombre fichier(s)"
+fi
 # Dossier de recette : même rétention de 14 jours que le bucket.
-[[ "$DESTINATION" == gs://* ]] || find "$DESTINATION" -maxdepth 1 -name 'nevarys-*.dump*' -mtime +14 -delete
+[[ "$DESTINATION" == gs://* ]] ||
+  find "$DESTINATION" -maxdepth 1 \( -name 'nevarys-*.dump*' -o -name 'nevarys-medias-*' \) -mtime +14 -delete
 
 # Copies locales de plus de 2 jours retirées du disque de la VM (la rétention
 # de 14 jours s'applique hors VM, dans le bucket).
-find "$NEVARYS_SAUVEGARDES" -maxdepth 1 -name 'nevarys-*.dump*' -mtime +2 -delete
+find "$NEVARYS_SAUVEGARDES" -maxdepth 1 \( -name 'nevarys-*.dump*' -o -name 'nevarys-medias-*' \) -mtime +2 -delete
 date -u +%Y-%m-%dT%H:%M:%SZ > "$NEVARYS_ETAT/derniere-sauvegarde"
 journal "sauvegarde $nom ($(stat -c %s "$fichier") octets, sha256 ${empreinte:0:12}…) envoyée vers $DESTINATION en $(( $(date +%s) - debut )) s"
