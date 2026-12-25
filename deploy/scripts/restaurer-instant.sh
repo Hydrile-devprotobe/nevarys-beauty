@@ -11,7 +11,7 @@ BASE="${1:-}"; JOURNAUX="${2:-}"; INSTANT="${3:-}"
 [[ -f "$BASE" && -d "$JOURNAUX" ]] || echec "usage : $0 <base .tar.gz[.gpg]> <dossier des journaux> [instant]"
 [[ -z "$INSTANT" || "$INSTANT" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\ [0-9:.]+\+00$ ]] || echec "instant attendu : AAAA-MM-JJ HH:MM:SS+00"
 PROJET="nevarys-instant-$(date -u +%Y%m%d%H%M%S)"
-IMAGE_PG="${POSTGRES_IMAGE:-postgres:17-alpine}"
+IMAGE_PG="${POSTGRES_IMAGE:-postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325}"
 TRAVAIL="$(mktemp -d)"
 trap 'rm -rf "$TRAVAIL"' EXIT   # base et journaux y sont déchiffrés : effacés à la fin, réussite ou échec
 debut=$(date +%s)

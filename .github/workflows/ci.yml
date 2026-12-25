@@ -58,12 +58,14 @@ jobs:
           sed -e 's#^IMAGE=.*#IMAGE=registre.invalid/nevarys@sha256:0000000000000000000000000000000000000000000000000000000000000000#' \
               -e 's#^NEVARYS_JETON_CONTROLE=.*#NEVARYS_JETON_CONTROLE=ci#' deploy/.env.example > "$RUNNER_TEMP/compose.env"
           NEVARYS_CONFIG="$RUNNER_TEMP/etc" docker compose -f deploy/compose.prod.yml --env-file "$RUNNER_TEMP/compose.env" config --quiet
+      - name: Image Caddy (compilation, sommes vérifiées, test de la sonde)
+        run: docker build -t localhost/nevarys-caddy:2.11.9-n1 deploy/caddy-image
       - name: Caddyfile
         run: |
           docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" \
             -e NEVARYS_BEAUTY_HOST=boutique.ci.nevarys.cm -e NEVARYS_WORKSHOP_HOST=atelier.ci.nevarys.cm \
             -e NEVARYS_TLS_MODE=internal -e NEVARYS_JETON_CONTROLE=ci \
-            caddy:2.10-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+            localhost/nevarys-caddy:2.11.9-n1 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
       - name: Accès restreint réellement appliqué par Caddy (défaut fermé)
         run: scripts/e02/verifier_acces_caddy.sh
 
@@ -72,7 +74,7 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
         env:
           POSTGRES_DB: nevarys
           POSTGRES_USER: nevarys
@@ -118,7 +120,7 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
         env:
           POSTGRES_DB: nevarys
           POSTGRES_USER: nevarys
@@ -178,7 +180,7 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
         env:
           POSTGRES_DB: nevarys
           POSTGRES_USER: nevarys

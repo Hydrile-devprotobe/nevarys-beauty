@@ -35,7 +35,11 @@ x-django: &django
 
 services:
   caddy:
-    image: ${CADDY_IMAGE:-caddy:2.10-alpine}
+    # Construite depuis deploy/caddy-image : Caddy 2.11.9 recompilé, sans distribution. CADDY_IMAGE désigne une image
+    # publiée par digest issue de ce même dossier (la sonde « caddy sonde » n'existe pas dans l'image officielle).
+    # « localhost/ » interdit tout tirage depuis un registre public.
+    image: ${CADDY_IMAGE:-localhost/nevarys-caddy:2.11.9-n1}
+    build: {context: ./caddy-image}
     ports: ["80:80", "443:443", "443:443/udp"]
     environment:
       NEVARYS_BEAUTY_HOST: ${NEVARYS_BEAUTY_HOST:?}
@@ -64,7 +68,7 @@ services:
     depends_on:
       web: {condition: service_healthy}
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      test: ["CMD", "caddy", "sonde", "http://127.0.0.1:2019/config/"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -114,7 +118,7 @@ services:
     cpus: 0.5
 
   db:
-    image: ${POSTGRES_IMAGE:-postgres:17-alpine}
+    image: ${POSTGRES_IMAGE:-postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325}
     env_file: ["${NEVARYS_CONFIG:-/etc/nevarys}/db.env"]
     command:
       - postgres

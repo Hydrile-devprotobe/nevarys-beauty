@@ -58,10 +58,11 @@ compose_de_production() {
 job_deploiement() {
   etape "deploiement : shellcheck" "$SHELLCHECK" -x -S warning deploy/scripts/*.sh scripts/e02/*.sh
   etape "deploiement : compose de production" compose_de_production
+  etape "deploiement : image Caddy" docker build ${BUILD_SECRET:+--secret "$BUILD_SECRET"} -t localhost/nevarys-caddy:2.11.9-n1 deploy/caddy-image
   etape "deploiement : Caddyfile" docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" \
     -e NEVARYS_BEAUTY_HOST=boutique.ci.nevarys.cm -e NEVARYS_WORKSHOP_HOST=atelier.ci.nevarys.cm \
     -e NEVARYS_TLS_MODE=internal -e NEVARYS_JETON_CONTROLE=ci \
-    caddy:2.10-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+    localhost/nevarys-caddy:2.11.9-n1 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
   etape "deploiement : accès restreint appliqué par Caddy" scripts/e02/verifier_acces_caddy.sh
 }
 

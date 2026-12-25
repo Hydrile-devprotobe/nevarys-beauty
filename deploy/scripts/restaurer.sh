@@ -56,7 +56,7 @@ docker volume create "${PROJET}_pgdata" >/dev/null
 MDP="$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
 docker run -d --name "${PROJET}-db" --network "${PROJET}_isole" -v "${PROJET}_pgdata:/var/lib/postgresql/data" \
   -e POSTGRES_DB=nevarys -e POSTGRES_USER=nevarys -e POSTGRES_PASSWORD="$MDP" \
-  "${POSTGRES_IMAGE:-postgres:17-alpine}" >/dev/null
+  "${POSTGRES_IMAGE:-postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325}" >/dev/null
 until docker exec "${PROJET}-db" pg_isready -U nevarys -d nevarys >/dev/null 2>&1; do sleep 1; done
 etape "base isolée prête"
 

@@ -3,7 +3,9 @@
 # Local et CI : réseau Docker jetable, origine factice, AC interne, jeton fictif. Usage : verifier_acces_caddy.sh [Caddyfile]
 set -euo pipefail
 F="$(realpath "${1:-$(dirname "$0")/../../deploy/Caddyfile}")"
-CADDY="caddy:2.10-alpine"  # même image que deploy/compose.prod.yml
+CADDY="localhost/nevarys-caddy:2.11.9-n1"  # même image que deploy/compose.prod.yml
+CLIENT="alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf"  # client d'essai
+docker build -q ${BUILD_SECRET:+--secret "$BUILD_SECRET"} -t "$CADDY" "$(dirname "$0")/../../deploy/caddy-image" >/dev/null
 N="nevarys-acces-$$"; ECHECS=0
 fin() { docker rm -f "$N-origine" "$N-caddy" >/dev/null 2>&1 || true; docker network rm "$N" >/dev/null 2>&1 || true; }
 trap fin EXIT
@@ -15,7 +17,7 @@ docker run -d --name "$N-caddy" --network "$N" --ip 10.89.40.9 -v "$F:/etc/caddy
   -e NEVARYS_AMONT=10.89.40.8:8000 "$CADDY" >/dev/null
 demander() { # source url [en-tête]
   docker run --rm --network "$N" --ip "$1" --add-host b.test:10.89.40.9 --add-host w.test:10.89.40.9 --entrypoint wget \
-    "$CADDY" -T 10 -qSO- --no-check-certificate ${3:+--header "$3"} "https://$2" 2>&1 || true
+    "$CLIENT" -T 10 -qSO- --no-check-certificate ${3:+--header "$3"} "https://$2" 2>&1 || true
 }
 for _ in $(seq 1 20); do demander 10.89.40.50 b.test/ | grep -q "HTTP/" && break; sleep 0.5; done
 verif() { # libellé attendu source url [en-tête]
