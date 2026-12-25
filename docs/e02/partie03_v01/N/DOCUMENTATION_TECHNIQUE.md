@@ -98,11 +98,18 @@ uv run --frozen coverage run manage.py test --noinput && uv run --frozen coverag
 NEVARYS_BASE_ADMIN=postgres://utilisateur:motdepasse@127.0.0.1:5432/postgres scripts/e02/controles_navigateur.sh --mobile
 ```
 
+Équivalent local des cinq travaux de la CI (mobile, déploiement, tests, navigateur, image), mêmes commandes, sans
+GitHub ni dépense ; `core/tests/test_e02_n_ci_local.py` échoue si le workflow gagne un travail ou un script absent ici :
+
+```bash
+NEVARYS_BASE_ADMIN=postgres://utilisateur:motdepasse@127.0.0.1:5432/postgres scripts/e02/controles_locaux.sh
+```
+
 La CI (`.github/workflows/ci.yml`) exige 85 % de couverture ; le seuil de 93 % est celui du mandat de cette partie.
 Elle ne lance pas encore `controles_navigateur.sh` : l'ajout au workflow est **proposé, non fait** (minutes de CI à
 accepter par le propriétaire). Les actions y sont épinglées par SHA avec des permissions minimales. La protection de
-branche n'est pas disponible sur ce compte (B-35) ; contrôle compensatoire : ces commandes sur le commit exact, une
-branche de travail unique, aucune fusion sans accord.
+branche n'est pas disponible sur ce compte (B-35) ; contrôle compensatoire : `controles_locaux.sh` et
+`controles_navigateur.sh` sur le commit exact, une branche de travail unique, aucune fusion sans accord.
 
 ## 9. Accessibilité et performance
 

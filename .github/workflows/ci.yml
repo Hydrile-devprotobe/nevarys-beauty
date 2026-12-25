@@ -1,5 +1,7 @@
 name: CI
 
+# Équivalent local, mêmes commandes, sans GitHub ni dépense : scripts/e02/controles_locaux.sh
+
 on:
   push:
     paths-ignore: ["design/**", "identite/**", "*.md", "mobile/*.md"]

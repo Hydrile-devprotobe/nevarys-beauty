@@ -230,4 +230,5 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   ~ Listes WORKSHOP (Box, statistiques, export, promotions, stock) : requêtes constantes
   ~ Cinq CSV de documentation corrigés ; matrice des droits BEAUTY séparée dans son fichier
   + scripts/e02/controles_navigateur.sh ; scripts/e02/licences.py ; docs/e02/partie03_v01/N/
+  + scripts/e02/controles_locaux.sh : équivalent local des cinq travaux de la CI (workflow : un commentaire seul)
   = Aucune migration, aucune dépendance, aucun style ni police modifié, aucun déploiement.

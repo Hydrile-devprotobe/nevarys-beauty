@@ -40,6 +40,9 @@ R-145 et R-147 : **partiellement traités** — exécution en une commande, mais
 Proposition (non faite) : un travail dans `ci.yml` lançant ce script. B-35 : contrôle compensatoire décrit dans
 `DOCUMENTATION_TECHNIQUE.md` § 8.
 
+`scripts/e02/controles_locaux.sh` réunit les cinq travaux de la CI (mêmes commandes) ; le workflow le signale en
+commentaire et un test empêche les deux de diverger (`core/tests/test_e02_n_ci_local.py`).
+
 ## N05 — Documentation
 
 - `DOCUMENTATION_TECHNIQUE.md` (architecture, API, flux, menaces, exploitation, secrets, migrations, tests,
