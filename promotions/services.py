@@ -8,7 +8,7 @@ la commande ; les utilisations d'une commande échouée, expirée ou annulée ne
 import secrets
 from dataclasses import dataclass, field
 
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -39,10 +39,15 @@ def generer_code(longueur=8):
     raise RuntimeError("Impossible de générer un code unique")
 
 
-def utilisations(promotion, email=None):
-    qs = UtilisationPromotion.objects.filter(promotion=promotion).exclude(
+def _comptees(utilisations_):
+    """Seules comptent les commandes non échouées, non expirées et non annulées."""
+    return utilisations_.exclude(
         Q(commande__statut_paiement__in=["echoue", "expire"]) | Q(commande__annulee_le__isnull=False)
     )
+
+
+def utilisations(promotion, email=None):
+    qs = _comptees(UtilisationPromotion.objects.filter(promotion=promotion))
     if email:
         qs = qs.filter(commande__email__iexact=email)
     return qs.count() + _retenues_par_demandes(promotion, email)
@@ -57,6 +62,20 @@ def _retenues_par_demandes(promotion, email=None):
     if email:
         qs = qs.filter(demande__email__iexact=email)
     return qs.count()
+
+
+def utilisations_par_promotion(promotions):
+    """Mêmes comptes que `utilisations`, lus en deux requêtes pour une liste (affichage seulement)."""
+    from reservations.models import ETATS_ACTIFS, RemiseDemande
+
+    totaux = dict.fromkeys((p.pk for p in promotions), 0)
+    for qs in (
+        _comptees(UtilisationPromotion.objects.filter(promotion_id__in=totaux)),
+        RemiseDemande.objects.filter(promotion_id__in=totaux, demande__etat__in=ETATS_ACTIFS),
+    ):
+        for ligne in qs.values("promotion_id").annotate(n=Count("pk")):
+            totaux[ligne["promotion_id"]] += ligne["n"]
+    return totaux
 
 
 def epuisee(promotion, email=None):

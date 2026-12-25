@@ -607,6 +607,28 @@ class Prix_(TestCase):
 
         self.assertEqual(promos.utilisations(p), 1)  # la commande compte, la demande convertie plus (jamais deux)
 
+    def test_le_comptage_groupe_des_listes_egale_le_comptage_unitaire(self):
+        """E02-N N02 : la liste WORKSHOP lit les usages en bloc ; mêmes règles que `utilisations`."""
+        from promotions import services as promos
+
+        convertie, retenue, sans_usage = promo(valeur=10), promo(valeur=5, cumulable=True), promo(valeur=3)
+        Promotion.objects.filter(pk=sans_usage.pk).update(statut=StatutPromotion.SUSPENDUE)
+        Promotion.objects.filter(pk=retenue.pk).update(statut=StatutPromotion.SUSPENDUE)
+        d = creer(quantite=1).demande
+        rs.confirmer(d.pk, acteur=self.agent)
+        rs.convertir_en_commande(d.pk, acteur=self.agent, zone_id=self.zone.pk, accord_client=True)
+        Promotion.objects.filter(pk=retenue.pk).update(statut=StatutPromotion.ACTIVE)
+        Promotion.objects.filter(pk=convertie.pk).update(statut=StatutPromotion.SUSPENDUE)
+        creer(quantite=1, telephone="699000555")  # demande active : retient « retenue »
+        liste = list(Promotion.objects.all())
+        attendu = {p.pk: promos.utilisations(p) for p in liste}
+        self.assertEqual(promos.utilisations_par_promotion(liste), attendu)
+        self.assertEqual(sorted(attendu.values()), [0, 1, 1])
+        Commande.objects.filter(utilisations_promo__promotion=convertie).update(statut_paiement="echoue")
+        attendu = {p.pk: promos.utilisations(p) for p in liste}
+        self.assertEqual(promos.utilisations_par_promotion(liste), attendu)
+        self.assertEqual(sorted(attendu.values()), [0, 0, 1])
+
     def test_arrondi_entier_et_plafond_de_remise(self):
         promo(valeur=33, plafond=5000)
         d = creer(quantite=1).demande

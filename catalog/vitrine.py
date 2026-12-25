@@ -129,21 +129,23 @@ def variantes_vendues_qs(marche):
     )
 
 
-def lire_compositions(produits):
-    """Compositions des variantes vendues, lues en bloc pour l'affichage (la vente les relit toujours en base)."""
+def compositions_a_lire():
+    """Lecture groupée d'une composition (composants et leurs composants), pour les pages d'affichage seulement."""
     elementaires = Prefetch(
         "composant__composants",
         queryset=ComposantVariante.objects.select_related("composant"),
         to_attr="composants_lus",
     )
-    prefetch_related_objects(
-        [v for p in produits for v in p.variantes_vendues],
-        Prefetch(
-            "composants",
-            queryset=ComposantVariante.objects.select_related("composant__produit").prefetch_related(elementaires),
-            to_attr="composants_lus",
-        ),
+    return Prefetch(
+        "composants",
+        queryset=ComposantVariante.objects.select_related("composant__produit").prefetch_related(elementaires),
+        to_attr="composants_lus",
     )
+
+
+def lire_compositions(produits):
+    """Compositions des variantes vendues, lues en bloc pour l'affichage (la vente les relit toujours en base)."""
+    prefetch_related_objects([v for p in produits for v in p.variantes_vendues], compositions_a_lire())
     return produits
 
 

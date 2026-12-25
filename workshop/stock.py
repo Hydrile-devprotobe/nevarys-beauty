@@ -3,14 +3,15 @@
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
-from django.db.models import Prefetch, Q
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods
 
-from catalog.models import Categorie, Collection, ComposantVariante, Variante, marche_actif
+from catalog.models import Categorie, Collection, Variante, marche_actif
+from catalog.vitrine import compositions_a_lire
 from inventory import services
 from inventory.models import LotFournisseur, MouvementStock, TypeMouvement
 from operations.models import AuditEvent, journaliser
@@ -51,10 +52,7 @@ def stock(request):
         qs = qs.filter(produit__collections__slug=collection)
     if recherche:
         qs = qs.filter(Q(sku__icontains=recherche) | Q(produit__nom__icontains=recherche))
-    compositions = Prefetch(
-        "composants", ComposantVariante.objects.select_related("composant"), to_attr="composants_lus"
-    )
-    page = Paginator(qs.prefetch_related("produit__images__media", compositions), ARTICLES_PAR_PAGE).get_page(
+    page = Paginator(qs.prefetch_related("produit__images__media", compositions_a_lire()), ARTICLES_PAR_PAGE).get_page(
         request.GET.get("page")
     )
     periode = Periode("7j")

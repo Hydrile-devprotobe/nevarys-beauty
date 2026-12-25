@@ -9,7 +9,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Case, Count, F, Min, Q, Sum, When
+from django.db.models import Case, Count, F, Min, Prefetch, Q, Sum, When
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -19,7 +19,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from catalog import publication, vitrine
 from catalog.models import Categorie, Collection, ImageProduit, Prix, Produit, Statut, Variante, marche_actif
-from catalog.vitrine import variantes_vendues_qs
+from catalog.vitrine import compositions_a_lire, variantes_vendues_qs
 from media.services import publier_si_documente
 from media.traitement import importer
 from operations.models import AuditEvent, journaliser
@@ -93,11 +93,14 @@ def exporter(request):
             "actif",
         ]
     )
-    variantes = Variante.objects.select_related("produit", "produit__categorie").order_by(
-        "produit__nom", "ordre", "sku"
+    prix_du_marche = Prefetch("prix", Prix.objects.filter(marche=marche).order_by("pk"), to_attr="prix_lus")
+    variantes = (
+        Variante.objects.select_related("produit", "produit__categorie")
+        .prefetch_related(prix_du_marche, compositions_a_lire())
+        .order_by("produit__nom", "ordre", "sku")
     )
     for v in variantes:
-        prix = v.prix.filter(marche=marche).first() if marche else None
+        prix = v.prix_lus[0] if v.prix_lus else None
         ecrivain.writerow(
             [
                 _cellule_csv(x)

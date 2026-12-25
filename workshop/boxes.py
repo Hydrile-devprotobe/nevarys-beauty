@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Count, Prefetch, Q, prefetch_related_objects
 from django.forms import BaseInlineFormSet, inlineformset_factory
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -18,6 +19,7 @@ from boxes import stats
 from boxes.models import Abonnement, Echeance, FormuleAbonnement, Periodicite, StatutAbonnement
 from catalog import publication
 from catalog.models import Categorie, ComposantVariante, Famille, Nature, Prix, Produit, Statut, Variante, marche_actif
+from catalog.vitrine import compositions_a_lire
 from operations.models import AuditEvent, journaliser
 from operations.outbox import mettre_en_file
 from orders.models import Commande, StatutLogistique, StatutPaiement
@@ -33,23 +35,32 @@ PAR_PAGE = 30
 @require_http_methods(["GET"])
 @permission("accounts.gerer_catalogue")
 def liste(request):
-    produits = (
+    produits = list(
         Produit.objects.filter(nature__in=[Nature.COFFRET, Nature.BOX])
         .select_related("categorie")
+        .annotate(
+            nb_formules=Count("formules", filter=Q(formules__actif=True), distinct=True),
+            nb_abonnes=Count(
+                "formules__abonnements",
+                filter=Q(formules__abonnements__statut=StatutAbonnement.ACTIF),
+                distinct=True,
+            ),
+        )
+        .prefetch_related(Prefetch("variantes", Variante.objects.order_by("ordre", "id"), to_attr="variantes_lues"))
         .order_by("nature", "nom")
     )
+    premieres = [p.variantes_lues[0] for p in produits if p.variantes_lues]
+    prefetch_related_objects(premieres, compositions_a_lire())
     lignes = []
     for p in produits:
-        variante = p.variantes.order_by("ordre", "id").first()
+        variante = p.variantes_lues[0] if p.variantes_lues else None
         lignes.append(
             {
                 "produit": p,
                 "disponible": variante.disponible if variante else 0,
-                "composants": variante.composants.count() if variante else 0,
-                "formules": p.formules.filter(actif=True).count() if p.nature == Nature.BOX else None,
-                "abonnes": Abonnement.objects.filter(formule__box=p, statut=StatutAbonnement.ACTIF).count()
-                if p.nature == Nature.BOX
-                else None,
+                "composants": len(variante.composants_lus) if variante else 0,
+                "formules": p.nb_formules if p.nature == Nature.BOX else None,
+                "abonnes": p.nb_abonnes if p.nature == Nature.BOX else None,
             }
         )
     return render(request, "workshop/box/liste.html", {"actif": "box", "lignes": lignes})

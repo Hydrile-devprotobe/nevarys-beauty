@@ -33,12 +33,14 @@ def _liste(request, vue):
     if statut in StatutPromotion.values:
         promos = promos.filter(statut=statut)
     lignes = []
-    for promo in promos[:200]:
+    affichees = list(promos[:200])
+    usages = services.utilisations_par_promotion(affichees)
+    for promo in affichees:
         lignes.append(
             {
                 "promo": promo,
                 "periode": promo.periode(),
-                "usages": services.utilisations(promo),
+                "usages": usages[promo.pk],
                 "a_valider": promo.necessite_validation,
             }
         )
