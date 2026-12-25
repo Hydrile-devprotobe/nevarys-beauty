@@ -49,8 +49,6 @@ with transaction.atomic():
         pic = tracemalloc.get_traced_memory()[1] // 1024
         tracemalloc.stop()
         assert reponse.status_code == 200 and len(reponse.json()["items"]) == cible
-        print(
-            f"{cible};{len(requetes)};{statistics.median(durees):.1f};{max(durees):.1f};{pic};{len(reponse.content)}"
-        )
+        print(f"{cible};{len(requetes)};{statistics.median(durees):.1f};{max(durees):.1f};{pic};{len(reponse.content)}")
     assert modele.client_id == t.client_obj.pk
     transaction.set_rollback(True)
