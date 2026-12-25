@@ -254,3 +254,4 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   + accounts/tests/test_recette_locale_profils.py : exécute le code de profils du script et ouvre l'écran d'activation.
   ~ scripts/lot08/recette_locale.sh : profils refusés hors environnements local, test et recette (comme nevarys_comptes_recette).
   = Aucune migration, aucune dépendance, aucun code applicatif modifié.
+  + docs/e01/ : dossiers documentaires E01-B à E01-H (archives d'origine et empreintes SHA-256), jamais versés jusqu'ici.
