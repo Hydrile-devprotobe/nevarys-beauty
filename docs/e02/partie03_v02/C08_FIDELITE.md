@@ -21,6 +21,10 @@ résultat), et les références, le seuil (IoU ≥ 0,5), l'algorithme et la capt
 **Correction** : `scripts/e02/visuel/zones.sh` enchaîne base neuve, données dans l'ordre complet, captures, mesure, et
 sort en erreur sous 323/323.
 
+**Errata (C09)** : en C08, la mesure avait été lancée à la main ; la première exécution de bout en bout de `zones.sh` a
+échoué (NumPy absent de l'environnement du projet). Le script désigne désormais l'interpréteur d'images (`PY_IMAGES`) et
+refuse de démarrer sans NumPy ni Pillow.
+
 **Ce que 323/323 ne veut pas dire** : chaque zone est à sa place (recouvrement ≥ 0,5), pas identique au pixel. SSIM et
 ΔE00 sont des mesures distinctes, basses en partie parce que les données et les visuels diffèrent des maquettes.
 

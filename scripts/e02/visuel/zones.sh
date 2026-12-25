@@ -4,12 +4,16 @@
 # captures au format natif des maquettes puis mesure. Base créée puis supprimée, serveur local arrêté à la fin.
 #   NEVARYS_BASE_ADMIN=postgres://utilisateur:motdepasse@127.0.0.1:5432/postgres \
 #     scripts/e02/visuel/zones.sh <dossier des 24 maquettes> <dossier de sortie neuf>
+# La mesure lit des images : elle demande NumPy et Pillow, hors des dépendances du projet (PY_IMAGES, python3).
 # Code de retour : 0 seulement si les 24 écrans sont mesurés et toutes leurs zones présentes avec IoU >= 0,5.
 # Ne pas lancer en même temps qu'un autre contrôle navigateur : ils partagent var/responsive/fixtures*.json.
 set -Eeuo pipefail
 [ "$#" = 2 ] || { echo "usage : $0 <maquettes> <sortie>" >&2; exit 2; }
 REFS="$(realpath "$1")"; mkdir -p "$2"; SORTIE="$(realpath "$2")"
 cd "$(dirname "$0")/../../.."
+PY_IMAGES="${PY_IMAGES:-python3}"
+"$PY_IMAGES" -c 'import numpy, PIL' 2>/dev/null ||
+  { echo "NumPy et Pillow requis : désignez un interpréteur qui les a avec PY_IMAGES" >&2; exit 2; }
 : "${NEVARYS_BASE_ADMIN:?adresse PostgreSQL locale avec droit de créer des bases requise}"
 case "$NEVARYS_BASE_ADMIN" in *@127.0.0.1*|*@localhost*) ;; *) echo "base locale uniquement" >&2; exit 2 ;; esac
 globaux="$(npm root -g)"
@@ -57,7 +61,7 @@ mkdir -p "$SORTIE/captures" "$SORTIE/mesures"
 timeout 600 node scripts/e02/visuel/captures.js "$SORTIE/captures" >"$SORTIE/captures.log" 2>&1 ||
   { echo "captures en échec" >&2; tail -5 "$SORTIE/captures.log" >&2; exit 1; }
 { echo "Commit $(git rev-parse HEAD), $(date -u '+%F %H:%M UTC'), base neuve, données fictives"
-  timeout 300 uv run python scripts/e02/visuel/mesurer.py "$REFS" "$SORTIE/captures" "$SORTIE/mesures"
+  timeout 300 "$PY_IMAGES" scripts/e02/visuel/mesurer.py "$REFS" "$SORTIE/captures" "$SORTIE/mesures"
 } >"$SORTIE/zones.txt" 2>&1 || { echo "mesure en échec" >&2; tail -5 "$SORTIE/zones.txt" >&2; exit 1; }
 uv run python - "$SORTIE/mesures/mesures.json" <<'PY'
 import json
