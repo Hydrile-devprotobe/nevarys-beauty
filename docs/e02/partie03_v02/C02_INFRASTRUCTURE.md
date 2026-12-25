@@ -30,3 +30,11 @@ encore reconstruites) ; aucune image postgres:17-alpine plus récente au 2026-12
   nouvelle recette.
 - Publication de l'image Caddy par digest : à ajouter à la publication avant toute production (CI distante bloquée).
 - Exposition publique : NO-GO maintenu (A-M4).
+
+## Licences (complément C09)
+
+`INVENTAIRE_LICENCES.csv` : 789 lignes (18 Python, 524 mobile, 160 modules Go compilés dans le serveur web, 87 paquets
+Debian de l'image applicative). Modules Go : aucun GPL ni AGPL, aucune licence non reconnue ; un module sous MPL 2.0
+(`go-sql-driver/mysql`, apporté par Caddy). Paquets Debian : 82 licences déclarées en format lisible, 5 fichiers en texte
+libre. Psycopg reste sous LGPL-3.0. Relevé automatique : ce n'est pas un avis juridique.
+Méthode et résultats : `preuves/c09_licences_images.txt`.

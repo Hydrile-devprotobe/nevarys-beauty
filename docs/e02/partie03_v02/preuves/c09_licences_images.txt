@@ -1,0 +1,18 @@
+Commit ac03e1dc5aeb7deb287472f92c9d32a02e1769bd, 2026-12-25 19:00 UTC, local ; inventaire des licences des deux images
+Modules Go : go list -deps (go1.27.5, linux/amd64) sur deploy/caddy-image, texte de licence de chaque module
+160 modules
+  54  MIT
+  41  Apache-2.0
+  31  BSD-3-Clause
+  27  Apache-2.0 ; BSD-3-Clause
+   2  BSD-2-Clause
+   2  Apache-2.0 ; MIT
+   1  MPL-2.0
+   1  Apache-2.0 ; MIT ; BSD-3-Clause
+   1  CC0-1.0
+   -> github.com/go-sql-driver/mysql v1.10.1 MPL-2.0 | LICENSE
+
+image sha256:3f3353f02ccebfbb7927c90a673323c0efe3d68df003fa1d3985a85c7cbf5b08 créée le 2026-12-25T18:08:56.613807039Z
+Paquets Debian : champs License des fichiers usr/share/doc/<paquet>/copyright de cette image
+87 paquets ; {'déclarée': 82, 'texte libre': 5}
+Python et mobile : scripts/e02/licences.py
