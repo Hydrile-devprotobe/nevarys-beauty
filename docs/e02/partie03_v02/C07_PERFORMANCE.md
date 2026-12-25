@@ -81,7 +81,7 @@ change la déclaration des graisses.
 ## 3. Matrice complète
 
 24 écrans × 2 thèmes × 5 modes × 3 passages, soit 720 passages sur le serveur de laboratoire
-(`preuves/c07_matrice_execution.log`, `preuves/c07_analyse.txt`, chaque passage dans `preuves/c07_matrice_passages.tar.gz`) : **240 combinaisons écran-thème-mode, toutes conformes,
+(`preuves/c07_matrice_execution.txt`, `preuves/c07_analyse.txt`, chaque passage dans `preuves/c07_matrice_passages.tar.gz`) : **240 combinaisons écran-thème-mode, toutes conformes,
 aucune bloquée.**
 
 | Budget (premier rendu) | Seuil | Pire passage | Écran | Marge |
