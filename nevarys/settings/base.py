@@ -374,6 +374,8 @@ NEVARYS_PAYOUT_SECRET_SIMULE = env(
 NEVARYS_AFFILIE_SESSION_MAX_HEURES = env_int("NEVARYS_AFFILIE_SESSION_MAX_HEURES", 12)  # R-59 : durée absolue
 # Durées de conservation : 0 = non défini (rien n'est effacé). À fixer après validation juridique.
 NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS = env_int("NEVARYS_CLIENT_CONSERVATION_COMMANDES_JOURS", 0)
+# Tables de blocage de connexion (identifiant, adresse IP) : 0 = conservées, tant que la durée n'est pas validée.
+NEVARYS_JOURNAUX_CONNEXION_JOURS = env_int("NEVARYS_JOURNAUX_CONNEXION_JOURS", 0)
 
 # --- Avis clients (D03) ------------------------------------------------------------------
 NEVARYS_AVIS_MINIMUM_MOYENNE = env_int(

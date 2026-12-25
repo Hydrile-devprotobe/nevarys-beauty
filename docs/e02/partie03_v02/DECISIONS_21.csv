@@ -8,10 +8,10 @@ B1,C05,"Activer archivage en recette, préparer configuration production sans d�
 B2,C05,Préparer copie immuable sans dépense ; aucune revendication de copie réelle non prouvée.,À FAIRE,
 B3,C05,"Politique clés et rétention proposée, validation avant production.",À FAIRE,
 B4,C06,Procédures et alertes avec destinataires fictifs.,À FAIRE,
-C1,C03,"Double approbation des réinitialisations, préparer enrôlement renforcé.",À FAIRE,
-C2,C03,Reporter domaine définitif ; aucun enrôlement réel.,À FAIRE,
-C3,C03,Distinguer jetons de suivi et cartes cadeaux ; proposer règles séparées sans activation réelle.,À FAIRE,
-C4,C03,"Rétention proportionnée configurable, validation juridique requise.",À FAIRE,
+C1,C03,"Double approbation des réinitialisations, préparer enrôlement renforcé.","APPLIQUÉ (renforcement préparé, inactif)",C03_IDENTITES.md ; test_second_facteur.py
+C2,C03,Reporter domaine définitif ; aucun enrôlement réel.,APPLIQUÉ (différé),aucun domaine final ni enrôlement réel ; test_passkeys.py
+C3,C03,Distinguer jetons de suivi et cartes cadeaux ; proposer règles séparées sans activation réelle.,"APPLIQUÉ (règles proposées, à arbitrer)",C03_IDENTITES.md
+C4,C03,"Rétention proportionnée configurable, validation juridique requise.",APPLIQUÉ (inactif) ; validation juridique à obtenir,test_p03v2_conservation.py ; C03_IDENTITES.md
 D1,C04,Plafond trois commandes impayées en recette seulement ; défaut réel inactif.,À FAIRE,
 D2,C04,Simulateur uniquement ; aucune transaction réelle.,À FAIRE,
 E1,C06,Intégrer contrôles navigateur et mobile au workflow.,À FAIRE,
