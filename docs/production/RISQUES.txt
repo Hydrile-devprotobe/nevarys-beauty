@@ -433,3 +433,6 @@ R-38 SUIVI P03-M  Rotation de la clé applicative : liens de suivi réémissible
 R-154 NOUVEAU P03-M  Export déchiffré ou en clair laissé sur la VM (restauration, échec de chiffrement) : CORRIGÉ (scripts/e02/exercice_restauration.sh). Aucune occurrence connue (chiffrement jamais utilisé en service).
 R-155 NOUVEAU P03-M  Archivage des journaux désactivé par défaut : perte possible de 24 h, cible RPO 15 min non tenue sans activation ni stockage immuable. OUVERT, arbitrage.
 R-156 NOUVEAU P03-M  Alertes écrites dans le journal système sans collecte ni destinataire configurés : détection non démontrée. OUVERT.
+R-106 MESURÉ P03-N  8 processus, 25 000 identités : connues 1 958 op/s (p95 6 ms), créations 284 op/s (p95 58 ms), budget exact, aucune indisponibilité. Sérialisation des créations inchangée.
+R-115 MIS À JOUR P03-N  File de messages découplée : 14 paires réciproques tardives restent, figées par test.
+R-145 / R-147 PARTIEL P03-N  scripts/e02/controles_navigateur.sh --mobile rejoue les quatre contrôles en local ; toujours absents de la CI (accord à donner).

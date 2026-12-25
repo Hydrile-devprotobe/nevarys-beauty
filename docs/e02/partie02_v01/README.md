@@ -10,7 +10,8 @@ Phases autorisées : D, E, F, G, H, I, J. Phase K, partie 03 et lot E03 : interd
 | `ECARTS_ET_ARBITRAGES.csv` | Écarts constatés et décisions demandées au propriétaire. |
 | `COMPOSANTS.csv` | 33 composants : usage, clavier, équivalent mobile. Généré par `scripts/jetons/fiches.py`. |
 | `INVENTAIRE_MOTION.csv` | Chaque animation web, sa durée, sa courbe et son repli. Généré par `scripts/jetons/mouvement.py`. |
-| `MATRICE_DROITS_AVANT_APRES.csv` | Réponse de chaque route par rôle, avant et après la partie 02. |
+| `MATRICE_DROITS_AVANT_APRES.csv` | Réponse de chaque route du WORKSHOP par rôle, avant et après la partie 02. |
+| `MATRICE_DROITS_BEAUTY_AVANT_APRES.csv` | Idem pour BEAUTY (séparé en E02-N : un tableau par fichier). |
 | `scripts/e02/visuel/` | Données fictives, captures natives, mesures. |
 
 ## Méthode de comparaison (figée)

@@ -224,3 +224,10 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   + Après rotation de la clé applicative : nevarys_reemettre_jetons ; NEVARYS_ANCIENNES_CLES_CARTES (cartes cadeaux)
   + scripts/e02/exercice_restauration.sh ; docs/e02/partie03_v01/M/ (rapport, vulnérabilités, incidents)
   = Aucune migration, aucune dépendance, aucune image de production modifiée, aucun déploiement.
+
+2026-12-25 — LOT E02, partie 03, phase N (excellence technique et documentation), local, non poussé
+  ~ File de messages découplée des applications (20 → 14 paires d'imports réciproques)
+  ~ Listes WORKSHOP (Box, statistiques, export, promotions, stock) : requêtes constantes
+  ~ Cinq CSV de documentation corrigés ; matrice des droits BEAUTY séparée dans son fichier
+  + scripts/e02/controles_navigateur.sh ; scripts/e02/licences.py ; docs/e02/partie03_v01/N/
+  = Aucune migration, aucune dépendance, aucun style ni police modifié, aucun déploiement.

@@ -5,7 +5,7 @@ X03;1;29 applications, fonctionnalités et contrats préservés;comparaison rout
 X04;2;parcours.json retiré après preuve que génération, distribution et parcours fonctionnent;exécutions;oui
 X05;2;Historique Git préservé, aucune réécriture;ascendance de a332e0d;oui
 X06;3;Valeurs par défaut de VM supprimées, refus si absentes;test du refus;oui
-X07;3;Présence des variables vérifiée sans afficher de valeur ; aucun déploiement;sortie de commande;oui
+X07;3;"Présence des variables vérifiée sans afficher de valeur ; aucun déploiement";sortie de commande;oui
 X08;3;État de la VM vérifié par moyen autorisé ou blocage documenté;constat;oui
 X09;4;MFA obligatoire pour les affiliés actifs;tests;oui
 X10;4;Opérations financières, bénéficiaire et retraits renforcés;tests;oui

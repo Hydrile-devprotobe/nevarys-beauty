@@ -57,3 +57,5 @@ n'existe avant C05. Ces valeurs de laboratoire ne prouvent ni l'INP réel ni la 
 - Six des seize sélecteurs retouchés n'étaient affichés sur aucune page sondée : leur coût n'est pas mesuré.
 - La recette BEAUTY a été rejouée une fois ; la recette mobile une fois. Les passes répétées sont prévues en C07.
 - Relecture par le coordinateur : elle n'est pas indépendante.
+
+`peinture.csv` — Événements de peinture pendant les 500 ms qui suivent le survol (le focus pour .saisie), médiane de 3 essais, 1280 x 900, Chromium.
