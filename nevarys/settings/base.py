@@ -266,6 +266,8 @@ NEVARYS_THEMES_CIBLE = []
 # LOT 03 (B-15) : alertes internes par e-mail professionnel (file locale ; vide = aucun envoi). Aucune adresse inventée.
 NEVARYS_ALERTES_EMAIL = env("NEVARYS_ALERTES_EMAIL", "")
 NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES = env_int("NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES", 60)
+# Taille technique d'un passage de rapprochement (E02-L) : le reste est traité au passage suivant.
+NEVARYS_RAPPROCHEMENT_LOT = env_int("NEVARYS_RAPPROCHEMENT_LOT", 500)
 NOTCHPAY_BASE_URL = env("NOTCHPAY_BASE_URL", "https://api.notchpay.co")
 NOTCHPAY_PUBLIC_KEY = env("NOTCHPAY_PUBLIC_KEY", "")
 NOTCHPAY_PRIVATE_KEY = env("NOTCHPAY_PRIVATE_KEY", "")

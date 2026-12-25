@@ -2,10 +2,12 @@
 
 import json
 import threading
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.db import connection
-from django.test import TestCase, TransactionTestCase
+from django.test import TestCase, TransactionTestCase, override_settings
+from django.utils import timezone
 
 from accounts.tests.outils import creer_compte
 from catalog.models import Variante
@@ -229,3 +231,47 @@ class RelanceConcurrenteTests(TransactionTestCase):
         self.assertEqual(len(appels), 1, json.dumps(appels))
         self.assertEqual(TentativePaiement.objects.get(pk=tentative.pk).relances_initiation, 1)
         self.assertEqual(Commande.objects.get(pk=commande.pk).annulee_le, None)
+
+
+class RapprochementBorneTests(TestCase):
+    """L-14 : un passage traite un lot borné, sans laisser un paiement attendre indéfiniment."""
+
+    def setUp(self):
+        marche, _zone, _variante = catalogue(stock=3)
+        self.tentatives = [passer_commande(marche, telephone=f"+23769900000{i}")[1] for i in range(1, 4)]
+        self.plus_tard = timezone.now() + timedelta(minutes=5)
+
+    def verifie_le(self, tentative):
+        return TentativePaiement.objects.get(pk=tentative.pk).verifie_le
+
+    def test_lot_borne_les_moins_recemment_verifies_d_abord(self):
+        recent, jamais, ancien = self.tentatives
+        maintenant = timezone.now()
+        for tentative, age in ((recent, timedelta(hours=1)), (ancien, timedelta(hours=2))):
+            TentativePaiement.objects.filter(pk=tentative.pk).update(verifie_le=maintenant - age)
+        avant = self.verifie_le(recent)
+        with override_settings(NEVARYS_RAPPROCHEMENT_LOT=2):
+            self.assertEqual(paiements.reconcilier(self.plus_tard)["verifiees"], 2)
+            self.assertEqual(self.verifie_le(recent), avant)
+            self.assertIsNotNone(self.verifie_le(jamais))
+            self.assertGreater(self.verifie_le(ancien), maintenant)
+            paiements.reconcilier(self.plus_tard)
+        self.assertGreater(self.verifie_le(recent), maintenant)
+
+    def test_une_erreur_sur_un_paiement_n_arrete_pas_les_autres(self):
+        fautive = self.tentatives[0]
+        consulter = simule.Simule.consulter
+
+        def panne(adaptateur, t):
+            if t.pk == fautive.pk:
+                raise RuntimeError("donnée inattendue")
+            return consulter(adaptateur, t)
+
+        for tentative in self.tentatives:
+            payer_chez_le_prestataire(tentative)
+        with patch.object(simule.Simule, "consulter", panne), self.assertLogs("nevarys.paiements", "ERROR") as logs:
+            bilan = paiements.reconcilier(self.plus_tard)
+        self.assertEqual((bilan["verifiees"], bilan["erreurs"]), (2, 1))
+        self.assertEqual(TentativePaiement.objects.filter(statut=StatutTentative.REUSSIE).count(), 2)
+        self.assertIsNotNone(self.verifie_le(fautive))  # repasse en fin de file
+        self.assertNotIn("+23769900000", "\n".join(logs.output))

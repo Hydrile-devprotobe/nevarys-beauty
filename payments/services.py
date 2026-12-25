@@ -19,6 +19,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -305,37 +306,49 @@ def traiter_notification(nom_fournisseur, corps: bytes, entetes):
 
 
 def reconcilier(maintenant=None):
-    """Vérifie les paiements non terminés, sans notification ou après coupure."""
+    """Vérifie les paiements non terminés, sans notification ou après coupure.
+
+    Borné : au plus NEVARYS_RAPPROCHEMENT_LOT paiements par passage, les moins récemment vérifiés d'abord ; les
+    suivants passent au tour suivant. Une erreur sur un paiement n'arrête pas les autres."""
     maintenant = maintenant or timezone.now()
+    echeance = maintenant - timedelta(seconds=settings.NEVARYS_PAIEMENT_DELAI_VERIFICATION)
     bilan = {"verifiees": 0, "annulees": 0, "a_verifier": 0}
     candidates = (
-        TentativePaiement.objects.filter(statut__in=STATUTS_ACTIFS)
-        .filter(cree_le__lte=maintenant - timedelta(seconds=settings.NEVARYS_PAIEMENT_DELAI_VERIFICATION))
+        TentativePaiement.objects.filter(statut__in=STATUTS_ACTIFS, cree_le__lte=echeance)
+        .filter(Q(verifie_le__isnull=True) | Q(verifie_le__lte=echeance))
         .select_related("commande")
+        .order_by(F("verifie_le").asc(nulls_first=True), "pk")[: settings.NEVARYS_RAPPROCHEMENT_LOT]
     )
     for t in candidates:
-        if t.verifie_le and t.verifie_le > maintenant - timedelta(seconds=settings.NEVARYS_PAIEMENT_DELAI_VERIFICATION):
-            continue
-        t = verifier(t)
-        bilan["verifiees"] += 1
-        if t.statut not in STATUTS_ACTIFS:
-            continue
-        commande = t.commande
-        if commande.reservation_expire_le <= maintenant and t.statut == StatutTentative.EN_ATTENTE:
-            # Réservation échue : on demande l'annulation (documentée pour « pending »),
-            # puis on relit ; la réservation n'est libérée que sur un état terminal confirmé.
-            try:
-                if fournisseur(t.fournisseur).annuler(t):
-                    bilan["annulees"] += 1
-                verifier(TentativePaiement.objects.get(pk=t.pk))
-            except (ErreurIncertaine, NonSupporte, ErreurDefinitive):
-                pass
-        limite = commande.cree_le + timedelta(minutes=settings.NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES)
-        t = TentativePaiement.objects.get(pk=t.pk)
-        if t.statut in STATUTS_ACTIFS and maintenant >= limite:
-            _marquer_a_verifier(t.pk, _("Paiement toujours non terminé : rapprochement manuel requis."))
-            bilan["a_verifier"] += 1
+        try:
+            _rapprocher_un(t, maintenant, bilan)
+        except Exception as exc:  # noqa: BLE001 — signalée sans donnée ; ce paiement repasse en fin de file
+            journal.error("rapprochement du paiement %s en échec : %s", t.pk, type(exc).__name__)
+            TentativePaiement.objects.filter(pk=t.pk).update(verifie_le=timezone.now())
+            bilan["erreurs"] = bilan.get("erreurs", 0) + 1
     return bilan
+
+
+def _rapprocher_un(t, maintenant, bilan):
+    t = verifier(t)
+    bilan["verifiees"] += 1
+    if t.statut not in STATUTS_ACTIFS:
+        return
+    commande = t.commande
+    if commande.reservation_expire_le <= maintenant and t.statut == StatutTentative.EN_ATTENTE:
+        # Réservation échue : on demande l'annulation (documentée pour « pending »),
+        # puis on relit ; la réservation n'est libérée que sur un état terminal confirmé.
+        try:
+            if fournisseur(t.fournisseur).annuler(t):
+                bilan["annulees"] += 1
+            verifier(TentativePaiement.objects.get(pk=t.pk))
+        except (ErreurIncertaine, NonSupporte, ErreurDefinitive):
+            pass
+    limite = commande.cree_le + timedelta(minutes=settings.NEVARYS_PAIEMENT_ATTENTE_MAX_MINUTES)
+    t = TentativePaiement.objects.get(pk=t.pk)
+    if t.statut in STATUTS_ACTIFS and maintenant >= limite:
+        _marquer_a_verifier(t.pk, _("Paiement toujours non terminé : rapprochement manuel requis."))
+        bilan["a_verifier"] += 1
 
 
 # --- Résolution supervisée (WORKSHOP) ------------------------------------------
