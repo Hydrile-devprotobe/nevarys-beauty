@@ -72,6 +72,18 @@ def _controle_anonyme(request, portee, maximum, fenetre=timedelta(hours=1)):
     return None
 
 
+def _controle_mot_de_passe(client, saisie, champ):
+    """Mot de passe actuel d'un client connecté : même compteur que le web. None si correct, sinon 422 ou 429."""
+    essai, attente = services.essai_mot_de_passe(client, saisie)
+    if essai == "bride":
+        reponse = _erreur(429, "too_many_attempts", retryAfter=attente)
+        reponse["Retry-After"] = str(attente)
+        return reponse
+    if essai == "faux":
+        return _erreur(422, "invalid_credentials", fields=[champ])
+    return None
+
+
 def _erreur_limite_indisponible():
     reponse = _erreur(503, "limit_unavailable", retryAfter=30)
     reponse["Retry-After"] = "30"
@@ -264,8 +276,11 @@ def mot_de_passe_reinitialiser(request):
 def mot_de_passe_changer(request):
     donnees = _corps(request)
     client = request.client_api
-    if donnees is None or not client.verifier_mot_de_passe(str(donnees.get("current", ""))[:200]):
+    if donnees is None:
         return _erreur(422, "invalid_credentials", fields=["current"])
+    refus = _controle_mot_de_passe(client, str(donnees.get("current", ""))[:200], "current")
+    if refus is not None:
+        return refus
     nouveau = str(donnees.get("new", ""))[:200]
     erreurs = services.valider_mot_de_passe(nouveau, client)
     if erreurs:
@@ -434,8 +449,11 @@ def suppression_confirmer(request):
     """Suppression définitive : mot de passe ET code reçu par e-mail sont exigés."""
     donnees = _corps(request)
     client = request.client_api
-    if donnees is None or not client.verifier_mot_de_passe(str(donnees.get("password", ""))[:200]):
+    if donnees is None:
         return _erreur(422, "invalid_credentials", fields=["password"])
+    refus = _controle_mot_de_passe(client, str(donnees.get("password", ""))[:200], "password")
+    if refus is not None:
+        return refus
     resultat = services.verifier_code(client, ObjetCode.SUPPRESSION, str(donnees.get("code", "")))
     if resultat != services.RESULTAT_OK:
         return _erreur(422, _MESSAGES.get(resultat, "code_invalid"))

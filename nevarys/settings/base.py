@@ -88,6 +88,7 @@ MIDDLEWARE = [
     "core.middleware.OctetNulMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "customers.middleware.ClientMiddleware",
+    "customers.middleware.LimiteIndisponibleMiddleware",
     "affiliation.middleware.AffilieMiddleware",
     "django_otp.middleware.OTPMiddleware",
     "accounts.middleware.MfaFacultatifMiddleware",

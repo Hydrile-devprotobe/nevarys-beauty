@@ -5,8 +5,25 @@ from datetime import timedelta
 from django.conf import settings
 from django.utils import timezone
 
-from . import services
+from . import limitation, services
 from .models import Client
+
+
+class LimiteIndisponibleMiddleware:
+    """Un compteur d'essais indisponible (stockage en panne, budget atteint, configuration incompatible) donne 503 avec
+    Retry-After sur toute route, jamais une erreur 500. Les compteurs étant consommés avant l'action, rien n'est fait."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_exception(self, request, exception):
+        if not isinstance(exception, services.LimiteIndisponible):
+            return None
+        limitation.journal.error("compteurs de limitation indisponibles ; requête refusée sans effet")
+        return limitation.reponse_indisponible(request, html=not request.path.startswith("/api/"))
 
 
 class ClientMiddleware:

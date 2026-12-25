@@ -35,7 +35,10 @@ GARDES = {
     "NevarysAdminSite": "equipe",
     "ModelAdmin": "equipe",
 }
-LIMITES = re.compile(r"limitation\.verifier\(|_controle_anonyme\(|services\.consommer\(|_admettre|limite_atteinte\(")
+LIMITES = re.compile(
+    r"limitation\.verifier\(|_controle_anonyme\(|_controle_mot_de_passe\(|essai_mot_de_passe\(|consommer\(|_admettre|reserver\("
+    r"|authentifier\("
+)
 COLONNES = ["hote", "route", "nom", "vue", "methodes", "gardes", "csrf_exempte", "limite_dans_la_vue", "parametres"]
 
 

@@ -473,10 +473,10 @@ def mot_de_passe(request):
     client = request.client
     form = ChangerMotDePasseForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        if services.limite_atteinte("mdp", client.pk, 5, timedelta(minutes=15)):
+        essai, _attente = services.essai_mot_de_passe(client, form.cleaned_data["actuel"])
+        if essai == "bride":
             form.add_error(None, _("Trop de tentatives. Patientez quelques minutes."))
-        elif not client.verifier_mot_de_passe(form.cleaned_data["actuel"]):
-            services.compter("mdp", client.pk, timedelta(minutes=15))
+        elif essai == "faux":
             form.add_error("actuel", _("Le mot de passe actuel est incorrect."))
         else:
             erreurs = services.valider_mot_de_passe(form.cleaned_data["mot_de_passe"], client)
@@ -530,10 +530,10 @@ def suppression(request):
     client = request.client
     form = MotDePasseSeulForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        if services.limite_atteinte("mdp", client.pk, 5, timedelta(minutes=15)):
+        essai, _attente = services.essai_mot_de_passe(client, form.cleaned_data["mot_de_passe"])
+        if essai == "bride":
             form.add_error(None, _("Trop de tentatives. Patientez quelques minutes."))
-        elif not client.verifier_mot_de_passe(form.cleaned_data["mot_de_passe"]):
-            services.compter("mdp", client.pk, timedelta(minutes=15))
+        elif essai == "faux":
             form.add_error("mot_de_passe", _("Le mot de passe est incorrect."))
         else:
             if services.envoyer_code(client, ObjetCode.SUPPRESSION):

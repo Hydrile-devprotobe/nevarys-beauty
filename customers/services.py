@@ -661,15 +661,34 @@ def rattacher_commandes_invitees(client):
 
 # --- Connexion et session ----------------------------------------------------------------
 
+ESSAIS_MOT_DE_PASSE = 5
+FENETRE_MOT_DE_PASSE = timedelta(minutes=15)
+
+
+def essai_mot_de_passe(client, saisie):
+    """Mot de passe actuel d'un client déjà connecté (web et application, même compteur). Retourne (statut, attente_s),
+    statut ∈ {ok, faux, bride}. L'essai est compté avant la vérification (R-124) et rendu s'il réussit. Lève
+    LimiteIndisponible (503) sans avoir vérifié le secret."""
+    decision = consommer("mdp", client.pk, ESSAIS_MOT_DE_PASSE, FENETRE_MOT_DE_PASSE)
+    if not decision.autorise:
+        return "bride", decision.reessai_s
+    if not client.verifier_mot_de_passe(saisie):
+        return "faux", 0
+    liberer_reservation(decision.reservation)
+    return "ok", 0
+
 
 def authentifier(email, mot_de_passe, ip):
     """Retourne (client, motif). motif ∈ {ok, invalide, bride, non_verifie}. Temps de réponse égalisé."""
     email = normaliser_email(email)
     fenetre = _fenetre_connexion()
     maximum = settings.NEVARYS_CLIENT_CONNEXION_ECHECS_MAX
-    if limite_atteinte("connexion", email, maximum, fenetre) or limite_atteinte(
-        "connexion-ip", ip, maximum * 6, fenetre
-    ):
+    # R-124 : l'essai est compté AVANT la vérification, dans un seul lot verrouillé ; des requêtes parallèles ne
+    # dépassent jamais le maximum. Une réussite rend l'essai.
+    par_compte, par_adresse = consommer_lot(
+        [Demande("connexion", email, maximum, fenetre), Demande("connexion-ip", ip, maximum * 6, fenetre)]
+    )
+    if not (par_compte.autorise and par_adresse.autorise):
         return None, "bride"
     client = Client.objects.filter(email=email, supprime_le__isnull=True).first()
     if client is None:
@@ -680,10 +699,9 @@ def authentifier(email, mot_de_passe, ip):
     else:
         valide = client.verifier_mot_de_passe(mot_de_passe)
     if not valide:
-        compter("connexion", email, fenetre)
-        compter("connexion-ip", ip, fenetre)
         return None, "invalide"
     reinitialiser_limite("connexion", email)
+    liberer_reservation(par_adresse.reservation)
     if not client.verifie:
         return client, "non_verifie"
     return client, "ok"

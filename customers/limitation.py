@@ -57,7 +57,7 @@ def _reponse_quota(request, html, reessai_s):
     return _reponse(request, 429, html, "rate_limited", message, reessai_s)
 
 
-def _reponse_indisponible(request, html):
+def reponse_indisponible(request, html):
     return _reponse(request, 503, html, "limit_unavailable", MESSAGE_INDISPONIBLE, RETRY_INDISPONIBLE_S)
 
 
@@ -90,7 +90,7 @@ def verifier(request, operation, *, ip=True, jeton=False, metier=(), html=False)
             adresse = cle_adresse(request)
             if adresse is None:  # proxy attendu, en-tête absent ou invalide : aucune décision fiable
                 journal.warning("adresse client indéterminable ; opération=%s", operation)
-                return _reponse_indisponible(request, html)
+                return reponse_indisponible(request, html)
             demandes.append(comptes.Demande(f"{operation}:ip", adresse, reglage["ip"], fenetre))
         if jeton:
             brut = _jeton_brut(request)
@@ -107,7 +107,7 @@ def verifier(request, operation, *, ip=True, jeton=False, metier=(), html=False)
         decisions = comptes.consommer_lot(demandes)
     except (comptes.LimiteIndisponible, DatabaseError):
         journal.error("compteurs de limitation indisponibles ; opération=%s", operation)
-        return _reponse_indisponible(request, html)
+        return reponse_indisponible(request, html)
     for decision in decisions:
         if not decision.autorise:
             return _reponse_quota(request, html, decision.reessai_s)
