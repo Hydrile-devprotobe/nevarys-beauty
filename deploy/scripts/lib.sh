@@ -70,3 +70,49 @@ controles_fonctionnels() {
     controle_https "$workshop" /comptes/connexion/ 200 &&
     controle_https "$workshop" / 302
 }
+
+reglage() { # reglage VARIABLE : environnement, sinon compose.env (vide si absent)
+  local v="${!1:-}"
+  [[ -n "$v" ]] || v="$(valeur "$1" "$COMPOSE_ENV" 2>/dev/null || true)"
+  printf '%s' "$v"
+}
+
+destination() { # dossier local ou gs://… des sauvegardes hors VM
+  local d; d="$(reglage NEVARYS_SAUVEGARDE_DESTINATION)"
+  [[ -n "$d" ]] || echec "NEVARYS_SAUVEGARDE_DESTINATION non définie (compose.env)."
+  printf '%s' "$d"
+}
+
+# Chiffrement facultatif : NEVARYS_SAUVEGARDE_CLE_GPG désigne la clé PUBLIQUE ; la clé privée reste hors de la VM.
+# Affiche le nom du fichier à transmettre ; sans clé configurée, le fichier est rendu tel quel.
+chiffrer() {
+  local cle gpg_tmp
+  cle="$(reglage NEVARYS_SAUVEGARDE_CLE_GPG)"
+  [[ -n "$cle" ]] || { printf '%s\n' "$1"; return 0; }
+  # En cas d'échec, l'export en clair tout juste produit est effacé : on le refait, on ne le laisse pas traîner.
+  [[ -r "$cle" ]] || { rm -f "$1"; echec "clé publique de chiffrement illisible : $cle"; }
+  gpg_tmp="$(mktemp -d)"
+  gpg --homedir "$gpg_tmp" --batch --yes --quiet --trust-model always --recipient-file "$cle" \
+    --output "$1.gpg" --encrypt "$1" || { rm -rf "$gpg_tmp"; rm -f "$1" "$1.gpg"; echec "chiffrement impossible : $1"; }
+  rm -rf "$gpg_tmp"
+  rm -f "$1"
+  printf '%s\n' "$1.gpg"
+}
+
+# Déchiffre « $1.gpg » vers « $1 » avec la clé privée présentée par l'opérateur (NEVARYS_SAUVEGARDE_GNUPGHOME,
+# sinon le trousseau courant). Affiche le nom du fichier en clair.
+dechiffrer() {
+  [[ "$1" == *.gpg ]] || { printf '%s\n' "$1"; return 0; }
+  local clair="${1%.gpg}" maison="${NEVARYS_SAUVEGARDE_GNUPGHOME:-}"
+  gpg ${maison:+--homedir "$maison"} --quiet --yes --output "$clair" --decrypt "$1" ||
+    echec "déchiffrement impossible (clé privée absente ?) : $(basename "$1")"
+  printf '%s\n' "$clair"
+}
+
+transmettre() { # transmettre FICHIER... : vers la destination des sauvegardes (rétention gérée par l'appelant)
+  local d; d="$(destination)${SOUS_DOSSIER:-}"
+  case "$d" in
+    gs://*) gcloud storage cp --quiet "$@" "$d/" ;;
+    *) mkdir -p "$d"; cp "$@" "$d/" ;;
+  esac
+}

@@ -134,6 +134,8 @@ services:
       - log_min_duration_statement=500ms
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Journaux de transactions archivés : vide tant que l'archivage n'est pas activé (scripts/archivage-wal.sh).
+      - wal:/var/lib/postgresql/wal
     read_only: true
     tmpfs: ["/var/run/postgresql:size=8m", "/tmp:size=64m"]
     shm_size: 128m
@@ -162,6 +164,7 @@ networks:
 
 volumes:
   pgdata:        # base : sauvegardée chaque jour hors VM (deploy/scripts/sauvegarder.sh)
+  wal:           # journaux archivés (facultatif), expédiés hors VM par scripts/expedier-wal.sh
   caddy_data:    # certificats et clés ACME : à conserver
   caddy_config:
   medias:        # recette locale seulement

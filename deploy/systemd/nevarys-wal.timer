@@ -1,0 +1,10 @@
+[Unit]
+Description=NÉVARYS — expédition des journaux toutes les 5 min (à activer après archivage-wal.sh activer)
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

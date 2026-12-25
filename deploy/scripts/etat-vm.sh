@@ -14,6 +14,14 @@ echo "== Ressources"
 docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}' $(compose ps -q)
 echo "== Image"; image_courante
 echo "== Dernière sauvegarde"; cat "$NEVARYS_ETAT/derniere-sauvegarde" 2>/dev/null || echo "aucune"
+echo "== Archivage des journaux (restauration à un instant)"
+if [[ -f "$NEVARYS_ETAT/dernier-wal" ]]; then
+  age_wal=$(( $(date +%s) - $(stat -c %Y "$NEVARYS_ETAT/dernier-wal") ))
+  echo "dernière expédition : $(cat "$NEVARYS_ETAT/dernier-wal")"
+  (( age_wal <= 1800 )) || alerte "journaux PostgreSQL non expédiés depuis $((age_wal / 60)) min (timer nevarys-wal ?)"
+else
+  echo "désactivé"
+fi
 echo "== Métriques applicatives"
 metriques="$(compose exec -T web python -c "import urllib.request as u; print(u.urlopen(u.Request('http://127.0.0.1:8000/metriques', headers={'Host': 'localhost'}), timeout=5).read().decode())" | grep -v '^#' || true)"
 [[ -n "$metriques" ]] || alerte "métriques applicatives indisponibles (web injoignable ?)"

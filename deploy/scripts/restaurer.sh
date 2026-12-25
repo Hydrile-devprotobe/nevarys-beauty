@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Restauration d'un export PostgreSQL dans un environnement ISOLÉ, chronométrée.
 #
-#   restaurer.sh <fichier .dump | gs://…/nevarys-AAAAMMJJTHHMMSSZ.dump> [--image IMAGE]
+#   restaurer.sh <fichier .dump[.gpg] | gs://…/nevarys-AAAAMMJJTHHMMSSZ.dump[.gpg]> [--image IMAGE]
 #
 # L'environnement isolé (projet Compose « nevarys-restauration ») comprend une
 # base neuve sur un réseau interne sans accès extérieur, puis une vérification
@@ -27,6 +27,7 @@ done
 # Environnement neuf à chaque essai (nom unique) : jamais de restauration dans une base existante.
 PROJET="nevarys-restauration-$(date -u +%Y%m%d%H%M%S)"
 TRAVAIL="$(mktemp -d)"
+trap 'rm -rf "$TRAVAIL"' EXIT   # l'export y est déchiffré : jamais de copie en clair après le script
 debut=$(date +%s)
 etape() { journal "[$(( $(date +%s) - debut )) s] $*"; }
 
@@ -42,6 +43,10 @@ if [[ -f "$DUMP.json" ]]; then
   etape "export récupéré, empreinte conforme"
 else
   etape "export récupéré (sans manifeste : empreinte non vérifiée)"
+fi
+if [[ "$DUMP" == *.gpg ]]; then
+  DUMP="$(dechiffrer "$DUMP")"
+  etape "export déchiffré"
 fi
 
 # 2. Base isolée.

@@ -6,14 +6,14 @@
 source "$(dirname "$0")/lib.sh"
 
 SEUIL_H="${1:-26}"
-DESTINATION="${NEVARYS_SAUVEGARDE_DESTINATION:-$(valeur NEVARYS_SAUVEGARDE_DESTINATION "$COMPOSE_ENV" 2>/dev/null || true)}"
-[[ -n "$DESTINATION" ]] || echec "NEVARYS_SAUVEGARDE_DESTINATION non définie."
+DESTINATION="$(destination)"
 
 case "$DESTINATION" in
   gs://*)
-    derniere="$(gcloud storage ls -l "$DESTINATION/nevarys-*.dump" 2>/dev/null | awk '$2 ~ /T/ {print $2}' | sort | tail -1)" ;;
+    derniere="$(gcloud storage ls -l "$DESTINATION/nevarys-*.dump*" 2>/dev/null |
+      awk '$2 ~ /T/ && $NF !~ /\.json$/ {print $2}' | sort | tail -1)" ;;
   *)
-    fichier="$(ls -1t "$DESTINATION"/nevarys-*.dump 2>/dev/null | head -1 || true)"
+    fichier="$(ls -1t "$DESTINATION"/nevarys-*.dump "$DESTINATION"/nevarys-*.dump.gpg 2>/dev/null | head -1 || true)"
     derniere="${fichier:+$(date -u -d "@$(stat -c %Y "$fichier")" +%Y-%m-%dT%H:%M:%SZ)}" ;;
 esac
 [[ -n "$derniere" ]] || echec "aucune sauvegarde trouvée dans $DESTINATION"
