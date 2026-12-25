@@ -178,11 +178,10 @@ class ReservationTests(BaseComposition):
     def test_reaffectation_apres_succes_tardif_utilise_les_reservations(self):
         creer_compose("coffret-1", "CF-1", [(self.a, 2, False)])
         commande = self.commander(cs.LigneDemandee("CF-1", 1))
-        t = commande.tentatives.get()
-        paiements.initier(t)
-        # expiration simulée : réservation libérée puis succès tardif
+        t = paiements.initier(commande.tentatives.get())
+        # expiration simulée : réservation libérée puis succès tardif vérifié chez le prestataire
         cs.liberer_reservations(commande)
-        Commande.objects.filter(pk=commande.pk).update(statut_paiement="a_verifier", statut_logistique="bloquee")
+        prestataire_repond(t, "complete")
         commande.refresh_from_db()
         cs.reaffecter_stock(commande, creer_compte(email="d@nevarys.test", role=DIRECTION))
         commande.refresh_from_db()

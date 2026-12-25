@@ -88,10 +88,12 @@ def initier(tentative):
         journal.warning("initiation incertaine %s", tentative.reference_marchande)
         # Vérification immédiate par référence marchande (documentée chez Notch Pay).
         return verifier(TentativePaiement.objects.get(pk=tentative.pk), apres_incident=True)
-    TentativePaiement.objects.filter(pk=tentative.pk).update(
+    # E02-L : une confirmation a pu arriver pendant l'appel ; seule une tentative non réglée change de statut, et une
+    # réponse sans adresse de paiement (référence déjà créée) n'efface pas celle qui est connue.
+    TentativePaiement.objects.filter(pk=tentative.pk, statut__in=STATUTS_ACTIFS).update(
         statut=StatutTentative.EN_ATTENTE,
         reference_fournisseur=resultat.reference_fournisseur,
-        url_paiement=resultat.url_paiement,
+        **({"url_paiement": resultat.url_paiement} if resultat.url_paiement else {}),
     )
     return TentativePaiement.objects.get(pk=tentative.pk)
 
@@ -100,7 +102,9 @@ def initier(tentative):
 
 
 def verifier(tentative, apres_incident=False):
-    """Relit le statut chez le prestataire puis l'applique."""
+    """Relit le statut chez le prestataire puis l'applique.
+
+    La tentative retournée porte `statut_relu = True` seulement si un statut du prestataire a été appliqué."""
     adaptateur = fournisseur(tentative.fournisseur)
     try:
         statut = adaptateur.consulter(tentative)
@@ -114,15 +118,19 @@ def verifier(tentative, apres_incident=False):
         if tentative.statut in (StatutTentative.INDETERMINEE, StatutTentative.CREEE):
             if tentative.relances_initiation < 1:
                 # Rien n'existe sous cette référence : la recréer est sans risque de double débit
-                # (Notch Pay rejette une référence déjà utilisée par un 409).
-                TentativePaiement.objects.filter(pk=tentative.pk).update(
-                    relances_initiation=tentative.relances_initiation + 1, statut=StatutTentative.CREEE
-                )
-                return initier(TentativePaiement.objects.get(pk=tentative.pk))
-            _marquer_a_verifier(tentative.pk, _("Paiement introuvable chez le prestataire après relance."))
+                # (Notch Pay rejette une référence déjà utilisée par un 409). La relance est prise par un seul appelant.
+                prise = TentativePaiement.objects.filter(
+                    pk=tentative.pk, relances_initiation=tentative.relances_initiation, statut__in=STATUTS_ACTIFS
+                ).update(relances_initiation=tentative.relances_initiation + 1, statut=StatutTentative.CREEE)
+                if prise:
+                    return initier(TentativePaiement.objects.get(pk=tentative.pk))
+            else:
+                _marquer_a_verifier(tentative.pk, _("Paiement introuvable chez le prestataire après relance."))
         return TentativePaiement.objects.get(pk=tentative.pk)
     appliquer(tentative.pk, statut)
-    return TentativePaiement.objects.get(pk=tentative.pk)
+    relue = TentativePaiement.objects.get(pk=tentative.pk)
+    relue.statut_relu = True
+    return relue
 
 
 def _marquer_a_verifier(tentative_id, motif):
@@ -167,6 +175,7 @@ def appliquer(tentative_id, s):
             c.anomalie = _("Paiement incohérent : %(e)s.") % {"e": ", ".join(ecarts)}
             c.save()
             evenement(c, "paiement_incoherent", c.anomalie[:200])
+            journal.warning("paiement de la commande %s incohérent : préparation bloquée", c.reference)
             return "incoherent"
         t.statut, t.active = StatutTentative.REUSSIE, False
         t.save()
@@ -197,6 +206,7 @@ def appliquer(tentative_id, s):
         )
         c.save()
         evenement(c, "succes_tardif", _("Succès tardif après libération du stock"))
+        journal.warning("paiement de la commande %s reçu tardivement : préparation bloquée", c.reference)
         return "succes_tardif"
 
     if s.statut in TERMINAUX_IMPAYES:
@@ -226,6 +236,11 @@ def _clore_impaye(tentative_id, statut, motif=""):
     with transaction.atomic():
         t = TentativePaiement.objects.select_for_update().get(pk=tentative_id)
         c = Commande.objects.select_for_update().get(pk=t.commande_id)
+        if t.statut not in STATUTS_ACTIFS or c.statut_paiement not in (
+            StatutPaiement.EN_ATTENTE,
+            StatutPaiement.A_VERIFIER,
+        ):
+            return
         t.statut, t.active, t.erreur = VERS_TENTATIVE[statut], False, motif[:200]
         t.save()
         liberer_reservations(c)
@@ -247,7 +262,7 @@ def traiter_notification(nom_fournisseur, corps: bytes, entetes):
         return 403, "signature_invalide"
     try:
         notif = adaptateur.lire_notification(corps)
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, AttributeError):
         return 400, "illisible"
     tentative = None
     if notif.reference_marchande:
@@ -270,13 +285,18 @@ def traiter_notification(nom_fournisseur, corps: bytes, entetes):
                 donnees={"type": notif.type},
             )
     except IntegrityError:
-        return 200, "doublon"  # notification rejouée : déjà enregistrée
+        evenement_paiement = EvenementPaiement.objects.get(cle_dedup=f"{nom_fournisseur}:{notif.cle_dedup}"[:120])
+        # Traitée (ou orpheline) : rien à refaire. Enregistrée mais jamais traitée (panne, prestataire muet) : le
+        # renvoi la reprend ; `appliquer` est idempotent.
+        if evenement_paiement.traite_le or evenement_paiement.resultat == "orpheline":
+            return 200, "doublon"
+        tentative = evenement_paiement.tentative
     if tentative is None:
         EvenementPaiement.objects.filter(pk=evenement_paiement.pk).update(resultat="orpheline")
         return 200, "orpheline"
     tentative = verifier(tentative)  # statut relu auprès du prestataire, jamais pris du corps
     EvenementPaiement.objects.filter(pk=evenement_paiement.pk).update(
-        traite_le=timezone.now(), resultat=tentative.statut
+        traite_le=timezone.now() if getattr(tentative, "statut_relu", False) else None, resultat=tentative.statut
     )
     return 200, tentative.statut
 
@@ -376,6 +396,8 @@ def cloturer_non_paye(commande, acteur, motif):
     with transaction.atomic():
         t = TentativePaiement.objects.select_for_update().get(pk=t.pk)
         c = Commande.objects.select_for_update().get(pk=commande.pk)
+        if t.statut == StatutTentative.REUSSIE or c.paye_le:
+            raise ErreurDefinitive(_("Le paiement vient de changer d'état : clôture refusée, rechargez la page."))
         t.statut, t.active = StatutTentative.ANNULEE, False
         t.save()
         liberer_reservations(c)
@@ -430,6 +452,9 @@ def rembourser(commande, acteur, montant, motif, *, mode, moyen="", preuve=""):
     else:
         if not preuve.strip():
             raise ErreurDefinitive(_("La référence de la preuve est obligatoire."))
+        # La commande est verrouillée : un double envoi du formulaire trouve l'enregistrement du premier.
+        if commande.remboursements.filter(montant=montant, preuve=preuve[:200]).exists():
+            raise ErreurDefinitive(_("Ce remboursement est déjà enregistré avec cette preuve."))
         remboursement.statut = StatutRemboursement.EXECUTE
     remboursement.save()
     evenement(
@@ -458,7 +483,11 @@ def rembourser(commande, acteur, montant, motif, *, mode, moyen="", preuve=""):
     return remboursement
 
 
+@transaction.atomic
 def verifier_remboursement(remboursement, acteur, preuve=""):
+    remboursement = Remboursement.objects.select_for_update().get(pk=remboursement.pk)
+    if remboursement.statut not in (StatutRemboursement.DEMANDE, StatutRemboursement.EXECUTE):
+        raise ErreurDefinitive(_("Ce remboursement ne peut plus être marqué vérifié."))
     remboursement.statut = StatutRemboursement.VERIFIE
     remboursement.verifie_par, remboursement.verifie_le = acteur, timezone.now()
     if preuve:
@@ -497,6 +526,8 @@ def importer_versement(fichier_texte, nom_fournisseur, acteur):
         montants = [(int(ligne["montant"]), int(ligne["commission"])) for ligne in lignes]
     except ValueError as exc:
         raise ErreurDefinitive(_("Montants entiers attendus (XAF).")) from exc
+    if any(montant < 0 or commission < 0 or commission > montant for montant, commission in montants):
+        raise ErreurDefinitive(_("Montants négatifs ou commission supérieure au montant : relevé refusé."))
     brut, commissions = sum(m for m, _c in montants), sum(c for _m, c in montants)
     versement = Versement.objects.create(
         fournisseur=nom_fournisseur,

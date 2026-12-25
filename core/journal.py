@@ -25,6 +25,14 @@ def client_axes(username, ip_address, user_agent, path_info, request):
     return f"compte: {empreinte(username)}, origine: {empreinte(ip_address)}, chemin: {masquer(str(path_info))}"
 
 
+def correler_audit(sender, instance, **kwargs):
+    """Un événement d'audit créé pendant une demande porte le même identifiant que ses lignes de journal.
+
+    Branché par signal (`core.apps`) : le socle n'importe aucun domaine et les domaines n'ont rien à fournir."""
+    if instance._state.adding and requete_courante.get() != "-":
+        instance.details.setdefault("requete", requete_courante.get())
+
+
 class FiltreSansSecret(logging.Filter):
     def filter(self, record):
         # django.request journalise après les middlewares : l'identifiant est alors lu sur la demande elle-même.

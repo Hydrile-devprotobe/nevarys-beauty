@@ -567,6 +567,11 @@ def reaffecter_stock(commande, acteur):
         raise CommandeRefusee("canal", _("Commande issue d'une réservation : aucun paiement à réaffecter."))
     if commande.statut_paiement == StatutPaiement.PAYE:
         raise CommandeRefusee("etat", _("Commande déjà payée : rien à réaffecter."))
+    from payments.models import StatutTentative
+
+    if not commande.paye_le or not commande.tentatives.filter(statut=StatutTentative.REUSSIE).exists():
+        # La réaffectation honore un succès tardif : sans paiement vérifié, rien ne devient payé.
+        raise CommandeRefusee("etat", _("Aucun paiement vérifié : la commande ne peut pas être marquée payée."))
     # Seules les réservations libérées sont reprises ; une réservation encore active est déjà comptée.
     reservations = list(
         commande.reservations.select_for_update().filter(statut=StatutReservation.LIBEREE).order_by("variante_id")
