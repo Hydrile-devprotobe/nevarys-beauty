@@ -7,10 +7,11 @@ Ne corrige rien et n'écrit rien : hors transaction englobante, le contrôle s'e
 from dataclasses import dataclass
 
 from django.db import connection, transaction
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Count, F, OuterRef, Q, Subquery, Sum
+from django.db.models.functions import Coalesce
 
 from commissions import rapprochement
-from giftcards.models import CarteCadeau, StatutCarte, TypeMouvementCarte
+from giftcards.models import CarteCadeau, MouvementCarte, StatutCarte, TypeMouvementCarte
 from orders.models import Canal, Commande, StatutPaiement
 from payments.models import StatutRemboursement, StatutTentative, TentativePaiement
 from reservations.services import verifier_invariants
@@ -33,10 +34,22 @@ def _stock():
 def _paiements():
     # Une commande issue d'une réservation est réglée hors ligne : pas de tentative de paiement attendue.
     en_ligne = Commande.objects.exclude(canal=Canal.RESA)
+    # Réglée entièrement par carte cadeau : aucune tentative ; la preuve est le débit de la carte, du même montant.
+    debit = (
+        MouvementCarte.objects.filter(commande=OuterRef("pk"), type=TypeMouvementCarte.UTILISATION)
+        .values("commande")
+        .annotate(total=Sum("montant"))
+        .values("total")
+    )
     sans_preuve = (
         en_ligne.filter(statut_paiement=StatutPaiement.PAYE)
-        .annotate(reussies=Count("tentatives", filter=Q(tentatives__statut=StatutTentative.REUSSIE)))
-        .filter(Q(reussies=0) | Q(paye_le__isnull=True))
+        .annotate(
+            reussies=Count("tentatives", filter=Q(tentatives__statut=StatutTentative.REUSSIE)),
+            debit_carte=Coalesce(Subquery(debit), 0),
+        )
+        .filter(
+            Q(paye_le__isnull=True) | (Q(reussies=0) & ~Q(total=0, carte_cadeau__gt=0, debit_carte=-F("carte_cadeau")))
+        )
     )
     for reference in sans_preuve.values_list("reference", flat=True):
         yield Ecart("paye_sans_verification", reference, "payée sans tentative vérifiée")

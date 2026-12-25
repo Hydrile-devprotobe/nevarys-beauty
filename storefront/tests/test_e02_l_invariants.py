@@ -11,11 +11,12 @@ from django.test.utils import CaptureQueriesContext
 from accounts.tests.outils import creer_compte
 from catalog.models import Variante
 from giftcards import services as cartes
-from giftcards.models import CarteCadeau
+from giftcards.models import CarteCadeau, MouvementCarte
+from orders import services as commandes
 from orders.models import Commande, StatutPaiement
 from payments import services as paiements
 from payments.models import ModeRemboursement, Remboursement, StatutRemboursement, TentativePaiement
-from payments.tests.outils import catalogue, passer_commande, prestataire_repond
+from payments.tests.outils import catalogue, coordonnees, passer_commande, prestataire_repond
 from storefront import invariants
 
 
@@ -41,6 +42,28 @@ class InvariantsTests(TestCase):
         sortie = io.StringIO()
         call_command("nevarys_controle_invariants", stdout=sortie)
         self.assertIn("écarts : 0", sortie.getvalue())
+
+    def commande_reglee_par_carte(self):
+        _carte, code = cartes.offrir(50000, self.direction, "Carte fictive")
+        return commandes.creer_commande(
+            self.marche,
+            [commandes.LigneDemandee("SERUM-30", 1)],
+            coordonnees("+237699000002"),
+            "mtn",
+            "web",
+            fournisseur="simule",
+            code_carte=code,
+        )
+
+    def test_commande_entierement_reglee_par_carte_sans_ecart(self):
+        commande = self.commande_reglee_par_carte()
+        self.assertEqual((commande.total, commande.statut_paiement, commande.tentatives.count()), (0, "paye", 0))
+        self.assertEqual(invariants.controler(), [])
+
+    def test_reglement_par_carte_sans_debit_correspondant_signale(self):
+        commande = self.commande_reglee_par_carte()
+        MouvementCarte.objects.filter(commande=commande).update(commande=None)
+        self.assertEqual(self.codes(), ["paye_sans_verification"])
 
     def test_stock_reserve_incoherent(self):
         Variante.objects.filter(pk=self.variante.pk).update(stock_reserve=F("stock_reserve") + 1)
