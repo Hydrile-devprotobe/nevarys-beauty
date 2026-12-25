@@ -559,3 +559,5 @@ DEC-447  E02 P03 (25/12/2026) : le propriétaire autorise l'exécution continue 
 DEC-448  E02 P03 : aucun push, ni PR, fusion, tag, déploiement ou dépense (prompt master §01). Commits locaux ; points de reprise remis par bundle. Dérogation de facturation GitHub : contrôles locaux équivalents, jamais de CI distante annoncée verte.
 DEC-449  E02 P03 : « arbitrages restants recommandés approuvés » est lu comme visant les recommandations restantes de la partie 02. Il n'autorise ni bascule d'image de production, ni activation de thème, ni migration, ni seuil métier nouveau : chacun reste un arbitrage distinct.
 DEC-450  E02 P03 : grilles originales inchangées ; 96 sous-critères figés avant implémentation (docs/e02/partie03_v01/grilles/GEL.csv). Coefficient 1, 0,5 ou 0 ; aucune renormalisation.
+DEC-451  E02 P03 : les quatre sous-critères exigeant des budgets 24/24 (K-15, N-09, O-13, P-14) sont notés 0,5 à cause de R-157, bien que le script annonce 24/24 ; l'autre lecture et ses notes sont publiées à côté, non retenues.
+DEC-452  E02 P03 : pas de correctif de polices après la recette sans cause établie ; aucun changement au Design System.

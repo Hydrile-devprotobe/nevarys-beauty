@@ -164,3 +164,4 @@ B-36  LEVÉ V02  Second facteur obligatoire pour les affiliés actifs (DEC-414).
 B-37  NOUVEAU V02  Essais sur appareils physiques impossibles ici (R-116) : protocole prêt, docs/e02/partie01_v02/PROTOCOLE_PASSKEYS_APPAREILS.md.
 B-38  NOUVEAU V02  Migration affiliation/0004 (additive) appliquée aux seules bases de test : autorisation requise avant toute autre application.
 B-39  NOUVEAU V02  CI GitHub Actions : depuis le 2026-12-23 les tâches ne démarrent plus (paiement échoué ou plafond de dépenses du compte). Aucune CI sur les commits V02 ; contrôles rejoués en local seulement. Décision et action du propriétaire.
+B-40  NOUVEAU P03  Intervalles amont des versions OpenSSL touchées non établis (R-125) : l'ajout à la session du dépôt public d'avis a été refusé par le contrôle des permissions, et n'a pas été contourné.

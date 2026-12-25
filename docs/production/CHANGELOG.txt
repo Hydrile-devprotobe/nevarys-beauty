@@ -232,3 +232,10 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   + scripts/e02/controles_navigateur.sh ; scripts/e02/licences.py ; docs/e02/partie03_v01/N/
   + scripts/e02/controles_locaux.sh : équivalent local des cinq travaux de la CI (workflow : un commentaire seul)
   = Aucune migration, aucune dépendance, aucun style ni police modifié, aucun déploiement.
+
+2026-12-25 — LOT E02, partie 03, phase O (recette, notation, livraison), local, non poussé
+  ~ Plus d'identifiant de requête sur les fichiers statiques (budget des polices de B01 rétabli)
+  ~ controles_navigateur.sh remet en place le jeu de données local ; test des adresses publiques hors node_modules
+  + core/tests/test_workflows.py ; docs/e02/partie03_v01/O/ (rapport de recette, matrice FORTRESS)
+  = Constaté, non corrigé : polices en double en thème Quiet (R-157) ; 316/323 zones au-dessus du seuil.
+  = Aucune migration, aucune dépendance, aucun style ni police modifié, aucun déploiement.

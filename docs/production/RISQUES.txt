@@ -436,3 +436,4 @@ R-156 NOUVEAU P03-M  Alertes écrites dans le journal système sans collecte ni 
 R-106 MESURÉ P03-N  8 processus, 25 000 identités : connues 1 958 op/s (p95 6 ms), créations 284 op/s (p95 58 ms), budget exact, aucune indisponibilité. Sérialisation des créations inchangée.
 R-115 MIS À JOUR P03-N  File de messages découplée : 14 paires réciproques tardives restent, figées par test.
 R-145 / R-147 PARTIEL P03-N  scripts/e02/controles_navigateur.sh --mobile rejoue les quatre contrôles en local ; toujours absents de la CI (accord à donner).
+R-157 NOUVEAU P03-O  Thème Quiet (étude, hors production) : police Manrope complète parfois chargée en plus du sous-ensemble, 62 Ko pour 60 sur /boutique/ (2 à 10 chargements sur 100 à processeur ×4 ; 0/60 au thème par défaut). Présent dans les mesures de la partie 02 ; cause non établie ; budgets.js retient le premier passage pour le poids et ne le signale pas. OUVERT.

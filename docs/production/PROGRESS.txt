@@ -244,3 +244,5 @@ LOT E02 PARTIE 02 V02 C06 (2026-12-24) : 24/24 écrans dans tous les budgets san
 LOT E02 PARTIE 02 V02 C07 (2026-12-25) : recette locale complète sur 17bca2f (1 984 tests, 0 échec, 1 ignoré, couverture 93 % ; contrats et droits identiques à V01 ; 24/24 budgets ; mobile 39/39 ×4), quatre défauts corrigés, CI GitHub bloquée (facturation), B01 première visite à valider.
 
 LOT E02 PARTIE 02 V02 C08 (2026-12-25) : contre-audit (deux défauts corrigés, preuves de temps et de catalogue ajoutées à la chaîne) ; chaîne rejouée sur le commit final ; note, preuves et livrables dans l'archive ; STOP en attente de validation.
+
+LOT E02 PARTIE 03 V01 (2026-12-25) : phases K à O exécutées en local, rien envoyé. Partie 03 notée 80,5/100, sous le seuil de 85 (unités N 83,5 et O 84) ; note E02 non calculée ; GO technique non, production NO-GO ; CI distante non exécutée (B-39). Arbitrages en attente. LOT E03 non commencé ; STOP en attente de la validation du propriétaire.
