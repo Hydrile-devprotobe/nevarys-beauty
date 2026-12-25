@@ -326,7 +326,7 @@
   let file = Promise.resolve(), ecritures = 0, echec = false;
   const panier = (adresse, options) => {
     const tour = file.then(async () => recevoirPanier(await demander(adresse, options)));
-    if (options) ecritures += 1;
+    if (options) { if (!ecritures) echec = false; ecritures += 1; } // un échec ne vaut que pour la série en cours
     file = tour.catch(() => { if (options) echec = true; }).then(() => { if (options) ecritures -= 1; });
     return tour;
   };

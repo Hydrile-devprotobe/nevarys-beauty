@@ -43,5 +43,20 @@ const LENT = { offline: false, latency: 800, downloadThroughput: -1, uploadThrou
   await t.waitForURL('**/panier/', { timeout: 15000 }); await dormir(1500);
   const final = await t.$$eval('main .nb-ligne output', (xs) => xs.map((x) => +x.textContent)); const voulu = base.map((v, i) => (i ? v : v + 1));
   verdict(String(final) === String(voulu) && essais === 2 && new URL(t.url()).pathname === '/panier/', `panier, envoi coupé : serveur ${final} (attendu ${voulu}), tentatives ${essais}, page ${new URL(t.url()).pathname}`);
+  // Panier : après un échec dont le repli n'a pas quitté la page (ici 204 ; de même au retour arrière depuis le cache), le
+  // lien cliqué pendant un envoi ultérieur réussi doit encore être suivi.
+  const c5 = await nav.newContext({ viewport: { width: 390, height: 844 }, storageState: await etat(nav, 'panier') }); const u = await c5.newPage();
+  await u.goto(`${BEAUTY}/boutique/`); await u.locator('[data-nb="sac"]:visible').first().click(); await u.locator('#nb-sac[open] .nb-ligne').first().waitFor();
+  let appels = 0;
+  await u.route('**/panier/modifier/', async (x) => {
+    appels += 1;
+    if (appels === 1) return x.abort();
+    if (appels === 2) return x.fulfill({ status: 204, body: '' });
+    await dormir(1500); return x.continue();
+  });
+  await u.locator('#nb-sac .nb-ligne').first().locator('button[value=plus]').click(); await dormir(800);
+  await u.locator('#nb-sac .nb-ligne').nth(1).locator('button[value=plus]').click(); await u.locator('#nb-sac a.nb-sac__valider').click();
+  const suivi = await u.waitForURL('**/commande/**', { timeout: 6000 }).then(() => true, () => false);
+  verdict(appels === 3 && suivi, `panier, après un échec sans rechargement : lien ${suivi ? 'suivi' : 'ignoré'} (attendu suivi), envois ${appels}`);
   await nav.close(); console.log(`${pertes} perte(s) de geste`); process.exit(pertes ? 1 : 0);
 })();
