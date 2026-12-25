@@ -15,7 +15,9 @@ if [[ "$(sql <<<"SHOW archive_mode")" != on ]]; then
   exit 0
 fi
 if [[ "$(sql <<<"SELECT last_failed_time IS NOT NULL AND (last_archived_time IS NULL OR last_failed_time > last_archived_time) FROM pg_stat_archiver")" == t ]]; then
-  alerte "archivage des journaux PostgreSQL en échec (pg_stat_archiver)"
+  alerte archivage "archivage des journaux PostgreSQL en échec (pg_stat_archiver)" critique
+else
+  resoudre archivage
 fi
 
 nombre=0
@@ -30,3 +32,4 @@ done
 mkdir -p "$NEVARYS_ETAT"
 date -u +%Y-%m-%dT%H:%M:%SZ > "$NEVARYS_ETAT/dernier-wal"
 journal "journaux expédiés : $nombre"
+resoudre service-nevarys-wal

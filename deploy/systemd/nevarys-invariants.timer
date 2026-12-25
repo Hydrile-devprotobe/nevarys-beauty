@@ -1,0 +1,9 @@
+[Unit]
+Description=NÉVARYS — contrôle des invariants financiers toutes les heures
+
+[Timer]
+OnCalendar=*:23
+Persistent=true
+
+[Install]
+WantedBy=timers.target

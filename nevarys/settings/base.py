@@ -287,7 +287,12 @@ EMAIL_TIMEOUT = 10
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "formatters": {"ligne": {"format": "%(asctime)s %(levelname)s [%(id_requete)s] %(name)s %(message)s"}},
+    "formatters": {
+        "ligne": {
+            "class": "core.journal.FormateurUTC",
+            "format": "%(asctime)s %(levelname)s [%(id_requete)s] %(name)s %(message)s",
+        }
+    },
     "filters": {"sans_secret": {"()": "core.journal.FiltreSansSecret"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "ligne", "filters": ["sans_secret"]}},
     "root": {"handlers": ["console"], "level": "INFO"},

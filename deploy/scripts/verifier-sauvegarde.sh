@@ -22,3 +22,4 @@ if (( age_h >= SEUIL_H )); then
   echec "dernière sauvegarde du $derniere : ${age_h} h (seuil ${SEUIL_H} h). Lancer sauvegarder.sh et vérifier le timer."
 fi
 journal "dernière sauvegarde du $derniere (${age_h} h) : conforme"
+resoudre service-nevarys-verif-sauvegarde

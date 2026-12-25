@@ -57,3 +57,4 @@ fi
 find "$NEVARYS_SAUVEGARDES" -maxdepth 1 \( -name 'nevarys-*.dump*' -o -name 'nevarys-medias-*' \) -mtime +2 -delete
 date -u +%Y-%m-%dT%H:%M:%SZ > "$NEVARYS_ETAT/derniere-sauvegarde"
 journal "sauvegarde $nom ($(stat -c %s "$fichier") octets, sha256 ${empreinte:0:12}…) envoyée vers $DESTINATION en $(( $(date +%s) - debut )) s"
+resoudre service-nevarys-sauvegarde

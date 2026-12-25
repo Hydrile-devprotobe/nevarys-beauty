@@ -5,8 +5,11 @@
 les mêmes motifs que le journal d'accès Gunicorn.
 """
 
+import json
 import logging
+import time
 from contextvars import ContextVar
+from datetime import UTC, datetime
 
 from django.utils.crypto import salted_hmac
 
@@ -31,6 +34,32 @@ def correler_audit(sender, instance, **kwargs):
     Branché par signal (`core.apps`) : le socle n'importe aucun domaine et les domaines n'ont rien à fournir."""
     if instance._state.adding and requete_courante.get() != "-":
         instance.details.setdefault("requete", requete_courante.get())
+
+
+def evenement(type_, gravite="elevee", **details):
+    """Événement de sécurité ou de finance : une ligne JSON en UTC, corrélée à la requête, comptée par le
+    contrôle d’état de la VM. `details` : compteurs, codes ou pseudonymes (`empreinte`), aucune donnée personnelle."""
+    ligne = {
+        "ts": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "evenement": type_,
+        "gravite": gravite,
+        "requete": requete_courante.get(),
+        **details,
+    }
+    logging.getLogger("nevarys.evenement").warning(json.dumps(ligne, ensure_ascii=False))
+
+
+def compte_verrouille(sender, request=None, username=None, ip_address=None, **kwargs):
+    """Signal django-axes : compte d'équipe temporairement verrouillé."""
+    evenement("auth.verrouillage", compte=empreinte(username), origine=empreinte(ip_address))
+
+
+class FormateurUTC(logging.Formatter):
+    """Horodatage ISO 8601 en UTC (Django place le processus sur l'heure de Douala)."""
+
+    converter = time.gmtime
+    default_time_format = "%Y-%m-%dT%H:%M:%S"
+    default_msec_format = "%s.%03dZ"
 
 
 class FiltreSansSecret(logging.Filter):

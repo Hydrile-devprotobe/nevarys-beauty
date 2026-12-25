@@ -13,7 +13,22 @@ RELEASES="${NEVARYS_CONFIG}/releases"
 export NEVARYS_CONFIG NEVARYS_ETAT NEVARYS_PROJET
 
 journal() { printf '%s [nevarys] %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >&2; }
-alerte() { journal "ALERTE : $*"; command -v logger >/dev/null && logger -p user.crit -t nevarys-alerte "$*" || true; }
+# alerte CLE MESSAGE [info|elevee|critique] : journal système, puis distributeur (un envoi par alerte ouverte, reprise,
+# rappel, résolution). « resoudre CLE » quand la condition a disparu. Jamais bloquant pour le script appelant.
+distribuer() {
+  local v
+  for v in COMMANDE DESTINATAIRE ESCALADE RENOTIFIER_MIN; do
+    local "NEVARYS_ALERTE_$v=$(reglage "NEVARYS_ALERTE_$v")"
+    export "NEVARYS_ALERTE_$v"
+  done
+  python3 -I "$DEPLOY_DIR/scripts/alertes.py" "$@" >&2 || journal "distributeur d'alertes en échec"
+}
+alerte() {
+  journal "ALERTE : $2"
+  command -v logger >/dev/null && logger -p user.crit -t nevarys-alerte "$2" || true
+  distribuer signaler "$1" "${3:-elevee}" "$2"
+}
+resoudre() { distribuer resoudre "$1"; }
 echec() { journal "ÉCHEC : $*"; command -v logger >/dev/null && logger -p user.err -t nevarys "$*" || true; exit 1; }
 
 compose() {

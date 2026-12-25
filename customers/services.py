@@ -23,7 +23,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
 
-from core.journal import empreinte
+from core.journal import empreinte, evenement
 from operations.models import AuditEvent, journaliser
 from operations.outbox import mettre_en_file
 from orders.models import Commande
@@ -701,6 +701,7 @@ def authentifier(email, mot_de_passe, ip):
         [Demande("connexion", email, maximum, fenetre), Demande("connexion-ip", ip, maximum * 6, fenetre)]
     )
     if not (par_compte.autorise and par_adresse.autorise):
+        evenement("auth.blocage_client", compte=empreinte(email), origine=empreinte(ip))
         return None, "bride"
     client = Client.objects.filter(email=email, supprime_le__isnull=True).first()
     if client is None:

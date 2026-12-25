@@ -1,0 +1,10 @@
+[Unit]
+Description=NÉVARYS — contrôle des invariants financiers (lecture seule)
+After=docker.service
+OnFailure=nevarys-alerte@%n.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/nevarys/compose.env
+ExecStart=/opt/nevarys/deploy/scripts/tache-financiere.sh invariants
+Nice=10

@@ -2,6 +2,7 @@
 
 from django.core.management.base import BaseCommand
 
+from core.journal import evenement
 from storefront import invariants
 
 
@@ -14,4 +15,5 @@ class Command(BaseCommand):
             self.stdout.write(f"{e.code} {e.reference} — {e.detail}")
         self.stdout.write(f"écarts : {len(ecarts)}")
         if ecarts:
+            evenement("finance.invariants", "critique", nombre=len(ecarts), codes=sorted({e.code for e in ecarts}))
             raise SystemExit(1)

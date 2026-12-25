@@ -26,3 +26,4 @@ if [[ "$DESTINATION" != gs://* ]]; then
 fi
 find "$NEVARYS_SAUVEGARDES" -maxdepth 1 -name 'nevarys-base-*' -mtime +2 -delete
 journal "sauvegarde de base $(basename "$fichier") ($(stat -c %s "$fichier") octets) en $(( $(date +%s) - debut )) s"
+resoudre service-nevarys-base
