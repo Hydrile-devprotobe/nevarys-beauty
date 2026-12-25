@@ -64,6 +64,8 @@ def _jeton_porteur(request):
 
 
 def _lire(corps):
+    if not isinstance(corps, dict):  # JSON valide mais pas un objet : 422, jamais une erreur serveur
+        raise ValueError
     customer = corps.get("customer") or {}
     lignes = corps.get("lines")
     if not isinstance(lignes, list) or not isinstance(customer, dict):
