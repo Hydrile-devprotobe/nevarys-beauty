@@ -1,0 +1,6 @@
+Commit 1c224447d1f82d5df3ec49031f5fa1b0812c0a9b, 2026-12-25 18:08 UTC, local : image localhost/nevarys:v2final construite depuis ce commit (script de contrôle versionné au commit suivant)
+$ docker export d'un conteneur de l'image | tar -x ; python3 -I scripts/e02/vulnerabilites/atteignabilite_libstdcxx.py <racine extraite>
+binaires ELF examinés : 791
+CVE-2026-95619, important « operator new » aligné : aucun
+CVE-2026-102010, mentionnant __gnu_pbds : aucun
+rc=0
