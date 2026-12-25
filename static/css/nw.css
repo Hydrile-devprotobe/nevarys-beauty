@@ -75,6 +75,7 @@ body.nw{--nv-lat:272px;--titre:var(--nv-font-accent-serif);--r-l:14px;--filet:li
 .nw .tableau th{padding-block:10px;border-bottom:0;background:var(--nv-table-header-bg);color:var(--nv-text-secondary);font-size:.8125rem;font-weight:600;letter-spacing:0;text-transform:none}
 .nw .tableau tbody tr:nth-child(even){background:none}
 .nw .tableau td{height:var(--nv-density-pro-row);padding-block:4px}
+@media (max-width:719px){.nw .tableau.empilable td{height:auto;min-height:var(--nv-density-pro-row);align-content:start}}
 .nw[data-nv-densite="quotidien"] .tableau td{height:var(--nv-density-daily-row)}
 .nw[data-nv-densite="expert"] :is(.tableau,.nv-table){font-size:.875rem}
 .nw[data-nv-densite="expert"] .tableau :is(th,td){height:var(--nv-density-expert-row);padding-block:2px}

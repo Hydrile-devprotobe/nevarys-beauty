@@ -14,15 +14,22 @@
     b.setAttribute("aria-pressed", String(quiet));
   };
   b.hidden = false; poser(etat());
-  let file = Promise.resolve(); // un envoi à la fois : le dernier choix est toujours le dernier enregistré
-  b.addEventListener("click", () => {
+  // Chaque choix part aussitôt (keepalive : il survit à la page quittée) et annule le précédent : aucune réponse plus
+  // ancienne ne peut reposer son témoin après lui. En cas d'échec, l'affichage revient au dernier choix enregistré.
+  let envoi = null, enregistre = etat();
+  b.addEventListener("click", async () => {
     const voulu = !etat(), corps = new FormData();
     corps.set("csrfmiddlewaretoken", b.dataset.jeton);
     corps.set("theme", voulu ? "quiet" : "imperial");
     poser(voulu);
-    file = file.then(async () => {
-      const r = await fetch(b.dataset.nvEtude, { method: "POST", body: corps, credentials: "same-origin", keepalive: true });
+    envoi?.abort();
+    const controle = (envoi = new AbortController());
+    try {
+      const r = await fetch(b.dataset.nvEtude, { method: "POST", body: corps, credentials: "same-origin", keepalive: true, signal: controle.signal });
       if (!r.ok) throw new Error(String(r.status));
-    }).catch(() => poser(!voulu)); // choix non enregistré : l'affichage revient à l'état réel
+      enregistre = voulu;
+    } catch {
+      if (!controle.signal.aborted) poser(enregistre);
+    }
   });
 })();

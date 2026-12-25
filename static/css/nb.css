@@ -394,6 +394,8 @@ body.nb{background:radial-gradient(300px 220px at 100% 150px,var(--nv-halo-rose)
 @media (prefers-reduced-transparency:reduce),(forced-colors:active){
 .nb :is(.nb-panneau,.nb-pilule,.nb-carte,.nb-nav,.nb-fenetre,.carte,.recap){background:var(--nv-surface-raised)}
 }
+/* Barre d'achat fixe (demande de réservation, carte cadeau) : la navigation reste dans la page au lieu de la recouvrir. */
+@media (max-width:1023px){.nb:has(.barre-achat) .nb-nav{position:static}.nb:has(.barre-achat) .nb-pied{padding-bottom:112px}}
 @media print{
 .nb-nav,.nb-entete,.nb-pied{display:none}
 }

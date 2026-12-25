@@ -11,10 +11,13 @@ const { BEAUTY, etat } = require('./session.js');
   r.depart = await fond(); const b = p.locator('[data-nv-etude]'); await b.focus(); await p.keyboard.press('Enter');
   r.quiet = await fond(); r.annonce = await b.getAttribute('aria-pressed'); await p.keyboard.press('Enter'); r.retour = await fond();
   r.saisie = await champ.inputValue(); r.rechargements = chargements - avant;
-  const enregistres = (n) => { let vus = 0; return p.waitForResponse((x) => x.url().endsWith('/affichage/theme/') && (vus += 1) === n); };
-  await p.reload(); await p.route('**/affichage/theme/', async (x) => { if (/quiet/.test(x.request().postData())) await p.waitForTimeout(600); await x.continue(); });
-  await Promise.all([enregistres(2), b.click().then(() => b.click())]); await p.reload(); r.dernier_choix = await fond(); await p.unroute('**/affichage/theme/');
-  await Promise.all([enregistres(1), b.click()]); await p.reload(); r.apres_rechargement = await fond(); r.identique = r.depart === r.retour;
+  // On ne recharge qu'une fois les envois du thème terminés ou annulés : sinon le rendu dépend de la vitesse du serveur.
+  let ouverts = 0; const duTheme = (x) => x.url().endsWith('/affichage/theme/'); p.on('request', (x) => { if (duTheme(x)) ouverts += 1; });
+  for (const fin of ['requestfinished', 'requestfailed']) p.on(fin, (x) => { if (duTheme(x)) ouverts -= 1; });
+  const enregistre = async () => { do { await p.waitForTimeout(50); } while (ouverts > 0); };
+  await enregistre(); await p.reload(); await p.route('**/affichage/theme/', async (x) => { if (/quiet/.test(x.request().postData())) await p.waitForTimeout(600); await x.continue().catch(() => {}); });
+  await b.click(); await b.click(); await enregistre(); await p.reload(); r.dernier_choix = await fond(); await p.unroute('**/affichage/theme/');
+  await b.click(); await enregistre(); await p.reload(); r.apres_rechargement = await fond(); r.identique = r.depart === r.retour;
   await p.goto(`${BEAUTY}/composants/`); const cdp = await ctx.newCDPSession(p);
   const verre = () => p.evaluate(() => { const s = getComputedStyle(document.querySelector('.nv-matiere--verre')); return `${s.backgroundColor} flou=${s.backdropFilter}`; });
   r.verre = await verre();

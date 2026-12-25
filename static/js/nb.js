@@ -323,10 +323,11 @@
     dire($(".messages", sac)?.textContent.trim() || libelle);
   };
   // Un geste à la fois : le contenu affiché est toujours celui de la dernière réponse du serveur.
-  let file = Promise.resolve();
+  let file = Promise.resolve(), ecritures = 0, echec = false;
   const panier = (adresse, options) => {
     const tour = file.then(async () => recevoirPanier(await demander(adresse, options)));
-    file = tour.catch(() => {});
+    if (options) ecritures += 1;
+    file = tour.catch(() => { if (options) echec = true; }).then(() => { if (options) ecritures -= 1; });
     return tour;
   };
   const envoyer = (f, bouton) => {
@@ -377,5 +378,14 @@
     if (!d || !d.nbOuvrir) return;
     e.preventDefault();
     d.nbOuvrir(lien);
+  });
+  // Quitter la page pendant qu'un geste du panier attend le perdrait (réseau lent) : le lien n'est suivi qu'une fois la
+  // file vidée, huit secondes au plus. Après un échec, l'envoi ordinaire de secours a déjà pris la main.
+  document.addEventListener("click", (e) => {
+    const lien = e.target.closest && e.target.closest("a[href]");
+    if (!ecritures || !lien || e.defaultPrevented || !simple(e) || lien.target === "_blank" || lien.getAttribute("href")[0] === "#") return;
+    e.preventDefault();
+    lien.setAttribute("aria-busy", "true");
+    Promise.race([file, new Promise((ok) => setTimeout(ok, 8000))]).then(() => { if (!echec) location.assign(lien.href); });
   });
 })();
