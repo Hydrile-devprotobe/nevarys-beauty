@@ -126,8 +126,8 @@ class MotDePasseEquipeBorneTests(TestCase):
             actuel = nouveau
 
 
-    """Codes de secours : django-otp ne temporise et ne refuse le rejeu que sur une ligne verrouillée."""
-    """Régénération des codes de secours : django-otp temporise et refuse le rejeu seulement sur une ligne verrouillée."""
+class CodeTotpConcurrentTests(TransactionTestCase):
+    """Codes de secours : django-otp temporise et refuse le rejeu seulement sur une ligne verrouillée."""
 
     def setUp(self):
         self.user = creer_compte(email="d@example.com", role=DIRECTION)
