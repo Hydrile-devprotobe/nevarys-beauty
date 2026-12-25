@@ -30,11 +30,13 @@ else
   resoudre wal-retard
 fi
 echo "== Événements et erreurs des 6 dernières minutes"
-journaux="$(compose logs --no-log-prefix --since 6m web taches 2>/dev/null || true)"
+journaux_lus=oui
+journaux="$(compose logs --no-log-prefix --since 6m web taches 2>/dev/null)" || journaux_lus=non
 compter() { grep -c -- "$1" <<<"$journaux" || true; }
 seuil() { local v; v="$(reglage "$1")"; echo "${v:-$2}"; }
 # surveiller CLE NOMBRE SEUIL MESSAGE : alerte au seuil, résolution quand la fenêtre redevient calme.
 surveiller() {
+  [[ "$journaux_lus" == oui ]] || return 0
   echo "$1=$2"
   if (( $2 >= $3 )); then alerte "$1" "$2 $4 en 6 min"; else resoudre "$1"; fi
 }
@@ -47,13 +49,16 @@ if [[ -n "$metriques" ]]; then resoudre metriques
 else alerte metriques "métriques applicatives indisponibles (web injoignable ?)" critique; fi
 echo "$metriques"
 mesure() { awk -v cle="$1" '$1 == cle {print $2}' <<<"$metriques" | head -1; }
-age_message="$(mesure nevarys_messages_attente_age_secondes)"
-if (( ${age_message:-0} <= 900 )); then resoudre messages-attente
-else alerte messages-attente "message en attente depuis ${age_message} s (SMTP ?)"; fi
-if [[ "$(mesure 'nevarys_messages{statut="echec"}')" =~ ^(0|)$ ]]; then resoudre messages-echec
-else alerte messages-echec "messages en échec définitif : $(mesure 'nevarys_messages{statut="echec"}')"; fi
-if [[ "$(mesure 'nevarys_commandes{paiement="a_verifier"}')" =~ ^(0|)$ ]]; then resoudre paiements-a-verifier
-else alerte paiements-a-verifier "paiements à vérifier : $(mesure 'nevarys_commandes{paiement="a_verifier"}')"; fi
+# Sans métriques, on ne sait rien : les alertes qui en dépendent restent dans leur état.
+if [[ -n "$metriques" ]]; then
+  age_message="$(mesure nevarys_messages_attente_age_secondes)"
+  if (( ${age_message:-0} <= 900 )); then resoudre messages-attente
+  else alerte messages-attente "message en attente depuis ${age_message} s (SMTP ?)"; fi
+  if [[ "$(mesure 'nevarys_messages{statut="echec"}')" =~ ^(0|)$ ]]; then resoudre messages-echec
+  else alerte messages-echec "messages en échec définitif : $(mesure 'nevarys_messages{statut="echec"}')"; fi
+  if [[ "$(mesure 'nevarys_commandes{paiement="a_verifier"}')" =~ ^(0|)$ ]]; then resoudre paiements-a-verifier
+  else alerte paiements-a-verifier "paiements à vérifier : $(mesure 'nevarys_commandes{paiement="a_verifier"}')"; fi
+fi
 compose ps --format '{{.Service}} {{.Health}}' | while read -r service sante; do
   if [[ "$sante" == unhealthy ]]; then alerte "conteneur-$service" "conteneur $service en échec de healthcheck" critique
   else resoudre "conteneur-$service"; fi
