@@ -5,6 +5,7 @@ Chaque essai retient toutes les requêtes entre le contrôle et l'écriture : sa
 contrôle ; avec verrou, la première avance seule et les autres attendent leur tour.
 """
 
+import json
 import re
 import threading
 from unittest.mock import patch
@@ -17,6 +18,10 @@ from boxes import services as bs
 from boxes.models import Abonnement, Echeance, StatutAbonnement
 from boxes.tests.test_abonnements import BaseBox
 from catalog.models import Variante
+from customers import services as comptes
+from customers.tests.test_comptes import inscrit
+from giftcards import services as cartes
+from giftcards.models import Denomination
 from orders import apres_vente as av
 from orders import services as commandes
 from orders.models import Commande, DemandeSAV, StatutLogistique, TypeSAV
@@ -175,3 +180,89 @@ class ApresVenteSimultaneTests(TransactionTestCase):
         resultats, erreurs = self._deposer(lambda c: av.deposer_retour(c, TypeSAV.RETOUR, choix))
         self.assertEqual(erreurs, [])
         self.assertEqual(DemandeSAV.objects.filter(type=TypeSAV.RETOUR).count(), 1, resultats)
+
+
+class CarteCadeauSimultaneeTests(TransactionTestCase):
+    """Double envoi d'un achat de carte cadeau : une seule commande payable."""
+
+    def setUp(self):
+        catalogue()
+        Denomination.objects.get_or_create(montant=10000, defaults={"actif": True})
+        _nav, self.client_obj = inscrit()
+        self.jeton = comptes.creer_jeton(self.client_obj)
+
+    def acheter(self, cle=None, **champs):
+        corps = {"amount": 10000, "operator": "mtn", "phone": "699000000", "acceptedTerms": True, **champs}
+        entetes = {"HTTP_AUTHORIZATION": f"Bearer {self.jeton}"}
+        if cle:
+            entetes["HTTP_IDEMPOTENCY_KEY"] = cle
+        return client_beauty().post(
+            "/api/gift-cards/purchase", json.dumps(corps), content_type="application/json", **entetes
+        )
+
+    def test_la_meme_cle_rend_la_meme_commande(self):
+        def envoyer():
+            r = self.acheter("cle-carte-simultanee-01")
+            return r.status_code, r.json().get("id")
+
+        with _retenir(cartes, "montants_proposes"):
+            resultats, erreurs = _en_parallele(envoyer)
+        self.assertEqual(erreurs, [])
+        self.assertEqual(Commande.objects.count(), 1, resultats)
+        self.assertEqual(sorted(code for code, _id in resultats), [200] * (N - 1) + [201])
+        self.assertEqual(len({identifiant for _code, identifiant in resultats}), 1)
+
+    def test_la_meme_cle_avec_un_autre_montant_est_refusee(self):
+        self.assertEqual(self.acheter("cle-carte-simultanee-02").status_code, 201)
+        r = self.acheter("cle-carte-simultanee-02", recipientName="Autre")
+        self.assertEqual((r.status_code, r.json()["error"]), (422, "idempotency_key_reused"))
+        self.assertEqual(Commande.objects.count(), 1)
+
+    def test_sans_cle_le_contrat_precedent_est_conserve(self):
+        self.assertEqual([self.acheter().status_code, self.acheter().status_code], [201, 201])
+        self.assertEqual(Commande.objects.count(), 2)
+
+    def test_le_formulaire_web_envoye_plusieurs_fois_ne_cree_qu_une_commande(self):
+        navigateur = client_beauty()
+        page = navigateur.get("/cartes-cadeaux/10000/").content.decode()
+        champ = re.search(r'name="cle_envoi" value="([^"]+)"', page)
+        donnees = {
+            "nom": "Aïcha Ngono",
+            "email": "aicha@example.com",
+            "telephone": "699000000",
+            "operateur": "mtn",
+            "cgv": "on",
+            "cle_envoi": champ.group(1) if champ else "",
+        }
+        temoins = navigateur.cookies
+
+        def envoyer():
+            autre = client_beauty()
+            autre.cookies.update(temoins)
+            r = autre.post("/cartes-cadeaux/10000/", donnees)
+            return r.status_code, r.get("Location")
+
+        with _retenir(cartes, "montants_proposes"):
+            resultats, erreurs = _en_parallele(envoyer)
+        self.assertEqual(erreurs, [])
+        self.assertEqual(Commande.objects.count(), 1, resultats)
+        self.assertEqual({code for code, _url in resultats}, {302})
+        self.assertEqual(len({url for _code, url in resultats}), 1, resultats)
+
+    def test_le_formulaire_web_renvoye_apres_reponse_mene_a_la_meme_commande(self):
+        navigateur = client_beauty()
+        page = navigateur.get("/cartes-cadeaux/10000/").content.decode()
+        champ = re.search(r'name="cle_envoi" value="([^"]+)"', page)
+        donnees = {
+            "nom": "Aïcha Ngono",
+            "email": "aicha@example.com",
+            "telephone": "699000000",
+            "operateur": "mtn",
+            "cgv": "on",
+            "cle_envoi": champ.group(1),
+        }
+        premiere = navigateur.post("/cartes-cadeaux/10000/", donnees)
+        seconde = navigateur.post("/cartes-cadeaux/10000/", donnees)
+        self.assertEqual((premiere.status_code, seconde.status_code), (302, 302))
+        self.assertEqual(premiere["Location"], seconde["Location"])
+        self.assertEqual(Commande.objects.count(), 1)

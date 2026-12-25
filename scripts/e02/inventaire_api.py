@@ -64,6 +64,18 @@ def _fonctions(vue):
     return trouvees, listes
 
 
+def _appelees(f, vues):
+    """La fonction et les fonctions du même module qu'elle appelle (la limite est souvent posée dans l'une d'elles)."""
+    if id(f) in vues or not inspect.isfunction(f) or f.__module__.split(".")[0] == "django":
+        return
+    vues.add(id(f))
+    yield f
+    for nom in f.__code__.co_names:
+        autre = f.__globals__.get(nom)
+        if inspect.isfunction(autre) and autre.__module__ == f.__module__:
+            yield from _appelees(autre, vues)
+
+
 def _nom_fabrique(f):
     code = getattr(f, "__code__", None)
     return code.co_qualname.split(".")[0] if code else type(f).__name__
@@ -76,11 +88,8 @@ def _decrire(prefixe, motif, espace):
     gardes = sorted({GARDES[n] for n in map(_nom_fabrique, fonctions) if n in GARDES})
     methodes = sorted({m for liste in listes for m in liste})
     try:
-        limite = any(
-            LIMITES.search(inspect.getsource(f))
-            for f in fonctions
-            if inspect.isfunction(f) and f.__module__.split(".")[0] != "django"
-        )
+        vues = set()
+        limite = any(LIMITES.search(inspect.getsource(g)) for f in fonctions for g in _appelees(f, vues))
     except (OSError, TypeError):
         limite = False
     route = prefixe + str(motif.pattern)

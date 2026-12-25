@@ -94,6 +94,13 @@ test('paiement : clé d’idempotence en en-tête et corps typé', async () => {
   assert.equal(JSON.parse(String(appels[0].init.body)).promoCode, 'DIX');
 });
 
+test('achat de carte cadeau : clé d’idempotence en en-tête', async () => {
+  const { impl, appels } = faux({ 'POST /api/gift-cards/purchase': { status: 201, body: { id: '1', reference: 'R' } } });
+  await createApi(http(impl)).buyGiftCard({ amount: 10000, operator: 'mtn', phone: '+237699000000' }, 'cle-carte-12345678');
+  assert.equal(en(appels[0])['Idempotency-Key'], 'cle-carte-12345678');
+  assert.deepEqual(JSON.parse(String(appels[0].init.body)), { amount: 10000, operator: 'mtn', phone: '+237699000000', acceptedTerms: true });
+});
+
 test('les actions de compte sérialisent exactement ce que le serveur attend', async () => {
   const { impl, appels } = faux({
     'POST /api/account/register': { status: 202, body: { status: 'verification_required', email: 'a@b.cm' } },

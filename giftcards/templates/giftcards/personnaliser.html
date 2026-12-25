@@ -3,7 +3,7 @@
 {% block contenu %}
 <p class="petit"><a href="{% url 'cartes_cadeaux' %}">‹ {% translate "Cartes cadeaux" %}</a></p>
 <h1 class="titre-edito t-xl">{% blocktranslate with m=montant|fcfa %}Carte cadeau de {{ m }}{% endblocktranslate %}</h1>
-<form method="post" class="pile" novalidate>{% csrf_token %}
+<form method="post" class="pile" novalidate>{% csrf_token %}<input type="hidden" name="cle_envoi" value="{{ cle_envoi }}">
   {% if form.non_field_errors %}<div class="avis avis--erreur" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
   <fieldset class="pile-s"><legend class="titre-edito t-m">{% translate "Pour qui ?" %}</legend>
     {% include "storefront/achat/_champ.html" with champ=form.destinataire_nom %}{% include "storefront/achat/_champ.html" with champ=form.destinataire_email %}{% include "storefront/achat/_champ.html" with champ=form.message %}

@@ -1,6 +1,7 @@
 // NÉVARYS PRIVILÈGE : points, niveaux VIP, récompenses, historique, parrainage, cartes cadeaux.
 import * as Clipboard from 'expo-clipboard';
-import { useState } from 'react';
+import { randomUUID } from 'expo-crypto';
+import { useRef, useState } from 'react';
 import { Share, View } from 'react-native';
 import { errorMessage } from '../errors';
 import { dateFr, fcfa, pluriel } from '../format';
@@ -183,12 +184,18 @@ export function GiftCardBuyScreen({ navigation }: Props<'GiftCardBuy'>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (k: keyof typeof form) => (v: string) => setForm(f => ({ ...f, [k]: v }));
+  // Même demande renvoyée (réseau, 503) = même clé : le serveur rend la commande déjà créée.
+  const envoi = useRef({ demande: '', cle: '' });
   if (status !== 'member') return <Guest icon="gift" title="Offrir une carte cadeau" text="Connectez-vous pour offrir une carte : elle sera rattachée à votre compte et vous pourrez suivre son utilisation." />;
   const acheter = async () => {
     if (!amount) { setError('Choisissez un montant.'); return; }
     setBusy(true); setError('');
     try {
-      const order = await api.buyGiftCard({ amount, operator, phone: form.phone, recipientName: form.recipientName, recipientEmail: form.recipientEmail, message: form.message });
+      const input = { amount, operator, phone: form.phone, recipientName: form.recipientName, recipientEmail: form.recipientEmail, message: form.message };
+      const demande = JSON.stringify(input);
+      if (envoi.current.demande !== demande) envoi.current = { demande, cle: randomUUID() };
+      const order = await api.buyGiftCard(input, envoi.current.cle);
+      envoi.current = { demande: '', cle: '' };
       invalidate('giftcards'); navigation.replace('Payment', { order, kind: 'giftcard' });
     } catch (e) { setError(errorMessage(e)); haptic.error(); } finally { setBusy(false); }
   };

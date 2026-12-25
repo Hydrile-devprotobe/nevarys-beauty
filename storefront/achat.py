@@ -1,6 +1,5 @@
 """BEAUTY — achat invité : panier, livraison et paiement, suivi, SAV."""
 
-import hashlib
 import logging
 import secrets
 
@@ -32,6 +31,7 @@ from orders.session import memoriser_commande
 from payments import services as paiements
 from payments.fournisseurs import simule
 from payments.models import PaiementSimule, StatutTentative, TentativePaiement
+from payments.reprise import cle_formulaire, reprendre_commande
 from promotions import services as promos
 from reviews import services as avis_services
 
@@ -264,27 +264,8 @@ def commande(request):
     return reponse
 
 
-def _cle_envoi(request):
-    """Clé d'idempotence du formulaire web, propre à la session : un renvoi ramène à la commande déjà créée."""
-    saisie = request.POST.get("cle_envoi", "") if request.method == "POST" else ""
-    if not 8 <= len(saisie) <= 64 or not request.session.session_key:
-        return None
-    return "web-" + hashlib.sha256(f"{request.session.session_key}|{saisie}".encode()).hexdigest()
-
-
-def _reprendre_commande(request, commande):
-    """Renvoi du même formulaire : même destination que le premier envoi, rien n'est recréé."""
-    request.session.pop("code_promo", None)
-    request.session.pop("carte_cadeau", None)
-    memoriser_commande(request, commande)
-    tentative = paiements.tentative_active(commande)
-    if tentative is not None and tentative.url_paiement and tentative.statut == "en_attente":
-        return redirect(tentative.url_paiement)
-    return redirect("suivi", jeton=commandes.jeton_de(commande))
-
-
 def _commande(request):
-    cle = _cle_envoi(request)
+    cle = cle_formulaire(request, "web")
     if cle is None:
         return _passer_commande(request, None)
     # E02-K K05 : double clic ou renvoi ; le second envoi attend la fin du premier et mène à la même commande.
@@ -292,7 +273,9 @@ def _commande(request):
         with verrous.une_demande_a_la_fois("commande-web", cle):
             deja = Commande.objects.filter(cle_idempotence=cle).first()
             if deja is not None:
-                return _reprendre_commande(request, deja)
+                request.session.pop("code_promo", None)
+                request.session.pop("carte_cadeau", None)
+                return reprendre_commande(request, deja)
             return _passer_commande(request, cle)
     except verrous.DemandeEnCours:
         return limitation.reponse_indisponible(request, html=True)

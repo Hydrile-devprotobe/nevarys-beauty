@@ -3,11 +3,15 @@
 Aucun envoi push : l'enregistrement mémorise seulement l'appareil et les catégories acceptées. Un prestataire push ne
 sera activé qu'avec une autorisation distincte."""
 
+import hashlib
+import json
+
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
+from core import verrous
 from customers.api import _corps, _erreur, jeton_requis
 from giftcards import services as cartes
 from giftcards.models import CarteCadeau
@@ -43,6 +47,33 @@ def carte_acheter(request):
         montant = int(donnees.get("amount"))
     except (TypeError, ValueError):
         return _erreur(422, "invalid_amount", fields=["amount"])
+    # Idempotency-Key facultatif (E02-K K05) : avec lui, un envoi répété rend la même commande.
+    saisie = request.headers.get("Idempotency-Key", "")
+    if not saisie:
+        return _acheter(client, montant, donnees)
+    if not 8 <= len(saisie) <= 100:
+        return _erreur(422, "invalid_idempotency_key")
+    cle = "cc-" + hashlib.sha256(f"{client.pk}|{saisie}".encode()).hexdigest()
+    empreinte = hashlib.sha256(json.dumps(donnees, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    try:
+        with verrous.une_demande_a_la_fois("carte-api", cle):
+            existante = Commande.objects.filter(cle_idempotence=cle).first()
+            if existante is None:
+                return _acheter(client, montant, donnees, cle, empreinte)
+            if existante.empreinte_requete != empreinte:
+                return _erreur(422, "idempotency_key_reused")
+            tentative = paiements.tentative_active(existante)
+            if tentative is not None and tentative.statut in ("creee", "indeterminee"):
+                paiements.verifier(tentative)  # rejeu après un appel incertain
+                existante.refresh_from_db()
+            return JsonResponse(representation(existante), status=200)
+    except verrous.DemandeEnCours:
+        reponse = _erreur(503, "request_in_progress")
+        reponse["Retry-After"] = "5"
+        return reponse
+
+
+def _acheter(client, montant, donnees, cle=None, empreinte=""):
     try:
         commande, _carte = cartes.acheter(
             montant,
@@ -54,6 +85,8 @@ def carte_acheter(request):
             destinataire_nom=str(donnees.get("recipientName", "")),
             destinataire_email=str(donnees.get("recipientEmail", "")),
             message=str(donnees.get("message", "")),
+            cle_idempotence=cle,
+            empreinte_requete=empreinte,
         )
     except cartes.CarteRefusee as refus:
         erreurs = refus.args[0]

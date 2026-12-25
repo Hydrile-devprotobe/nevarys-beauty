@@ -1,5 +1,6 @@
 """BEAUTY — cartes cadeaux : catalogue (B098), personnalisation et achat (B099), mes cartes (B100)."""
 
+import secrets
 from datetime import timedelta
 
 from django import forms
@@ -10,13 +11,17 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
+from core import verrous
 from core.pages import contexte_page, retour_panier
 from core.reseau import ip_client
+from customers import limitation
 from customers import services as comptes
 from customers.views import _page, connexion_requise
 from orders import services as commandes
+from orders.models import Commande
 from orders.session import memoriser_commande
 from payments import services as paiements
+from payments.reprise import cle_formulaire, reprendre_commande
 
 from . import services
 from .models import CarteCadeau, StatutCarte
@@ -71,6 +76,21 @@ def personnaliser(request, montant):
         "telephone": client.telephone if client else "",
     }
     form = AchatForm(request.POST or None, initial=initial)
+    cle = cle_formulaire(request, "webcc")
+    if cle is None:
+        return _personnaliser(request, montant, form, client, None)
+    # E02-K K05 : double clic ou renvoi ; le second envoi mène à la commande déjà créée.
+    try:
+        with verrous.une_demande_a_la_fois("carte-web", cle):
+            deja = Commande.objects.filter(cle_idempotence=cle).first()
+            if deja is not None:
+                return reprendre_commande(request, deja)
+            return _personnaliser(request, montant, form, client, cle)
+    except verrous.DemandeEnCours:
+        return limitation.reponse_indisponible(request, html=True)
+
+
+def _personnaliser(request, montant, form, client, cle):
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
         try:
@@ -82,6 +102,7 @@ def personnaliser(request, montant):
                 destinataire_nom=d["destinataire_nom"],
                 destinataire_email=d["destinataire_email"],
                 message=d["message"],
+                cle_idempotence=cle,
             )
         except services.CarteRefusee as refus:
             erreurs = refus.args[0]
@@ -104,6 +125,7 @@ def personnaliser(request, montant):
             "form": form,
             "montant": montant,
             "validite": _validite(),
+            "cle_envoi": secrets.token_urlsafe(18),
             "titre_page": _("Personnaliser ma carte"),
         },
     )

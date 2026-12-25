@@ -228,7 +228,18 @@ def restituable(commande):
 
 
 @transaction.atomic
-def acheter(montant, coordonnees, operateur, *, client=None, destinataire_nom="", destinataire_email="", message=""):
+def acheter(
+    montant,
+    coordonnees,
+    operateur,
+    *,
+    client=None,
+    destinataire_nom="",
+    destinataire_email="",
+    message="",
+    cle_idempotence=None,
+    empreinte_requete="",
+):
     """Crée la carte (en attente) et la commande numérique payable. Retourne (commande, carte)."""
     from catalog.models import ZoneLivraison, marche_actif
     from orders import services as commandes
@@ -275,6 +286,8 @@ def acheter(montant, coordonnees, operateur, *, client=None, destinataire_nom=""
         politique_version=commandes.politique_version(marche),
         reservation_expire_le=timezone.now() + timedelta(minutes=settings.NEVARYS_RESERVATION_MINUTES),
         client=client,
+        cle_idempotence=cle_idempotence,
+        empreinte_requete=empreinte_requete,
     )
     commande.jeton_empreinte = commandes.empreinte_jeton(commandes.jeton_de(commande))
     commande.save()
