@@ -555,3 +555,7 @@ DEC-443  E02 P02 V02 C07 : un lien suivi pendant qu'un envoi du panier attend ne
 DEC-444  C07 : sur la réservation et la carte cadeau jusqu'à 1 023 px, la navigation basse reste dans la page au lieu de rester collée sous la barre d'achat.
 DEC-445  C07 : dans les tableaux empilés du WORKSHOP jusqu'à 719 px, 44 px est une hauteur minimale de cellule et non plus une hauteur fixe.
 DEC-446  C08 : un visuel de remplacement sans libellé est décoratif (aucun rôle « image ») ; tout écran en défaut à l’audit fait désormais échouer la recette mobile.
+DEC-447  E02 P03 (25/12/2026) : le propriétaire autorise l'exécution continue des phases K, L, M, N, O et lève le seul verrou de validation entre phases. Toutes les autres protections du prompt master restent (docs/e02/partie03_v01/MANDAT.txt). Arrêt obligatoire à la fin de la partie 03 ; LOT E03 interdit.
+DEC-448  E02 P03 : aucun push, ni PR, fusion, tag, déploiement ou dépense (prompt master §01). Commits locaux ; points de reprise remis par bundle. Dérogation de facturation GitHub : contrôles locaux équivalents, jamais de CI distante annoncée verte.
+DEC-449  E02 P03 : « arbitrages restants recommandés approuvés » est lu comme visant les recommandations restantes de la partie 02. Il n'autorise ni bascule d'image de production, ni activation de thème, ni migration, ni seuil métier nouveau : chacun reste un arbitrage distinct.
+DEC-450  E02 P03 : grilles originales inchangées ; 96 sous-critères figés avant implémentation (docs/e02/partie03_v01/grilles/GEL.csv). Coefficient 1, 0,5 ou 0 ; aucune renormalisation.

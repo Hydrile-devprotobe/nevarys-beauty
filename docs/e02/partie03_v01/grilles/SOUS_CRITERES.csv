@@ -1,0 +1,97 @@
+unite;id;critere;poids_critere;poids;sous_critere;preuve_attendue
+E02-K;K-01;API interconnexions;20;6;"Inventaire reproductible de chaque route des deux hôtes avec méthodes, authentification, rôle, CSRF et limite ; aucune route non classée";scripts/e02/inventaire_api.py et son test
+E02-K;K-02;API interconnexions;20;8;Chaque couple méthode+chemin d'API : méthode non permise refusée, anonyme refusé sur route protégée, aucun 5xx;test de contrat automatisé sur 100 % des couples /api/
+E02-K;K-03;API interconnexions;20;6;"Chaque appel de l'application mobile correspond à une route et une méthode existantes ; types et tests mobiles verts";scripts/e02/contrats_mobile.py, tsc, jest
+E02-K;K-04;Finance antifraude;20;10;Montants et rôles envoyés par le client jamais pris pour vrais : recalcul serveur sur toute création payante;tests de falsification
+E02-K;K-05;Finance antifraude;20;10;"Créations idempotentes : même clé et mêmes données donnent la même ressource ; autres données refusées ; courses sans doublon";tests PostgreSQL concurrents
+E02-K;K-06;Résilience restauration;15;5;Stockage de limitation en panne ou plein : 503 avec Retry-After, sans écriture, sur toute route qui vérifie un secret;tests d'injection de panne
+E02-K;K-07;Résilience restauration;15;7;R-124 : compteurs d'échecs atomiques sous concurrence, aucun dépassement du maximum;test multi-connexions PostgreSQL, rouge avant correction
+E02-K;K-08;Résilience restauration;15;3;Entrées hostiles sur l'API : aucune erreur serveur;rejeu hostile local
+E02-K;K-09;Tests bout en bout;15;5;Parcours invité par l'API : catalogue, devis, commande, suivi;test de bout en bout
+E02-K;K-10;Tests bout en bout;15;10;Deux identités fictives : toute route à identifiant d'objet refuse l'objet d'autrui sans écriture;matrice objet/rôle/action et état de base comparé
+E02-K;K-11;Sécurité;10;5;Toute route qui vérifie un mot de passe ou un code est bornée;inventaire des vérifications et tests
+E02-K;K-12;Sécurité;10;2;En-têtes usurpés, IPv6, proxy : politique de confiance testée;core/tests/test_adresses.py et compléments
+E02-K;K-13;Sécurité;10;3;Ni secret ni donnée personnelle superflue dans les erreurs et journaux;tests de journalisation et recherche
+E02-K;K-14;Performance;10;5;Requêtes SQL des listes d'API bornées, indépendantes du nombre d'objets;assertNumQueries comparés à deux volumes
+E02-K;K-15;Performance;10;5;Budgets 24/24 sans régression;scripts/e02/visuel/budgets.js sur le commit livré
+E02-K;K-16;Supervision;5;3;Refus d'authentification et de limite journalisés, sans secret;tests de journaux
+E02-K;K-17;Supervision;5;2;Corrélation d'une requête avec ses traces;test d'identifiant de corrélation
+E02-K;K-18;Documentation;5;5;Inventaire API, matrice des droits, flux et frontières de confiance, arbitrages R-117 et R-123;docs/e02/partie03_v01/
+E02-L;L-01;API interconnexions;20;8;"Webhook : signature vérifiée avant lecture ; absente, invalide, mal formée ou corps trop gros refusés sans écriture";tests
+E02-L;L-02;API interconnexions;20;8;"Montant, devise et référence contrôlés au traitement ; altérés rejetés ; jamais de succès sur une redirection";tests
+E02-L;L-03;API interconnexions;20;4;Notification rejouée ou reprise après échec du prestataire : traitement final une seule fois, sans perte;test d'interruption puis rejeu
+E02-L;L-04;Finance antifraude;20;8;Aucune double écriture sous concurrence : double clic, notifications simultanées, commissions, retraits;tests PostgreSQL concurrents
+E02-L;L-05;Finance antifraude;20;6;Invariants : XAF entiers, stock jamais négatif, journal en partie double équilibré, soldes jamais négatifs;commande de contrôle reproductible
+E02-L;L-06;Finance antifraude;20;4;Séparation des tâches sur retraits, bénéficiaire, compensation et activation;tests de double validation
+E02-L;L-07;Finance antifraude;20;2;"R-114 : plafond codé, testé, inactif ; impact et arbitrage B-21 documentés";tests et dossier d'arbitrage
+E02-L;L-08;Résilience restauration;15;8;Interruption ou délai prestataire : état indéterminé puis rapprochement, sans perte ni double;tests
+E02-L;L-09;Résilience restauration;15;7;Rapprochement fictif détectant chaque écart injecté;test d'écarts injectés
+E02-L;L-10;Tests bout en bout;15;10;Scénario complet commande, paiement simulé, commission, retrait simulé, soldes vérifiés;test de bout en bout
+E02-L;L-11;Tests bout en bout;15;5;Annulation ou remboursement : écritures compensatoires, historique non réécrit;tests
+E02-L;L-12;Sécurité;10;6;Accès croisé entre affiliés, bénéficiaires et retraits refusé sans écriture;tests
+E02-L;L-13;Sécurité;10;4;"Aucun PIN, CVV ou OTP de paiement collecté ; services réels désactivés par défaut et refusés en démonstration";tests et recherche
+E02-L;L-14;Performance;10;5;Rapprochement borné et mesuré sur volume fictif;mesure consignée
+E02-L;L-15;Performance;10;5;Concurrence financière mesurée sans interblocage;mesure consignée
+E02-L;L-16;Supervision;5;5;Signatures invalides et incohérences signalées sans donnée sensible;tests de journaux et d'audit
+E02-L;L-17;Documentation;5;5;Invariants, machine d'états, matrice de scénarios, décisions requises;docs/e02/partie03_v01/
+E02-M;M-01;API interconnexions;20;10;Topologie : PostgreSQL non exposé, proxy approuvé, TLS et Caddy validés localement;scripts/e02/topologie.sh et sondes
+E02-M;M-02;API interconnexions;20;10;Configuration de production incomplète ou dangereuse refusée au démarrage;tests de démarrage
+E02-M;M-03;Finance antifraude;20;12;Après restauration : soldes, journal, commandes et stock identiques à la source;comparaison automatisée
+E02-M;M-04;Finance antifraude;20;8;Journal d'audit en ajout seul préservé après restauration;test sur base restaurée
+E02-M;M-05;Résilience restauration;15;5;Sauvegarde chiffrée restaurée dans une base isolée, intégrité vérifiée;exercice consigné
+E02-M;M-06;Résilience restauration;15;4;Archivage WAL et restauration à un instant : perte mesurée ≤ 15 min en laboratoire;exercice PITR
+E02-M;M-07;Résilience restauration;15;2;Durée de restauration mesurée ≤ 4 h sur volume fictif;chronométrage
+E02-M;M-08;Résilience restauration;15;4;Copie isolée et immuable sur support séparé (3-2-1-1-0);preuve sur infrastructure réelle
+E02-M;M-09;Tests bout en bout;15;10;Application restaurée : démarrage et parcours essentiels verts;tests sur base restaurée
+E02-M;M-10;Tests bout en bout;15;5;Scénarios d'incident simulés selon les runbooks;compte rendu d'exercice
+E02-M;M-11;Sécurité;10;7;Vulnérabilités d'images et dépendances réévaluées, datées, traitées ou arbitrables (R-113, R-120, R-121, R-125);registre d'avis
+E02-M;M-12;Sécurité;10;3;Aucune vulnérabilité critique ou élevée applicable sans traitement ou décision du propriétaire;registre et décisions
+E02-M;M-13;Performance;10;5;Durées de sauvegarde et restauration mesurées;mesures
+E02-M;M-14;Performance;10;5;Archivage WAL optionnel, désactivé par défaut, sans régression;tests et configuration
+E02-M;M-15;Supervision;5;5;Contrôles de santé et alertes simulées (sauvegarde périmée, échec) testés;exercice d'alerte
+E02-M;M-16;Documentation;5;5;"Runbooks incident, rotation, restauration, rançongiciel ; plan de sécurité";docs/e02/partie03_v01/
+E02-N;N-01;API interconnexions;20;8;R-115 : aucun cycle d'import au chargement, paires différées non accrues;core/tests/test_architecture.py
+E02-N;N-02;API interconnexions;20;12;Contrats inchangés (routes, modèles, permissions, migrations, commandes) hors ajouts déclarés;scripts/e02/contrats.py comparé à la base
+E02-N;N-03;Finance antifraude;20;10;Optimisations sans changement de résultat métier;suites financières vertes
+E02-N;N-04;Finance antifraude;20;10;R-106 : budget global sérialisé mesuré sous concurrence, limite non desserrée;scripts/e02/charge_limites.py
+E02-N;N-05;Résilience restauration;15;8;Construction reproductible (uv --frozen, npm ci, manifeste statique);exécution consignée
+E02-N;N-06;Résilience restauration;15;7;Contrôles locaux équivalents à la CI réunis en un script et décrits dans le workflow;script versionné et test
+E02-N;N-07;Tests bout en bout;15;15;R-145 et R-147 : gestes, barres, tables et natif intégrés au contrôle local et au workflow, verts;exécution consignée
+E02-N;N-08;Sécurité;10;10;Actions épinglées par SHA, permissions minimales, artefacts sans secret;test statique des workflows
+E02-N;N-09;Performance;10;6;Budgets CSS, JS, polices et premier rendu : 24/24;budgets.js
+E02-N;N-10;Performance;10;2;Mesures de laboratoire LCP, CLS, TBT en profil sévère;budgets.js MODE=severe
+E02-N;N-11;Performance;10;2;Valeurs p75 de terrain LCP, INP, CLS;mesures de terrain
+E02-N;N-12;Supervision;5;5;Transfert complet et lenteur intermittente (R-142, R-143) mesurés et suivis;mesures
+E02-N;N-13;Documentation;5;5;Documentation consolidée et CSV signalés réparés et analysables;docs et test de lecture CSV
+E02-O;O-01;API interconnexions;20;10;24 interfaces et 323 zones : IoU ≥ 0,5;scripts visuels sur le commit livré
+E02-O;O-02;API interconnexions;20;10;Contrats et matrices de droits rejoués sans écart inexpliqué;comparaison avec la base
+E02-O;O-03;Finance antifraude;20;10;Scénarios financiers complets sur le commit livré;tests
+E02-O;O-04;Finance antifraude;20;10;Défauts volontaires (13 historiques et nouveaux) tous détectés;mutations en copie isolée
+E02-O;O-05;Résilience restauration;15;10;Sauvegarde et restauration sur le commit livré;exercice
+E02-O;O-06;Résilience restauration;15;5;Retour arrière exercé en clone isolé;exercice
+E02-O;O-07;Tests bout en bout;15;8;Suite complète PostgreSQL 17 : 0 échec, couverture ≥ 93 %;journal
+E02-O;O-08;Tests bout en bout;15;4;Mobile : types, tests unitaires, parcours navigateur;journal
+E02-O;O-09;Tests bout en bout;15;3;CI distante verte sur le commit final;exécution GitHub Actions
+E02-O;O-10;Sécurité;10;5;"Rejeu hostile sans 5xx ; analyses de secrets et de dépendances";journaux
+E02-O;O-11;Sécurité;10;3;Aucune vulnérabilité critique ou élevée sans décision du propriétaire;registre
+E02-O;O-12;Sécurité;10;2;Relecture contradictoire du diff sensible et anomalies traitées;compte rendu
+E02-O;O-13;Performance;10;10;Budgets 24/24, deux thèmes, cinq modes, sur le commit livré;budgets.js
+E02-O;O-14;Supervision;5;5;Sondes de santé et journaux vérifiés sur le commit livré;exécution
+E02-O;O-15;Documentation;5;5;Livrables complets, bundle restaurable, manifeste vérifié;vérification en clone neuf
+PARTIE_03;P-01;API interconnexions;20;10;Inventaire et contrats d'API complets;preuves K
+PARTIE_03;P-02;API interconnexions;20;5;Compatibilité mobile;preuves K et O
+PARTIE_03;P-03;API interconnexions;20;5;Interfaces de paiement et notifications durcies;preuves L
+PARTIE_03;P-04;Finance antifraude;20;10;Aucune double écriture ni survente connue;preuves L et O
+PARTIE_03;P-05;Finance antifraude;20;10;Rapprochement et séparation des tâches;preuves L
+PARTIE_03;P-06;Résilience restauration;15;7;Restauration isolée vérifiée;preuves M
+PARTIE_03;P-07;Résilience restauration;15;4;RPO et RTO mesurés en laboratoire;preuves M
+PARTIE_03;P-08;Résilience restauration;15;4;Copie isolée et immuable réelle;infrastructure réelle
+PARTIE_03;P-09;Tests bout en bout;15;9;Suite complète, couverture ≥ 93 %;preuves O
+PARTIE_03;P-10;Tests bout en bout;15;4;Parcours des quatre plateformes;preuves O
+PARTIE_03;P-11;Tests bout en bout;15;2;CI distante verte;GitHub Actions
+PARTIE_03;P-12;Sécurité;10;5;Vingt piliers FORTRESS cartographiés, aucun affaibli;matrice FORTRESS
+PARTIE_03;P-13;Sécurité;10;5;Aucune vulnérabilité critique ou élevée sans décision du propriétaire;registre
+PARTIE_03;P-14;Performance;10;7;Budgets 24/24;preuves O
+PARTIE_03;P-15;Performance;10;3;Valeurs p75 de terrain;mesures de terrain
+PARTIE_03;P-16;Supervision;5;5;Événements et alertes simulés;preuves M
+PARTIE_03;P-17;Documentation;5;5;Dossier complet et registres à jour;livraison
