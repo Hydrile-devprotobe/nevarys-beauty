@@ -53,12 +53,18 @@ attendre_archive() {
   done
   return 1
 }
-# restaurer <base> <dossier des journaux> : « marqueurs retrouvés » ou « refusé »
+# Ce qu'une restauration laisse derrière elle (conteneurs, volumes, réseaux) : après un refus, une copie de la base
+# ne doit pas rester sur la machine.
+ressources() { { docker ps -a --format '{{.Names}}'; docker volume ls -q; docker network ls --format '{{.Name}}'; } | grep "^$1-[0-9]" | sort; }
+# restaurer <base> <dossier des journaux> [instant] : « marqueurs retrouvés » ou « refusé » (RESTES : ressources laissées)
 restaurer() {
   sleep 1
-  if ! deploy/scripts/restaurer-instant.sh "$1" "$2" >"$T/instant.log" 2>&1; then
-    local p; p="$(docker ps -a --format '{{.Names}}' | sed -n 's/^\(nevarys-instant-[0-9]*\)-db$/\1/p')"
-    for i in $p; do CREES+=("$i"); docker rm -f "$i-db" >/dev/null 2>&1; done
+  local avant; avant="$(ressources nevarys-instant || true)"
+  if ! deploy/scripts/restaurer-instant.sh "$1" "$2" ${3:+"$3"} >"$T/instant.log" 2>&1; then
+    local restes r; restes="$(comm -13 <(printf '%s\n' "$avant") <(ressources nevarys-instant || true) | grep . || true)"
+    RESTES="$(grep -c . <<<"$restes" || true)"
+    # Si le script sous test a mal nettoyé, « fin » efface ce que CET essai a créé, et rien d'autre.
+    while read -r r; do [[ "$r" == *-db ]] && CREES+=("${r%-db}"); done <<<"$restes"
     R=refusé; return 0
   fi
   local i; i="$(sed -n 's/.*docker rm -f \(nevarys-instant-[0-9]*\)-db .*/\1/p' "$T/instant.log" | head -1)"
@@ -81,6 +87,10 @@ BASE="$(find "$T/export" -maxdepth 1 -name 'nevarys-base-*.gpg' | head -1)"
 for _ in 1 2 3 4; do marquer; done
 verif "expedier-wal.sh" "$(reussit deploy/scripts/expedier-wal.sh)" oui
 restaurer "$BASE" "$T/export/wal"; verif "restauration complète : marqueurs" "$R" 4
+restaurer "$BASE" "$T/export/wal" "2100-01-01 00:00:00+00"
+verif "instant postérieur au dernier journal : restauration refusée" "$R" refusé
+verif "… avec un motif explicite" "$(motif 'postérieur au dernier journal')" "postérieur au dernier journal"
+verif "… sans laisser de copie de la base (conteneur, volume, réseau)" "${RESTES:-?}" 0
 
 echo "— Journal manquant, journal corrompu"
 segments() { find "$1" -name '????????????????????????.gz.gpg' | sort; }
@@ -203,5 +213,14 @@ if [ -n "$M" ]; then
 fi
 verif "médias restaurés identiques (fichiers)" "$(diff "$T/medias.source" "$T/medias.restaure" | grep -c '^[<>]' || true)" 0
 verif "aucun export en clair" "$(find "$T/export" "$NEVARYS_SAUVEGARDES" "$TMPDIR" -name '*.tar.gz' -o -name '*.dump' | wc -l)" 0
+
+echo "— Restauration d'export en échec (image de vérification introuvable, après chargement de la base)"
+D="$(find "$T/export" -maxdepth 1 -name 'nevarys-*.dump.gpg' | head -1)"
+avant="$(ressources nevarys-restauration || true)"
+verif "restaurer.sh échoue" "$(reussit deploy/scripts/restaurer.sh "$D" --image localhost/nevarys:image-absente)" non
+verif "… après avoir chargé la base" "$(grep -c 'pg_restore terminé' "$T/dernier.log")" 1
+restes="$(comm -13 <(printf '%s\n' "$avant") <(ressources nevarys-restauration || true) | grep . || true)"
+while read -r r; do [[ "$r" == *-db ]] && CREES+=("${r%-db}"); done <<<"$restes"
+verif "… sans laisser de copie de la base (conteneur, volume, réseau)" "$(grep -c . <<<"$restes" || true)" 0
 echo "BILAN : $OK OK, $KO échec(s)"
 [ $KO = 0 ]

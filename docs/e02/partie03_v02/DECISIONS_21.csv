@@ -4,9 +4,9 @@ A-M2,C02,"Debian 13 image applicative, migration contrôlée et retour arrière.
 A-M3,C02,psycopg 3.3.11 après vérification OpenSSL embarqué et compatibilité.,APPLIQUÉ avec réserve,registre C02 (bibliothèques embarquées) ; libpq sans GSSAPI ; alternative proposée
 A-M4,C02,"Aucune exposition publique, même après corrections.",APPLIQUÉ,aucune exposition ni publication ; NO-GO public
 S4,C02,Traiter ou atténuer chaque avis individuellement ; aucune acceptation globale.,APPLIQUÉ,C02_REGISTRE_VULNERABILITES.csv : 195 lignes motivées
-B1,C05,"Activer archivage en recette, préparer configuration production sans déploiement.",À FAIRE,
-B2,C05,Préparer copie immuable sans dépense ; aucune revendication de copie réelle non prouvée.,À FAIRE,
-B3,C05,"Politique clés et rétention proposée, validation avant production.",À FAIRE,
+B1,C05,"Activer archivage en recette, préparer configuration production sans déploiement.",APPLIQUÉ (recette ; aucune activation réelle),C05_REPRISE.md §2 ; exercice 65/65 deux fois ; journaux 56/56
+B2,C05,Préparer copie immuable sans dépense ; aucune revendication de copie réelle non prouvée.,PARTIEL (architecture proposée ; rien construit),C05_REPRISE.md §3
+B3,C05,"Politique clés et rétention proposée, validation avant production.",À VALIDER (proposition),C05_REPRISE.md §4
 B4,C06,Procédures et alertes avec destinataires fictifs.,APPLIQUÉ (canal d'envoi réel et responsables à désigner),C06_OPERATIONS.md ; exercice_alertes.sh 21/21 ; test_p03v2_alertes.py
 C1,C03,"Double approbation des réinitialisations, préparer enrôlement renforcé.","APPLIQUÉ (renforcement préparé, inactif)",C03_IDENTITES.md ; test_second_facteur.py
 C2,C03,Reporter domaine définitif ; aucun enrôlement réel.,APPLIQUÉ (différé),aucun domaine final ni enrôlement réel ; test_passkeys.py

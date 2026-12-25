@@ -1,0 +1,20 @@
+Docker 29.10.1 prêt
+== nevarys-instant-20261225142359-db
+2026-12-25 14:24:01.282 UTC [29] LOG:  restored log file "000000010000000000000004" from archive
+2026-12-25 14:24:01.294 UTC [29] LOG:  starting point-in-time recovery to 2026-12-25 14:16:03.92187+00
+2026-12-25 14:24:01.295 UTC [29] LOG:  redo starts at 0/4000028
+2026-12-25 14:24:01.393 UTC [29] LOG:  restored log file "000000010000000000000005" from archive
+2026-12-25 14:24:01.401 UTC [29] LOG:  completed backup recovery with redo LSN 0/4000028 and end LSN 0/4000120
+2026-12-25 14:24:01.401 UTC [29] LOG:  consistent recovery state reached at 0/4000120
+2026-12-25 14:24:01.412 UTC [29] LOG:  redo done at 0/52C8FE0 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.11 s
+2026-12-25 14:24:01.412 UTC [29] FATAL:  recovery ended before configured recovery target was reached
+== nevarys-instant-20261225144054-db
+2026-12-25 14:40:56.348 UTC [29] LOG:  restored log file "000000010000000000000004" from archive
+2026-12-25 14:40:56.362 UTC [29] LOG:  starting point-in-time recovery to 2026-12-25 14:32:58.88038+00
+2026-12-25 14:40:56.363 UTC [29] LOG:  redo starts at 0/4000028
+2026-12-25 14:40:56.457 UTC [29] LOG:  restored log file "000000010000000000000005" from archive
+2026-12-25 14:40:56.465 UTC [29] LOG:  completed backup recovery with redo LSN 0/4000028 and end LSN 0/4000120
+2026-12-25 14:40:56.465 UTC [29] LOG:  consistent recovery state reached at 0/4000120
+2026-12-25 14:40:56.477 UTC [29] LOG:  redo done at 0/52C8FB8 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.11 s
+2026-12-25 14:40:56.477 UTC [29] FATAL:  recovery ended before configured recovery target was reached
+créé 2026-12-23T14:18:17Z

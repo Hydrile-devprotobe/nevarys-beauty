@@ -13,7 +13,18 @@ BASE="${1:-}"; JOURNAUX="${2:-}"; INSTANT="${3:-}"
 PROJET="nevarys-instant-$(date -u +%Y%m%d%H%M%S)"
 IMAGE_PG="${POSTGRES_IMAGE:-postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325}"
 TRAVAIL="$(mktemp -d)"
-trap 'rm -rf "$TRAVAIL"' EXIT   # base et journaux y sont déchiffrés : effacés à la fin, réussite ou échec
+# Base et journaux sont déchiffrés dans TRAVAIL : effacés à la fin, réussite ou échec. L'environnement isolé (qui
+# contient la base) n'est gardé qu'en cas de réussite ; « cree » évite d'effacer des ressources d'un autre essai.
+cree=non; reussite=non
+nettoyer() {
+  rm -rf "$TRAVAIL"
+  [[ "$cree" == oui && "$reussite" != oui ]] || return 0
+  docker rm -f "${PROJET}-db" >/dev/null 2>&1 || true
+  docker volume rm "${PROJET}_pgdata" >/dev/null 2>&1 || true
+  docker network rm "${PROJET}_isole" >/dev/null 2>&1 || true
+  journal "environnement isolé « ${PROJET} » effacé (restauration non aboutie)."
+}
+trap nettoyer EXIT
 debut=$(date +%s)
 etape() { journal "[$(( $(date +%s) - debut )) s] $*"; }
 
@@ -62,6 +73,8 @@ chmod -R a+rX "$TRAVAIL/wal"
 etape "base et journaux récupérés, journaux complets"
 
 # 2. Base isolée : extraction puis consigne de récupération.
+docker volume inspect "${PROJET}_pgdata" >/dev/null 2>&1 && echec "volume ${PROJET}_pgdata déjà présent"
+cree=oui
 docker network create --internal "${PROJET}_isole" >/dev/null
 docker volume create "${PROJET}_pgdata" >/dev/null
 docker run --rm -i -v "${PROJET}_pgdata:/var/lib/postgresql/data" "$IMAGE_PG" sh -ec \
@@ -78,12 +91,18 @@ docker run -d --name "${PROJET}-db" --network "${PROJET}_isole" -v "${PROJET}_pg
 
 # 3. Fin de la récupération.
 for _ in $(seq 1 600); do
-  [[ "$(docker inspect -f '{{.State.Running}}' "${PROJET}-db")" == true ]] ||
-    { docker logs --tail 15 "${PROJET}-db" >&2; echec "récupération interrompue (journaux insuffisants ?)"; }
+  if [[ "$(docker inspect -f '{{.State.Running}}' "${PROJET}-db")" != true ]]; then
+    docker logs --tail 15 "${PROJET}-db" >&2
+    if docker logs "${PROJET}-db" 2>&1 | grep -q 'recovery ended before configured recovery target'; then
+      echec "instant demandé postérieur au dernier journal disponible : restauration refusée (choisir un instant antérieur)"
+    fi
+    echec "récupération interrompue (journaux insuffisants ?)"
+  fi
   [[ "$(docker exec "${PROJET}-db" psql -U nevarys -d nevarys -Atc 'select pg_is_in_recovery()' 2>/dev/null || true)" == f ]] && break
   sleep 1
 done
 [[ "$(docker exec "${PROJET}-db" psql -U nevarys -d nevarys -Atc 'select pg_is_in_recovery()')" == f ]] || echec "récupération non terminée après 600 s"
 etape "récupération terminée"
+reussite=oui
 journal "RESTAURATION À UN INSTANT RÉUSSIE en $(( $(date +%s) - debut )) s (environnement « ${PROJET} » conservé)."
 journal "Effacement après inspection : docker rm -f ${PROJET}-db && docker volume rm ${PROJET}_pgdata && docker network rm ${PROJET}_isole"

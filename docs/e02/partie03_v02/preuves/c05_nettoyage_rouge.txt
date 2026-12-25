@@ -1,0 +1,70 @@
+Docker 29.10.1 prêt
+— Archivage activé, sauvegarde de base chiffrée, quatre journaux
+OK    archivage-wal.sh activer (oui)
+OK    sauvegarder-base.sh (oui)
+OK    expedier-wal.sh (oui)
+OK    restauration complète : marqueurs (4)
+OK    instant postérieur au dernier journal : restauration refusée (refusé)
+ÉCHEC … avec un motif explicite : obtenu «  », attendu « postérieur au dernier journal »
+ÉCHEC … sans laisser de copie de la base (conteneur, volume, réseau) : obtenu « 3 », attendu « 0 »
+— Journal manquant, journal corrompu
+OK    journal manquant au milieu : restauration refusée (refusé)
+OK    … avec un motif explicite (manquant)
+OK    journal corrompu : restauration refusée (refusé)
+OK    journal en clair corrompu : restauration refusée (refusé)
+— Mauvaise clé, rotation de clé
+OK    sans la clé privée : restauration refusée (non)
+OK    nouvelle clé publique : sauvegarde de base (oui)
+OK    l'ancienne clé seule ne lit pas la nouvelle sauvegarde (non)
+OK    expedier-wal.sh (nouvelle clé) (oui)
+OK    trousseau avec les deux clés : ancienne base et tous les journaux (5)
+— Reprise après plantage : un journal déjà copié est présenté de nouveau à l'archivage
+OK    l'archivage continue (oui)
+OK    aucun échec d'archivage (0)
+— Panne de la destination puis reprise
+OK    expedier-wal.sh (oui)
+OK    destination inaccessible : l'expédition échoue (non)
+OK    … et les journaux restent sur la machine (oui)
+OK    écriture interrompue (simulée) : l'expédition échoue (non)
+OK    reprise : expédition (oui)
+OK    après reprise : aucun marqueur perdu (9)
+— Droits du volume des journaux retirés puis rétablis
+OK    l'archivage signale l'échec (t)
+OK    expedier-wal.sh alerte (1)
+OK    droits rétablis : l'archivage rattrape (oui)
+OK    expedier-wal.sh (oui)
+OK    après reprise : aucun marqueur perdu (11)
+— Volume des journaux saturé puis libéré
+OK    volume réellement plein (Mio libres) (0)
+OK    l'archivage signale l'échec (t)
+OK    expedier-wal.sh alerte (1)
+OK    la base continue de servir (1)
+OK    place rendue : l'archivage rattrape (oui)
+OK    expedier-wal.sh (oui)
+OK    après saturation : aucun marqueur perdu (13)
+— Rétention : les journaux antérieurs à la plus ancienne base conservée sont purgés
+OK    sauvegarder-base.sh (oui)
+OK    journal de 40 jours purgé (purgé)
+OK    historique de chronologie conservé (présent)
+OK    journaux récents conservés (19)
+— Chiffrement exigé (NEVARYS_CHIFFREMENT_REQUIS=1) sans clé publique
+OK    sauvegarder.sh refuse (non)
+OK    … pour le bon motif (1)
+OK    sauvegarder-base.sh refuse (non)
+OK    rien n'est transmis (26)
+OK    aucun export en clair sur la machine (0)
+— Archivage exigé (NEVARYS_ARCHIVAGE_REQUIS=1) mais désactivé
+OK    archivage-wal.sh desactiver (oui)
+OK    expedier-wal.sh échoue au lieu de se taire (non)
+OK    etat-vm.sh alerte (1)
+— Médias (adaptateur local)
+OK    sauvegarder.sh (oui)
+OK    médias exportés chiffrés (oui)
+OK    empreinte conforme au manifeste (8b72483f392b3cdf7c645d3e45764679ad05ee26da3266157fb32a37a5a9b37c)
+OK    médias restaurés identiques (fichiers) (0)
+OK    aucun export en clair (0)
+— Restauration d'export en échec (image de vérification introuvable, après chargement de la base)
+OK    restaurer.sh échoue (non)
+OK    … après avoir chargé la base (1)
+ÉCHEC … sans laisser de copie de la base (conteneur, volume, réseau) : obtenu « 3 », attendu « 0 »
+BILAN : 53 OK, 3 échec(s)

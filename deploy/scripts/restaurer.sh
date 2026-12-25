@@ -27,7 +27,18 @@ done
 # Environnement neuf à chaque essai (nom unique) : jamais de restauration dans une base existante.
 PROJET="nevarys-restauration-$(date -u +%Y%m%d%H%M%S)"
 TRAVAIL="$(mktemp -d)"
-trap 'rm -rf "$TRAVAIL"' EXIT   # l'export y est déchiffré : jamais de copie en clair après le script
+# L'export est déchiffré dans TRAVAIL : jamais de copie en clair après le script. L'environnement isolé (qui contient
+# la base) n'est gardé qu'en cas de réussite ; « cree » évite d'effacer des ressources d'un autre essai.
+cree=non; reussite=non
+nettoyer() {
+  rm -rf "$TRAVAIL"
+  [[ "$cree" == oui && "$reussite" != oui ]] || return 0
+  docker rm -f "${PROJET}-db" >/dev/null 2>&1 || true
+  docker volume rm "${PROJET}_pgdata" >/dev/null 2>&1 || true
+  docker network rm "${PROJET}_isole" >/dev/null 2>&1 || true
+  journal "environnement isolé « ${PROJET} » effacé (restauration non aboutie)."
+}
+trap nettoyer EXIT
 debut=$(date +%s)
 etape() { journal "[$(( $(date +%s) - debut )) s] $*"; }
 
@@ -50,8 +61,9 @@ if [[ "$DUMP" == *.gpg ]]; then
 fi
 
 # 2. Base isolée.
-docker network create --internal "${PROJET}_isole" >/dev/null 2>&1 || true
 docker volume inspect "${PROJET}_pgdata" >/dev/null 2>&1 && echec "volume ${PROJET}_pgdata déjà présent"
+cree=oui
+docker network create --internal "${PROJET}_isole" >/dev/null 2>&1 || true
 docker volume create "${PROJET}_pgdata" >/dev/null
 MDP="$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
 docker run -d --name "${PROJET}-db" --network "${PROJET}_isole" -v "${PROJET}_pgdata:/var/lib/postgresql/data" \
@@ -90,6 +102,7 @@ print(\"stock réservé total :\", sum(Variante.objects.values_list(\"stock_rese
 print(\"journal d’audit :\", AuditEvent.objects.count(), \"événements\")
 "'
 etape "vérification applicative terminée"
+reussite=oui
 duree=$(( $(date +%s) - debut ))
 journal "RESTAURATION ISOLÉE RÉUSSIE en ${duree} s (environnement « ${PROJET} » conservé pour inspection)."
 journal "Arrêt et effacement de l'environnement isolé, après inspection :"
