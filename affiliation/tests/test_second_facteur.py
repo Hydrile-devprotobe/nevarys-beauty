@@ -2,6 +2,7 @@
 récupération, révocation, sessions, concurrence). Aucune opération réelle : retraits simulés, données fictives."""
 
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -9,6 +10,7 @@ import time
 from datetime import timedelta
 from unittest import mock
 
+from django.conf import settings
 from django.db import connection
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
@@ -426,3 +428,83 @@ class ReinitialisationConcurrente(TransactionTestCase):
         self.assertEqual(AuditEvent.objects.filter(details__operation="second_facteur_reinitialise").count(), 1)
         affilie.refresh_from_db()
         self.assertEqual(affilie.version_session, avant + 1)
+
+
+RENFORCE = {"NEVARYS_AFFILIE_ENROLEMENT_RENFORCE": True, "NEVARYS_AFFILIE_CANAL": "simule"}
+
+
+@override_settings(NEVARYS_AFFILIE_MFA_OBLIGATOIRE=True, **RENFORCE)
+class EnrolementRenforce(TestCase):
+    """Préparé, INACTIF par défaut : le mot de passe seul ne suffit plus pour la PREMIÈRE association."""
+
+    def setUp(self):
+        preparer(self, verifier=False)
+        canaux.BOITE_SIMULEE.clear()
+        self.nav, _r = connexion(self.a1)
+
+    def envoyer(self):
+        return self.nav.post(ENROLEMENT, {"action": "envoyer_code"})
+
+    def saisir(self, code):
+        return self.nav.post(ENROLEMENT, {"action": "verifier_code", "code_courriel": code})
+
+    def code_recu(self):
+        return re.search(r"\b\d{6}\b", canaux.derniers(self.a1.email, "email")[-1]["corps"]).group()
+
+    def ferme(self):
+        self.assertNotContains(self.nav.get(ENROLEMENT), 'class="qr-mfa"')
+        self.assertIsNone(second_facteur.facteur(self.a1.pk))
+
+    def test_inactif_par_defaut(self):
+        from nevarys.settings import base
+
+        self.assertFalse(base.NEVARYS_AFFILIE_ENROLEMENT_RENFORCE)
+
+    def test_la_production_le_refuse_sans_canal_reel(self):
+        env = {
+            **os.environ,
+            "DJANGO_SETTINGS_MODULE": "nevarys.settings.production",
+            "NEVARYS_ENV": "production",
+            "NEVARYS_AFFILIE_ENROLEMENT_RENFORCE": "1",
+        }
+        resultat = subprocess.run(  # noqa: S603
+            [sys.executable, "-c", "import django; django.setup()"], env=env, capture_output=True, text=True
+        )
+        self.assertNotEqual(resultat.returncode, 0)
+        self.assertIn("NEVARYS_AFFILIE_ENROLEMENT_RENFORCE", resultat.stderr)
+
+    def test_le_mot_de_passe_seul_ne_montre_ni_n_associe_la_cle(self):
+        self.ferme()
+        cle = second_facteur.preparer(self.a1.pk).cle_en_attente
+        self.nav.post(ENROLEMENT, {"code": totp(cle)})
+        self.ferme()
+
+    def test_le_code_recu_ouvre_l_association(self):
+        self.envoyer()
+        self.saisir(self.code_recu())
+        self.assertContains(self.nav.get(ENROLEMENT), 'class="qr-mfa"')
+        cle = SecondFacteurAffilie.objects.get(affilie=self.a1).cle_en_attente
+        self.nav.post(ENROLEMENT, {"code": totp(cle)})
+        self.assertIsNotNone(second_facteur.facteur(self.a1.pk))
+        self.assertNotIn(comptes.CLE_ENROLEMENT, self.nav.session)
+
+    def test_essais_bornes(self):
+        self.envoyer()
+        bon = self.code_recu()
+        faux = "000000" if bon != "000000" else "111111"
+        for _i in range(settings.NEVARYS_AFFILIE_ECHECS_MAX):
+            self.assertEqual(self.saisir(faux).status_code, 400)
+        self.assertEqual(self.saisir(bon).status_code, 429)
+        self.ferme()
+
+    def test_code_expire(self):
+        with mock.patch.object(second_facteur, "VALIDITE_CODE_COURRIEL_S", -1):
+            self.envoyer()
+        self.assertEqual(self.saisir(self.code_recu()).status_code, 400)
+        self.ferme()
+
+    def test_sans_canal_le_parcours_reste_ferme(self):
+        with override_settings(NEVARYS_AFFILIE_CANAL="aucun"):
+            self.assertEqual(self.envoyer().status_code, 503)
+        self.assertNotIn(comptes.CLE_ENROLEMENT, self.nav.session)
+        self.ferme()

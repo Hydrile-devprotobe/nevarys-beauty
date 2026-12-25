@@ -214,6 +214,27 @@ def connexion_code(request):
     return _page(request, "affiliation/connexion_code.html", {"form": form}, statut)
 
 
+def _verifier_adresse(request, a):
+    """Enrôlement renforcé : la clé n'est montrée et associée qu'après saisie du code envoyé à l'adresse."""
+    statut, erreur, action = 200, "", request.POST.get("action", "") if request.method == "POST" else ""
+    try:
+        if action == "envoyer_code":
+            second_facteur.envoyer_code_enrolement(request, a)
+            messages.success(request, _("Code envoyé à votre adresse."))
+            return redirect("affilie_double_authentification")
+        if action == "verifier_code":
+            second_facteur.verifier_code_enrolement(request, a, request.POST.get("code_courriel", ""))
+            return redirect("affilie_double_authentification")
+    except second_facteur.SecondFacteurRefuse as refus:
+        statut, erreur = {"bride": 429, "canal": 503}.get(refus.code, 400), refus.message
+    return _page(
+        request,
+        "affiliation/double_authentification.html",
+        {"affilie": a, "rubrique": "compte", "verification": True, "erreur": erreur},
+        statut=statut,
+    )
+
+
 @connecte_requis
 @sensitive_post_parameters("code")
 @require_http_methods(["GET", "POST"])
@@ -231,6 +252,8 @@ def double_authentification(request):
         comptes.fermer_session(request)
         messages.info(request, _("Reconnectez-vous pour associer votre application."))
         return redirect("affilie_connexion")
+    if not second_facteur.adresse_verifiee(request, a):
+        return _verifier_adresse(request, a)
     form = CodeSecondFacteurForm(request.POST or None)
     form.fields["code"].help_text = _("Les 6 chiffres affichés par l'application que vous associez.")
     statut = 200

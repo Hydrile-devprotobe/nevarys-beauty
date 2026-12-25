@@ -347,6 +347,8 @@ NEVARYS_AFFILIE_CANDIDATURES_PAR_RESEAU = env_int("NEVARYS_AFFILIE_CANDIDATURES_
 NEVARYS_AFFILIE_MFA_OBLIGATOIRE = env_bool("NEVARYS_AFFILIE_MFA_OBLIGATOIRE", True)
 # Durée de validité d'une demande de réinitialisation du second facteur, approuvée par une autre personne (R-123).
 NEVARYS_REINIT_2F_DELAI_H = env_int("NEVARYS_REINIT_2F_DELAI_H", 24)
+# PRÉPARÉ, inactif : code envoyé à l'adresse vérifiée avant la première association (exige un canal réel).
+NEVARYS_AFFILIE_ENROLEMENT_RENFORCE = env_bool("NEVARYS_AFFILIE_ENROLEMENT_RENFORCE", False)
 # LOT 05 (R-53) : canal des messages d'affiliés. « aucun » = rien n'est envoyé (aucun canal réel n'est branché) ;
 # « simule » = boîte locale en mémoire (développement, tests, démonstration isolée seulement).
 NEVARYS_AFFILIE_CANAL = env("NEVARYS_AFFILIE_CANAL", "aucun")

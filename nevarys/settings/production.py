@@ -75,6 +75,8 @@ if NEVARYS_AFFILIE_CANAL not in ("aucun", "simule") or (  # noqa: F405
     NEVARYS_AFFILIE_CANAL == "simule" and NEVARYS_ENV != "demo"  # noqa: F405
 ):
     _erreurs.append("NEVARYS_AFFILIE_CANAL simulé n'est admis qu'en démonstration isolée (aucun canal réel au LOT 05).")
+if NEVARYS_AFFILIE_ENROLEMENT_RENFORCE and NEVARYS_ENV != "demo":  # noqa: F405
+    _erreurs.append("NEVARYS_AFFILIE_ENROLEMENT_RENFORCE exige un canal de vérification réel : aucun n'est branché.")
 if NEVARYS_COMMISSIONS_AFFILIES_SIMULATION and NEVARYS_ENV != "demo":  # noqa: F405
     _erreurs.append("L'affichage des commissions simulées n'est admis qu'en démonstration isolée.")
 if NEVARYS_ENV == "production" and not NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE:  # noqa: F405

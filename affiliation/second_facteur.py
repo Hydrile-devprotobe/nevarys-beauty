@@ -5,6 +5,7 @@ démarrer sans). Les vérifications sont sérialisées par un verrou sur la lign
 qu'une fois, même présenté en parallèle. Les essais sont bornés par le compteur persistant de `comptes`."""
 
 import base64
+import hmac
 import secrets
 import time
 from datetime import timedelta
@@ -24,6 +25,7 @@ from .models import Affilie, CodeSecoursAffilie, SecondFacteurAffilie, StatutAff
 from .recuperation import _empreinte
 
 PERIODE = 30
+VALIDITE_CODE_COURRIEL_S = 600
 NOMBRE_CODES = 10
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # sans caractères ambigus
 
@@ -40,6 +42,63 @@ def requis(affilie):
 
 def facteur(affilie_id):
     return SecondFacteurAffilie.objects.filter(affilie_id=affilie_id, confirme_le__isnull=False).first()
+
+
+# --- Enrôlement renforcé (PRÉPARÉ, inactif par défaut : E02 partie 03 V02, arbitrage C1) -------------------
+# Avant la PREMIÈRE association, un code envoyé à l'adresse vérifiée s'ajoute au mot de passe. Il passe par
+# l'adaptateur de messages existant : sans canal, rien n'est envoyé et le parcours reste fermé. L'état vit dans la
+# session côté serveur (empreinte seulement, 10 minutes, essais bornés) : aucune migration.
+
+
+def adresse_verifiee(request, affilie):
+    """Vrai si l'enrôlement renforcé n'est pas exigé, ou si le code reçu a été saisi dans cette session."""
+    if not settings.NEVARYS_AFFILIE_ENROLEMENT_RENFORCE or facteur(affilie.pk):
+        return True
+    etat = _etat_verification(request, affilie)
+    return bool(etat and etat.get("valide"))
+
+
+def _etat_verification(request, affilie):
+    etat = request.session.get(comptes.CLE_ENROLEMENT) or {}
+    lie = etat.get("affilie") == affilie.pk and etat.get("version") == affilie.version_session
+    return etat if lie and etat.get("expire", 0) >= timezone.now().timestamp() else None
+
+
+def _noter_verification(request, affilie, **valeurs):
+    request.session[comptes.CLE_ENROLEMENT] = {
+        "affilie": affilie.pk,
+        "version": affilie.version_session,
+        "expire": timezone.now().timestamp() + VALIDITE_CODE_COURRIEL_S,
+        **valeurs,
+    }
+
+
+def _empreinte_code(affilie, code):
+    return _empreinte(f"enrolement:{affilie.pk}:{code}")
+
+
+def _borner(portee, affilie):
+    maximum, fenetre = settings.NEVARYS_AFFILIE_ECHECS_MAX, timedelta(minutes=settings.NEVARYS_AFFILIE_FENETRE_MIN)
+    if not comptes.reserver(portee, str(affilie.pk), maximum, fenetre):
+        raise SecondFacteurRefuse("bride", _("Trop de codes erronés. Réessayez dans quelques minutes."))
+
+
+def envoyer_code_enrolement(request, affilie):
+    _borner("enrolement-envoi", affilie)
+    code = f"{secrets.randbelow(10**6):06d}"
+    corps = f"Votre code pour associer une application d'authentification : {code} (valable 10 minutes)."
+    if not canaux.envoyer("email", affilie.email, "Code d'activation", corps):
+        raise SecondFacteurRefuse("canal", _("Aucun canal de vérification n'est disponible : contactez l'équipe."))
+    _noter_verification(request, affilie, empreinte=_empreinte_code(affilie, code))
+
+
+def verifier_code_enrolement(request, affilie, code):
+    _borner("enrolement-code", affilie)
+    etat = _etat_verification(request, affilie)
+    attendu = (etat or {}).get("empreinte", "")
+    if not (attendu and hmac.compare_digest(attendu, _empreinte_code(affilie, code.strip()))):
+        raise SecondFacteurRefuse("code", _("Code invalide ou expiré : demandez-en un nouveau."))
+    _noter_verification(request, affilie, valide=True)
 
 
 def secret_lisible(cle):

@@ -41,6 +41,7 @@ CLE_REAUTH = "affilie_reauth"
 CLE_DEBUT = "affilie_debut"  # R-59 : début de session, pour une durée ABSOLUE maximale
 CLE_2F = "affilie_2f"  # dernière vérification par l'application d'authentification (E02 V02)
 CLE_2F_SECOURS = "affilie_2f_secours"  # session ouverte par un code de secours : aucune opération financière
+CLE_ENROLEMENT = "affilie_2f_verif"  # enrôlement renforcé (préparé, inactif par défaut)
 CLE_ATTENTE = "affilie_2f_attente"  # mot de passe accepté, second facteur attendu : AUCUNE session ouverte
 ATTENTE_SECONDES = 300
 VERSION_CHARTE = "pilote-2026-12"  # texte de la charte non publié : à valider (P-01, P-03) avant toute ouverture
@@ -232,7 +233,7 @@ def ouvrir_session(request, affilie, facteur=None):
     request.session[CLE_ACTIVITE] = maintenant
     request.session[CLE_REAUTH] = maintenant  # le mot de passe vient d'être saisi
     request.session[CLE_DEBUT] = maintenant
-    for cle in (CLE_2F, CLE_2F_SECOURS, CLE_ATTENTE):
+    for cle in (CLE_2F, CLE_2F_SECOURS, CLE_ATTENTE, CLE_ENROLEMENT):
         request.session.pop(cle, None)
     if facteur:
         noter_facteur(request, facteur)
@@ -250,6 +251,7 @@ def fermer_session(request):
         CLE_2F,
         CLE_2F_SECOURS,
         CLE_ATTENTE,
+        CLE_ENROLEMENT,
     ):
         request.session.pop(cle, None)
     request.affilie = None
