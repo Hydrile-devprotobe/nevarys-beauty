@@ -191,11 +191,10 @@ def enrolement(request):
     appareil = mfa.totp_en_attente(user)
     form = CodeTotpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        autorise, info = appareil.verify_is_allowed()
-        if not autorise:
-            secondes = max(1, int((info["locked_until"] - timezone.now()).total_seconds())) if info else 1
-            form.add_error("jeton", _attente_message(secondes))
-        elif appareil.verify_token(form.cleaned_data["jeton"]):
+        accepte, attente = mfa.verifier_totp(appareil, form.cleaned_data["jeton"])
+        if attente:
+            form.add_error("jeton", _attente_message(attente))
+        elif accepte:
             codes = mfa.confirmer_enrolement(user, appareil)
             _ouvrir_session_verifiee(request, appareil)
             journaliser(AuditEvent.Action.CONNEXION, acteur=user)
@@ -223,7 +222,7 @@ def gestion_mfa(request):
     form = CodeTotpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         appareil = mfa.totp_confirme(request.user)
-        if appareil and appareil.verify_token(form.cleaned_data["jeton"]):
+        if appareil and mfa.verifier_totp(appareil, form.cleaned_data["jeton"])[0]:
             codes = mfa.creer_codes_secours(request.user)
             journaliser(AuditEvent.Action.CODES_SECOURS_REGENERES, acteur=request.user, cible=request.user)
             return render(request, "comptes/codes_secours.html", {"codes": codes, "premier": False})

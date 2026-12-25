@@ -10,10 +10,22 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import connection
 from django.test import TestCase, TransactionTestCase, override_settings
+from django_otp.oath import TOTP
+from django_otp.plugins.otp_static.models import StaticDevice
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from accounts import mfa
 from accounts.roles import DIRECTION
-from accounts.tests.outils import MOT_DE_PASSE, client_workshop, connecter, creer_compte
+from accounts.tests.outils import (
+    MOT_DE_PASSE,
+    autoriser_reutilisation,
+    client_workshop,
+    code_totp,
+    connecter,
+    creer_compte,
+)
 from customers import services as comptes
+from operations.models import AuditEvent
 
 URL = "/comptes/connexion/"
 
@@ -112,3 +124,67 @@ class MotDePasseEquipeBorneTests(TestCase):
             nouveau = f"Secret-Equipe-Tournant-{i}!"
             self.assertEqual(self.changer(actuel, nouveau).status_code, 302)
             actuel = nouveau
+
+
+    """Codes de secours : django-otp ne temporise et ne refuse le rejeu que sur une ligne verrouillée."""
+    """Régénération des codes de secours : django-otp temporise et refuse le rejeu seulement sur une ligne verrouillée."""
+
+    def setUp(self):
+        self.user = creer_compte(email="d@example.com", role=DIRECTION)
+        self.nav = client_workshop()
+        connecter(self.nav, self.user)
+        self.appareil = TOTPDevice.objects.get(user=self.user, confirmed=True)
+        autoriser_reutilisation(self.appareil)
+
+    def rafale(self, jeton, n=12):
+        calculs, original = [], TOTP.verify
+        ensemble = threading.Barrier(n)
+
+        def lent(totp, *args, **kwargs):
+            calculs.append(1)
+            # Sans verrou, toutes les requêtes se retrouvent ici ; avec verrou, la première n'attend personne.
+            try:
+                ensemble.wait(timeout=1)
+            except threading.BrokenBarrierError:
+                pass
+            return original(totp, *args, **kwargs)
+
+        cookies = self.nav.cookies
+
+        def poster():
+            nav = client_workshop()
+            nav.cookies = cookies
+            return nav.post("/comptes/mfa/", {"jeton": jeton}).status_code
+
+        with patch.object(TOTP, "verify", lent):
+            resultats, erreurs = _en_parallele(poster, n)
+        self.assertEqual(erreurs, [])
+        self.assertEqual(resultats, [200] * n)
+        return len(calculs)
+
+    def test_des_codes_faux_paralleles_sont_temporises(self):
+        faux = f"{(code_totp(self.appareil) + 500000) % 10**6:06d}"
+        self.assertEqual(self.rafale(faux), 1, "la temporisation de django-otp a été contournée")
+
+    def test_un_code_valide_n_est_accepte_qu_une_fois(self):
+        jeton = f"{code_totp(self.appareil):06d}"
+        avant = AuditEvent.objects.filter(action=AuditEvent.Action.CODES_SECOURS_REGENERES).count()
+        self.rafale(jeton, n=8)
+        apres = AuditEvent.objects.filter(action=AuditEvent.Action.CODES_SECOURS_REGENERES).count()
+        self.assertEqual(apres - avant, 1, "le même code a été rejoué")
+
+
+class CodesDeSecoursConcurrentsTests(TransactionTestCase):
+    def test_des_regenerations_simultanees_ne_creent_qu_un_appareil(self):
+        user = creer_compte(email="d@example.com", role=DIRECTION)
+        original = StaticDevice.save
+
+        def lent(appareil, *args, **kwargs):
+            time.sleep(0.2)
+            return original(appareil, *args, **kwargs)
+
+        with patch.object(StaticDevice, "save", lent):
+            _codes, erreurs = _en_parallele(lambda: mfa.creer_codes_secours(user), 6)
+        self.assertEqual(erreurs, [])
+        self.assertEqual(StaticDevice.objects.filter(user=user).count(), 1)
+        self.assertEqual(mfa.codes_restants(user), settings.NEVARYS_MFA_CODES_SECOURS)
