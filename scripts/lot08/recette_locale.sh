@@ -25,6 +25,9 @@ from accounts import mfa, personnes
 from accounts.models import PersonneEquipe, User
 from accounts.roles import DIRECTION, FINANCE, LOGISTIQUE, VENTES, synchroniser_roles
 from django.contrib.auth.models import Group
+from django.conf import settings
+if settings.NEVARYS_ENV not in ('local', 'test', 'recette'):
+    raise SystemExit('Profils de recette refusés hors environnements local, test et recette.')
 mdp = os.environ['MDP_PROFILS']
 synchroniser_roles()
 profils = [('direction1', DIRECTION), ('direction2', DIRECTION), ('finance1', FINANCE), ('finance2', FINANCE),

@@ -252,4 +252,5 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   ~ scripts/lot08/recette_locale.sh : les profils de recette locale étaient refusés à la connexion WORKSHOP (drapeau d'équipe
     absent) puis ne pouvaient pas activer leur second facteur (fenêtre d'activation non ouverte). Défaut antérieur (LOT 08).
   + accounts/tests/test_recette_locale_profils.py : exécute le code de profils du script et ouvre l'écran d'activation.
+  ~ scripts/lot08/recette_locale.sh : profils refusés hors environnements local, test et recette (comme nevarys_comptes_recette).
   = Aucune migration, aucune dépendance, aucun code applicatif modifié.
