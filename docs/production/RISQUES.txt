@@ -422,3 +422,7 @@ R-124 CORRIGÉ P03-K  Essais comptés avant vérification, sous verrou ; rouge a
 R-148 NOUVEAU P03-K  Envois simultanés créant commandes, abonnements, échéances, retours et cartes cadeaux en double : CORRIGÉ (storefront/tests/test_e02_k_concurrence.py). Reste : sans Idempotency-Key, deux achats de carte identiques restent deux commandes.
 R-149 NOUVEAU P03-K  Courriel et adresse IP en clair dans les journaux de blocage : CORRIGÉ (core/tests/test_e02_k_journaux.py). Les tables django-axes conservent ces valeurs ; durée de conservation à fixer.
 R-150 NOUVEAU P03-K  GET /api/subscriptions : requêtes SQL proportionnelles au nombre d'abonnements du client (synchronisation sous verrou). Sans défaut fonctionnel ; pagination à arbitrer.
+R-114 SUIVI P03-L  Inchangé (inactif). Impact et proposition chiffrée à arbitrer : docs/e02/partie03_v01/L/RAPPORT_L.md §7.
+R-151 NOUVEAU P03-L  Une commande jamais payée ou au montant incohérent pouvait être marquée payée par une requête directe « réaffecter le stock » (compte habilité) : CORRIGÉ (payments/tests/test_e02_l_integrite.py). Aucune occurrence connue ; sur une base réelle, lancer nevarys_controle_invariants.
+R-152 NOUVEAU P03-L  Confirmation de paiement écrasable (réponse d'initiation, refus tardif, clôture manuelle), notification perdue après panne, remboursement manuel enregistrable deux fois : CORRIGÉ (mêmes essais).
+R-153 NOUVEAU P03-L  Comportement d'un prestataire réel (signature, statuts, remboursement, débit autorisé) non vérifié : aucun contrat. Bloquant avant toute activation.

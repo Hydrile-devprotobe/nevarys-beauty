@@ -210,3 +210,10 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   = Aucune migration, aucune dépendance, aucun changement de règle commerciale.
   ! Erreur de l'assistant, corrigée avant livraison : scripts/e02/contrats_mobile.py et matrice_droits.py (partie 02)
     avaient été écrasés sans lecture préalable ; restaurés à l'identique de 06f00b3 (historique conservé).
+2026-12-25 — LOT E02, partie 03, phase L (finance et antifraude), local, non poussé
+  ~ Commande marquée payée seulement avec un paiement vérifié ; confirmation jamais écrasée ; notification reprise après panne
+  ~ Remboursement manuel : une preuve une seule fois ; vérification unique ; relevé à montant négatif refusé
+  ~ Rapprochement des paiements borné par lot, une erreur n'arrête plus les autres ; rapprochement du ledger sur base neuve réparé
+  ~ Anomalies de paiement journalisées sans donnée personnelle ; audit corrélé à l'identifiant de requête
+  + nevarys_controle_invariants ; scripts/e02/mesure_financiere.py ; docs/e02/partie03_v01/L/
+  = Aucune migration, aucune dépendance, aucun paiement réel ; un réglage technique ajouté (NEVARYS_RAPPROCHEMENT_LOT).
