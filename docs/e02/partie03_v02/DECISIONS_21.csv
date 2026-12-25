@@ -3,7 +3,7 @@ A-M1,C02,"Caddy 2.11 épinglé, vérifier version corrigée et compatibilité, m
 A-M2,C02,"Debian 13 image applicative, migration contrôlée et retour arrière.",APPLIQUÉ (dépôt et recette),Dockerfile épinglé ; topologie 44/44 avec retour arrière
 A-M3,C02,psycopg 3.3.11 après vérification OpenSSL embarqué et compatibilité.,APPLIQUÉ avec réserve,registre C02 (bibliothèques embarquées) ; libpq sans GSSAPI ; alternative proposée
 A-M4,C02,"Aucune exposition publique, même après corrections.",APPLIQUÉ,aucune exposition ni publication ; NO-GO public
-S4,C02,Traiter ou atténuer chaque avis individuellement ; aucune acceptation globale.,APPLIQUÉ,C02_REGISTRE_VULNERABILITES.csv : 195 lignes motivées
+S4,C02,Traiter ou atténuer chaque avis individuellement ; aucune acceptation globale.,APPLIQUÉ,C02_REGISTRE_VULNERABILITES.csv : 259 lignes motivées (gosu ajouté en C09)
 B1,C05,"Activer archivage en recette, préparer configuration production sans déploiement.",APPLIQUÉ (recette ; aucune activation réelle),C05_REPRISE.md §2 ; exercice 65/65 deux fois ; journaux 56/56
 B2,C05,Préparer copie immuable sans dépense ; aucune revendication de copie réelle non prouvée.,PARTIEL (architecture proposée ; rien construit),C05_REPRISE.md §3
 B3,C05,"Politique clés et rétention proposée, validation avant production.",À VALIDER (proposition),C05_REPRISE.md §4
