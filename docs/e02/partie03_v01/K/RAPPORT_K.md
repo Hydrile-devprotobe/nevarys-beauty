@@ -32,10 +32,13 @@ l'achat de carte, codes `503 request_in_progress` / `limit_unavailable`. L'appli
 - `INVENTAIRE_ROUTES.csv` (`scripts/e02/inventaire_api.py`) : 487 routes (197 BEAUTY, 290 WORKSHOP), dont 63 routes
   d'API et 73 couples méthode + chemin ; 36 routes d'API à jeton, 27 ouvertes (liste explicite et testée).
   La colonne « limite » est une lecture statique du code : indication, pas une preuve.
-- `MATRICE_DROITS_WORKSHOP.csv` (`scripts/e02/matrice_droits.py`) : permissions par route et par rôle ; la matrice
-  est aussi exécutée requête par requête (`accounts/tests/test_matrice_routes.py`).
-- `CONTRATS_MOBILE.csv` (`scripts/e02/contrats_mobile.py`) : 74 appels de `mobile/src/client.ts`, tous associés à une
-  route et une méthode admises. Tests mobiles : 67 réussis (lanceur `node --test`, pas jest), `tsc` sans erreur.
+- `MATRICE_DROITS_ROLES.csv` (`scripts/e02/matrice_permissions.py`, outil existant) : contrôle et permissions par
+  route et par rôle ; exécutée requête par requête par `accounts/tests/test_matrice_routes.py`.
+- `COMPARAISON_DROITS.txt` (`scripts/e02/matrice_droits.py`, outil existant) : 5 125 appels réels, aucun code
+  différent de la référence `06f00b3`.
+- `CONTRATS_MOBILE.csv` (`scripts/e02/contrats_mobile.py`, outil existant) : 74 appels de `mobile/src/client.ts`,
+  73 couples ; `core/tests/test_contrats_mobile.py` les exécute tous. Tests mobiles : 67 réussis (lanceur
+  `node --test`, pas jest), `tsc` sans erreur.
 
 Droits de l'API BEAUTY :
 

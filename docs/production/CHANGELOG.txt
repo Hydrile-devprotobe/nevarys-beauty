@@ -208,3 +208,5 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   ~ Listes d'API à nombre de requêtes SQL constant (hors abonnements)
   + Inventaire des routes, matrice des droits, contrats mobile-serveur (scripts/e02/, docs/e02/partie03_v01/K/)
   = Aucune migration, aucune dépendance, aucun changement de règle commerciale.
+  ! Erreur de l'assistant, corrigée avant livraison : scripts/e02/contrats_mobile.py et matrice_droits.py (partie 02)
+    avaient été écrasés sans lecture préalable ; restaurés à l'identique de 06f00b3 (historique conservé).

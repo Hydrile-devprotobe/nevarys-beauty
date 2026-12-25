@@ -1,0 +1,11 @@
+E02-K — codes HTTP réels par route, profil et méthode (GET, POST) : référence 06f00b3 contre code de la phase K
+Outil : scripts/e02/matrice_droits.py (inchangé), PostgreSQL 17.12 local, deux bases de test distinctes, 2026-12-25.
+
+surface   routes  profils  appels  ajoutés  retirés  codes différents
+workshop     198       11    4345        0        0                 0
+beauty       196        2     780        0        0                 0
+
+Sur BEAUTY, 12 réponses 503 dans les deux versions : la base de cette matrice ne contient pas de marché actif.
+Aucune exception, aucun 500.
+Limite : la matrice n'envoie ni corps ni jeton client ; l'isolement entre clients est testé à part
+(core/tests/test_e02_k_api.py, ObjetsDAutruiTests).

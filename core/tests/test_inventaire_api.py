@@ -1,7 +1,6 @@
 """E02-K K01 : chaque route est inventoriée et classée ; une route d'API nouvelle ou non protégée fait échouer."""
 
 import importlib.util
-import re
 from pathlib import Path
 
 from django.test import SimpleTestCase
@@ -70,26 +69,3 @@ class TestInventaireApi(SimpleTestCase):
         exemptees = [r["route"] for r in self.routes if r["csrf_exempte"]]
         hors = [r for r in exemptees if not (r.startswith("api/") or r.startswith("paiements/notifications/"))]
         self.assertEqual(hors, [])
-
-
-class TestAppelsDeLApplicationMobile(SimpleTestCase):
-    """E02-K K03 : chaque appel de mobile/src/client.ts vise une route d'API existante, avec une méthode admise."""
-
-    METHODES = {"get": "GET", "blob": "GET", "post": "POST", "put": "PUT", "patch": "PATCH", "del": "DELETE"}
-
-    def test_chaque_appel_mobile_a_sa_route_et_sa_methode(self):
-        source = (_CHEMIN.parents[2] / "mobile/src/client.ts").read_text(encoding="utf-8")
-        appels = re.findall(r"\bhttp\.(get|post|put|patch|del|blob)\b[^\n]*?[`'](/[^`'?]*)", source)
-        self.assertEqual(len(appels), len(re.findall(r"\bhttp\.(?:get|post|put|patch|del|blob)\b", source)))
-        self.assertGreater(len(appels), 60)
-        routes = [
-            (re.compile(re.sub(r"<[^>]+>", "[^/]+", r["route"]) + r"\Z"), r["methodes"])
-            for r in inventaire_api.inventaire()
-            if r["route"].startswith("api/")
-        ]
-        orphelins = []
-        for methode, chemin_ts in appels:
-            chemin = "api" + re.sub(r"\$\{[^}]*\}", "x", chemin_ts)
-            if not any(motif.match(chemin) and self.METHODES[methode] in admises for motif, admises in routes):
-                orphelins.append(f"{self.METHODES[methode]} {chemin_ts}")
-        self.assertEqual(orphelins, [])
