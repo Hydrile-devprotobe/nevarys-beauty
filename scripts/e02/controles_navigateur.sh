@@ -36,8 +36,12 @@ PY
 fin() {
   for p in "${PIDS[@]}"; do kill -- "-$p" 2>/dev/null || true; done
   base supprimer "$BASE" || true; [ -z "$MOBILE" ] || base supprimer "$BASE_MOB" || true
+  rm -f var/responsive/fixtures*.json; cp -p "$T"/fixtures*.json var/responsive/ 2>/dev/null || true
   rm -rf "$T"
 }
+# Les scripts de données écrivent var/responsive/fixtures*.json pour la base jetable : le jeu local est mis de côté
+# avant, puis remis en place à la fin (sinon il désigne des commandes et une clé qui n'existent plus).
+mkdir -p var/responsive; cp -p var/responsive/fixtures*.json "$T"/ 2>/dev/null || true
 trap fin EXIT
 url() { echo "${NEVARYS_BASE_ADMIN%/*}/$1"; }
 manage() { uv run python manage.py "$@"; }
