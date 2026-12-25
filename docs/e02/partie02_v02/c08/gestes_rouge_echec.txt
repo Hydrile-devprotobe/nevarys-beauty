@@ -1,0 +1,7 @@
+ok  thème : deux bascules puis départ, enregistré « imperial » (attendu « imperial »)
+ok  panier : avant 1,1, serveur 2,2 (attendu 2,2), envois partis 2
+ok  thème refusé par le serveur : affichage « imperial » (attendu « imperial »)
+ok  panier, envoi coupé : serveur 3,2 (attendu 3,2), tentatives 2, page /panier/
+KO  panier, après un échec sans rechargement : lien ignoré (attendu suivi), envois 3
+1 perte(s) de geste
+rc=1

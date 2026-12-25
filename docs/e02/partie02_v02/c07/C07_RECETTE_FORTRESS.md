@@ -3,6 +3,8 @@
 Commit recetté : `17bca2f95992e4c69ed3b051a455538935c985f3`. Exécution locale, PostgreSQL 17, Chromium sous Linux, données
 fictives. Rien n'a été déployé. La relecture est celle du coordinateur : elle n'est pas indépendante.
 
+Depuis C08, un correctif postérieur (`nb.js`) a suivi : la chaîne a été rejouée sur le commit final (voir la livraison).
+
 ## Verdict
 
 - Aucun échec dans les étapes exécutées localement sur ce commit.
@@ -65,7 +67,7 @@ Explications :
   d'une bibliothèque chargée (R-120, R-121). Le suivi a été téléchargé le 2026-12-23.
 - Secrets : aucune détection nouvelle par rapport à V01 ; une détection ancienne (variable vide de `.env.example`) a changé de ligne.
 - Zoom 200 % : trois mesures sur A03, classées faux positifs en C04, inchangées.
-- Mots coupés : 13, comme V01 (C04 en comptait 12).
+- Mots coupés : 13, liste identique à V01 (C04 n'en comptait que 12 sur quatre largeurs au lieu de dix).
 
 ## Effet visuel propre de chaque bloc (`sorties/isolation_blocs.txt`)
 

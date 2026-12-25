@@ -1,0 +1,10 @@
+﻿id;decision;etat;preuve;reste
+P2-01;Garder Playfair italique sur B01, contrôler à froid, soumettre le rendu modifié;appliqué;sous-ensemble Playfair préchargé (C02) ; mesure à froid (c07/sorties/b01_premiere_visite.txt);SOUMIS : rendu à valider par le propriétaire
+P2-02;fontTools local, dans les limites de C02;appliqué;scripts/e02/polices/ ; core/tests/test_polices.py ; budgets 24/24 sans tolérance (c02, c06);—
+P2-03;Imperial Nocturne adouci BEAUTY et mobile ; Quiet Luxury AFFILIER et WORKSHOP après recette comparative et validation;préparé, non activé;c03/C03_QUIET_LUXURY.md ; core/tests/test_quiet.py ; NEVARYS_THEMES_CIBLE vide par défaut;À VALIDER, puis activation hors production
+P2-04;Conserver lotus et pétales, atténués en Quiet;appliqué;c03 ; core/tests/test_quiet.py::test_lotus_attenue_et_jamais_supprime;validation graphique
+P2-05;Garder Manrope, ne pas introduire Inter;appliqué;baseline/polices_par_ecran.json ; aucune police ajoutée;—
+P2-08;Conserver les améliorations de B02, à revalider;appliqué;c04/matrice_24.csv, planches;B02 jamais validée : À VALIDER
+P2-44;Refuser l'appareil mémorisé 12 h, aucune exemption MFA;appliqué;workshop/tests/test_e02_i.py::test_deux_etapes_annoncees_sans_promesse_d_appareil_memorise;—
+P2-57;Niveau Quotidien conservé dans le navigateur, sans migration;appliqué;workshop/tests/test_e02_i.py ; contrats : aucune migration ajoutée;—
+P2-59;Cinq écrans mobiles dérivés acceptés comme propositions;conservé;captures mobiles;validation graphique et appareils réels attendus

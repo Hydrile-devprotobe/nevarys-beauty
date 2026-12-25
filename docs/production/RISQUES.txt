@@ -414,3 +414,4 @@ R-142 NOUVEAU V02-C06  Neuf écrans transfèrent plus de 300 Ko (jusqu'à 653 Ko
 R-143 NOUVEAU V02-C06  Boutique : mise en page au chargement plus lente de 15 à 45 ms que la V01 à processeur ×4, coût des polices réduites. Passages lents isolés en laboratoire (jusqu'à 5,4 s avant correctif, 3,99 s après) non reproduits en 54 rejeux, cause non établie.
 R-144 NOUVEAU V02-C07  B01 à la première visite : depuis C02, Playfair s'affiche dès le premier chargement (V01 : repli Cormorant). Rendu à valider par le propriétaire (P2-01) ; retour possible par font-display: optional.
 R-145 NOUVEAU V02-C07  gestes.js, barres.js et tables.js ne sont pas dans la CI : ces défauts ne sont gardés que par la recette rejouée à la main.
+R-146 NOUVEAU V02-C08  Thème Quiet en BEAUTY : titres en Cormorant, environ 11,6 Ko de polices de plus par écran (budget tenu). La mesure V01 du surcoût omettait les polices. À arbitrer : garder, ou revenir à Playfair.
