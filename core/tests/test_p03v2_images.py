@@ -50,7 +50,8 @@ class ImagesTests(SimpleTestCase):
         composition = lire("deploy/compose.prod.yml")
         self.assertIn(f"image: ${{CADDY_IMAGE:-{CADDY}}}", composition)
         self.assertIn('test: ["CMD", "caddy", "sonde", "http://127.0.0.1:2019/config/"]', composition)
-        for chemin in (".github/workflows/ci.yml", "scripts/e02/controles_locaux.sh", "scripts/e02/verifier_acces_caddy.sh"):
+        controles = ("controles_locaux.sh", "verifier_acces_caddy.sh")
+        for chemin in (".github/workflows/ci.yml", *(f"scripts/e02/{n}" for n in controles)):
             with self.subTest(chemin=chemin):
                 texte = lire(chemin)
                 self.assertIn(CADDY, texte)
