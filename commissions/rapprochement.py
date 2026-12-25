@@ -226,7 +226,7 @@ def _rapprocher(apres=0, taille=None, agregats=True, sans_borne=False):
 
         # 3 ter. Exhaustivité : vente éligible, programme actif, règle applicable, sans commission active.
         r.controles += 1
-        if ParametresCommission.courants().programme_actif:
+        if ParametresCommission.objects.filter(pk=1, programme_actif=True).exists():
             from affiliation.models import AttributionVente
 
             actives = set(

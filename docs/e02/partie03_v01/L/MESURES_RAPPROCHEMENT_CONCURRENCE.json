@@ -1,0 +1,61 @@
+{
+  "commandes": 300,
+  "fils": 12,
+  "paiements_sans_creation": 1,
+  "notifications_simultanees": {
+    "issues": {
+      "ok": 447
+    },
+    "duree_s": 4.714
+  },
+  "paiements_confirmes": 149,
+  "rapprochement_paiements": {
+    "candidates": 150,
+    "bilan": {
+      "verifiees": 151,
+      "annulees": 0,
+      "a_verifier": 0
+    },
+    "duree_s": 1.043
+  },
+  "remboursements_simultanes": {
+    "issues": {
+      "ok": 49,
+      "ErreurDefinitive": 151
+    },
+    "duree_s": 1.158
+  },
+  "controle_invariants": {
+    "ecarts": 0,
+    "duree_s": 0.05
+  },
+  "commissions_creees": {
+    "ventes": 300,
+    "duree_s": 10.792
+  },
+  "commissions_validees": {
+    "duree_s": 8.072
+  },
+  "retraits_simultanes": {
+    "issues": {
+      "ok": 3,
+      "CommissionRefusee": 45
+    },
+    "duree_s": 1.046
+  },
+  "solde_retraits": {
+    "disponible_initial": 300000,
+    "montant_demande": 100000,
+    "attente": 0,
+    "disponible": 0,
+    "creance": 0,
+    "reserve": 300000,
+    "verse": 0
+  },
+  "rapprochement_ledger": {
+    "controles": 15,
+    "critiques": 0,
+    "duree_s": 2.133
+  },
+  "interblocages_postgresql": 0
+}
