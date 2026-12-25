@@ -12,11 +12,11 @@ C1,C03,"Double approbation des réinitialisations, préparer enrôlement renforc
 C2,C03,Reporter domaine définitif ; aucun enrôlement réel.,APPLIQUÉ (différé),aucun domaine final ni enrôlement réel ; test_passkeys.py
 C3,C03,Distinguer jetons de suivi et cartes cadeaux ; proposer règles séparées sans activation réelle.,"APPLIQUÉ (règles proposées, à arbitrer)",C03_IDENTITES.md
 C4,C03,"Rétention proportionnée configurable, validation juridique requise.",APPLIQUÉ (inactif) ; validation juridique à obtenir,test_p03v2_conservation.py ; C03_IDENTITES.md
-D1,C04,Plafond trois commandes impayées en recette seulement ; défaut réel inactif.,À FAIRE,
-D2,C04,Simulateur uniquement ; aucune transaction réelle.,À FAIRE,
+D1,C04,Plafond trois commandes impayées en recette seulement ; défaut réel inactif.,APPLIQUÉ (recette seulement),test_commandes_impayees.py ; initialiser-recette.sh
+D2,C04,Simulateur uniquement ; aucune transaction réelle.,APPLIQUÉ,simulateur seul ; C04_INTEGRITE.md
 E1,C06,Intégrer contrôles navigateur et mobile au workflow.,À FAIRE,
 E2,C06,Dérogation facturation interne ; zéro point CI distante non exécutée.,À FAIRE,
 E3,C06,Contrôles compensatoires sans dépense.,À FAIRE,
 F1,C07,Grille inchangée ; indicateur transfert après défilement distinct.,À FAIRE,
 F2,C07,"Corriger R-157, optimiser polices sans dégradation graphique.",À FAIRE,
-F3,C04,Optimiser abonnements sans rupture des contrats publics.,À FAIRE,
+F3,C04,Optimiser abonnements sans rupture des contrats publics.,APPLIQUÉ,C04_INTEGRITE.md ; test_p03v2_liste_api.py
