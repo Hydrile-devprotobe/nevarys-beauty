@@ -68,6 +68,8 @@ détection humain. Responsables à désigner.
 - Arbitrages : A-M1 à A-M4 ; activation de l'archivage ; stockage immuable ; clé de chiffrement et sa garde ; rétention ;
   responsables d'incident ; collecte d'alertes.
 
+Plan ordonné des actions restantes : `PLAN_MISE_EN_SECURITE.md` (livrable de la phase M ajouté pendant E02-O).
+
 ## 8. Limites
 
 Une seule machine locale ; pas de charge pendant la restauration ; contre-vérification humaine ou indépendante : aucune.
