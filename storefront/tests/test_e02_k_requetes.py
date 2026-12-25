@@ -134,9 +134,5 @@ class NombreDeRequetesTests(BaseBox):
         for _ in range(5):
             self.ajouter()
         six = self.mesurer()
-        # Limite connue : lire /api/subscriptions synchronise chaque abonnement sous verrou (logique d'argent, non
-        # modifiée). Le coût est linéaire et borné ; toute autre liste doit être constante.
-        abonnements = "/api/subscriptions"
-        croissance = {c: (un[c], six[c]) for c in LISTES if six[c] > un[c] and c != abonnements}
+        croissance = {c: (un[c], six[c]) for c in LISTES if six[c] > un[c]}
         self.assertEqual(croissance, {})
-        self.assertLessEqual((six[abonnements] - un[abonnements]) / 5, 9)

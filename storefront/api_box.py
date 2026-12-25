@@ -144,7 +144,12 @@ def box_valider(request, slug):
 
 
 def _abonnement_json(a, detail=False):
-    ouverte = a.echeances.filter(payee_le__isnull=True, annulee_le__isnull=True).order_by("numero").first()
+    # En Python : utilise les échéances préchargées par `liste_synchronisee`.
+    ouverte = min(
+        (e for e in a.echeances.all() if e.payee_le is None and e.annulee_le is None),
+        key=lambda e: e.numero,
+        default=None,
+    )
     reglable_des = ouverte.date_echeance - timedelta(days=a.formule.rappel_jours) if ouverte else None
     corps = {
         "id": a.pk,
@@ -194,8 +199,7 @@ def _abonnement(request, pk):
 def abonnements(request):
     client = request.client_api
     if request.method == "GET":
-        liste = Abonnement.objects.filter(client=client).select_related("formule__box", "zone")
-        return JsonResponse({"items": [_abonnement_json(bs.synchroniser(a)) for a in liste]})
+        return JsonResponse({"items": [_abonnement_json(a) for a in bs.liste_synchronisee(client)]})
     donnees = _corps(request)
     if donnees is None:
         return _erreur(422, "invalid_body")
