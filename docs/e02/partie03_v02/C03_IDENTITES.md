@@ -4,6 +4,9 @@
 - **C1 / R-123** : réinitialisation du second facteur affilié par deux personnes distinctes (demande, approbation,
   refus, expiration 24 h, sans auto-approbation, sessions révoquées, audit). Sans migration : le journal d'audit en
   écriture seule porte la demande. Tests : `affiliation/tests/test_second_facteur.py`.
+  Complété au contre-audit (C10) : « distinctes » s'entend de la **personne** (R-63) et non du compte ; deux comptes
+  rattachés à une même personne ne s'approuvent pas, et en mode strict (production) un compte non rattaché ne décide
+  pas. Test rouge puis vert dans le même fichier.
 - **C1** : enrôlement renforcé par code au courriel, **préparé et inactif** (`NEVARYS_AFFILIE_ENROLEMENT_RENFORCE`),
   refusé en production tant que le canal réel n'est pas validé.
 - **R-124** : compteurs d'échecs atomiques, vérifiés en multiprocessus (`core/tests/test_e02_k_essais.py`, acquis V01).

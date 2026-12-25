@@ -17,6 +17,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django_otp.oath import TOTP
 
+from accounts import personnes
 from operations.models import AuditEvent, journaliser
 
 from . import canaux, comptes
@@ -245,8 +246,13 @@ def _perm_gerer():
 
 
 def _exiger_gestion(acteur):
+    """Rôle habilité et, en mode strict (imposé en production), compte rattaché à une personne (R-63)."""
     if not acteur.has_perm(_perm_gerer()):
         raise SecondFacteurRefuse("permission", _("Action non autorisée pour votre rôle."))
+    try:
+        personnes.exiger_identite(acteur)
+    except personnes.IdentiteRefusee as e:
+        raise SecondFacteurRefuse(e.code, e.message) from None
 
 
 def _meme_adresse(premiere, seconde):
@@ -323,7 +329,7 @@ def decider_reinitialisation(affilie_id, demande_id, *, acteur, accepter):
         _exiger_distance(acteur, affilie)
         if demandeur is None or not demandeur.is_active or not demandeur.has_perm(_perm_gerer()):
             raise SecondFacteurRefuse("demandeur_retire", _("L'auteur de la demande n'est plus habilité : refusez-la."))
-        if demandeur.pk == acteur.pk or _meme_adresse(demandeur.email, acteur.email):
+        if personnes.memes_personnes(demandeur.pk, acteur.pk) or _meme_adresse(demandeur.email, acteur.email):
             raise SecondFacteurRefuse("separation", _("La demande doit être approuvée par une autre personne."))
         SecondFacteurAffilie.objects.filter(affilie=affilie).delete()
         CodeSecoursAffilie.objects.filter(affilie=affilie).delete()

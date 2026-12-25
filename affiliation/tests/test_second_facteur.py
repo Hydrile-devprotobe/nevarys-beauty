@@ -16,6 +16,8 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from django_otp.oath import TOTP
 
+from accounts import personnes
+from accounts.models import PersonneEquipe
 from accounts.roles import DIRECTION
 from accounts.tests.outils import client_beauty, client_workshop, connecter, creer_compte
 from affiliation import canaux, comptes, second_facteur
@@ -286,6 +288,28 @@ class Revocation(TestCase):
         self.assertEqual(self.nav.get(ESPACE).status_code, 200)
         self.assertEqual(self.refus(self.decider, demande, "direction"), "separation")
         self.intact()
+
+    def rattacher(self, *comptes_equipe):
+        personne = PersonneEquipe.objects.create(libelle=f"Fictive {comptes_equipe[0]}", cree_par=self.e["direction"])
+        for compte in comptes_equipe:
+            personnes.amorcer_lien(self.e[compte], personne, motif="rattachement fictif de recette")
+
+    def test_deux_comptes_d_une_meme_personne_ne_font_pas_deux_personnes(self):
+        self.rattacher("direction", "direction2")
+        demande = self.demander()
+        self.assertEqual(self.refus(self.decider, demande, "direction2"), "separation")
+        self.intact()
+
+    @override_settings(NEVARYS_IDENTITE_PERSONNE_OBLIGATOIRE=True)
+    def test_en_mode_strict_un_compte_non_rattache_ne_demande_ni_n_approuve(self):
+        self.assertEqual(self.refus(self.demander), "identite")
+        self.rattacher("direction")
+        demande = self.demander()
+        self.assertEqual(self.refus(self.decider, demande), "identite")
+        self.intact()
+        self.rattacher("direction2")
+        self.decider(demande)
+        self.assertIsNone(second_facteur.facteur(self.a1.pk))
 
     def test_une_deuxieme_personne_execute_ferme_les_sessions_et_ne_se_rejoue_pas(self):
         demande = self.demander()
