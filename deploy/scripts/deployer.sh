@@ -46,12 +46,12 @@ IMAGE="$NOUVELLE" compose run --rm -T web python manage.py migrate --noinput
 
 # 3. Bascule : web et tâches sur la nouvelle image, attente des healthchecks.
 remplacer_image "$NOUVELLE"
-if ! compose up -d --wait --wait-timeout 120 web taches caddy || ! controles_fonctionnels; then
+if ! compose up -d --no-build --wait --wait-timeout 120 web taches caddy || ! controles_fonctionnels; then
   journal "contrôles en échec après bascule"
   if [[ -n "$PRECEDENTE" ]]; then
     journal "retour automatique à $PRECEDENTE (schéma conservé : migrations additives attendues)"
     remplacer_image "$PRECEDENTE"
-    compose up -d --wait --wait-timeout 120 web taches caddy || true
+    compose up -d --no-build --wait --wait-timeout 120 web taches caddy || true
   fi
   [[ "$MAINTENANCE" == 1 ]] && "$DEPLOY_DIR/scripts/maintenance.sh" off
   echec "release annulée ; voir RUNBOOK.md § Retour arrière"

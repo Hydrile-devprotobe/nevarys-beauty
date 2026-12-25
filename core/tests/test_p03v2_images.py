@@ -82,3 +82,10 @@ class ImagesTests(SimpleTestCase):
         options = database_from_env("postgres://u:p@h/db")["OPTIONS"]
         self.assertEqual(options["gssencmode"], "disable")
         self.assertEqual(options["require_auth"], "!gss,!sspi")
+
+    def test_le_deploiement_ne_construit_jamais_sur_la_vm(self):
+        script = lire("deploy/scripts/deployer.sh")
+        montees = [ligne for ligne in script.splitlines() if "compose up" in ligne]
+        self.assertEqual(len(montees), 2)
+        for ligne in montees:
+            self.assertIn("--no-build", ligne)

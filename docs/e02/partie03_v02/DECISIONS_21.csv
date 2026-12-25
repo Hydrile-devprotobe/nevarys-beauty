@@ -1,9 +1,9 @@
 id,bloc,autorisation_et_limite,statut,preuve
-A-M1,C02,"Caddy 2.11 épinglé, vérifier version corrigée et compatibilité, mise à niveau contrôlée.",À FAIRE,
-A-M2,C02,"Debian 13 image applicative, migration contrôlée et retour arrière.",À FAIRE,
-A-M3,C02,psycopg 3.3.11 après vérification OpenSSL embarqué et compatibilité.,À FAIRE,
-A-M4,C02,"Aucune exposition publique, même après corrections.",À FAIRE,
-S4,C02,Traiter ou atténuer chaque avis individuellement ; aucune acceptation globale.,À FAIRE,
+A-M1,C02,"Caddy 2.11 épinglé, vérifier version corrigée et compatibilité, mise à niveau contrôlée.",APPLIQUÉ (dépôt et recette),C02_INFRASTRUCTURE.md ; govulncheck ; topologie 44/44
+A-M2,C02,"Debian 13 image applicative, migration contrôlée et retour arrière.",APPLIQUÉ (dépôt et recette),Dockerfile épinglé ; topologie 44/44 avec retour arrière
+A-M3,C02,psycopg 3.3.11 après vérification OpenSSL embarqué et compatibilité.,APPLIQUÉ avec réserve,registre C02 (bibliothèques embarquées) ; libpq sans GSSAPI ; alternative proposée
+A-M4,C02,"Aucune exposition publique, même après corrections.",APPLIQUÉ,aucune exposition ni publication ; NO-GO public
+S4,C02,Traiter ou atténuer chaque avis individuellement ; aucune acceptation globale.,APPLIQUÉ,C02_REGISTRE_VULNERABILITES.csv : 195 lignes motivées
 B1,C05,"Activer archivage en recette, préparer configuration production sans déploiement.",À FAIRE,
 B2,C05,Préparer copie immuable sans dépense ; aucune revendication de copie réelle non prouvée.,À FAIRE,
 B3,C05,"Politique clés et rétention proposée, validation avant production.",À FAIRE,
