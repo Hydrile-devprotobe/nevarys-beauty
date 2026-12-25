@@ -17,9 +17,9 @@ encore reconstruites) ; aucune image postgres:17-alpine plus récente au 2026-12
   interdit par test) ; aucun autre.
 - Debian 13 : 61 paquets sources, 0 correctif publié manquant, 102 avis ouverts, chacun motivé dans le registre.
 - PostgreSQL : 5 correctifs Alpine publiés après l'image (busybox, krb5), non atteignables ou non applicables.
-- Topologie locale 44/44 (retour arrière compris), restauration 48/48 (image construite au commit abf2d2d, à rejouer
-  sur le commit final), accès Caddy 13/13, construction de Caddy sur hôte sans image, déploiement `--no-build` fermé
-  si l'image manque.
+- Au moment de C02 : topologie locale 44/44, restauration 48/48 (image du commit abf2d2d), accès Caddy 13/13,
+  construction de Caddy sur hôte sans image, déploiement `--no-build` fermé si l'image manque. Rejoués à la recette
+  finale (C09, commit 5134610) : topologie 45/45 (retour arrière compris), restauration 65/65.
 - Registre : `C02_REGISTRE_VULNERABILITES.csv` (une ligne par avis et par composant).
 
 ## Risques résiduels et arbitrage à proposer

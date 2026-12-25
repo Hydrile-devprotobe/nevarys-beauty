@@ -28,7 +28,7 @@ refuse de démarrer sans NumPy ni Pillow.
 **Ce que 323/323 ne veut pas dire** : chaque zone est à sa place (recouvrement ≥ 0,5), pas identique au pixel. SSIM et
 ΔE00 sont des mesures distinctes, basses en partie parce que les données et les visuels diffèrent des maquettes.
 
-24 planches maquette / V01 / V02, sans recadrage ni retouche : dans l'archive de livraison (`planches/`), avec leurs
+24 planches maquette / V01 / V02, sans recadrage ni retouche : dans l'archive de livraison (`captures/maquettes/`), avec leurs
 empreintes. Mesures par zone : `preuves/c08_zones_mesures.csv`.
 
 ## 2. AFFILIER A03 à 200 %
