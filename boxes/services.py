@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _l
 
 from catalog.models import Nature, marche_actif
+from core import verrous
 from operations.models import AuditEvent, journaliser
 from operations.outbox import mettre_en_file
 from orders import apres_vente
@@ -50,8 +51,12 @@ def _numero_suivant(abonnement):
     return (dernier.numero + 1) if dernier else 1
 
 
+@transaction.atomic
 def generer_commande(echeance, *, fournisseur=None):
     """Transforme l'échéance en commande payable (réserve le stock). Lève AbonnementRefuse en cas de refus."""
+    # La ligne de l'échéance est verrouillée : deux demandes simultanées obtiennent la même commande à payer.
+    # Lue après le verrou, sans jointure : PostgreSQL ne relirait pas la commande jointe écrite entre-temps.
+    echeance.commande = Echeance.objects.select_for_update().get(pk=echeance.pk).commande
     abonnement = echeance.abonnement
     if not abonnement.ouvert or abonnement.statut == StatutAbonnement.SUSPENDU:
         raise AbonnementRefuse(_l("Cet abonnement n'est pas actif."))
@@ -98,6 +103,8 @@ def souscrire(client, formule, selection, personnalisation, adresse, operateur):
     """Crée l'abonnement (en attente) et sa première échéance, immédiate.
 
     `adresse` : dict nom, telephone, zone, quartier, repere."""
+    # Deux souscriptions simultanées à la même Box ne passent jamais toutes les deux le contrôle de doublon.
+    verrous.verrouiller("abonnement", f"{client.pk}:{formule.box_id}")
     if not client.verifie:
         raise AbonnementRefuse(_l("Confirmez votre adresse e-mail avant de vous abonner."))
     verifier_formule(formule, selection)

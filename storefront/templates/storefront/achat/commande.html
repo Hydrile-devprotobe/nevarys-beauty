@@ -5,6 +5,7 @@
 {% translate "Panier" as t_panier %}{% translate "Commande" as t_commande %}{% url 'panier' as u_panier %}{% include "nb/fil.html" with lien=u_panier lien_nom=t_panier ici=t_commande %}
 <form method="post" class="nb-commande" novalidate data-commande>
   {% csrf_token %}
+  <input type="hidden" name="cle_envoi" value="{{ cle_envoi }}">
   <div class="nb-commande__tete">
     <div><h1 class="nb-titre">{% translate "Commande express" %}</h1>
     {% if client %}<p>{% blocktranslate with email=client.email %}Connecté avec {{ email }}. La commande sera ajoutée à votre compte.{% endblocktranslate %}</p>{% else %}<p>{% translate "Achat sans compte." %} <a href="{% url 'compte_connexion' %}?suivant={% url 'commande' %}">{% translate "Se connecter" %}</a> {% translate "ou" %} <a href="{% url 'compte_inscription' %}">{% translate "Créer un compte" %}</a></p>{% endif %}</div>

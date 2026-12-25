@@ -1,5 +1,6 @@
 """BEAUTY — achat invité : panier, livraison et paiement, suivi, SAV."""
 
+import hashlib
 import logging
 import secrets
 
@@ -18,6 +19,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from catalog.models import Variante, ZoneLivraison, marche_actif
+from core import verrous
 from core.pages import retour_panier
 from core.reseau import ip_client
 from customers import limitation
@@ -262,7 +264,41 @@ def commande(request):
     return reponse
 
 
+def _cle_envoi(request):
+    """Clé d'idempotence du formulaire web, propre à la session : un renvoi ramène à la commande déjà créée."""
+    saisie = request.POST.get("cle_envoi", "") if request.method == "POST" else ""
+    if not 8 <= len(saisie) <= 64 or not request.session.session_key:
+        return None
+    return "web-" + hashlib.sha256(f"{request.session.session_key}|{saisie}".encode()).hexdigest()
+
+
+def _reprendre_commande(request, commande):
+    """Renvoi du même formulaire : même destination que le premier envoi, rien n'est recréé."""
+    request.session.pop("code_promo", None)
+    request.session.pop("carte_cadeau", None)
+    memoriser_commande(request, commande)
+    tentative = paiements.tentative_active(commande)
+    if tentative is not None and tentative.url_paiement and tentative.statut == "en_attente":
+        return redirect(tentative.url_paiement)
+    return redirect("suivi", jeton=commandes.jeton_de(commande))
+
+
 def _commande(request):
+    cle = _cle_envoi(request)
+    if cle is None:
+        return _passer_commande(request, None)
+    # E02-K K05 : double clic ou renvoi ; le second envoi attend la fin du premier et mène à la même commande.
+    try:
+        with verrous.une_demande_a_la_fois("commande-web", cle):
+            deja = Commande.objects.filter(cle_idempotence=cle).first()
+            if deja is not None:
+                return _reprendre_commande(request, deja)
+            return _passer_commande(request, cle)
+    except verrous.DemandeEnCours:
+        return limitation.reponse_indisponible(request, html=True)
+
+
+def _passer_commande(request, cle):
     if request.method == "POST":  # E02-A A02 : seule la soumission de commande est comptée (affichage libre)
         # Tentative : adresse (toute soumission). Métier : session, vérifiée ici et consommée après création seulement.
         metier = []
@@ -324,6 +360,7 @@ def _commande(request):
                 code_promo=request.session.get("code_promo", ""),
                 code_carte=request.session.get("carte_cadeau", ""),
                 cgv=d["cgv"],
+                cle_idempotence=cle,
             )
             limitation.valider(request)  # quota métier définitif : la commande vient d'être créée
         except commandes.CommandeRefusee as refus:
@@ -368,6 +405,7 @@ def _commande(request):
         "storefront/achat/commande.html",
         {
             **_contexte(request),
+            "cle_envoi": secrets.token_urlsafe(18),
             "form": form,
             "lignes": lignes,
             "zones": zones,
