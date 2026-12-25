@@ -1,0 +1,7 @@
+Mutation : ligne « controle tables » retirée de controles_navigateur.sh
+FAIL: test_les_quatre_controles_sont_lances (core.tests.test_p03v2_ci_navigateur.ControlesReellementLancesTests.test_les_quatre_controles_sont_lances) (controle='tables.js')
+AssertionError: 'tables.js' not found in 'scripts/e02/visuel/gestes.js\nscripts/e02/visuel/barres.js\nmobile/tests/web-recette/proxy.js\nmobile/tests/web-recette/natif.js /tmp/tmp.AEohb4i2mA/captures\
+FAIL: test_un_controle_en_echec_fait_echouer_le_script (core.tests.test_p03v2_ci_navigateur.ControlesReellementLancesTests.test_un_controle_en_echec_fait_echouer_le_script) (controle='tables.js')
+AssertionError: 0 == 0
+Ran 2 tests in 5.246s
+FAILED (failures=2)

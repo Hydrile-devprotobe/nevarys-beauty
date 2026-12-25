@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # E02-N — équivalent local de .github/workflows/ci.yml : mêmes commandes, sur la machine, sans GitHub ni dépense.
 #   NEVARYS_BASE_ADMIN=postgres://utilisateur:motdepasse@127.0.0.1:5432/postgres scripts/e02/controles_locaux.sh [job…]
-# Jobs : mobile deploiement tests navigateur image (tous par défaut). Code retour 1 si une étape échoue.
+# Jobs : mobile deploiement tests navigateur interface image (tous par défaut). Code retour 1 si une étape échoue.
 # Prérequis : uv, Node 22, Docker, shellcheck, Chromium de Playwright déjà installé (ce script n'en installe pas).
 # Variables : SHELLCHECK (binaire), SANS_INSTALL=1 (garder les dépendances installées),
 #   BUILD_SECRET (valeur de --secret pour docker build, si le réseau impose sa propre autorité de certification).
@@ -91,6 +91,14 @@ job_navigateur() {
   etape "navigateur : passkeys WORKSHOP" bash scripts/e02/passkeys_navigateur.sh
 }
 
+job_interface() {
+  [ -n "${SANS_INSTALL:-}" ] || etape "interface : dépendances" dans scripts/lot02 npm ci || return
+  [ -n "${SANS_INSTALL:-}" ] || etape "interface : npm ci (mobile)" dans mobile npm ci || return
+  etape "interface : gestes, barres, tableaux, recette mobile" env NEVARYS_BASE_ADMIN="$NEVARYS_BASE_ADMIN" \
+    NODE_PATH="$PWD/scripts/lot02/node_modules" AXE="$PWD/scripts/lot02/node_modules/axe-core/axe.min.js" \
+    scripts/e02/controles_navigateur.sh --mobile
+}
+
 construire() { # seul le contenu du commit entre dans l'image, comme après un checkout neuf
   git archive HEAD | docker build ${BUILD_SECRET:+--secret "$BUILD_SECRET"} --target runtime --tag "$IMAGE_LOCALE" -
 }
@@ -139,9 +147,9 @@ job_image() {
   docker image inspect "$IMAGE_LOCALE" --format 'Image : {{.Size}} octets'
 }
 
-JOBS=("$@"); [ ${#JOBS[@]} -gt 0 ] || JOBS=(mobile deploiement tests navigateur image)
+JOBS=("$@"); [ ${#JOBS[@]} -gt 0 ] || JOBS=(mobile deploiement tests navigateur interface image)
 for j in "${JOBS[@]}"; do
-  case "$j" in mobile|deploiement|tests|navigateur|image) "job_$j" ;; *) echo "job inconnu : $j" >&2; exit 2 ;; esac
+  case "$j" in mobile|deploiement|tests|navigateur|interface|image) "job_$j" ;; *) echo "job inconnu : $j" >&2; exit 2 ;; esac
 done
 echo "BILAN : ${#ECHECS[@]} étape(s) en échec"
 for e in "${ECHECS[@]}"; do echo "  - $e"; done

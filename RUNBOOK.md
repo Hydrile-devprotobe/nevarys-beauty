@@ -267,6 +267,27 @@ Après une restauration, la base ignore tout ce qui s'est passé entre l'heure d
 
 Conduite à tenir en cas d'incident (compromission, rançongiciel, indisponibilité, rotation des secrets) : `docs/e02/partie03_v01/M/RUNBOOKS_INCIDENTS.md`.
 
+### Transmission des alertes
+
+`deploy/scripts/alertes.py` reçoit toutes les alertes des scripts d'exploitation : un seul envoi tant que l'alerte reste ouverte, nouvel essai si l'envoi échoue, rappel à l'escalade sans acquittement, message de résolution quand la mesure redevient normale. Tant que `NEVARYS_ALERTE_COMMANDE` n'est pas renseignée, rien n'est envoyé : les lignes `nevarys-alerte` du journal restent la seule trace, et les alertes attendent.
+
+| Réglage (`compose.env`) | Rôle | Défaut |
+|---|---|---|
+| `NEVARYS_ALERTE_COMMANDE` | exécutable fourni par l'exploitant ; reçoit l'alerte en JSON sur l'entrée standard, code retour 0 si elle est partie | vide |
+| `NEVARYS_ALERTE_DESTINATAIRE`, `NEVARYS_ALERTE_ESCALADE` | noms transmis à la commande (à désigner) | `astreinte`, `direction` |
+| `NEVARYS_ALERTE_RENOTIFIER_MIN` | délai avant rappel à l'escalade d'une alerte non acquittée | 30 |
+| `NEVARYS_SEUIL_VERROUILLAGES`, `NEVARYS_SEUIL_ERREURS` | nombre d'événements en 6 minutes qui déclenche l'alerte | 5, 5 |
+
+```bash
+sudo /opt/nevarys/deploy/scripts/alertes.py etat
+```
+
+```bash
+sudo /opt/nevarys/deploy/scripts/alertes.py acquitter <clé> <nom>
+```
+
+`nevarys-invariants` (toutes les 15 min) exécute `nevarys_controle_invariants` et alerte en `critique` sur tout écart. Si la VM elle-même est arrêtée, aucune de ces alertes ne part : seule la vérification externe de disponibilité ci-dessus le signale.
+
 `/metriques` (format Prometheus) n'est joignable que dans le conteneur web : hôte de sonde `localhost`, réseau privé, bloqué par Caddy côté public. Le timer `nevarys-etat` (toutes les 5 min) lit ces métriques par `docker exec`, contrôle mémoire, disque et healthchecks, et écrit chaque dépassement en `user.crit` avec l'étiquette `nevarys-alerte`. L'Ops Agent remonte ces lignes ; une seule règle d'alerte basée sur les journaux couvre donc sauvegarde, mémoire, disque, conteneurs, file de messages et paiements à vérifier.
 
 ## 12. Test de charge (depuis une autre machine)

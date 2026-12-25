@@ -24,6 +24,7 @@ env:
 jobs:
   mobile:
     name: Client mobile (types et tests unitaires)
+    timeout-minutes: 10
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -43,6 +44,7 @@ jobs:
 
   deploiement:
     name: Déploiement (Compose, Caddy, scripts)
+    timeout-minutes: 20
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
@@ -71,6 +73,7 @@ jobs:
 
   tests:
     name: Tests (PostgreSQL 17)
+    timeout-minutes: 30
     runs-on: ubuntu-24.04
     services:
       postgres:
@@ -117,6 +120,7 @@ jobs:
     # LOT 02 (R-42) : parcours réels dans Chromium contre un serveur local et une base jetable.
     # Aucun déploiement, aucun service externe, données fictives uniquement.
     name: Parcours navigateur (réservation BEAUTY et WORKSHOP)
+    timeout-minutes: 30
     runs-on: ubuntu-24.04
     services:
       postgres:
@@ -174,8 +178,62 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  interface:
+    # P03 V02 (E1) : gestes en réseau lent, barre d'achat jamais recouverte, tableaux empilés du WORKSHOP et recette de
+    # l'application (export web) avec son audit d'accessibilité. Bases jetables, données fictives, rien n'est publié.
+    name: Contrôles d'interface (gestes, barres, tableaux, mobile)
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_DB: nevarys
+          POSTGRES_USER: nevarys
+          POSTGRES_PASSWORD: nevarys-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nevarys -d nevarys"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6.8.0
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Dépendances Python (lockfile figé)
+        run: uv sync --frozen
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            scripts/lot02/package-lock.json
+            mobile/package-lock.json
+      - name: Playwright, axe-core (lockfile figé) et Chromium
+        working-directory: scripts/lot02
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Dépendances du client mobile (lockfile figé)
+        working-directory: mobile
+        run: npm ci
+      - name: Gestes, barres, tableaux et recette mobile
+        env:
+          NEVARYS_BASE_ADMIN: postgres://nevarys:nevarys-ci@localhost:5432/postgres
+        # Le relais HTTPS de la recette mobile écoute sur 80 et 443 : autorisé ici, sur la machine éphémère du job.
+        run: |
+          sudo sysctl -w net.ipv4.ip_unprivileged_port_start=80
+          NODE_PATH="$PWD/scripts/lot02/node_modules" AXE="$PWD/scripts/lot02/node_modules/axe-core/axe.min.js" \
+            scripts/e02/controles_navigateur.sh --mobile
+
   image:
     name: Image et recette HTTP de production
+    timeout-minutes: 30
     needs: tests
     runs-on: ubuntu-24.04
     services:

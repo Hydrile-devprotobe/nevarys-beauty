@@ -1,0 +1,36 @@
+— Pile de recette, données fictives
+ Container nevarys-e02a-db-1 Running 
+ Container nevarys-e02a-db-1 Waiting 
+ Container nevarys-e02a-db-1 Healthy 
+ Container nevarys-e02a-web-run-ec72c3f1bd06 Creating 
+ Container nevarys-e02a-web-run-ec72c3f1bd06 Created 
+OK    état sain : aucune alerte applicative (000)
+— Paiement à vérifier, puis base arrêtée
+OK    paiement à vérifier : alerte reçue (1)
+      de l'incident à la réception : 3823 ms (hors attente du minuteur, 5 min au plus)
+OK    base arrêtée : alerte critique reçue (1)
+OK    erreur applicative : alerte reçue (1)
+OK    métriques absentes : l'alerte de paiement reste ouverte (oui)
+OK    deuxième passage : aucun doublon (11)
+— Reprise de la base
+OK    base revenue : résolution annoncée (1)
+OK    base revenue : alerte fermée (non)
+— Blocage de connexion, canal d'envoi en panne puis rétabli
+OK    envoi en échec : alerte conservée en attente (en attente)
+OK    canal rétabli : alerte transmise (1)
+— Acquittement et rappel
+OK    alerte acquittée : aucun rappel (0)
+OK    alerte non acquittée : rappel à l'escalade (oui)
+— Écart financier et échec de sauvegarde
+OK    contrôle financier : sort en échec (échec)
+      détection et réception : 3384 ms
+OK    alerte financière critique reçue (1)
+OK    événement structuré écrit (1)
+OK    échec du service systemd : pas de second envoi (1)
+OK    échec de sauvegarde : alerte reçue (1)
+OK    sauvegarde rétablie : alerte fermée (non)
+— Confidentialité et accès
+OK    aucun courriel, numéro ni adresse dans les messages (0)
+OK    fichiers d'alerte réservés au propriétaire (0)
+OK    destinataires utilisés (astreinte-fictive direction-fictive)
+BILAN : 21 OK, 0 échec(s)

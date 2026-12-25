@@ -7,16 +7,16 @@ S4,C02,Traiter ou atténuer chaque avis individuellement ; aucune acceptation gl
 B1,C05,"Activer archivage en recette, préparer configuration production sans déploiement.",À FAIRE,
 B2,C05,Préparer copie immuable sans dépense ; aucune revendication de copie réelle non prouvée.,À FAIRE,
 B3,C05,"Politique clés et rétention proposée, validation avant production.",À FAIRE,
-B4,C06,Procédures et alertes avec destinataires fictifs.,À FAIRE,
+B4,C06,Procédures et alertes avec destinataires fictifs.,APPLIQUÉ (canal d'envoi réel et responsables à désigner),C06_OPERATIONS.md ; exercice_alertes.sh 21/21 ; test_p03v2_alertes.py
 C1,C03,"Double approbation des réinitialisations, préparer enrôlement renforcé.","APPLIQUÉ (renforcement préparé, inactif)",C03_IDENTITES.md ; test_second_facteur.py
 C2,C03,Reporter domaine définitif ; aucun enrôlement réel.,APPLIQUÉ (différé),aucun domaine final ni enrôlement réel ; test_passkeys.py
 C3,C03,Distinguer jetons de suivi et cartes cadeaux ; proposer règles séparées sans activation réelle.,"APPLIQUÉ (règles proposées, à arbitrer)",C03_IDENTITES.md
 C4,C03,"Rétention proportionnée configurable, validation juridique requise.",APPLIQUÉ (inactif) ; validation juridique à obtenir,test_p03v2_conservation.py ; C03_IDENTITES.md
 D1,C04,Plafond trois commandes impayées en recette seulement ; défaut réel inactif.,APPLIQUÉ (recette seulement),test_commandes_impayees.py ; initialiser-recette.sh
 D2,C04,Simulateur uniquement ; aucune transaction réelle.,APPLIQUÉ,simulateur seul ; C04_INTEGRITE.md
-E1,C06,Intégrer contrôles navigateur et mobile au workflow.,À FAIRE,
-E2,C06,Dérogation facturation interne ; zéro point CI distante non exécutée.,À FAIRE,
-E3,C06,Contrôles compensatoires sans dépense.,À FAIRE,
+E1,C06,Intégrer contrôles navigateur et mobile au workflow.,"APPLIQUÉ (workflow préparé et rejoué en local, jamais exécuté chez GitHub)",ci.yml job interface ; test_p03v2_ci_navigateur.py ; preuves/c06_interface_local.txt
+E2,C06,Dérogation facturation interne ; zéro point CI distante non exécutée.,APPLIQUÉ (B-39 ouvert),C06_OPERATIONS.md § 5 ; aucune CI distante revendiquée
+E3,C06,Contrôles compensatoires sans dépense.,APPLIQUÉ (ne remplace pas la protection serveur ; B-35 ouvert),controle_revue.sh ; test_p03v2_controle_revue.py
 F1,C07,Grille inchangée ; indicateur transfert après défilement distinct.,À FAIRE,
 F2,C07,"Corriger R-157, optimiser polices sans dégradation graphique.",À FAIRE,
 F3,C04,Optimiser abonnements sans rupture des contrats publics.,APPLIQUÉ,C04_INTEGRITE.md ; test_p03v2_liste_api.py

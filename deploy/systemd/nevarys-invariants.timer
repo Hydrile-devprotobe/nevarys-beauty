@@ -1,8 +1,8 @@
 [Unit]
-Description=NÉVARYS — contrôle des invariants financiers toutes les heures
+Description=NÉVARYS — contrôle des invariants financiers toutes les 15 minutes
 
 [Timer]
-OnCalendar=*:23
+OnCalendar=*:7/15
 Persistent=true
 
 [Install]
