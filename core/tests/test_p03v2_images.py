@@ -5,6 +5,8 @@ import re
 from django.conf import settings
 from django.test import SimpleTestCase
 
+from nevarys.settings.env import database_from_env
+
 RACINE = settings.BASE_DIR
 CADDY = "localhost/nevarys-caddy:2.11.9-n1"
 EMPREINTE = r"@sha256:[0-9a-f]{64}"
@@ -74,3 +76,9 @@ class ImagesTests(SimpleTestCase):
         """go-jose v3 (avis sans correctif) n'est atteint que par le serveur ACME et l'autorité à provisionneurs."""
         directives = re.sub(r"(?m)#.*$", "", lire("deploy/Caddyfile"))
         self.assertNotRegex(directives, r"(?m)^\s*(acme_server|pki)\b")
+
+    def test_libpq_n_emprunte_jamais_gssapi(self):
+        """krb5 1.22.2 embarqué dans la roue psycopg : code GSSAPI rendu inatteignable (avis corrigés en 1.22.3)."""
+        options = database_from_env("postgres://u:p@h/db")["OPTIONS"]
+        self.assertEqual(options["gssencmode"], "disable")
+        self.assertEqual(options["require_auth"], "!gss,!sspi")
