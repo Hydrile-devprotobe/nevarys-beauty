@@ -216,3 +216,26 @@ class LimiteurIndisponibleTests(TestCase):
         decision = services.consommer("essai", "x", 5, timedelta(minutes=15))
         services.liberer_reservation(decision.reservation)
         self.assertEqual(services.consommer("essai", "x", 1, timedelta(minutes=15)).autorise, True)
+
+
+@override_settings(NEVARYS_PROXY_COUNT=1, NEVARYS_PROXIES_APPROUVES=["10.89.17.10"])
+class EnTetesFalsifiesTests(TestCase):
+    """K-12 : changer d'en-tête ou d'adresse dans le même /64 ne rouvre pas d'essais de mot de passe."""
+
+    def setUp(self):
+        marche_cm()
+        _nav, self.client_obj = inscrit()
+
+    def essayer(self, pair, xff):
+        corps = json.dumps({"email": self.client_obj.email, "password": "Faux-Mot-De-Passe!"})
+        return client_beauty(REMOTE_ADDR=pair).post(
+            "/api/account/token", corps, content_type="application/json", HTTP_X_FORWARDED_FOR=xff
+        )
+
+    def test_en_tete_falsifie_par_un_acces_direct(self):
+        codes = [self.essayer("203.0.113.9", f"198.51.100.{i}").status_code for i in range(7)]
+        self.assertEqual(codes, [401] * 5 + [429] * 2)
+
+    def test_rotation_d_adresses_ipv6_derriere_le_proxy(self):
+        codes = [self.essayer("10.89.17.10", f"2001:db8:aa:bb::{i + 1}").status_code for i in range(7)]
+        self.assertEqual(codes, [401] * 5 + [429] * 2)
