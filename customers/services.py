@@ -6,6 +6,7 @@ HMAC) ; les essais sont bornés par code et par fenêtre ; chaque changement de 
 
 import hashlib
 import hmac
+import logging
 import math
 import re
 import secrets
@@ -22,6 +23,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
 
+from core.journal import empreinte
 from operations.models import AuditEvent, journaliser
 from operations.outbox import mettre_en_file
 from orders.models import Commande
@@ -38,6 +40,8 @@ from .models import (
     TypeConsentement,
     normaliser_email,
 )
+
+journal = logging.getLogger("nevarys.limitation")
 
 CLE_SESSION = "client_id"
 CLE_VERSION = "client_version"
@@ -295,15 +299,23 @@ def consommer_lot(demandes):
         lues = {ligne.cle: ligne for ligne in LimiteClient.objects.filter(cle__in=tous)}
         apercu = _bilan(demandes, cles_par, lues, maintenant)
         if not all(decision.autorise for decision in apercu):
-            return apercu
+            return _tracer(demandes, apercu)
         # Le verrou global du budget n'est pris que pour CRÉER une identité : une identité connue n'attend que sa ligne.
         manquantes = [cle for cle in courantes if cle not in lues]
         try:
-            return _decider_sous_verrous(demandes, cles_par, courantes, manquantes, tous, maintenant)
+            return _tracer(demandes, _decider_sous_verrous(demandes, cles_par, courantes, manquantes, tous, maintenant))
         except _IdentitePurgee:  # purgée entre l'aperçu et le verrou : reprise unique, budget verrouillé d'abord
-            return _decider_sous_verrous(demandes, cles_par, courantes, courantes, tous, maintenant)
+            return _tracer(demandes, _decider_sous_verrous(demandes, cles_par, courantes, courantes, tous, maintenant))
     except DatabaseError as exc:
         raise LimiteIndisponible("lot") from exc
+
+
+def _tracer(demandes, decisions):
+    """Refus de limite tracés pour la supervision : la portée seulement, jamais la valeur comptée."""
+    refusees = sorted({d.portee for d, decision in zip(demandes, decisions, strict=True) if not decision.autorise})
+    if refusees:
+        journal.warning("essais épuisés ; portée=%s", ",".join(refusees))
+    return decisions
 
 
 def _decider_sous_verrous(demandes, cles_par, courantes, a_creer, tous, maintenant):
@@ -699,6 +711,7 @@ def authentifier(email, mot_de_passe, ip):
     else:
         valide = client.verifier_mot_de_passe(mot_de_passe)
     if not valide:
+        journal.warning("connexion client refusée ; compte=%s origine=%s", empreinte(email), empreinte(ip))
         return None, "invalide"
     reinitialiser_limite("connexion", email)
     liberer_reservation(par_adresse.reservation)

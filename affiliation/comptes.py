@@ -6,6 +6,7 @@ ni e-mail, ni nom, ni téléphone, ni secret.
 """
 
 import hashlib
+import logging
 from datetime import timedelta
 
 from django.conf import settings
@@ -17,6 +18,7 @@ from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from core.journal import empreinte
 from operations.models import AuditEvent, journaliser
 from orders.services import telephone_e164
 
@@ -29,6 +31,8 @@ from .models import (
     StatutAffilie,
     normaliser_email,
 )
+
+journal = logging.getLogger("nevarys.affiliation")
 
 CLE_SESSION = "affilie_id"
 CLE_VERSION = "affilie_version"
@@ -76,7 +80,10 @@ def compter(portee, valeur, fenetre):
 def reserver(portee, valeur, maximum, fenetre):
     """Incrément ATOMIQUE d'abord, contrôle ensuite : des requêtes parallèles ne peuvent pas dépasser le maximum.
     Retourne vrai si la tentative est admise."""
-    return compter(portee, valeur, fenetre) <= maximum
+    admis = compter(portee, valeur, fenetre) <= maximum
+    if not admis:
+        journal.warning("essais épuisés ; portée=%s", portee)
+    return admis
 
 
 def rendre(portee, valeur):
@@ -206,6 +213,7 @@ def authentifier(email, mot_de_passe, reseau):
     else:
         valide = affilie.verifier_mot_de_passe(mot_de_passe)
     if not valide:
+        journal.warning("connexion affilié refusée ; compte=%s origine=%s", empreinte(email), empreinte(reseau))
         return None, "invalide"
     reinitialiser_limite("connexion", cle_adresse)
     rendre("connexion-reseau", reseau)

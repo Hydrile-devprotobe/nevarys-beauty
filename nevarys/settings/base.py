@@ -78,6 +78,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "core.middleware.IdentifiantRequeteMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "nevarys.hosts.HostRoutingMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -163,6 +164,7 @@ AXES_LOCKOUT_TEMPLATE = "comptes/verrouille.html"
 AXES_HTTP_RESPONSE_CODE = 429
 AXES_CLIENT_IP_CALLABLE = "core.reseau.ip_axes"
 AXES_SENSITIVE_PARAMETERS = ["password", "jeton"]
+AXES_CLIENT_STR_CALLABLE = "core.journal.client_axes"  # journaux : pseudonymes, jamais le courriel ni l'adresse
 NEVARYS_PROXY_COUNT = env_int("NEVARYS_PROXY_COUNT", 0)  # 1 derrière Caddy
 # E02-A A02 V02 (COR-02) : seules les sources listées (réseaux CIDR) peuvent porter un X-Forwarded-For de confiance.
 # Production : adresse fixe de Caddy ; obligatoire dès que NEVARYS_PROXY_COUNT ≥ 1 (contrôlé par production.py).
@@ -283,7 +285,7 @@ EMAIL_TIMEOUT = 10
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "formatters": {"ligne": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
+    "formatters": {"ligne": {"format": "%(asctime)s %(levelname)s [%(id_requete)s] %(name)s %(message)s"}},
     "filters": {"sans_secret": {"()": "core.journal.FiltreSansSecret"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "ligne", "filters": ["sans_secret"]}},
     "root": {"handlers": ["console"], "level": "INFO"},

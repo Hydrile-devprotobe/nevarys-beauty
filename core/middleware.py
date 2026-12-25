@@ -1,6 +1,10 @@
 """En-têtes de sécurité et refus des entrées impossibles, communs aux deux interfaces."""
 
+import uuid
+
 from django.core.exceptions import BadRequest
+
+from .journal import requete_courante
 
 POLITIQUE_CONTENU = "; ".join(
     [
@@ -16,6 +20,26 @@ POLITIQUE_CONTENU = "; ".join(
         "object-src 'none'",
     ]
 )
+
+
+class IdentifiantRequeteMiddleware:
+    """Un identifiant par requête, renvoyé dans X-Request-ID et écrit sur chaque ligne de journal.
+
+    Toujours produit ici : la valeur envoyée par le client n'est jamais reprise.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        request.id_requete = uuid.uuid4().hex
+        jeton = requete_courante.set(request.id_requete)
+        try:
+            response = self.get_response(request)
+        finally:
+            requete_courante.reset(jeton)
+        response.headers["X-Request-ID"] = request.id_requete
+        return response
 
 
 class SecurityHeadersMiddleware:
