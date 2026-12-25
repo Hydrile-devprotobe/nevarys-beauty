@@ -11,24 +11,18 @@ SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "e02" / "graphe_impor
 
 # Paires encore réciproques par des imports tardifs. Retirer une ligne quand elle est résolue ; ne jamais en ajouter.
 DETTE_ADMISE = {
-    ("accounts", "operations"),
     ("affiliation", "commissions"),
     ("affiliation", "reservations"),
-    ("boxes", "operations"),
     ("campaigns", "media"),
     ("catalog", "media"),
     ("catalog", "orders"),
     ("commissions", "retraits"),
     ("core", "promotions"),
     ("customers", "loyalty"),
-    ("customers", "operations"),
     ("giftcards", "orders"),
     ("giftcards", "payments"),
     ("loyalty", "payments"),
     ("loyalty", "promotions"),
-    ("messaging", "operations"),
-    ("operations", "orders"),
-    ("operations", "reservations"),
     ("orders", "payments"),
     ("promotions", "reservations"),
 }
@@ -55,3 +49,8 @@ class CliquetDArchitecture(SimpleTestCase):
 
     def test_le_socle_ne_depend_d_aucun_domaine_au_chargement(self):
         self.assertEqual(sorted(b for a, b in self.chargement if a == "core"), [])
+
+    def test_la_file_de_messages_ne_depend_d_aucun_domaine(self):
+        """E02-N (R-115) : chaque application inscrit ses messages ; la file ne les importe pas."""
+        aretes = set(self.chargement) | set(self.tardif)
+        self.assertEqual(sorted(b for a, b in aretes if a == "operations" and b != "core"), [])
