@@ -290,6 +290,9 @@ const ko = (nom, detail) => { resultats.push({ nom, ok: false, detail }); consol
     const total = k => constats.reduce((t, c) => t + (Array.isArray(c[k]) ? c[k].length : c[k]), 0);
     console.log(`audit : ${constats.length} écrans, ${total('actifs')} éléments actifs ; sans nom ${total('sansNom')}, sans rôle ${total('sansRole')}, cibles < 44 px ${total('petites')}, axe ${total('axe')}, débordement ${constats.filter(c => c.deborde > 1).length}, texte agrandi : débordement ${constats.filter(c => c.debordeAgrandi > 1).length}, coupé ${total('coupes')}`);
   }
+  // Un audit en défaut fait échouer la recette : le seul affichage laissait passer un écran non conforme.
+  const fautifs = constats.filter(c => ['sansNom', 'sansRole', 'petites', 'axe', 'coupes'].some(k => c[k].length) || c.deborde > 1 || c.debordeAgrandi > 1);
+  if (fautifs.length) console.log(`audit en défaut ✘ ${fautifs.length} écran(s) : ${fautifs.map(c => c.ecran).join(', ')}`);
   await b.close();
-  process.exit(bilan ? 1 : 0);
+  process.exit(bilan || fautifs.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

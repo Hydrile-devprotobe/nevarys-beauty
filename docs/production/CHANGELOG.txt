@@ -198,4 +198,6 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   ~ C07 : gestes du panier conservés sur réseau lent ; thème d'étude fidèle au dernier choix ; bouton principal dégagé (réservation, carte cadeau) ; tableaux WORKSHOP étroits non rognés.
   + scripts/e02/visuel/gestes.js, barres.js, tables.js ; docs/e02/partie02_v02/c07/
   ~ C08 : panier — après un envoi échoué sans rechargement, les liens ne sont plus ignorés.
+  ~ C08 : application mobile — le visuel d’un produit sans photo n’est plus annoncé comme image sans nom (défaut présent depuis la V01).
+  ~ C08 : recette mobile — un audit d’accessibilité en défaut la fait échouer.
   + scripts/e02/visuel/socle.js ; docs/e02/partie02_v02/c08/

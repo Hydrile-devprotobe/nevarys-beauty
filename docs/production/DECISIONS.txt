@@ -554,3 +554,4 @@ DEC-442  C06 : le poids garde la définition figée (images différées non comp
 DEC-443  E02 P02 V02 C07 : un lien suivi pendant qu'un envoi du panier attend ne part qu'après la réponse (8 s au plus) ; après un échec, il n'est pas suivi. Aucune règle métier modifiée.
 DEC-444  C07 : sur la réservation et la carte cadeau jusqu'à 1 023 px, la navigation basse reste dans la page au lieu de rester collée sous la barre d'achat.
 DEC-445  C07 : dans les tableaux empilés du WORKSHOP jusqu'à 719 px, 44 px est une hauteur minimale de cellule et non plus une hauteur fixe.
+DEC-446  C08 : un visuel de remplacement sans libellé est décoratif (aucun rôle « image ») ; tout écran en défaut à l’audit fait désormais échouer la recette mobile.

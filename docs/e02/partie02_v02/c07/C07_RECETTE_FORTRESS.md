@@ -3,7 +3,8 @@
 Commit recetté : `17bca2f95992e4c69ed3b051a455538935c985f3`. Exécution locale, PostgreSQL 17, Chromium sous Linux, données
 fictives. Rien n'a été déployé. La relecture est celle du coordinateur : elle n'est pas indépendante.
 
-Depuis C08, un correctif postérieur (`nb.js`) a suivi : la chaîne a été rejouée sur le commit final (voir la livraison).
+Depuis C08, deux correctifs postérieurs (`nb.js`, visuel de remplacement mobile) ont suivi : la chaîne a été rejouée sur le
+commit final (voir la livraison).
 
 ## Verdict
 
@@ -53,7 +54,7 @@ Défauts des contrôles eux-mêmes, corrigés :
 | Budgets, Imperial et Quiet | 24/24 écrans dans tous les budgets |
 | Parcours de réservation et invariants de stock ; clés d'accès | conformes ; 0 échec |
 | Mobile : types, tests, exports web et Android (Expo), secrets dans les paquets | conformes |
-| Mobile : recette navigateur | 39/39 trois fois de suite, puis 39/39 sur le thème cible |
+| Mobile : recette navigateur | 39/39 trois fois de suite, puis 39/39 sur le thème cible. **Rectifié en C08** : l’audit joint relevait 2 violations axe (accueil et hors ligne), non lues ici |
 | Image de production depuis `git archive` : refus sans configuration, `check --deploy`, migrations, santé, recette HTTP, recette mobile | conformes (8/8 tests mobiles) |
 | Paquets Debian et Python de l'image | identiques à l'image de la partie 01 (97 paquets Debian) |
 | SBOM | Python 18 et mobile 553 composants, schéma 1.5 valide, deux générations identiques |

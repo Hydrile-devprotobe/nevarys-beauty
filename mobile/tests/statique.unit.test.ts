@@ -19,7 +19,9 @@ test('aucune WebView de substitution', () => {
   const p = JSON.parse(readFileSync(join(SRC, '../package.json'), 'utf8')) as { dependencies: Record<string, string> };
   assert.ok(!Object.keys(p.dependencies).some(d => /webview|wap/i.test(d)));
 });
-test('chaque zone tactile a un rôle', () => assert.deepEqual(fichiers.flatMap(({ f, s }) =>
+// Le rôle « image » ne s'écrit que conditionné au libellé : un visuel sans nom reste décoratif.
+test('aucune image annoncée sans nom', () => assert.deepEqual(releve(/accessibilityRole="image"/), []));
+test('chaque zone tactile a un rôle',() => assert.deepEqual(fichiers.flatMap(({ f, s }) =>
   [...s.matchAll(/<Pressable\b[\s\S]*?(?=<Pressable\b|$)/g)].filter(m => !/accessibilityRole=/.test(m[0].slice(0, 700))).map(m => `${f} ${m[0].slice(0, 80)}`)), []));
 test('les états sont donnés en aria-* : seule forme lue à la fois par Android, iOS et l’export web', () => assert.deepEqual(releve(/accessibility(State|Value)=/), []));
 test('chaque animation native respecte « réduire les animations »', () => assert.deepEqual(

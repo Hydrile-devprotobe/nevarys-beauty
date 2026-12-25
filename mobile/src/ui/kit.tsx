@@ -247,7 +247,8 @@ export function Stars({ value, size = 14, count }: { value: number | null; size?
 
 export function Photo({ uri, style, label }: { uri: string | null | undefined; style?: StyleProp<ViewStyle>; label?: string }) {
   const [failed, setFailed] = useState(false);
-  if (!uri || failed) return <View style={[styles.photoEmpty, style]} accessible accessibilityRole="image" accessibilityLabel={label}><Image source={require('../../assets/brand.png')} style={{ width: '40%', height: '40%', opacity: 0.5 }} resizeMode="contain" /></View>;
+  // Sans libellé, le visuel de remplacement est décoratif, comme la photo qu'il remplace : une image annoncée a un nom.
+  if (!uri || failed) return <View style={[styles.photoEmpty, style]} accessible={!!label} accessibilityRole={label ? 'image' : undefined} accessibilityLabel={label}><Image source={require('../../assets/brand.png')} style={{ width: '40%', height: '40%', opacity: 0.5 }} resizeMode="contain" /></View>;
   return <Image source={{ uri }} accessibilityLabel={label} accessible={!!label} style={[{ backgroundColor: colors.surface2 }, style as never]} resizeMode="cover" onError={() => setFailed(true)} />;
 }
 
