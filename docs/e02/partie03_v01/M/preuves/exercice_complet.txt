@@ -1,0 +1,76 @@
+# Exercice complet — scripts/e02/exercice_restauration.sh nevarys:p03 — 2026-12-25 UTC — données fictives
+— Base neuve, données fictives
+OK    archivage des journaux désactivé par défaut (off)
+— Sauvegarde chiffrée puis restauration isolée
+OK    sauvegarder.sh (chiffrée) (oui)
+      durée de sauvegarde : 627 ms
+OK    aucun export en clair hors de la VM (0)
+OK    aucune donnée lisible dans l'export (0)
+OK    contrôle d'âge accepte l'export chiffré (oui)
+OK    restaurer.sh (déchiffre, vérifie, restaure) (oui)
+      durée de restauration : 6352 ms
+OK    restaurer.sh ne laisse aucun export déchiffré (0)
+OK    empreinte : nombre de tables et séquences comparées (plus de 100)
+OK    base restaurée identique à la source (lignes et séquences) (0)
+      lignes commissions_ligneecriture|85
+      lignes operations_auditevent|53
+      lignes orders_commande|60
+      lignes retraits_demanderetrait|1
+OK    base restaurée : modifier un événement d'audit (refusé)
+OK    base restaurée : supprimer un événement d'audit (refusé)
+OK    base restaurée : modifier une écriture du grand livre (refusé)
+— Application sur la base restaurée (réseau isolé)
+      OK    localhost/healthz -> 200 (attendu 200)
+      OK    localhost/readyz -> 200 (attendu 200)
+      OK    boutique.e02.test/ -> 200 (attendu 200)
+      OK    boutique.e02.test/boutique/ -> 200 (attendu 200)
+      OK    boutique.e02.test/produit/serum-test/ -> 200 (attendu 200)
+      OK    boutique.e02.test/compte/connexion/ -> 200 (attendu 200)
+      OK    atelier.e02.test/comptes/connexion/ -> 200 (attendu 200)
+      OK    atelier.e02.test/ -> 302 (attendu 302)
+OK    parcours HTTP essentiels (oui)
+OK    nouvelle commande payée (simulé) sur la base restaurée (paye)
+OK    invariants financiers sur la base restaurée (écarts : 0)
+— Incident : secret applicatif compromis (rotation)
+OK    session cliente ouverte (200)
+OK    après rotation : l'ancienne session est refusée (302)
+OK    après rotation : application prête (200)
+      rotation appliquée en 8 s
+— Incident : base indisponible
+OK    /readyz signale la base absente (503)
+OK    etat-vm.sh écrit une alerte (oui)
+OK    reprise après redémarrage de la base (200)
+      reprise en 1 s
+— Incident : données altérées (compte compromis ou rançongiciel)
+OK    sauvegarde avant incident (oui)
+OK    altération détectée par le contrôle des invariants (écarts : 3)
+      détection en 11364 ms après lancement du contrôle
+      remise en état (procédure RUNBOOK) en 3161 ms
+OK    base remise à l'identique (0)
+— Alertes de sauvegarde
+OK    sauvegarde de plus de 26 h : contrôle en échec (non)
+OK    message d'échec explicite (oui)
+OK    clé de chiffrement illisible : la sauvegarde échoue (non)
+OK    aucun export en clair après cet échec (VM comprise) (0)
+— Restauration à un instant : archivage activé, destruction de la base après 860 s
+OK    archivage-wal.sh activer (oui)
+OK    archivage actif (on)
+OK    application prête avec l'archivage (200)
+OK    sauvegarder-base.sh (chiffrée) (oui)
+OK    expedier-wal.sh à 270 s (oui)
+      journaux expédiés : 3
+OK    expedier-wal.sh à 570 s (oui)
+      journaux expédiés : 1
+      base détruite après 85 marqueurs
+OK    journaux expédiés chiffrés (oui)
+OK    aucun journal en clair hors de la VM (0)
+      restauration en 2829 ms
+OK    restaurer-instant.sh ne laisse aucun fichier déchiffré (0)
+      marqueurs retrouvés : 30 / 85 ; perte mesurée : 569 s
+OK    perte de données ≤ 15 min (oui)
+      restauration en 2784 ms
+OK    retour à l'instant choisi : marqueurs présents (11)
+OK    aucun marqueur postérieur à l'instant (0)
+OK    archivage-wal.sh desactiver (oui)
+OK    archivage de nouveau désactivé (off)
+BILAN : 42 OK, 0 échec(s)

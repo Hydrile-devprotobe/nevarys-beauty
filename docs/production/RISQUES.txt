@@ -426,3 +426,10 @@ R-114 SUIVI P03-L  Inchangé (inactif). Impact et proposition chiffrée à arbit
 R-151 NOUVEAU P03-L  Une commande jamais payée ou au montant incohérent pouvait être marquée payée par une requête directe « réaffecter le stock » (compte habilité) : CORRIGÉ (payments/tests/test_e02_l_integrite.py). Aucune occurrence connue ; sur une base réelle, lancer nevarys_controle_invariants.
 R-152 NOUVEAU P03-L  Confirmation de paiement écrasable (réponse d'initiation, refus tardif, clôture manuelle), notification perdue après panne, remboursement manuel enregistrable deux fois : CORRIGÉ (mêmes essais).
 R-153 NOUVEAU P03-L  Comportement d'un prestataire réel (signature, statuts, remboursement, débit autorisé) non vérifié : aucun contrat. Bloquant avant toute activation.
+R-120 MIS À JOUR P03-M  Debian 12 : 139 avis retenus sans correctif (5 critiques, 27 élevés), 0 correctif publié non appliqué ; Debian 13 : 102 (2 C, 22 É). OUVERT, bascule à arbitrer (docs/e02/partie03_v01/M/REGISTRE_VULNERABILITES.md).
+R-121 MIS À JOUR P03-M  Caddy 2.10 : 150 avis Go, 8 paquets Alpine ; 2.11 : 18 et 3 ; les deux piles passent la topologie 44/44. OUVERT, bascule à arbitrer.
+R-125 MIS À JOUR P03-M  Inventaire fait : OpenSSL 3.5.9 embarqué par psycopg_binary, 13 failles corrigées en 3.5.10 (9 élevées), non engagé tant que la base est sans TLS. Aucun suivi automatique. OUVERT.
+R-38 SUIVI P03-M  Rotation de la clé applicative : liens de suivi réémissibles, codes cadeaux reconnaissables par ancienne clé dédiée. Expiration et révocation des jetons toujours absentes.
+R-154 NOUVEAU P03-M  Export déchiffré ou en clair laissé sur la VM (restauration, échec de chiffrement) : CORRIGÉ (scripts/e02/exercice_restauration.sh). Aucune occurrence connue (chiffrement jamais utilisé en service).
+R-155 NOUVEAU P03-M  Archivage des journaux désactivé par défaut : perte possible de 24 h, cible RPO 15 min non tenue sans activation ni stockage immuable. OUVERT, arbitrage.
+R-156 NOUVEAU P03-M  Alertes écrites dans le journal système sans collecte ni destinataire configurés : détection non démontrée. OUVERT.

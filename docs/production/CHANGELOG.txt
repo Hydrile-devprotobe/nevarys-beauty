@@ -217,3 +217,10 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   ~ Anomalies de paiement journalisées sans donnée personnelle ; audit corrélé à l'identifiant de requête
   + nevarys_controle_invariants ; scripts/e02/mesure_financiere.py ; docs/e02/partie03_v01/L/
   = Aucune migration, aucune dépendance, aucun paiement réel ; un réglage technique ajouté (NEVARYS_RAPPROCHEMENT_LOT).
+2026-12-25 — LOT E02, partie 03, phase M (cyber-résilience et exploitation), local, non poussé
+  ~ Exports déchiffrés ou en clair ne restent plus sur la VM (restauration, échec de chiffrement)
+  ~ Images : seuls les décodeurs JPEG, PNG et WebP sont sollicités par les envois
+  + Sauvegardes chiffrables ; archivage des journaux et retour à un instant (désactivé par défaut) ; alerte d'expédition
+  + Après rotation de la clé applicative : nevarys_reemettre_jetons ; NEVARYS_ANCIENNES_CLES_CARTES (cartes cadeaux)
+  + scripts/e02/exercice_restauration.sh ; docs/e02/partie03_v01/M/ (rapport, vulnérabilités, incidents)
+  = Aucune migration, aucune dépendance, aucune image de production modifiée, aucun déploiement.
