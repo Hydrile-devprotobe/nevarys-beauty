@@ -561,3 +561,7 @@ DEC-449  E02 P03 : « arbitrages restants recommandés approuvés » est lu comm
 DEC-450  E02 P03 : grilles originales inchangées ; 96 sous-critères figés avant implémentation (docs/e02/partie03_v01/grilles/GEL.csv). Coefficient 1, 0,5 ou 0 ; aucune renormalisation.
 DEC-451  E02 P03 : les quatre sous-critères exigeant des budgets 24/24 (K-15, N-09, O-13, P-14) sont notés 0,5 à cause de R-157, bien que le script annonce 24/24 ; l'autre lecture et ses notes sont publiées à côté, non retenues.
 DEC-452  E02 P03 : pas de correctif de polices après la recette sans cause établie ; aucun changement au Design System.
+DEC-453  E02 P03 V02 : les 21 recommandations d'arbitrage sont validées par le propriétaire avec leurs limites (docs/e02/partie03_v02/MANDAT.txt) ; statut de chacune dans DECISIONS_21.csv.
+DEC-454  E02 P03 V02 : un budget se juge sur chaque passage, à l'octet près ; un seul passage hors budget fait échouer l'écran (scripts/e02/visuel/verdict.js).
+DEC-455  E02 P03 V02 : N-07 reste à 0,5 tant que le travail « interface » du workflow n'a pas été exécuté par GitHub (B-39) : « verts » n'est prouvé qu'en local. L'autre lecture est donnée dans le rapport.
+DEC-456  E02 P03 V02 : CVE-2026-95619 et CVE-2026-102010 sont classées non atteignables sur contrôle des binaires de l'image, à rejouer à chaque image (scripts/e02/vulnerabilites/atteignabilite_libstdcxx.py).

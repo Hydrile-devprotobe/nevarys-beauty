@@ -239,3 +239,12 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   + core/tests/test_workflows.py ; docs/e02/partie03_v01/O/ (rapport de recette, matrice FORTRESS)
   = Constaté, non corrigé : polices en double en thème Quiet (R-157) ; 316/323 zones au-dessus du seuil.
   = Aucune migration, aucune dépendance, aucun style ni police modifié, aucun déploiement.
+
+2026-12-25 — LOT E02, partie 03, V02 (blocs C01 à C09), local, non poussé
+  ~ Image applicative sous Debian 13 épinglée, psycopg 3.3.11, Caddy 2.11.9 recompilé ; libpq sans GSSAPI
+  ~ Second facteur affilié réinitialisé par deux personnes ; enrôlement renforcé préparé, inactif
+  ~ GET /api/subscriptions à requêtes constantes ; plafond de commandes impayées en recette seulement
+  ~ Restauration, journaux archivés, alertes transmises et acquittables ; job « interface » ajouté au workflow
+  ~ Police Manrope chargée d'un bloc (R-157) ; budgets jugés sur chaque passage à l'octet près
+  ~ Libellés AFFILIER A03 lisibles à 200 % ; aucun changement du Design System
+  = Aucune migration, aucun déploiement, aucune transaction réelle, CI distante non exécutée.
