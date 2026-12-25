@@ -345,6 +345,8 @@ NEVARYS_AFFILIE_REAUTH_MINUTES = env_int("NEVARYS_AFFILIE_REAUTH_MINUTES", 10)
 NEVARYS_AFFILIE_CANDIDATURES_PAR_RESEAU = env_int("NEVARYS_AFFILIE_CANDIDATURES_PAR_RESEAU", 5)
 # E02 V02 : second facteur (TOTP) obligatoire pour les affiliés ACTIFS. La production refuse de démarrer sans lui.
 NEVARYS_AFFILIE_MFA_OBLIGATOIRE = env_bool("NEVARYS_AFFILIE_MFA_OBLIGATOIRE", True)
+# Durée de validité d'une demande de réinitialisation du second facteur, approuvée par une autre personne (R-123).
+NEVARYS_REINIT_2F_DELAI_H = env_int("NEVARYS_REINIT_2F_DELAI_H", 24)
 # LOT 05 (R-53) : canal des messages d'affiliés. « aucun » = rien n'est envoyé (aucun canal réel n'est branché) ;
 # « simule » = boîte locale en mémoire (développement, tests, démonstration isolée seulement).
 NEVARYS_AFFILIE_CANAL = env("NEVARYS_AFFILIE_CANAL", "aucun")

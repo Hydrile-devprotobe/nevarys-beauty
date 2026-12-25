@@ -65,7 +65,7 @@ def _exiger_confirmation(request):
     if not request.user.has_perm(cycle.PERM_GERER):
         raise cycle.DecisionRefusee("permission", _("Action non autorisée pour votre rôle."))
     if (
-        request.POST.get("action") in ("refuser", "suspendre", "revoquer", "reinitialiser_2f")
+        request.POST.get("action") in ("refuser", "suspendre", "revoquer", "demander_reinit_2f", "approuver_reinit_2f")
         and request.POST.get("confirme") != "oui"
     ):
         raise cycle.DecisionRefusee("confirmation", _("Cochez la case « Je confirme cette décision »."))
@@ -154,9 +154,17 @@ def detail(request, code):
     if request.method == "POST":
         try:
             _exiger_confirmation(request)
-            if request.POST.get("action") == "reinitialiser_2f":
-                second_facteur.reinitialiser_par_equipe(
+            action = request.POST.get("action", "")
+            if action == "demander_reinit_2f":
+                second_facteur.demander_reinitialisation(
                     affilie.pk, acteur=request.user, motif=request.POST.get("motif", "")
+                )
+            elif action in ("approuver_reinit_2f", "refuser_reinit_2f"):
+                second_facteur.decider_reinitialisation(
+                    affilie.pk,
+                    request.POST.get("demande", ""),
+                    acteur=request.user,
+                    accepter=action == "approuver_reinit_2f",
                 )
             else:
                 cycle.decider(
@@ -186,6 +194,7 @@ def detail(request, code):
             "liens": affilie.liens.select_related("produit")[:50],
             "gerer": request.user.has_perm(cycle.PERM_GERER),
             "second_facteur": second_facteur.facteur(affilie.pk),
+            "demande_2f": second_facteur.demande_en_attente(affilie),
             "peut_coordonnees": request.user.has_perm(cycle.PERM_GERER),
         },
     )

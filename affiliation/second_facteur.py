@@ -19,6 +19,7 @@ from django_otp.oath import TOTP
 from operations.models import AuditEvent, journaliser
 
 from . import canaux, comptes
+from .attribution import _courriel_canonique
 from .models import Affilie, CodeSecoursAffilie, SecondFacteurAffilie, StatutAffilie
 from .recuperation import _empreinte
 
@@ -166,19 +167,105 @@ def verifier(affilie_id, saisie):
     return genre
 
 
-def reinitialiser_par_equipe(affilie_id, *, acteur, motif):
-    """Perte du téléphone et des codes : l'équipe retire l'appareil après avoir vérifié l'identité hors ligne."""
+# --- Réinitialisation par l'équipe : deux personnes (E02 partie 03 V02, R-123) ---------------------------------
+# La demande et sa décision sont des événements d'audit (en ajout seul) ; le verrou sur l'affilié les sérialise,
+# le dernier événement donne l'état : aucune ligne modifiable, donc aucune demande réécrite ni rejouée.
+
+DEMANDE, ANNULEE, REFUSEE, FAITE = (
+    "second_facteur_reinit_demandee",
+    "second_facteur_reinit_annulee",
+    "second_facteur_reinit_refusee",
+    "second_facteur_reinitialise",
+)
+
+
+def _perm_gerer():
     from .cycle import PERM_GERER
 
-    if not acteur.has_perm(PERM_GERER):
+    return PERM_GERER
+
+
+def _exiger_gestion(acteur):
+    if not acteur.has_perm(_perm_gerer()):
         raise SecondFacteurRefuse("permission", _("Action non autorisée pour votre rôle."))
+
+
+def _meme_adresse(premiere, seconde):
+    return bool(premiere and seconde) and _courriel_canonique(premiere) == _courriel_canonique(seconde)
+
+
+def _exiger_distance(acteur, affilie):
+    if _meme_adresse(acteur.email, affilie.email):
+        raise SecondFacteurRefuse("separation", _("Conflit d'intérêts : une autre personne doit décider."))
+
+
+def _marque_appareil(affilie):
+    appareil = facteur(affilie.pk)
+    return f"{appareil.pk}:{appareil.confirme_le.isoformat()}" if appareil else ""
+
+
+def demande_en_attente(affilie):
+    """La demande encore valable : dernier événement, non expirée, portant sur l'application toujours en service."""
+    dernier = (
+        AuditEvent.objects.filter(
+            action=AuditEvent.Action.AFFILIATION,
+            cible_type=affilie._meta.label,
+            cible_id=str(affilie.pk),
+            details__operation__in=(DEMANDE, ANNULEE, REFUSEE, FAITE),
+        )
+        .order_by("-pk")
+        .first()
+    )
+    if dernier is None or dernier.details["operation"] != DEMANDE:
+        return None
+    if dernier.cree_le < timezone.now() - timedelta(hours=settings.NEVARYS_REINIT_2F_DELAI_H):
+        return None
+    return dernier if dernier.details.get("appareil") == _marque_appareil(affilie) else None
+
+
+def demander_reinitialisation(affilie_id, *, acteur, motif):
+    """Perte du téléphone et des codes : une première personne demande, après avoir vérifié l'identité hors ligne."""
+    _exiger_gestion(acteur)
     motif = " ".join((motif or "").split())[:200]
     if len(motif) < 10:
         raise SecondFacteurRefuse("motif", _("Motif obligatoire (10 caractères minimum)."))
     with transaction.atomic():
         affilie = Affilie.objects.select_for_update().get(pk=affilie_id)
-        if acteur.email and acteur.email.strip().lower() == affilie.email:
-            raise SecondFacteurRefuse("separation", _("Conflit d'intérêts : une autre personne doit décider."))
+        _exiger_distance(acteur, affilie)
+        if not facteur(affilie.pk):
+            raise SecondFacteurRefuse("absent", _("Aucune application d'authentification à retirer."))
+        if demande_en_attente(affilie):
+            raise SecondFacteurRefuse("deja_demandee", _("Une demande attend déjà la décision d'une autre personne."))
+        return journaliser(
+            AuditEvent.Action.AFFILIATION,
+            acteur=acteur,
+            cible=affilie,
+            operation=DEMANDE,
+            motif=motif,
+            appareil=_marque_appareil(affilie),
+        )
+
+
+def decider_reinitialisation(affilie_id, demande_id, *, acteur, accepter):
+    """Approuver exige une AUTRE personne ; l'auteur peut seulement annuler sa demande."""
+    _exiger_gestion(acteur)
+    with transaction.atomic():
+        affilie = Affilie.objects.select_for_update().get(pk=affilie_id)
+        demande = demande_en_attente(affilie)
+        if demande is None or str(demande.pk) != str(demande_id):
+            raise SecondFacteurRefuse("perimee", _("Demande introuvable, expirée ou déjà traitée."))
+        demandeur = demande.acteur
+        if not accepter:
+            operation = ANNULEE if demandeur and demandeur.pk == acteur.pk else REFUSEE
+            journaliser(
+                AuditEvent.Action.AFFILIATION, acteur=acteur, cible=affilie, operation=operation, demande=demande.pk
+            )
+            return
+        _exiger_distance(acteur, affilie)
+        if demandeur is None or not demandeur.is_active or not demandeur.has_perm(_perm_gerer()):
+            raise SecondFacteurRefuse("demandeur_retire", _("L'auteur de la demande n'est plus habilité : refusez-la."))
+        if demandeur.pk == acteur.pk or _meme_adresse(demandeur.email, acteur.email):
+            raise SecondFacteurRefuse("separation", _("La demande doit être approuvée par une autre personne."))
         SecondFacteurAffilie.objects.filter(affilie=affilie).delete()
         CodeSecoursAffilie.objects.filter(affilie=affilie).delete()
         affilie.version_session += 1
@@ -188,8 +275,10 @@ def reinitialiser_par_equipe(affilie_id, *, acteur, motif):
             AuditEvent.Action.AFFILIATION,
             acteur=acteur,
             cible=affilie,
-            operation="second_facteur_reinitialise",
-            motif=motif,
+            operation=FAITE,
+            motif=demande.details["motif"],
+            demande=demande.pk,
+            demandeur=demandeur.pk,
         )
     canaux.envoyer(
         "email",

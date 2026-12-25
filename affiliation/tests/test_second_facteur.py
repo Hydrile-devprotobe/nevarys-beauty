@@ -6,14 +6,19 @@ import subprocess
 import sys
 import threading
 import time
+from datetime import timedelta
+from unittest import mock
 
 from django.db import connection
 from django.test import TestCase, TransactionTestCase, override_settings
+from django.utils import timezone
 from django_otp.oath import TOTP
 
-from accounts.tests.outils import client_beauty, client_workshop, connecter
+from accounts.roles import DIRECTION
+from accounts.tests.outils import client_beauty, client_workshop, connecter, creer_compte
 from affiliation import canaux, comptes, second_facteur
-from affiliation.models import CodeSecoursAffilie, SecondFacteurAffilie
+from affiliation.models import Affilie, CodeSecoursAffilie, SecondFacteurAffilie
+from operations.models import AuditEvent
 from retraits.models import DemandeRetrait
 from retraits.tests.outils import preparer
 
@@ -254,20 +259,106 @@ class Revocation(TestCase):
         connecter(nav, compte)
         return nav
 
-    def test_reinitialisation_par_l_equipe_permission_motif_sessions(self):
-        donnees = {"action": "reinitialiser_2f", "confirme": "oui", "motif": "Téléphone perdu, identité vérifiée"}
-        self.assertEqual(self.workshop(self.e["ventes"]).post(self.url, donnees).status_code, 403)
+    MOTIF = "Téléphone perdu, identité vérifiée"
+
+    def demander(self, compte="direction", affilie=None):
+        affilie = affilie or self.a1
+        return second_facteur.demander_reinitialisation(affilie.pk, acteur=self.e[compte], motif=self.MOTIF)
+
+    def decider(self, demande, compte="direction2", accepter=True, affilie=None):
+        affilie = affilie or self.a1
+        second_facteur.decider_reinitialisation(affilie.pk, demande.pk, acteur=self.e[compte], accepter=accepter)
+
+    def refus(self, fonction, *args, **kwargs):
+        with self.assertRaises(second_facteur.SecondFacteurRefuse) as contexte:
+            fonction(*args, **kwargs)
+        return contexte.exception.code
+
+    def intact(self):
         self.assertIsNotNone(second_facteur.facteur(self.a1.pk))
-        direction = self.workshop(self.e["direction"])
-        direction.post(self.url, {**donnees, "motif": "court"})
-        direction.post(self.url, {**donnees, "confirme": ""})
-        self.assertIsNotNone(second_facteur.facteur(self.a1.pk))
+        self.assertTrue(CodeSecoursAffilie.objects.filter(affilie=self.a1).exists())
+
+    def test_une_seule_personne_ne_suffit_pas(self):
+        demande = self.demander()
+        self.intact()
+        self.assertEqual(self.nav.get(ESPACE).status_code, 200)
+        self.assertEqual(self.refus(self.decider, demande, "direction"), "separation")
+        self.intact()
+
+    def test_une_deuxieme_personne_execute_ferme_les_sessions_et_ne_se_rejoue_pas(self):
+        demande = self.demander()
         canaux.BOITE_SIMULEE.clear()
-        direction.post(self.url, donnees)
+        self.decider(demande)
         self.assertIsNone(second_facteur.facteur(self.a1.pk))
         self.assertFalse(CodeSecoursAffilie.objects.filter(affilie=self.a1).exists())
         self.assertEqual(self.nav.get(ESPACE)["Location"], CONNEXION)
         self.assertTrue(canaux.derniers(self.a1.email, "email"))
+        trace = AuditEvent.objects.get(details__operation="second_facteur_reinitialise")
+        self.assertEqual((trace.acteur, trace.details["demande"]), (self.e["direction2"], demande.pk))
+        self.assertEqual(trace.details["demandeur"], self.e["direction"].pk)
+        self.assertNotIn(self.cle, str(list(AuditEvent.objects.values_list("details", flat=True))))
+        self.assertEqual(self.refus(self.decider, demande), "perimee")
+
+    def test_permission_motif_et_une_seule_demande_a_la_fois(self):
+        self.assertEqual(self.refus(self.demander, "ventes"), "permission")
+        direction = self.e["direction"]
+        demander = second_facteur.demander_reinitialisation
+        self.assertEqual(self.refus(demander, self.a1.pk, acteur=direction, motif="court"), "motif")
+        demande = self.demander()
+        self.assertEqual(self.refus(self.demander, "direction2"), "deja_demandee")
+        self.assertEqual(self.refus(self.decider, demande, "ventes"), "permission")
+        self.intact()
+
+    def test_annulation_et_refus_rendent_la_demande_inutilisable(self):
+        for compte, operation in (("direction", "annulee"), ("direction2", "refusee")):
+            with self.subTest(operation=operation):
+                demande = self.demander()
+                self.decider(demande, compte, accepter=False)
+                trace = AuditEvent.objects.filter(details__demande=demande.pk).get()
+                self.assertEqual(trace.details["operation"], f"second_facteur_reinit_{operation}")
+                self.assertEqual(self.refus(self.decider, demande), "perimee")
+                self.intact()
+
+    def test_une_demande_expire(self):
+        demande = self.demander()
+        plus_tard = timezone.now() + timedelta(hours=25)
+        with mock.patch("affiliation.second_facteur.timezone.now", return_value=plus_tard):
+            self.assertIsNone(second_facteur.demande_en_attente(self.a1))
+            self.assertEqual(self.refus(self.decider, demande), "perimee")
+        self.intact()
+
+    def test_un_demandeur_retire_ne_peut_plus_etre_suivi(self):
+        demande = self.demander()
+        self.e["direction"].is_active = False
+        self.e["direction"].save(update_fields=["is_active"])
+        self.assertEqual(self.refus(self.decider, demande), "demandeur_retire")
+        self.intact()
+
+    def test_la_demande_ne_vaut_que_pour_cet_affilie_et_cet_appareil(self):
+        demande = self.demander()
+        self.assertEqual(self.refus(self.decider, demande, affilie=self.a2), "perimee")
+        SecondFacteurAffilie.objects.filter(affilie=self.a1).delete()
+        cle, _codes = enroler(self.a1)
+        self.assertEqual(self.refus(self.decider, demande), "perimee")
+        self.assertEqual(second_facteur.facteur(self.a1.pk).cle, cle)
+
+    def test_ecran_de_l_equipe(self):
+        demande_2f = {"action": "demander_reinit_2f", "confirme": "oui", "motif": self.MOTIF}
+        self.assertEqual(self.workshop(self.e["ventes"]).post(self.url, demande_2f).status_code, 403)
+        direction, direction2 = self.workshop(self.e["direction"]), self.workshop(self.e["direction2"])
+        direction.post(self.url, {**demande_2f, "confirme": ""})
+        self.assertIsNone(second_facteur.demande_en_attente(self.a1))
+        direction.post(self.url, demande_2f)
+        demande = second_facteur.demande_en_attente(self.a1)
+        self.assertNotContains(direction.get(self.url), 'value="approuver_reinit_2f"')
+        self.assertContains(direction2.get(self.url), 'value="approuver_reinit_2f"')
+        approbation = {"action": "approuver_reinit_2f", "confirme": "oui", "demande": demande.pk}
+        direction.post(self.url, approbation)
+        self.intact()
+        direction2.post(self.url, {**approbation, "demande": "abc"})
+        self.intact()
+        direction2.post(self.url, approbation)
+        self.assertIsNone(second_facteur.facteur(self.a1.pk))
 
     def test_suspension_ferme_la_session(self):
         from affiliation import cycle
@@ -279,8 +370,6 @@ class Revocation(TestCase):
 @override_settings(NEVARYS_AFFILIE_MFA_OBLIGATOIRE=True)
 class Concurrence(TransactionTestCase):
     def test_le_meme_code_presente_en_parallele_n_est_accepte_qu_une_fois(self):
-        from affiliation.models import Affilie
-
         affilie = Affilie(email="par@example.com", nom_affiche="Par A.", telephone="+237655000099")
         affilie.definir_mot_de_passe(MDP)
         affilie.save()
@@ -302,3 +391,38 @@ class Concurrence(TransactionTestCase):
         for f in fils:
             f.join(timeout=20)
         self.assertEqual(sorted(resultats, key=str), [None, None, None, "totp"])
+
+
+@override_settings(NEVARYS_AFFILIE_MFA_OBLIGATOIRE=True)
+class ReinitialisationConcurrente(TransactionTestCase):
+    def test_deux_approbations_simultanees_n_executent_qu_une_fois(self):
+        affilie = Affilie(email="double@example.com", nom_affiche="Double A.", telephone="+237655000098")
+        affilie.definir_mot_de_passe(MDP)
+        affilie.save()
+        enroler(affilie)
+        direction = [creer_compte(email=f"d{i}@nevarys.test", role=DIRECTION) for i in range(3)]
+        motif = "Téléphone perdu, identité vérifiée"
+        demande = second_facteur.demander_reinitialisation(affilie.pk, acteur=direction[0], motif=motif)
+        affilie.refresh_from_db()
+        avant = affilie.version_session
+        resultats, depart = [], threading.Barrier(2)
+
+        def approuver(acteur):
+            try:
+                depart.wait(timeout=10)
+                second_facteur.decider_reinitialisation(affilie.pk, demande.pk, acteur=acteur, accepter=True)
+                resultats.append("faite")
+            except second_facteur.SecondFacteurRefuse as refus:
+                resultats.append(refus.code)
+            finally:
+                connection.close()
+
+        fils = [threading.Thread(target=approuver, args=(a,)) for a in direction[1:]]
+        for f in fils:
+            f.start()
+        for f in fils:
+            f.join(timeout=30)
+        self.assertEqual(sorted(resultats), ["faite", "perimee"])
+        self.assertEqual(AuditEvent.objects.filter(details__operation="second_facteur_reinitialise").count(), 1)
+        affilie.refresh_from_db()
+        self.assertEqual(affilie.version_session, avant + 1)
