@@ -7,6 +7,7 @@ from django.core.management import call_command
 from accounts.tests.outils import creer_compte
 from boxes.tests.test_abonnements import BaseBox
 from giftcards import services as cartes
+from giftcards.models import Denomination
 from orders import apres_vente
 from orders import services as commandes
 from payments import services as paiements
@@ -35,6 +36,8 @@ class ParcoursParServicesSeulsTests(BaseBox):
         self.payer_commande(remboursee)
         apres_vente.annuler(remboursee, par="equipe", motif="Recette", acteur=direction)
         paiements.rembourser(payee, direction, 1000, "Geste", mode=ModeRemboursement.MANUEL, preuve="PREUVE-FICTIVE-1")
+        # Posé ici : la base de test conservée perd les lignes écrites par les migrations de données.
+        Denomination.objects.get_or_create(montant=25000, defaults={"actif": True})
         commande_carte, carte = cartes.acheter(25000, COORD, "mtn")
         self.payer_commande(commande_carte)
         carte.refresh_from_db()
