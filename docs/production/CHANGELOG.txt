@@ -201,3 +201,10 @@ LOT E02 PARTIE 02 V02 (2026-12-24) — correctif, blocs C01 et C02
   ~ C08 : application mobile — le visuel d’un produit sans photo n’est plus annoncé comme image sans nom (défaut présent depuis la V01).
   ~ C08 : recette mobile — un audit d’accessibilité en défaut la fait échouer.
   + scripts/e02/visuel/socle.js ; docs/e02/partie02_v02/c08/
+2026-12-25 — LOT E02, partie 03, phase K (API et intégrations sécurisées), local, non poussé
+  ~ Envois simultanés : plus de double commande, abonnement, échéance, retour ni carte cadeau (Idempotency-Key facultatif à l'achat de carte)
+  ~ Mots de passe et codes : essais comptés avant vérification ; limiteur indisponible = 503 ; second facteur équipe sous verrou
+  ~ Journaux sans courriel ni adresse en clair ; refus tracés ; en-tête X-Request-ID
+  ~ Listes d'API à nombre de requêtes SQL constant (hors abonnements)
+  + Inventaire des routes, matrice des droits, contrats mobile-serveur (scripts/e02/, docs/e02/partie03_v01/K/)
+  = Aucune migration, aucune dépendance, aucun changement de règle commerciale.

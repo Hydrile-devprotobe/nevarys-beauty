@@ -416,3 +416,9 @@ R-144 NOUVEAU V02-C07  B01 à la première visite : depuis C02, Playfair s'affic
 R-145 NOUVEAU V02-C07  gestes.js, barres.js et tables.js ne sont pas dans la CI : ces défauts ne sont gardés que par la recette rejouée à la main.
 R-146 NOUVEAU V02-C08  Thème Quiet en BEAUTY : titres en Cormorant, environ 11,6 Ko de polices de plus par écran (budget tenu). La mesure V01 du surcoût omettait les polices. À arbitrer : garder, ou revenir à Playfair.
 R-147 NOUVEAU V02-C08  La recette mobile web (natif.js, avec son audit d’accessibilité) n’est pas dans la CI ; seul le défaut corrigé y est gardé par un test statique. Aucun lecteur d’écran réel essayé.
+R-117 SUIVI P03-K  Inchangé : décision du nom d'hôte définitif attendue avant tout enrôlement réel (docs/e02/partie03_v01/K/RAPPORT_K.md §4).
+R-123 SUIVI P03-K  État revérifié, rien modifié ; trois options proposées à l'arbitrage (même dossier §4).
+R-124 CORRIGÉ P03-K  Essais comptés avant vérification, sous verrou ; rouge avant correction puis vert en concurrence PostgreSQL (core/tests/test_e02_k_essais.py). Local seulement.
+R-148 NOUVEAU P03-K  Envois simultanés créant commandes, abonnements, échéances, retours et cartes cadeaux en double : CORRIGÉ (storefront/tests/test_e02_k_concurrence.py). Reste : sans Idempotency-Key, deux achats de carte identiques restent deux commandes.
+R-149 NOUVEAU P03-K  Courriel et adresse IP en clair dans les journaux de blocage : CORRIGÉ (core/tests/test_e02_k_journaux.py). Les tables django-axes conservent ces valeurs ; durée de conservation à fixer.
+R-150 NOUVEAU P03-K  GET /api/subscriptions : requêtes SQL proportionnelles au nombre d'abonnements du client (synchronisation sous verrou). Sans défaut fonctionnel ; pagination à arbitrer.

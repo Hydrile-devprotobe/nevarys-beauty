@@ -1,0 +1,488 @@
+hote;route;nom;vue;methodes;gardes;csrf_exempte;limite_dans_la_vue;parametres
+beauty;;accueil;storefront.views.accueil;GET;;False;False;
+beauty;a-propos/;a_propos;contents.views.a_propos;GET;;False;False;
+beauty;abonnement/recapitulatif/;abonnement_recap;boxes.views.recapitulatif;GET POST;client;False;False;
+beauty;affichage/;affichage;core.views.affichage;GET POST;;False;False;
+beauty;affichage/theme/;theme_etude;core.views.theme_etude;POST;;False;False;
+beauty;affilies/;affilies;affiliation.views.presentation;GET;;False;False;
+beauty;affilies/aide/;affilie_aide;affiliation.views.aide;GET;affilie;False;False;
+beauty;affilies/candidater/;affilie_candidature;affiliation.views.candidature;GET POST;;False;False;
+beauty;affilies/charte/;affilie_charte;affiliation.views.charte;GET;;False;False;
+beauty;affilies/commissions/;affilie_commissions;affiliation.views.commissions_affilie;GET;affilie affilie-actif;False;False;
+beauty;affilies/connexion/;affilie_connexion;affiliation.views.connexion;GET POST;;False;True;
+beauty;affilies/connexion/code/;affilie_connexion_code;affiliation.views.connexion_code;GET POST;;False;False;
+beauty;affilies/deconnexion/;affilie_deconnexion;affiliation.views.deconnexion;POST;;False;False;
+beauty;affilies/espace/;affilie_espace;affiliation.views.espace;GET POST;affilie;False;False;
+beauty;affilies/liens/;affilie_liens;affiliation.views.liste_liens;GET POST;affilie affilie-actif;False;False;
+beauty;affilies/liens/<int:pk>/revoquer/;affilie_lien_revoquer;affiliation.views.revoquer;GET POST;affilie affilie-actif;False;False;pk
+beauty;affilies/mot-de-passe-oublie/;affilie_mot_de_passe_oublie;affiliation.views.mot_de_passe_oublie;GET POST;;False;False;
+beauty;affilies/reinitialiser/<str:jeton>/;affilie_reinitialiser;affiliation.views.reinitialiser;GET POST;;False;False;jeton
+beauty;affilies/retraits/;affilie_retraits;retraits.views_affilie.retraits_affilie;GET POST;affilie affilie-actif;False;False;
+beauty;affilies/securite/;affilie_securite;affiliation.views.securite_compte;GET POST;affilie;False;True;
+beauty;affilies/securite/double-authentification/;affilie_double_authentification;affiliation.views.double_authentification;GET POST;affilie;False;False;
+beauty;affilies/statistiques/;affilie_statistiques;affiliation.views.statistiques;GET;affilie affilie-actif;False;False;
+beauty;affilies/verifier-email/<str:jeton>/;affilie_verifier_email;affiliation.views.verifier_email;GET POST;;False;False;jeton
+beauty;aide/;aide;storefront.achat.aide;GET;;False;False;
+beauty;api/account/addresses;api_adresses;storefront.api_compte.adresses;GET POST;jeton;True;False;
+beauty;api/account/addresses/<int:pk>;api_adresse;storefront.api_compte.adresse;DELETE PUT;jeton;True;False;pk
+beauty;api/account/delete;api_suppression;storefront.api_compte.suppression_confirmer;POST;jeton;True;True;
+beauty;api/account/delete/request;api_suppression_demande;storefront.api_compte.suppression_demander;POST;jeton;True;False;
+beauty;api/account/export;api_export;storefront.api_compte.export_donnees;GET;jeton;False;False;
+beauty;api/account/password;api_mdp_changer;storefront.api_compte.mot_de_passe_changer;POST;jeton;True;True;
+beauty;api/account/password/forgot;api_mdp_oublie;storefront.api_compte.mot_de_passe_oublie;POST;;True;True;
+beauty;api/account/password/reset;api_mdp_reinit;storefront.api_compte.mot_de_passe_reinitialiser;POST;;True;True;
+beauty;api/account/profile;api_profil;storefront.api_compte.profil;GET PATCH;jeton;True;False;
+beauty;api/account/register;api_inscription;storefront.api_compte.inscription;POST;;True;True;
+beauty;api/account/resend;api_renvoi;storefront.api_compte.renvoyer_code;POST;;True;True;
+beauty;api/account/token;api_client_jeton;customers.api.jeton;DELETE POST;;True;True;
+beauty;api/account/verify;api_verification;storefront.api_compte.verification;POST;;True;True;
+beauty;api/app/config;api_config;storefront.api_compte.configuration;GET;;False;False;
+beauty;api/boxes;api_boxes;storefront.api_box.boxes;GET;;False;False;
+beauty;api/boxes/<slug:slug>;api_box;storefront.api_box.box;GET;;False;False;slug
+beauty;api/boxes/<slug:slug>/validate;api_box_valider;storefront.api_box.box_valider;POST;;True;True;slug
+beauty;api/cart/quote;api_devis;storefront.api_commandes.devis;POST;;True;True;
+beauty;api/catalog;api_catalogue;storefront.views.api_catalogue;GET;;False;False;
+beauty;api/checkouts;api_checkouts;storefront.api.creer;POST;;True;True;
+beauty;api/checkouts/<uuid:identifiant>;api_checkout;storefront.api.lire;GET;;False;False;identifiant
+beauty;api/coffrets;api_coffrets;storefront.api_box.coffrets;GET;;False;False;
+beauty;api/coffrets/<slug:slug>;api_coffret;storefront.api_box.coffret;GET;;False;False;slug
+beauty;api/collections;api_collections;storefront.api_catalogue.collections;GET;;False;False;
+beauty;api/collections/<slug:slug>;api_collection;storefront.api_catalogue.collection;GET;;False;False;slug
+beauty;api/content/articles;api_articles;storefront.api_mobile.articles_publics;GET;;False;False;
+beauty;api/content/articles/<slug:slug>;api_article;storefront.api_mobile.article_detail;GET;;False;False;slug
+beauty;api/content/faq;api_faq;storefront.api_mobile.faq_publique;GET;;False;False;
+beauty;api/devices;api_appareils;storefront.api_services.appareils;GET POST;jeton;True;False;
+beauty;api/devices/<path:jeton>;api_appareil;storefront.api_services.appareil;DELETE;jeton;True;False;jeton
+beauty;api/favorites;api_favoris;customers.api.favoris;GET;jeton;False;False;
+beauty;api/favorites/<slug:slug>;api_favori;customers.api.favori;DELETE PUT;jeton;True;False;slug
+beauty;api/filters;api_filtres;storefront.api_catalogue.filtres;GET;;False;False;
+beauty;api/gift-cards;api_cartes;storefront.api_mobile.cartes_liste;GET;jeton;False;False;
+beauty;api/gift-cards/<str:reference>;api_carte_detail;storefront.api_services.carte_detail;GET;jeton;False;False;reference
+beauty;api/gift-cards/add;api_cartes_ajouter;storefront.api_mobile.cartes_ajouter;POST;jeton;True;True;
+beauty;api/gift-cards/offers;api_cartes_offres;storefront.api_services.cartes_offres;GET;;False;False;
+beauty;api/gift-cards/purchase;api_carte_acheter;storefront.api_services.carte_acheter;POST;jeton;True;False;
+beauty;api/home;api_accueil;storefront.api_catalogue.accueil;GET;;False;False;
+beauty;api/loyalty;api_fidelite;storefront.api_mobile.fidelite_resume;GET;jeton;False;False;
+beauty;api/loyalty/redeem;api_fidelite_echange;storefront.api_mobile.fidelite_echange;POST;jeton;True;False;
+beauty;api/messages;api_messages;storefront.api_mobile.messages_liste;GET POST;jeton;True;True;
+beauty;api/messages/<int:pk>;api_message;storefront.api_mobile.message_detail;GET POST;jeton;True;False;pk
+beauty;api/notifications;api_notifications;storefront.api_mobile.notifications;GET POST;jeton;True;False;
+beauty;api/orders;api_commandes_liste;storefront.api_commandes.liste;GET;jeton;False;False;
+beauty;api/orders/<str:reference>;api_commande_detail;storefront.api_commandes.detail;GET;jeton;False;False;reference
+beauty;api/orders/<str:reference>/cancel;api_commande_annuler;storefront.api_commandes.annuler;POST;jeton;True;False;reference
+beauty;api/orders/<str:reference>/receipt;api_commande_recu;storefront.api_commandes.justificatif;GET;jeton;False;False;reference
+beauty;api/orders/<str:reference>/refund-request;api_commande_remb;storefront.api_commandes.demande_remboursement;POST;jeton;True;False;reference
+beauty;api/orders/<str:reference>/return;api_commande_retour;storefront.api_commandes.retour;POST;jeton;True;False;reference
+beauty;api/orders/<str:reference>/reviews;api_commande_avis;storefront.api_commandes.avis;POST;jeton;True;False;reference
+beauty;api/orders/<str:reference>/support;api_commande_assistance;storefront.api_services.assistance_commande;POST;jeton;True;False;reference
+beauty;api/products;api_produits;storefront.api_catalogue.produits;GET;;False;False;
+beauty;api/products/<slug:slug>;api_produit;storefront.api_catalogue.produit;GET;;False;False;slug
+beauty;api/promotions;api_promotions;storefront.api_mobile.promotions_publiques;GET;;False;False;
+beauty;api/recommendations;api_recommandations;storefront.api_catalogue.recommandations_client;GET;jeton;False;False;
+beauty;api/referral;api_parrainage;storefront.api_mobile.parrainage_resume;GET;jeton;False;False;
+beauty;api/subscriptions;api_abonnements;storefront.api_box.abonnements;GET POST;jeton;True;False;
+beauty;api/subscriptions/<int:pk>;api_abonnement;storefront.api_box.abonnement;GET;jeton;False;False;pk
+beauty;api/subscriptions/<int:pk>/cancel;api_abonnement_resilier;storefront.api_box.resilier;POST;jeton;True;False;pk
+beauty;api/subscriptions/<int:pk>/pay;api_abonnement_payer;storefront.api_box.payer;POST;jeton;True;False;pk
+beauty;api/subscriptions/<int:pk>/resume;api_abonnement_reprendre;storefront.api_box.reprendre;POST;jeton;True;False;pk
+beauty;api/subscriptions/<int:pk>/suspend;api_abonnement_suspendre;storefront.api_box.suspendre;POST;jeton;True;False;pk
+beauty;assistant/;assistant;assistant.views.page;GET POST;;False;False;
+beauty;boutique/;boutique;storefront.views.boutique;GET;;False;False;
+beauty;box/;box_liste;boxes.views.liste_box;GET;;False;False;
+beauty;box/<slug:slug>/;box_detail;boxes.views.box;GET;;False;False;slug
+beauty;box/<slug:slug>/abonner/;box_abonner;boxes.views.abonner;GET POST;client;False;False;slug
+beauty;box/<slug:slug>/configurer/;box_configurer;boxes.views.configurer;GET POST;;False;False;slug
+beauty;cartes-cadeaux/;cartes_cadeaux;giftcards.views.catalogue;GET;;False;False;
+beauty;cartes-cadeaux/<int:montant>/;carte_personnaliser;giftcards.views.personnaliser;GET POST;;False;False;montant
+beauty;coffrets/;coffrets;boxes.views.coffrets;GET;;False;False;
+beauty;coffrets/<slug:slug>/;coffret;boxes.views.coffret;GET;;False;False;slug
+beauty;collection/<slug:slug>/;collection;storefront.views.collection;GET;;False;False;slug
+beauty;collections/;collections;storefront.views.collections;GET;;False;False;
+beauty;commande/;commande;storefront.achat.commande;GET POST;;False;True;
+beauty;commande/retour/;retour_paiement;storefront.achat.retour_paiement;GET;;False;False;
+beauty;composants/;catalogue_composants;core.views.catalogue_composants;GET;;False;False;
+beauty;compte/;compte;customers.views.tableau;GET;client;False;False;
+beauty;compte/abonnements/;compte_abonnements;boxes.views.liste_compte;GET;client;False;False;
+beauty;compte/abonnements/<int:pk>/;compte_abonnement;boxes.views.detail_compte;GET;client;False;False;pk
+beauty;compte/abonnements/<int:pk>/confirmation/;compte_abonnement_confirmation;boxes.views.confirmation;GET;client;False;False;pk
+beauty;compte/abonnements/<int:pk>/modifier/;compte_abonnement_modifier;boxes.views.modifier;GET POST;client;False;False;pk
+beauty;compte/abonnements/<int:pk>/payer/;compte_abonnement_payer;boxes.views.payer;POST;client;False;False;pk
+beauty;compte/abonnements/<int:pk>/reprendre/;compte_abonnement_reprendre;boxes.views.reprendre;POST;client;False;False;pk
+beauty;compte/abonnements/<int:pk>/resilier/;compte_abonnement_resilier;boxes.views.resilier;GET POST;client;False;False;pk
+beauty;compte/abonnements/<int:pk>/suspendre/;compte_abonnement_suspendre;boxes.views.suspendre;POST;client;False;False;pk
+beauty;compte/adresses/;compte_adresses;customers.views.adresses;GET;client;False;False;
+beauty;compte/adresses/<int:pk>/;compte_adresse_modifier;customers.views.adresse_modifier;GET POST;client;False;False;pk
+beauty;compte/adresses/<int:pk>/defaut/;compte_adresse_defaut;customers.views.adresse_defaut;POST;client;False;False;pk
+beauty;compte/adresses/<int:pk>/supprimer/;compte_adresse_supprimer;customers.views.adresse_supprimer;POST;client;False;False;pk
+beauty;compte/adresses/nouvelle/;compte_adresse_nouvelle;customers.views.adresse_modifier;GET POST;client;False;False;
+beauty;compte/bienvenue/;compte_bienvenue;customers.views.bienvenue;GET;client;False;False;
+beauty;compte/cartes-cadeaux/;compte_cartes;giftcards.views.mes_cartes;GET POST;client;False;True;
+beauty;compte/cartes-cadeaux/<str:reference>/;compte_carte;giftcards.views.carte;GET POST;client;False;False;reference
+beauty;compte/commandes/;compte_commandes;customers.views.commandes;GET;client;False;False;
+beauty;compte/confidentialite/;compte_confidentialite;customers.views.confidentialite;GET;client;False;False;
+beauty;compte/confidentialite/export/;compte_export;customers.views.export;POST;client;False;False;
+beauty;compte/confidentialite/suppression/;compte_suppression;customers.views.suppression;GET POST;client;False;True;
+beauty;compte/confidentialite/suppression/code/;compte_suppression_code;customers.views.suppression_code;GET POST;client;False;False;
+beauty;compte/connexion/;compte_connexion;customers.views.connexion;GET POST;anonyme-seulement;False;True;
+beauty;compte/deconnexion/;compte_deconnexion;customers.views.deconnexion;GET POST;;False;False;
+beauty;compte/favoris/;compte_favoris;customers.views.favoris;GET;client;False;False;
+beauty;compte/favoris/basculer/;favori_basculer;customers.views.favori_basculer;POST;;False;False;
+beauty;compte/fidelite/;fidelite;loyalty.views.club;GET;client;False;False;
+beauty;compte/fidelite/historique/;fidelite_historique;loyalty.views.historique;GET;client;False;False;
+beauty;compte/fidelite/niveaux/;fidelite_niveaux;loyalty.views.niveaux;GET;client;False;False;
+beauty;compte/fidelite/recompenses/;fidelite_recompenses;loyalty.views.recompenses;GET;client;False;False;
+beauty;compte/fidelite/recompenses/<int:pk>/;fidelite_recompense;loyalty.views.recompense;GET POST;client;False;False;pk
+beauty;compte/fidelite/utiliser/;fidelite_utiliser;loyalty.views.utiliser;GET POST;client;False;False;
+beauty;compte/inscription/;compte_inscription;customers.views.inscription;GET POST;anonyme-seulement;False;True;
+beauty;compte/messagerie/;compte_messagerie;messaging.views.messagerie;GET;client;False;False;
+beauty;compte/messagerie/<int:pk>/;compte_conversation;messaging.views.conversation;GET POST;client;False;False;pk
+beauty;compte/messagerie/nouvelle/;compte_message_nouveau;messaging.views.nouvelle;GET POST;client;False;True;
+beauty;compte/messagerie/piece/<int:pk>/;compte_piece;messaging.views.piece;;client;False;False;pk
+beauty;compte/mot-de-passe-oublie/;compte_mot_de_passe_oublie;customers.views.mot_de_passe_oublie;GET POST;anonyme-seulement;False;True;
+beauty;compte/mot-de-passe-oublie/code/;compte_reinitialisation_code;customers.views.reinitialisation_code;GET POST;anonyme-seulement;False;False;
+beauty;compte/mot-de-passe-oublie/nouveau/;compte_reinitialisation;customers.views.reinitialisation;GET POST;anonyme-seulement;False;False;
+beauty;compte/notifications/;compte_notifications;messaging.views.notifications;GET POST;client;False;False;
+beauty;compte/notifications/<int:pk>/;compte_notification;messaging.views.notification;GET;client;False;False;pk
+beauty;compte/parrainage/;parrainage;loyalty.views.parrainage;GET;client;False;False;
+beauty;compte/parrainage/historique/;parrainage_historique;loyalty.views.parrainage_historique;GET;client;False;False;
+beauty;compte/preferences/;compte_preferences;customers.views.preferences;GET POST;client;False;False;
+beauty;compte/profil/;compte_profil;customers.views.profil;GET POST;client;False;False;
+beauty;compte/securite/;compte_securite;customers.views.securite;GET;client;False;False;
+beauty;compte/securite/deconnecter-partout/;compte_deconnecter_partout;customers.views.deconnecter_partout;POST;client;False;False;
+beauty;compte/securite/mot-de-passe/;compte_mot_de_passe;customers.views.mot_de_passe;GET POST;client;False;True;
+beauty;compte/verification/;compte_verification;customers.views.verification;GET POST;anonyme-seulement;False;False;
+beauty;conseils/;conseils;contents.views.liste;GET;;False;False;
+beauty;conseils/<slug:slug>/;conseil;contents.views.detail;GET;;False;False;slug
+beauty;conseils/<slug:slug>/video/;conseil_video;contents.views.video;GET;;False;False;slug
+beauty;contact/;contact;messaging.views.contact;GET POST;;False;True;
+beauty;contact/<str:jeton>/;contact_suivi;messaging.views.contact_suivi;GET POST;;False;False;jeton
+beauty;contact/<str:jeton>/piece/<int:pk>/;contact_piece;messaging.views.contact_piece;;;False;False;jeton pk
+beauty;faq/;faq;contents.views.faq;GET;;False;False;
+beauty;healthz;healthz;core.views.healthz;GET;;False;False;
+beauty;legal/;legal;storefront.legal.hub;GET;;False;False;
+beauty;legal/<slug:cle>/;legal_espace;storefront.legal.espace;GET;;False;False;cle
+beauty;medias/<uuid:cle>/<slug:empreinte>/<int:largeur>.webp;medias:derive;media.views.derive;GET;;False;False;cle empreinte largeur
+beauty;paiement-simule/<str:reference>/;paiement_simule;storefront.achat.paiement_simule;GET POST;;False;False;reference
+beauty;paiements/notifications/<slug:fournisseur>/;notification_paiement;storefront.achat.notification;POST;;True;False;fournisseur
+beauty;panier/;panier;storefront.achat.panier;GET;;False;False;
+beauty;panier/ajouter/;panier_ajouter;storefront.achat.panier_ajouter;POST;;False;False;
+beauty;panier/carte/;panier_carte;giftcards.views.panier_carte;POST;;False;True;
+beauty;panier/code/;panier_code;promotions.views.code;POST;;False;True;
+beauty;panier/modifier/;panier_modifier;storefront.achat.panier_modifier;POST;;False;False;
+beauty;parrainage/<str:code>/;parrainage_invitation;loyalty.views.invitation;GET;;False;False;code
+beauty;produit/<slug:slug>/;produit;storefront.views.produit;GET;;False;False;slug
+beauty;produit/<slug:slug>/apercu/;produit_apercu;storefront.decouverte.apercu;GET;;False;False;slug
+beauty;promotions/;promotions;promotions.views.liste;GET;;False;False;
+beauty;promotions/<slug:slug>/;promotion;promotions.views.detail;GET;;False;False;slug
+beauty;readyz;readyz;core.views.readyz;GET;;False;False;
+beauty;recherche/;recherche;storefront.decouverte.recherche;GET;;False;False;
+beauty;recherche/oublier/;recherche_oublier;storefront.decouverte.recherche_oublier;POST;;False;False;
+beauty;recherche/resultats/;recherche_resultats;storefront.decouverte.recherche_resultats;GET;;False;False;
+beauty;reservation/confirmee/;resa_confirmee;reservations.vues_client.confirmee;;;False;False;
+beauty;reservation/suivi/;resa_suivi_page;reservations.vues_client.suivi;;;False;False;
+beauty;reservation/suivi/<str:jeton>/;resa_suivi;reservations.vues_client.suivi_entree;;;False;False;jeton
+beauty;reservation/suivi/annuler/;resa_annuler;reservations.vues_client.annuler;POST;;False;False;
+beauty;reserver/<str:sku>/;resa_reserver;reservations.vues_client.reserver;GET POST;;False;True;sku
+beauty;robots.txt;robots;storefront.views.robots;GET;;False;False;
+beauty;suivi/;retrouver;storefront.achat.retrouver;GET POST;;False;False;
+beauty;suivi/<str:jeton>/;suivi;storefront.achat.suivi;GET POST;;False;False;jeton
+beauty;suivi/<str:jeton>/annuler/;annuler;storefront.apres_vente.annuler;GET POST;;False;False;jeton
+beauty;suivi/<str:jeton>/avis/<int:ligne_id>/;avis_deposer;reviews.views.deposer;GET POST;;False;False;jeton ligne_id
+beauty;suivi/<str:jeton>/justificatif.pdf;justificatif;storefront.apres_vente.justificatif;;;False;False;jeton
+beauty;suivi/<str:jeton>/recu/;recu_paiement;storefront.apres_vente.recu_paiement;GET;;False;False;jeton
+beauty;suivi/<str:jeton>/remboursement/;remboursement;storefront.apres_vente.remboursement;GET POST;;False;False;jeton
+beauty;suivi/<str:jeton>/retour/<str:type_demande>/;retour;storefront.apres_vente.retour;GET POST;;False;False;jeton type_demande
+beauty;suivi/<str:jeton>/sav/;sav;storefront.achat.sav;GET POST;;False;False;jeton
+beauty;suivi/<str:jeton>/statut/;suivi_statut;storefront.achat.suivi_statut;GET;;False;False;jeton
+beauty;univers/;univers;storefront.decouverte.univers;GET;;False;False;
+beauty;version.json;version;core.views.version;GET;;False;False;
+workshop;;workshop:tableau;workshop.views.tableau;GET;;False;False;
+workshop;<slug:cle>/;workshop:section;workshop.views.section;GET;;False;False;cle
+workshop;admin/;otpadmin:index;django.contrib.admin.sites.index;;equipe;False;False;
+workshop;admin/(?P<url>.*)$;otpadmin:None;django.contrib.admin.sites.catch_all_view;;equipe;False;False;url
+workshop;admin/^(?P<app_label>auth|otp_totp|otp_static|axes|accounts|operations|catalog|orders)/$;otpadmin:app_list;django.contrib.admin.sites.app_index;;equipe;False;False;app_label
+workshop;admin/accounts/user/;otpadmin:accounts_user_changelist;django.contrib.admin.options.changelist_view;;equipe;False;False;
+workshop;admin/accounts/user/<id>/password/;otpadmin:auth_user_password_change;django.contrib.auth.admin.user_change_password;;equipe;False;False;id
+workshop;admin/accounts/user/<path:object_id>/;otpadmin:None;django.views.generic.base.RedirectView;;equipe;False;False;object_id
+workshop;admin/accounts/user/<path:object_id>/change/;otpadmin:accounts_user_change;django.contrib.admin.options.change_view;;equipe;False;False;object_id
+workshop;admin/accounts/user/<path:object_id>/delete/;otpadmin:accounts_user_delete;django.contrib.admin.options.delete_view;;equipe;False;False;object_id
+workshop;admin/accounts/user/<path:object_id>/history/;otpadmin:accounts_user_history;django.contrib.admin.options.history_view;;equipe;False;False;object_id
+workshop;admin/accounts/user/add/;otpadmin:accounts_user_add;django.contrib.auth.admin.add_view;;equipe;False;False;
+workshop;admin/auth/group/;otpadmin:auth_group_changelist;django.contrib.admin.options.changelist_view;;equipe;False;False;
+workshop;admin/auth/group/<path:object_id>/;otpadmin:None;django.views.generic.base.RedirectView;;equipe;False;False;object_id
+workshop;admin/auth/group/<path:object_id>/change/;otpadmin:auth_group_change;django.contrib.admin.options.change_view;;equipe;False;False;object_id
+workshop;admin/auth/group/<path:object_id>/delete/;otpadmin:auth_group_delete;django.contrib.admin.options.delete_view;;equipe;False;False;object_id
+workshop;admin/auth/group/<path:object_id>/history/;otpadmin:auth_group_history;django.contrib.admin.options.history_view;;equipe;False;False;object_id
+workshop;admin/auth/group/add/;otpadmin:auth_group_add;django.contrib.admin.options.add_view;;equipe;False;False;
+workshop;admin/autocomplete/;otpadmin:autocomplete;django.contrib.admin.sites.autocomplete_view;;equipe;False;False;
+workshop;admin/axes/accessattempt/;otpadmin:axes_accessattempt_changelist;django.contrib.admin.options.changelist_view;;equipe;False;False;
+workshop;admin/axes/accessattempt/<path:object_id>/;otpadmin:None;django.views.generic.base.RedirectView;;equipe;False;False;object_id
+workshop;admin/axes/accessattempt/<path:object_id>/change/;otpadmin:axes_accessattempt_change;django.contrib.admin.options.change_view;;equipe;False;False;object_id
+workshop;admin/axes/accessattempt/<path:object_id>/delete/;otpadmin:axes_accessattempt_delete;django.contrib.admin.options.delete_view;;equipe;False;False;object_id
+workshop;admin/axes/accessattempt/<path:object_id>/history/;otpadmin:axes_accessattempt_history;django.contrib.admin.options.history_view;;equipe;False;False;object_id
+workshop;admin/axes/accessattempt/add/;otpadmin:axes_accessattempt_add;django.contrib.admin.options.add_view;;equipe;False;False;
+workshop;admin/axes/accessfailurelog/;otpadmin:axes_accessfailurelog_changelist;django.contrib.admin.options.changelist_view;;equipe;False;False;
+workshop;admin/axes/accessfailurelog/<path:object_id>/;otpadmin:None;django.views.generic.base.RedirectView;;equipe;False;False;object_id
+workshop;admin/axes/accessfailurelog/<path:object_id>/change/;otpadmin:axes_accessfailurelog_change;django.contrib.admin.options.change_view;;equipe;False;False;object_id
+workshop;admin/axes/accessfailurelog/<path:object_id>/delete/;otpadmin:axes_accessfailurelog_delete;django.contrib.admin.options.delete_view;;equipe;False;False;object_id
+workshop;admin/axes/accessfailurelog/<path:object_id>/history/;otpadmin:axes_accessfailurelog_history;django.contrib.admin.options.history_view;;equipe;False;False;object_id
+workshop;admin/axes/accessfailurelog/add/;otpadmin:axes_accessfailurelog_add;django.contrib.admin.options.add_view;;equipe;False;False;
+workshop;admin/axes/accesslog/;otpadmin:axes_accesslog_changelist;django.contrib.admin.options.changelist_view;;equipe;False;False;
+workshop;admin/axes/accesslog/<path:object_id>/;otpadmin:None;django.views.generic.base.RedirectView;;equipe;False;False;object_id
+workshop;admin/axes/accesslog/<path:object_id>/change/;otpadmin:axes_accesslog_change;django.contrib.admin.options.change_view;;equipe;False;False;object_id
+workshop;admin/axes/accesslog/<path:object_id>/delete/;otpadmin:axes_accesslog_delete;django.contrib.admin.options.delete_view;;equipe;False;False;object_id
+workshop;admin/axes/accesslog/<path:object_id>/history/;otpadmin:axes_accesslog_history;django.contrib.admin.options.history_view;;equipe;False;False;object_id
+workshop;admin/axes/accesslog/add/;otpadmin:axes_accesslog_add;django.contrib.admin.options.add_view;;equipe;False;False;
+workshop;admin/catalog/categorie/;otpadmin:catalog_categorie_changelist;django.contrib.admin.options.changelist_view;;equipe;False;False;
+workshop;admin/catalog/categorie/<path:object_id>/;otpadmin:None;django.views.generic.base.RedirectView;;equipe;False;False;object_id
+workshop;admin/catalog/categorie/<path:object_id>/change/;otpadmin:catalog_categorie_change;django.contrib.admin.options.change_view;;equipe;False;False;object_id
+workshop;admin/catalog/categorie/<path:object_id>/delete/;otpadmin:catalog_categorie_delete;django.contrib.admin.options.delete_view;;equipe;False;False;object_id
+workshop;admin/catalog/categorie/<path:object_id>/history/;otpadmin:catalog_categorie_history;django.contrib.admin.options.history_view;;equipe;False;False;object_id
+workshop;admin/catalog/categorie/add/;otpadmin:catalog_categorie_add;django.contrib.admin.options.add_view;;equipe;False;False;
+workshop;admin/catalog/classefiscale/;otpadmin:catalog_classefiscale_changelist;django.contrib.admin.options.changelist_view;;equipe;False;False;
+workshop;admin/catalog/classefiscale/<path:object_id>/;otpadmin:None;django.views.generic.base.RedirectView;;equipe;False;False;object_id
+workshop;admin/catalog/classefiscale/<path:object_id>/change/;otpadmin:catalog_classefiscale_change;django.contrib.admin.options.change_view;;equipe;False;False;object_id
+workshop;admin/catalog/classefiscale/<path:object_id>/delete/;otpadmin:catalog_classefiscale_delete;django.contrib.admin.options.delete_view;;equipe;False;False;object_id
+workshop;admin/catalog/classefiscale/<path:object_id>/history/;otpadmin:catalog_classefiscale_history;django.contrib.admin.options.history_view;;equipe;False;False;object_id
+workshop;admin/catalog/classefiscale/add/;otpadmin:catalog_classefiscale_add;django.contrib.admin.options.add_view;;equipe;False;False;
+workshop;admin/catalog/marche/;otpadmin:catalog_marche_changelist;django.contrib.admin.options.changelist_view;;equipe;False;False;
+workshop;admin/catalog/marche/<path:object_id>/;otpadmin:None;django.views.generic.base.RedirectView;;equipe;False;False;object_id
+workshop;admin/catalog/marche/<path:object_id>/change/;otpadmin:catalog_marche_change;django.contrib.admin.options.change_view;;equipe;False;False;object_id
+workshop;admin/catalog/marche/<path:object_id>/delete/;otpadmin:catalog_marche_delete;django.contrib.admin.options.delete_view;;equipe;False;False;object_id
+workshop;admin/catalog/marche/<path:object_id>/history/;otpadmin:catalog_marche_history;django.contrib.admin.options.history_view;;equipe;False;False;object_id
+workshop;admin/catalog/marche/add/;otpadmin:catalog_marche_add;django.contrib.admin.options.add_view;;equipe;False;False;
+workshop;admin/catalog/zonelivraison/;otpadmin:catalog_zonelivraison_changelist;django.contrib.admin.options.changelist_view;;equipe;False;False;
+workshop;admin/catalog/zonelivraison/<path:object_id>/;otpadmin:None;django.views.generic.base.RedirectView;;equipe;False;False;object_id
+workshop;admin/catalog/zonelivraison/<path:object_id>/change/;otpadmin:catalog_zonelivraison_change;django.contrib.admin.options.change_view;;equipe;False;False;object_id
+workshop;admin/catalog/zonelivraison/<path:object_id>/delete/;otpadmin:catalog_zonelivraison_delete;django.contrib.admin.options.delete_view;;equipe;False;False;object_id
+workshop;admin/catalog/zonelivraison/<path:object_id>/history/;otpadmin:catalog_zonelivraison_history;django.contrib.admin.options.history_view;;equipe;False;False;object_id
+workshop;admin/catalog/zonelivraison/add/;otpadmin:catalog_zonelivraison_add;django.contrib.admin.options.add_view;;equipe;False;False;
+workshop;admin/jsi18n/;otpadmin:jsi18n;django.contrib.admin.sites.i18n_javascript;;equipe;False;False;
+workshop;admin/login/;otpadmin:login;accounts.admin_site.login;;equipe;False;False;
+workshop;admin/logout/;otpadmin:logout;django.contrib.admin.sites.logout;;equipe;False;False;
+workshop;admin/operations/auditevent/;otpadmin:operations_auditevent_changelist;django.contrib.admin.options.changelist_view;;equipe;False;False;
+workshop;admin/operations/auditevent/<path:object_id>/;otpadmin:None;django.views.generic.base.RedirectView;;equipe;False;False;object_id
+workshop;admin/operations/auditevent/<path:object_id>/change/;otpadmin:operations_auditevent_change;django.contrib.admin.options.change_view;;equipe;False;False;object_id
+workshop;admin/operations/auditevent/<path:object_id>/delete/;otpadmin:operations_auditevent_delete;django.contrib.admin.options.delete_view;;equipe;False;False;object_id
+workshop;admin/operations/auditevent/<path:object_id>/history/;otpadmin:operations_auditevent_history;django.contrib.admin.options.history_view;;equipe;False;False;object_id
+workshop;admin/operations/auditevent/add/;otpadmin:operations_auditevent_add;django.contrib.admin.options.add_view;;equipe;False;False;
+workshop;admin/orders/politique/;otpadmin:orders_politique_changelist;django.contrib.admin.options.changelist_view;;equipe;False;False;
+workshop;admin/orders/politique/<path:object_id>/;otpadmin:None;django.views.generic.base.RedirectView;;equipe;False;False;object_id
+workshop;admin/orders/politique/<path:object_id>/change/;otpadmin:orders_politique_change;django.contrib.admin.options.change_view;;equipe;False;False;object_id
+workshop;admin/orders/politique/<path:object_id>/delete/;otpadmin:orders_politique_delete;django.contrib.admin.options.delete_view;;equipe;False;False;object_id
+workshop;admin/orders/politique/<path:object_id>/history/;otpadmin:orders_politique_history;django.contrib.admin.options.history_view;;equipe;False;False;object_id
+workshop;admin/orders/politique/add/;otpadmin:orders_politique_add;django.contrib.admin.options.add_view;;equipe;False;False;
+workshop;admin/otp_static/staticdevice/;otpadmin:otp_static_staticdevice_changelist;django.contrib.admin.options.changelist_view;;equipe;False;False;
+workshop;admin/otp_static/staticdevice/<path:object_id>/;otpadmin:None;django.views.generic.base.RedirectView;;equipe;False;False;object_id
+workshop;admin/otp_static/staticdevice/<path:object_id>/change/;otpadmin:otp_static_staticdevice_change;django.contrib.admin.options.change_view;;equipe;False;False;object_id
+workshop;admin/otp_static/staticdevice/<path:object_id>/delete/;otpadmin:otp_static_staticdevice_delete;django.contrib.admin.options.delete_view;;equipe;False;False;object_id
+workshop;admin/otp_static/staticdevice/<path:object_id>/history/;otpadmin:otp_static_staticdevice_history;django.contrib.admin.options.history_view;;equipe;False;False;object_id
+workshop;admin/otp_static/staticdevice/add/;otpadmin:otp_static_staticdevice_add;django.contrib.admin.options.add_view;;equipe;False;False;
+workshop;admin/otp_totp/totpdevice/;otpadmin:otp_totp_totpdevice_changelist;django.contrib.admin.options.changelist_view;;equipe;False;False;
+workshop;admin/otp_totp/totpdevice/<int:pk>/config/;otpadmin:otp_totp_totpdevice_config;django_otp.plugins.otp_totp.admin.config_view;;equipe;False;False;pk
+workshop;admin/otp_totp/totpdevice/<int:pk>/qrcode/;otpadmin:otp_totp_totpdevice_qrcode;django_otp.plugins.otp_totp.admin.qrcode_view;;equipe;False;False;pk
+workshop;admin/otp_totp/totpdevice/<path:object_id>/;otpadmin:None;django.views.generic.base.RedirectView;;equipe;False;False;object_id
+workshop;admin/otp_totp/totpdevice/<path:object_id>/change/;otpadmin:otp_totp_totpdevice_change;django.contrib.admin.options.change_view;;equipe;False;False;object_id
+workshop;admin/otp_totp/totpdevice/<path:object_id>/delete/;otpadmin:otp_totp_totpdevice_delete;django.contrib.admin.options.delete_view;;equipe;False;False;object_id
+workshop;admin/otp_totp/totpdevice/<path:object_id>/history/;otpadmin:otp_totp_totpdevice_history;django.contrib.admin.options.history_view;;equipe;False;False;object_id
+workshop;admin/otp_totp/totpdevice/add/;otpadmin:otp_totp_totpdevice_add;django.contrib.admin.options.add_view;;equipe;False;False;
+workshop;admin/password_change/;otpadmin:password_change;django.contrib.admin.sites.password_change;;equipe;False;False;
+workshop;admin/password_change/done/;otpadmin:password_change_done;django.contrib.admin.sites.password_change_done;;equipe;False;False;
+workshop;admin/r/<path:content_type_id>/<path:object_id>/;otpadmin:view_on_site;django.contrib.contenttypes.views.shortcut;;equipe;False;False;content_type_id object_id
+workshop;affichage/theme/;theme_etude;core.views.theme_etude;POST;;False;False;
+workshop;affilies/;workshop:affilies;workshop.affiliation.candidatures;GET POST;equipe;False;False;
+workshop;affilies/anomalies/;workshop:affilies_anomalies;workshop.affiliation.anomalies;GET POST;equipe;False;False;
+workshop;affilies/attributions/;workshop:affilies_attributions;workshop.affiliation.attributions;GET POST;equipe;False;False;
+workshop;affilies/corrections/;workshop:commissions_corrections;workshop.commissions.corrections;GET POST;;False;False;
+workshop;affilies/journal/;workshop:affilies_journal;workshop.affiliation.journal;GET;equipe;False;False;
+workshop;affilies/liens/;workshop:affilies_liens;workshop.affiliation.liens_liste;GET POST;equipe;False;False;
+workshop;affilies/liste/;workshop:affilies_liste;workshop.affiliation.liste;GET POST;equipe;False;False;
+workshop;affilies/liste/<str:code>/;workshop:affilie;workshop.affiliation.detail;GET POST;equipe;False;False;code
+workshop;affilies/reglages/;workshop:affilies_reglages;workshop.affiliation.reglages;GET POST;equipe;False;False;
+workshop;analytics/;workshop:analytics;workshop.analytics.vue;GET;equipe;False;False;
+workshop;analytics/campagnes/;workshop:performance_campagnes;workshop.analytics.campagnes;GET;equipe;False;False;
+workshop;analytics/clients/;workshop:analytics_clients;workshop.analytics.vue;GET;equipe;False;False;
+workshop;analytics/commandes/;workshop:analytics_commandes;workshop.analytics.vue;GET;equipe;False;False;
+workshop;analytics/conversions/;workshop:analytics_conversions;workshop.analytics.vue;GET;equipe;False;False;
+workshop;analytics/fidelite/;workshop:analytics_fidelite;workshop.analytics.vue;GET;equipe;False;False;
+workshop;analytics/geographie/;workshop:analytics_geographie;workshop.analytics.vue;GET;equipe;False;False;
+workshop;analytics/paiements/;workshop:analytics_paiements;workshop.analytics.vue;GET;equipe;False;False;
+workshop;analytics/produits/;workshop:analytics_produits;workshop.analytics.vue;GET;equipe;False;False;
+workshop;analytics/stocks/;workshop:analytics_stocks;workshop.analytics.vue;GET;equipe;False;False;
+workshop;analytics/ventes/;workshop:analytics_ventes;workshop.analytics.vue;GET;equipe;False;False;
+workshop;avis/;workshop:avis;workshop.avis.liste;GET;equipe;False;False;
+workshop;avis/<int:pk>/;workshop:avis_detail;workshop.avis.detail;GET POST;equipe;False;False;pk
+workshop;box/;workshop:box_liste;workshop.boxes.liste;GET;equipe;False;False;
+workshop;box/<int:pk>/;workshop:box_modifier;workshop.boxes.modifier;GET POST;equipe;False;False;pk
+workshop;box/abonnes/;workshop:box_abonnes;workshop.boxes.abonnes;GET;equipe;False;False;
+workshop;box/abonnes/<int:pk>/;workshop:abonne;workshop.boxes.abonne;GET POST;equipe;False;False;pk
+workshop;box/expedition/;workshop:box_expedition;workshop.boxes.expedition;GET;equipe;False;False;
+workshop;box/fins/;workshop:box_fins;workshop.boxes.fins;GET;equipe;False;False;
+workshop;box/formules/;workshop:box_formules;workshop.boxes.formules;GET POST;equipe;False;False;
+workshop;box/formules/<int:pk>/basculer/;workshop:box_formule_basculer;workshop.boxes.formule_basculer;POST;equipe;False;False;pk
+workshop;box/nouvelle/;workshop:box_nouvelle;workshop.boxes.nouvelle;GET POST;equipe;False;False;
+workshop;box/preparation/;workshop:box_preparation;workshop.boxes.preparation;GET;equipe;False;False;
+workshop;box/renouvellements/;workshop:box_renouvellements;workshop.boxes.renouvellements;GET;equipe;False;False;
+workshop;box/renouvellements/<int:pk>/relancer/;workshop:box_relancer;workshop.boxes.relancer;POST;equipe;False;False;pk
+workshop;box/statistiques/;workshop:box_statistiques;workshop.boxes.statistiques;GET;equipe;False;False;
+workshop;box/tableau/;workshop:box_tableau;workshop.boxes.tableau;GET;equipe;False;False;
+workshop;campagnes/;workshop:campagnes;workshop.campagnes.liste;GET;equipe;False;False;
+workshop;campagnes/<int:pk>/;workshop:campagne;workshop.campagnes.detail;GET POST;equipe;False;False;pk
+workshop;campagnes/<int:pk>/action/;workshop:action_campagne;workshop.campagnes.action;POST;equipe;False;False;pk
+workshop;campagnes/<int:pk>/apercu/;workshop:apercu_campagne;workshop.campagnes.apercu;GET;equipe;False;False;pk
+workshop;campagnes/nouvelle/;workshop:nouvelle_campagne;workshop.campagnes.nouvelle;GET POST;equipe;False;False;
+workshop;cartes-cadeaux/;workshop:cartes_cadeaux;workshop.cartes_cadeaux.liste;GET POST;equipe;False;False;
+workshop;cartes-cadeaux/<str:reference>/;workshop:carte_cadeau;workshop.cartes_cadeaux.detail;GET POST;equipe;False;False;reference
+workshop;cartes-cadeaux/nouvelle/;workshop:carte_cadeau_nouvelle;workshop.cartes_cadeaux.creer;GET POST;equipe;False;False;
+workshop;cartes-cadeaux/utilisations/;workshop:cartes_cadeaux_utilisations;workshop.cartes_cadeaux.utilisations;GET;equipe;False;False;
+workshop;catalogue/;workshop:produits;workshop.catalogue.produits;GET;equipe;False;False;
+workshop;catalogue/<int:pk>/;workshop:produit;workshop.catalogue.produit;GET POST;equipe;False;False;pk
+workshop;catalogue/<int:pk>/apercu/;workshop:apercu;workshop.catalogue.apercu;GET;equipe;False;False;pk
+workshop;catalogue/<int:pk>/publier/;workshop:publier;workshop.catalogue.publier;POST;equipe;False;False;pk
+workshop;catalogue/<int:pk>/statut/;workshop:changer_statut;workshop.catalogue.changer_statut;POST;equipe;False;False;pk
+workshop;catalogue/<int:pk>/visuels/;workshop:ajouter_visuel;workshop.catalogue.ajouter_visuel;POST;equipe;False;False;pk
+workshop;catalogue/<int:pk>/visuels/<int:image_pk>/;workshop:modifier_visuel;workshop.catalogue.modifier_visuel;POST;equipe;False;False;pk image_pk
+workshop;catalogue/export/;workshop:export_catalogue;workshop.catalogue.exporter;GET;equipe;False;False;
+workshop;catalogue/nouveau/;workshop:nouveau_produit;workshop.catalogue.nouveau;GET POST;equipe;False;False;
+workshop;categories/;workshop:categories;workshop.equipe.categories;GET POST;equipe;False;False;
+workshop;centre-appels/;workshop:centre_appels;workshop.centre_appels.file;GET;equipe;False;False;
+workshop;centre-appels/agir/;workshop:centre_appels_agir;workshop.centre_appels.agir;POST;equipe;False;False;
+workshop;centre-appels/fiche/;workshop:centre_appels_fiche;workshop.centre_appels.fiche;GET;equipe;False;False;
+workshop;clients/;workshop:clients;workshop.crm.liste;GET;equipe;False;False;
+workshop;clients/<int:pk>/;workshop:client;workshop.crm.fiche;GET;equipe;False;False;pk
+workshop;clients/<int:pk>/commandes/;workshop:client_historique;workshop.crm.historique;GET;equipe;False;False;pk
+workshop;clients/<int:pk>/notes/;workshop:client_note;workshop.crm.note_ajouter;POST;equipe;False;False;pk
+workshop;clients/<int:pk>/notes/<int:note_pk>/supprimer/;workshop:client_note_supprimer;workshop.crm.note_supprimer;POST;equipe;False;False;pk note_pk
+workshop;clients/preferences/;workshop:preferences_clients;workshop.crm.preferences;GET;equipe;False;False;
+workshop;clients/segments/;workshop:segments;workshop.crm.segments;GET;equipe;False;False;
+workshop;clients/vip/;workshop:clients_vip;workshop.crm.vip;GET;equipe;False;False;
+workshop;collections/;workshop:collections;workshop.catalogue.collections;GET;equipe;False;False;
+workshop;collections/<int:pk>/;workshop:collection;workshop.catalogue.collection;GET POST;equipe;False;False;pk
+workshop;collections/nouvelle/;workshop:nouvelle_collection;workshop.catalogue.nouvelle_collection;GET POST;equipe;False;False;
+workshop;commandes/;workshop:commandes;workshop.commandes.liste;GET;equipe;False;False;
+workshop;commandes/<str:reference>/;workshop:commande;workshop.commandes.detail;GET POST;equipe;False;False;reference
+workshop;commandes/<str:reference>/justificatif.pdf;workshop:commande_justificatif;workshop.commandes.justificatif;GET;equipe;False;False;reference
+workshop;comptes/connexion/;comptes:connexion;accounts.views.connexion;GET POST;;False;False;
+workshop;comptes/deconnexion/;comptes:deconnexion;accounts.views.deconnexion;POST;;False;False;
+workshop;comptes/enrolement/;comptes:enrolement;accounts.views.enrolement;GET POST;;False;False;
+workshop;comptes/invitation/<str:jeton>/;comptes:invitation;accounts.views.invitation;GET POST;;False;False;jeton
+workshop;comptes/mfa/;comptes:gestion_mfa;accounts.views.gestion_mfa;GET POST;;False;False;
+workshop;comptes/passkeys/;comptes:passkeys;accounts.views.passkeys;GET POST;;False;False;
+workshop;comptes/verification/;comptes:verification;accounts.views.verification;GET POST;;False;False;
+workshop;contenus/;workshop:contenus;workshop.contenus.articles;GET;equipe;False;False;
+workshop;contenus/<int:pk>/;workshop:contenu;workshop.contenus.edition;GET POST;equipe;False;False;pk
+workshop;contenus/nouveau/;workshop:contenu_nouveau;workshop.contenus.edition;GET POST;equipe;False;False;
+workshop;contenus/planification/;workshop:contenus_planification;workshop.contenus.planification;GET;equipe;False;False;
+workshop;contenus/publies/;workshop:contenus_publies;workshop.contenus.publies;GET;equipe;False;False;
+workshop;contenus/statistiques/;workshop:contenus_stats;workshop.contenus.statistiques;GET;equipe;False;False;
+workshop;contenus/videos/;workshop:contenus_videos;workshop.contenus.videos;GET;equipe;False;False;
+workshop;faq-interne/;workshop:faq;workshop.contenus.faq;GET POST;equipe;False;False;
+workshop;faq-interne/<int:pk>/;workshop:faq_question;workshop.contenus.faq;GET POST;equipe;False;False;pk
+workshop;fidelite/;workshop:fidelite;workshop.fidelite.tableau;GET;equipe;False;False;
+workshop;fidelite/historique/;workshop:fidelite_historique;workshop.fidelite.historique;GET;equipe;False;False;
+workshop;fidelite/niveaux/;workshop:fidelite_niveaux;workshop.fidelite.niveaux;GET;equipe;False;False;
+workshop;fidelite/offres-vip/;workshop:offres_vip;workshop.fidelite.offres_vip;GET;equipe;False;False;
+workshop;fidelite/parrainage/;workshop:fidelite_parrainage;workshop.fidelite.parrainage;GET;equipe;False;False;
+workshop;fidelite/parrainage/conversions/;workshop:fidelite_conversions;workshop.fidelite.conversions;GET POST;equipe;False;False;
+workshop;fidelite/points/;workshop:fidelite_points;workshop.fidelite.points;GET POST;equipe;False;False;
+workshop;fidelite/recompenses/;workshop:fidelite_recompenses;workshop.fidelite.recompenses;GET;equipe;False;False;
+workshop;fidelite/recompenses/<int:pk>/;workshop:fidelite_recompense;workshop.fidelite.recompense;GET POST;equipe;False;False;pk
+workshop;fidelite/recompenses/nouvelle/;workshop:fidelite_recompense_nouvelle;workshop.fidelite.recompense;GET POST;equipe;False;False;
+workshop;fidelite/regles/;workshop:fidelite_regles;workshop.fidelite.regles;GET POST;equipe;False;False;
+workshop;fidelite/regles/activation/;workshop:fidelite_activation;workshop.fidelite.activation;POST;equipe;False;False;
+workshop;finance/;workshop:finance;workshop.finance.tableau;GET;equipe;False;False;
+workshop;finance/apres-vente/;workshop:commissions_apres_vente;workshop.commissions.apres_vente_vue;GET POST;equipe;False;False;
+workshop;finance/commissions/;workshop:commissions;workshop.commissions.liste;GET POST;equipe;False;False;
+workshop;finance/commissions/<int:pk>/;workshop:commission;workshop.commissions.detail;GET POST;equipe;False;False;pk
+workshop;finance/commissions/rapprochement/;workshop:commissions_rapprochement;workshop.commissions.rapprochement_vue;GET POST;equipe;False;False;
+workshop;finance/commissions/regles/;workshop:commissions_regles;workshop.commissions.regles;GET POST;equipe;False;False;
+workshop;finance/encaissements/;workshop:encaissements;workshop.livraisons.encaissements;GET POST;equipe;False;False;
+workshop;finance/historique/;workshop:finance_historique;workshop.finance.historique;GET;equipe;False;False;
+workshop;finance/remboursements/;workshop:finance_remboursements;workshop.finance.remboursements;GET;equipe;False;False;
+workshop;finance/retraits/;workshop:retraits;workshop.retraits.liste;GET POST;equipe;False;False;
+workshop;finance/retraits/<int:pk>/;workshop:retrait;workshop.retraits.detail;GET POST;equipe;False;False;pk
+workshop;finance/retraits/incidents/;workshop:retraits_incidents;workshop.retraits.incidents;GET POST;equipe;False;False;
+workshop;finance/retraits/parametres/;workshop:retraits_parametres;workshop.retraits.parametres;GET POST;equipe;False;False;
+workshop;finance/transactions/;workshop:finance_transactions;workshop.finance.transactions;GET;equipe;False;False;
+workshop;finance/transactions/<int:pk>/;workshop:finance_transaction;workshop.finance.transaction;GET;equipe;False;False;pk
+workshop;finance/versements/;workshop:finance_versements;workshop.finance.versements;GET;equipe;False;False;
+workshop;finance/versements/<int:pk>/;workshop:finance_versement;workshop.finance.versement;GET;equipe;False;False;pk
+workshop;healthz;healthz;core.views.healthz;GET;;False;False;
+workshop;import-produits/;workshop:import_produits;workshop.logistique.import_produits;GET POST;equipe;False;False;
+workshop;import-produits/<int:pk>/;workshop:import_apercu;workshop.logistique.import_apercu;GET POST;equipe;False;False;pk
+workshop;inventaire/;workshop:inventaires;workshop.logistique.inventaires;GET POST;equipe;False;False;
+workshop;inventaire/<int:pk>/;workshop:inventaire;workshop.logistique.inventaire;GET POST;equipe;False;False;pk
+workshop;livraisons/;workshop:livraisons;workshop.livraisons.liste;GET;equipe;False;False;
+workshop;livraisons/<str:reference>/;workshop:livraison;workshop.livraisons.detail;GET POST;equipe;False;False;reference
+workshop;livraisons/livreurs/;workshop:livraisons_coursier;workshop.livraisons.coursier;POST;equipe;False;False;
+workshop;logistique/parametres/;workshop:parametres_logistique;workshop.logistique.parametres;GET POST;equipe;False;False;
+workshop;medias/;workshop:medias;workshop.medias.medias;GET POST;equipe;False;False;
+workshop;medias/<uuid:cle>/;workshop:media;workshop.medias.media;GET POST;equipe;False;False;cle
+workshop;medias/<uuid:cle>/<slug:empreinte>/<int:largeur>.webp;medias:derive;media.views.derive;GET;;False;False;cle empreinte largeur
+workshop;medias/<uuid:cle>/publier/;workshop:publier_media;workshop.medias.publier;POST;equipe;False;False;cle
+workshop;medias/<uuid:cle>/retirer/;workshop:retirer_media;workshop.medias.retirer;POST;equipe;False;False;cle
+workshop;messagerie/;workshop:messagerie;workshop.messagerie.messagerie;GET;equipe;False;False;
+workshop;messagerie/<int:pk>/;workshop:conversation;workshop.messagerie.conversation;GET POST;equipe;False;False;pk
+workshop;messagerie/piece/<int:pk>/;workshop:messagerie_piece;workshop.messagerie.piece;;equipe;False;False;pk
+workshop;notifications/marketing/;workshop:notifications_marketing;workshop.messagerie.notifications_marketing;GET POST;equipe;False;False;
+workshop;notifications/parametres/;workshop:parametres_notifications;workshop.messagerie.parametres;GET POST;equipe;False;False;
+workshop;preparation/;workshop:checklist_liste;workshop.logistique.preparations;GET;equipe;False;False;
+workshop;preparation/<str:reference>/;workshop:checklist;workshop.logistique.checklist;GET POST;equipe;False;False;reference
+workshop;profil/;workshop:profil;workshop.equipe.profil;GET POST;equipe;False;True;
+workshop;promotions/;workshop:promotions;workshop.promotions.liste;GET;equipe;False;False;
+workshop;promotions/<int:pk>/;workshop:promotion;workshop.promotions.edition;GET POST;equipe;False;False;pk
+workshop;promotions/<int:pk>/action/;workshop:promotion_action;workshop.promotions.action;POST;equipe;False;False;pk
+workshop;promotions/bannieres/;workshop:bannieres;workshop.promotions.bannieres;GET;equipe;False;False;
+workshop;promotions/bannieres/<int:pk>/;workshop:banniere;workshop.promotions.banniere;GET POST;equipe;False;False;pk
+workshop;promotions/bannieres/<int:pk>/basculer/;workshop:banniere_basculer;workshop.promotions.banniere_basculer;POST;equipe;False;False;pk
+workshop;promotions/bannieres/nouvelle/;workshop:banniere_nouvelle;workshop.promotions.banniere;GET POST;equipe;False;False;
+workshop;promotions/codes/;workshop:promotions_codes;workshop.promotions.codes;GET;equipe;False;False;
+workshop;promotions/flash/;workshop:promotions_flash;workshop.promotions.flash;GET;equipe;False;False;
+workshop;promotions/nouvelle/;workshop:promotion_nouvelle;workshop.promotions.edition;GET POST;equipe;False;False;
+workshop;rapports/;workshop:rapports;workshop.analytics.centre;GET;equipe;False;False;
+workshop;rapports/export/<int:pk>/;workshop:rapport_export;workshop.analytics.export;;equipe;False;False;pk
+workshop;rapports/generer/;workshop:rapports_generer;workshop.analytics.generer;GET POST;equipe;False;False;
+workshop;rapports/historique/;workshop:rapports_historique;workshop.analytics.historique;GET;equipe;False;False;
+workshop;rapports/planifies/;workshop:rapports_planifies;workshop.analytics.planifier;GET POST;equipe;False;False;
+workshop;rapprochement/;workshop:rapprochement;workshop.commandes.rapprochement;GET POST;equipe;False;False;
+workshop;readyz;readyz;core.views.readyz;GET;;False;False;
+workshop;reapprovisionnement/;workshop:reappro;workshop.logistique.reappro;GET POST;equipe;False;False;
+workshop;reapprovisionnement/export/;workshop:reappro_csv;workshop.logistique.reappro_csv;;equipe;False;False;
+workshop;recherche/;workshop:recherche;workshop.recherche.recherche;GET;equipe;False;False;
+workshop;referentiels/;workshop:referentiels;workshop.referentiels.liste;GET;equipe;False;False;
+workshop;referentiels/<str:genre>/<int:pk>/;workshop:referentiel;workshop.referentiels.edition;GET POST;equipe;False;False;genre pk
+workshop;referentiels/<str:genre>/nouveau/;workshop:referentiel_nouveau;workshop.referentiels.edition;GET POST;equipe;False;False;genre
+workshop;reglages/;workshop:reglages;workshop.reglages.reglages;GET;equipe;False;False;
+workshop;reglages/affichage/;workshop:affichage;workshop.entreprise.affichage;GET POST;equipe;False;False;
+workshop;reglages/branding/;workshop:branding;workshop.entreprise.branding;GET POST;equipe;False;False;
+workshop;reglages/emails/;workshop:reglages_emails;workshop.entreprise.emails;GET;equipe;False;False;
+workshop;reglages/entreprise/;workshop:entreprise;workshop.entreprise.entreprise;GET POST;equipe;False;False;
+workshop;reglages/integrations/;workshop:integrations;workshop.entreprise.integrations;GET;equipe;False;False;
+workshop;reglages/paiement/;workshop:reglages_paiement;workshop.entreprise.paiement;GET;equipe;False;False;
+workshop;reservations/;workshop:reservations;workshop.reservations.liste;GET;equipe;False;False;
+workshop;reservations/<uuid:pk>/;workshop:reservation;workshop.reservations.detail;GET;equipe;False;False;pk
+workshop;reservations/<uuid:pk>/action/;workshop:reservation_action;workshop.reservations.action;POST;equipe;False;False;pk
+workshop;reservations/alertes/;workshop:reservations_alertes;workshop.reservations.alertes;GET POST;equipe;False;False;
+workshop;reservations/nouvelle/;workshop:reservation_nouvelle;workshop.reservations.nouvelle;GET POST;equipe;False;False;
+workshop;reservations/reglages/;workshop:reservations_reglages;workshop.reservations.reglages;GET POST;equipe;False;True;
+workshop;satisfaction/;workshop:satisfaction;workshop.messagerie.satisfaction;GET;equipe;False;False;
+workshop;sav/;workshop:sav_liste;workshop.commandes.sav_liste;GET;equipe;False;False;
+workshop;sav/<str:numero>/;workshop:sav;workshop.commandes.sav_detail;GET POST;equipe;False;False;numero
+workshop;sav/tableau/;workshop:sav_tableau;workshop.finance.tableau_sav;GET;equipe;False;False;
+workshop;securite/;workshop:securite;workshop.equipe.securite;GET;equipe;False;False;
+workshop;securite/<int:pk>/membre/;workshop:securite_membre;workshop.equipe.membre;POST;equipe;False;False;pk
+workshop;securite/<int:pk>/mfa/;workshop:securite_mfa;workshop.equipe.reinitialiser_mfa;POST;equipe;False;False;pk
+workshop;securite/invitations/<int:pk>/revoquer/;workshop:securite_invitation_revoquer;workshop.equipe.revoquer_invitation;POST;equipe;False;False;pk
+workshop;securite/inviter/;workshop:securite_inviter;workshop.equipe.inviter;POST;equipe;False;False;
+workshop;stock/;workshop:stock;workshop.stock.stock;GET;equipe;False;False;
+workshop;stock/<str:sku>/;workshop:stock_variante;workshop.stock.variante;GET POST;equipe;False;False;sku
+workshop;stock/lots/;workshop:stock_lots;workshop.stock.lots;GET;equipe;False;False;
+workshop;stock/mouvements/;workshop:stock_mouvements;workshop.stock.mouvements;GET;equipe;False;False;
+workshop;stock/reservations/;workshop:stock_reservations;workshop.stock.reservations;GET;equipe;False;False;
+workshop;supervision/;workshop:supervision;workshop.supervision.etat;GET;equipe;False;False;
+workshop;supervision/incidents/;workshop:supervision_incidents;workshop.supervision.incidents;GET POST;equipe;False;False;
+workshop;supervision/incidents/<int:pk>/;workshop:supervision_incident;workshop.supervision.incident;GET POST;equipe;False;False;pk
+workshop;supervision/messages/;workshop:supervision_sortants;workshop.supervision.sortants;GET POST;equipe;False;False;
+workshop;supervision/sauvegardes/;workshop:supervision_sauvegardes;workshop.supervision.sauvegardes;GET POST;equipe;False;False;
+workshop;supervision/taches/;workshop:supervision_taches;workshop.supervision.taches;GET;equipe;False;False;
+workshop;tickets/;workshop:tickets;workshop.messagerie.tickets;GET;equipe;False;False;
