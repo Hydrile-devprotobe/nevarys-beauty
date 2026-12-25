@@ -1,0 +1,84 @@
+== zoom.js
+72 mesures, 3 à revoir
+A03 texte 200 % 390 déb=0 coupés=2 nv-rond « Copier le lien » +57 | nv-rond « WhatsApp » +42
+A03 texte 200 % 1280 déb=0 coupés=2 nv-rond « Copier le lien » +57 | nv-rond « WhatsApp » +42
+A03 zoom 200 % 1280 déb=0 coupés=2 nv-rond « Copier le lien » +17 | nv-rond « WhatsApp » +10
+== grands_nombres.js
+A06 ok
+W02 ok
+W03 ok
+W04 ok
+W05 ok
+W06 ok
+W07 ok
+W08 ok
+231 indicateurs mesurés, débordements : 0
+== etats.js
+ok recherche-vide imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok recherche-vide imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok recherche-vide quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok recherche-vide quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok sac-vide imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok sac-vide imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok sac-vide quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok sac-vide quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok commande-vide imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok commande-vide imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok commande-vide quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok commande-vide quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok page-absente imperial 390 http=404 actif=imperial axe=0 déb=0 erreurs=0 
+ok page-absente imperial 1280 http=404 actif=imperial axe=0 déb=0 erreurs=0 
+ok page-absente quiet 390 http=404 actif=quiet axe=0 déb=0 erreurs=0 
+ok page-absente quiet 1280 http=404 actif=quiet axe=0 déb=0 erreurs=0 
+ok connexion-client-erreur imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok connexion-client-erreur imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok connexion-client-erreur quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok connexion-client-erreur quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok connexion-affilie-erreur imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok connexion-affilie-erreur imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok connexion-affilie-erreur quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok connexion-affilie-erreur quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok connexion-equipe-erreur imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok connexion-equipe-erreur imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok connexion-equipe-erreur quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok connexion-equipe-erreur quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok ajout-au-sac imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok ajout-au-sac imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok ajout-au-sac quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok ajout-au-sac quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok chargement-boutique imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok chargement-boutique imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok chargement-boutique quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok chargement-boutique quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok catalogue-filtre-vide imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok catalogue-filtre-vide imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok catalogue-filtre-vide quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok catalogue-filtre-vide quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok commandes-filtre-vide imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok commandes-filtre-vide imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok commandes-filtre-vide quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok commandes-filtre-vide quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok stock-filtre-vide imperial 390 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok stock-filtre-vide imperial 1280 http=200 actif=imperial axe=0 déb=0 erreurs=0 
+ok stock-filtre-vide quiet 390 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+ok stock-filtre-vide quiet 1280 http=200 actif=quiet axe=0 déb=0 erreurs=0 
+48 relevés, 0 à revoir
+== cibles.js
+243 actions principales sondées, 0 sous 44 px
+== gestes.js
+ok  thème : deux bascules puis départ, enregistré « imperial » (attendu « imperial »)
+ok  panier : avant 1,1, serveur 2,2 (attendu 2,2), envois partis 2
+ok  thème refusé par le serveur : affichage « imperial » (attendu « imperial »)
+ok  panier, envoi coupé : serveur 3,2 (attendu 3,2), tentatives 2, page /panier/
+ok  panier, après un échec sans rechargement : lien suivi (attendu suivi), envois 3
+0 perte(s) de geste
+== barres.js
+ok  320 /cartes-cadeaux/5000/ fixe=true bouton recouvert à aucune position ; pied masqué=false
+ok  390 /cartes-cadeaux/5000/ fixe=true bouton recouvert à aucune position ; pied masqué=false
+ok  768 /cartes-cadeaux/5000/ fixe=true bouton recouvert à aucune position ; pied masqué=false
+ok  1023 /cartes-cadeaux/5000/ fixe=true bouton recouvert à aucune position ; pied masqué=false
+ok  1280 /cartes-cadeaux/5000/ fixe=false bouton recouvert à aucune position ; pied masqué=false
+0 page(s) avec recouvrement
+== tables.js
+
+158 pages, 101 tableaux empilés, 0 constat(s)

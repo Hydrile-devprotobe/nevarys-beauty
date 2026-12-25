@@ -7,13 +7,15 @@ différentes restent visibles. La sortie contient aussi empreintes.sha256 (fichi
 """
 
 import hashlib
+import os
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 LARGEUR, MARGE, TITRE = 720, 16, 34
-COLONNES = ("MAQUETTE ORIGINALE", "V01 (551197c)", "V02")
+# Libellés des trois colonnes, remplaçables pour une autre comparaison : PLANCHES_COLONNES="a|b|c".
+COLONNES = tuple(os.environ.get("PLANCHES_COLONNES", "MAQUETTE ORIGINALE|V01 (551197c)|V02").split("|"))
 
 
 def empreinte(chemin):
