@@ -3,10 +3,10 @@
 # contrôles, retour automatique au digest précédent si les contrôles échouent.
 #
 #   deployer.sh <registre>/nevarys@sha256:<digest> [--sauvegarde] [--maintenance]
-#   deployer.sh nevarys-local:<tag> --locale [--sauvegarde] [--maintenance]
+#   deployer.sh nevarys-local:rel-<commit12> --locale [--sauvegarde] [--maintenance]
 #
 #   --locale       image construite sur cette VM (suivre-depot.sh) : pas de digest ni de pull ;
-#                  seule l'étiquette nevarys-local:v<version> est acceptée.
+#                  seule l'étiquette nevarys-local:rel-<commit12> est acceptée.
 #   --sauvegarde   export PostgreSQL avant migration (obligatoire si le plan
 #                  contient une migration à risque, voir RUNBOOK.md § Release)
 #   --maintenance  page 503 pendant les migrations (changement incompatible)
@@ -24,7 +24,7 @@ for option in "$@"; do
 done
 [[ -n "$NOUVELLE" ]] || echec "usage : $0 <image@sha256:digest> [--sauvegarde] [--maintenance]"
 if [[ "$LOCALE" == 1 ]]; then
-  [[ "$NOUVELLE" =~ ^nevarys-local:v[0-9][A-Za-z0-9._-]*$ ]] || echec "image locale « $NOUVELLE » : étiquette nevarys-local:v<version> attendue."
+  [[ "$NOUVELLE" =~ ^nevarys-local:rel-[0-9a-f]{12}$ ]] || echec "image locale « $NOUVELLE » : étiquette nevarys-local:rel-<commit12> attendue."
   docker image inspect "$NOUVELLE" >/dev/null 2>&1 || echec "image locale « $NOUVELLE » introuvable : construction absente."
 else
   verifier_digest "$NOUVELLE"
