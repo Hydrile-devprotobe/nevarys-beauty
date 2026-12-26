@@ -35,9 +35,7 @@ IMAGE_LOCALE="nevarys-local:${TAG}"
 docker build --quiet --target runtime -t "$IMAGE_LOCALE" "$DEPOT_DIR" >/dev/null
 
 # Déploiement avec sauvegarde préalable ; deployer.sh revient seul en arrière si les contrôles échouent.
-# NOTE : deployer.sh n'accepte aujourd'hui qu'une image @sha256 publiée. L'option pour image locale
-# reste à ajouter avant d'activer ce script.
-"$DEPLOYER" "$IMAGE_LOCALE" --sauvegarde
+"$DEPLOYER" "$IMAGE_LOCALE" --locale --sauvegarde
 
 install -d -m 0755 "$(dirname "$ETAT")"
 printf '%s\n' "$TAG" > "$ETAT"

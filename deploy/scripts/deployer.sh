@@ -3,30 +3,39 @@
 # contrôles, retour automatique au digest précédent si les contrôles échouent.
 #
 #   deployer.sh <registre>/nevarys@sha256:<digest> [--sauvegarde] [--maintenance]
+#   deployer.sh nevarys-local:<tag> --locale [--sauvegarde] [--maintenance]
 #
+#   --locale       image construite sur cette VM (suivre-depot.sh) : pas de digest ni de pull ;
+#                  seule l'étiquette nevarys-local:v<version> est acceptée.
 #   --sauvegarde   export PostgreSQL avant migration (obligatoire si le plan
 #                  contient une migration à risque, voir RUNBOOK.md § Release)
 #   --maintenance  page 503 pendant les migrations (changement incompatible)
 source "$(dirname "$0")/lib.sh"
 
 NOUVELLE="${1:-}"; shift || true
-SAUVEGARDE=0; MAINTENANCE=0
+SAUVEGARDE=0; MAINTENANCE=0; LOCALE=0
 for option in "$@"; do
   case "$option" in
     --sauvegarde) SAUVEGARDE=1 ;;
     --maintenance) MAINTENANCE=1 ;;
+    --locale) LOCALE=1 ;;
     *) echec "option inconnue : $option" ;;
   esac
 done
 [[ -n "$NOUVELLE" ]] || echec "usage : $0 <image@sha256:digest> [--sauvegarde] [--maintenance]"
-verifier_digest "$NOUVELLE"
+if [[ "$LOCALE" == 1 ]]; then
+  [[ "$NOUVELLE" =~ ^nevarys-local:v[0-9][A-Za-z0-9._-]*$ ]] || echec "image locale « $NOUVELLE » : étiquette nevarys-local:v<version> attendue."
+  docker image inspect "$NOUVELLE" >/dev/null 2>&1 || echec "image locale « $NOUVELLE » introuvable : construction absente."
+else
+  verifier_digest "$NOUVELLE"
+fi
 [[ -f "$COMPOSE_ENV" ]] || echec "$COMPOSE_ENV absent (modèle : deploy/.env.example)"
 mkdir -p "$RELEASES"
 PRECEDENTE="$(image_courante || true)"
 debut=$(date +%s)
 
 journal "release : ${PRECEDENTE:-aucune} → $NOUVELLE"
-if [[ "${NEVARYS_AUTORISER_TAG:-0}" != "1" ]]; then docker pull -q "$NOUVELLE" >/dev/null; fi
+if [[ "$LOCALE" == 0 && "${NEVARYS_AUTORISER_TAG:-0}" != "1" ]]; then docker pull -q "$NOUVELLE" >/dev/null; fi
 
 # 1. Plan de migration lu avec la NOUVELLE image, avant toute modification.
 journal "plan de migration :"
