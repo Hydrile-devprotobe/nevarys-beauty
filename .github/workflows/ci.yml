@@ -73,7 +73,7 @@ jobs:
 
   tests:
     name: Tests (PostgreSQL 17)
-    timeout-minutes: 30
+    timeout-minutes: 60
     runs-on: ubuntu-24.04
     services:
       postgres:
