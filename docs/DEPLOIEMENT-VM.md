@@ -46,23 +46,39 @@ Dépôt GitHub › *Settings › Secrets and variables › Actions*.
 | Variable (facultative) | `NEVARYS_MFA_OBLIGATOIRE` | `1` pour exiger le second facteur sur WORKSHOP. Par défaut `0` en recette : le mot de passe suffit. La production l'exige toujours |
 | Variable (facultative) | `NEVARYS_ACME_EMAIL` | adresse recevant les avis d'expiration de Let's Encrypt. Le certificat public est émis même sans elle |
 
-## 4. Lancer le déploiement
+## 4. Déployer
 
-GitHub › *Actions* › **« Déploiement sur la VM (recette) »** › *Run workflow* (laisser « données fictives » coché).
+Une seule chaîne : le workflow **« Déploiement sur la VM (recette) »**. Rien à lancer sur la VM.
 
-Le workflow :
+**Automatique (usage normal)** — avancer la branche `release` sur le commit voulu, déjà poussé et vérifié par la CI :
 
-1. rejoue toute la CI (tests, image, recette HTTP et mobile) ;
-2. publie l'image sur GHCR (registre GitHub), par digest ;
-3. se connecte à la VM et, la première fois seulement, installe Docker, Compose, l'échange et les timers de sauvegarde (`installer-vm.sh`) ;
-4. génère **sur la VM** la configuration de recette, avec des secrets tirés au hasard qui ne quittent jamais la machine (`initialiser-recette.sh`) ;
-5. déploie avec sauvegarde préalable et retour automatique en cas d'échec (`deployer.sh`) ;
-6. charge les données fictives si le catalogue est vide, puis importe le **catalogue réel de départ** (`nevarys_catalogue_initial`) :
-   - les fiches de démonstration sont archivées ;
-   - une fiche déjà présente n'est jamais modifiée, donc les prix et stocks saisis dans WORKSHOP sont conservés ;
-7. vérifie depuis Internet la boutique, l'API, le blocage des sondes et l'atelier.
+```bash
+git push origin <branche-ou-commit>:release
+```
 
-Les adresses s'affichent dans le résumé du workflow. Le premier certificat HTTPS peut prendre une minute.
+**À la demande** — GitHub › *Actions* › « Déploiement sur la VM (recette) » › *Run workflow*.
+
+Étapes, identiques dans les deux cas :
+
+1. **CI complète**, réutilisée si elle est déjà verte sur ce commit exact ; sinon elle est exécutée ici. Sans CI verte, rien n'est publié ;
+2. images de l'application et de Caddy construites et publiées sur GHCR, désignées par digest : rien n'est compilé sur la VM ;
+3. contrôle de l'accès SSH et de `sudo`, puis archive vérifiée de la version en service ;
+4. configuration complétée sur la VM (`initialiser-recette.sh`) : les secrets y sont générés et n'en sortent jamais ;
+5. release (`deployer.sh`) : sauvegarde, réseau et base alignés, migrations, bascule, contrôles. En cas d'échec, la version précédente est remise en service ;
+6. données fictives si le catalogue est vide, catalogue de départ, comptes de recette ;
+7. vérification depuis Internet de la boutique, de l'API, des affiliés et de WORKSHOP.
+
+Le mode d'accès (`ouvert` ou `restreint`) déjà choisi sur la VM est conservé par le déploiement automatique ; le bouton permet de le changer.
+
+Revenir en arrière : workflow « Retour à une version antérieure (VM de recette) ».
+
+Répéter une release en local, sans VM : `scripts/e02/exercice_mise_a_niveau.sh <image>` (également joué par la CI).
+
+Comptes de recette (mots de passe renouvelés à chaque déploiement), à lire sur la VM :
+
+```bash
+sudo cat /var/lib/nevarys/acces/comptes-recette.txt
+```
 
 ### Après le premier déploiement
 

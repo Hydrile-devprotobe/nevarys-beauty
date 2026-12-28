@@ -32,7 +32,7 @@ if [[ -n "$inconnues" ]]; then
 fi
 
 remplacer_image "$CIBLE"
-compose up -d --wait --wait-timeout 120 web taches caddy
+compose up -d --no-build --wait --wait-timeout 120 web taches caddy
 controles_fonctionnels || echec "contrôles en échec après retour arrière : intervention manuelle."
 printf '%s\n' "$CIBLE" > "$RELEASES/courante"
 printf '%s\n' "$COURANTE" > "$RELEASES/precedente"

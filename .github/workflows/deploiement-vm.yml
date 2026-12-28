@@ -1,6 +1,9 @@
 name: Déploiement sur la VM (recette)
 
-# CI complète → image publiée sur GHCR par digest → SSH vers la VM →
+# SEULE chaîne de déploiement. Deux déclencheurs, même suite d'étapes :
+#   - pousser (ou avancer) la branche « release » : déploiement automatique ;
+#   - bouton « Run workflow » : déploiement à la demande.
+# CI verte (réutilisée si ce commit l'a déjà) → images publiées sur GHCR par digest → SSH vers la VM →
 # installation (une fois), configuration de recette générée sur la VM,
 # release avec sauvegarde préalable et retour automatique (deploy/scripts).
 #
@@ -20,6 +23,8 @@ name: Déploiement sur la VM (recette)
 #     (par défaut : boutique.<ip-en-tirets>.sslip.io et nevarys.<…>.sslip.io)
 
 on:
+  push:
+    branches: [release]
   workflow_dispatch:
     inputs:
       donnees_demo:
@@ -51,18 +56,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  ci-existante:
+    name: CI déjà verte pour ce commit ?
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+    outputs:
+      verte: ${{ steps.v.outputs.verte }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Même commit = même contenu. Seules les exécutions sur push de ce dépôt comptent (jamais une pull request).
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" --jq .total_count)
+          if [ "$n" -gt 0 ]; then echo "verte=oui" >> "$GITHUB_OUTPUT"; else echo "verte=non" >> "$GITHUB_OUTPUT"; fi
+          echo "- CI complète déjà verte pour \`$GITHUB_SHA\` : $n exécution(s)" >> "$GITHUB_STEP_SUMMARY"
+
   ci:
+    needs: ci-existante
+    if: needs.ci-existante.outputs.verte != 'oui'
     uses: ./.github/workflows/ci.yml
 
   image:
     name: Image publiée par digest (GHCR)
-    needs: ci
+    needs: [ci-existante, ci]
+    # Jamais sans CI verte : exécutée ici, ou déjà réussie sur ce commit exact.
+    if: ${{ !cancelled() && (needs.ci.result == 'success' || needs.ci-existante.outputs.verte == 'oui') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
     outputs:
       image: ${{ steps.nom.outputs.image }}@${{ steps.build.outputs.digest }}
+      caddy: ${{ steps.nom.outputs.image }}-caddy@${{ steps.caddy.outputs.digest }}
       version: ${{ steps.nom.outputs.version }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
@@ -92,10 +119,19 @@ jobs:
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ steps.nom.outputs.version }}
+      - id: caddy
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8  # v6.19.2
+        with:
+          context: deploy/caddy-image
+          push: true
+          tags: ${{ steps.nom.outputs.image }}-caddy:${{ github.sha }}
+          cache-from: type=gha,scope=caddy
+          cache-to: type=gha,scope=caddy,mode=max
 
   deployer:
     name: Release sur la VM
     needs: image
+    if: ${{ !cancelled() && needs.image.result == 'success' }}
     runs-on: ubuntu-24.04
     environment: recette
     permissions:
@@ -106,6 +142,7 @@ jobs:
       VM_HOTE: ${{ vars.VM_HOTE || secrets.VM_HOTE }}
       VM_UTILISATEUR: ${{ vars.VM_UTILISATEUR || secrets.VM_UTILISATEUR }}
       IMAGE: ${{ needs.image.outputs.image }}
+      CADDY: ${{ needs.image.outputs.caddy }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -130,11 +167,23 @@ jobs:
           printf '%s\n' "$CLE" > ~/.ssh/id_vm && chmod 600 ~/.ssh/id_vm
           if [ -n "$CONNUS" ]; then printf '%s\n' "$CONNUS" > ~/.ssh/known_hosts; else ssh-keyscan -T 15 "$VM_HOTE" > ~/.ssh/known_hosts; fi
           printf 'Host vm\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_vm\n  ServerAliveInterval 30\n' "$VM_HOTE" "$VM_UTILISATEUR" > ~/.ssh/config
+      - name: Accès à la VM (SSH et sudo sans mot de passe)
+        run: |
+          ssh -o ConnectTimeout=20 vm true || { echo "::error::Connexion SSH refusée : vérifier VM_HOTE, VM_UTILISATEUR, VM_SSH_KEY et le pare-feu."; exit 1; }
+          ssh vm sudo -n true || { echo "::error::sudo demande un mot de passe pour cet utilisateur sur la VM."; exit 1; }
       - name: Mode d'accès de la recette (restreint par défaut ; ouvert sur décision du propriétaire)
+        id: acces
         env:
           ACCES_IPS: ${{ inputs.acces_ips || vars.NEVARYS_ACCES_IPS }}
           OUVERT: ${{ inputs.acces_ouvert }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            # Déploiement automatique : le mode déjà choisi par le propriétaire sur la VM est conservé, jamais élargi ici.
+            mode="$(ssh vm "sudo cat /etc/nevarys/acces-mode 2>/dev/null || echo restreint")"
+            [ "$mode" = ouvert ] || mode=restreint
+            echo "mode=$mode" >> "$GITHUB_OUTPUT"; echo "- Accès conservé : $mode" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if [ "$OUVERT" = "true" ]; then echo "mode=ouvert" >> "$GITHUB_OUTPUT"; else echo "mode=restreint" >> "$GITHUB_OUTPUT"; fi
           if [ "$OUVERT" = "true" ]; then
             ssh vm "sudo install -d -m 755 /etc/nevarys && echo ouvert | sudo tee /etc/nevarys/acces-mode >/dev/null"
             echo "- Accès : OUVERT à tous (décision du propriétaire ; données fictives, finances simulées)" >> "$GITHUB_STEP_SUMMARY"
@@ -152,7 +201,8 @@ jobs:
       - name: Archivage COMPLET de la version actuelle (obligatoire avant tout remplacement)
         env:
           AUTORISER: ${{ inputs.autoriser_donnees_non_fictives }}
-          COPIE_MANUELLE: ${{ inputs.copie_manuelle_confirmee }}
+          # Déploiement automatique (recette, données fictives) : archive locale vérifiée, sans copie externe (DEC-459).
+          COPIE_MANUELLE: ${{ github.event_name == 'push' || inputs.copie_manuelle_confirmee }}
           VERSION_CIBLE: ${{ needs.image.outputs.version }}
         run: |
           options=""; [ "$AUTORISER" = "true" ] && options="--autoriser-donnees-non-fictives"
@@ -167,7 +217,7 @@ jobs:
           BEAUTY: ${{ steps.p.outputs.beauty }}
           WORKSHOP: ${{ steps.p.outputs.workshop }}
           TLS: ${{ steps.p.outputs.tls }}
-          DEMO: ${{ inputs.donnees_demo }}
+          DEMO: ${{ github.event_name == 'push' || inputs.donnees_demo }}
           BUCKET: ${{ vars.NEVARYS_SAUVEGARDE_BUCKET || secrets.NEVARYS_SAUVEGARDE_BUCKET || '' }}
           NP_PUB: ${{ secrets.NOTCHPAY_PUBLIC_KEY }}
           NP_PRIV: ${{ secrets.NOTCHPAY_PRIVATE_KEY }}
@@ -178,7 +228,7 @@ jobs:
           ssh vm 'cat > ~/nevarys/release-ci.sh' < deploy/scripts/release-ci.sh
           # Seul le jeton GHCR (valable pendant ce job) passe par l'entrée standard.
           printf '%s\n%s\n%s\n%s\n' "$GHCR_TOKEN" "$NP_PUB" "$NP_PRIV" "$NP_HACH" | ssh vm "sudo bash ~/nevarys/release-ci.sh \
-            '$IMAGE' '$BEAUTY' '$WORKSHOP' '$TLS' '$DEMO' '$GHCR_UTILISATEUR' '$BUCKET' '$MFA'"
+            '$IMAGE' '$BEAUTY' '$WORKSHOP' '$TLS' '$DEMO' '$GHCR_UTILISATEUR' '$BUCKET' '$MFA' '$CADDY'"
       - name: Contrôles depuis Internet
         env:
           BEAUTY: ${{ steps.p.outputs.beauty }}
@@ -186,7 +236,7 @@ jobs:
         run: |
           options="-s -o /dev/null -w %{http_code} --max-time 20"
           [ "${{ steps.p.outputs.tls }}" = "internal" ] && options="$options -k"
-          if [ "${{ inputs.acces_ouvert }}" = "true" ]; then
+          if [ "${{ steps.acces.outputs.mode }}" = "ouvert" ]; then
             # Recette OUVERTE : les trois espaces doivent répondre depuis Internet (ce runner), certificat valide.
             for chemin in "$BEAUTY/" "$BEAUTY/api/catalog" "$BEAUTY/affilies/" "$WORKSHOP/comptes/connexion/"; do
               code=""
@@ -225,38 +275,10 @@ jobs:
           echo "certificat HTTPS valide (sans -k) : OK"
           VERIF
           {
-            echo "### Recette PRIVÉE déployée (accès restreint aux adresses autorisées ; source non autorisée refusée : vérifié)"
+            echo "### Recette déployée (accès ${{ steps.acces.outputs.mode }}, vérifié depuis Internet)"
+            echo "- Commit : \`$GITHUB_SHA\`"
             echo "- BEAUTY : https://$BEAUTY/"
             echo "- WORKSHOP : https://$WORKSHOP/"
             echo "- API mobile : https://$BEAUTY/api"
             echo "- Image : \`$IMAGE\`"
           } >> "$GITHUB_STEP_SUMMARY"
-
-  versionner:
-    name: Étiquette Git et GitHub Release (après déploiement vérifié)
-    needs: [image, deployer]
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write   # créer l'étiquette vX.Y.Z et la Release ; un événement créé par GITHUB_TOKEN ne déclenche AUCUN autre workflow (pas de publication involontaire)
-    env:
-      GH_TOKEN: ${{ github.token }}
-      VERSION: ${{ needs.image.outputs.version }}
-      IMAGE: ${{ needs.image.outputs.image }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
-        with:
-          persist-credentials: false
-      - name: Référence de l'ancienne version (si absente)
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/archive-v7-recette" >/dev/null 2>&1 || \
-            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/archive-v7-recette -f sha=0c60e4aa1751e6f0d42f49bb2e2619c822601bb5
-      - name: Étiquette v${{ env.VERSION }} et Release
-        run: |
-          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Release v$VERSION déjà publiée : inchangée (jamais réécrite)."; exit 0; fi
-          cat > notes.md <<NOTES
-          NÉVARYS BEAUTY V${VERSION} — recette sécurisée, données fictives, finances simulées.
-          Commit : \`${GITHUB_SHA}\` — image : \`${IMAGE}\` (condensé immuable).
-          Détail : CHANGELOG.md ; versions et retour arrière : docs/versions/. Aucune exploitation commerciale réelle.
-          NOTES
-          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "NÉVARYS BEAUTY V$VERSION" --notes-file notes.md --latest
-          echo "- Étiquette et Release : v$VERSION → \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"

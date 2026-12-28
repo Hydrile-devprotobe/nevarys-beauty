@@ -38,7 +38,9 @@ transmettre "$fichier" "$fichier.json"
 stockage="$(valeur NEVARYS_MEDIA_STOCKAGE "$NEVARYS_CONFIG/web.env" || true)"
 if [[ "${stockage:-media.stockage.StockageLocal}" == media.stockage.StockageLocal ]]; then
   medias="$NEVARYS_SAUVEGARDES/nevarys-medias-${horodatage}.tar.gz"
-  compose run --rm --no-deps -T web tar -C /data -czf - medias medias-public > "$medias.partiel"
+  # Dans le conteneur en service : « compose run » recréerait le réseau si compose.prod.yml vient de changer.
+  if [[ -n "$(compose ps -q --status running web 2>/dev/null)" ]]; then lecteur=(exec -T web); else lecteur=(run --rm --no-deps -T web); fi
+  compose "${lecteur[@]}" tar -C /data -czf - medias medias-public > "$medias.partiel"
   mv "$medias.partiel" "$medias"
   nombre="$(tar -tzf "$medias" | grep -vc '/$' || true)"
   medias="$(chiffrer "$medias")"

@@ -4,6 +4,7 @@ name: CI
 
 on:
   push:
+    branches-ignore: [release]  # « release » : la CI est appelée par deploiement-vm.yml
     paths-ignore: ["design/**", "identite/**", "*.md", "mobile/*.md"]
   pull_request:
     paths-ignore: ["design/**", "identite/**", "*.md", "mobile/*.md"]
@@ -70,6 +71,10 @@ jobs:
             localhost/nevarys-caddy:2.11.9-n1 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
       - name: Accès restreint réellement appliqué par Caddy (défaut fermé)
         run: scripts/e02/verifier_acces_caddy.sh
+      - name: Release répétée sur une pile ancienne (réseau modifié, image défectueuse, seconde release)
+        run: |
+          docker build --quiet --target runtime --tag nevarys:repetition .
+          scripts/e02/exercice_mise_a_niveau.sh nevarys:repetition
 
   tests:
     name: Tests (PostgreSQL 17)

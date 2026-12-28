@@ -80,7 +80,6 @@ class ChaineDAssemblageTests(SimpleTestCase):
 
     ECRITURES_ADMISES = {
         ("deploiement-vm.yml", "packages: write"),  # pousser l'image
-        ("deploiement-vm.yml", "contents: write"),  # étiquette et Release
         ("publication.yml", "id-token: write"),  # jeton OIDC court, aucune clé longue
     }
     SECRET = re.compile(r"(\.env\b|\.pem\b|\.key\b|\.jks\b|\.keystore\b|\.ssh\b|credentials)", re.I)
@@ -114,3 +113,30 @@ class ChaineDAssemblageTests(SimpleTestCase):
                 if envoi in {".", "./", "${{ github.workspace }}", "|"} or self.SECRET.search(envoi):
                     fautes.append(f"{chemin.name} : {envoi}")
         self.assertEqual(fautes, [])
+
+
+class ChaineDeDeploiementTests(SimpleTestCase):
+    """DEC-459 : une seule chaîne ; jamais d'image ni de release sans CI verte sur le commit exact."""
+
+    def setUp(self):
+        dossier = RACINE / ".github" / "workflows"
+        self.deploiement = (dossier / "deploiement-vm.yml").read_text(encoding="utf-8")
+        self.ci = (dossier / "ci.yml").read_text(encoding="utf-8")
+
+    def test_release_deploie_et_ne_lance_pas_deux_ci(self):
+        self.assertIn("  push:\n    branches: [release]\n", self.deploiement)
+        self.assertIn("branches-ignore: [release]", self.ci)
+        self.assertNotIn("pull_request", self.deploiement.split("\njobs:")[0])
+
+    def test_image_exige_une_ci_verte(self):
+        image = self.deploiement.split("\n  image:\n", 1)[1].split("\n  deployer:\n", 1)[0]
+        self.assertIn("needs.ci.result == 'success' || needs.ci-existante.outputs.verte == 'oui'", image)
+        self.assertIn("head_sha=$GITHUB_SHA&event=push&status=success", self.deploiement)
+
+    def test_scripts_de_release_ne_recreent_pas_les_dependances(self):
+        """« compose run » sans --no-deps recrée base et réseau sous les conteneurs en service (panne du 2026-12-28)."""
+        for nom in ("deployer.sh", "sauvegarder.sh", "retour-arriere.sh"):
+            texte = (RACINE / "deploy" / "scripts" / nom).read_text(encoding="utf-8")
+            for ligne in re.findall(r"compose run .*|\(run .*?\)", texte):
+                if "« compose run »" not in ligne and not ligne.startswith("compose run »"):
+                    self.assertIn("--no-deps", ligne, nom)

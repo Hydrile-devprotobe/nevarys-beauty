@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Exécuté sur la VM par .github/workflows/deploiement-vm.yml (root via sudo).
-#   release-ci.sh IMAGE HOTE_BEAUTY HOTE_WORKSHOP TLS DONNEES_DEMO UTILISATEUR_GHCR [gs://bucket/postgres]
+#   release-ci.sh IMAGE HOTE_BEAUTY HOTE_WORKSHOP TLS DONNEES_DEMO UTILISATEUR_GHCR [gs://bucket/postgres] [mfa 1|0] [image Caddy@sha256:…]
 # Sur l'entrée standard, dans l'ordre : jeton GHCR, puis clés Notch Pay de test
 # (vides si absentes). L'entrée est détachée ensuite pour que docker compose ne lise rien d'autre.
 set -Eeuo pipefail
-IMAGE="$1"; BEAUTY="$2"; WORKSHOP="$3"; TLS="$4"; DEMO="$5"; GHCR_UTILISATEUR="$6"; BUCKET="${7:-}"; MFA="${8:-1}"
+IMAGE="$1"; BEAUTY="$2"; WORKSHOP="$3"; TLS="$4"; DEMO="$5"; GHCR_UTILISATEUR="$6"; BUCKET="${7:-}"; MFA="${8:-1}"; CADDY="${9:-}"
 read -r GHCR_TOKEN
 read -r NOTCHPAY_PUB || true
 read -r NOTCHPAY_PRIV || true
@@ -42,6 +42,10 @@ if [[ -n "$BUCKET" ]]; then
       echo "AVERTISSEMENT : agent de supervision non installé"
   fi
 fi
+# Ancien suivi du dépôt par la VM (abandonné le 2026-12-28) : une seule chaîne de déploiement.
+systemctl disable --now nevarys-depot.timer >/dev/null 2>&1 || true
+rm -f /etc/systemd/system/nevarys-depot.{service,timer} /opt/nevarys/deploy/systemd/nevarys-depot.{service,timer} \
+  /opt/nevarys/deploy/scripts/suivre-depot.sh /etc/nevarys/depot.env
 cp /opt/nevarys/deploy/systemd/*.service /opt/nevarys/deploy/systemd/*.timer /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now nevarys-sauvegarde.timer nevarys-verif-sauvegarde.timer nevarys-etat.timer nevarys-invariants.timer
@@ -50,12 +54,20 @@ printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_UTILISATEUR" --passwo
 unset GHCR_TOKEN
 trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
 
+# Image Caddy publiée par la même chaîne, par digest : rien n'est compilé sur la VM.
+if [[ -n "$CADDY" ]]; then
+  [[ "$CADDY" =~ @sha256:[0-9a-f]{64}$ ]] || { echo "image Caddy : digest obligatoire" >&2; exit 1; }
+  docker pull -q "$CADDY" >/dev/null
+  sed -i '/^CADDY_IMAGE=/d' /etc/nevarys/compose.env
+  echo "CADDY_IMAGE=$CADDY" >> /etc/nevarys/compose.env
+fi
+
 compose() { docker compose -p nevarys -f /opt/nevarys/deploy/compose.prod.yml --env-file /etc/nevarys/compose.env "$@"; }
 # Le catalogue peut être vide (marché pas encore configuré, données fictives à
 # charger) : la release contrôle le service sans lui, puis tout est revérifié.
 NEVARYS_CONTROLE_CATALOGUE=0 /opt/nevarys/deploy/scripts/deployer.sh "$IMAGE" --sauvegarde
-# Caddy relit sa configuration (mode TLS éventuellement changé).
-compose up -d --wait caddy >/dev/null
+# Caddy relit sa configuration (Caddyfile ou mode TLS éventuellement changés).
+compose up -d --no-build --no-deps --force-recreate --wait caddy >/dev/null
 
 if [[ "$DEMO" == "true" ]]; then
   vide="$(compose exec -T web python manage.py shell -c "from catalog.models import Produit; print(Produit.objects.count() == 0)" | tail -1)"
