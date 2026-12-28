@@ -27,7 +27,8 @@ if [[ "$CIBLE" == "$DEJA" ]]; then
   exit 0
 fi
 
-echo "nouveau commit de release : ${CIBLE:0:12} (précédent : ${DEJA:0:12:-aucun})"
+PRECEDENT="${DEJA:0:12}"
+echo "nouveau commit de release : ${CIBLE:0:12} (précédent : ${PRECEDENT:-aucun})"
 git -C "$DEPOT_DIR" checkout --quiet --detach "$CIBLE"
 IMAGE_LOCALE="nevarys-local:rel-${CIBLE:0:12}"
 
