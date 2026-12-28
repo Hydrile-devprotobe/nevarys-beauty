@@ -64,6 +64,8 @@ job_deploiement() {
     -e NEVARYS_TLS_MODE=internal -e NEVARYS_JETON_CONTROLE=ci \
     localhost/nevarys-caddy:2.11.9-n1 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
   etape "deploiement : accès restreint appliqué par Caddy" scripts/e02/verifier_acces_caddy.sh
+  etape "deploiement : image de la répétition" construire || return
+  etape "deploiement : release répétée sur une pile ancienne" scripts/e02/exercice_mise_a_niveau.sh "$IMAGE_LOCALE"
 }
 
 job_tests() {

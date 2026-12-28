@@ -84,8 +84,12 @@ class ImagesTests(SimpleTestCase):
         self.assertEqual(options["require_auth"], "!gss,!sspi")
 
     def test_le_deploiement_ne_construit_jamais_sur_la_vm(self):
-        script = lire("deploy/scripts/deployer.sh")
-        montees = [ligne for ligne in script.splitlines() if "compose up" in ligne]
-        self.assertEqual(len(montees), 2)
-        for ligne in montees:
-            self.assertIn("--no-build", ligne)
+        # deployer.sh : base, bascule, et les deux remises en service (avant et après la bascule).
+        for nom, attendu in (("deployer.sh", 4), ("retour-arriere.sh", 1), ("release-ci.sh", 1)):
+            script = lire(f"deploy/scripts/{nom}")
+            montees = [ligne for ligne in script.splitlines() if "compose up" in ligne]
+            with self.subTest(nom):
+                self.assertEqual(len(montees), attendu)
+                self.assertNotRegex(script, r"(?:compose|docker) build")
+                for ligne in montees:
+                    self.assertIn("--no-build", ligne)
