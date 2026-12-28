@@ -40,7 +40,8 @@ services:
     # « localhost/ » interdit tout tirage depuis un registre public.
     image: ${CADDY_IMAGE:-localhost/nevarys-caddy:2.11.9-n1}
     build: {context: ./caddy-image}
-    ports: ["80:80", "443:443", "443:443/udp"]
+    # 80 et 443 sur la VM ; autres valeurs pour les répétitions locales seulement (scripts/e02/exercice_mise_a_niveau.sh).
+    ports: ["${NEVARYS_PORT_HTTP:-80}:80", "${NEVARYS_PORT_HTTPS:-443}:443", "${NEVARYS_PORT_HTTPS:-443}:443/udp"]
     environment:
       NEVARYS_BEAUTY_HOST: ${NEVARYS_BEAUTY_HOST:?}
       NEVARYS_WORKSHOP_HOST: ${NEVARYS_WORKSHOP_HOST:?}

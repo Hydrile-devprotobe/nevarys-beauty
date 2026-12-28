@@ -2,13 +2,15 @@
 # Répétition LOCALE d'une release sur une pile ANCIENNE (réseau « bordure » sans plage fixe, base sans volume « wal »), avec le
 # vrai deployer.sh. Reproduit la panne de la recette du 2026-12-28. Données fictives, projet et volumes propres, supprimés à la fin.
 #   scripts/e02/exercice_mise_a_niveau.sh <image nouvelle> [image ancienne] [compose ancien]
-# Prérequis : image localhost/nevarys-caddy construite, ports 80 et 443 libres.
+# Prérequis : image localhost/nevarys-caddy construite, ports 18080 et 18443 libres.
 set -Eeuo pipefail
 cd "$(dirname "$0")/../.."
 NOUVELLE="${1:?image nouvelle}"; ANCIENNE="${2:-$NOUVELLE}"; COMPOSE_ANCIEN="${3:-}"
 T="$(mktemp -d)"; chmod 755 "$T"; mkdir -p "$T"/{etc,etat,application,sauvegardes,export}; chmod 755 "$T"/{etat,application}
 export NEVARYS_PROJET=nevarys-man NEVARYS_CONFIG="$T/etc" NEVARYS_ETAT="$T/etat" NEVARYS_APPLICATION="$T/application"
 export NEVARYS_SAUVEGARDES="$T/sauvegardes" NEVARYS_SAUVEGARDE_DESTINATION="$T/export" NEVARYS_AUTORISER_TAG=1
+# Ports propres à la répétition ; les contrôles de deployer.sh visent toujours « https://hôte », redirigés vers ce port.
+export NEVARYS_PORT_HTTP=18080 NEVARYS_PORT_HTTPS=18443 NEVARYS_CURL_OPTS="--connect-to ::127.0.0.1:18443"
 alea() { python3 -c 'import secrets; print(secrets.token_hex(32))'; }
 B=boutique.man.test; W=atelier.man.test; MDP=$(alea); JETON=$(alea); CASSEE=nevarys-man-cassee
 printf 'POSTGRES_DB=nevarys\nPOSTGRES_USER=nevarys\nPOSTGRES_PASSWORD=%s\n' "$MDP" > "$T/etc/db.env"
@@ -18,7 +20,10 @@ printf 'POSTGRES_DB=nevarys\nPOSTGRES_USER=nevarys\nPOSTGRES_PASSWORD=%s\n' "$MD
 { echo "NEVARYS_BEAUTY_HOST=$B"; echo "NEVARYS_WORKSHOP_HOST=$W"; echo NEVARYS_TLS_MODE=internal
   echo "NEVARYS_JETON_CONTROLE=$JETON"; echo NEVARYS_ACCES=ouvert; echo "IMAGE=$ANCIENNE"; } > "$T/etc/compose.env"
 fichiers=(-f deploy/compose.prod.yml)
-if [ -n "$COMPOSE_ANCIEN" ]; then fichiers=(-f "$COMPOSE_ANCIEN"); else
+if [ -n "$COMPOSE_ANCIEN" ]; then
+  printf 'services:\n  caddy: {ports: !override ["18080:80", "18443:443", "18443:443/udp"]}\n' > "$T/ports.yml"
+  fichiers=(-f "$COMPOSE_ANCIEN" -f "$T/ports.yml")
+else
   cat > "$T/ancien.yml" <<'Y'
 services:
   caddy: {networks: !override {bordure: {}}}
@@ -34,7 +39,7 @@ fin() { actuel down -v --remove-orphans >/dev/null 2>&1 || true; docker image rm
 trap fin EXIT
 OK=0; KO=0
 verif() { if [ "$2" = "$3" ]; then OK=$((OK+1)); echo "OK    $1 ($2)"; else KO=$((KO+1)); echo "ÉCHEC $1 : obtenu « $2 », attendu « $3 »"; fi; }
-http() { curl --noproxy '*' -sk -o /dev/null -w '%{http_code}' --max-time 15 --resolve "$B:443:127.0.0.1" "https://$B/" || true; }
+http() { curl --noproxy '*' -sk -o /dev/null -w '%{http_code}' --max-time 15 --connect-to "::127.0.0.1:18443" "https://$B/" || true; }
 produits() { docker exec "$NEVARYS_PROJET-db-1" psql -U nevarys -d nevarys -Atc 'select count(*) from catalog_produit' 2>/dev/null || echo base-arretee; }
 plage() { docker network inspect "${NEVARYS_PROJET}_bordure" -f '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2>/dev/null || echo absent; }
 sains() { docker ps --filter "name=^$NEVARYS_PROJET-" --filter health=healthy -q | wc -l; }
